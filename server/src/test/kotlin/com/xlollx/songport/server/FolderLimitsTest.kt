@@ -161,7 +161,7 @@ class FolderLimitsTest {
         for (follow in listOf(false, true)) for (server in listOf("http://127.0.0.1:9", "http://169.254.1.1", "http://localhost:9")) {
             val link = invite(server, follow)
             assertTrue("a whole invite", com.xlollx.songport.shared.Invite.parse(link) != null)
-            ana.api("""{"link":"$link","service":"csv","name":"Ana"}""", "shared", "POST").let { assertEquals("$server $follow ${it.second}", 400, it.first); assertTrue(it.second, it.second.contains("only the admin can use it")) }
+            ana.api("""{"link":"$link","service":"csv","name":"Ana"}""", "shared", "POST").let { assertEquals("$server $follow ${it.second}", 403, it.first); assertTrue(it.second, it.second.contains("only the admin can use it")) }
             assertTrue(ana.env.store.data.groups.isEmpty())
         }
         // The home network stays open, as for a new group; whoever has the server for themselves uses any.

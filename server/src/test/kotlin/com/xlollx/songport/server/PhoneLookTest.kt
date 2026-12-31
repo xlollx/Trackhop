@@ -78,7 +78,7 @@ class PhoneLookTest {
 
     @Test fun eachPageKnowsItsPlace() {
         for ((path, place) in mapOf("" to "/", "syncs/x/review/y" to "/", "multi/new" to "/", "notifications" to "/", "tofix" to "/tools", "playlists/csv" to "/connectors", "files/try" to "/connectors",
-            "tools/backup" to "/tools", "tools/hopback" to "/discover", "tools/concerts/x" to "/discover", "settings/plugins" to "/settings", "log" to "/settings", "users" to "/settings", "account" to "/settings")) {
+            "tools/backup" to "/tools", "tools/hopback" to "/discover", "tools/concerts/x" to "/discover", "settings/plugins" to "/tools", "log" to "/settings", "users" to "/settings", "account" to "/settings")) {
             assertEquals(path, place, PhoneLook.placeOf(path))
         }
         assertNull(PhoneLook.placeOf("no-such-page"))

@@ -1,5 +1,6 @@
 package com.xlollx.songport.ytmbridge
 
+import com.xlollx.songport.ytmbridge.SessionRedirects.Companion.sessionRedirects
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
@@ -25,6 +26,7 @@ class YtmClient(private val host: YtmHost) {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
         .addInterceptor(BrowserHeaders { host.identity })
+        .sessionRedirects()
         .apply { host.interceptor?.let { addInterceptor(it) } }.build()
 
     // ------------------------------------------------------------------ transport

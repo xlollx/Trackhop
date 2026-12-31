@@ -17,7 +17,7 @@ Il resoconto contiene la versione dell'app e di Android, i connettori collegati,
 
 Dalla versione 2.6.0, nell'app presa da GitHub o F-Droid, in Desktop e in Docker:
 
-1. Apri *Opzioni → Plugin web* (in Desktop e Docker *Opzioni → Plugin*) e aggiungi **Trackhop Community**. Aggiungerlo non invia niente.
+1. Apri *Strumenti → Plugin web* e aggiungi **Trackhop Community**. Aggiungerlo non invia niente.
 2. *Segnala un problema* ora è nel log, nel menu di una sync e nella scheda di una sync fallita.
 3. Leggi il testo: è esattamente quello che parte. I punti da guardare ti portano a ciò che può essere personale; *Nascondi i nomi delle playlist* e il log acceso o spento lo cambiano.
 4. *Approva e invia*. Ricevi un codice, e il giorno in cui la segnalazione si cancella da sola, entro 30 giorni.

@@ -5108,7 +5108,6 @@
     <string name="plugins24_open">Список плагинов</string>
     <string name="plugins24_open_desc">Добавить, выключить или удалить веб-плагины</string>
     <string name="plugins24_installed">Установленные</string>
-    <string name="plugins24_installed_badge">Установлен</string>
     <string name="plugins24_manage">Что ему можно</string>
     <string name="plugins24_catalog">Список плагинов Trackhop</string>
     <string name="plugins24_catalog_empty">Список плагинов пока недоступен.</string>

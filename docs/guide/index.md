@@ -104,7 +104,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Spotify playlists on Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin), made from the files you already have.
 - [Export a playlist to CSV or M3U](export-playlist-csv), and back up all of them.
 - [Your Shazams in a playlist](shazam): every song you Shazam, on any service.
-- [Web plugins](web-plugins): songs by year, country or genre, film music, song contests and covers as playlists to sync · [Italiano](plugin-web).
+- [Web plugins](web-plugins): songs by year, country or genre, film music, song contests and covers as playlists to sync · [Italiano](plugin-web). [Write your own](write-a-plugin): three small files · [Italiano](scrivere-un-plugin).
 - [Songs from a radio, in a playlist](radio): what a station plays in the hours you choose, on any service.
 
 **Even with just one service**

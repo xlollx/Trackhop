@@ -35,6 +35,8 @@ object BridgeMock {
             val s = server ?: throw java.io.IOException("no mock server: requests never leave the test")
             val base = s.url("/")
             val u = chain.request().url
+            // The test's own other site (SessionRedirectsTest), asked by its real address.
+            if (u.host == "localhost") return@Interceptor chain.proceed(chain.request())
             val answer = chain.proceed(chain.request().newBuilder()
                 .url(u.newBuilder().scheme("http").host(base.host).port(base.port).build())
                 .header(ORIGINAL_HOST, u.host).build())

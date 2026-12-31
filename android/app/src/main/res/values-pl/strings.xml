@@ -5110,7 +5110,6 @@
     <string name="plugins24_open">Lista wtyczek</string>
     <string name="plugins24_open_desc">Dodaj, wyłącz lub usuń wtyczki internetowe</string>
     <string name="plugins24_installed">Zainstalowane</string>
-    <string name="plugins24_installed_badge">Zainstalowana</string>
     <string name="plugins24_manage">Co może robić</string>
     <string name="plugins24_catalog">Lista wtyczek Trackhop</string>
     <string name="plugins24_catalog_empty">Lista wtyczek nie jest jeszcze dostępna.</string>

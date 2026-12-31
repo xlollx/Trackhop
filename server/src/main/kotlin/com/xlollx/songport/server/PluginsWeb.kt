@@ -352,6 +352,8 @@ internal fun Web.pluginsPage(r: Web.Req) {
 <span class="set-add"><input id="addr" name="address" type="text" inputmode="url" autocapitalize="off" placeholder="https://plugin.example.org/v1" required> <button>${th("plugins24_add")}</button></span></form>"""), 0,
         tx("plugins24_add_address_desc") + if (policy.anyWebByUrl) "" else " " + tx("web_plugins_of_the_trackhop_plugin_list")))
     val web = snapshot.entries
+    // One already here is above, with its switch: only what can still be added stays in the list.
+    val more = web.filter { e -> installed.none { it.id == e.id } }
     // What is shown is the last list that could be read, as the app says it.
     val said = when {
         web.isEmpty() -> tx(snapshot.problem?.emptyText ?: "plugins24_catalog_empty")
@@ -359,13 +361,12 @@ internal fun Web.pluginsPage(r: Web.Req) {
         snapshot.problem != null -> tx("plugins24_catalog_offline")
         else -> ""
     }
-    body.append(SettingsRows.section(tx("plugins24_catalog"), web.map { e ->
+    body.append(SettingsRows.section(tx("plugins24_catalog"), more.map { e ->
         val m = e.manifest
-        val here = installed.any { it.id == m.id }
-        val about = listOfNotNull(m.description, when { here -> tx("plugins24_installed_badge"); e.needs != null -> tx("web_needs_trackhop", e.needs); !m.official -> tx("plugins24_note_badge"); else -> null }).joinToString(" · ")
-        if (here || e.needs != null) """<div class="set set-r">${SettingsRows.face("extension", m.name, about)}</div>"""
+        val about = listOfNotNull(m.description, when { e.needs != null -> tx("web_needs_trackhop", e.needs); !m.official -> tx("plugins24_note_badge"); else -> null }).joinToString(" · ")
+        if (e.needs != null) """<div class="set set-r">${SettingsRows.face("extension", m.name, about)}</div>"""
         else SettingsRows.button(back, "extension", m.name, about, mapOf("action" to "find", "address" to m.id))
-    }, 3).ifEmpty { """<h2 class="set-h set-3">${th("plugins24_catalog")}</h2>""" })
+    }, 3).ifEmpty { if (said.isEmpty()) "" else """<h2 class="set-h set-3">${th("plugins24_catalog")}</h2>""" })
     if (said.isNotEmpty()) body.append("""<p class="set-d">${h(said)}</p>""")
     body.append("""<p class="actions">${Html.postButton(back, tx("plugins24_refresh"), "secondary", mapOf("action" to "refresh"))}</p>""").append(SettingsRows.SCRIPT)
     send(r.ex, 200, page(tx("plugins24_title"), body.toString()))

@@ -4627,7 +4627,6 @@
     <string name="plugins24_open">プラグインリスト</string>
     <string name="plugins24_open_desc">ウェブプラグインの追加、オフ、削除</string>
     <string name="plugins24_installed">インストール済み</string>
-    <string name="plugins24_installed_badge">インストール済み</string>
     <string name="plugins24_manage">許可する内容</string>
     <string name="plugins24_catalog">Trackhop のプラグインリスト</string>
     <string name="plugins24_catalog_empty">プラグインリストはまだ利用できません。</string>

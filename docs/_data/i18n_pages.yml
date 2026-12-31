@@ -71,6 +71,9 @@ greyed-out:
 web-plugins:
   en: /guide/web-plugins
   it: /guide/plugin-web
+write-a-plugin:
+  en: /guide/write-a-plugin
+  it: /guide/scrivere-un-plugin
 hopback:
   en: /guide/hopback
   it: /guide/hopback-quando-vuoi

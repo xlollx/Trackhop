@@ -48,6 +48,8 @@ class AmazonStartDomainTest {
         assertTrue(AmazonClient.isMusicDomain("music.amazon.com.tr"))
         assertTrue(AmazonClient.isMusicDomain("music.amazon.eg"))
         assertFalse(AmazonClient.isMusicDomain(null))
+        // A country where Amazon has no store: its domain may be anyone's.
+        for (country in listOf("tk", "xx", "co.tk", "com.zz", "co.it", "com.de", "co")) assertFalse(country, AmazonClient.isMusicDomain("music.amazon.$country"))
         assertFalse(AmazonClient.isMusicDomain("music.amazon.evil.com"))
         assertFalse(AmazonClient.isMusicDomain("music.amazon.esempio.com"))
         assertFalse(AmazonClient.isMusicDomain("music.amazon.co.jp.evil.com"))

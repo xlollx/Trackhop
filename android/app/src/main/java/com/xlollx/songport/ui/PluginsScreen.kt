@@ -160,7 +160,9 @@ fun PluginsDialog(onClose: () -> Unit) {
                         }
                     }
                     val s = snapshot
-                    PrefSection(
+                    // One already here is above, with its switch: only what can still be added stays in the list.
+                    val more = s.entries.filter { e -> installed.none { it.id == e.id } }
+                    if (more.isNotEmpty() || s.entries.isEmpty()) PrefSection(
                         stringResource(R.string.plugins24_catalog), accent = JobColor.PINK,
                         footer = when {
                             s.entries.isEmpty() && !busy -> stringResource(
@@ -175,8 +177,8 @@ fun PluginsDialog(onClose: () -> Unit) {
                             else -> null
                         },
                     ) {
-                        s.entries.forEach { e ->
-                            PluginCatalogRow(e, installed.any { it.id == e.id }) { handle(installer.fromCatalog(e)) }
+                        more.forEach { e ->
+                            PluginCatalogRow(e) { handle(installer.fromCatalog(e)) }
                         }
                     }
                 }
@@ -281,12 +283,11 @@ fun PluginsDialog(onClose: () -> Unit) {
     }
 }
 
-/** A plugin of the list: what it says it does, and whether it is installed, needs a newer app or is unofficial. */
+/** A plugin of the list that is not here yet: what it says it does, and whether it needs a newer app or is unofficial. */
 @Composable
-private fun PluginCatalogRow(e: PluginCatalog.Entry, isInstalled: Boolean, onClick: () -> Unit) {
+private fun PluginCatalogRow(e: PluginCatalog.Entry, onClick: () -> Unit) {
     val m = e.manifest
     val badge = when {
-        isInstalled -> stringResource(R.string.plugins24_installed_badge)
         e.needs != null -> stringResource(R.string.plugins24_needs_newer, e.needs.toString())
         !m.official -> stringResource(R.string.plugins24_note_badge)
         else -> null

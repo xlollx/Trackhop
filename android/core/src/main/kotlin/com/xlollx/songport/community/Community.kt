@@ -215,8 +215,11 @@ class Community(
         private val VERSION = Regex("""\d{1,3}\.\d{1,3}(\.\d{1,3})?""")
         private val random = SecureRandom()
 
-        /** Whether this build shows the plugin at all: plugins are switched on and the database's address is a real one. */
-        val offered: Boolean get() = PluginsSwitch.shown && CommunityServer.target.configured
+        /** False in a store's build until the store's own form about data says that reports can be sent (SongportApp sets it at the start). */
+        @Volatile var declared = true
+
+        /** Whether this build shows the plugin at all: plugins are switched on, reports are [declared] and the database's address is a real one. */
+        val offered: Boolean get() = PluginsSwitch.shown && declared && CommunityServer.target.configured
 
         /** 128 random bits. It never leaves this device but to delete the report or to read its answer. */
         private fun newKey(): String = ByteArray(16).also(random::nextBytes).joinToString("") { "%02x".format(it) }

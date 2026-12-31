@@ -4793,7 +4793,6 @@
     <string name="plugins24_open">Lista de plugins</string>
     <string name="plugins24_open_desc">Añade, apaga o quita plugins web</string>
     <string name="plugins24_installed">Instalados</string>
-    <string name="plugins24_installed_badge">Instalado</string>
     <string name="plugins24_manage">Qué puede hacer</string>
     <string name="plugins24_catalog">La lista de plugins de Trackhop</string>
     <string name="plugins24_catalog_empty">La lista de plugins aún no está disponible.</string>

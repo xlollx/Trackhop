@@ -92,7 +92,7 @@ internal object PhoneLook {
         "connectors", "files" -> "/connectors"
         "discover" -> "/discover"
         "tools" -> if (("/" + path.split('/').take(2).joinToString("/")) in DISCOVER) "/discover" else "/tools"
-        "settings", "log", "users", "account" -> if (path.startsWith("settings/plugins")) "/tools" else "/settings"
+        "settings", "log", "users", "account" -> if (com.xlollx.songport.plugins.PluginsSwitch.shown && path.startsWith("settings/plugins")) "/tools" else "/settings"
         else -> null
     }
 

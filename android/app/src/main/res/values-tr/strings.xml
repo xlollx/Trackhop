@@ -4782,7 +4782,6 @@
     <string name="plugins24_open">Eklenti listesi</string>
     <string name="plugins24_open_desc">Web eklentilerini ekleyin, kapatın veya kaldırın</string>
     <string name="plugins24_installed">Yüklü olanlar</string>
-    <string name="plugins24_installed_badge">Yüklü</string>
     <string name="plugins24_manage">Neler yapabilir</string>
     <string name="plugins24_catalog">Trackhop eklenti listesi</string>
     <string name="plugins24_catalog_empty">Eklenti listesi henüz kullanılamıyor.</string>

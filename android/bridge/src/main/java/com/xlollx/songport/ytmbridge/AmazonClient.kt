@@ -60,7 +60,8 @@ class AmazonClient(private val host: AmazonHost) {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
         .addNetworkInterceptor { browserCookies(it) }
-        .withHook().build()
+        // The player's site of another country is Amazon Music too.
+        .withHook(own = ::isMusicDomain).build()
 
     /**
      * Each hop is sent with the browser's cookie jar as it is at that moment. The jar is only read
@@ -1315,14 +1316,14 @@ class AmazonClient(private val host: AmazonHost) {
         fun territory(domain: String): String = DOMAINS[domain]?.language?.substringAfter('_') ?: "US"
 
         /**
-         * An Amazon Music player site: a known one, or `music.amazon.` + a country domain
-         * (`.xx`, `.co.xx`, `.com.xx`) for a store not listed yet. Never a longer host that only
-         * starts with it (`music.amazon.example.com`): the session's cookies and the player's
-         * headers are sent there.
+         * An Amazon Music player site: a known one, or the one of a country where Amazon has a store with no player seen yet.
+         * Never another country's domain (it may be anyone's) nor a longer host (`music.amazon.example.com`): the session's
+         * cookies and the player's headers are sent there.
          */
-        fun isMusicDomain(host: String?): Boolean = host != null && (host in DOMAINS || MUSIC_HOST.matches(host))
+        fun isMusicDomain(host: String?): Boolean = host in MUSIC_DOMAINS
 
-        private val MUSIC_HOST = Regex("music\\.amazon\\.(?:com?\\.)?[a-z]{2}")
+        /** The known sites, and those of Belgium, Turkey, Egypt, Singapore, Ireland, South Africa and China. */
+        val MUSIC_DOMAINS: Set<String> = DOMAINS.keys + listOf("com.be", "com.tr", "eg", "sg", "ie", "co.za", "cn").map { "music.amazon.$it" }
 
         /** The regional player of [country] ("IT" → music.amazon.it, "US" → music.amazon.com); null where there is none. */
         fun domainOf(country: String?): String? {

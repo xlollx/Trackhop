@@ -23,7 +23,7 @@ class ToolsIndexTest {
 
     /** Every tool shown to the admin of a server with the release switch on (Recent transfers and Plex only when there is something for them). */
     private val everyTool = listOf(
-        "/playlists/news",
+        "/playlists/news", "/settings/plugins",
         "/playlists", "/tools/export", "/tools/rules", "/tools/where", "/tools/addlink", "/connectors/csv", "/tools/songs", "/tools/notfound", "/tools/wanted", "/tools/shared",
         "/tools/hopback", "/tools/poster", "/tools/alerts", "/tools/releases", "/tools/roast", "/tools/ai",
         "/tools/records", "/tools/myrecords", "/tools/concerts", "/tools/venues", "/tools/diary", "/tools/setlists",
@@ -89,11 +89,11 @@ class ToolsIndexTest {
     }
 
     @Test fun lyricsStayTheAdminsOnAServer() {
-        val others = everyTool - "/tools/lyrics"
+        val others = everyTool - "/tools/lyrics" - "/settings/plugins"
         // A person of a shared server who is not an admin (every other permission).
         assertEquals(others.sorted(), tileHrefs(tools(Permissions.DEFAULT)).sorted())
-        // Desktop: never.
-        assertEquals(others.sorted(), tileHrefs(tools(edition = Html.Edition.DESKTOP)).sorted())
+        // Desktop: never. The plugins are there: its one person is the admin.
+        assertEquals((others + "/settings/plugins").sorted(), tileHrefs(tools(edition = Html.Edition.DESKTOP)).sorted())
         // A co-admin does.
         assertTrue(tileHrefs(tools(setOf(Permissions.ADMIN))).contains("/tools/lyrics"))
     }
@@ -105,7 +105,7 @@ class ToolsIndexTest {
         // The service chosen (by its name), the app's groups of what holds for all, then what only a server has, and Discover, which is a tab of its own on a phone.
         val service = groups.first().second
         assertTrue(service, service.contains("Navidrome"))
-        assertEquals(listOf(service, "Your music", "Move and copy", "Create", "Safety", "Automation", "Discover"), groups.map { it.second })
+        assertEquals(listOf(service, "Your music", "Web plugins", "Move and copy", "Create", "Safety", "Automation", "Discover"), groups.map { it.second })
         for ((id, _, count) in groups) {
             assertTrue(id, page.contains("""<div class="tg-list" id="tgl-$id">"""))
             val list = page.substringAfter("""id="tgl-$id">""").substringBefore("</ul>")

@@ -4626,7 +4626,6 @@
     <string name="plugins24_open">플러그인 목록</string>
     <string name="plugins24_open_desc">웹 플러그인 추가, 끄기, 삭제</string>
     <string name="plugins24_installed">설치됨</string>
-    <string name="plugins24_installed_badge">설치됨</string>
     <string name="plugins24_manage">할 수 있는 일</string>
     <string name="plugins24_catalog">Trackhop 플러그인 목록</string>
     <string name="plugins24_catalog_empty">플러그인 목록을 아직 사용할 수 없어요.</string>
