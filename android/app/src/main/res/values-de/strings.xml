@@ -6024,4 +6024,12 @@
     </plurals>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
+    <string name="recipe_all_likes_title">Alle meine Likes in einer Playlist, nach Datum</string>
+    <string name="recipe_all_likes_desc">Die Lieblingssongs all deiner Dienste in einer Playlist, die neuesten oben, immer aktuell.</string>
+    <string name="recipe_all_likes_name">Meine Likes nach Datum</string>
+    <string name="likes_date_taken">%1$s übernimmt den Tag eines Likes: Die Titel kommen dorthin, wo sie hingehören, nach dem Tag, an dem du sie geliked hast.</string>
+    <string name="likes_date_not_taken">Bei %1$s können Apps nicht angeben, wann ein Titel geliked wurde: Neue Likes kommen über die vorhandenen, in der Reihenfolge, in der du sie geliked hast. Was dir dort schon gefällt, wird nie verschoben.</string>
+    <string name="likes_date_make_desc">Damit alle nach Datum geordnet sind, kann Trackhop auf %1$s eine Playlist mit den Likes all deiner Dienste erstellen und aktuell halten. Deine Lieblingssongs bleiben, wie sie sind.</string>
+    <string name="likes_date_done">Trackhop erstellt „%1$s“ aus den Lieblingssongs deiner Dienste (%2$d) und hält sie aktuell (%3$s): Wie oft, änderst du in ihrem Sync, und welche Dienste unter Werkzeuge › %4$s.</string>
+    <string name="whats_new_26_more_likes">Likes werden vom ältesten zum neuesten übertragen, nach dem Tag, an dem du sie geliked hast; „Alle meine Likes in einer Playlist, nach Datum“ vereint die all deiner Dienste.</string>
 </resources>
