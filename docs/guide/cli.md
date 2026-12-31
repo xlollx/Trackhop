@@ -158,6 +158,8 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop where <title, artist> --take-from\|--add-to <service>:<playlist> [--yes]` | Takes it out of that playlist, or adds it: the playlist is read as it is now and what would happen is said; with `--yes` it is done. |
 | `trackhop where --read-again [<service>]` | Reads your playlists again for these searches (`--wait` to wait for the end). On YouTube at most a fifth of the day's quota. |
 | `trackhop watch` | The playlists you keep an eye on, and the last look at each. `watch add <service> <playlist>` or `watch add <link>`; `watch rm <playlist>`; `watch look` looks now. |
+| `trackhop folders` | The folders of playlists [kept in sync](sync-playlists#playlists-in-folders): the last look at each and the playlists that wait for your answer (`folders yes\|no <folder>`). `folders rm <folder>` stops; `folders look` looks now. `trackhop playlists <service> --folders` shows which folder each playlist is in. |
+| `trackhop folders add <service> <folder> --to <service>` | Keeps one in sync: each playlist in it, and each one that comes to it later, gets a sync to a new playlist. `--schedule daily`, `--placing folder\|prefix\|none`. |
 | `trackhop newfrom <service> <playlist> merge --with <playlist>… --keep now\|all` | Merges playlists into a new one and keeps it up to date, every day unless `--schedule weekly`, `--every`, `--at` or `--days` say otherwise. `now`: only the songs they have at that moment; `all`: every song stays. |
 | `trackhop nolyrics [<service>]` | The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics. Nothing is changed; to add lyrics from LRCLIB, use Tools › Synced lyrics on the page. |
 | `trackhop plex signin [--pick "<server>"] [--service plex@2] [--header "Name: value"]` | Signs in to Plex without the web page: it prints a link to open on any device, waits until you approve Trackhop there, and connects your server. With several servers it asks which; `--pick` names it beforehand (needed in a script, or in `docker exec` without `-it`). |
@@ -170,6 +172,7 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop setlists <service> <playlist>` | The latest setlist.fm setlists of a playlist's artists (date, venue, city, number of songs, link); `--json` adds the songs (encores, tapes, covers) and each setlist's tracks, ready to add to a playlist. Asked only now, cached a week. Needs a setlist.fm key: Settings › setlist.fm key, or `SETLISTFM_API_KEY`. |
 | `trackhop concerts <service> <playlist> [--country IT]` | The upcoming concerts of a playlist's artists in a country (date, city, venue, link), from Ticketmaster and MusicBrainz; the artists without dates are named (`--json` for their search links). Asked only now, cached a day. Ticketmaster needs a key: Settings › Ticketmaster key, or `TICKETMASTER_API_KEY`. |
 | `trackhop records <service> <playlist> [--currency EUR]` | The records (CD, vinyl, cassette) of a playlist's artists from Discogs, and their official site, shop and Bandcamp from MusicBrainz (`--json` for the shop searches too). With the server's Discogs token (Settings › Discogs token), the copies for sale and the lowest price. Plain links; Discogs kept six hours, the links a week. |
+| `trackhop plugins [add <id\|address>]` | The [web plugins](web-plugins) installed and the list; `add` shows what one asks for, `plugins allow <token> playlists` installs it, `plugins on\|off\|rm <id>`. The admin's. |
 | `trackhop export <service> <playlist> [<file>]` | A playlist as a file: `--format csv`, `m3u`, `xspf`, `jspf`, `wpl`, `zpl`, `txt` or `json` (for Soundiiz) (or from the file's extension); to the screen without `<file>`. |
 
 A `<service>` is its name or id (`spotify`, `tidal`, `subsonic`, `csv` for File…, as `trackhop services`
@@ -182,6 +185,9 @@ shows); a `<playlist>` its name or id.
 | `trackhop hopback` | The listening services connected and your latest Hopback: top artists and songs, musical age, decades. `hopback list` lists the ones made before, `hopback show <id>` reads one. `trackhop wrapped` still works for one release (deprecated, the old name). |
 | `trackhop hopback new [--source lastfm] [--playlists spotify:liked,…] [--period month\|half_year\|year]` | Makes a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify, Deezer, TIDAL or YouTube Music (the best one connected without `--source`), or from the playlists and liked songs of one or more music services (`--source qobuz`, or several split by commas, `--source library:spotify,ytmusic`: the same song on two counts once; `--playlists spotify:liked,spotify:<playlist id>,ytmusic` picks what each library reads: the whole library, `:all` playlists, `:liked` songs or your own playlists by id); kept in your history. |
 | `trackhop hopback card <file.png> [<hopback>]` | Saves a Hopback's card (the latest without `<hopback>`) as a PNG image. |
+| `trackhop hopback songs [<hopback>]` | The songs kept with a Hopback made from plays, the most played first. |
+| `trackhop hopback left-out`, `hopback leave-out <artist> [<song title>]`, `hopback put-back <entry>` | The songs and artists left out of your Hopback and all-time stats; one more (without a title, the artist with every song); one back, by the id in the list. Nothing changes on any service. |
+| `trackhop hopback playlist [<hopback>] [--to <service>] [--name NAME]` | Makes a new playlist of those songs on a service (`trackhop transfers` says how it went), or a File playlist without `--to`. |
 | `trackhop poster <service> <playlist> [--layout classic\|minimal\|bold]` | What a poster of the playlist shows: the songs you play most first (marked `*`), its lineup and its colours; `--json` for everything needed to draw it. The page draws it: **Tools › Playlist poster**. |
 | `trackhop followed` | The artists you follow, what each is checked for, the schedule and the latest news. `followed check [--wait]` looks them up now; `followed mute <artist>`, `unmute`; `followed on`, `off`, `daily`, `weekly` set the scheduled look. |
 | `trackhop follow <artist> [--kinds releases,concerts,merch,records]` | Follows an artist: their news goes to your notification channels that take New releases. |
@@ -208,7 +214,8 @@ shows); a `<playlist>` its name or id.
 | `trackhop news` | What came, went or was swapped in your playlists without you ([more](swapped-songs)). `news mine <notice> <song>` puts your version of a swapped song back, `news fine <notice> [<song>]` leaves it as it is and does not bring it up again. `trackhop unplayable weekly on\|off\|now` is the look that finds them. |
 | `trackhop timemachine` | The playlists whose earlier versions are known, noted as syncs and backups read them. `timemachine keep 0\|30\|90\|365`: for how many days (0: off, and deletes them). |
 | `trackhop timemachine show <service> <playlist> [<version>] [--compare now\|<version>]` | A playlist's versions; one version's songs; with `--compare`, what left and what came since. |
-| `trackhop timemachine restore <service> <playlist> <version> missing\|copy\|exact` | The way back: `missing` adds the songs that left, `copy` makes a new private playlist as it was, `exact` makes the playlist itself what it was (`--wait` to wait for the end). `timemachine forget <service> <playlist>` deletes its versions. |
+| `trackhop timemachine restore <service> <playlist> <version> missing\|copy\|exact` | The way back: `missing` adds the songs that left, `copy` makes a new private playlist as it was, `exact` makes the playlist itself what it was (`--wait` to wait for the end, `--pause` to turn off first the scheduled syncs that would undo it). `timemachine forget <service> <playlist>` deletes its versions. |
+| `trackhop timemachine before <run>` | What a run's playlist was just before it, and which songs would come back and go; `--restore` puts it back (`--pause` and `--wait` as above). The run's id: `trackhop runs --json`. |
 | `trackhop config [<file>]` | Your whole set-up as one file, as Backup & restore makes it; to the screen without `<file>`. `--history` adds the past runs. `--encrypted` adds your sign-ins and the webhook, locked with a password it asks for, and `--api-token` the API token. |
 | `trackhop reset --yes` | Start from scratch: deletes everything Trackhop keeps on this computer (syncs, history, settings, sign-ins, files, log) and stops it. Without `--yes` it only explains; `--backup <file>` saves the set-up first. From this computer only. [Details](desktop#start-from-scratch) |
 | `trackhop config import <file>` | Brings a set-up back in: syncs with the same id are replaced, the others added. `--dry-run` only says what the file holds. |
@@ -224,7 +231,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop notify on <channel>`, `off`, `rm` | Turns it on or off, or removes it. |
 | `trackhop notify test <channel>` | Sends a test message through a channel, named by its name or id; fails (exit 1) with the service's answer if it did not arrive. |
 | `trackhop webhook` | The [webhook](docker#api): its address, whether it is signed, its events. |
-| `trackhop webhook set <url>` | Sets it: `--secret S` to sign, `--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished`. |
+| `trackhop webhook set <url>` | Sets it: `--secret S` to sign, `--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished,signin.expired,removals.held,songs.notfound`. |
 | `trackhop webhook off` | Turns it off. |
 
 **Other**
@@ -233,7 +240,7 @@ shows); a `<playlist>` its name or id.
 |---|---|
 | `trackhop status` | Version, syncs, what is running. |
 | `trackhop stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
-| `trackhop statistics` | Your syncs over time, as Tools › Statistics: runs that ended well or failed, tracks added and removed, the share not found now, the syncs that fail most, each sync, the last backup. `--days N` (30 unless said, up to 366), `--sync S`. `trackhop statistics runs [<sync>]` lists the run history itself (`--since 7d`, `--limit N`, `--offset N`). |
+| `trackhop statistics` | Your syncs over time, as Tools › Statistics: runs that ended well or failed, tracks added and removed, the share not found now, the syncs that fail most, each sync, the last backup. `--days N` (30 unless said, up to 366), `--sync S`. `trackhop statistics runs [<sync>]` lists the run history itself (`--since 7d`, `--limit N`, `--offset N`); `--format csv` gives it as a CSV file, one line a run (`--out FILE` saves it). |
 | `trackhop settings`, `settings set <key> <value>` | The settings: `theme` (`system`, `light`, `dark`), `backupSchedule` (`manual`, `daily`, `weekly`), `backupFolder`, `backupKeepDays` (days the copies there are kept; `0`, the default, for ever), `wantedFolder`, `wantedFolderFormats` (`csv,simple_csv,m3u,text,json,lidarr`), `wantedFolderPerSync`, `watchedFolder`, `updatesCheck`, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (never shown again: `lidarrApiKeySet` tells whether it is saved; changing `lidarrUrl` removes it), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 | `trackhop update` | Whether a new version is out and whether [one click](docker#update-with-one-click) can install it (Docker, the admin's). `--now` asks the updater beside Trackhop to install it: Trackhop restarts in a moment, and a sync that is running stops. |
 | `trackhop tasks`, `trackhop task <id>` | The background tasks (backups, duplicates) and one of them. |
@@ -318,6 +325,7 @@ tools allow:
 | `where_is_song` | In which of your playlists a song is, on every service, and which ones lack it |
 | `remove_song_from_playlist`, `add_song_where_missing` | Takes that song out of one playlist, or adds it to one; first it says what would happen, then does it when you confirm |
 | `list_watched_playlists`, `watch_playlist`, `stop_watching_playlist` | The playlists you keep an eye on: what came and went, once a day |
+| `list_kept_folders`, `keep_folder_in_sync`, `answer_folder_playlists`, `stop_keeping_folder` | Folders of playlists kept in sync: a playlist added to one later gets its sync too |
 | `create_playlist`, `add_tracks` | A new playlist; tracks found and added ("Artist - Title", a link, an id) |
 | `find_duplicates`, `find_untagged_songs`, `export_playlist` | A playlist's duplicates; the songs on your own server without MusicBrainz tags; a playlist as a file's text |
 | `find_new_releases` | The new albums, EPs and singles of a playlist's artists (7, 30 or 90 days, and what is announced) |
@@ -328,6 +336,8 @@ tools allow:
 | `find_ai_made_songs` | How many songs of your playlists are by artists on the public list of AI-made music, and which ("is there AI music in my playlists?"); it only reads |
 | `find_records` | The records and official shops of a playlist's artists, with shop searches ("where can I buy vinyl of the bands in my running playlist?") |
 | `find_concerts` | The upcoming concerts of a playlist's artists in a country, with ticket links ("is anyone from my road-trip playlist playing in Italy?") |
+| `save_hopback_playlist` | The songs of a Hopback made from plays, as a new playlist on a service (or a File playlist): "put my last month in a playlist on Deezer". |
+| `list_left_out_of_hopback`, `leave_out_of_hopback`, `put_back_in_hopback` | The songs and artists left out of your Hopback: "leave the sleep sounds out of my Hopback". |
 | `get_hopback`, `make_hopback` | Your Hopback from what you really played ("what did I listen to most this year?"), and a new one from a listening service and a period, or from the libraries of several music services (`playlists`: `spotify`, `spotify:liked`, `spotify:<playlist id>`). The old names `get_wrapped` and `make_wrapped` still answer for one release (deprecated, not listed) |
 | `get_playlist_poster` | What a poster of a playlist shows: the songs you play most first, its artists and its colours |
 | `list_followed_artists`, `follow_artist`, `check_followed_artists` | The artists you follow and their latest news; follow one ("tell me when Muse announces a concert"); look for news now |

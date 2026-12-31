@@ -1377,7 +1377,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/metrics` | The syncs as Prometheus metrics (text). |
 | `GET /api/v1/stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
 | `GET /api/v1/statistics` | Tools › Statistics' numbers, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or were skipped, the tracks added and removed, and how many tracks were not found as of that day; each sync's numbers, the syncs that fail most, the last backup. `?days=30` (1 to 366), `?sync=<id>`. |
-| `GET /api/v1/statistics/runs` | The run history itself, newest first: one line per run (skipped runs of a sync in a row on one day share one), with the numbers of `/metrics`. `?sync=<id>`, `?since=7d` (or a date), `?limit=100` (up to 1000), `?offset=`. |
+| `GET /api/v1/statistics/runs` | The run history itself, newest first: one line per run (skipped runs of a sync in a row on one day share one), with the numbers of `/metrics`. `?sync=<id>`, `?since=7d` (or a date), `?limit=100` (up to 1000), `?offset=`. `?format=csv`: the same as a CSV file, one line a run with the sync's services and playlists, the whole history unless `limit` is given; no keys or sign-ins in it. |
 | `GET /api/v1/tasks` | The background tasks (backups, duplicates, lyrics), running or ended in the last hour. |
 | `GET /api/v1/tasks/{task}` | One background task: its progress, whether it is done, its error. |
 | `GET /api/v1/log` | The server's last log lines (admin only). |
@@ -1459,7 +1459,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 |---|---|
 | `GET /api/v1/syncs/{sync}/runs` | A sync's runs, newest first. |
 | `GET /api/v1/runs` | Every run, newest first; sync= for one sync's. |
-| `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `keptOutTracks`: the songs left out because you ignored them before, each with the `service` it was ignored from when that was another playlist of a multi sync. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
+| `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `keptOutTracks`: the songs left out because you ignored them before, each with the `service` it was ignored from when that was another playlist of a multi sync. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). `before`: what its playlist was just before it, `null` when nothing is kept: `service`, `playlist` and `version` for the time machine's restore, `at`, `tracks`, `exact` (false: only the nearest version kept) and `unread` (songs the run could not read there, so that it kept no copy). |
 | `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. Among the not found, `rejectedTracks` are the songs the destination found and refused when they were added, each with the service's answer (`reason`); `rejectedBy` names that service. |
 | `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. Answers `done`, `tracks` (the songs it was about) and `review` (what is left). |
 | `GET /api/v1/tofix` | To fix: every song the last run of every sync that is on left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `q=` (words of the title, artist or album), `why=` (`suggested`, `nothing`, `uncertain`, `refused`), `sync=` and `on=` narrow the list; `later` lists those set aside. |
@@ -1539,10 +1539,10 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/copies/{copy}/restore` | Restore a copy, as a background task (`GET /api/v1/tasks/{task}`): only additions. Missing liked songs, albums and artists are added back; a playlist gone or changed since is made again, private, with the copy's songs in its order. Nothing is removed. `{"lists"?: ["<id>"]}` restores only those. CLI: `trackhop copies`, `copies show`, `copies restore`, `copies rm`, `copies keep`. |
 | `GET /api/v1/timemachine` | The playlist time machine: how playlists were at earlier dates, noted as syncs, copies and backups read them (nothing is asked for it). days (how far back it goes; 0: off), bytes (the room it takes) and playlists, the one that changed last first: service, serviceName, playlist (its id), name, versions, tracks, changed, since (the oldest version). room is how many bytes there are in all; when they are full, shortened names the playlists whose older versions were dropped for it and notFollowed those with none. |
 | `PATCH /api/v1/timemachine` | How many days back the versions go: 0 (off, and the versions kept are deleted), 30, 90 or 365. Body: `{"days": 90}`. |
-| `GET /api/v1/timemachine/{service}/{playlist}` | A playlist's versions, newest first: id, at, from (seen: read by a sync or a backup; copy: a copy before a big sync; backup: a dated backup file), tracks, how many songs came and left since the version before, and for liked songs the account they were read from. |
+| `GET /api/v1/timemachine/{service}/{playlist}` | A playlist's versions, newest first: id, at, from (seen: read by a sync or a backup; copy: a copy before a big sync; backup: a dated backup file; run: the copy made just before a sync changed the playlist), tracks, how many songs came and left since the version before, and for liked songs the account they were read from. |
 | `DELETE /api/v1/timemachine/{service}/{playlist}` | Forget a playlist's versions; copies before big syncs and backup files stay. |
-| `GET /api/v1/timemachine/{service}/{playlist}/{version}` | One version: its songs. with=<another version's id> adds what differs between the two (leftSince, cameSince); with=now reads the playlist on its service and adds the same against it, the ways back that make sense (missing, copy, exact), undoneBy (the syncs with removals that write this playlist and would undo it), alsoUsedBy (the other syncs of this playlist, which may bring back what exact takes out or carry the change to other playlists), gone (no longer on the service), seen (says which songs exact would remove: send it with restore) and problem (why it cannot be touched now, as when the service does not give it whole: only a copy is possible). |
-| `POST /api/v1/timemachine/{service}/{playlist}/{version}/restore` | Go back (a background task: GET /tasks/{task}). missing: the songs that left are added again, nothing removed; copy: a new private playlist as it was, this one untouched; exact: the playlist itself as it was, songs that came since removed, unless most of the old ones could not be put back. The playlist is read again right before it is written; not read whole, nothing is. With exact, seen (as with=now gave it) refuses with 409 when other songs than those would be removed. Body: `{"how": "missing" \| "copy" \| "exact", "seen": "…"}`. |
+| `GET /api/v1/timemachine/{service}/{playlist}/{version}` | One version: its songs. with=<another version's id> adds what differs between the two (leftSince, cameSince); with=now reads the playlist on its service and adds the same against it, the ways back that make sense (missing, copy, exact), undoneBy (the syncs with removals that write this playlist and would undo it), alsoUsedBy (the other syncs of this playlist, which may bring back what exact takes out or carry the change to other playlists), nextRuns (every sync of the playlist that is on: effect again, both or carried, and whether it is scheduled), gone (no longer on the service), seen (says which songs exact would remove: send it with restore) and problem (why it cannot be touched now, as when the service does not give it whole: only a copy is possible). |
+| `POST /api/v1/timemachine/{service}/{playlist}/{version}/restore` | Go back (a background task: GET /tasks/{task}). missing: the songs that left are added again, nothing removed; copy: a new private playlist as it was, this one untouched; exact: the playlist itself as it was, songs that came since removed, unless most of the old ones could not be put back. The playlist is read again right before it is written; not read whole, nothing is. With exact, seen (as with=now gave it) refuses with 409 when other songs than those would be removed. pause=true turns off first the scheduled syncs of nextRuns, which would undo it; they stay off until turned on again. Body: `{"how": "missing" \| "copy" \| "exact", "seen"?: "…", "pause"?: false}`. |
 | `GET /api/v1/chats` | The user's own Telegram chats used for music. id (the notification channel that holds the bot and the chat), name, bot, listen (the songs written there are taken: the chat is the source of syncs, service "chat", playlist its id), commands (/sync and /last answer there), songs (how many), syncs (those that read it), diary (the playlists whose new songs the bot writes there, each with error when the last look failed), lastRead, problem (null, or code and says: what is wrong and what to do). |
 | `POST /api/v1/chats/find` | The chats that wrote to a bot in the last two days, to choose one: id, name, type, topic. The bot is given by its token, or by a Telegram notification channel that has it. Body: `{"token"} \| {"channel"}`. |
 | `POST /api/v1/chats` | Use a chat for music. The answer says what is wrong with it, if something is (a group whose messages the bot is not given, for one). The bot is the user's own; the token is kept with the notification channels' and never given back. Body: `{"token" \| "channel", "chat": "<id>", "topic"?, "name"?}`. |
@@ -1551,7 +1551,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `DELETE /api/v1/chats/{chat}` | Stop using a chat and forget its list of songs; refused while a sync reads it. The messages in Telegram and the playlists stay. |
 | `GET /api/v1/chats/{chat}/songs` | The songs taken from it, the first written first: id, title, artist, link, at, and results (how each ended, by sync: ok, missing, unsure). Never who wrote. |
 | `DELETE /api/v1/chats/{chat}/songs/{song}` | Take a song off the list; the message and the playlists already filled keep it. |
-| `GET /api/v1/playlist-notices` | News about your playlists, newest first: `id`, `kind` (`watched`: a playlist you keep an eye on; `swapped`: songs your service put in the place of yours; `gone`: songs no longer there), `service`, `playlist`, `name`, `at`, `seen`, `summary`, `counts`, and the songs (`came`, `went`, `swapped` with `was` and `now`). |
+| `GET /api/v1/playlist-notices` | News about your playlists, newest first: `id`, `kind` (`watched`: a playlist you keep an eye on; `swapped`: songs your service put in the place of yours; `gone`: songs no longer there; `folder` and `folder_ask`: playlists new in a folder kept in sync, started or waiting for your answer), `service`, `playlist`, `name`, `at`, `seen`, `summary`, `counts`, and the songs (`came`, `went`, `swapped` with `was` and `now`). |
 | `POST /api/v1/playlist-notices/seen` | Mark one as seen (`{"id"}`), or all of them with an empty body: what is seen is not sent to the channels. |
 | `POST /api/v1/playlist-notices/{notice}/answer` | Answer about one song swapped or gone: `{"answer": "fine" \| "mine", "song": "<id of the song that was>"}`. `fine`: it stays as it is and is not brought up again; `mine` (swapped only): your version goes back in its place, if the service still has it. `outcome`: `fine`, `done`, `added`, `nothing` or `not_there`. |
 | `DELETE /api/v1/playlist-notices/{notice}` | Take one off the list. Nothing changes in the playlist; songs swapped or gone count as fine as they are. |
@@ -1559,6 +1559,11 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/watched` | Keep an eye on one more: a playlist of a connected service, or a link to one. It is read now, so what cannot be read is refused now, with the reason; so is a list that renews itself. Body: `{"service", "playlist"} or {"link"}`. |
 | `DELETE /api/v1/watched/{service}/{playlist}` | Stop keeping an eye on it; its news go too. |
 | `POST /api/v1/watched/look` | Look at all of them now (a background task: GET /tasks/{task}). |
+| `GET /api/v1/folders` | The folders of playlists [kept in sync](sync-playlists#playlists-in-folders): once a day each is read, and a playlist that came to it, or to a folder inside it, gets a sync of its own to a new playlist. `id`, `service`, `folder` (its id there), `name`, `to`, `schedule`, `placing`, `since`, `lastLook`, `waiting` (more than 10 new at once wait for an answer), and `failingSince` and `why` when it could not be read. |
+| `POST /api/v1/folders` | Keep a folder in sync: each playlist in it that has no sync to that service gets one now (`syncs`: their ids). `folder` is an id or a name ("Rock / 90s"). Body: `{"service", "folder", "to", "schedule"?, "placing"?: "folder" or "prefix" or "none"}`. |
+| `POST /api/v1/folders/look` | Look at all of them now (a background task: GET /tasks/{task}). |
+| `POST /api/v1/folders/{folder}/answer` | Answer for the playlists that wait: `{"answer": "yes"}` starts a sync for each, `"no"` leaves them alone for good. |
+| `DELETE /api/v1/folders/{folder}` | Stop keeping it in sync. The syncs it has made stay. |
 | `GET /api/v1/where` | Where is this song? The songs with these words, and in which of your playlists each is, on every connected service: places (service, playlist, name, position, track, readAt; otherVersion: how it is called there when it is a live, a remix...) and missing (the playlists that go with those, a copy or the other side of a sync, and lack it). It looks in what Trackhop has read already, and asks no service: old says how many playlists were read over a month ago. Query: `q=`. |
 | `POST /api/v1/where/refresh` | Read your playlists again for GET /where, on every service or one (a background task: GET /tasks/{task}). On YouTube it takes at most a fifth of the day's quota; the rest waits for the next time. Body: `{"service"?}`. |
 | `POST /api/v1/where/remove` | Take a song out of one playlist, as GET /where names it. The playlist is read again first: without confirm it says what would happen (copies: how many go, for a service that takes every copy; putBackBy: syncs that may put it back; reaches: syncs that take it out of other playlists too); with confirm it is done. 409 when the song is no longer there. Body: `{"service", "playlist", "track": "<id>", "position"?, "confirm"?: true}`. |
@@ -1609,7 +1614,12 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/hopback` | Hopback from real listening or from your libraries: the sources (`source`, `service`, `connector`, the `periods` each can tell (your own server: `all`, and `month`, `half_year` and `year` once a [copy of its counts](#your-servers-play-counts-month-by-month) is a month old), `countsPlays`; a music service's library has `library: true`, its `source` being `library:<service>` where that service's plays are a source too) and every Hopback made (`hopback`), newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from`, `libraries` (what was read of each library, when not all of it), `since` (the day the plays are counted from, for a period of your own server) and `card`. |
 | `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Or from the playlists and liked songs of one or more music services: `{"source": "qobuz"}`, `{"source": "library:spotify,ytmusic"}`, or with the playlists picked, `{"libraries": [{"service": "spotify", "playlists": ["id1", "id2"], "liked": false}, {"service": "ytmusic"}]}` (`playlists` left out: every one you made; the same song on two services counts once). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
 | `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
-| `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
+| `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. `change`, for a month whose plays Last.fm's API or ListenBrainz count: its `plays`, `playsBefore` (the month before), the `difference` and `topArtistBefore`; `null` otherwise. `covered`: what the figures are of, in words (the service, from when to when, plays counted or a ranking). |
+| `GET /api/v1/hopback/left-out` | The songs and artists left out of Hopback and of the all-time stats' lists: `leftOut`, each with `id`, `artist` and `title` (null: the artist, with every song). |
+| `POST /api/v1/hopback/left-out` | Leave one out: `{"artist": "Sleep Sounds"}`, or with a `title` only that song. The Hopbacks already made change too; nothing does on any service. |
+| `DELETE /api/v1/hopback/left-out/{entry}` | Put one back, by its `id`. |
+| `GET /api/v1/hopback/{hopback}/songs` | The songs of a Hopback made from plays, the most played first (`title`, `artists`, `album`, `isrc`), and the `name` its playlist would have. |
+| `POST /api/v1/hopback/{hopback}/playlist` | Save those songs as a playlist: `{"to": "deezer"}` makes a new one on that service, once (`transfer`, as in `/api/v1/transfers`); without `to` only a File playlist (`file`). `name` is the playlist's, if you want your own. |
 | `GET /api/v1/hopback/{hopback}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
 | `GET /api/v1/poster` | A playlist poster's contents: `?service=spotify&playlist=<id or name>&layout=classic` (`minimal`, `bold`). The songs it lists, those you play most first (from the playlist's own server, else the first listening service connected; `fromPlays` marks them), the `lineup` of its most present artists, the `palette` from its cover (`ground`, `groundEnd`, `ink`, `accent`), its header, a `note` on where the plays came from and `coverPrompt`, the words for an image AI. The page draws the poster: **Tools › Playlist poster**. |
 | `GET /api/v1/followed` | The artists you follow, what each is checked for (`releases`, `concerts`, `merch`, `records`) and whether `muted`; whether the look runs on a schedule (`enabled`, `every` day or week), the concerts' `country`, how many notification `channels` take the news, and the `latest` news. |
@@ -1634,7 +1644,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/services/{service}/playlists` | A service's playlists and library entries. |
+| `GET /api/v1/services/{service}/playlists` | A service's playlists and library entries. `folders=1` adds the folders each is in, where they can be read. |
 | `POST /api/v1/services/{service}/playlists` | Make a playlist. |
 | `PATCH /api/v1/services/{service}/playlists/{playlist}` | Rename a playlist. |
 | `DELETE /api/v1/services/{service}/playlists/{playlist}` | Delete a playlist. |
@@ -1700,6 +1710,32 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
 | `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, askParts, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+
+**Web plugins**
+
+These calls, but the first, need a token with full access. More in [Web plugins](web-plugins).
+
+| Call | What it does |
+|---|---|
+| `GET /api/v1/plugins` | The web plugins installed (`id`, `name`, address, `enabled`, what each may do) and those of the Trackhop list. |
+| `POST /api/v1/plugins/find` | Find a plugin by its address, its id or its trackhop.org/plugins link: `{"address": "…"}`. The answer says what it asks, with a `token` valid 15 minutes; `needsAddress` when it runs on a server of yours. |
+| `POST /api/v1/plugins/address` | The address of your server for such a plugin: `{"token": "…", "address": "…"}`. |
+| `POST /api/v1/plugins/install` | Install the plugin found, with the capabilities you allow: `{"token": "…", "allow": ["playlists"], "key": "…"}`, the key only when it needs one. |
+| `POST /api/v1/plugins/refresh` | Check the Trackhop list now (it is checked once a day by itself). |
+| `POST /api/v1/plugins/{id}` | Turn a plugin on or off (`enabled`), change what it may do (`allow`), approve the update that waits (`approve`, its id) or change its `key`. |
+| `DELETE /api/v1/plugins/{id}` | Remove a plugin, with its key and everything it kept. Trackhop Community with reports sent asks for `?reports=delete` or `?reports=leave`. |
+
+**Report a problem**
+
+With the plugin Trackhop Community, the admin only, with full access. More in [Reporting a problem](reporting-a-problem).
+
+| Call | What it does |
+|---|---|
+| `GET /api/v1/community` | Whether the plugin is added and takes reports now, and the reports sent from here with the developer's answer. |
+| `POST /api/v1/community/draft` | The exact text of a report, for you to read, with its `sha256` and a `token` valid 15 minutes. It sends nothing. `{"names": true}` leaves the playlists' names in, `{"log": false}` leaves the log out. |
+| `POST /api/v1/community/send` | Send the text you read, once: `{"token": "…", "sha256": "…", "note": "…"}`, the note if you want one. Answers with the report's code and the day it deletes itself. |
+| `GET /api/v1/community/{code}` | One report sent from here: its text and the developer's answer. |
+| `DELETE /api/v1/community/{code}` | Delete a report from the database, at once. |
 
 **Updates**
 
@@ -1834,7 +1870,19 @@ events there as JSON: `sync.finished` (the sync, and the run with its added and 
 and `backup.finished` (services, failures) unless you choose otherwise; `sync.started`,
 `sync.failed` (a failed run sends both `sync.finished` and `sync.failed`) and `wanted.added` (a run
 to your own server found tracks missing there for the first time: `sync`, `count`, `tracks` as
-`GET /api/v1/wanted` gives them) and `multi.finished` (a multi sync's run ended: `multi` with its id and name, and the totals `ran`, `failed`, `added`, `removed`, `notFound`, `ok`) when you tick them. With a
+`GET /api/v1/wanted` gives them) and `multi.finished` (a multi sync's run ended: `multi` with its id and name, and the totals `ran`, `failed`, `added`, `removed`, `notFound`, `ok`) when you tick them. Three more, off until you tick them, are sent once when the
+thing happens and not again at every sync:
+
+- `signin.expired`: a service ended a sign-in, so its syncs wait for you to sign in again: `service`,
+  `serviceName`, `account` (Trackhop's id for it). Sign-ins are checked twice a day; a sync that fails
+  before that sends `sync.failed`. It comes again only after the sign-in worked once more.
+- `removals.held`: a sync starts to hold removals back for you to confirm, or holds more than before:
+  `sync`, `run`, `count`. Confirm them in the sync's preview, or with `POST /api/v1/syncs/{sync}/run`.
+- `songs.notfound`: songs a sync did not find that its run before had not missed: `sync`, `run`,
+  `count`, `tracks` (`id`, `artist`, `title`, `album`, `isrc`). For a sync to your own server,
+  `wanted.added` tells nearly the same: tick one of the two.
+
+They carry no token, no account name and no address. With a
 secret, `X-Trackhop-Signature: sha256=<hex>` is the HMAC-SHA256 of the body. In Home Assistant, a
 *Webhook* trigger with that address starts an automation (a notification when tracks were not
 found, say); a `rest_command` that POSTs to `/api/v1/syncs/run-all` starts every sync from one.

@@ -82,7 +82,7 @@ object LibraryUploads {
         for (p in picked) {
             val tracks = lib.tracksOf(p)
             if (tracks.isEmpty()) continue
-            out += LocalFilesProvider.importTracks(env, p.name, lib, tracks) to tracks.size
+            out += LocalFilesProvider.importTracks(env, p, lib, tracks) to tracks.size
         }
         for ((name, f) in filters) {
             val tracks = lib.filter(f)

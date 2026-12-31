@@ -121,6 +121,10 @@ data class Settings(
     val watchNotices: Boolean = true,
     /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
     val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
+    /** The folders of playlists kept in sync (sync/FolderSyncs): a playlist added to one gets its sync too. */
+    val keptFolders: List<com.xlollx.songport.sync.KeptFolder> = emptyList(),
+    /** By a File playlist's name, the folders it was in where it came from, the outermost first (LocalFilesProvider). */
+    val fileFolders: Map<String, List<String>> = emptyMap(),
     /** Sync che ha fatto scattare la richiesta di contributo, finche' l'utente non risponde. */
     val supportPromptReport: String? = null,
     /** Richiesta di contributo gia' mostrata e chiusa: non torna piu'. */
@@ -204,6 +208,8 @@ data class Settings(
     val hopbackLibraries: List<com.xlollx.songport.sync.Wrapped.LibraryPick> = emptyList(),
     /** The period last chosen for a Wrapped of listening ([com.xlollx.songport.sync.Listening.Period.key]); "" = a month. */
     val wrappedPeriod: String = "",
+    /** The songs and artists left out of Hopback and of the lifetime stats' lists ([com.xlollx.songport.sync.HopbackLeftOut]). */
+    val hopbackLeftOut: List<com.xlollx.songport.sync.HopbackLeftOut.Entry> = emptyList(),
     /** Hopback's label (the picture shared) on a dark ground, not the paper. */
     val hopbackLabelDark: Boolean = false,
     /** The colour of Hopback's label, by its key (the app's HopbackLabel.INKS); "" = the press's crimson. */

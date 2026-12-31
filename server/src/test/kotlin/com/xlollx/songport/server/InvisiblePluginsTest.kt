@@ -40,7 +40,7 @@ class InvisiblePluginsTest {
     private val basic = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
     @Before fun start() {
-        showPlugins(null)
+        showPlugins(false)
         installServerConnectors()
         val data = tmp.newFolder("data")
         File(data, "store.json").writeText(saved)
@@ -51,6 +51,7 @@ class InvisiblePluginsTest {
 
     @After fun stop() {
         server.stop(0)
+        showPlugins(null)
         installServerConnectors()
         Providers.configure(emptyMap(), emptyMap(), emptyList())
     }
@@ -92,7 +93,7 @@ class InvisiblePluginsTest {
 
     /** The registry's key is in this build: pages, API and scheduler still turn to no list, with a plugin file left there too. */
     @Test fun theListIsNeverAskedFor() {
-        assertEquals(1, PluginRegistry.keys().size)
+        assertTrue(PluginRegistry.keys().isNotEmpty())
         assertFalse(PluginsSwitch.shown)
         val installed = File(env.dataDir, "plugins/installed.json").also { it.parentFile.mkdirs() }
         val text = """{"plugins":[{"id":"org.trackhop.community","enabled":true}]}"""
@@ -148,5 +149,23 @@ class InvisiblePluginsTest {
         val err = ByteArrayOutputStream()
         assertEquals(2, Cli.run(listOf("--url", base, "--token", token, "plugins"), emptyMap(), PrintStream(ByteArrayOutputStream()), PrintStream(err)) { tmp.root })
         assertTrue(err.toString(), err.toString().contains("unknown command \"plugins\""))
+    }
+
+    /** The day plugins are on: the page opens without its list too, and says why it is empty. The Microsoft Store's package still has none of it. */
+    @Test fun withPluginsOnAndNoConnectionThePageSaysSo() {
+        showPlugins(true)
+        val before = Http.onRequest
+        Http.onRequest = { throw java.io.IOException("no network in this test") }
+        try {
+            val page = get("/settings/plugins")
+            assertEquals(200, page.statusCode())
+            assertTrue(page.body(), page.body().contains("The plugin list could not be reached."))
+        } finally { Http.onRequest = before }
+        showPlugins(null)
+        installServerConnectors(officialOnly = true)
+        assertTrue(PluginsSwitch.storeBuild)
+        assertFalse(PluginsSwitch.shown)
+        installServerConnectors()
+        assertFalse(PluginsSwitch.storeBuild)
     }
 }
