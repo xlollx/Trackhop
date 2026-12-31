@@ -168,6 +168,10 @@ internal class PartsPlan(
         val put: (Track) -> Unit, val blocks: (Track) -> Boolean,
         /** Everything the target counts was listed: a track not among it is not there. */
         val whole: Boolean = true,
+        /** Taken out of the target by the person as it did not play ([PlaysAgain.takenOut]): back by their yes alone. */
+        val out: ((Track) -> Boolean)? = null,
+        /** The source's songs not added for such a track, with its id. */
+        val leftOut: MutableMap<String, String> = HashMap(),
     )
 
     /** The songs that this run did not add: refused by the blocklist, or with a track that its server has no more. */
@@ -206,10 +210,14 @@ internal class PartsPlan(
             if (main == null && missing.isNotEmpty()) continue
             val tracks = parts.filter { it.id.isNotBlank() }.map { it to rehydrate(it.track()) }
             if (main == null && tracks.any { (_, t) -> run.blocks(t) }) { blocked += s; continue }
+            // Without that track it would be half a song.
+            if (main == null) tracks.firstOrNull { (_, t) -> !run.listed(t.id) && run.out?.invoke(t) == true }?.let { (p, _) -> run.leftOut[s.id] = p.id }
+            if (s.id in run.leftOut) continue
             for ((p, t) in tracks) {
                 if (run.listed(p.id)) { run.matched += p.id; there(run, s, p.id); continue }
                 if (main != null && missing.isNotEmpty()) continue
                 if (main != null && (run.linked(s, p.id) || p.id in off)) { takenOff[p.id] = p to s; continue }
+                if (run.out?.invoke(t) == true) { run.leftOut[s.id] = p.id; continue }
                 run.put(t)
                 run.matched += p.id
                 if (p.id !in run.toAdd) there(run, s, p.id) else if (s.id in run.presentLinks || s.id in run.addingLinks) adding += s.id to p.id else run.addingLinks[s.id] = p.id
@@ -221,6 +229,7 @@ internal class PartsPlan(
             if (w.name == null || w.parts.any { it !in toCome }) continue
             val t = rehydrate(w.name.track(w.id))
             if (run.blocks(t)) { blocked += rows.filter { it.id in w.parts }; continue }
+            if (run.out?.invoke(t) == true) { w.parts.forEach { run.leftOut[it] = w.id }; continue }
             run.put(t)
             run.matched += w.id
             for (p in w.parts) if (w.id in run.toAdd) run.addingLinks[p] = w.id else run.presentLinks[p] = w.id

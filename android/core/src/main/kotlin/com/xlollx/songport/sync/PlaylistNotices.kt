@@ -59,10 +59,14 @@ object PlaylistNotices {
         SWAPPED(true),
         /** Songs that are no longer there, or no longer play: [Entry.went]. */
         GONE(true),
+        /** What changed in a playlist since it was last sent by link ([LinkUpdates]): put again, it is what there is to tell now. */
+        SENT(true),
         /** Playlists that came to a folder kept in sync ([FolderSyncs]) and got a sync each: [Entry.came], as titles. The entry's playlist is the folder. */
         FOLDER(false),
         /** Playlists of such a folder that wait for a yes, too many to start by themselves: [Entry.came] too. */
-        FOLDER_ASK(true);
+        FOLDER_ASK(true),
+        /** Songs that did not play, kept or taken out by the person, and play again ([PlaysAgain]): [Entry.pairs], each asked about. */
+        AGAIN(true);
 
         val key: String get() = name.lowercase()
         companion object { fun of(key: String?): Kind? = entries.firstOrNull { it.key == key?.lowercase() } }
@@ -104,6 +108,8 @@ object PlaylistNotices {
         val told: Boolean get() = fresh.total == 0
         /** How many songs in all, the ones not kept in full too. */
         val counts: Counts get() = Counts(came.size + more('c'), went.size + more('w'), pairs.size + more('p'))
+        /** The swapped songs, or those that play again, no notice has told yet: the newest are first. */
+        val news: List<Pair> get() = pairs.filter { it.why != UNSURE }.take(fresh.pairs)
         fun more(list: Char): Int = rest.count { it[0] == list }
         fun of(kind: Kind, provider: String, playlistId: String) = this.kind == kind && this.provider == provider && this.playlistId == playlistId
     }
@@ -153,22 +159,22 @@ object PlaylistNotices {
      * Songs dropped from an entry of [kind] and true again because the person undid what they had done: back in
      * it, and no news: nobody is told what they did themselves.
      */
-    fun restore(env: Env, kind: Kind, provider: String, playlistId: String, name: String, went: List<Track>, now: Long = System.currentTimeMillis()) {
-        if (went.isEmpty()) return
+    fun restore(env: Env, kind: Kind, provider: String, playlistId: String, name: String, went: List<Track>, pairs: List<Pair> = emptyList(), now: Long = System.currentTimeMillis()) {
+        if (went.isEmpty() && pairs.isEmpty()) return
         change(env, now) { all ->
             val old = all.firstOrNull { it.of(kind, provider, playlistId) }
             val base = old ?: Entry(UUID.randomUUID().toString().take(13), kind, provider, playlistId, name, now)
-            val next = joined(base, name, emptyList(), went, emptyList(), now)?.copy(fresh = old?.fresh ?: Counts(), seen = old?.seen ?: true, at = old?.at ?: now)
+            val next = joined(base, name, emptyList(), went, pairs, now)?.copy(fresh = old?.fresh ?: Counts(), seen = old?.seen ?: true, at = old?.at ?: now)
             listOfNotNull(next) + all.filter { it !== old }
         }
     }
 
-    /** One song done with ([songId]: for a swapped one, the id of the song that was): it leaves its entry, and an entry with nothing left goes. */
-    fun drop(env: Env, kind: Kind, provider: String, playlistId: String, songId: String) = change(env) { all ->
+    /** One song done with ([songId]: for a swapped one, the id of the song that was): it leaves its entry, and an entry with nothing left goes. [why]: only a pair known in that way ([Pair.why]). */
+    fun drop(env: Env, kind: Kind, provider: String, playlistId: String, songId: String, why: String? = null) = change(env) { all ->
         all.mapNotNull { e ->
             if (!e.of(kind, provider, playlistId)) e else {
                 val left = e.copy(
-                    came = e.came.filter { it.id != songId }, went = e.went.filter { it.id != songId }, pairs = e.pairs.filter { it.was.id != songId },
+                    came = e.came.filter { it.id != songId }, went = e.went.filter { it.id != songId }, pairs = e.pairs.filter { it.was.id != songId || why != null && it.why != why },
                     rest = e.rest - mark('c', songId) - mark('w', songId),
                 )
                 left.copy(fresh = least(left)).takeIf { it.counts.total > 0 }
@@ -194,8 +200,11 @@ object PlaylistNotices {
             Kind.WATCHED -> s.watchNotices
             // The weekly look for songs that no longer play, as it was before this list: who had it on keeps it on.
             Kind.SWAPPED, Kind.GONE -> s.unplayableCheck
+            // Chosen for each link.
+            Kind.SENT -> true
             // Asked for when the folder was chosen: "told to the person" is part of it.
             Kind.FOLDER, Kind.FOLDER_ASK -> true
+            Kind.AGAIN -> s.playsAgain
         }
     }
 
@@ -210,8 +219,14 @@ object PlaylistNotices {
     fun notice(env: Env, of: List<Entry>): Notice? {
         val list = of.filter { !it.told }.ifEmpty { return null }
         // The same playlist watched and with songs gone: one line, not two.
-        val per = list.groupBy { it.provider to it.playlistId }.values.map { l -> l[0].name to Kind.entries.flatMap { k -> l.filter { it.kind == k }.flatMap { words(env, k, it.fresh) } }.joinToString(", ") }
+        val per = list.groupBy { it.provider to it.playlistId }.values.map { l ->
+            // Watched and sent by link too: the same songs, said once.
+            val told = Kind.entries.filter { k -> k != Kind.SENT || l.none { it.kind == Kind.WATCHED } }.flatMap { k -> l.filter { it.kind == k }.flatMap { words(env, k, it.fresh) } }.joinToString(", ")
+            l[0].name to if (l.any { it.kind == Kind.SENT }) env.text("linkup_ask", told) else told
+        }
         val ids = list.map { it.id }
+        // Songs that play again, and nothing else to tell: what is asked, in full.
+        list.singleOrNull()?.takeIf { it.kind == Kind.AGAIN }?.let { return Notice(env.text("notices_kind_again"), PlaysAgain.words(env, it, it.news), ids) }
         per.singleOrNull()?.let { (name, what) -> return Notice(name, listOf(what), ids) }
         val lines = per.take(MAX_LINES).map { (name, what) -> env.text("notices_line", name, what) }
         val more = per.size - lines.size
@@ -223,8 +238,10 @@ object PlaylistNotices {
         Kind.WATCHED -> listOf("notices_new" to n.came, "notices_went" to n.went)
         Kind.SWAPPED -> listOf("notices_swapped" to n.pairs)
         Kind.GONE -> listOf("notices_gone" to n.went)
+        Kind.SENT -> listOf("notices_new" to n.came, "notices_went" to n.went)
         Kind.FOLDER -> listOf("folder_new" to n.came)
         Kind.FOLDER_ASK -> listOf("folder_wait" to n.came)
+        Kind.AGAIN -> listOf("notices_again" to n.pairs)
     }.filter { it.second > 0 }.map { (name, count) -> env.plural(name, count, count) }
 
     /** Nobody is told anything at night: it waits for the morning. */
@@ -293,7 +310,7 @@ object PlaylistNotices {
     }
 
     /** Only what a row shows and what putting a song back needs. */
-    private fun slim(t: Track) = Track(id = t.id, title = t.title, artists = t.artists, album = t.album, durationMs = t.durationMs, isrc = t.isrc, uri = t.uri, explicit = t.explicit, addedAt = t.addedAt)
+    internal fun slim(t: Track) = Track(id = t.id, title = t.title, artists = t.artists, album = t.album, durationMs = t.durationMs, isrc = t.isrc, uri = t.uri, explicit = t.explicit, addedAt = t.addedAt)
 
     // ------------------------------------------------------------------ the file
 

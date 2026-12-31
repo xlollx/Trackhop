@@ -143,11 +143,11 @@ internal fun Web.concertsPage(r: Web.Req) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
-    val intro = """<p class="muted">${th("web_the_upcoming_concerts_of_a_2", keyLine())}</p>"""
+    val about = ToolLook.about(th("web_the_upcoming_concerts_of_a_2", keyLine()))
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
     if (service == null) {
         val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/concerts" class="card">$intro<label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
+        body.append(ToolLook.look("""<form method="get" action="/tools/concerts" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>$about"""))
         return send(r.ex, 200, page(title, body.toString()))
     }
     val lists = runCatching { runBlocking { playlistsOf(service) } }
@@ -169,11 +169,11 @@ internal fun Web.concertsPage(r: Web.Req) {
     val countries = Locale.getISOCountries().map { it to Locale("", it).getDisplayCountry(here) }.sortedBy { it.second }
         .joinToString("") { (c, n) -> """<option value="$c"${if (c == chosen) " selected" else ""}>${h(n)}</option>""" }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    body.append("""<form method="post" action="/tools/concerts" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
+    body.append(ToolLook.look("""<form method="post" action="/tools/concerts" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
 <label>${th("charts_spotify_country")}</label><select name="country">$countries</select>
 ${artistPickFields(r, service, playlist?.id)}
-<p><button>${th("concerts_find")}</button> <a class="button secondary" href="/tools/concerts">${th("web_another_service")}</a></p></form>""")
+<p class="wt-do"><button>${th("concerts_find")}</button> <a class="button secondary" href="/tools/concerts">${th("web_another_service")}</a></p></form>$about"""))
     send(r.ex, 200, page(title, body.toString()))
 }
 
@@ -184,38 +184,38 @@ private fun Web.keyLine(): String = when {
 }
 
 /** The result of a search, as the task's page shows it. */
-private fun concertsHtml(playlist: String, r: Concerts.Result): String = buildString {
-    append("""<p class="muted">${h(playlist)} · ${h(Locale("", r.country).getDisplayCountry(Language.locale))}</p>""")
-    append("""<div class="card">""")
+private fun concertsHtml(playlist: String, r: Concerts.Result): String = ToolLook.look(buildString {
+    append("""<p class="muted wt-all">${h(playlist)} · ${h(Locale("", r.country).getDisplayCountry(Language.locale))}</p>""")
+    append("""<div class="card wt-t1">""")
     ConcertTexts.notes(r).forEach { append("""<p class="muted">${h(it)}</p>""") }
     if (r.quotaHit || r.keyRefused || !r.ticketmaster || r.total > r.artists.size) append("""<p><a href="/settings#ticketmaster">${th("concerts_key_title")}</a></p>""")
     append("</div>")
     val (dated, without) = r.artists.partition { it.events.isNotEmpty() }
-    if (dated.isEmpty()) append("""<div class="card">${th("concerts_none_found")}</div>""")
+    if (dated.isEmpty()) append("""<div class="wt-none"><p>${th("concerts_none_found")}</p></div>""")
     dated.forEach { a ->
-        append("""<div class="card"><h3>${h(a.artist)}</h3><ul>""")
+        append("""<div class="wt-h"><h2 class="wt-t">${h(a.artist)}</h2></div><div class="card wt-l">""")
         a.events.forEach { e ->
             val where = listOf(e.city, e.venue).filter { it.isNotBlank() }.joinToString(" · ")
             // A date without a web link (none given, or not http/https) says its source as plain text.
             val source = (if (e.url.isBlank()) h(e.source.label) else """<a href="${h(e.url)}" rel="noopener noreferrer" target="_blank">${h(ConcertTexts.tickets(e.source, e.url))}</a>""") +
                 e.alsoOn.joinToString("") { l -> """ · <a href="${h(l.url)}" rel="noopener noreferrer" target="_blank">${h(ConcertTexts.tickets(l.source, l.url))}</a>""" }
-            append("""<li><strong>${h(e.date)}${e.time?.let { " " + h(it) } ?: ""}</strong> ${h(where)} · $source</li>""")
+            append("""<div class="wt-s"><b>${h(e.date)}${e.time?.let { " " + h(it) } ?: ""}</b><small>${h(where)}</small><small>$source</small></div>""")
         }
-        append("</ul></div>")
+        append("</div>")
     }
     if (without.isNotEmpty()) {
-        append("""<div class="card"><h3>${thp("concerts_no_dates", without.size, without.size)}</h3><p class="muted">${th("web_search_the_ticket_sites_yourself")}</p><ul>""")
+        append("""<div class="wt-h"><div><h2 class="wt-t">${thp("concerts_no_dates", without.size, without.size)}</h2><small>${th("web_search_the_ticket_sites_yourself")}</small></div></div><div class="card wt-l">""")
         without.forEach { a ->
-            append("""<li>${h(a.artist)}: """)
+            append("""<div class="wt-s"><b>${h(a.artist)}</b><small>""")
             append(a.searches.joinToString(" · ") { l -> """<a href="${h(l.url)}" rel="noopener noreferrer" target="_blank">${h(l.site ?: tx("concerts_official_site"))}</a>""" })
-            append("</li>")
+            append("</small></div>")
         }
-        append("</ul></div>")
+        append("</div>")
     }
-    append("""<p class="muted">${if (r.ticketmaster) th("web_concert_data_from_ticketmaster_and") else th("web_concert_data_from_musicbrainz")}</p>""")
-    if (ConcertTexts.unofficial(r)) append("""<p class="muted">${h(ConcertTexts.UNOFFICIAL)}</p>""")
-    if (ConcertTexts.spotify(r)) append("""<p class="muted">${h(ConcertTexts.SPOTIFY)}</p>""")
-}
+    append("""<p class="muted wt-foot">${if (r.ticketmaster) th("web_concert_data_from_ticketmaster_and") else th("web_concert_data_from_musicbrainz")}</p>""")
+    if (ConcertTexts.unofficial(r)) append("""<p class="muted wt-foot">${h(ConcertTexts.UNOFFICIAL)}</p>""")
+    if (ConcertTexts.spotify(r)) append("""<p class="muted wt-foot">${h(ConcertTexts.SPOTIFY)}</p>""")
+})
 
 /** Settings › Ticketmaster key: the card, and its form's handling. */
 internal fun Web.ticketmasterKeyCard(): String {

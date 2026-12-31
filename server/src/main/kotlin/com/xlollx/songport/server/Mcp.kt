@@ -202,8 +202,11 @@ object Mcp {
                 Param("source_playlist", "string", "The source playlist's name or id (list_playlists), or a link to it."),
                 Param("target_service", "string", "The destination's service."),
                 Param("target_playlist", "string", "The destination playlist's name or id; leave out for a new playlist.", required = false),
+                Param("profile", "string", "Start from this profile's options (list_sync_profiles), under those given here.", required = false),
+                Param("allow_removals", "boolean", "With profile: true, only after the user said yes, lets the sync remove songs as the profile says.", required = false),
             ) + SYNC_OPTIONS, readOnly = false) { a ->
-            Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti())
+            Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues() + a.values("profile"),
+                flags = a.syncFlags() + setOfNotNull("allow-removals".takeIf { a.flag("allow_removals") && a.opt("profile") != null }), multi = a.syncMulti())
         },
         Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, matching rules, order, ratings, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },
@@ -330,7 +333,7 @@ object Mcp {
                 SYNC.copy(required = false, description = "Only this sync (its name or id)."),
             ), readOnly = true) { a -> Call("statistics", values = a.values("days", "sync")) },
         Tool("get_settings", "Read the settings", "The settings Trackhop's page offers.", emptyList(), readOnly = true) { Call("settings") },
-        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, backupKeepDays (days the copies there are kept; 0 for ever), wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), watchedFolder (a folder of the server whose playlist files become File playlists and update them when they change; only read; empty stops it), updatesCheck (true, false), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
+        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, backupKeepDays (days the copies there are kept; 0 for ever), wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), watchedFolder (a folder of the server whose playlist files become File playlists and update them when they change; only read; only inside watchedFolderBase of get_settings, and not at all without one: the user chooses it on the page), updatesCheck (true, false), replaceStars (service ids of Plex accounts, split by commas, whose own star ratings a sync that copies stars may change; empty: none; ask the user first), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->
             // Lidarr's API key is a secret the user types on the page (or the command line): it never goes through an assistant.
             if (a.text("key").equals("lidarrApiKey", ignoreCase = true)) throw Cli.Failure(2, "The Lidarr API key is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr) or with \"trackhop settings set lidarrApiKey ...\".")
@@ -407,11 +410,22 @@ object Mcp {
         }
     }
 
+    /**
+     * Why an assistant may not make [call], or null. What it reads may tell it what to do: it never points Trackhop at a folder of
+     * the server to read, but in the place whoever runs the server set for that (the API checks that it is in there).
+     */
+    private fun pointsAtAFolder(api: Cli.Client, call: Call): String? {
+        if (call.command != "settings" || call.params.firstOrNull() != "set" || !call.params.getOrNull(1).equals("watchedFolder", ignoreCase = true)) return null
+        if ((api.get("settings") as? JsonObject)?.get("watchedFolderBase") != null) return null
+        return "The watched folder is not chosen through an assistant: the user chooses it on the Trackhop page (Services > File). With ${WatchedFolderServer.BASE} set on the server, a folder in there can be chosen here too."
+    }
+
     /** Runs [call] through the command line's commands against [api]: its JSON output, or why it failed. */
     fun run(api: Cli.Client, call: Call): Pair<Boolean, String> {
         val buffer = ByteArrayOutputStream()
         val out = PrintStream(buffer, true, Charsets.UTF_8)
         return try {
+            pointsAtAFolder(api, call)?.let { return false to it }
             val code = CliCommands(api, out, asJson = true).run(call.command, call.params, call.opts)
             val text = buffer.toString(Charsets.UTF_8).trim().ifEmpty { "{}" }
             (code == 0) to text

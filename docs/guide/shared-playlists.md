@@ -1,6 +1,6 @@
 ---
 title: A playlist shared by a group, each on their own service
-description: Share one playlist with friends or family who use different music services (Spotify, TIDAL, Apple Music, YouTube Music, Deezer, your own server), kept in step through a folder you already share, an encrypted ntfy channel or your own Trackhop server. Free and open source, no account.
+description: Share one playlist with friends or family who use different music services (Spotify, TIDAL, Apple Music, YouTube Music, Deezer, your own server), kept in step through an encrypted channel with nothing to set up, a folder you already share or your own Trackhop server. Free and open source, no account.
 ---
 
 # A playlist shared by a group, each on their own service
@@ -11,29 +11,36 @@ on your own service, and Trackhop keeps the copies in step: a song added by one 
 for the others, a song taken out goes from everyone's copy.
 
 There is no public playlist and no server of ours in between. The group's changes travel through
-a **folder you already share** (a Google Drive, Nextcloud or Dropbox folder, or a Syncthing folder),
-through an **encrypted ntfy channel** on ntfy.sh or your own ntfy server, or through **your own
-Trackhop server** (Docker) when one of you runs one.
+an **encrypted channel** (on [ntfy.sh](https://ntfy.sh), a free public service, or on your own ntfy
+server), with nothing to set up and no account; or, if you prefer, through a **folder you already
+share**, or through **your own Trackhop server** (Docker) when one of you runs one.
 
 Only want to show a playlist to someone, not share it? [Send its link](shared-links#send-a-playlist):
-it opens in a browser, on the services that have it.
+it opens in a browser, on the services that have it. And if only you change the playlist and the others
+just want it on their own service, [let them follow it from the link](shared-links#let-others-follow-a-playlist):
+no group, and they stay unnamed if they like.
 
 ## Three ways for the group to meet
 
-The person who creates the group picks one; everyone in the group uses the same.
+The person who creates the group picks one; everyone in the group uses the same. The first is chosen
+for you: if you don't know which to take, leave it.
 
-**A shared folder.** Each member's Trackhop writes one file in the folder and reads everyone
-else's. Who can read the group is who can open the folder: the files are not encrypted, so the
-company that stores the folder (Google, Dropbox, your Nextcloud's host) can read them, as it can
-read anything else you keep there. The invite holds no secret: on its own, it lets nobody in.
-
-**An encrypted ntfy channel.** No folder to share: the changes travel through an
+**An encrypted channel: nothing to set up.** Trackhop makes the group a channel of its own on ntfy.sh;
+you send the invite, the others open it, and that is all. The changes travel through an
 [ntfy](https://ntfy.sh) server, ntfy.sh or one you run yourself. Everything is encrypted on each
-phone before it leaves, with a key only the group has; the server sees messages it cannot read on
-a topic named after that key, never the group's name, its songs or its members. The key travels
-in the invite, so **anyone with the invite can read the group**: send it only to the people you
-are inviting, and not in a public place. The server does see that someone sends and fetches
+phone or computer before it leaves, with a key only the group has; the server sees messages it cannot
+read on a topic named after that key, never the group's name, its songs or its members. The key
+travels in the invite, so **anyone with the invite can read the group**: send it only to the people
+you are inviting, and not in a public place. The server does see that someone sends and fetches
 messages, and from which internet address, as any server you connect to does.
+
+**A shared folder.** Each member's Trackhop writes one file in the folder and reads everyone else's.
+A Google Drive, Dropbox, Nextcloud or Syncthing folder will do, if you can all open it and Trackhop can
+write in it: on Android, one the phone's folder picker lets you choose (when an app's folders are not
+listed there, use the encrypted channel); on Desktop and Docker, any folder of the computer. Who can read the group is who can open
+the folder: the files are not encrypted, so the company that stores the folder can read them, as it can
+read anything else you keep there. The invite holds no secret: on its own, it lets nobody in. On an
+iPhone there is no such folder for Trackhop: use the encrypted channel.
 
 **My Trackhop server.** For someone who runs [Trackhop on Docker](docker) and has set
 *Settings › Advanced › Coordinate with my server* in the app. Creating the group makes a mailbox for
@@ -83,15 +90,16 @@ say) doesn't bring it back.
 
 **Creating the group**
 
-1. *Tools → Shared playlists → Create a group*, or *⋮ → Share with a group* on a sync's card.
+1. *Tools → Shared playlists → Create a group*, or *⋮ → Share with a group* on a sync's card. From
+   Trackhop 2.6 this works on Desktop and Docker too, on the page of the same name.
 2. Pick **your service and your playlist** (the songs it holds become the group's), give the group
    a name and say how the others will see you.
-3. **Choose how the group meets**:
-   - *Shared folder*: pick the folder your group shares, as your phone sees it (in the Drive,
-     Nextcloud or Dropbox app's place in the picker, or the Syncthing folder on the phone).
-   - *Encrypted ntfy channel*: leave the server as it is (ntfy.sh), or put the address of your
-     own ntfy server. If it needs sign-in, tick *This server needs sign-in* and enter your access
-     token (`tk_…`), or your user name and password there.
+3. **Choose how the group meets**, or leave it as it is:
+   - *Nothing to set up* (already chosen): an encrypted channel on ntfy.sh. With *Use another ntfy
+     server* you put the address of your own; if it needs sign-in, enter your access token
+     (`tk_…`), or your user name and password there.
+   - *Shared folder*: pick the folder your group shares, as your phone sees it. On Desktop, write
+     the folder's path; on Docker, a folder the server's administrator has given to the container.
    - *My Trackhop server*: offered when *Coordinate with my server* has your server's address and
      API token. The token stays on your phone; only the group's key goes in the invite.
 4. On the group's page, **send the invite**: the others scan the QR code with their phone's camera,
@@ -122,6 +130,9 @@ say) doesn't bring it back.
   run of whoever added it, or at once with their **Sync now**. Songs taken out wait for the usual
   run. A sync you set to run less often, or at a time of day, is left as you chose.
 - **Invite**: the QR code and the link, to add someone else.
+- **Songs from a Telegram chat** (curators): a chat you write songs in feeds the group. Write a
+  title there, or send a link, and the song goes into your playlist and from there to everybody,
+  each on their own service. The others need no Telegram. [How it works](chat-to-playlist#a-chat-that-feeds-a-group).
 - **Members**: who is in the group, on which service, and their role. The creator changes roles
   here.
 - **Who changed what**: the group's log, newest first.
@@ -152,8 +163,12 @@ and stays as it is on your service. Each playlist inside works like a shared pla
 - An ntfy server keeps messages only for some hours. So each member's Trackhop sends the whole
   group again from time to time, followers' too: someone whose phone was off for days catches up
   completely as soon as any other member's Trackhop syncs.
-- ntfy.sh limits how much each person can send in a day. That is plenty for a group playlist of
-  ordinary size; for a very large one, use your own ntfy server or a shared folder.
+- ntfy.sh takes about 250 messages a day from each internet connection. A group sends only what
+  changed, usually one message for a run, so ordinary playlists stay far from that. When it is
+  reached, the group's page says so, and until when: **nothing is lost**, the changes wait and go out
+  by themselves. A very large playlist (from about two thousand songs) is sent in parts, over some days; for one
+  like that your own ntfy server, a folder or a Trackhop server is quicker.
+- Trackhop 2.6 and older versions work together in one group.
 - An ntfy server that needs sign-in: each member enters their own access token or user name and
   password, when joining or later on the group's page (*Sign-in to the ntfy server*). They stay on
   that phone and never go in the invite, which only says the server needs sign-in; give each member

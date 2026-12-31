@@ -703,6 +703,9 @@ object Matcher {
     /** Several names in one field: "A, B", "A; B" (Navidrome), "A & B", "A + B", "A / B", "A x B", "A and B", "A、B". */
     private val FIELD_SPLIT = Regex("""\s*[,;、，]\s*|\s+(?:&|\+|/|x|and)\s+""", RegexOption.IGNORE_CASE)
 
+    /** Whether [field] holds a sign that parts the names of several artists. */
+    internal fun partsNames(field: String): Boolean = FIELD_SPLIT.containsMatchIn(field) || FIELD_CREDIT.containsMatchIn(field)
+
     /**
      * Bands whose name reads as several people. Most are told by their "the" ("Bob Marley & The
      * Wailers", "Tyler, The Creator": a name after the first one that starts with "the" keeps the

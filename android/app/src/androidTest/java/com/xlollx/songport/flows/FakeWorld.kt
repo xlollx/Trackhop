@@ -32,6 +32,8 @@ object FakeWorld {
     val missing = ConcurrentHashMap<String, Set<String>>()
     /** Track ids that a playlist counts and does not list: a video made private, a page that did not come. */
     val hidden: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    /** What the services say of a song by its id; empty: they have no such lookup. */
+    @Volatile var offers: Map<String, com.xlollx.songport.providers.Offer> = emptyMap()
     /** What is put in is listed as no longer playing. */
     @Volatile var deadOnceIn = false
     /** While set, reading a playlist's tracks waits for it (suspended, no thread held): syncs stay running until the test lets them go. */
@@ -90,6 +92,8 @@ object FakeWorld {
     /** Songs a service has beside the ones all of them share, by provider id: found by title and, on the personal server, by artist. */
     val extra = ConcurrentHashMap<String, List<Track>>()
 
+    /** What Jellyfin lists as its own songs (Tools > MusicBrainz tags, Synced lyrics); null: it gives none, and finds songs by title only. */
+    @Volatile var library: List<com.xlollx.songport.providers.LyricsSong>? = null
     /** Who can open a playlist, by its id (true: everyone); empty: the services do not say and cannot change it, as in the seed. */
     val visible = ConcurrentHashMap<String, Boolean>()
 
@@ -101,7 +105,7 @@ object FakeWorld {
     val madeIn = ConcurrentHashMap<String, List<String>>()
 
     fun reset() {
-        plays = emptyList(); extra.clear(); visible.clear()
+        plays = emptyList(); extra.clear(); library = null; visible.clear(); offers = emptyMap()
         folders.clear(); madeIn.clear(); com.xlollx.songport.ui.FolderShelf.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
@@ -210,6 +214,10 @@ class FakeProvider(
     override val makesFolders: Boolean get() = serviceId == "deezer" && FakeWorld.folders.isNotEmpty()
     override val canSetCover: Boolean get() = covers
     override suspend fun setPlaylistCover(ctx: Env, playlistId: String, jpeg: ByteArray) { FakeWorld.coversSet += id to playlistId }
+    private val library get() = FakeWorld.library.takeIf { serviceId == "jellyfin" }
+    override val matchesByMbid: Boolean get() = library != null
+    override suspend fun librarySongs(ctx: Env, onProgress: (Int) -> Unit): List<Track> = library.orEmpty().map { it.track }
+    override suspend fun lyricsSongs(ctx: Env, onProgress: (Int) -> Unit) = library.orEmpty()
     /** Jellyfin takes lyrics through its API (Tools › Synced lyrics, from 1.18). */
     override val lyricsSupport: com.xlollx.songport.providers.LyricsSupport
         get() = if (serviceId == "jellyfin") com.xlollx.songport.providers.LyricsSupport.SERVER_API else com.xlollx.songport.providers.LyricsSupport.NONE
@@ -274,6 +282,8 @@ class FakeProvider(
     }
 
     override suspend fun track(ctx: Env, trackId: String): Track? = catalogue().firstOrNull { it.id == trackId }
+
+    override suspend fun offers(ctx: Env, ids: Collection<String>) = FakeWorld.offers.takeIf { it.isNotEmpty() }?.let { o -> ids.associateWith { o[it] ?: com.xlollx.songport.providers.Offer.UNKNOWN } }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
         if (serviceId == "youtube" && synchronized(FakeWorld) { FakeWorld.youtubeSearches-- } <= 0) {

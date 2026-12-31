@@ -197,6 +197,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                             ?.let { Diagnostics.log(ctx, "notify", "${c.name} (${c.kind.label}): $it") }
                     }
                     if (!networkGone && !requeued) MusicChatWorker.afterRun(ctx, job, report)
+                    if (!networkGone && !requeued) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LinkUpdates.afterRun(ctx.env, job, report) }
                 } finally {
                     val again = SyncState.turn {
                         val stopped = job.id in SyncState.stopping.value
@@ -300,19 +301,22 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
 /**
  * The weekly look at the user's playlists ([PlaylistCheck]), or one asked for now ([ASKED]): what it finds
- * goes in the list of the playlists' news, whose one notice tells it. Cut short by Android, it goes on
+ * goes in the list of the playlists' news, whose one notice tells it. With it, the songs that did not play and
+ * that the person kept or took out are looked for again ([PlaysAgain]), also where the look itself is off. Cut short by Android, it goes on
  * from the playlist it had come to.
  */
 class UnplayableWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val asked = inputData.getLong(ASKED, 0)
-        val r = try {
+        // Without the general look, only the songs the person made a choice about are looked for.
+        val r = if (asked == 0L && !PlaylistCheck.on(ctx.env)) null else try {
             PlaylistCheck.run(ctx.env, all = asked > 0, now = if (asked > 0) asked else System.currentTimeMillis()) { p, name -> progress.value = if (name.isEmpty()) p.label(ctx.env) else name }
         } finally {
             progress.value = null
         }
-        return if (r.nothingRead && r.failed.all { isTransientNetwork(it) }) Result.retry() else Result.success()
+        val again = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PlaysAgain.look(ctx.env) }
+        return if (r != null && r.nothingRead && r.failed.all { isTransientNetwork(it) } || again.nothingRead && again.failed.all { com.xlollx.songport.net.NetError.isNetwork(it) }) Result.retry() else Result.success()
     }
 
     companion object {
@@ -543,10 +547,10 @@ object Scheduler {
         WorkManager.getInstance(ctx).enqueueUniqueWork("$PLAY_HISTORY_WORK-now", ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
-    /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */
+    /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni; c'è anche solo per i brani da cercare ancora ([PlaysAgain]). */
     fun applyUnplayable(ctx: Context, ask: Boolean = true): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
-        if (!Store.get(ctx).data.settings.unplayableCheck) {
+        if (!Store.get(ctx).data.settings.unplayableCheck && !PlaysAgain.needed(ctx.env)) {
             wm.cancelUniqueWork(UNPLAYABLE_WORK)
             return@synchronized
         }

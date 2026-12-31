@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.foundation.layout.heightIn
 import android.content.Context
 import android.telephony.TelephonyManager
 import androidx.compose.foundation.clickable
@@ -22,8 +23,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -67,7 +66,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 /** The search going on and the last one found, kept while the app runs: another tab and back, or the screen turned, keeps it. */
-private object ConcertsKept {
+internal object ConcertsKept {
     val work = KeptWork<Concerts.Result>()
 }
 
@@ -126,7 +125,6 @@ internal fun ConcertsPage(snackbar: SnackbarHostState, onNewSync: (com.xlollx.so
         }
     }
 
-    Text(stringResource(R.string.concerts_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     PlaylistSource(stringResource(R.string.editor_playlist), null, snackbar, memory = "concerts") {
         if (it == null || it.playlist.id != k.key) k.clear()
         pick = it
@@ -136,7 +134,7 @@ internal fun ConcertsPage(snackbar: SnackbarHostState, onNewSync: (com.xlollx.so
     RangePicker(range) { range = it; Concerts.saveRange(ctx.env, it); k.clear() }
     val busy = k.running
     val progress = k.progress
-    Button(onClick = { run() }, enabled = pick != null && !busy && choice.ready, modifier = Modifier.fillMaxWidth()) {
+    Button(onClick = { run() }, enabled = pick != null && !busy && choice.ready, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         if (busy) { CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
         Text(if (pick == null) stringResource(R.string.concerts_find) else artistsAction(artists, choice, LookupCaps.CONCERTS, R.string.concerts_find, R.plurals.concerts_find_for, R.string.concerts_find_top))
     }
@@ -152,16 +150,10 @@ internal fun ConcertsPage(snackbar: SnackbarHostState, onNewSync: (com.xlollx.so
             if (r.total > r.artists.size) add(stringResource(R.string.artists_capped, r.artists.size, r.total))
             add(stringResource(if (Concerts.ticketOneGap(r.country) && !r.ticketOneRead) R.string.concerts_coverage_it else R.string.concerts_coverage))
         }
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
-                if (r.quotaHit || r.keyRefused || !r.ticketmaster) {
-                    TextButton(onClick = { keyOpen = true }) { Text(stringResource(R.string.concerts_key_title)) }
-                }
-            }
-        }
+        notes.forEach { PageNote(it) }
+        if (r.quotaHit || r.keyRefused || !r.ticketmaster) TextButton(onClick = { keyOpen = true }) { Text(stringResource(R.string.concerts_key_title)) }
         val dated = r.artists.filter { it.events.isNotEmpty() }
-        if (dated.isEmpty()) Text(stringResource(R.string.concerts_none_found), style = MaterialTheme.typography.bodyMedium)
+        if (dated.isEmpty()) ToolNothing(null, stringResource(R.string.concerts_none_found))
         // A long list can be searched by name, both the artists with dates and those without.
         var query by rememberSaveable { mutableStateOf("") }
         if (r.artists.size > 5) ArtistSearchField(query) { query = it }
@@ -176,6 +168,7 @@ internal fun ConcertsPage(snackbar: SnackbarHostState, onNewSync: (com.xlollx.so
         UnofficialSourcesNote(r)
     }
     if (r == null && !busy) TextButton(onClick = { keyOpen = true }) { Text(stringResource(R.string.concerts_key_title)) }
+    ToolAbout(stringResource(R.string.concerts_intro))
 }
 
 @Composable
@@ -186,7 +179,7 @@ internal fun CountryPicker(country: String, onPick: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.concerts_country) + ": " + Locale("", country).getDisplayCountry(here), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.concerts_country) + ": " + Locale("", country).getDisplayCountry(here), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Icon(Icons.Filled.ArrowDropDown, null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -226,18 +219,18 @@ private fun ArtistDatesCard(a: Concerts.ArtistDates, snackbar: SnackbarHostState
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val images = remember { discoverImagesOn(ctx) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    PageCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ArtistTitle(a.artist)
             a.events.forEachIndexed { i, e ->
-                if (i > 0) HorizontalDivider()
+                if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                 Column(Modifier.fillMaxWidth().clickable(enabled = e.url.isNotBlank()) { openUrl(ctx, e.url) }.padding(vertical = 2.dp)) {
                     if (images && e.image.isNotBlank()) {
                         DiscoverImage(e.image, 160.dp, 90.dp)
                         if (e.imageCredit.isNotBlank()) Text(e.imageCredit, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text(dateText(e), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                    Text(listOf(e.city, e.venue).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                    Text(dateText(e), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text(listOf(e.city, e.venue).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     // One button per ticket site and the calendar, wrapping onto new lines: a row of them
                     // squeezed the first label to one letter a line (11/11 report).
                     FlowRow(verticalArrangement = Arrangement.Center) {
@@ -264,15 +257,15 @@ private fun ArtistDatesCard(a: Concerts.ArtistDates, snackbar: SnackbarHostState
 private fun NoDatesCard(artists: List<Concerts.ArtistDates>) {
     val ctx = LocalContext.current
     var open by rememberSaveable { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+    PageCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().clickable { open = !open }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(pluralStringResource(R.plurals.concerts_no_dates, artists.size, artists.size), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(stringResource(R.string.concerts_no_dates_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (open) artists.forEach { a ->
-                HorizontalDivider()
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                 ArtistTitle(a.artist, small = true)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     a.searches.forEach { l ->

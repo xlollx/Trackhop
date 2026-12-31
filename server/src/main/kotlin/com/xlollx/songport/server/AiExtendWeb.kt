@@ -64,21 +64,24 @@ internal fun Web.aiExtendCard(r: Web.Req, config: AiClient.Config?): String {
     val chosen = r.query["extend"]?.let { id -> services.firstOrNull { it.id == id } }
     if (chosen == null) {
         val opts = services.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        return """<h2 id="extend">${th("web_extend_a_playlist")}</h2><form method="get" action="/tools/ai#extend" class="card"><p class="muted">${th("web_more_songs_in_the_same_spirit")}</p><label>${th("editor_provider")}</label><select name="extend">$opts</select><p><button class="secondary">${th("diy_next")}</button></p></form>"""
+        return extendRow("""<form method="get" action="/tools/ai#extend" class="card wt-form"><label>${th("editor_provider")}</label><select name="extend">$opts</select><p class="wt-do"><button class="secondary">${th("diy_next")}</button></p></form>""", open = false)
     }
     val lists = runCatching { runBlocking { chosen.playlists(env).filter { it.ownedByMe } } }.getOrElse {
-        return """<h2 id="extend">${th("web_extend_a_playlist")}</h2><div class="card err">${h(chosen.label(env))}: ${h(it.message)}</div>"""
+        return extendRow("""<div class="card err">${h(chosen.label(env))}: ${h(it.message)}</div>""", open = true)
     }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    return """<h2 id="extend">${th("web_extend_a_playlist")}</h2><form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="extend"><input type="hidden" name="service" value="${h(chosen.id)}">
+    return extendRow("""<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="extend"><input type="hidden" name="service" value="${h(chosen.id)}">
 <label>${th("web_playlist_on", h(chosen.label(env)))}</label><select name="playlist" data-find required>$opts</select>
 <label>${th("web_what_to_add_optional")}</label><textarea name="description" rows="2" placeholder="${th("web_leave_empty_for_more_of_the")}"></textarea>
 <label>${th("web_how_many_songs")}</label><input type="text" name="count" value="10" inputmode="numeric">
 <label class="check"><input type="radio" name="into" value="end" checked> ${th("web_add_them_at_the_end_of")}</label>
 ${if (chosen.canCreatePlaylists) """<label class="check"><input type="radio" name="into" value="new"> ${th("web_into_a_new_playlist")}</label>""" else ""}
-<p class="muted">${th("web_the_names_of_the_songs_already", h(config.vendor.label), h(chosen.label(env)))}</p>
-<p><button>${th("web_extend")}</button> <a href="/tools/ai#extend">${th("web_another_service")}</a></p></form>"""
+<p class="wt-do"><button>${th("web_extend")}</button> <a class="button secondary" href="/tools/ai#extend">${th("web_another_service")}</a></p>
+<p class="muted">${th("web_the_names_of_the_songs_already", h(config.vendor.label), h(chosen.label(env)))}</p></form>""", open = true)
 }
+
+private fun extendRow(card: String, open: Boolean): String =
+    ToolLook.fold("extend", "list-add", tx("web_extend_a_playlist"), tx("web_more_songs_in_the_same_spirit"), card, open)
 
 /** Starts an extension as a background task; the task's id, or an error in words. */
 internal fun Web.startAiExtend(serviceId: String, playlistId: String, description: String, count: Int, intoNew: Boolean, newName: String?): Result<Tasks.Task> = runCatching {

@@ -1,6 +1,7 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -8,11 +9,13 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.AndroidEnv
+import com.xlollx.songport.sync.AfterPutBack
 import com.xlollx.songport.sync.LateRuns
 import com.xlollx.songport.sync.PlaylistHistory
 import com.xlollx.songport.sync.RunCopies
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.ui.LATE_CARD_TAG
+import com.xlollx.songport.ui.UNDO_LEFT_TAG
 import com.xlollx.songport.ui.UNDO_RUN_GO_TAG
 import com.xlollx.songport.ui.UNDO_RUN_PAUSE_TAG
 import com.xlollx.songport.ui.UNDO_RUN_TAG
@@ -85,6 +88,42 @@ class UndoRunFlowTest : FlowTest() {
         waitText(s(R.string.time_machine_same), ms = 30_000)
         snapshot("undo-4-done-light")
     }
+
+    /** The Syncs page, opened again as after the app was closed: which syncs are off since then, until the person answers. */
+    private fun left(name: String) {
+        store.update { it.copy(undoPauses = listOf(AfterPutBack.Paused(setOf("undo"), "Workout", 1L)), jobs = it.jobs.map { j -> if (j.id == "undo") j.copy(enabled = false) else j }) }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitFor("the syncs left paused", 30_000) { shown(UNDO_LEFT_TAG) }
+        compose.waitForIdle(); snapshot("undo-5-paused-$name")
+    }
+
+    @Test fun theSyncsLeftPausedAreAskedAbout() {
+        ran(); left("light")
+        remade()
+        waitFor("still there") { shown(UNDO_LEFT_TAG) }
+        click(s(R.string.undo_left_on))
+        waitFor("on again") { store.job("undo")?.enabled == true }
+        waitFor("no line") { !shown(UNDO_LEFT_TAG) }
+        left("light")
+        click(s(R.string.undo_left_off))
+        waitFor("no line") { !shown(UNDO_LEFT_TAG) }
+        assertFalse(store.job("undo")!!.enabled)
+    }
+
+    /** A copy that lacks two songs: no button that takes songs out. */
+    private fun holes(name: String) {
+        RunCopies.dir(env).listFiles { f -> f.name.endsWith(".json") }!!.forEach { f -> f.writeText(f.readText().replace("\"count\":", "\"unread\":2,\"count\":")) }
+        launch(tabIntent(MainActivity.TAB_LOG))
+        press(UNDO_RUN_TAG)
+        waitText(s(R.string.time_machine_missing), substring = true, ms = 30_000)
+        assertFalse(shown(UNDO_RUN_GO_TAG))
+        assertTrue("nothing is said to be taken out", compose.onAllNodes(hasText(s(R.string.undo_removed, 6))).fetchSemanticsNodes().isEmpty())
+        compose.waitForIdle(); snapshot("undo-6-holes-$name")
+    }
+
+    @Test fun aCopyWithHolesTakesNothingOut() { ran(); RunCopies.bytes(env); holes("light") }
+    @Test fun bothInTheDark() { ran(); RunCopies.bytes(env); theme("DARK"); left("dark"); holes("dark") }
+    @Test fun bothAtTwiceTheText() { ran(); RunCopies.bytes(env); big(); left("de-200"); holes("de-200") }
 
     @Test fun leftOnTheSyncStaysOn() {
         ran()

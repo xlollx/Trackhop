@@ -222,6 +222,33 @@ class PartsByThemselvesTest {
         assertEquals(10, listA.size); assertEquals(9, listB.size)
     }
 
+    /** Out of the playlist as they did not play ([PlaysAgain]): back by the person's yes alone, also when they are one song. */
+    private fun takeOut(vararg ids: String) {
+        PlaysAgain.remember(env, b.id, "p", "p", parts.filter { it.id in ids }.map { it to 8 }, removed = true)
+        listB.removeAll { it.id in ids }
+    }
+
+    @Test fun tracksTakenOutAsTheyDidNotPlayStayOut() {
+        for (gone in listOf(listOf("b-1", "b-2"), listOf("b-1"), listOf("b-2"))) for (mirror in listOf(false, true)) {
+            tearDown(); start("spa", "jellyfin")
+            one().let { env.store.upsertJob(it.copy(mirrorRemovals = mirror)) }
+            assertEquals(2, run().added)
+            takeOut(*gone.toTypedArray())
+            val r = run()
+            assertEquals("$gone $mirror", 0, r.added + r.removed); assertEquals(10 - gone.size, listB.size)
+            env.store.update { it.copy(pairStates = emptyMap(), presentUnlisted = emptyMap(), reports = emptyList()) }
+            val later = run()
+            assertEquals("$gone $mirror, nothing known of the last run: ${ids(later.addedTracks)}", 0, later.added)
+            assertTrue(later.notes.toString(), later.notes.any { "taken_out" in it || "taken out" in it })
+        }
+    }
+
+    @Test fun oneWithATrackTakenOutIsNeitherDoneNorOffered() {
+        listB += parts[0]; takeOut("b-1")
+        one()
+        assertEquals(0, run().added); assertTrue(done().isEmpty()); assertEquals(0, asks()); assertEquals(8, listB.size)
+    }
+
     /** The undo list goes with a backup. */
     @Test fun keptByABackup() {
         one(); run()

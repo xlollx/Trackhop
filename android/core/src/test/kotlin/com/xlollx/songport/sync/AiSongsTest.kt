@@ -2,7 +2,9 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
@@ -57,11 +59,12 @@ class AiSongsTest {
         for (other in listOf("Velvet Echo", "Velvet Echoes Tribute", "Velvet", "Echoes", "Velvet Echoes Orchestra")) assertNull(other, why(other))
     }
 
-    @Test fun aNameThatCouldBeAnybodysIsNotCounted() {
+    @Test fun aNameThatCouldBeAnybodysIsLeftOut() {
         assertNull("too short", why("Nox"))
         assertNull("two artists of the list have it", why("Twin Name"))
         assertEquals("one word", Why.SAME_NAME, why("Northlight"))
-        assertFalse(Why.SAME_NAME.counted)
+        assertTrue(Why.SAME_NAME.toCheck && Why.NAME.toCheck)
+        assertEquals("only an id is sure", listOf(Why.ID), Why.entries.filter { it.sure })
     }
 
     @Test fun aGuestDoesNotMakeTheSongTheirs() {
@@ -74,7 +77,7 @@ class AiSongsTest {
         assertEquals(Why.NAME, why("Velvet Echoes", "Real Singer"))
         assertEquals(Why.NAME, why("Velvet Echoes, Real Singer"))
         assertEquals(Why.ID, why("Velvet Echoes", "Real Singer", ids = listOf("id1", "r")))
-        assertFalse(Why.GUEST.counted)
+        assertFalse(Why.GUEST.sure || Why.GUEST.toCheck)
     }
 
     @Test fun fewerIdsThanArtistsAreToldByTheName() {
@@ -117,9 +120,10 @@ class AiSongsTest {
         }
     }
 
+    private fun ai(id: String) = t(id, "Velvet Echoes", ids = listOf("id1"))
     private fun service() = Service().apply {
-        lists["A"] = mutableListOf(t("a1", "Real Singer"), t("ai1", "Velvet Echoes"), t("a2", "Someone"), t("ai1", "Velvet Echoes"), t("g1", "Someone", "Velvet Echoes"))
-        lists["B"] = mutableListOf(t("ai1", "Velvet Echoes"), t("ai2", "Velvet Echoes"), t("n1", "Northlight"), t("b1", "Someone"))
+        lists["A"] = mutableListOf(t("a1", "Real Singer"), ai("ai1"), t("a2", "Someone"), ai("ai1"), t("g1", "Someone", "Velvet Echoes"))
+        lists["B"] = mutableListOf(ai("ai1"), ai("ai2"), t("n1", "Northlight"), t("b1", "Someone"))
         lists["C"] = mutableListOf(t("c1", "Someone"))
     }
 
@@ -129,7 +133,8 @@ class AiSongsTest {
     @Test fun aSongIsCountedOnceInHoweverManyPlaylists() {
         val r = service().look()
         assertEquals(8, r.songs)
-        assertEquals("the two by the artist listed; not the guest, not the one with the same name", 2, r.counted(emptySet()))
+        assertEquals("the two by the artist listed; not the guest, not the one with the same name", 2, r.sure(emptySet()))
+        assertEquals("the one with the same name", 1, r.toCheck(emptySet()))
         assertEquals(listOf("A", "B"), r.found(emptySet()).map { it.id })
         assertEquals(listOf("ai1", "g1"), r.found(emptySet())[0].found.map { it.track.id })
         assertEquals("3 songs of C are none", 3, r.parts.size)
@@ -150,11 +155,11 @@ class AiSongsTest {
         val s = service(); val r = s.look()
         AiSongs.notAi(env.store, listOf("Velvet Echoes"))
         val notAi = env.store.data.settings.aiNotAi.toSet()
-        assertEquals(0, r.counted(notAi))
+        assertEquals(0, r.sure(notAi))
         assertEquals(listOf("n1"), r.found(notAi).flatMap { p -> p.found.map { it.track.id } })
-        assertEquals("a new look too", 0, s.look(anew = true).counted(notAi))
+        assertEquals("a new look too", 0, s.look(anew = true).sure(notAi))
         AiSongs.aiAfterAll(env.store, listOf("Velvet Echoes"))
-        assertEquals(2, r.counted(env.store.data.settings.aiNotAi.toSet()))
+        assertEquals(2, r.sure(env.store.data.settings.aiNotAi.toSet()))
     }
 
     // ---------------------------------------------------------------- goes on where it was
@@ -165,7 +170,7 @@ class AiSongsTest {
         try { s.look(); fail() } catch (e: CancellationException) { }
         val half = AiSongs.last(env, s)!!
         assertEquals(0L, half.ended)
-        assertEquals("what was read is shown", 2, half.counted(emptySet()))
+        assertEquals("what was read is shown", 2, half.sure(emptySet()))
         s.reads.clear(); s.onRead = {}
         val r = s.look()
         assertEquals("only what was left", listOf("C"), s.reads)
@@ -228,13 +233,13 @@ class AiSongsTest {
         assertEquals(listOf("a1", "a2", "g1"), s.ids("A"))
         assertEquals(listOf("ai1", "n1", "b1"), s.ids("B"))
         val now = AiSongs.last(env, s)!!
-        assertEquals("still one, in B", 1, now.counted(emptySet()))
+        assertEquals("still one, in B", 1, now.sure(emptySet()))
         assertEquals(7, now.songs)
         assertEquals(2, now.change!!.songs)
         assertEquals(2, s.undo())
         assertEquals(listOf("a1", "ai1", "a2", "ai1", "g1"), s.ids("A"))
         assertEquals(listOf("ai1", "ai2", "n1", "b1"), s.ids("B"))
-        assertEquals(2, AiSongs.last(env, s)!!.counted(emptySet()))
+        assertEquals(2, AiSongs.last(env, s)!!.sure(emptySet()))
         assertNull(AiSongs.last(env, s)!!.change)
         assertEquals("once", 0, s.undo())
         assertEquals(5, s.ids("A").size)
@@ -254,6 +259,15 @@ class AiSongsTest {
         assertEquals(fix, LibraryTools.lastUnplayableFix(env, s, "A"))
         s.undo()
         assertEquals(fix, LibraryTools.lastUnplayableFix(env, s, "A"))
+    }
+
+    @Test fun aSongTakenOutHereIsNotOneThatStoppedPlaying() {
+        val s = service(); s.look()
+        s.out(mapOf("A" to setOf("ai1")))
+        assertEquals("nothing to ask about later", emptyList<PlaysAgain.Song>(), PlaysAgain.songs(env))
+        assertNull("nor for a sync to hold back", PlaysAgain.takenOut(env, s.id, "A"))
+        s.undo()
+        assertEquals(emptyList<PlaysAgain.Song>(), PlaysAgain.songs(env))
     }
 
     @Test fun movedToANewPlaylistAndBack() {
@@ -308,7 +322,7 @@ class AiSongsTest {
 
     @Test fun blockingAnArtistIsOnceAndUndoable() {
         val s = service(); val r = s.look()
-        val songs = r.found(emptySet()).flatMap { it.found }.filter { it.why.counted }
+        val songs = r.found(emptySet()).flatMap { it.found }.filter { it.why.sure }
         val new = AiSongs.block(env.store, songs.map(AiSongs::artist))
         assertEquals(listOf("Velvet Echoes"), new.map { it.toString() })
         assertTrue(Blocklist.checker(env.store.data.settings).blocks(t("x", "Velvet Echoes")))
@@ -318,5 +332,151 @@ class AiSongsTest {
     @Test fun theArtistIsNamedAsThePersonKnowsThem() {
         assertEquals("New Name", AiSongs.artist(AiSongs.judge(t("1", "New Name", ids = listOf("id1")), list)!!))
         assertEquals("Velvet Echoes", AiSongs.artist(AiSongs.judge(t("1", "Real Singer", "Velvet Echoes"), list)!!))
+    }
+
+    // ---------------------------------------------------------------- what the review of 31/12 found
+
+    @Test fun twoArtistsInOneFieldAreNotAnArtistWithBothNames() {
+        val luna = AiArtists.parse("""{"updated":"1","artists":[{"spotify":"l","name":"Luna Nova"},{"spotify":"m","name":"Amber, Slate & Co"}]}""")!!
+        fun j(vararg a: String) = AiSongs.judge(t("1", *a), luna)?.why
+        for (two in listOf("Luna, Nova", "Luna & Nova", "Luna / Nova", "Luna; Nova")) { assertNull(two, j(two)); assertNull("$two, a guest", j("Real Singer", two)) }
+        assertEquals(Why.NAME, j("Luna Nova"))
+        assertEquals("a name that has the comma itself", Why.NAME, j("amber, slate & co"))
+    }
+
+    @Test fun whatIsDoneIsKeptAfterEachPlaylistForItsUndo() {
+        val s = service(); s.look()
+        val kept = ArrayList<List<String>>()
+        s.onRead = { kept += AiSongs.last(env, s)!!.change?.taken.orEmpty().map { it.id } }
+        s.out(mapOf("A" to setOf("ai1"), "B" to setOf("ai1", "ai2")))
+        assertTrue("$kept: cut off in B, what left A has its undo", kept.last().contains("A"))
+    }
+
+    @Test fun theUndoCountsOnlyWhatCameBack() {
+        val s = service(); s.look()
+        s.out(mapOf("A" to setOf("ai1"), "B" to setOf("ai2")))
+        // Put back by another hand: that of A has nothing left to undo.
+        env.keyValues("unplayable_fixes").let { kv -> kv.keys.filter { "|A|" in it }.forEach { kv[it] = "" } }
+        assertEquals(1, s.undo())
+        assertEquals(listOf("a1", "a2", "g1"), s.ids("A"))
+    }
+
+    @Test fun movedWhereItCannotBeSeenNothingIsRemoved() {
+        for (new in listOf(true, false)) {
+            val s = service(); s.look()
+            var wrote = false
+            val into = object : Service() {
+                override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { super.addTracks(ctx, playlistId, tracks); wrote = true }
+                override suspend fun tracks(ctx: Env, playlistId: String): List<Track> { if (wrote && playlistId !in setOf("A", "B")) throw ProviderException("not now"); return super.tracks(ctx, playlistId) }
+            }.apply { lists.putAll(s.lists) }
+            val before = into.ids("B")
+            try { into.out(mapOf("B" to setOf("ai1", "ai2")), if (new) AiSongs.Target.New("Apart") else AiSongs.Target.Existing(Playlist("C", "C"))); fail("it says so") }
+            catch (e: ProviderException) { assertEquals("ai_songs_not_read_back", e.message!!.substringBefore("(")) }
+            assertEquals("what did not surely arrive stays where it was", before, into.ids("B"))
+        }
+    }
+
+    @Test fun severalChangesAreUndoneOneByOneTheLastFirst() {
+        val s = service(); val before = s.lists.mapValues { it.value.map(Track::id) }
+        s.look()
+        s.out(mapOf("A" to setOf("ai1")))
+        s.out(mapOf("A" to setOf("g1")))
+        assertEquals(listOf("a1", "a2"), s.ids("A"))
+        assertEquals(1, s.undo())
+        assertEquals(listOf("a1", "a2", "g1"), s.ids("A"))
+        assertEquals(1, s.undo())
+        assertEquals(before["A"], s.ids("A"))
+        assertEquals(0, s.undo())
+    }
+
+    @Test fun onlyTheLastFewChangesAreKept() {
+        val s = Service().apply { lists["A"] = (0..6).mapTo(ArrayList()) { t("x$it", "Velvet Echoes") } }
+        s.look()
+        for (i in 0..6) s.out(mapOf("A" to setOf("x$i")))
+        assertEquals(AiSongs.KEPT, AiSongs.last(env, s)!!.changes.size)
+        repeat(AiSongs.KEPT) { assertEquals(1, s.undo()) }
+        assertEquals(0, s.undo())
+        assertEquals((2..6).map { "x$it" }, s.ids("A"))
+        assertEquals("nothing of the others is left behind", 0, env.keyValues("unplayable_fixes").let { kv -> kv.keys.count { "ai-songs" in it && !kv[it].isNullOrEmpty() } })
+    }
+
+    @Test fun aRemovalThatFailsLeavesNothingToUndo() {
+        val s = object : Service() { override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) = throw ProviderException("not now") }.apply { lists.putAll(service().lists) }
+        s.look()
+        val r = s.out(mapOf("A" to setOf("ai1")))
+        assertEquals(0, r.done); assertEquals(1, r.left)
+        assertNull(AiSongs.last(env, s)!!.change)
+    }
+
+    @Test fun aNameIsNeverSure() {
+        val s = Service().apply { lists["A"] = mutableListOf(t("x1", "Velvet Echoes"), t("x2", "Northlight"), ai("x3"), t("x4", "Someone")) }
+        val r = s.look()
+        assertEquals(1, r.sure(emptySet())); assertEquals(2, r.toCheck(emptySet()))
+        assertEquals(1, r.toCheck(setOf(AiArtists.key("Velvet Echoes"))))
+    }
+
+    // ---------------------------------------------------------------- the number of a song
+
+    private fun MusicProvider.numbers() = AiSongs.last(env, this)!!.parts.flatMap { p -> p.found.map { "${it.n} ${p.id} ${it.track.id}" } }
+
+    @Test fun aSongKeepsItsNumberForAsLongAsTheLookIsTheLastOne() {
+        val s = service(); val first = s.look()
+        assertEquals(listOf("1 A ai1", "2 A g1", "3 B ai1", "4 B ai2", "5 B n1"), s.numbers())
+        s.out(mapOf("A" to setOf("g1")))
+        assertEquals("a gap, not the next one", listOf("1 A ai1", "3 B ai1", "4 B ai2", "5 B n1"), s.numbers())
+        s.undo()
+        assertEquals(listOf("1 A ai1", "2 A g1", "3 B ai1", "4 B ai2", "5 B n1"), s.numbers())
+        assertEquals(first.mark, AiSongs.last(env, s)!!.mark)
+        assertTrue("another look, other numbers", s.look(anew = true).mark != first.mark)
+    }
+
+    @Test fun aSongMovedToAnotherPlaylistHasANewNumberThere() {
+        val s = service(); s.look()
+        s.out(mapOf("B" to setOf("ai2")), AiSongs.Target.Existing(Playlist("C", "C")))
+        assertEquals(listOf("1 A ai1", "2 A g1", "3 B ai1", "5 B n1", "6 C ai2"), s.numbers())
+        s.undo()
+        assertEquals(listOf("1 A ai1", "2 A g1", "3 B ai1", "4 B ai2", "5 B n1"), s.numbers())
+    }
+
+    @Test fun anUndoAfterAnotherLookGivesNoNumberTwice() {
+        val s = service(); s.look()
+        s.out(mapOf("A" to setOf("ai1")))
+        s.look(anew = true)
+        assertEquals(listOf("1 A g1", "2 B ai1", "3 B ai2", "4 B n1"), s.numbers())
+        s.undo()
+        assertEquals(listOf("1 A g1", "5 A ai1", "2 B ai1", "3 B ai2", "4 B n1"), s.numbers())
+    }
+
+    @Test fun goneOnWithTheNumbersStay() {
+        val s = service()
+        s.onRead = { if (it == "B") throw CancellationException("stop") }
+        try { s.look(); fail() } catch (e: CancellationException) { }
+        val mark = AiSongs.last(env, s)!!.mark
+        s.onRead = {}
+        assertEquals(mark, s.look().mark)
+        assertEquals(listOf("1 A ai1", "2 A g1", "3 B ai1", "4 B ai2", "5 B n1"), s.numbers())
+    }
+
+    // ---------------------------------------------------------------- the syncs
+
+    @Test fun whatTheSyncsWouldMakeOfItIsSaidBefore() {
+        val s = service(); val look = s.look()
+        fun job(name: String, from: String, to: String, how: (SyncJob) -> SyncJob = { it }) =
+            how(SyncJob(id = name, name = name, source = PlaylistRef(from.substringBefore(':'), from.substringAfter(':')), target = PlaylistRef(to.substringBefore(':'), to.substringAfter(':'))))
+        env.store.update {
+            it.copy(jobs = listOf(
+                job("Mirror", "mem:A", "tidal:x") { j -> j.copy(mirrorRemovals = true) },
+                job("Only adds", "mem:A", "tidal:y"),
+                job("Fills B", "tidal:z", "mem:B"),
+                job("Off", "tidal:z", "mem:A") { j -> j.copy(enabled = false) },
+            ))
+        }
+        val e = AiSongs.effects(env, s, look.parts)
+        assertEquals(listOf("A", "B"), e.map { it.id })
+        assertEquals(listOf("Mirror"), e[0].reaches.map { it.sync }); assertEquals(emptyList<String>(), e[0].putBack)
+        assertEquals("tidal", e[0].reaches[0].service)
+        assertEquals(emptyList<AiSongs.Effect.Reach>(), e[1].reaches); assertEquals(listOf("Fills B"), e[1].putBack)
+        assertEquals(1, e[0].words(env).size)
+        assertEquals(emptyList<AiSongs.Effect>(), AiSongs.effects(env, s, look.parts.filter { it.id == "C" }))
     }
 }

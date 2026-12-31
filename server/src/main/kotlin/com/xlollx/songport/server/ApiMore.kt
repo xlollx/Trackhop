@@ -232,7 +232,12 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             // The File playlists' watched folder (#267), only read.
             val watch = if (b.containsKey("watchedFolder")) b.text("watchedFolder").orEmpty().trim() else null
             if (watch != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            watch?.takeIf { it.isNotEmpty() }?.let { f -> WatchedFolderServer.problem(env, f)?.let { return true.also { _ -> error(400, it) } } }
+            watch?.takeIf { it.isNotEmpty() }?.let { f ->
+                if (WatchedFolderServer.base != null && WatchedFolderServer.chooses(env) && !WatchedFolderServer.inBase(f)) return true.also { error(400, "Through the API the watched folder is ${WatchedFolderServer.base} (${WatchedFolderServer.BASE}) or one in it; on the page (File playlists) any can be chosen.") }
+                WatchedFolderServer.problem(env, f)?.let { return true.also { _ -> error(400, it) } }
+                // One of the others may be chosen in the same request.
+                if (com.xlollx.songport.sync.FolderWatch.writesIn(env.store.data.settings.let { s -> s.copy(backupFolder = folder ?: s.backupFolder, wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder) }, f)) return true.also { error(400, tx("fwatch_own")) }
+            }
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
             // "Send to Lidarr" (LidarrWeb.kt): the address is checked like the webhook's; the key is only ever written here, never shown.
@@ -246,6 +251,11 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val signature = b.flag("descriptionSignature")
             val askParts = b.flag("askParts")
             val counts = b.flag("playHistory")
+            // The Plex accounts whose own star ratings a sync may change (StarsWeb.kt).
+            if (b.containsKey("replaceStars")) {
+                val ids = (b["replaceStars"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("replaceStars").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                try { env.store.update { replaceStars(it, ids) } } catch (e: IllegalArgumentException) { return true.also { error(400, e.message.orEmpty()) } }
+            }
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
@@ -564,6 +574,7 @@ private fun Web.settingsJson() = buildJsonObject {
         put("wantedFolder", s.wantedFolder)
         put("gamesFolder", s.gamesFolder)
         put("watchedFolder", s.watchedFolder)
+        WatchedFolderServer.base?.let { put("watchedFolderBase", it.path) }
         if (s.watchedFolder.isNotBlank()) put("watchedFolderState", WatchedFolderServer.json(env))
         put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })
         put("wantedFolderPerSync", s.wantedFolderPerSync)
@@ -576,6 +587,7 @@ private fun Web.settingsJson() = buildJsonObject {
     put("isrcLookup", s.isrcLookup)
     put("askParts", s.askParts)
     put("playHistory", s.playHistory)
+    put("replaceStars", buildJsonArray { s.starsReplace.sorted().forEach { add(it) } })
     put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
     LidarrSettings.putInto(env, this)
@@ -604,6 +616,7 @@ internal fun Web.internalAddressProblem(c: Notify.Channel): String? =
 internal fun Web.backupFolderProblem(folder: String): String? {
     if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
     if (!env.may(Permissions.FOLDERS)) return "Folders on the server are not turned on for you: ask the admin."
+    WatchedFolderServer.taken(env, folder)?.let { return it }
     return sharedRootProblem(folder)
 }
 

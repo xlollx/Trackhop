@@ -163,7 +163,8 @@ object DestinationCopies {
             try {
                 val songs = provider.tracks(env, pl.id)
                 parts += Part(pl.id, pl.name, songs)
-                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), songs.size)) PlaylistHistory.record(env, provider, pl.id, pl.name, songs, now, own = pl.ownedByMe)
+                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), songs.size)) PlaylistHistory.record(env, provider, pl.id, pl.name, songs, now, own = pl.ownedByMe,
+                    unread = pl.trackCount - provider.unlisted(pl.id) - songs.size)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

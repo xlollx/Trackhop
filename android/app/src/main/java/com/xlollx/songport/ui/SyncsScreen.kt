@@ -648,6 +648,7 @@ fun SyncsScreen(
                     val late = rememberLate()
                     var lateHidden by remember(late) { mutableStateOf(false) }
                     if (late != null && !lateHidden) LateRunsCard(late, data) { lateHidden = true }
+                    PausedForUndo(data)
                     if (single != null && n < IDEAS_STRIP_MAX_SYNCS && !stripHidden) {
                         ServiceIdeasStrip(single, onDismiss = { ServiceIdeas.dismissStrip(ctx); stripHidden = true }, onIdea = onIdea)
                     }
@@ -877,6 +878,7 @@ fun SyncsScreen(
             onColor = { bulkSheet = "color" }, onDelete = { bulkSheet = "delete" },
             onRatings = { bulkSheet = "ratings" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesRatings(it) } },
             onOptions = { bulkSheet = "options" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesMatching(it) } },
+            onProfile = { bulkSheet = "profile" },
             modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = LocalBottomBarInset.current + 12.dp).widthIn(max = 560.dp),
         )
     }
@@ -886,9 +888,9 @@ fun SyncsScreen(
         val picked = com.xlollx.songport.sync.BulkEdit.selected(stored, selected)
         val ids = picked.mapTo(LinkedHashSet()) { it.id }
         val closeSheet = { bulkSheet = null }
-        fun change(fn: (StoreData) -> StoreData) {
+        fun change(n: Int = ids.size, fn: (StoreData) -> StoreData) {
             val outcome = ManyChange.apply(ctx, fn)
-            onMessage(ManyChange.problem(ctx, outcome) ?: ctx.resources.getQuantityString(R.plurals.bulk_done, ids.size, ids.size))
+            onMessage(ManyChange.problem(ctx, outcome) ?: ctx.resources.getQuantityString(R.plurals.bulk_done, n, n))
             // Not saved: the sheet stays, with what was chosen, to try again.
             if (outcome != ManyChange.Outcome.NOT_SAVED) bulkSheet = null
         }
@@ -898,8 +900,13 @@ fun SyncsScreen(
                 change { com.xlollx.songport.sync.BulkEdit.schedule(it, ids, c, weekday) }
             }
             "removals" -> BulkRemovalsSheet(picked, closeSheet) { mirror -> change { com.xlollx.songport.sync.BulkEdit.removals(it, ids, mirror) } }
-            "ratings" -> BulkRatingsSheet(picked, closeSheet) { r -> change { com.xlollx.songport.sync.BulkEdit.ratings(it, ids, r) } }
+            "ratings" -> BulkRatingsSheet(stored, picked, closeSheet) { r, stars -> change { d -> stars.entries.fold(com.xlollx.songport.sync.BulkEdit.ratings(d, ids, r)) { n, (id, yes) -> Providers.byId(id)?.let { RatingWriter.replaces(n, it, yes) } ?: n } } }
             "options" -> BulkOptionsSheet(picked, closeSheet) { c -> change { com.xlollx.songport.sync.BulkEdit.options(it, ids, c) } }
+            "profile" -> ProfileSheet(stored, picked, closeSheet) { p, yes ->
+                val weekday = java.time.LocalDate.now().dayOfWeek.value
+                val n = com.xlollx.songport.sync.SyncProfiles.plan(stored, ids, p, yes, weekday).changed.size
+                change(n) { com.xlollx.songport.sync.SyncProfiles.plan(it, ids, p, yes, weekday).after }
+            }
             "onoff" -> BulkEnabledSheet(picked, closeSheet) { on -> change { com.xlollx.songport.sync.BulkEdit.enabled(it, ids, on) } }
             "color" -> BulkColorSheet(data, picked, closeSheet) { pick -> change { com.xlollx.songport.sync.BulkEdit.color(it, ids, pick) } }
             "delete" -> BulkDeleteDialog(SyncSelection.deleteNames(stored, ids), closeSheet) {
@@ -2778,12 +2785,17 @@ fun SyncEditorScreen(
     var ownFiles by rememberSaveable { mutableStateOf(job.ownFiles) }
     // With it: a song never rated takes the stars iTunes derived from its album (#80).
     var copyComputed by rememberSaveable { mutableStateOf(job.copyComputedRatings) }
+    // Whether the stars given on the target may change (StarsKept): null = as it is set for that account.
+    var replaceStars by rememberSaveable(dstProvider) { mutableStateOf<Boolean?>(null) }
     var policy by rememberSaveable(stateSaver = PolicySaver) { mutableStateOf(job.policy) }
     var matchingOpen by rememberSaveable { mutableStateOf(job.policy != com.xlollx.songport.model.MatchPolicy()) }
     // Filters: this sync's own choice for the blocklist and "Skip known AI artists" (FOLLOW = as Settings has them).
     var blocklistMode by rememberSaveable { mutableStateOf(job.blocklistMode) }
     var aiFilterMode by rememberSaveable { mutableStateOf(job.aiFilterMode) }
     var blocklistDialog by rememberSaveable { mutableStateOf(false) }
+    // A new sync started from a profile (ui/SyncProfiles), and the yes to the removals it brings.
+    var profileId by rememberSaveable { mutableStateOf<String?>(null) }
+    var profileRemovals by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     // Everything the user can change, as one line: back or the arrow with a line other than the one
@@ -2792,7 +2804,7 @@ fun SyncEditorScreen(
     fun shape() = listOf(
         name, srcProvider, srcPlaylist?.id, linkMode, linkText, shazamMode, radioMode, radioStation, radioStream, radioHome, radioDays,
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
-        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode,
+        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode, replaceStars,
     ).joinToString("\u0001")
     // Read without being observed: what the other kind left is written just below, and must not make the page be composed twice.
     var opened by rememberSaveable { mutableStateOf(androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { shape() }) }
@@ -3139,6 +3151,7 @@ fun SyncEditorScreen(
             ).let { timed(it) }
         } else null
         val removals = reverse != null && twoWayRemovals && !archive
+        if (main.copyRatings) replaceStars?.let { yes -> Providers.byId(dstProvider)?.let { p -> Store.get(ctx).update { d -> RatingWriter.replaces(d, p, yes) } } }
         // Turned off: what the pair had in common is forgotten, so turning it on again starts afresh.
         if (!removals) Store.get(ctx).dropPairState(job)
         saveHaptic()
@@ -3381,6 +3394,30 @@ fun SyncEditorScreen(
             }
 
             EditorStep(3, stringResource(R.string.editor_step_options)) {
+                if (isNew && !radioMode) ProfileChooser(
+                    storeNow, profileId, profileRemovals, mirror,
+                    onUse = { p ->
+                        profileId = p.id; profileRemovals = false
+                        com.xlollx.songport.sync.SyncProfiles.timing(storeNow, p)?.let { t ->
+                            scheduleId = com.xlollx.songport.sync.SyncProfiles.schedule(storeNow, p)?.id; scheduleSaved = scheduleId != null
+                            everyM = t.everyMinutes; schedule = com.xlollx.songport.sync.Timing.legacy(t.everyMinutes); atStr = t.at ?: "09:00"; daysCsv = t.days.joinToString(",")
+                        }
+                        p.wifiOnly?.let { wifiOnly = it }
+                        // Removing waits for its tick; what removes less is done at once.
+                        p.changes?.let { c -> archive = c == com.xlollx.songport.sync.ProfileChanges.ARCHIVE; mirror = false; follows = false; if (archive) keepOrder = false }
+                        if (p.renews == false) follows = false
+                        p.keepOrder?.let { keepOrder = it && !archive }
+                        policy = p.matching.applyTo(policy)
+                        p.blocklist?.let { blocklistMode = it }; p.aiFilter?.let { aiFilterMode = it }
+                        p.copyCover?.let { copyCover = it }
+                        p.ratings?.let { copyRatings = it != com.xlollx.songport.sync.BulkEdit.Ratings.OFF; copyComputed = it == com.xlollx.songport.sync.BulkEdit.Ratings.ALL }
+                    },
+                    onRemovals = { p, yes ->
+                        profileRemovals = yes
+                        if (p.changes == com.xlollx.songport.sync.ProfileChanges.MIRROR) { mirror = yes; if (yes) { archive = false; bidirectional = false } }
+                        if (p.renews == true) follows = yes
+                    },
+                )
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.editor_name)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text(radioName ?: srcPlaylist?.let { playlistDisplayName(it.id, it.name) } ?: "") })
@@ -3469,6 +3506,7 @@ fun SyncEditorScreen(
                         )
                     }
                     val dstProviderObj = Providers.byId(dstProvider)
+                    if (dstProviderObj != null && !createNew && !archive && srcPlaylist?.id == MusicProvider.LIKED_ID && dstPlaylist?.id == MusicProvider.LIKED_ID) LikesByDate(dstProviderObj, inOrder = keepOrder || likedSpacing <= 0)
                     if (mirror && !archive && dstProviderObj != null && !dstProviderObj.canRemoveTracks) {
                         Text(
                             stringResource(R.string.editor_mirror_unsupported, dstProviderObj.displayName),
@@ -3492,6 +3530,7 @@ fun SyncEditorScreen(
                     if (copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_computed_ratings), stringResource(R.string.editor_copy_computed_ratings_desc), copyComputed,
                     ) { copyComputed = it }
+                    if (copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) StarsKept(storeNow, dstProviderObj, setOf(job.id), replaceStars ?: RatingWriter.replaces(storeNow, dstProviderObj!!)) { replaceStars = it }
                     // Bidirezionale: crea la sync gemella al contrario, senza rimozioni (niente cancellazioni a ping-pong).
                     val srcObj = Providers.byId(srcProvider)
                     // A public link or someone else's playlist can be read, not written: nothing to send back to.

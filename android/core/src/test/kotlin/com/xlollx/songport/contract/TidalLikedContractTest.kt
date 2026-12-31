@@ -185,6 +185,20 @@ class TidalLikedContractTest : ContractTest() {
         assertNull(next().jsonBody()["data"][0]["meta"])
         assertEquals(1, env.logs.count { "like dates" in it })
         noMoreRequests()
+        // Nor in a later one: the refusal is remembered.
+        assertEquals(0L, td.likeDateStep(env))
+        json("""{"data":[],"links":{"self":"x"}}""", 201)
+        td.addTracks(env, MusicProvider.LIKED_ID, listOf(Track("30", "t", addedAt = 1_700_000_000_000)))
+        assertNull(next().jsonBody()["data"][0]["meta"])
+        noMoreRequests()
+    }
+
+    /** A song TIDAL does not take, day or no day, says nothing of the days. */
+    @Test fun aRefusalThatStaysWithoutTheDatesIsNotAboutThem() = runBlocking {
+        repeat(2) { json("""{"errors":[{"status":"400","detail":"bad"}]}""", 400) }
+        val e = runCatching { td.addTracks(env, MusicProvider.LIKED_ID, listOf(Track("1", "t", addedAt = 1_700_000_000_000))) }.exceptionOrNull()
+        assertTrue("$e", e is ProviderException)
+        assertEquals(1_000L, td.likeDateStep(env))
     }
 
     @Test fun unlikeByTrackId() = runBlocking {

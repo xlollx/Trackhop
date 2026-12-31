@@ -535,9 +535,12 @@ object Notifications {
      * The day's one notice about the user's playlists ([com.xlollx.songport.sync.PlaylistNotices]), on a
      * channel of its own: always the same notification, so a day not looked at yet is replaced, never doubled.
      */
-    fun playlistNews(context: Context, news: com.xlollx.songport.sync.PlaylistNotices.Notice) {
+    fun playlistNews(context: Context, news: com.xlollx.songport.sync.PlaylistNotices.Notice) = news(context, null, news.title, news.lines.first(), news.text)
+
+    /** On the news' channel; [tag]: one of its own, for a playlist's question. */
+    private fun news(context: Context, tag: String?, title: String, line: String, text: String, more: NotificationCompat.Builder.() -> Unit = {}) {
         val target = NotifTarget.PlaylistNews
-        val entry = remember(context, "playlists", news.title, news.text, target)
+        val entry = remember(context, "playlists", title, text, target)
         if (!canPost(context)) return
         val mgr = context.getSystemService(NotificationManager::class.java)
         mgr.createNotificationChannel(
@@ -546,11 +549,40 @@ object Notifications {
         )
         val n = NotificationCompat.Builder(context, NEWS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(news.title).setContentText(news.lines.first())
-            .setStyle(NotificationCompat.BigTextStyle().bigText(news.text))
+            .setContentTitle(title).setContentText(line)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open(context, NEWS_ID, target, entry)).setAutoCancel(true)
-            .build()
-        mgr.notify(NEWS_ID, n)
+            .apply(more).build()
+        mgr.notify(tag, NEWS_ID, n)
+    }
+
+    private fun againTag(provider: String, playlistId: String) = "again|$provider|$playlistId"
+
+    /**
+     * Songs of one playlist that play again ([com.xlollx.songport.sync.PlaysAgain]), the ones not told yet, with the
+     * question answered here: "Yes" and "No" are about these songs and no others. A phone that is locked asks to be unlocked first.
+     */
+    fun playsAgain(context: Context, e: com.xlollx.songport.sync.PlaylistNotices.Entry) {
+        val lines = com.xlollx.songport.sync.PlaysAgain.words(com.xlollx.songport.platform.AndroidEnv.of(context), e, e.news)
+        val ids = e.news.filter(com.xlollx.songport.sync.PlaysAgain::asks).map { it.was.id }
+        fun answer(action: String, label: Int): NotificationCompat.Action {
+            val i = com.xlollx.songport.sync.PlaysAgainAnswer.intent(context, action, e.provider, e.playlistId, e.name, ids)
+            return NotificationCompat.Action.Builder(0, context.getString(label), PendingIntent.getBroadcast(context, NEWS_ID, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                .setAuthenticationRequired(true).build()
+        }
+        news(context, againTag(e.provider, e.playlistId), context.getString(R.string.notices_kind_again), lines.first(), lines.joinToString("\n")) {
+            addAction(answer(com.xlollx.songport.sync.PlaysAgainAnswer.YES, R.string.yes))
+            addAction(answer(com.xlollx.songport.sync.PlaysAgainAnswer.NO, R.string.no))
+        }
+    }
+
+    /** What came of a "Yes" given there. */
+    fun playsAgainDone(context: Context, provider: String, playlistId: String, name: String, text: String) =
+        news(context, againTag(provider, playlistId), name, text, text) { setSilent(true) }
+
+    /** The question of this playlist was answered, here or in the app. */
+    fun againAnswered(context: Context, provider: String, playlistId: String) {
+        runCatching { ContextCompat.getSystemService(context, NotificationManager::class.java)?.cancel(againTag(provider, playlistId), NEWS_ID) }
     }
 
     /**

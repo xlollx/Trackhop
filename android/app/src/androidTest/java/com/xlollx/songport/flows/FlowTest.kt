@@ -108,6 +108,8 @@ abstract class FlowTest {
         instr.runOnMainSync { com.xlollx.songport.ui.SupportChooser.open = false }
         // The poster's choices (QR, layout, art) start from their defaults in every test.
         app.getSharedPreferences("poster", Context.MODE_PRIVATE).edit().clear().commit()
+        // Nor the playlists sent by link ("Update by message").
+        File(app.filesDir, "link-updates").deleteRecursively()
         // A key begun in the test before and never saved.
         com.xlollx.songport.ui.KeyProgressStore.of(app).let { kept -> kept.state.value.keys.toList().forEach(kept::clear) }
         // Nor what an earlier test left to say about its playlists; the offer to be told is answered, but where GoneSongsFlowTest asks for it.
@@ -116,6 +118,7 @@ abstract class FlowTest {
             env.keyValues("song_answers").clear()
             env.keyValues("unplayable_put_in").clear()
             env.keyValues("unplayable_fixes").clear()
+            File(env.dataDir, "plays-again.json").delete()
             com.xlollx.songport.sync.PlaylistCheck.decline(env)
         }
         com.xlollx.songport.ui.PutBacks.done.value = emptyList()

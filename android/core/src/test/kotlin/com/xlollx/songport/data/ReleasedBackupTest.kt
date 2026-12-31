@@ -93,6 +93,8 @@ class ReleasedBackupTest {
         "model.SyncJob.unconfirmedExact", "model.SyncReport.heldWhy",
         // A multi sync that only reads the playlist it starts from (2.5.0): 2.4.6 brings the list back to it too, as it did.
         "shared.SharedGroup.copyOnly",
+        // 2.6.0: a playlist others may follow by its link; false, as every group so far, where it is not written.
+        "shared.SharedGroup.follow",
         // What a source counts and does not list, the songs a playlist keeps to itself and those no listing has shown yet (2.5.0):
         // the memory of one device, not in the file. 2.4.6 leaves them out and removes as it always did.
         "data.StoreData.listingGaps", "data.PairState.held", "data.PairState.unseen",
@@ -122,6 +124,8 @@ class ReleasedBackupTest {
         "data.Settings.musicChats",
         // Whether the news about the playlists are told, and the playlists kept an eye on (2.6.0): 2.4.6 tells none.
         "data.Settings.watchNotices", "data.Settings.watched",
+        // The copies of playlists that came by link and are updated by the next one (2.6.0): 2.4.6 keeps their file and their syncs.
+        "data.Settings.linkCopies",
         // The pairs of songs told apart in the review (2.6.0), left out of the file when there are none: 2.4.6 may match them again, as it did.
         "data.StoreData.twoSongs", "data.ConfigBackup.Snapshot.twoSongs",
         // A song that is several tracks on the other service (2.6.0), written only where there is one: 2.4.6 reads its first track as the match, and a pair's state as before.
@@ -134,17 +138,30 @@ class ReleasedBackupTest {
         "data.Settings.hopbackLeftOut", "sync.Wrapped.Saved.playsBefore", "sync.Wrapped.Saved.topArtistBefore",
         // The do-it-yourself services' recipes (2.6.0, off): written only where there are some. 2.4.6 leaves them out, and their syncs find no such service, as those of a web plugin do.
         "data.ConfigBackup.Snapshot.diy",
+        // The songs kept or taken out as they did not play, and whether they are looked for again (2.6.0): left out of the file when there are none.
+        // 2.4.6 does not look for them, and its syncs may add one taken out again, as they did. The new types are only in there, so it reads none of their values.
+        "data.Settings.playsAgain", "data.ConfigBackup.Snapshot.playsAgain",
+        // The options kept under a name (2.6.0): a copy is given to a sync, so the syncs are the same without them. 2.4.6 leaves them out.
+        "data.Settings.syncProfiles",
+        // The Plex accounts whose own stars may be changed (2.6.0): 2.4.6 leaves it out, and copies no stars to Plex.
+        "data.Settings.starsReplace",
         // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
         // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
         "data.Settings.watchedFolder",
         // The folders of playlists kept in sync, the ones File playlists are in, and the one a sync's new playlist goes in (2.6.0): 2.4.6 has no folders.
         // It looks at none, and makes the playlist outside of them. The last is left out of the file when there is none.
         "data.Settings.keptFolders", "data.Settings.fileFolders", "model.PlaylistRef.folders",
+        // Which playlists a run was about, in the run history only, and the syncs turned off to put a playlist back (2.6.0), which stay on
+        // the device: 2.4.6 leaves those off, without saying why.
+        "model.SyncReport.sourceService", "model.SyncReport.sourceName", "model.SyncReport.targetService", "model.SyncReport.targetName", "model.SyncReport.targetAccount",
+        "data.StoreData.undoPauses",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry", "sync.SongPart", "sync.PartsOffer")
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.LinkCopy", "sync.HopbackLeftOut.Entry", "sync.SongPart", "sync.PartsOffer",
+        "sync.PlaysAgain.Song", "sync.PlaysAgain.State", "sync.AfterPutBack.Paused",
+        "sync.SyncProfile", "sync.ProfileChanges", "sync.BulkEdit.Ratings")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =
