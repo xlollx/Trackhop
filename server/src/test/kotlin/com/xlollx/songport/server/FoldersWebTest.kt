@@ -368,7 +368,7 @@ class FoldersWebTest {
         settled()
         assertEquals(listOf("x", "y"), env.store.data.jobs.filter { it.mirrorRemovals }.map { it.source.playlistId })
         val k = api("GET", "folders").jsonObject["folders"]!!.jsonArray.single().jsonObject
-        assertEquals("account" to "3", k["kind"]!!.jsonPrimitive.content to k["made"]!!.jsonPrimitive.content)
+        assertEquals(listOf("account", "3", "0", "0"), listOf("kind", "made", "byHand", "shared").map { k[it]!!.jsonPrimitive.content })
         val id = k["id"]!!.jsonPrimitive.content
         cli("folders", "takeback", id).let { assertTrue(it, "3 syncs deleted, 0 copied" in it) }
         assertTrue(env.store.data.jobs.isEmpty() && other.deleted.isEmpty())
@@ -376,5 +376,16 @@ class FoldersWebTest {
         api("POST", "folders", """{"account":"csv","to":"other"}""", 400)
         api("GET", "folders/account?service=full&to=full", code = 400)
         for (n in listOf("show_whole_account", "copy_whole_account", "take_back_whole_account")) assertTrue(n, McpParity.tools.any { it.name == n })
+    }
+
+    @Test fun aCopyWithASongAddedByHandIsSaidAndStays() {
+        fill()
+        post("/playlists/full/account", "to" to "other"); settled()
+        val (copy, plain) = listOf("x", "y").map { jobs().getValue(it).target.playlistId!! }
+        kotlinx.coroutines.runBlocking { other.addTracks(env, copy, listOf(Track("byhand", "Another one", listOf("Somebody")))) }
+        val id = FolderSyncs.list(env).single().id
+        val done = api("POST", "folders/$id/takeback", """{"copies":true}""").jsonObject
+        assertEquals(listOf("3", "1", "1", "0", "0"), listOf("syncs", "playlists", "byHand", "shared", "failed").map { done[it]!!.jsonPrimitive.content })
+        assertEquals(listOf(plain), other.deleted.toList())
     }
 }

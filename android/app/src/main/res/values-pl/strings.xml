@@ -6584,4 +6584,22 @@
         <item quantity="many">Usunięto %1$d skopiowanych playlist</item>
         <item quantity="other">Usunięto %1$d skopiowanej playlisty</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="one">%1$d skopiowana playlista ma utwory dodane tam ręcznie: zostaje.</item>
+        <item quantity="few">%1$d skopiowane playlisty mają utwory dodane tam ręcznie: zostają.</item>
+        <item quantity="many">%1$d skopiowanych playlist ma utwory dodane tam ręcznie: zostają.</item>
+        <item quantity="other">%1$d skopiowanej playlisty ma utwory dodane tam ręcznie: zostaje.</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="one">%1$d skopiowana playlista jest używana przez inną synchronizację: zostaje.</item>
+        <item quantity="few">%1$d skopiowane playlisty są używane przez inne synchronizacje: zostają.</item>
+        <item quantity="many">%1$d skopiowanych playlist jest używanych przez inne synchronizacje: zostają.</item>
+        <item quantity="other">%1$d skopiowanej playlisty jest używane przez inne synchronizacje: zostaje.</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="one">Nie udało się zapisać lub usunąć %1$d skopiowanej playlisty: zostaje.</item>
+        <item quantity="few">Nie udało się zapisać lub usunąć %1$d skopiowanych playlist: zostają.</item>
+        <item quantity="many">Nie udało się zapisać lub usunąć %1$d skopiowanych playlist: zostają.</item>
+        <item quantity="other">Nie udało się zapisać lub usunąć %1$d skopiowanej playlisty: zostaje.</item>
+    </plurals>
 </resources>

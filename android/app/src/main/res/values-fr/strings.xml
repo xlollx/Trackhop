@@ -6159,4 +6159,16 @@
         <item quantity="one">%1$d playlist copiée supprimée</item>
         <item quantity="other">%1$d playlists copiées supprimées</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="one">%1$d playlist copiée contient des titres ajoutés là-bas à la main : elle reste.</item>
+        <item quantity="other">%1$d playlists copiées contiennent des titres ajoutés là-bas à la main : elles restent.</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="one">%1$d playlist copiée sert à une autre synchronisation : elle reste.</item>
+        <item quantity="other">%1$d playlists copiées servent à d\'autres synchronisations : elles restent.</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="one">%1$d playlist copiée n\'a pas pu être enregistrée ou supprimée : elle reste.</item>
+        <item quantity="other">%1$d playlists copiées n\'ont pas pu être enregistrées ou supprimées : elles restent.</item>
+    </plurals>
 </resources>

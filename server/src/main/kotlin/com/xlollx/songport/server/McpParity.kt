@@ -161,7 +161,7 @@ internal object McpParity {
             ), readOnly = false) { a ->
             Mcp.Call("folders", listOf("account", a.need("service")), flags = setOfNotNull("yes", if (a.opt("removals") == "true") "removals" else null), values = listOfNotNull("to" to a.need("to"), a.opt("schedule")?.let { "schedule" to it }, a.opt("placing")?.let { "placing" to it }).toMap())
         },
-        Mcp.Tool("take_back_whole_account", "Take back the copy of a whole account", "Stops it and deletes the syncs it made; the songs copied stay. With copies the playlists it made on the other service are deleted too, each saved in Files first: only when the user asks for that.",
+        Mcp.Tool("take_back_whole_account", "Take back the copy of a whole account", "Stops it and deletes the syncs it made; the songs copied stay. With copies the playlists it made on the other service are deleted too, each saved in Files first: only when the user asks for that. Those with songs added by hand, or used by another sync, stay (byHand and shared in list_kept_folders).",
             listOf(Mcp.Param("folder", "string", "Its id, from list_kept_folders."), Mcp.Param("copies", "boolean", "true: delete the copied playlists too.", required = false)), readOnly = false, destructive = true) { a ->
             Mcp.Call("folders", listOf("takeback", a.need("folder")), flags = setOfNotNull(if (a.opt("copies") == "true") "copies" else null))
         },

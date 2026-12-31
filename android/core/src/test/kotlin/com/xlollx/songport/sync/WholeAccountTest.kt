@@ -36,11 +36,24 @@ class WholeAccountTest {
         var likes = true
         var albums = true
         val gone = ArrayList<String>()
+        override val requiresAuth get() = true
+        /** An id of its own for each one made, as the services give: a name says nothing of whose it is. */
+        override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
+            val id = "$serviceId-made-${lists.size}"
+            lists[id] = ArrayList(); names[id] = name
+            return Playlist(id, name, 0)
+        }
         override val supportsLikedSongs get() = likes
         override val supportsLikedTarget get() = likes
         override val supportsAlbums get() = albums
         override val canRenamePlaylists get() = true
-        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).map { it.copy(ownedByMe = it.id !in followed) }
+        /** How many songs the service says a playlist has, where that is not what it lists. */
+        val whole = HashMap<String, Int>()
+        var silent = false
+        override suspend fun playlists(ctx: Env): List<Playlist> {
+            if (silent) throw com.xlollx.songport.model.ProviderException("$serviceId does not answer")
+            return super.playlists(ctx).map { it.copy(ownedByMe = it.id !in followed, trackCount = whole[it.id] ?: it.trackCount) }
+        }
         override suspend fun deletePlaylist(ctx: Env, playlistId: String) { lists.remove(playlistId); gone += playlistId }
     }
 
@@ -117,21 +130,105 @@ class WholeAccountTest {
         assertTrue("a" in FolderSyncs.of(env, back.first.id)!!.known)
     }
 
-    @Test fun takenBackWithItsSyncsAloneOrItsCopiesToo() = runBlocking {
-        val (k, jobs) = start()
-        // As the runs leave it: each knows its copy; the one of b has another name now, and the user made c themselves.
-        two.lists["A2"] = songs(3); two.names["A2"] = "a"; two.lists["B2"] = songs(4); two.names["B2"] = "Mine now"; two.lists["c"] = songs(1)
-        env.store.update { d -> d.copy(jobs = d.jobs.map { j -> if (j.source.playlistId == "a") j.copy(target = j.target.copy(playlistId = "A2")) else if (j.source.playlistId == "b") j.copy(target = j.target.copy(playlistId = "B2")) else j }) }
-        env.store.upsertJob(SyncJob("other", "x", PlaylistRef("one", "x"), PlaylistRef("two", "x")))
-        // One joined both ways since is the user's.
-        env.store.update { d -> d.copy(jobs = d.jobs.map { if (it.source.playlistId == MusicProvider.ALBUMS_ID) it.copy(linkedJobId = "twin") else it } + SyncJob("twin", "t", PlaylistRef("two", MusicProvider.ALBUMS_ID), PlaylistRef("one", MusicProvider.ALBUMS_ID), linkedJobId = jobs[3].id)) }
-        val t = WholeAccount.takeBack(env, k.id, copies = true) { "Deleted $it" }
-        assertEquals(jobs.take(3).map { it.id }.toSet() to 1, t.syncs to t.playlists)
-        assertEquals(listOf("A2"), two.gone)
-        assertTrue("saved first", LocalFilesProvider.playlists(env).any { "Deleted a" in it.name })
+    // ---------------------------------------------------------------- taken back, after real runs of the engine
+
+    private fun run(vararg jobs: SyncJob) = runBlocking { jobs.forEach { j -> val now = env.store.job(j.id)!!; assertNull(MusicProvider.madeWhere(now) { SyncEngine(env).run(now) }.error) } }
+    private fun copy(j: SyncJob) = env.store.job(j.id)!!.target.playlistId!!
+    private fun kept() = FolderSyncs.list(env).single()
+    private fun back() = runBlocking { WholeAccount.takeBack(env, kept().id, copies = true) { "Deleted $it" } }
+    private fun saved(name: String) = runBlocking { LocalFilesProvider.playlists(env).any { name in it.name } }
+
+    @Test fun onlyWhatItsOwnRunsMadeIsDeleted() {
+        // There before, with the same name and the same songs: nothing but its id tells it from the copy.
+        two.lists["old"] = songs(3); two.names["old"] = "a"
+        val (_, jobs) = start()
+        run(jobs[0], jobs[1])
+        assertEquals("a run never takes the one of the same name", setOf(copy(jobs[0]), copy(jobs[1])), kept().copies.toSet())
+        assertFalse("old" in kept().copies)
+        val copies = listOf(copy(jobs[0]), copy(jobs[1]))
+        val t = back()
+        assertEquals(listOf(4, 2, 0, WholeAccount.Staying()), listOf(t.syncs.size, t.playlists, t.failed, t.staying))
+        assertEquals(copies.toSet() to setOf("old"), two.gone.toSet() to two.lists.keys.toSet())
+        assertTrue("each saved first", saved("Deleted a") && saved("Deleted b"))
         assertTrue(FolderSyncs.list(env).isEmpty())
-        assertTrue("until the platform deletes them they do not run", env.store.data.jobs.filter { it.id in t.syncs }.none { it.enabled })
-        assertTrue(env.store.job("other")!!.enabled)
+        assertTrue("until the platform deletes them they do not run", env.store.data.jobs.none { it.enabled })
+    }
+
+    @Test fun aSyncSentToAnotherPlaylistDeletesNeither() {
+        two.lists["old"] = songs(3); two.names["old"] = "a"
+        val (_, jobs) = start()
+        run(jobs[0])
+        val made = copy(jobs[0])
+        env.store.upsertJob(env.store.job(jobs[0].id)!!.let { it.copy(target = it.target.copy(playlistId = "old")) })
+        assertEquals(0, back().playlists)
+        assertTrue(two.gone.isEmpty() && made in two.lists && "old" in two.lists)
+    }
+
+    @Test fun aCopyWithASongAddedByHandStaysAndIsSaid() {
+        val (_, jobs) = start()
+        run(jobs[0], jobs[1])
+        assertEquals("all there came from here", WholeAccount.Staying(), WholeAccount.staying(env, kept()))
+        two.lists.getValue(copy(jobs[1])) += Track(id = "byhand", title = "Another one", artists = listOf("Somebody"))
+        run(jobs[1])
+        assertEquals("said before", WholeAccount.Staying(byHand = 1), WholeAccount.staying(env, kept()))
+        // Added after the last run: not known before, seen when it is read again.
+        two.lists.getValue(copy(jobs[0])) += Track(id = "late", title = "Just now", artists = listOf("Somebody"))
+        val t = back()
+        assertEquals(0 to WholeAccount.Staying(byHand = 2), t.playlists to t.staying)
+        assertTrue(two.gone.isEmpty())
+        assertEquals("the syncs go all the same", 4, t.syncs.size)
+    }
+
+    @Test fun aSongTakenOutHereIsNotOneAddedByHandThere() {
+        val (_, jobs) = start()
+        run(jobs[1])
+        one.lists.getValue("b").removeAt(0)
+        run(jobs[1])
+        assertEquals(4, two.lists.getValue(copy(jobs[1])).size)
+        assertEquals(WholeAccount.Staying(), WholeAccount.staying(env, kept()))
+        assertEquals(1, back().playlists)
+    }
+
+    @Test fun aCopyThatAnotherSyncUsesStaysAndIsSaid() {
+        val (_, jobs) = start()
+        run(jobs[0], jobs[1])
+        env.store.upsertJob(SyncJob("mine", "from it", PlaylistRef("two", copy(jobs[0]), "a"), PlaylistRef("three", "x")))
+        assertEquals(WholeAccount.Staying(shared = 1), WholeAccount.staying(env, kept()))
+        val t = back()
+        assertEquals(1 to WholeAccount.Staying(shared = 1), t.playlists to t.staying)
+        assertEquals(listOf(copy(jobs[1])), two.gone)
+        assertTrue("and that sync goes on", env.store.job("mine")!!.enabled)
+    }
+
+    @Test fun aCopyRenamedThereOrNotReadWholeOrBeingWrittenStays() {
+        one.lists["c"] = songs(2); one.lists["d"] = songs(1)
+        val (_, jobs) = start()
+        run(jobs[0], jobs[1], jobs[2], jobs[3])
+        two.names[copy(jobs[0])] = "Mine now"
+        two.whole[copy(jobs[1])] = 9
+        val writing = TargetLocks.key(env.store.job(jobs[2].id)!!.target)!!
+        runBlocking { TargetLocks.lockRun(listOf(writing)) }
+        val t = try { back() } finally { TargetLocks.unlockRun(listOf(writing)) }
+        assertEquals(1 to 2, t.playlists to t.failed)
+        assertEquals(listOf(copy(jobs[3])), two.gone)
+        val lease = TargetLocks.take(TargetLocks.key(env.store.job(jobs[3].id)!!.target)!!, "test")
+        assertTrue("nothing stays reserved", lease is TargetLocks.Answer.Taken)
+        TargetLocks.release((lease as TargetLocks.Answer.Taken).lease.id)
+    }
+
+    @Test fun aServiceThatDoesNotAnswerLeavesAllAsItIs() {
+        val (_, jobs) = start()
+        run(jobs[0])
+        two.silent = true
+        assertTrue(runCatching { back() }.isFailure)
+        assertTrue(FolderSyncs.list(env).size == 1 && env.store.data.jobs.all { it.enabled } && two.gone.isEmpty())
+    }
+
+    @Test fun oneJoinedWithAnotherSinceIsTheUsers() {
+        val (_, jobs) = start()
+        env.store.update { d -> d.copy(jobs = d.jobs.map { if (it.id == jobs[3].id) it.copy(linkedJobId = "twin") else it } + SyncJob("twin", "t", PlaylistRef("two", MusicProvider.ALBUMS_ID), PlaylistRef("one", MusicProvider.ALBUMS_ID), linkedJobId = jobs[3].id)) }
+        assertEquals(jobs.take(3).map { it.id }.toSet(), back().syncs)
+        assertTrue(env.store.job(jobs[3].id)!!.enabled)
     }
 
     @Test fun takenBackAloneDeletesNothingThere() = runBlocking {
@@ -151,11 +248,12 @@ class WholeAccountTest {
     }
 
     @Test fun aBackupKeepsWhatItMade() {
-        val (k, _) = start(removals = true)
+        val (k, jobs) = start(removals = true)
+        run(jobs[0])
         val file = ConfigBackup.export(env, "test")
         FolderSyncs.stop(env, k.id)
         ConfigBackup.import(env, ConfigBackup.read(file))
         val back = FolderSyncs.list(env).single()
-        assertEquals(listOf(KeptKind.ACCOUNT, true, k.made), listOf(back.kind, back.removals, back.made))
+        assertEquals(listOf(KeptKind.ACCOUNT, true, k.made, listOf(copy(jobs[0]))), listOf(back.kind, back.removals, back.made, back.copies))
     }
 }

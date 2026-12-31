@@ -5949,4 +5949,13 @@
     <plurals name="whole_gone">
         <item quantity="other">コピーしたプレイリスト %1$d 件を削除しました</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="other">コピーしたプレイリスト %1$d 件には、向こうで手動で追加された曲があるため残します。</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="other">コピーしたプレイリスト %1$d 件は、ほかの同期で使われているため残します。</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="other">コピーしたプレイリスト %1$d 件は、保存または削除できなかったため残します。</item>
+    </plurals>
 </resources>

@@ -5949,4 +5949,13 @@
     <plurals name="whole_gone">
         <item quantity="other">已删除 %1$d 个复制的歌单</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="other">%1$d 个复制的歌单中有在那边手动添加的歌曲，因此保留。</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="other">%1$d 个复制的歌单正被其他同步任务使用，因此保留。</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="other">%1$d 个复制的歌单无法保存或删除，因此保留。</item>
+    </plurals>
 </resources>

@@ -6148,4 +6148,16 @@
         <item quantity="one">Kopyalanan %1$d çalma listesi silindi</item>
         <item quantity="other">Kopyalanan %1$d çalma listesi silindi</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="one">Kopyalanan %1$d çalma listesinde orada elle eklenmiş şarkılar var: kalıyor.</item>
+        <item quantity="other">Kopyalanan %1$d çalma listesinde orada elle eklenmiş şarkılar var: kalıyorlar.</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="one">Kopyalanan %1$d çalma listesini başka bir senkronizasyon kullanıyor: kalıyor.</item>
+        <item quantity="other">Kopyalanan %1$d çalma listesini başka senkronizasyonlar kullanıyor: kalıyorlar.</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="one">Kopyalanan %1$d çalma listesi kaydedilemedi veya silinemedi: kalıyor.</item>
+        <item quantity="other">Kopyalanan %1$d çalma listesi kaydedilemedi veya silinemedi: kalıyorlar.</item>
+    </plurals>
 </resources>

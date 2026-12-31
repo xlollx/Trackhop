@@ -71,7 +71,7 @@ internal fun WholeAccountSheet(from: MusicProvider, to: MusicProvider, schedule:
                         if (p.library.isNotEmpty()) Text(stringResource(R.string.whole_also, p.library.joinToString(", ") { it.name }))
                         if (!p.empty) Text(stringResource(R.string.whole_time, WholeAccount.words(ctx.env, p.ms)))
                         if (p.had > 0) Text(pluralStringResource(R.plurals.whole_had, p.had, p.had), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(stringResource(R.string.editor_schedule) + ": " + scheduleLabel(every))
+                        Text(stringResource(R.string.editor_schedule) + ": " + scheduleLabel(every).let { if (every != schedule) stringResource(R.string.schedule_needed, it) else it })
                         p.playlists.firstOrNull { it.folders.isNotEmpty() }?.let { FolderWaysTicks(ways, to, it, whole = false) }
                         if (to.canRemoveTracks) Tick("whole_removals", stringResource(R.string.whole_removals), stringResource(R.string.whole_removals_desc), removals) { removals = it }
                     }
@@ -97,10 +97,7 @@ private fun takeBack(ctx: Context, k: KeptFolder, copies: Boolean) = FolderRun.r
     val app = ctx.applicationContext
     val t = WholeAccount.takeBack(app.env, k.id, copies) { app.getString(R.string.twins_deleted_copy, it) }
     if (t.syncs.isNotEmpty()) ManyChange.problem(app, ManyChange.delete(app, t.syncs))?.let { return@start it }
-    listOfNotNull(
-        app.resources.getQuantityString(R.plurals.whole_taken, t.syncs.size, t.syncs.size),
-        if (t.playlists > 0) app.resources.getQuantityString(R.plurals.whole_gone, t.playlists, t.playlists) else null,
-    ).joinToString(" \u00b7 ")
+    WholeAccount.words(app.env, t)
 }
 
 /** Stop alone, or stop and take it all back: both here. [onStop] stops. */
@@ -108,6 +105,7 @@ private fun takeBack(ctx: Context, k: KeptFolder, copies: Boolean) = FolderRun.r
 internal fun WholeStopSheet(k: KeptFolder, onClose: () -> Unit, onStop: () -> Unit) {
     val ctx = LocalContext.current
     val n = remember(k) { WholeAccount.syncs(ctx.env, k).size }
+    val stay = remember(k) { WholeAccount.words(ctx.env, WholeAccount.staying(ctx.env, k)) }
     var copies by remember { mutableStateOf(false) }
     val to = Providers.byId(k.target)
     SheetDialog(
@@ -118,10 +116,11 @@ internal fun WholeStopSheet(k: KeptFolder, onClose: () -> Unit, onStop: () -> Un
                 Text(stringResource(R.string.whole_stop_desc))
                 Text(stringResource(R.string.whole_take_back), style = MaterialTheme.typography.titleSmall)
                 Text(pluralStringResource(R.plurals.whole_take_back_desc, n, n))
-                if (to?.canDeletePlaylists == true) Tick("whole_copies", stringResource(R.string.whole_copies), stringResource(R.string.whole_copies_desc), copies) { copies = it }
+                if (to?.canDeletePlaylists == true) Tick("whole_copies", stringResource(R.string.whole_copies), (listOf(stringResource(R.string.whole_copies_desc)) + stay).joinToString("\n"), copies) { copies = it }
             }
         },
-        confirmButton = { MainButton(onClick = { onClose(); takeBack(ctx, k, copies) }, modifier = Modifier.testTag("whole_back"), danger = true) { Text(stringResource(R.string.whole_take_back)) } },
-        dismissButton = { QuietButton(onClick = { onClose(); onStop() }, modifier = Modifier.testTag("whole_stop_only")) { Text(stringResource(R.string.folder_stop)) } },
+        // Stopping is the safe way: filled. Taking it back deletes: red words, as on the page.
+        confirmButton = { MainButton(onClick = { onClose(); onStop() }, modifier = Modifier.testTag("whole_stop_only")) { Text(stringResource(R.string.folder_stop)) } },
+        dismissButton = { QuietButton(onClick = { onClose(); takeBack(ctx, k, copies) }, modifier = Modifier.testTag("whole_back"), danger = true) { Text(stringResource(R.string.whole_take_back)) } },
     )
 }

@@ -6150,4 +6150,16 @@
         <item quantity="one">%1$d kopierte Playlist gelöscht</item>
         <item quantity="other">%1$d kopierte Playlists gelöscht</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="one">%1$d kopierte Playlist enthält dort von Hand hinzugefügte Titel: Sie bleibt.</item>
+        <item quantity="other">%1$d kopierte Playlists enthalten dort von Hand hinzugefügte Titel: Sie bleiben.</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="one">%1$d kopierte Playlist wird von einer anderen Synchronisierung benutzt: Sie bleibt.</item>
+        <item quantity="other">%1$d kopierte Playlists werden von anderen Synchronisierungen benutzt: Sie bleiben.</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="one">%1$d kopierte Playlist konnte nicht gesichert oder gelöscht werden: Sie bleibt.</item>
+        <item quantity="other">%1$d kopierte Playlists konnten nicht gesichert oder gelöscht werden: Sie bleiben.</item>
+    </plurals>
 </resources>

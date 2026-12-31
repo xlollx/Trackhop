@@ -10,6 +10,7 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 /**
@@ -96,40 +97,94 @@ object WholeAccount {
         return d.jobs.filter { j -> j.id in made && j.source.provider == k.provider && j.target.provider == k.target && BulkEdit.reach(d, setOf(j.id)) == setOf(j.id) }
     }
 
-    /** What [takeBack] did: the ids of the [syncs] to delete, and how many [playlists] it deleted there. */
-    data class Taken(val syncs: Set<String>, val playlists: Int)
+    /**
+     * Told by the runs ([Signature.noteCreated]): the playlist [playlistId] was made on [provider] just now. Kept with each account that has a sync there
+     * whose playlist was still to be made: only what is written here can be deleted by [takeBack], whatever a sync points to by then.
+     */
+    fun noteMade(env: Env, provider: String, playlistId: String) {
+        if (env.store.data.settings.keptFolders.none { it.kind == KeptKind.ACCOUNT && it.target == provider }) return
+        env.store.updateSettings { s ->
+            val waits = env.store.data.jobs.filter { it.target.provider == provider && it.target.playlistId == null }.mapTo(HashSet()) { it.id }
+            s.copy(keptFolders = s.keptFolders.map { k -> if (k.kind == KeptKind.ACCOUNT && k.target == provider && k.made.any { it in waits }) k.copy(copies = (k.copies + playlistId).distinct()) else k })
+        }
+    }
+
+    /** What was made there for [k] and would stay if its copies were deleted: [byHand] hold songs added there, [shared] are used by another sync too. */
+    data class Staying(val byHand: Int = 0, val shared: Int = 0)
+
+    /** As the last runs left the copies: nothing is asked of a service. [takeBack] looks again at each. */
+    fun staying(env: Env, k: KeptFolder): Staying {
+        val copies = syncs(env, k).filter { it.target.playlistId in k.copies }
+        val (shared, own) = copies.partition { shared(env, it) }
+        val ours = ours(env, k)
+        return Staying(own.count { j -> env.store.targetSongs(j.id)?.ids.orEmpty().any { it !in ours(j.id) } }, shared.size)
+    }
+
+    private fun shared(env: Env, j: SyncJob) = PlaylistTwins.syncsOf(env.store.data.syncs.filter { it.id != j.id }, j.target.provider, j.target.playlistId!!).isNotEmpty()
+
+    /** The songs there that came from here, for the copy of a sync: what the runs matched between the two services, and what they say they added. The others were put there by somebody else. */
+    private fun ours(env: Env, k: KeptFolder): (String) -> Set<String> {
+        val matched = env.store.targetsMatched(k.provider, k.target)
+        val added = env.store.data.reports.groupBy({ it.jobId }) { r -> r.addedTracks.map { it.id } }
+        return { job -> matched + added[job].orEmpty().flatten() }
+    }
+
+    /** What [takeBack] did: the ids of the [syncs] to delete, how many [playlists] it deleted there, which copies it left ([staying]), and how many it could not save or delete ([failed]). */
+    data class Taken(val syncs: Set<String>, val playlists: Int, val staying: Staying = Staying(), val failed: Int = 0)
 
     /**
      * Stops, and answers which syncs go with it: the platform deletes them, as it does the ones picked by hand. With [copies] the playlists
-     * they made on the other service are deleted too, each saved in Files first under the name [savedAs] gives it; one renamed there, not the
-     * user's to delete, or used by another sync stays, and so do the songs added to the library.
+     * the runs of these syncs made on the other service ([noteMade]) are deleted too, each read again and saved in Files first under the name [savedAs]
+     * gives it. Never one that was there before, one renamed there or that is not the user's; one with a song added by hand, or that another sync
+     * uses, stays and is counted; the songs added to the library stay.
      */
     suspend fun takeBack(env: Env, id: String, copies: Boolean, savedAs: (String) -> String): Taken {
         val k = FolderSyncs.of(env, id) ?: return Taken(emptySet(), 0)
         val mine = syncs(env, k)
+        val to = Providers.byId(k.target)
+        // Asked before anything is changed: a service that does not answer leaves all as it is, to try again.
+        val there = if (copies && to != null && to.canDeletePlaylists) own(to, to.playlists(env)).associateBy { it.id } else emptyMap()
         // Stopped first: nothing new starts meanwhile.
         FolderSyncs.stop(env, id)
         env.store.update { d -> d.copy(jobs = d.jobs.map { j -> if (mine.any { it.id == j.id }) j.copy(enabled = false) else j }) }
-        val to = Providers.byId(k.target)
-        var gone = 0
-        if (copies && to != null && to.canDeletePlaylists) {
-            val there = own(to, to.playlists(env)).associateBy { it.id }
+        var gone = 0; var byHand = 0; var shared = 0; var failed = 0
+        if (to != null && there.isNotEmpty()) {
             val inUse = LocalFilesProvider.protectedIds(env)
             val names = HashMap<String, Int>()
             for (j in mine) {
-                val l = there[j.target.playlistId ?: continue]?.takeIf { it.name == j.target.playlistName } ?: continue
-                if (PlaylistTwins.syncsOf(env.store.data.syncs.filter { it.id != j.id }, to.id, l.id).isNotEmpty()) continue
-                val base = savedAs(l.name)
-                val n = names.merge(base, 1, Int::plus)!!
-                // One that cannot be read, saved or deleted stays: the syncs go all the same.
+                val l = there[j.target.playlistId ?: continue]?.takeIf { it.id in k.copies && it.name == j.target.playlistName } ?: continue
+                if (shared(env, j)) { shared++; continue }
+                // Not while a run writes there, and none starts to meanwhile.
+                val lease = (TargetLocks.take(TargetLocks.key(j.target) ?: continue, "whole account") as? TargetLocks.Answer.Taken)?.lease
+                if (lease == null) { failed++; continue }
+                // One that cannot be read whole, saved or deleted stays: the syncs go all the same.
                 try {
-                    LocalFilesProvider.writeBackup(env, LibraryTools.backupService(to), if (n == 1) base else "$base $n", to.tracks(env, l.id), inUse)
+                    val tracks = withContext(MusicProvider.FreshRead) { to.tracks(env, l.id) }
+                    val ours = ours(env, k)(j.id)
+                    if (tracks.size + to.unlisted(l.id) + to.leftOut(l.id) < l.trackCount) { failed++; continue }
+                    if (tracks.any { it.id !in ours }) { byHand++; continue }
+                    // A sync made for it while its songs were read.
+                    if (shared(env, j)) { shared++; continue }
+                    val base = savedAs(l.name)
+                    val n = names.merge(base, 1, Int::plus)!!
+                    LocalFilesProvider.writeBackup(env, LibraryTools.backupService(to), if (n == 1) base else "$base $n", tracks, inUse)
                     to.deletePlaylist(env, l.id)
                     gone++
-                } catch (e: CancellationException) { throw e } catch (e: Exception) { env.log("folders", "a copy on ${to.displayName} stays: ${e.javaClass.simpleName}") }
+                } catch (e: CancellationException) { throw e } catch (e: Exception) { failed++; env.log("folders", "a copy on ${to.displayName} stays: ${e.javaClass.simpleName}") } finally { TargetLocks.release(lease.id) }
             }
         }
-        env.log("folders", "the whole account of ${Providers.byId(k.provider)?.displayName ?: "a service that is gone"} taken back: ${mine.size} syncs, $gone playlists")
-        return Taken(mine.mapTo(LinkedHashSet()) { it.id }, gone)
+        env.log("folders", "the whole account of ${Providers.byId(k.provider)?.displayName ?: "a service that is gone"} taken back: ${mine.size} syncs, $gone playlists; left: $byHand with songs added by hand, $shared used by others, $failed not read or deleted")
+        return Taken(mine.mapTo(LinkedHashSet()) { it.id }, gone, Staying(byHand, shared), failed)
     }
+
+    /** Which copies stay, a line each: before ([staying]) and after ([Taken]). */
+    fun words(env: Env, s: Staying): List<String> = listOfNotNull(
+        if (s.byHand > 0) env.plural("whole_by_hand", s.byHand, s.byHand) else null,
+        if (s.shared > 0) env.plural("whole_shared", s.shared, s.shared) else null,
+    )
+
+    /** What was done, for the user. */
+    fun words(env: Env, t: Taken): String = (listOfNotNull(
+        env.plural("whole_taken", t.syncs.size, t.syncs.size), if (t.playlists > 0) env.plural("whole_gone", t.playlists, t.playlists) else null,
+    ) + words(env, t.staying) + listOfNotNull(if (t.failed > 0) env.plural("whole_failed", t.failed, t.failed) else null)).joinToString(" \u00b7 ")
 }

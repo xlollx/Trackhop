@@ -770,7 +770,12 @@ internal class CliParity(private val c: CliCommands) {
             }
             "takeback" -> {
                 val r = api.post("folders/" + enc(one().s("id")) + "/takeback", buildJsonObject { if (o.has("copies")) put("copies", true) }).jsonObject
-                if (c.asJson) print(r) else out.println("${r.n("syncs")} syncs deleted, ${r.n("playlists")} copied playlists deleted.")
+                if (c.asJson) print(r) else {
+                    out.println("${r.n("syncs")} syncs deleted, ${r.n("playlists")} copied playlists deleted.")
+                    if (r.n("byHand") > 0) out.println("${r.n("byHand")} stay: they have songs added there by hand.")
+                    if (r.n("shared") > 0) out.println("${r.n("shared")} stay: another sync uses them.")
+                    if (r.n("failed") > 0) out.println("${r.n("failed")} stay: they could not be read whole, saved or deleted.")
+                }
             }
             "yes", "no" -> {
                 val f = one()

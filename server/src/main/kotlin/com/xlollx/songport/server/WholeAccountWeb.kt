@@ -31,9 +31,7 @@ internal object WholeAccountServer {
         return WholeAccount.takeBack(env, id, copies) { env.text("twins_deleted_copy", it) }.also { if (!env.store.deleteJobs(it.syncs)) throw ProviderException(env.text("bulk_not_saved")) }
     }
 
-    fun words(web: Web, t: WholeAccount.Taken): String = listOfNotNull(
-        web.env.plural("whole_taken", t.syncs.size, t.syncs.size), if (t.playlists > 0) web.env.plural("whole_gone", t.playlists, t.playlists) else null,
-    ).joinToString(" · ")
+    fun words(web: Web, t: WholeAccount.Taken): String = WholeAccount.words(web.env, t)
 }
 
 /** Whether all of [p] can be copied: a service of the user's own, not the files. */
@@ -82,7 +80,7 @@ internal fun Web.wholeStop(k: KeptFolder): String {
     val n = WholeAccount.syncs(env, k).size
     val copies = Providers.byId(k.target)?.canDeletePlaylists == true
     return """<details><summary>${h(env.text("whole_take_back"))}</summary><form method="post" action="${PlaylistNews.PATH}"><input type="hidden" name="action" value="wholeback"><input type="hidden" name="folder" value="${h(k.id)}">
-<p class="muted">${h(env.plural("whole_take_back_desc", n, n))}</p>${if (copies) """<label class="check"><input type="checkbox" name="copies"> <span>${h(env.text("whole_copies"))}<br><span class="muted">${h(env.text("whole_copies_desc"))}</span></span></label>""" else ""}
+<p class="muted">${h(env.plural("whole_take_back_desc", n, n))}</p>${if (copies) """<label class="check"><input type="checkbox" name="copies"> <span>${h(env.text("whole_copies"))}<br><span class="muted">${(listOf(env.text("whole_copies_desc")) + WholeAccount.words(env, WholeAccount.staying(env, k))).joinToString("<br>") { h(it) }}</span></span></label>""" else ""}
 <p><button class="danger">${h(env.text("whole_take_back"))}</button></p></form></details>"""
 }
 

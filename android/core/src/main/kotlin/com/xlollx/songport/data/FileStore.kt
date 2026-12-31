@@ -997,6 +997,17 @@ open class FileStore(val dir: File) {
             .map { it.key.substring(prefix.length, it.key.length - suffix.length) } + several).distinct()
     }
 
+    /** Every track of [dstProvider] that a song of [srcProvider] is matched to, in playlists. */
+    fun targetsMatched(srcProvider: String, dstProvider: String): Set<String> {
+        val prefix = family(srcProvider) + ":"
+        val suffix = ">" + family(dstProvider)
+        val d = data
+        val out = HashSet<String>()
+        for ((k, v) in d.matchCache) if (k.startsWith(prefix) && k.endsWith(suffix)) out += v
+        com.xlollx.songport.sync.SongParts.between(d, srcProvider, dstProvider).values.forEach { l -> l.forEach { out += it.id } }
+        return out
+    }
+
     /** The tracks that [srcTrackId] is on [dstProvider], in order, where it is several ([com.xlollx.songport.sync.SongParts]). */
     fun partsOf(srcProvider: String, srcTrackId: String, dstProvider: String): List<com.xlollx.songport.sync.SongPart> =
         com.xlollx.songport.sync.SongParts.of(data, cacheKey(srcProvider, srcTrackId, dstProvider))

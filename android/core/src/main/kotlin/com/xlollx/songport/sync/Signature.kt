@@ -91,6 +91,7 @@ object Signature {
      * the playlist is not signed again and "Remove the sentence from my playlists" finds it.
      */
     fun noteCreated(env: Env, provider: MusicProvider, playlistId: String, description: String) {
+        WholeAccount.noteMade(env, provider.id, playlistId)
         if (!provider.canSetDescription || MusicProvider.isLibrary(playlistId) || !has(description)) return
         runCatching { env.store.putSigned(provider.id, playlistId, System.currentTimeMillis()) }
     }

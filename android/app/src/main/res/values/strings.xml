@@ -6167,4 +6167,16 @@
         <item quantity="one">%1$d copied playlist deleted</item>
         <item quantity="other">%1$d copied playlists deleted</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="one">%1$d copied playlist has songs added there by hand: it stays.</item>
+        <item quantity="other">%1$d copied playlists have songs added there by hand: they stay.</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="one">%1$d copied playlist is used by another sync: it stays.</item>
+        <item quantity="other">%1$d copied playlists are used by other syncs: they stay.</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="one">%1$d copied playlist could not be saved or deleted: it stays.</item>
+        <item quantity="other">%1$d copied playlists could not be saved or deleted: they stay.</item>
+    </plurals>
 </resources>

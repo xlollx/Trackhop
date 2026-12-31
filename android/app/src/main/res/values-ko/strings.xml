@@ -5948,4 +5948,13 @@
     <plurals name="whole_gone">
         <item quantity="other">복사한 플레이리스트 %1$d개 삭제됨</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="other">복사한 플레이리스트 %1$d개에는 그쪽에서 직접 추가한 곡이 있어 남겨 둡니다.</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="other">복사한 플레이리스트 %1$d개는 다른 동기화에서 사용 중이라 남겨 둡니다.</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="other">복사한 플레이리스트 %1$d개는 저장하거나 삭제할 수 없어 남겨 둡니다.</item>
+    </plurals>
 </resources>

@@ -93,8 +93,10 @@ later too, and your liked songs, albums and artists (podcasts as well) where bot
 - **Removals are off**. If you turn them on, a song you take out of a playlist is taken out of its copy; never out of
   the liked songs, albums and artists there, where your other likes are.
 - **Stop, or take it back**: in **News about your playlists**. Stopping leaves the syncs. Taking it back deletes the
-  syncs it made and, only if you tick it, the copied playlists too, each saved in Files first. A copy you
-  have renamed stays, and so do the songs added to your liked songs, albums and artists.
+  syncs it made and, only if you tick it, the copied playlists too, each saved in Files first. Only playlists its own
+  syncs made there are deleted, never one that was there before, even with the same name. A copy also stays if you
+  have renamed it, if it has songs you added there by hand, or if another sync uses it: the page says how many. The songs
+  added to your liked songs, albums and artists stay too.
 
 ## Popular pairs
 

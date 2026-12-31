@@ -6153,4 +6153,16 @@
         <item quantity="one">%1$d playlist copiata eliminata</item>
         <item quantity="other">%1$d playlist copiate eliminate</item>
     </plurals>
+    <plurals name="whole_by_hand">
+        <item quantity="one">%1$d playlist copiata ha brani aggiunti di là a mano: resta.</item>
+        <item quantity="other">%1$d playlist copiate hanno brani aggiunti di là a mano: restano.</item>
+    </plurals>
+    <plurals name="whole_shared">
+        <item quantity="one">%1$d playlist copiata è usata da un\'altra sincronizzazione: resta.</item>
+        <item quantity="other">%1$d playlist copiate sono usate da altre sincronizzazioni: restano.</item>
+    </plurals>
+    <plurals name="whole_failed">
+        <item quantity="one">Non è stato possibile salvare o eliminare %1$d playlist copiata: resta.</item>
+        <item quantity="other">Non è stato possibile salvare o eliminare %1$d playlist copiate: restano.</item>
+    </plurals>
 </resources>

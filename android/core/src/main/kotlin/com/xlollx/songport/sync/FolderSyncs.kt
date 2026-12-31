@@ -29,7 +29,8 @@ enum class KeptKind { FOLDER, PROFILE, ACCOUNT }
  * name or place is followed. A profile is one folder, of its id and its name. [known]: the playlists already seen to, which never get a sync from here again: a sync
  * the person deleted does not come back.
  *
- * Of a whole account: [removals], its playlists' syncs take out what is taken out here; [made], the syncs it made, for taking it all back.
+ * Of a whole account: [removals], its playlists' syncs take out what is taken out here; [made], the syncs it made, and [copies], the playlists
+ * their runs made there ([WholeAccount.noteMade]), for taking it all back.
  */
 @Serializable
 data class KeptFolder(
@@ -44,6 +45,7 @@ data class KeptFolder(
     val kind: KeptKind = KeptKind.FOLDER,
     val removals: Boolean = false,
     val made: List<String> = emptyList(),
+    val copies: List<String> = emptyList(),
 ) {
     val folderId: String get() = folder.lastOrNull()?.id.orEmpty()
     val name: String get() = PlaylistFolders.path(folder)
@@ -83,7 +85,7 @@ object FolderSyncs {
             val new = KeptFolder(UUID.randomUUID().toString().take(13), provider, folder, target, schedule, placing, handled.distinct(), now, kind, removals, made)
             val old = s.keptFolders.firstOrNull { it.key == new.key }
             kept = when {
-                old != null -> new.copy(id = old.id, known = (old.known + handled).distinct(), since = old.since, made = (old.made + made).distinct())
+                old != null -> new.copy(id = old.id, known = (old.known + handled).distinct(), since = old.since, made = (old.made + made).distinct(), copies = old.copies)
                 s.keptFolders.size >= MAX -> null
                 else -> new
             }
