@@ -5831,6 +5831,27 @@
     <string name="ai_songs_look_again">请先检查播放列表。</string>
     <string name="ai_songs_not_moved">没有歌曲能添加到另一个播放列表，因此未移除任何歌曲。</string>
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
+    <string name="note_parts_gone">“%1$s”在 %3$s 上是多条音轨，但那里已经没有 %2$s：这首歌在待检查中等待，没有移除任何内容。</string>
+    <string name="note_parts_taken_off">你从 %2$s 移除了“%1$s”：“%3$s”保持原样，这条音轨不会再放回去。</string>
+    <string name="note_parts_counted">在 %1$s 上由多条音轨组成的歌曲：%2$d 首，共 %3$d 条音轨。</string>
+    <string name="error_parts_count">一首歌最多可以是 %1$d 条音轨。</string>
+    <string name="server_handover_parts">此同步中有一首由多条音轨组成的歌曲，而你的 Trackhop 服务器版本低于 2.6.0。请更新服务器上的 Trackhop 以便把两条音轨当作一首歌使用，然后再次移交此同步。</string>
+    <string name="review_parts_hint">这首歌在这里是多条音轨吗？请按顺序勾选。</string>
+    <string name="review_parts_tick">%1$s：这首歌的其中一条音轨</string>
+    <string name="review_parts_use">将勾选的 %1$s 条当作一首歌</string>
+    <string name="review_parts_total">合计：%1$s</string>
+    <string name="whats_new_26_more_parts">这边一首歌，那边两条音轨？在检查页面把两条都勾选：Trackhop 会把它们当作一首歌。退回 2.5 会撤销此设置。</string>
+    <string name="parts_offer_split">在 %1$s 上这是 %2$s 条音轨</string>
+    <string name="parts_offer_merge">在 %1$s 上这 %2$s 首歌是一条音轨</string>
+    <string name="parts_offer_sum">合计 %1$s（你的是 %2$s）</string>
+    <string name="parts_offer_numbers">%1$s，音轨 %2$s</string>
+    <string name="parts_offer_add_both">两条都添加</string>
+    <string name="parts_offer_add_all">全部添加（%1$s 条）</string>
+    <string name="parts_offer_add_one">添加</string>
+    <string name="parts_offer_no">不是这个</string>
+    <string name="parts_offer_gone">该建议已不存在。</string>
+    <string name="review_parts_head">这首歌的各条音轨（按顺序）</string>
+    <string name="review_parts_next">请再勾选下一条：两条起即可当作一首歌。</string>
     <string name="folder_all">所有文件夹</string>
     <string name="folder_full">你已让 %1$d 个文件夹保持同步，已达上限。请先取消一个。</string>
     <string name="folder_kept_title">保持同步的文件夹</string>
@@ -5892,4 +5913,5 @@
     <string name="marks_done_failed">未写入：%1$d（%2$s）。</string>
     <string name="marks_empty">%1$s 没有列出任何歌曲。</string>
     <string name="marks_need_two">请先连接两个家庭服务器：Navidrome 或其他 Subsonic 服务器、Plex、Jellyfin。Emby 也可以读取。</string>
+    <string name="whats_new_26_more_marks">星级可以从一个家庭服务器复制到另一个（Navidrome、Plex、Jellyfin 等），播放次数可以复制到 Jellyfin；会先显示哪些内容会改变。</string>
 </resources>

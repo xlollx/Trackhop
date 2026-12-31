@@ -6033,6 +6033,27 @@
     <string name="ai_songs_look_again">Verifique primeiro as playlists.</string>
     <string name="ai_songs_not_moved">Nenhuma música pôde ser adicionada à outra playlist, então nenhuma foi removida.</string>
     <string name="whats_new_26_more_ai_songs">Músicas feitas com IA: quantas das suas músicas são de artistas de uma lista pública de música de IA.</string>
+    <string name="note_parts_gone">\"%1$s\" são várias faixas no %3$s, que não tem mais %2$s: a música espera na revisão e nada foi removido.</string>
+    <string name="note_parts_taken_off">Você tirou \"%1$s\" do %2$s: \"%3$s\" fica onde estava e essa faixa não é colocada de volta.</string>
+    <string name="note_parts_counted">Músicas que são várias faixas no %1$s: %2$d, com %3$d faixas ao todo.</string>
+    <string name="error_parts_count">Uma música pode ser no máximo %1$d faixas.</string>
+    <string name="server_handover_parts">Esta sync tem uma música que são várias faixas, e seu servidor Trackhop é anterior à 2.6.0. Atualize o Trackhop no servidor para usar duas faixas como uma só música e passe a sync de novo para ele.</string>
+    <string name="review_parts_hint">Esta música são várias faixas aqui? Marque-as na ordem.</string>
+    <string name="review_parts_tick">%1$s: uma das faixas desta música</string>
+    <string name="review_parts_use">Usar as %1$s marcadas como uma só música</string>
+    <string name="review_parts_total">Juntas: %1$s</string>
+    <string name="whats_new_26_more_parts">Uma música aqui, duas faixas lá? Marque as duas na revisão: o Trackhop as mantém como uma só música. Voltar para a 2.5 desfaz isso.</string>
+    <string name="parts_offer_split">No %1$s isto são %2$s faixas</string>
+    <string name="parts_offer_merge">No %1$s estas %2$s músicas são uma só faixa</string>
+    <string name="parts_offer_sum">%1$s juntas (a sua dura %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, faixas %2$s</string>
+    <string name="parts_offer_add_both">Adicionar as duas</string>
+    <string name="parts_offer_add_all">Adicionar as %1$s</string>
+    <string name="parts_offer_add_one">Adicionar</string>
+    <string name="parts_offer_no">Não é isso</string>
+    <string name="parts_offer_gone">Essa proposta não existe mais.</string>
+    <string name="review_parts_head">As faixas desta música, em ordem</string>
+    <string name="review_parts_next">Marque também a próxima: a partir de duas, valem como uma só música.</string>
     <string name="folder_all">Todas as pastas</string>
     <string name="folder_full">Você já mantém %1$d pastas sincronizadas, o máximo. Pare uma primeiro.</string>
     <string name="folder_kept_title">Pastas sincronizadas</string>
@@ -6096,4 +6117,5 @@
     <string name="marks_done_failed">Não gravados: %1$d (%2$s).</string>
     <string name="marks_empty">%1$s não lista nenhuma música.</string>
     <string name="marks_need_two">Conecte primeiro dois servidores de casa: Navidrome ou outro servidor Subsonic, Plex, Jellyfin. O Emby também pode ser lido.</string>
+    <string name="whats_new_26_more_marks">As estrelas podem ir de um servidor de casa para outro (Navidrome, Plex, Jellyfin e outros), as reproduções para o Jellyfin; antes você vê o que mudaria.</string>
 </resources>

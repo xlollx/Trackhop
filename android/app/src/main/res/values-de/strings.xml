@@ -6024,6 +6024,27 @@
     <string name="ai_songs_look_again">Prüfe zuerst die Playlists.</string>
     <string name="ai_songs_not_moved">Kein Song kam in die andere Playlist, also wurde keiner entfernt.</string>
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
+    <string name="note_parts_gone">\"%1$s\" besteht auf %3$s aus mehreren Titeln, und %2$s gibt es dort nicht mehr: Der Song wartet in der Überprüfung, entfernt wurde nichts.</string>
+    <string name="note_parts_taken_off">Du hast \"%1$s\" von %2$s entfernt: \"%3$s\" bleibt, wo es war, und dieser Titel wird nicht zurückgelegt.</string>
+    <string name="note_parts_counted">Songs, die auf %1$s aus mehreren Titeln bestehen: %2$d, zusammen %3$d Titel.</string>
+    <string name="error_parts_count">Ein Song kann aus höchstens %1$d Titeln bestehen.</string>
+    <string name="server_handover_parts">Diese Sync hat einen Song, der aus mehreren Titeln besteht, und dein Trackhop-Server ist älter als 2.6.0. Aktualisiere Trackhop auf deinem Server, um zwei Titel als einen Song zu verwenden, und übergib die Sync dann erneut.</string>
+    <string name="review_parts_hint">Besteht dieser Song hier aus mehreren Titeln? Hake sie in ihrer Reihenfolge an.</string>
+    <string name="review_parts_tick">%1$s: einer der Titel dieses Songs</string>
+    <string name="review_parts_use">Die %1$s angehakten als einen Song verwenden</string>
+    <string name="review_parts_total">Zusammen: %1$s</string>
+    <string name="whats_new_26_more_parts">Hier ein Song, dort zwei Titel? Hake beide in der Überprüfung an: Trackhop behält sie als einen Song. Wer zu 2.5 zurückgeht, verliert das.</string>
+    <string name="parts_offer_split">Auf %1$s sind das %2$s Titel</string>
+    <string name="parts_offer_merge">Auf %1$s sind diese %2$s Songs ein Titel</string>
+    <string name="parts_offer_sum">Zusammen %1$s (deiner: %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, Titel %2$s</string>
+    <string name="parts_offer_add_both">Beide hinzufügen</string>
+    <string name="parts_offer_add_all">Alle %1$s hinzufügen</string>
+    <string name="parts_offer_add_one">Hinzufügen</string>
+    <string name="parts_offer_no">Nicht das</string>
+    <string name="parts_offer_gone">Diesen Vorschlag gibt es nicht mehr.</string>
+    <string name="review_parts_head">Die Titel dieses Songs, der Reihe nach</string>
+    <string name="review_parts_next">Hake auch den nächsten an: ab zwei gelten sie als ein Song.</string>
     <string name="folder_all">Alle Ordner</string>
     <string name="folder_full">Du hältst schon %1$d Ordner synchron, mehr geht nicht. Nimm zuerst einen heraus.</string>
     <string name="folder_kept_title">Synchron gehaltene Ordner</string>
@@ -6087,4 +6108,5 @@
     <string name="marks_done_failed">Nicht geschrieben: %1$d (%2$s).</string>
     <string name="marks_empty">%1$s listet keine Songs auf.</string>
     <string name="marks_need_two">Verbinde zuerst zwei Heimserver: Navidrome oder einen anderen Subsonic-Server, Plex, Jellyfin. Auch Emby kann gelesen werden.</string>
+    <string name="whats_new_26_more_marks">Sterne können von einem Heimserver zum anderen wandern (Navidrome, Plex, Jellyfin und mehr), Wiedergabezahlen zu Jellyfin; vorher siehst du, was sich ändern würde.</string>
 </resources>

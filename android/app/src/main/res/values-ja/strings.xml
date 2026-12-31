@@ -5831,6 +5831,27 @@
     <string name="ai_songs_look_again">先にプレイリストを確認してください。</string>
     <string name="ai_songs_not_moved">他のプレイリストに追加できた曲がないため、何も削除していません。</string>
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
+    <string name="note_parts_gone">「%1$s」は %3$s では複数のトラックですが、%2$s がもうありません。この曲は確認待ちになり、何も削除していません。</string>
+    <string name="note_parts_taken_off">「%1$s」を %2$s から外しました。「%3$s」はそのまま残り、外したトラックは戻しません。</string>
+    <string name="note_parts_counted">%1$s で複数のトラックになっている曲: %2$d 曲、合計 %3$d トラック。</string>
+    <string name="error_parts_count">1 曲にできるのは最大 %1$d トラックです。</string>
+    <string name="server_handover_parts">この同期には複数のトラックからなる曲がありますが、お使いの Trackhop サーバーは 2.6.0 より古いバージョンです。2 つのトラックを 1 曲として使うには、サーバーの Trackhop を更新してから、もう一度同期を引き継いでください。</string>
+    <string name="review_parts_hint">この曲はここでは複数のトラックですか？ 順番にチェックしてください。</string>
+    <string name="review_parts_tick">%1$s: この曲のトラックの 1 つ</string>
+    <string name="review_parts_use">チェックした %1$s トラックを 1 曲として使う</string>
+    <string name="review_parts_total">合計: %1$s</string>
+    <string name="whats_new_26_more_parts">こちらでは 1 曲、あちらでは 2 トラック？ 確認画面で両方にチェックすると、Trackhop が 1 曲として扱います。2.5 に戻すと元に戻ります。</string>
+    <string name="parts_offer_split">%1$s ではこの曲は %2$s トラックです</string>
+    <string name="parts_offer_merge">%1$s ではこの %2$s 曲は 1 トラックです</string>
+    <string name="parts_offer_sum">合計 %1$s（元の曲は %2$s）</string>
+    <string name="parts_offer_numbers">%1$s、トラック %2$s</string>
+    <string name="parts_offer_add_both">両方追加</string>
+    <string name="parts_offer_add_all">%1$s トラックをすべて追加</string>
+    <string name="parts_offer_add_one">追加</string>
+    <string name="parts_offer_no">これではない</string>
+    <string name="parts_offer_gone">その提案はもうありません。</string>
+    <string name="review_parts_head">この曲のトラック（順番どおり）</string>
+    <string name="review_parts_next">次のトラックもチェックしてください。2 つ以上で 1 曲として使えます。</string>
     <string name="folder_all">すべてのフォルダ</string>
     <string name="folder_full">すでに上限の%1$d個のフォルダを同期しています。先にひとつやめてください。</string>
     <string name="folder_kept_title">同期し続けるフォルダ</string>
@@ -5892,4 +5913,5 @@
     <string name="marks_done_failed">書き込めませんでした：%1$d（%2$s）。</string>
     <string name="marks_empty">%1$s に曲が見つかりません。</string>
     <string name="marks_need_two">先に自宅サーバーを 2 つ接続してください：Navidrome などの Subsonic サーバー、Plex、Jellyfin。Emby は読み取りもできます。</string>
+    <string name="whats_new_26_more_marks">星評価を自宅サーバー間（Navidrome、Plex、Jellyfin など）でコピーでき、再生回数は Jellyfin へコピーできます。先に変更内容を確認できます。</string>
 </resources>

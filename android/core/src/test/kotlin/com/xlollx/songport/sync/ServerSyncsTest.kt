@@ -253,7 +253,7 @@ class ServerSyncsTest {
         answer = { MockResponse().setResponseCode(200).setBody("""{"syncId":"s1","decisions":[{"source":"a","kind":"match","track":"da","at":20},{"source":"b","kind":"ignore","at":99999999999999}]}""") }
         val got = api().exchange("s1", mapOf("c" to ReviewDecision(DecisionKind.IGNORE, null, 5)), now = 1_000)
         assertEquals(listOf("POST /api/v1/syncs/s1/decisions"), calls.toList())
-        assertEquals("""{"decisions":[{"source":"c","kind":"ignore","at":5}]}""", bodies.single())
+        assertEquals("""{"decisions":[{"source":"c","kind":"ignore","at":5}],"parts":true}""", bodies.single())
         assertEquals(ReviewDecision(DecisionKind.MATCH, "da", 20), got["a"])
         assertEquals(1_000L, got["b"]!!.at)
         answer = { MockResponse().setResponseCode(200).setBody("""{"decisions":[{"source":"a","kind":"rm -rf","at":1}]}""") }

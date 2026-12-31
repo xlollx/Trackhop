@@ -123,6 +123,8 @@ the command lists them and asks you to say which.
 | `trackhop review <sync> keep <n>… [--list <code>]`, `discard <n>… [--list <code>]` | A match to check is right, or wrong (then removed). |
 | `trackhop review <sync> pick <n> <track> [--list <code>]` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
 | `trackhop review <sync> replace <n> <track> [--list <code>]` | The right track for a match to check. |
+| `trackhop review <sync> pick <n> <track> <track>… --parts`, also `replace` | The two to four tracks that together are the song, in order, each in quotes. |
+| `trackhop review <sync> together <n> [--list <code>]`, `not-together <n>` | A proposal of the list: one song that is several tracks there, or the other way round. Adds them, or never proposes it again. |
 | `trackhop review <sync> restore` | Puts back what the run removed. |
 
 The choices made here (ignored, picked, kept) reach the phone too, for a sync the app handed over to

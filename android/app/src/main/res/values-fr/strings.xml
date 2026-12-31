@@ -6033,6 +6033,27 @@
     <string name="ai_songs_look_again">Vérifie d\'abord les playlists.</string>
     <string name="ai_songs_not_moved">Aucun titre n\'a pu être ajouté à l\'autre playlist, donc aucun n\'a été retiré.</string>
     <string name="whats_new_26_more_ai_songs">Titres faits par IA : combien de tes titres sont d\'artistes d\'une liste publique de musique IA.</string>
+    <string name="note_parts_gone">« %1$s » correspond à plusieurs pistes sur %3$s, qui n\'a plus %2$s : le titre attend dans la révision et rien n\'a été retiré.</string>
+    <string name="note_parts_taken_off">Tu as retiré « %1$s » de %2$s : « %3$s » reste où il était et cette piste n\'est pas remise.</string>
+    <string name="note_parts_counted">Titres qui sont plusieurs pistes sur %1$s : %2$d, soit %3$d pistes en tout.</string>
+    <string name="error_parts_count">Un titre peut être %1$d pistes au maximum.</string>
+    <string name="server_handover_parts">Cette synchro a un titre qui est plusieurs pistes, et votre serveur Trackhop est antérieur à la 2.6.0. Mettez Trackhop à jour sur votre serveur pour utiliser deux pistes comme un seul titre, puis confiez-lui de nouveau la synchro.</string>
+    <string name="review_parts_hint">Ce titre est-il plusieurs pistes ici ? Coche-les dans leur ordre.</string>
+    <string name="review_parts_tick">%1$s : une des pistes de ce titre</string>
+    <string name="review_parts_use">Utiliser les %1$s cochées comme un seul titre</string>
+    <string name="review_parts_total">Ensemble : %1$s</string>
+    <string name="whats_new_26_more_parts">Un titre ici, deux pistes là-bas ? Coche les deux dans la révision : Trackhop les garde comme un seul titre. Revenir à la 2.5 annule cela.</string>
+    <string name="parts_offer_split">Sur %1$s, ce sont %2$s pistes</string>
+    <string name="parts_offer_merge">Sur %1$s, ces %2$s titres sont une seule piste</string>
+    <string name="parts_offer_sum">%1$s ensemble (le tien dure %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, pistes %2$s</string>
+    <string name="parts_offer_add_both">Ajouter les deux</string>
+    <string name="parts_offer_add_all">Ajouter les %1$s</string>
+    <string name="parts_offer_add_one">Ajouter</string>
+    <string name="parts_offer_no">Pas ça</string>
+    <string name="parts_offer_gone">Cette proposition n\'existe plus.</string>
+    <string name="review_parts_head">Les pistes de ce titre, dans l\'ordre</string>
+    <string name="review_parts_next">Coche aussi la suivante : à partir de deux, elles comptent comme un seul titre.</string>
     <string name="folder_all">Tous les dossiers</string>
     <string name="folder_full">Tu gardes déjà %1$d dossiers synchronisés, le maximum. Enlèves-en un d\'abord.</string>
     <string name="folder_kept_title">Dossiers gardés synchronisés</string>
@@ -6096,4 +6117,5 @@
     <string name="marks_done_failed">Non écrits : %1$d (%2$s).</string>
     <string name="marks_empty">%1$s ne liste aucun titre.</string>
     <string name="marks_need_two">Connecte d\'abord deux serveurs personnels : Navidrome ou un autre serveur Subsonic, Plex, Jellyfin. Emby peut aussi être lu.</string>
+    <string name="whats_new_26_more_marks">Les étoiles peuvent passer d’un serveur personnel à un autre (Navidrome, Plex, Jellyfin et d’autres), les écoutes vers Jellyfin ; tu vois d’abord ce qui changerait.</string>
 </resources>

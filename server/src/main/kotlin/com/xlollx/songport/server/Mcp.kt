@@ -242,8 +242,8 @@ object Mcp {
         Tool("review_tracks", "Review tracks", "Acts on a run's review: ignore tracks not found, keep or discard matches to check, pick the track for one not found, replace a match, or restore what the run removed. Ask the user first.",
             listOf(
                 SYNC,
-                Param("action", "string", "ignore, keep, discard, pick, replace or restore."),
-                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
+                Param("action", "string", "ignore, keep, discard, pick, replace, restore, together (take one of the review's proposals of one song that is several tracks) or not-together (never propose it again)."),
+                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; for together and not-together the proposal's key; none for restore.", required = false),
                 Param("choice", "string", "For pick and replace: the right track, as \"Artist - Title\", a link, or its id on the destination.", required = false),
                 RUN,
             ), readOnly = false, destructive = true) { a ->
