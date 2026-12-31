@@ -241,8 +241,12 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
 
     fun liked(): List<TrackDto> = likedCounted().tracks
 
-    /** The liked songs as [counted] reads their list; an account without one yet has none. */
-    fun likedCounted(): LikedRead = likedListId()?.let { counted(it, "liked songs") } ?: LikedRead(emptyList(), 0, missing = 0)
+    /**
+     * The liked songs as [counted] reads their list; an account without one yet has none. Anghami names them from the
+     * first liked to the last: turned round, newest first, as Trackhop takes every service's liked songs.
+     */
+    fun likedCounted(): LikedRead = likedListId()?.let { counted(it, "liked songs") }
+        ?.let { LikedRead(it.tracks.asReversed().toList(), it.total, it.skipped, missing = it.missing) } ?: LikedRead(emptyList(), 0, missing = 0)
 
     /** A playlist as [counted] reads it, without the count: Trackhop has the playlists' own. */
     fun read(playlistId: String): LikedRead = counted(playlistId).let { LikedRead(it.tracks, null, missing = it.missing) }

@@ -71,7 +71,7 @@ class AnghamiWebClientContractTest {
 
     @Test fun likedSongsAreTheLikedListsSongs() {
         BridgeMock.answer(playlists)
-        BridgeMock.answer("""{"status":"ok","PlaylistCount":"2","songorder":"2,1","sections":[{"type":"song","data":[
+        BridgeMock.answer("""{"status":"ok","PlaylistCount":"2","songorder":"1,2","sections":[{"type":"song","data":[
             {"id":"1","title":"One","artist":"A","album":"X","albumID":"9","duration":"200.5","year":"2019"},
             {"id":"2","title":"Two","artist":"B","album":"Y","albumID":"8","duration":181}]}]}""")
         val t = c.liked()
@@ -90,7 +90,7 @@ class AnghamiWebClientContractTest {
      */
     @Test fun likedSongsComeWithAnghamisCountAndHowManyWereNotSent() {
         BridgeMock.answer(playlists)
-        BridgeMock.answer("""{"status":"ok","PlaylistCount":"5","songorder":"3,2,1","sections":[{"type":"song","data":[
+        BridgeMock.answer("""{"status":"ok","PlaylistCount":"5","songorder":"1,2,3","sections":[{"type":"song","data":[
             {"id":"1","title":"One","artist":"A"},{"id":"2","title":"Two","artist":"B"}]}]}""")
         BridgeMock.answer("""{"status":"ok","sections":[{"type":"song","data":[]}]}""")
         val l = c.likedCounted()

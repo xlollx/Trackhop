@@ -126,13 +126,13 @@ class AnghamiPartsTest {
     @Test fun aListSentInPartsIsReadWhole() {
         inParts()
         val l = liked()
-        assertEquals("in the list's order", ids, l.tracks.map { it.id })
+        assertEquals("the last liked first: Anghami names the oldest first", ids.asReversed(), l.tracks.map { it.id })
         assertEquals(200, l.total)
         assertTrue(l.skipped.isEmpty())
         assertEquals(0, l.missing)
         // What is known of a song is kept: the next reading asks for the list alone.
         BridgeMock.all.clear()
-        assertEquals(ids, liked().tracks.map { it.id })
+        assertEquals(ids.asReversed(), liked().tracks.map { it.id })
         assertEquals(0, asked("GETsongdata"))
         assertEquals(1, asked("GETplaylistdata"))
     }
@@ -152,13 +152,13 @@ class AnghamiPartsTest {
     @Test fun aSongNoLongerNamedIsNotListed() {
         liked()
         ids = ids.drop(1)
-        assertEquals(ids, liked().tracks.map { it.id })
+        assertEquals(ids.asReversed(), liked().tracks.map { it.id })
     }
 
     /** The same part every time: the songs left are asked for one by one. */
     @Test fun theSongsNotSentAreAskedForById() {
         part = { it.take(150) }
-        assertEquals(ids, liked().tracks.map { it.id })
+        assertEquals(ids.asReversed(), liked().tracks.map { it.id })
         assertEquals(50, asked("GETsongdata"))
     }
 
