@@ -158,6 +158,8 @@ class KeptDataTest {
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED, "hopbackLeftOut" to JOINED,
         "playHistory" to FILE,
+        "syncProfiles" to JOINED, // the options kept under a name
+        "starsReplace" to FILE, // the Plex accounts whose own stars a sync may change
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
         "linkCopies" to JOINED, // the copies of playlists sent by link, which their next links update: their files and syncs are in the file too
@@ -183,6 +185,7 @@ class KeptDataTest {
         "radioStations" to ("""{"radio":{"station":"A","stream":"https://a.example.org"}}""" to """{"radio@2":{"station":"B","stream":"https://b.example.org"}}"""),
         "labels" to ("""[{"id":"l1","color":"#112233","name":"A"}]""" to """[{"id":"l2","color":"#445566","name":"B"}]"""),
         "savedSchedules" to ("""[{"id":"s1","everyMinutes":60}]""" to """[{"id":"s2","everyMinutes":120}]"""),
+        "syncProfiles" to ("""[{"id":"p1","name":"A","wifiOnly":true}]""" to """[{"id":"p2","name":"B","wifiOnly":true}]"""),
         "blocklist" to ("""[{"artist":"A"}]""" to """[{"artist":"B"}]"""), "followedArtists" to ("""[{"name":"A"}]""" to """[{"name":"B"}]"""),
         "followedVenues" to ("""[{"id":"tm:1","name":"A"}]""" to """[{"id":"tm:2","name":"B"}]"""),
         "discogsWantAlerts" to ("""{"1":{"newCopy":true}}""" to """{"2":{"newCopy":true}}"""),
@@ -195,7 +198,7 @@ class KeptDataTest {
         "linkCopies" to ("""[{"id":"a","number":1,"name":"A","file":"a","jobId":"j"}]""" to """[{"id":"b","number":1,"name":"B","file":"b","jobId":"k"}]"""),
         "keptFolders" to ("""[{"id":"1","provider":"deezer","folder":[{"id":"f","name":"A"}],"target":"tidal"}]""" to """[{"id":"2","provider":"deezer","folder":[{"id":"g","name":"B"}],"target":"tidal"}]"""),
         "fileFolders" to ("""{"a":["A"]}""" to """{"b":["B"]}"""),
-        "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
+        "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "starsReplace" to ("""["plex"]""" to """["plex@2"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
         "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
         "themeStyle" to ("\"walnut\"" to "\"classic\""), "widgetStyle" to ("\"satin\"" to "\"vinyl\""), "dynamicColor" to ("false" to "false"),
@@ -356,11 +359,12 @@ class KeptDataTest {
         "diy_web" to DEVICE, // which of the browser's profiles holds each one's sign-in
 
         "artist_alerts" to AGAIN, "concert_alerts" to AGAIN, // what was seen: the first look says nothing
-        "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "known_gaps" to AGAIN, "freshness" to AGAIN,
+        "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "plex_stars" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "known_gaps" to AGAIN, "freshness" to AGAIN,
         "artist_ids" to AGAIN, "artist_suggest" to AGAIN, "concerts" to AGAIN, "discogs_tracks" to AGAIN, "isrc_oracle" to AGAIN, "itunes_podcasts" to AGAIN, "lastfm-web" to AGAIN,
         "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
         "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,
         "rule_list_sizes" to AGAIN, // how many songs each list behind the rules had: counted by the first run here
+        "like_dates" to AGAIN, // which services take the day of a like: asked again after the new sign-in
         "chat_bots" to AGAIN, "chat_problems" to AGAIN, "chat_alone" to AGAIN, "chat_seen" to AGAIN, "chat_tried" to AGAIN, // what is known of the music chats' bots: asked of Telegram again
         "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
         "<ServerWebHost.kvName>" to AGAIN, // each web connector's own

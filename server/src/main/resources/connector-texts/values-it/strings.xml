@@ -268,7 +268,6 @@
     <string name="web_last_run_2">ultima esecuzione: %1$s</string>
     <string name="web_not_found_on">Non trovato su %1$s.</string>
     <string name="web_unlike_these_songs">Togli questi %1$s brani dai preferiti</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> brani</string>
     <string name="diy_server_start_over">Ricomincia da capo</string>
     <string name="web_this_address_does_not_answer_like">Questo indirizzo non risponde come un plugin di Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Questo plugin risponde a un altro indirizzo</string>
@@ -2178,6 +2177,7 @@
     <string name="web_wanted_not_set">Non ancora impostato: una cartella di questo server o Lidarr</string>
     <string name="web_wanted_written">scritto: %1$s</string>
     <string name="web_wanted_lidarr_too">anche a Lidarr</string>
+    <string name="web_lidarr_short">Chiede al tuo Lidarr gli album che contengono queste canzoni, e nient\'altro.</string>
     <string name="web_update_the_link">Aggiorna il link</string>
     <string name="web_cloud_path">Percorso del file</string>
     <string name="web_cloud_path_desktop">Nella cartella che il programma del tuo cloud tiene su questo computer: Google Drive, Dropbox, OneDrive e Nextcloud ne hanno una ciascuno. Indica la cartella e Trackhop ci crea il file.</string>
@@ -2190,4 +2190,9 @@
     <string name="web_event_signin_expired">Un accesso è scaduto</string>
     <string name="web_event_removals_held">Delle rimozioni aspettano la tua conferma</string>
     <string name="web_event_songs_notfound">Dei brani non vengono trovati per la prima volta</string>
+    <string name="web_prof_see">Vedi che cosa cambia</string>
+    <string name="web_prof_saved">Profilo «%1$s» salvato. Nessuna sync è cambiata.</string>
+    <string name="web_prof_deleted">Profilo eliminato. Le sync che l’hanno ricevuto tengono le loro opzioni.</string>
+    <string name="web_prof_needs">Dai al profilo un nome e almeno un’opzione.</string>
+    <string name="web_prof_yes_first">Non è cambiato niente: questo profilo permette solo alle sync di togliere brani, e per questo serve la tua spunta.</string>
 </resources>

@@ -214,7 +214,8 @@ object SongSwaps {
         if (!watches(p, playlistId)) return null
         val target = TargetLocks.key(PlaylistRef(p.id, playlistId))
         return Reading(
-            p.id, playlistId, name, songs, p.entryProof(playlistId), p.listsUnplayable(playlistId) && songs.any { it.available != null },
+            p.id, playlistId, name, songs,
+            if (playlistId == MusicProvider.LIKED_ID && com.xlollx.songport.providers.LikeDates.wroteOn(env, p.id)) EntryProof.NONE else p.entryProof(playlistId), p.listsUnplayable(playlistId) && songs.any { it.available != null },
             if (MusicProvider.isLibrary(playlistId)) true else own,
             guess = env.store.data.syncs.none { TargetLocks.key(it.target) == target }, now = now,
         )

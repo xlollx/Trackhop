@@ -17,7 +17,7 @@ internal object McpParity {
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
     private val VERSION = Mcp.Param("version", "string", "The version's id, as list_playlist_versions shows it.")
 
-    val tools: List<Mcp.Tool> get() = BASE + diyTools
+    val tools: List<Mcp.Tool> get() = BASE + McpProfiles.tools + diyTools
 
     private val BASE: List<Mcp.Tool> = listOf(
         Mcp.Tool("list_to_fix", "List the songs to fix", "Every song the last run of every sync that is on could not find or matched loosely, once per pair of services, each with its key and the suggestion when there is one. Nothing is changed.",
@@ -102,7 +102,7 @@ internal object McpParity {
             Mcp.Call("chats", listOf("set", a.need("chat")), values = listOf("listen", "commands").mapNotNull { k -> a.opt(k)?.let { k to it } }.toMap(),
                 flags = setOfNotNull("no-diary".takeIf { diary != null && diary.isEmpty() }), multi = if (diary.isNullOrEmpty()) emptyMap() else mapOf("diary" to diary))
         },
-        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
+        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, all the likes of every service by date (all_likes), a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
             emptyList(), readOnly = true) { Mcp.Call("rules", listOf("recipes")) },
         Mcp.Tool("make_playlist_from_recipe", "Make a ready-made playlist by rules", "Fills in one of list_playlist_recipes with the user's playlists and saves the rules. It writes nothing on a service: preview_playlist_rules shows what it gives, create_sync with the source service \"rules\" keeps a playlist filled with it.",
             listOf(

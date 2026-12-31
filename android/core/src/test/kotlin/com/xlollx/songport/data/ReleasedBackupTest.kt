@@ -143,6 +143,10 @@ class ReleasedBackupTest {
         // The songs kept or taken out as they did not play, and whether they are looked for again (2.6.0): left out of the file when there are none.
         // 2.4.6 does not look for them, and its syncs may add one taken out again, as they did. The new types are only in there, so it reads none of their values.
         "data.Settings.playsAgain", "data.ConfigBackup.Snapshot.playsAgain",
+        // The options kept under a name (2.6.0): a copy is given to a sync, so the syncs are the same without them. 2.4.6 leaves them out.
+        "data.Settings.syncProfiles",
+        // The Plex accounts whose own stars may be changed (2.6.0): 2.4.6 leaves it out, and copies no stars to Plex.
+        "data.Settings.starsReplace",
         // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
         // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
         "data.Settings.watchedFolder",
@@ -154,7 +158,8 @@ class ReleasedBackupTest {
     private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
         "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.LinkCopy", "sync.HopbackLeftOut.Entry", "sync.SongPart", "sync.PartsOffer",
-        "sync.PlaysAgain.Song", "sync.PlaysAgain.State")
+        "sync.PlaysAgain.Song", "sync.PlaysAgain.State",
+        "sync.SyncProfile", "sync.ProfileChanges", "sync.BulkEdit.Ratings")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

@@ -879,7 +879,7 @@ class WebTest {
         val page = get("/tools/notfound").body()
         assertTrue(page, page.contains("All services (3)") && page.contains("Paranoid &lt;live&gt;") && page.contains("War Pigs"))
         val one = get("/tools/notfound?on=tidal").body()
-        assertTrue(one, one.contains("<b>2</b> tracks") && !one.contains("War Pigs") && one.contains("value=\"Not found on TIDAL\""))
+        assertTrue(one, one.contains("""id="wt-n">2</b>""") && !one.contains("War Pigs") && one.contains("value=\"Not found on TIDAL\""))
         val csv = get("/tools/notfound?on=tidal&format=csv")
         assertTrue(csv.headers().firstValue("Content-Disposition").get().contains("songs-not-found-on-tidal.csv"))
         assertTrue(csv.body().contains("Iron Man,Black Sabbath,Paranoid"))
@@ -914,7 +914,7 @@ class WebTest {
             var page = ""
             repeat(50) { if (!page.contains("MusicBrainz tags.")) { Thread.sleep(100); page = get(task).body() } }
             assertTrue(page, page.contains("<b>1</b> of 2 songs"))
-            assertTrue(page, page.contains("Band — Bare &lt;b&gt;"))
+            assertTrue(page, page.contains("<b>Bare &lt;b&gt;</b><small>Band · Demo</small>"))
             assertFalse(page, page.contains("Tagged"))
             assertTrue(page, page.contains("picard.musicbrainz.org"))
         } finally {

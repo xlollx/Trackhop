@@ -65,6 +65,7 @@ internal class CliParity(private val c: CliCommands) {
                 "A sync follows one with trackhop edit <sync> --use-schedule <schedule>; when the schedule changes, every sync that follows it\n" +
                     "changes too. Deleted, its syncs keep running at the same times. --every: 60 to 10080 minutes (1440 daily, the default).",
                 listOf("add", "edit", "rm")),
+            CliProfiles.command,
             Cli.Cmd("transfers", "Services and playlists", listOf(
                 "transfers",
                 "transfers send <file> <service>",
@@ -105,13 +106,15 @@ internal class CliParity(private val c: CliCommands) {
                 "rules rm <rules>",
                 "rules recipes",
                 "rules make <recipe> [SERVICE:PLAYLIST...] [--name NAME]",
+                "rules likes <service> [--name NAME]",
             ), "playlists made by rules from the lists you have: the source of a sync",
                 "set makes one, or changes the one with that name (only what is given; none empties a list: --artist none). Its songs are those of\n" +
                     "the --from lists less those of the --minus lists that pass every rule; show says what it gives now and names the songs that could\n" +
                     "not be judged. --order: listed, added_new, added_old, year_new, year_old, artist, title. In a sync its service is \"rules\".\n" +
                     "recipes: ready-made ones, by what is connected (Discover Weekly less what you have, several playlists in one, the last months'\n" +
-                    "likes...); make fills one in with the playlists it asks for, and show then says what it gives.",
-                listOf("show", "set", "rm", "recipes", "make")),
+                    "likes...); make fills one in with the playlists it asks for, and show then says what it gives.\n" +
+                    "likes: the Liked songs of every connected service in a new playlist on that one, by the day of the like, kept up to date.",
+                listOf("show", "set", "rm", "recipes", "make", "likes")),
             Cli.Cmd("where", "Services and playlists", listOf(
                 "where <title, artist>",
                 "where <title, artist> --take-from SERVICE:PLAYLIST [--yes]",
@@ -251,8 +254,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "folder", "ntfy", "file", "file-link", "folder-link", "link-password", "new", "song", "placing")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "here", "again", "updates", "no-updates", "sent", "pause", "restore", "folders")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "folder", "ntfy", "file", "file-link", "folder-link", "link-password", "new", "song", "placing") + CliProfiles.valued
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "here", "again", "updates", "no-updates", "sent", "pause", "restore", "folders") + CliProfiles.flags
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -285,6 +288,7 @@ internal class CliParity(private val c: CliCommands) {
         "tofix" -> toFix(p, o)
         "export-matches" -> exportMatches(p, o)
         "schedules" -> schedules(p, o)
+        "sync-profiles" -> CliProfiles(c).run(p, o)
         "edit-many" -> editMany(p, o)
         "transfers" -> transfers(p)
         "copies" -> copies(p, o)
@@ -834,8 +838,15 @@ internal class CliParity(private val c: CliCommands) {
                 }).jsonObject
                 if (c.asJson) print(r) else out.println("Made: ${line(r)}\nWhat it gives now: trackhop rules show \"${r.s("name")}\"")
             }
+            "likes" -> {
+                val s = c.service(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop rules likes <service> [--name NAME]")).s("id")
+                val r = api.post("rules/likes", buildJsonObject { put("service", s); o.value("name")?.let { put("name", it) } }).jsonObject
+                // The first run makes the playlist; a token that may not run syncs leaves it to its time.
+                val started = runCatching { api.post("syncs/${enc((r["sync"] as JsonObject).s("id"))}/run", buildJsonObject { }) }.isSuccess
+                if (c.asJson) print(r) else out.println(r.s("says") + if (started) "" else "\nNot started now: it starts at its time.")
+            }
             "rm", "delete" -> { val r = api.send("DELETE", "rules/${enc(need().s("id"))}"); if (c.asJson) print(r) else out.println("Deleted.") }
-            else -> throw Cli.Failure(2, "usage: trackhop rules [show|set|rm|recipes|make] (trackhop help rules)")
+            else -> throw Cli.Failure(2, "usage: trackhop rules [show|set|rm|recipes|make|likes] (trackhop help rules)")
         }
         return 0
     }

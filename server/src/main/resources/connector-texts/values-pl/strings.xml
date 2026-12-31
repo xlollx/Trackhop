@@ -268,7 +268,6 @@
     <string name="web_last_run_2">ostatnie uruchomienie: %1$s</string>
     <string name="web_not_found_on">Nie znaleziono w %1$s.</string>
     <string name="web_unlike_these_songs">Cofnij polubienie tych utworów (%1$s)</string>
-    <string name="web_tracks_3">Utwory: &lt;b>%1$s&lt;/b></string>
     <string name="diy_server_start_over">Zacznij od nowa</string>
     <string name="web_this_address_does_not_answer_like">Ten adres nie odpowiada jak wtyczka Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Ta wtyczka odpowiada pod innym adresem</string>
@@ -2178,6 +2177,7 @@
     <string name="web_wanted_not_set">Jeszcze nieustawione: folder na tym serwerze lub Lidarr</string>
     <string name="web_wanted_written">zapisano: %1$s</string>
     <string name="web_wanted_lidarr_too">także do Lidarr</string>
+    <string name="web_lidarr_short">Prosi twojego Lidarra o albumy z tymi utworami i o nic więcej.</string>
     <string name="web_update_the_link">Zaktualizuj link</string>
     <string name="web_cloud_path">Ścieżka pliku</string>
     <string name="web_cloud_path_desktop">W folderze, który program twojej chmury prowadzi na tym komputerze: Google Drive, Dropbox, OneDrive i Nextcloud mają po jednym. Podaj folder, a Trackhop utworzy w nim plik.</string>
@@ -2190,4 +2190,9 @@
     <string name="web_event_signin_expired">Logowanie wygasło</string>
     <string name="web_event_removals_held">Usunięcia czekają na twoje potwierdzenie</string>
     <string name="web_event_songs_notfound">Utwory po raz pierwszy nie zostały znalezione</string>
+    <string name="web_prof_see">Zobacz, co się zmieni</string>
+    <string name="web_prof_saved">Profil „%1$s” zapisany. Żadna synchronizacja się nie zmieniła.</string>
+    <string name="web_prof_deleted">Profil usunięty. Synchronizacje, które go dostały, zachowują swoje opcje.</string>
+    <string name="web_prof_needs">Nadaj profilowi nazwę i co najmniej jedną opcję.</string>
+    <string name="web_prof_yes_first">Nic się nie zmieniło: ten profil tylko pozwala synchronizacjom usuwać utwory, a to wymaga zaznaczenia.</string>
 </resources>

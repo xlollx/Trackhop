@@ -372,7 +372,7 @@ object Collections {
         }
         if (made.isNotEmpty()) try {
             val listed = entries(env, c).mapTo(HashSet()) { KEY + it.groupId }
-            SharedGroups.add(env, c.list, made.map { it.second }.filter { it.id !in listed }, inOrder = true)
+            SharedGroups.add(env, c.list, made.map { it.second }.filter { it.id !in listed })
             val ids = made.map { it.second.id.removePrefix(KEY) }
             c = put(env, c.id) { it.copy(todo = it.todo - made.mapTo(HashSet()) { m -> m.first }, on = it.on + ids, known = it.known + ids) } ?: c
         } catch (e: Exception) {

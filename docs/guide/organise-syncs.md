@@ -37,6 +37,29 @@ The search on **Syncs** finds a sync by its name, its services, its label or its
 from the first sync. From five syncs on, the filters narrow the list by status (to fix, errors,
 running…), service, colour, favourites or a tag. Case and accents don't matter.
 
+## Profiles: the same options for many syncs
+
+A **profile** is a set of options with a name: the schedule, what happens when a song leaves the
+source, the matching rules, the blocklist, the cover, the star ratings… Make one in **Settings › Sync
+profiles**, from nothing or from a sync that is already as you like it. Each option you leave on
+**Leave as is** is not in the profile. The Wi‑Fi choice is there in the app only.
+
+- **Give it to many syncs**: on **Syncs**, **⋮ › Select**, tick the syncs, then **⋮ › Apply a profile**.
+  Before anything changes you read what will change and on how many syncs, and which ones keep their
+  own choice because the option does not fit them.
+- **Start a new sync from it**: *Start from a profile*, among the options of a new classic sync.
+
+What to know before you use one:
+
+- **It is a copy, made at that moment.** Change or delete the profile later and no sync changes: give
+  it again if you want the new options. Only a saved schedule stays linked, as when you pick it by hand.
+- **Removals need a tick of their own.** If the profile would let a sync start removing songs, those
+  syncs are named, and without your tick everything else is applied and the removals are left out.
+- **It never holds** a playlist, a service, an account or a sign-in. Two-way, multi, radio and Shazam
+  syncs keep the options that are theirs alone.
+
+Profiles go with *Tools › Backup & restore*, and an older backup leaves the ones you have alone.
+
 ## Order and size
 
 - **Reorder**: hold a card and drag it, or use **⋮ › Move to position…** (handy with TalkBack).
@@ -69,5 +92,8 @@ The web page of [Trackhop Desktop](desktop) and of the [Docker server](docker) h
 labels and tags, and so do the [API](docker#api), the [command line](cli) and the MCP tools: you can
 list the syncs with a tag and run them as a group, for example every sync tagged `mood = gym` before
 a workout, from a script or Home Assistant.
+
+Profiles are there too: **Settings › Sync profiles** and **Select › Apply a profile** on the page,
+`/api/v1/profiles` in the API, `trackhop sync-profiles` on the command line.
 
 [Getting started](getting-started) · [All guide pages](./)
