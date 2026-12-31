@@ -23,7 +23,7 @@ import java.util.UUID
  */
 
 /** The services a one-off transfer can write to. */
-private fun Web.transferTargets() = Providers.connectors().filter { it.canWrite && it.canCreatePlaylists && !it.linkOnly && it !is LocalFilesProvider && (!it.requiresAuth || it.isConnected(env)) }
+internal fun Web.transferTargets() = Providers.connectors().filter { it.canWrite && it.canCreatePlaylists && !it.linkOnly && it !is LocalFilesProvider && (!it.requiresAuth || it.isConnected(env)) }
 
 internal fun Web.canTransferTo(service: String): Boolean = transferTargets().any { it.id == service }
 
