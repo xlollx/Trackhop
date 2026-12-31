@@ -5456,7 +5456,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Neues zu deinen Playlists</string>
     <string name="notices_row">Was ohne dich dazukam, verschwand oder getauscht wurde</string>
-    <string name="notices_about">Höchstens eine Mitteilung am Tag für alles, was hier steht. Ein Eintrag bleibt %1$d Tage.</string>
+    <string name="notices_about">Du bekommst höchstens einmal am Tag Bescheid über das, was hier steht. Ein Eintrag bleibt %1$d Tage.</string>
     <string name="notices_none">Nichts Neues. Wenn sich in einer Playlist ohne dich etwas ändert, findest du es hier.</string>
     <string name="notices_kind_watched">Playlists, die du im Auge behältst</string>
     <string name="notices_kind_swapped">Vom Dienst getauschte Titel</string>
@@ -5466,7 +5466,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">und %1$d mehr</string>
     <string name="notices_remove">Aus dieser Liste entfernen</string>
-    <string name="notices_channel_desc">Höchstens eine Mitteilung am Tag für alle deine Playlists.</string>
+    <string name="notices_channel_desc">Höchstens einmal am Tag, für alle deine Playlists.</string>
     <string name="notify_event_playlists">Neues zu deinen Playlists (verschwundene, getauschte, neue Titel)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d neu</item>
@@ -5748,11 +5748,32 @@
     <string name="whats_new_26_changed_body">Behalte eine Playlist im Auge, deine, die eines Freundes oder eine per Link: Höchstens eine Nachricht am Tag sagt, was kam und was ging. Mit deinem eigenen Spotify-Schlüssel lassen sich nur deine eigenen Playlists lesen: So will es Spotify. Die Zeitmaschine zeigt, wie eine Playlist früher war, und holt weggefallene Songs zurück; sie beginnt jetzt. Beides unter Werkzeuge.</string>
     <string name="whats_new_26_small_title">Kleinere Dinge</string>
     <string name="whats_new_26_small_body">Ein Text, ein exportierter Chat oder dein eigener Telegram-Chat wird zur Playlist: unter Werkzeuge.\n„Zu klären“ hat eine Suche und Filter.\nEine Suche findet Playlists auch ohne Akzente.\nKoel nimmt Sternebewertungen an.\nEine Sicherung behält mehr als bisher, und eine große Einrichtung braucht weniger Speicher.</string>
-    <string name="whats_new_26_more_replaced">Nicht abspielbare Titel: Ein schon ersetzter Song wird nicht noch einmal vorgeschlagen.</string>
+    <string name="whats_new_26_more_replaced">Nicht abspielbare Titel: Ein schon ersetzter Song wird nicht noch einmal vorgeschlagen. Ist ein behaltener oder entfernter wieder abspielbar, fragt Trackhop dich.</string>
     <string name="whats_new_26_more_titles">Ein langer Titel lässt sich ganz lesen, und der Song, den du zuordnest, öffnet sich bei seinem eigenen Dienst.</string>
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Titel, die wieder abspielbar sind</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d Titel ist wieder abspielbar</item>
+        <item quantity="other">%1$d Titel sind wieder abspielbar</item>
+    </plurals>
+    <string name="again_song">„%1$s“ von %2$s</string>
+    <string name="again_put_back">%1$s ist auf %2$s wieder abspielbar. Wieder in „%3$s“ aufnehmen?</string>
+    <string name="again_replace">%1$s ist auf %2$s wieder abspielbar, in einer anderen Version. Soll sie in „%3$s“ die Version ersetzen, die nicht abspielbar ist?</string>
+    <string name="again_plays">%1$s ist auf %2$s wieder abspielbar. Der Titel ist schon in „%3$s“: Es gibt nichts zu tun.</string>
+    <string name="again_many">Diese Titel aus „%1$s“ sind auf %2$s wieder abspielbar: %3$s. Die Playlist damit aktualisieren?</string>
+    <string name="again_plays_many">Diese Titel aus „%1$s“ sind auf %2$s wieder abspielbar: %3$s. Sie sind schon in der Playlist: Es gibt nichts zu tun.</string>
+    <string name="again_done">Wieder aufgenommene Titel: %1$d.</string>
+    <string name="again_not_now">%1$s spielt den Titel nicht mehr ab. Nichts wurde geändert, und Trackhop sucht weiter.</string>
+    <string name="again_yes_all">Ja zu allen</string>
+    <string name="again_no_all">Nein zu allen</string>
+    <string name="again_refused">Titel, zu denen du Nein gesagt hast: %1$d</string>
+    <string name="again_switch">Sag mir, wenn ein behaltener oder entfernter Titel wieder abspielbar ist</string>
+    <string name="again_switch_desc">Einmal pro Woche sucht Trackhop wieder nach den Titeln, die nicht abspielbar waren und die du behalten oder entfernt hast. Ohne dein Ja wird nichts geändert.</string>
+    <string name="note_taken_out">%1$d nicht wieder hinzugefügt: Du hast sie entfernt, weil sie nicht abspielbar waren.</string>
+    <string name="again_version">Die abspielbare Version: %1$s</string>
     <string name="rules_file_open">Regeln aus einer Datei öffnen</string>
     <string name="rules_file_save">Regeln als Datei speichern</string>
     <string name="rules_file_note">Für ein anderes Handy oder einen anderen Server, oder für Freunde: die Regeln und die Namen der Listen, nie ein Konto oder eine Anmeldung.</string>

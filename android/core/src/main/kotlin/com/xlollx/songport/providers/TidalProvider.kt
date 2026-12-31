@@ -519,6 +519,23 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /** [offer] of twenty tracks a request (the most `filter[id]` takes): one TIDAL leaves out of its answer it does not have. */
+    override suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer> {
+        val out = HashMap<String, Offer>()
+        ids.distinct().chunked(20).forEach { chunk ->
+            val found = try {
+                listing(ctx, "$API/tracks?countryCode=${cc(ctx)}&filter[id]=${chunk.joinToString(",")}")["data"].arr
+            } catch (e: ProviderException) {
+                if (e.code == 404 || e.code == 410 || e.code == 451) emptyList() else throw e
+            }.associateBy { it["id"].str }
+            chunk.forEach { id ->
+                val t = found[id]
+                out[id] = when (if (t == null) false else trackFrom(t, emptyMap())?.available) { true -> Offer.PLAYABLE; false -> Offer.UNAVAILABLE; null -> Offer.UNKNOWN }
+            }
+        }
+        return out
+    }
+
     /** How many tracks are liked and when the list last changed: GET /userCollectionTracks/me. Null when it cannot be told. */
     private suspend fun likedVersion(ctx: Env): String? = try {
         val a = api(ctx, "GET", "$API/userCollectionTracks/me")["data"]["attributes"]

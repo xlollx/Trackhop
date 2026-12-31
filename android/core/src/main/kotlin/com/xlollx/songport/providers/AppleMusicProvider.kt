@@ -471,6 +471,25 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
         return out
     }
 
+    /**
+     * Whether Apple can play each song now: it carries `playParams`, as in a library's listing. Up to a hundred a request, those of
+     * the catalogue and those of the library ("i.…", what a song pulled from the catalogue is left with) apart.
+     */
+    override suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer> {
+        val out = HashMap<String, Offer>()
+        for ((library, of) in ids.distinct().groupBy { it.startsWith("i.") }) of.chunked(100).forEach { chunk ->
+            val url = if (library) "$API/v1/me/library/songs?ids=" else "$API/v1/catalog/${storefront(ctx)}/songs?ids="
+            val found = try {
+                api(ctx, "GET", url + chunk.joinToString(",") { Http.enc(it) })["data"].arr
+            } catch (e: ProviderException) {
+                // None of them there.
+                if (e.code == 404 || e.message?.startsWith("$displayName API 404") == true) emptyList() else throw e
+            }.associateBy { it["id"].str }
+            chunk.forEach { id -> out[id] = if (found[id]?.let { !it["attributes"]["playParams"].isNullish } == true) Offer.PLAYABLE else Offer.UNAVAILABLE }
+        }
+        return out
+    }
+
     override suspend fun track(ctx: Env, trackId: String): Track? =
         catalogTrack(api(ctx, "GET", "$API/v1/catalog/${storefront(ctx)}/songs/${Http.enc(trackId)}")["data"].arr.firstOrNull())
 
