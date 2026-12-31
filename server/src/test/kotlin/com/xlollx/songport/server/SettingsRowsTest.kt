@@ -22,7 +22,7 @@ class SettingsRowsTest {
 
     @Test fun theSectionsAndTheRowsAreInTheAppsOrder() {
         fun sections() = Regex("""<h2 class="set-h[^"]*">([^<]+)</h2>""").findAll(page()).map { it.groupValues[1] }.toList()
-        val all = listOf("Appearance", "Syncing", "Notifications", "Schedules", "Backup &amp; restore", "Plugins", "Advanced", "Help", "About")
+        val all = listOf("Appearance", "Syncing", "Notifications", "Schedules", "Backup &amp; restore", "Privacy and security", "Plugins", "Advanced", "Help", "About")
         try {
             showPlugins(true)
             assertEquals(all, sections())

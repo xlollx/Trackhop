@@ -156,8 +156,8 @@ internal fun Web.settingsSections(): String {
     ), 2))
     body.append(SettingsRows.section(tx("backup_title"), listOf(SettingsRows.link("/tools/backup", "backup", tx("backup_title"), tx("backup_row_desc"))), 4))
 
-    // ---- Accounts and security: how sign-ins are kept
-    body.append(SettingsRows.section(tx("security_title"), listOf(
+    // ---- Privacy and security: how sign-ins are kept (the app lock and the screenshots are the phone's)
+    body.append(SettingsRows.section(tx("settings_section_privacy"), listOf(
         SettingsRows.fold("sign-ins", "policy", tx("security_title"), if (Auth.appRedirect != null) tx("settings_security_summary") else "",
             (if (Auth.appRedirect != null) listOf("security_fact_1", "onboarding_security", "security_fact_4") else listOf("on_server_accounts_intro", "web_stored_only_in_this_servers_data")).joinToString("", """<ul class="facts">""", "</ul>") { "<li>${th(it)}</li>" }),
     ), 3))
