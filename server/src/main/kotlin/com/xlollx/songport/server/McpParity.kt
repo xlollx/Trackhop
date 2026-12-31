@@ -148,7 +148,7 @@ internal object McpParity {
         },
         Mcp.Tool("stop_watching_playlist", "Stop keeping an eye on a playlist", "Its changes are not told any more.",
             listOf(Mcp.Param("playlist", "string", "Its name or id, as list_watched_playlists shows it.")), readOnly = false) { a -> Mcp.Call("watch", listOf("rm", a.need("playlist"))) },
-        Mcp.Tool("list_kept_folders", "List the folders kept in sync", "The folders of playlists whose new playlists get a sync by themselves: to which service, the last look at each, why one cannot be read, and the new playlists that wait for the user's answer.",
+        Mcp.Tool("list_kept_folders", "List the folders kept in sync", "The folders of playlists, and the public profiles followed (kind), whose new playlists get a sync by themselves: to which service, the last look at each, why one cannot be read, and the new playlists that wait for the user's answer.",
             emptyList(), readOnly = true) { Mcp.Call("folders") },
         Mcp.Tool("keep_folder_in_sync", "Keep a folder of playlists in sync", "Makes and starts a sync to another service for each playlist of the folder that has none there, and from then on, once a day, for the playlists added to it or to a folder inside it. Each goes to a new playlist. Nothing is removed when a playlist leaves the folder.",
             listOf(
@@ -157,6 +157,16 @@ internal object McpParity {
                 Mcp.Param("placing", "string", "folder: in folders of the same names, where the service can make them (the default there); prefix: the folder is written before the name; none.", required = false),
             ), readOnly = false) { a ->
             Mcp.Call("folders", listOf("add", a.need("service"), a.need("folder")), values = listOfNotNull("to" to a.need("to"), a.opt("schedule")?.let { "schedule" to it }, a.opt("placing")?.let { "placing" to it }).toMap())
+        },
+        Mcp.Tool("show_profile", "Show a public profile's playlists", "The playlists that the profile a link belongs to made and lets anyone see: ${com.xlollx.songport.sync.PublicProfiles.SERVICES}. Nothing is copied.",
+            listOf(Mcp.Param("link", "string", "The link of the profile.")), readOnly = true) { a -> Mcp.Call("folders", listOf("show", a.need("link"))) },
+        Mcp.Tool("follow_profile", "Follow a public profile", "Makes and starts a sync to another service for each public playlist of somebody's profile, and from then on, once a day, for the playlists made later. Each goes to a new playlist of the user's. More than ${com.xlollx.songport.sync.FolderSyncs.ASK_OVER} at once wait for answer_folder_playlists. Nothing is removed when one leaves the profile.",
+            listOf(
+                Mcp.Param("link", "string", "The link of the profile."), Mcp.Param("to", "string", "The service to copy to."),
+                Mcp.Param("schedule", "string", "manual, hourly, every_6h, daily (default) or weekly.", required = false),
+                Mcp.Param("placing", "string", "folder: in a folder with the profile's name, where the service can make one (the default there); prefix: its name is written before the playlist's; none.", required = false),
+            ), readOnly = false) { a ->
+            Mcp.Call("folders", listOf("add", a.need("link")), values = listOfNotNull("to" to a.need("to"), a.opt("schedule")?.let { "schedule" to it }, a.opt("placing")?.let { "placing" to it }).toMap())
         },
         Mcp.Tool("answer_folder_playlists", "Answer for a folder's new playlists", "Many playlists came at once to a folder kept in sync, so none was started. yes gives each its sync, no leaves them alone for good: ask the user first.",
             listOf(Mcp.Param("folder", "string", "Its name or id, as list_kept_folders shows it."), Mcp.Param("answer", "string", "yes or no.")), readOnly = false) { a ->

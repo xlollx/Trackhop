@@ -1,30 +1,36 @@
 package com.xlollx.songport.server
 
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.FolderPlacing
 import com.xlollx.songport.sync.FolderSyncs
 import com.xlollx.songport.sync.KeptFolder
+import com.xlollx.songport.sync.KeptKind
 import com.xlollx.songport.sync.PlaylistFolders
 import com.xlollx.songport.sync.PlaylistNotices
+import com.xlollx.songport.sync.PublicProfile
+import com.xlollx.songport.sync.PublicProfiles
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
  * The folders playlists sit in, on these pages: their headings and ticks where playlists are picked to be copied, the
- * folders kept in sync ([FolderSyncs]) on the page of the playlists' news, /api/v1/folders and what `trackhop folders` uses.
+ * folders and profiles kept in sync ([FolderSyncs]) on the page of the playlists' news, /api/v1/folders and what `trackhop folders` uses.
  */
 internal object FoldersServer {
     fun json(k: KeptFolder, l: FolderSyncs.Look?): JsonObject = buildJsonObject {
-        put("id", k.id); put("service", k.provider); put("folder", k.folderId); put("name", k.name); put("to", k.target)
+        put("id", k.id); put("kind", k.kind.name.lowercase()); put("service", k.provider); put("folder", k.folderId); put("name", k.name); put("to", k.target)
         put("schedule", k.schedule.name.lowercase()); put("placing", k.placing.name.lowercase()); put("since", k.since); put("lastLook", l?.at ?: 0)
         put("waiting", JsonArray(l?.waiting.orEmpty().map { w -> buildJsonObject { put("id", w.id); put("name", w.name) } }))
         if (l != null && l.failing > 0) { put("failingSince", l.failing); put("why", l.why) }
@@ -44,26 +50,48 @@ internal object FoldersServer {
         }
     }
 
+    private fun no(why: String): Nothing = throw IllegalArgumentException(why)
+
+    /** Where the copies go and how, as the API was asked: by default every day, and in folders where the service can make them. */
+    private class Ways(val to: MusicProvider, val every: Schedule, val placing: FolderPlacing)
+
+    private fun ways(web: Web, from: MusicProvider, to: String?, schedule: String?, placing: String?): Ways {
+        val dst = to?.let { Providers.byId(it) }?.takeIf { web.usable(it) && it.canWrite && it.canCreatePlaylists && it.id != from.id } ?: no(tx("web_pick_a_service_that_can_create"))
+        val every = schedule?.let { s -> Schedule.entries.firstOrNull { it.name.equals(s, ignoreCase = true) } ?: no("No such schedule: ${Schedule.entries.joinToString { it.name.lowercase() }}.") } ?: Schedule.DAILY
+        val where = placing?.let { FolderPlacing.of(it) ?: no("No such placing: ${FolderPlacing.entries.joinToString { it.name.lowercase() }}.") } ?: if (dst.makesFolders) FolderPlacing.FOLDER else FolderPlacing.NONE
+        return Ways(dst, every, where)
+    }
+
     /**
      * Keeps a folder in sync from the API: the playlists now in it get their sync too, those without one there already.
      * [ask]: the folder's id, or its name with the ones it is in ("Rock / 90s").
      */
     suspend fun keep(web: Web, service: String?, ask: String?, to: String?, schedule: String?, placing: String?): Pair<KeptFolder, List<SyncJob>> {
-        fun no(why: String): Nothing = throw IllegalArgumentException(why)
         val env = web.env
         val p = service?.let { Providers.byId(it) }?.takeIf(web::usable) ?: no(tx("web_no_connected_service_with_that_id"))
-        val dst = to?.let { Providers.byId(it) }?.takeIf { web.usable(it) && it.canWrite && it.canCreatePlaylists && it.id != p.id } ?: no(tx("web_pick_a_service_that_can_create"))
-        val every = schedule?.let { s -> Schedule.entries.firstOrNull { it.name.equals(s, ignoreCase = true) } ?: no("No such schedule: ${Schedule.entries.joinToString { it.name.lowercase() }}.") } ?: Schedule.DAILY
-        val where = placing?.let { FolderPlacing.of(it) ?: no("No such placing: ${FolderPlacing.entries.joinToString { it.name.lowercase() }}.") } ?: if (dst.makesFolders) FolderPlacing.FOLDER else FolderPlacing.NONE
+        val w = ways(web, p, to, schedule, placing)
         if (!p.readsFolders) no("${p.label(env)} has no folders Trackhop can read.")
         val groups = PlaylistFolders.groups(PlaylistFolders.inFolders(env, p, p.playlists(env)))
         val g = groups.firstOrNull { it.id == ask } ?: groups.filter { it.name.equals(ask, ignoreCase = true) }.ifEmpty { groups.filter { it.path.last().name.equals(ask, ignoreCase = true) } }.singleOrNull()
             ?: no("No such folder, or more than one: see GET /api/v1/services/${p.id}/playlists?folders=1.")
-        val kept = FolderSyncs.keep(env, p.id, g.path, dst.id, every, where, g.playlists.map { it.id }) ?: no(env.text("folder_full", FolderSyncs.MAX))
-        val there = env.store.data.syncs.filter { it.source.provider == p.id && it.target.provider == dst.id }.mapTo(HashSet()) { it.source.playlistId }
-        val made = g.playlists.filter { it.id !in there }.map { pl -> SyncJob(java.util.UUID.randomUUID().toString(), pl.name, com.xlollx.songport.model.PlaylistRef(p.id, pl.id, pl.name), PlaylistFolders.target(dst, pl, where), schedule = every) }
+        val kept = FolderSyncs.keep(env, p.id, g.path, w.to.id, w.every, w.placing, g.playlists.map { it.id }) ?: no(env.text("folder_full", FolderSyncs.MAX))
+        val there = env.store.data.syncs.filter { it.source.provider == p.id && it.target.provider == w.to.id }.mapTo(HashSet()) { it.source.playlistId }
+        val made = g.playlists.filter { it.id !in there }.map { pl -> SyncJob(java.util.UUID.randomUUID().toString(), pl.name, com.xlollx.songport.model.PlaylistRef(p.id, pl.id, pl.name), PlaylistFolders.target(w.to, pl, w.placing), schedule = w.every) }
         made.forEach(env.store::upsertJob)
         return kept to start(web, made)
+    }
+
+    /** The profile a [link] belongs to, and who reads it. */
+    suspend fun profile(web: Web, link: String): Pair<MusicProvider, PublicProfile> = PublicProfiles.open(web.env, PublicProfiles.find(link) ?: no("Not the link of a profile Trackhop can read: ${PublicProfiles.SERVICES}."))
+
+    /** Follows a profile from the API. Nobody has seen its playlists there: many of them wait for a yes, as those that come later do. */
+    suspend fun follow(web: Web, link: String, to: String?, schedule: String?, placing: String?): Pair<KeptFolder, List<SyncJob>> {
+        val env = web.env
+        val (p, of) = profile(web, link)
+        val w = ways(web, p, to, schedule, placing)
+        val kept = FolderSyncs.keep(env, p.id, of.shelf, w.to.id, w.every, w.placing, emptyList(), kind = KeptKind.PROFILE) ?: no(env.text("folder_full", FolderSyncs.MAX))
+        val made = start(web, FolderSyncs.look(env, only = kept.id))
+        return (FolderSyncs.of(env, kept.id) ?: kept) to made
     }
 }
 
@@ -72,6 +100,8 @@ internal class FolderChoice(rawForm: List<Pair<String, String>>) {
     val whole: Set<String> = rawForm.filter { it.first == "f" }.mapTo(LinkedHashSet()) { it.second }
     private val on = rawForm.filter { it.second == "on" }.mapTo(HashSet()) { it.first }
     val follow: Boolean = "followfolders" in on && whole.isNotEmpty()
+    /** The same tick on the page of a profile, where no folder is ticked. */
+    val followProfile: Boolean = "followfolders" in on
 
     /** The prefix is off until it is asked for: ticked, it counts more than the folders, which are ticked from the start. */
     fun placing(to: MusicProvider): FolderPlacing = when {
@@ -97,13 +127,37 @@ function step(){fs.forEach(function(f){var l=ps.filter(function(p){return path(p
 fs.forEach(function(f){f.addEventListener('change',function(){ps.forEach(function(p){if(path(p).indexOf(own(f))>=0)p.checked=f.checked});step()})});
 ps.forEach(function(p){p.addEventListener('change',step)})})()</script>"""
 
-/** The ways a copy of playlists in folders can go, under the service it goes to. [example]: one of them. */
-internal fun Web.folderWays(targets: List<MusicProvider>, example: Playlist): String {
+/** The ways a copy of playlists in folders can go, under the service it goes to. [example]: one of them. [profile]: following it is what its link was pasted for. */
+internal fun Web.folderWays(targets: List<MusicProvider>, example: Playlist, profile: Boolean = false): String {
     val makers = targets.filter { it.makesFolders }
     fun way(name: String, text: String, about: String, on: Boolean) = """<label class="check"><input type="checkbox" name="$name"${if (on) " checked" else ""}> <span>${h(text)}<br><span class="muted">${h(about)}</span></span></label>"""
     return (if (makers.isEmpty()) "" else way("infolders", env.text("transfer_folder_put"), makers.joinToString(", ") { it.label(env) }, true)) +
         way("folderprefix", env.text("transfer_folder_prefix"), env.text("transfer_folder_prefix_desc", PlaylistFolders.path(example.folders) + " / " + example.name), false) +
-        way("followfolders", env.text("transfer_folder_keep"), env.text("transfer_folder_keep_desc"), false)
+        way("followfolders", env.text(if (profile) "profile_keep" else "transfer_folder_keep"), env.text(if (profile) "profile_keep_desc" else "transfer_folder_keep_desc"), profile)
+}
+
+/** Somebody's public profile on [p], from its link: its playlists, all ticked, to copy and to follow. The form goes where the one of a service's playlists goes. */
+internal fun Web.profilePage(r: Web.Req, p: MusicProvider, of: PublicProfile) {
+    val base = "/playlists/${q(p.id)}"
+    val here = "$base?profile=${q(of.id)}"
+    val all = r.query["all"] != "0"
+    val targets = Providers.connectors().filter { usable(it) && !it.linkOnly && it.canWrite && it.id != p.id }.sortedBy { it.id == LocalFilesProvider.id }
+    // The button says how many are ticked, as the app's; without scripts, how many were when the page was made.
+    fun run(n: Int) = env.plural("transfer_run", n, n)
+    val count = """<script>(function(){var w=${JsonArray((0..of.playlists.size).map { JsonPrimitive(run(it)) }).toString().replace("<", "\\u003c")},b=document.getElementById('run'),f=b.form;function s(){var n=f.querySelectorAll('input[name=p]:checked').length;b.textContent=w[n]||w[0];b.disabled=!n}f.addEventListener('change',s);window.addEventListener('pageshow',s)})()</script>"""
+    val body = StringBuilder(notice(r))
+    body.append("""<form method="post" action="$base/transfer"><input type="hidden" name="profile" value="${h(of.id)}"><div class="card"><div class="who">${logo(p.id, 40)}<div><b>${h(of.name)}</b><br><span class="muted">${h(p.label(env))} · ${h(env.plural("collection_playlists_n", of.playlists.size, of.playlists.size))}</span></div></div><p class="muted">${h(env.text("profile_lists", of.name))}</p>""")
+    if (of.playlists.size > 1) body.append("""<p class="muted"><a href="$here">${th("transfer_select_all")}</a> · <a href="$here&amp;all=0">${th("sched_none")}</a></p>""")
+    body.append("</div><div data-find-rows>")
+    val data = env.store.data
+    for (pl in of.playlists) {
+        val uses = com.xlollx.songport.sync.PlaylistTwins.usesOf(data, p.id, pl.id)
+        val usedBy = if (uses.isEmpty()) "" else """<span class="muted">${th("web_used_by")} ${uses.joinToString(", ") { """<a href="/syncs/${q(it.jobId)}">${h(it.name)}</a>""" }}</span>"""
+        body.append("""<div class="card row"><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(pl.id)}"${if (all) " checked" else ""}> <b>${h(pl.name)}</b></label><span class="muted">${if (pl.trackCount >= 0) th("web_tracks", pl.trackCount) else ""}</span>$usedBy</div>""")
+    }
+    body.append("</div>")
+    body.append(if (targets.isEmpty()) """<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""" else """<div class="card"><label>${th("web_copy_the_ticked_playlists_to")}</label><select name="to">${targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>${folderWays(targets, of.playlists.first(), profile = true)}<p><button id="run">${h(run(if (all) of.playlists.size else 0))}</button></p></div>$count""")
+    send(r.ex, 200, page(env.text("profile_title"), body.append("</form>").toString()))
 }
 
 // ------------------------------------------------------------------ the page of the playlists' news
@@ -153,8 +207,8 @@ internal fun Web.folderPost(r: Web.Req): Boolean {
     return true
 }
 
-/** GET/POST /folders, POST /folders/look, POST /folders/{folder}/answer, DELETE /folders/{folder}. False for any other call. */
-internal fun Web.apiFolders(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
+/** GET/POST /folders, GET /folders/profile, POST /folders/look, POST /folders/{folder}/answer, DELETE /folders/{folder}. False for any other call. */
+internal fun Web.apiFolders(method: String, rest: List<String>, query: Map<String, String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     if (rest.firstOrNull() != "folders") return false
     fun none() = error(404, "Not one of the folders kept in sync: see GET /api/v1/folders.")
     when {
@@ -163,11 +217,18 @@ internal fun Web.apiFolders(method: String, rest: List<String>, body: () -> Json
             json(200, buildJsonObject { put("most", FolderSyncs.MAX); put("folders", JsonArray(FolderSyncs.list(env).map { FoldersServer.json(it, looks[it.id]) })) })
         }
         rest.size == 1 && method == "POST" -> {
-            val b = body() ?: return true.also { error(400, "Send JSON: {\"service\", \"folder\", \"to\"}.") }
-            runCatching { runBlocking { FoldersServer.keep(this@apiFolders, b.text("service"), b.text("folder"), b.text("to"), b.text("schedule"), b.text("placing")) } }
+            val b = body() ?: return true.also { error(400, "Send JSON: {\"service\", \"folder\", \"to\"} or {\"link\", \"to\"}.") }
+            val link = b.text("link")
+            runCatching { runBlocking { if (!link.isNullOrBlank()) FoldersServer.follow(this@apiFolders, link, b.text("to"), b.text("schedule"), b.text("placing")) else FoldersServer.keep(this@apiFolders, b.text("service"), b.text("folder"), b.text("to"), b.text("schedule"), b.text("placing")) } }
                 .onSuccess { (k, made) -> json(201, JsonObject(FoldersServer.json(k, FolderSyncs.look(env, k)) + ("syncs" to JsonArray(made.map { kotlinx.serialization.json.JsonPrimitive(it.id) })))) }
-                .onFailure { error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) }
+                .onFailure { error(if (it is IllegalArgumentException) 400 else if (it is ProviderException) 409 else 502, it.message ?: tx("web_error")) }
         }
+        rest == listOf("folders", "profile") && method == "GET" -> runCatching { runBlocking { FoldersServer.profile(this@apiFolders, query["link"].orEmpty()) } }
+            .onSuccess { (p, of) -> json(200, buildJsonObject {
+                put("service", p.id); put("profile", of.id); put("name", of.name)
+                put("playlists", JsonArray(of.playlists.map { l -> buildJsonObject { put("id", l.id); put("name", l.name); put("tracks", l.trackCount) } }))
+            }) }
+            .onFailure { error(if (it is IllegalArgumentException) 400 else if (it is ProviderException) 409 else 502, it.message ?: tx("web_error")) }
         rest == listOf("folders", "look") && method == "POST" -> { val t = FoldersServer.look(this) ?: return true.also { error(409, "Already looking.") }; json(202, buildJsonObject { put("task", t.id) }) }
         rest.size == 3 && rest[2] == "answer" && method == "POST" -> {
             FolderSyncs.of(env, rest[1]) ?: return true.also { none() }
