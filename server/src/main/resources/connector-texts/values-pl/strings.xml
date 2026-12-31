@@ -232,8 +232,8 @@
     <string name="web_the_password_needs_at_least">Hasło musi mieć co najmniej %1$s znaków.</string>
     <string name="web_client_secret">(client secret)</string>
     <string name="web_sign_ins_restored">Przywrócone logowania: %1$s.</string>
-    <string name="web_the_web_plugin_is_off_syncs">Wtyczka internetowa %1$s jest wyłączona. Synchronizacje, które jej potrzebują: %2$s. Zostają na miejscu, a ich harmonogramy czekają, aż włączysz ją w Ustawienia › Wtyczki internetowe.</string>
-    <string name="web_the_web_plugin_needs_its_key">Wtyczka internetowa %1$s znów potrzebuje klucza. Synchronizacje, które jej potrzebują: %2$s. Zostają na miejscu, a ich harmonogramy czekają, aż wpiszesz go w Ustawienia › Wtyczki internetowe.</string>
+    <string name="web_the_web_plugin_is_off_syncs">Wtyczka internetowa %1$s jest wyłączona. Synchronizacje, które jej potrzebują: %2$s. Zostają na miejscu, a ich harmonogramy czekają, aż włączysz ją w Narzędzia › Wtyczki internetowe.</string>
+    <string name="web_the_web_plugin_needs_its_key">Wtyczka internetowa %1$s znów potrzebuje klucza. Synchronizacje, które jej potrzebują: %2$s. Zostają na miejscu, a ich harmonogramy czekają, aż wpiszesz go w Narzędzia › Wtyczki internetowe.</string>
     <string name="web_needs_you_to_sign_in_again">%1$s wymaga ponownego zalogowania. Synchronizacje, które tego potrzebują: %2$s. Zostają na miejscu, a ich harmonogramy na to czekają.</string>
     <string name="web_playlists_shared_with_other_people_2">Playlisty wspólne z innymi osobami, które zostały na drugim urządzeniu: %1$s. Dołącz do nich tutaj ponownie przez zaproszenie.</string>
     <string name="web_this_file_is_an_encrypted_backup">Ten plik to zaszyfrowana kopia z logowaniami, utworzona przez nowszą funkcję Trackhop. Ten Trackhop nie potrafi go jeszcze odczytać: zaktualizuj go albo użyj kopii bez logowań.</string>
@@ -1164,9 +1164,9 @@
     <string name="web_this_servers_own_sign_ins_kept">Zachowane logowania tego serwera: %1$s.</string>
     <string name="web_the_web_sign_ins_in_the">Logowania WWW z pliku pochodzą z Trackhop Bridge w telefonie (albo nie są tu dozwolone) i nie zostały użyte: wklej ponownie ciasteczka tych serwisów.</string>
     <string name="web_the_connector_plugin_for_is_not">Wtyczka konektora dla %1$s nie jest tu zainstalowana. Potrzebują jej synchronizacje: %2$s. Zostają, a ich harmonogramy na nią czekają.</string>
-    <string name="web_the_web_plugin_is_not_here">Nie ma tu wtyczki WWW %1$s. Potrzebują jej synchronizacje: %2$s. Zostają, a harmonogramy czekają, aż dodasz ją w Ustawienia › Wtyczki WWW.</string>
+    <string name="web_the_web_plugin_is_not_here">Nie ma tu wtyczki WWW %1$s. Potrzebują jej synchronizacje: %2$s. Zostają, a harmonogramy czekają, aż dodasz ją w Narzędzia › Wtyczki WWW.</string>
     <string name="web_this_trackhop_does_not_have_syncs">Ten Trackhop nie ma: %1$s. Potrzebują tego synchronizacje: %2$s. Zostają, ale tu nie zadziałają.</string>
-    <string name="web_web_plugins_restored_they_are_off">Przywrócone wtyczki WWW: %1$s. Są wyłączone, dopóki nie przeczytasz, co mogą: Ustawienia › Wtyczki WWW.</string>
+    <string name="web_web_plugins_restored_they_are_off">Przywrócone wtyczki WWW: %1$s. Są wyłączone, dopóki nie przeczytasz, co mogą: Narzędzia › Wtyczki WWW.</string>
     <string name="web_automatic_backups_were_on_where_the">Tam, skąd pochodzi plik, automatyczne kopie były włączone (%1$s). Plik nigdy ich nie włącza: wybierz porę w Narzędzia › Kopia i przywracanie.</string>
     <string name="web_there_the_backups_were_also_copied">Tam kopie trafiały też do folderu: wybierz folder tutaj w Narzędzia › Kopia i przywracanie.</string>
     <string name="web_a_webhook_was_set_where_the">Tam, skąd pochodzi plik, był ustawiony webhook. Jego adres jest tylko w zaszyfrowanej kopii: wpisz go ponownie w Narzędzia › API.</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">Bezlitośnie</string>
     <string name="web_tick_all">Zaznacz wszystko</string>
     <string name="web_for_safety_this_needs_trackhops_own">Dla bezpieczeństwa potrzebne jest okno Trackhop: inne osoby i programy na tym komputerze też mają dostęp do tych stron. Otwórz Trackhop z ikony (lub Otwórz Trackhop w zasobniku) i spróbuj tam.</string>
-    <string name="web_restored_from_a_backup_it_comes">Przywrócona z kopii: włączy się, gdy przeczytasz, co może, i na nią zezwolisz. Znajdź ją po id (Ustawienia › Wtyczki WWW, POST /plugins/find, trackhop plugins add &lt;id>).</string>
+    <string name="web_restored_from_a_backup_it_comes">Przywrócona z kopii: włączy się, gdy przeczytasz, co może, i na nią zezwolisz. Znajdź ją po id (Narzędzia › Wtyczki WWW, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">Nic nie czeka pod tym tokenem: znajdź wtyczkę ponownie.</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">Nic nie czeka pod tym tokenem (działa 15 minut): znajdź wtyczkę ponownie.</string>
     <string name="web_not_added">Nie dodano.</string>

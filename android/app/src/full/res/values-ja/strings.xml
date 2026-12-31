@@ -10,7 +10,7 @@
     <string name="plugins24_note_badge">非公式</string>
     <string name="plugins24_unchecked">Trackhop のプラグインリストにありません。プラグイン自身の説明は確認されていません。</string>
     <string name="onboarding_plugins_title">プラグイン</string>
-    <string name="onboarding_plugins_text">プラグインは Trackhop にないものを追加します：ラジオのプレイリスト、コミュニティのリスト、自分のサーバー。どれも動作する前に確認します。「設定 › ウェブプラグイン」からいつでも追加できます。</string>
+    <string name="onboarding_plugins_text">プラグインは Trackhop にないものを追加します：ラジオのプレイリスト、コミュニティのリスト、自分のサーバー。どれも動作する前に確認します。「ツール › ウェブプラグイン」からいつでも追加できます。</string>
     <!-- The do-it-yourself connector (this build and F-Droid's only). -->
     <string name="diy_cant_find">サービスが見つかりませんか？自分で追加できます</string>
     <string name="diy_cant_find_desc">聴いているウェブサイトから追加します。試験的な機能です。</string>

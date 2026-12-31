@@ -100,7 +100,7 @@ class CommunityFlowTest : FlowTest() {
     private fun press(id: Int) = tap(compose.onAllNodes(hasClickAction() and hasText(s(id)) and hasAnyAncestor(isDialog())).onLast(), s(id))
 
     private fun openPlugins() {
-        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        launch(tabIntent(MainActivity.TAB_TOOLS))
         waitListed(s(R.string.plugins24_open))
         click(s(R.string.plugins24_open))
         waitText("Trackhop Community")

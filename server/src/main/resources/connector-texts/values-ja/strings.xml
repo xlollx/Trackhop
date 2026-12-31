@@ -232,8 +232,8 @@
     <string name="web_the_password_needs_at_least">パスワードは %1$s 文字以上必要です。</string>
     <string name="web_client_secret">（client secret）</string>
     <string name="web_sign_ins_restored">復元したサインイン：%1$s 件。</string>
-    <string name="web_the_web_plugin_is_off_syncs">ウェブプラグイン %1$s はオフです。必要とする同期：%2$s 件。同期は残り、「設定 › ウェブプラグイン」でオンにするまでスケジュールは待ちます。</string>
-    <string name="web_the_web_plugin_needs_its_key">ウェブプラグイン %1$s のキーがもう一度必要です。必要とする同期：%2$s 件。同期は残り、「設定 › ウェブプラグイン」で入力するまでスケジュールは待ちます。</string>
+    <string name="web_the_web_plugin_is_off_syncs">ウェブプラグイン %1$s はオフです。必要とする同期：%2$s 件。同期は残り、「ツール › ウェブプラグイン」でオンにするまでスケジュールは待ちます。</string>
+    <string name="web_the_web_plugin_needs_its_key">ウェブプラグイン %1$s のキーがもう一度必要です。必要とする同期：%2$s 件。同期は残り、「ツール › ウェブプラグイン」で入力するまでスケジュールは待ちます。</string>
     <string name="web_needs_you_to_sign_in_again">%1$s にもう一度ログインする必要があります。必要とする同期：%2$s 件。同期は残り、ログインするまでスケジュールは待ちます。</string>
     <string name="web_playlists_shared_with_other_people_2">ほかの人との共有プレイリストで、別のデバイスに残ったもの：%1$s 件。招待を使ってここでもう一度参加してください。</string>
     <string name="web_this_file_is_an_encrypted_backup">このファイルはサインインを含む暗号化バックアップで、Trackhop の新しい機能で作られました。この Trackhop ではまだ読めません。更新するか、サインインなしのバックアップを使ってください。</string>
@@ -1164,9 +1164,9 @@
     <string name="web_this_servers_own_sign_ins_kept">このサーバーのログインを残しました：%1$s。</string>
     <string name="web_the_web_sign_ins_in_the">ファイルのウェブログインはスマホの Trackhop Bridge のもの（またはここでは不許可）のため使いませんでした。そのサービスの Cookie を貼り直してください。</string>
     <string name="web_the_connector_plugin_for_is_not">%1$s のコネクタープラグインがありません。必要な同期：%2$s。同期は残り、スケジュールは待機します。</string>
-    <string name="web_the_web_plugin_is_not_here">ウェブプラグイン %1$s がありません。必要な同期：%2$s。同期は残り、設定 › ウェブプラグイン で追加するまで待ちます。</string>
+    <string name="web_the_web_plugin_is_not_here">ウェブプラグイン %1$s がありません。必要な同期：%2$s。同期は残り、ツール › ウェブプラグイン で追加するまで待ちます。</string>
     <string name="web_this_trackhop_does_not_have_syncs">この Trackhop にはありません：%1$s。必要な同期：%2$s。残りますが、ここでは動きません。</string>
-    <string name="web_web_plugins_restored_they_are_off">ウェブプラグインを復元しました：%1$s。それぞれの権限を読むまでオフです：設定 › ウェブプラグイン。</string>
+    <string name="web_web_plugins_restored_they_are_off">ウェブプラグインを復元しました：%1$s。それぞれの権限を読むまでオフです：ツール › ウェブプラグイン。</string>
     <string name="web_automatic_backups_were_on_where_the">ファイルの元では自動バックアップがオンでした（%1$s）。ファイルから自動でオンになることはありません。ツール › バックアップと復元 で時期を選んでください。</string>
     <string name="web_there_the_backups_were_also_copied">元ではフォルダーにもコピーしていました。ツール › バックアップと復元 でここのフォルダーを選んでください。</string>
     <string name="web_a_webhook_was_set_where_the">ファイルの元では Webhook が設定されていました。アドレスは暗号化バックアップにしか入りません。ツール › API で入力し直してください。</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">容赦なし</string>
     <string name="web_tick_all">すべて選ぶ</string>
     <string name="web_for_safety_this_needs_trackhops_own">安全のため、Trackhop のウィンドウで行ってください。このコンピューターのほかの人やプログラムもこれらのページを開けるためです。アイコン（またはトレイの「Trackhop を開く」）から開いて、もう一度お試しください。</string>
-    <string name="web_restored_from_a_backup_it_comes">バックアップから復元：できることを読んで許可するとオンになります。ID で探してください（設定 › ウェブプラグイン、POST /plugins/find、trackhop plugins add &lt;id>）。</string>
+    <string name="web_restored_from_a_backup_it_comes">バックアップから復元：できることを読んで許可するとオンになります。ID で探してください（ツール › ウェブプラグイン、POST /plugins/find、trackhop plugins add &lt;id>）。</string>
     <string name="web_nothing_waits_find_the_plugin_again">このトークンで待っているものはありません。プラグインを探し直してください。</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">このトークンで待っているものはありません（有効 15 分）。プラグインを探し直してください。</string>
     <string name="web_not_added">追加していません。</string>

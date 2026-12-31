@@ -1108,12 +1108,12 @@
     <string name="web_this_servers_own_sign_ins_kept">This server\'s own sign-ins kept: %1$s.</string>
     <string name="web_the_web_sign_ins_in_the">The web sign-ins in the file come from a phone\'s Trackhop Bridge (or are not allowed here) and were not used: paste those services\' cookies again.</string>
     <string name="web_the_connector_plugin_for_is_not">The connector plugin for %1$s is not installed here. Syncs that need it: %2$s. They are kept, and their schedules wait for it.</string>
-    <string name="web_the_web_plugin_is_not_here">The web plugin %1$s is not here. Syncs that need it: %2$s. They are kept, and their schedules wait until you add it in Settings › Web plugins.</string>
-    <string name="web_the_web_plugin_is_off_syncs">The web plugin %1$s is off. Syncs that need it: %2$s. They are kept, and their schedules wait until you turn it on in Settings › Web plugins.</string>
-    <string name="web_the_web_plugin_needs_its_key">The web plugin %1$s needs its key again. Syncs that need it: %2$s. They are kept, and their schedules wait until you type it in Settings › Web plugins.</string>
+    <string name="web_the_web_plugin_is_not_here">The web plugin %1$s is not here. Syncs that need it: %2$s. They are kept, and their schedules wait until you add it in Tools › Web plugins.</string>
+    <string name="web_the_web_plugin_is_off_syncs">The web plugin %1$s is off. Syncs that need it: %2$s. They are kept, and their schedules wait until you turn it on in Tools › Web plugins.</string>
+    <string name="web_the_web_plugin_needs_its_key">The web plugin %1$s needs its key again. Syncs that need it: %2$s. They are kept, and their schedules wait until you type it in Tools › Web plugins.</string>
     <string name="web_this_trackhop_does_not_have_syncs">This Trackhop does not have: %1$s. Syncs that need it: %2$s. They are kept, but cannot run here.</string>
     <string name="web_needs_you_to_sign_in_again">%1$s needs you to sign in again. Syncs that need it: %2$s. They are kept, and their schedules wait for it.</string>
-    <string name="web_web_plugins_restored_they_are_off">Web plugins restored: %1$s. They are off until you read what each one may do: Settings › Web plugins.</string>
+    <string name="web_web_plugins_restored_they_are_off">Web plugins restored: %1$s. They are off until you read what each one may do: Tools › Web plugins.</string>
     <string name="web_automatic_backups_were_on_where_the">Automatic backups were on where the file comes from (%1$s). A file never turns them on: choose when they run here in Tools › Backup &amp; restore.</string>
     <string name="web_there_the_backups_were_also_copied">There the backups were also copied to a folder: choose one here in Tools › Backup &amp; restore.</string>
     <string name="web_a_webhook_was_set_where_the">A webhook was set where the file comes from. Its address is only in an encrypted backup: enter it again in Tools › API.</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">Savage</string>
     <string name="web_tick_all">Tick all</string>
     <string name="web_for_safety_this_needs_trackhops_own">For safety this needs Trackhop\'s own window: other people and programs on this computer reach these pages too. Open Trackhop from its icon (or the tray\'s Open Trackhop) and try again there.</string>
-    <string name="web_restored_from_a_backup_it_comes">Restored from a backup: it comes on after you read what it may do and allow it. Find it by its id (Settings › Web plugins, POST /plugins/find, trackhop plugins add &lt;id>).</string>
+    <string name="web_restored_from_a_backup_it_comes">Restored from a backup: it comes on after you read what it may do and allow it. Find it by its id (Tools › Web plugins, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">Nothing waits under this token: find the plugin again.</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">Nothing waits under this token (it lasts 15 minutes): find the plugin again.</string>
     <string name="web_not_added">Not added.</string>

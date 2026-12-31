@@ -10,7 +10,7 @@
     <string name="plugins24_note_badge">Неофициальный</string>
     <string name="plugins24_unchecked">Нет в списке плагинов Trackhop: то, что он сообщает о себе, не проверено.</string>
     <string name="onboarding_plugins_title">Плагины</string>
-    <string name="onboarding_plugins_text">Плагины добавляют то, чего нет в Trackhop: плейлисты радиостанций, списки сообщества, ваш собственный сервер. Каждый спрашивает, прежде чем что-то сделать. Добавляйте их когда угодно в разделе Настройки › Веб-плагины.</string>
+    <string name="onboarding_plugins_text">Плагины добавляют то, чего нет в Trackhop: плейлисты радиостанций, списки сообщества, ваш собственный сервер. Каждый спрашивает, прежде чем что-то сделать. Добавляйте их когда угодно в разделе Инструменты › Веб-плагины.</string>
     <!-- The do-it-yourself connector (this build and F-Droid's only). -->
     <string name="diy_cant_find">Не нашли свой сервис? Добавьте его сами</string>
     <string name="diy_cant_find_desc">С сайта, на котором вы его слушаете. Экспериментально.</string>

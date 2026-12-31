@@ -232,8 +232,8 @@
     <string name="web_the_password_needs_at_least">Parola en az %1$s karakter olmalı.</string>
     <string name="web_client_secret">(client secret)</string>
     <string name="web_sign_ins_restored">Geri yüklenen oturum açmalar: %1$s.</string>
-    <string name="web_the_web_plugin_is_off_syncs">%1$s web eklentisi kapalı. Ona ihtiyaç duyan eşitlemeler: %2$s. Yerlerinde kalırlar ve siz onu Ayarlar › Web eklentileri bölümünden açana kadar zamanlamaları bekler.</string>
-    <string name="web_the_web_plugin_needs_its_key">%1$s web eklentisi için anahtar yeniden gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$s. Yerlerinde kalırlar ve siz anahtarı Ayarlar › Web eklentileri bölümünde yazana kadar zamanlamaları bekler.</string>
+    <string name="web_the_web_plugin_is_off_syncs">%1$s web eklentisi kapalı. Ona ihtiyaç duyan eşitlemeler: %2$s. Yerlerinde kalırlar ve siz onu Araçlar › Web eklentileri bölümünden açana kadar zamanlamaları bekler.</string>
+    <string name="web_the_web_plugin_needs_its_key">%1$s web eklentisi için anahtar yeniden gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$s. Yerlerinde kalırlar ve siz anahtarı Araçlar › Web eklentileri bölümünde yazana kadar zamanlamaları bekler.</string>
     <string name="web_needs_you_to_sign_in_again">%1$s için yeniden oturum açmanız gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$s. Yerlerinde kalırlar ve zamanlamaları bunu bekler.</string>
     <string name="web_playlists_shared_with_other_people_2">Başkalarıyla ortak olup diğer cihazda kalan çalma listeleri: %1$s. Bir davetle burada yeniden katılın.</string>
     <string name="web_this_file_is_an_encrypted_backup">Bu dosya, oturum açmalar içeren şifreli bir yedek ve daha yeni bir Trackhop özelliğiyle oluşturuldu. Bu Trackhop onu henüz okuyamıyor: güncelle ya da oturum açmalar olmadan alınmış bir yedek kullan.</string>
@@ -1164,9 +1164,9 @@
     <string name="web_this_servers_own_sign_ins_kept">Bu sunucunun kendi oturumları korundu: %1$s.</string>
     <string name="web_the_web_sign_ins_in_the">Dosyadaki web oturumları bir telefonun Trackhop Bridge\'inden geliyor (ya da burada izinli değil) ve kullanılmadı: o hizmetlerin çerezlerini yeniden yapıştırın.</string>
     <string name="web_the_connector_plugin_for_is_not">%1$s bağlayıcı eklentisi burada kurulu değil. Ona gereken senkronizasyonlar: %2$s. Korunurlar, zamanlamaları onu bekler.</string>
-    <string name="web_the_web_plugin_is_not_here">%1$s web eklentisi burada yok. Ona gereken senkronizasyonlar: %2$s. Korunurlar; Ayarlar › Web eklentileri bölümünde ekleyene kadar beklerler.</string>
+    <string name="web_the_web_plugin_is_not_here">%1$s web eklentisi burada yok. Ona gereken senkronizasyonlar: %2$s. Korunurlar; Araçlar › Web eklentileri bölümünde ekleyene kadar beklerler.</string>
     <string name="web_this_trackhop_does_not_have_syncs">Bu Trackhop\'ta yok: %1$s. Gereken senkronizasyonlar: %2$s. Korunurlar ama burada çalışamazlar.</string>
-    <string name="web_web_plugins_restored_they_are_off">Geri yüklenen web eklentileri: %1$s. Her birinin neler yapabileceğini okuyana kadar kapalıdırlar: Ayarlar › Web eklentileri.</string>
+    <string name="web_web_plugins_restored_they_are_off">Geri yüklenen web eklentileri: %1$s. Her birinin neler yapabileceğini okuyana kadar kapalıdırlar: Araçlar › Web eklentileri.</string>
     <string name="web_automatic_backups_were_on_where_the">Dosyanın geldiği yerde otomatik yedekler açıktı (%1$s). Dosya bunları asla açmaz: burada ne zaman çalışacaklarını Araçlar › Yedekle ve geri yükle bölümünde seçin.</string>
     <string name="web_there_the_backups_were_also_copied">Orada yedekler bir klasöre de kopyalanıyordu: burada Araçlar › Yedekle ve geri yükle bölümünde birini seçin.</string>
     <string name="web_a_webhook_was_set_where_the">Dosyanın geldiği yerde webhook ayarlıydı. Adresi yalnızca şifreli yedekte olur: Araçlar › API bölümünde yeniden girin.</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">Acımasız</string>
     <string name="web_tick_all">Hepsini işaretle</string>
     <string name="web_for_safety_this_needs_trackhops_own">Güvenlik için bu, Trackhop\'un kendi penceresini ister: bu bilgisayardaki başka kişi ve programlar da bu sayfalara ulaşır. Trackhop\'u simgesinden (ya da tepsideki Trackhop\'u aç ile) açıp orada deneyin.</string>
-    <string name="web_restored_from_a_backup_it_comes">Yedekten geri yüklendi: neler yapabileceğini okuyup izin verince açılır. Kimliğiyle bulun (Ayarlar › Web eklentileri, POST /plugins/find, trackhop plugins add &lt;id>).</string>
+    <string name="web_restored_from_a_backup_it_comes">Yedekten geri yüklendi: neler yapabileceğini okuyup izin verince açılır. Kimliğiyle bulun (Araçlar › Web eklentileri, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">Bu belirteçle bekleyen bir şey yok: eklentiyi yeniden bulun.</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">Bu belirteçle bekleyen bir şey yok (15 dakika sürer): eklentiyi yeniden bulun.</string>
     <string name="web_not_added">Eklenmedi.</string>

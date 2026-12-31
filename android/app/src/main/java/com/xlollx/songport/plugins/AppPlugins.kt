@@ -11,7 +11,7 @@ import com.xlollx.songport.providers.BridgePlugin
 import java.io.File
 
 /**
- * The web plugins of this app (Settings › Web plugins): one store and one set of clients per
+ * The web plugins of this app (Tools › Web plugins): one store and one set of clients per
  * process, with the rules of this build (docs-dev/plugins-phase1.md).
  *
  * - The store builds (Google Play, AppGallery) read the store list (official web plugins with

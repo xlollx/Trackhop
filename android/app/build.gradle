@@ -96,7 +96,7 @@ android {
     //  appgallery  Huawei AppGallery: as play, without Google Play's update library and without ML Kit
     //              (Huawei phones have no Google services).
     // STORE_BUILD: the store rules (play, appgallery): no web connectors, no external payments.
-    // PLUGINS_ANY_WEB_URL: Settings › Web plugins adds any valid web plugin by its address. On in
+    // PLUGINS_ANY_WEB_URL: Tools › Web plugins adds any valid web plugin by its address. On in
     // every build; the store builds still list only their own list's (official, listed for them). A
     // build constant, never a user setting (docs-dev/plugins-phase1.md).
     productFlavors {

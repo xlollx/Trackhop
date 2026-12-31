@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.FilterNone
 import androidx.compose.material.icons.filled.Headphones
@@ -431,6 +432,16 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
             if (serverOn && (v2 || hasHandedOver)) ToolRow(Tool.SERVER, provider) { open = Tool.SERVER }
             // 1.18 (Features): listens Last.fm or ListenBrainz never saw, marked by hand.
             if (v2) ToolRow(Tool.LISTENED, provider) { open = Tool.LISTENED }
+        }
+
+        // Every build: web plugins are data only (Trackhop reads their answers, never runs their code). The store builds
+        // read a list of their own: see AppPlugins. Not there at all until plugins are switched on.
+        if (com.xlollx.songport.plugins.PluginsSwitch.shown) {
+            var pluginsOpen by rememberSaveable { mutableStateOf(false) }
+            PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_section_desc)) {
+                PrefRow(Icons.Filled.Extension, stringResource(R.string.plugins24_open), stringResource(R.string.plugins24_open_desc)) { pluginsOpen = true }
+            }
+            if (pluginsOpen) PluginsDialog { pluginsOpen = false }
         }
 
         PrefSection(stringResource(R.string.tools_section_move), accent = JobColor.TEAL, description = stringResource(R.string.tools_section_move_desc)) {

@@ -232,8 +232,8 @@
     <string name="web_the_password_needs_at_least">Das Passwort braucht mindestens %1$s Zeichen.</string>
     <string name="web_client_secret">(Client secret)</string>
     <string name="web_sign_ins_restored">Anmeldungen wiederhergestellt: %1$s.</string>
-    <string name="web_the_web_plugin_is_off_syncs">Das Web-Plugin %1$s ist aus. Syncs, die es brauchen: %2$s. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du es unter Einstellungen › Web-Plugins einschaltest.</string>
-    <string name="web_the_web_plugin_needs_its_key">Das Web-Plugin %1$s braucht seinen Schlüssel noch einmal. Syncs, die es brauchen: %2$s. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du ihn unter Einstellungen › Web-Plugins eingibst.</string>
+    <string name="web_the_web_plugin_is_off_syncs">Das Web-Plugin %1$s ist aus. Syncs, die es brauchen: %2$s. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du es unter Werkzeuge › Web-Plugins einschaltest.</string>
+    <string name="web_the_web_plugin_needs_its_key">Das Web-Plugin %1$s braucht seinen Schlüssel noch einmal. Syncs, die es brauchen: %2$s. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du ihn unter Werkzeuge › Web-Plugins eingibst.</string>
     <string name="web_needs_you_to_sign_in_again">Bei %1$s musst du dich noch einmal anmelden. Syncs, die es brauchen: %2$s. Sie bleiben erhalten, und ihre Zeitpläne warten darauf.</string>
     <string name="web_playlists_shared_with_other_people_2">Mit anderen geteilte Playlists, die auf dem anderen Gerät geblieben sind: %1$s. Tritt ihnen hier mit einer Einladung wieder bei.</string>
     <string name="web_this_file_is_an_encrypted_backup">Diese Datei ist eine verschlüsselte Sicherung mit Anmeldungen, erstellt von einer neueren Trackhop-Funktion. Dieses Trackhop kann sie noch nicht lesen: Aktualisiere es oder nimm eine Sicherung ohne Anmeldungen.</string>
@@ -1164,9 +1164,9 @@
     <string name="web_this_servers_own_sign_ins_kept">Eigene Anmeldungen dieses Servers behalten: %1$s.</string>
     <string name="web_the_web_sign_ins_in_the">Die Web-Anmeldungen in der Datei stammen von der Trackhop Bridge eines Handys (oder sind hier nicht erlaubt) und wurden nicht genutzt: Füge die Cookies dieser Dienste neu ein.</string>
     <string name="web_the_connector_plugin_for_is_not">Das Connector-Plugin für %1$s ist hier nicht installiert. Syncs, die es brauchen: %2$s. Sie bleiben, ihre Zeitpläne warten darauf.</string>
-    <string name="web_the_web_plugin_is_not_here">Das Web-Plugin %1$s ist nicht hier. Syncs, die es brauchen: %2$s. Sie bleiben, ihre Zeitpläne warten, bis du es unter Einstellungen › Web-Plugins hinzufügst.</string>
+    <string name="web_the_web_plugin_is_not_here">Das Web-Plugin %1$s ist nicht hier. Syncs, die es brauchen: %2$s. Sie bleiben, ihre Zeitpläne warten, bis du es unter Werkzeuge › Web-Plugins hinzufügst.</string>
     <string name="web_this_trackhop_does_not_have_syncs">Dieses Trackhop hat nicht: %1$s. Syncs, die es brauchen: %2$s. Sie bleiben, können hier aber nicht laufen.</string>
-    <string name="web_web_plugins_restored_they_are_off">Wiederhergestellte Web-Plugins: %1$s. Sie sind aus, bis du gelesen hast, was jedes darf: Einstellungen › Web-Plugins.</string>
+    <string name="web_web_plugins_restored_they_are_off">Wiederhergestellte Web-Plugins: %1$s. Sie sind aus, bis du gelesen hast, was jedes darf: Werkzeuge › Web-Plugins.</string>
     <string name="web_automatic_backups_were_on_where_the">Automatische Sicherungen waren dort an, woher die Datei stammt (%1$s). Eine Datei schaltet sie nie ein: Wähle hier unter Werkzeuge › Sichern und Wiederherstellen, wann sie laufen.</string>
     <string name="web_there_the_backups_were_also_copied">Dort wurden die Sicherungen auch in einen Ordner kopiert: Wähle hier einen unter Werkzeuge › Sichern und Wiederherstellen.</string>
     <string name="web_a_webhook_was_set_where_the">Dort, woher die Datei stammt, war ein Webhook gesetzt. Seine Adresse steht nur in einer verschlüsselten Sicherung: Gib sie unter Werkzeuge › API neu ein.</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">Gnadenlos</string>
     <string name="web_tick_all">Alle anhaken</string>
     <string name="web_for_safety_this_needs_trackhops_own">Zur Sicherheit braucht das Trackhops eigenes Fenster: Auch andere Personen und Programme auf diesem Computer erreichen diese Seiten. Öffne Trackhop über sein Symbol (oder „Trackhop öffnen“ im Infobereich) und versuch es dort.</string>
-    <string name="web_restored_from_a_backup_it_comes">Aus einer Sicherung: Es geht an, sobald du gelesen hast, was es darf, und es erlaubst. Finde es über seine ID (Einstellungen › Web-Plugins, POST /plugins/find, trackhop plugins add &lt;id>).</string>
+    <string name="web_restored_from_a_backup_it_comes">Aus einer Sicherung: Es geht an, sobald du gelesen hast, was es darf, und es erlaubst. Finde es über seine ID (Werkzeuge › Web-Plugins, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">Unter diesem Token wartet nichts: Such das Plugin erneut.</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">Unter diesem Token wartet nichts (es gilt 15 Minuten): Such das Plugin erneut.</string>
     <string name="web_not_added">Nicht hinzugefügt.</string>

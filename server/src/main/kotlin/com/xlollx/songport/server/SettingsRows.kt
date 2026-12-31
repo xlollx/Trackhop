@@ -178,8 +178,8 @@ internal fun Web.settingsSections(): String {
     // ---- What the iPhone app asks of its own side (PhoneSettings.kt), where the app has its lock: only there
     if (Auth.appRedirect != null) body.append(SettingsRows.section(tx("ios_this"), listOf("""<div class="set-b set-own">${SettingsRows.inside(PhoneSettings.card(env))}</div>"""), 2))
 
-    // ---- Web plugins: the plugin list (PluginsWeb.kt), a service of one's own (DiyWeb.kt); nothing where there are none
-    body.append(SettingsRows.section(tx("plugins_title"), listOf(pluginsRow(), diySettingsRow()), 3))
+    // ---- A service of one's own (DiyWeb.kt); nothing where there is none. The plugin list is in Tools (PluginsWeb.kt)
+    body.append(SettingsRows.section(tx("plugins_title"), listOf(diySettingsRow()), 3))
 
     // ---- Advanced
     body.append(SettingsRows.section(tx("settings_section_advanced"), listOf(

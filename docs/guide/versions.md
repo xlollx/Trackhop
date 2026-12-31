@@ -85,6 +85,9 @@ Trackhop is free software: anyone may build it, change it and share it, a change
 - **Keep an eye on a playlist**: once a day, what came and what went ([guide](watch-a-playlist)).
 - **Playlist folders**: shown where a service lets them be read, ticked whole, copied and kept in sync ([guide](sync-playlists#playlists-in-folders)).
 - **Follow a public profile**: from its link, the playlists somebody lets anyone see, and those they make later, as copies kept in sync ([guide](sync-playlists#follow-a-public-profile)).
+- **Send a playlist to someone on another service**: a link opens the whole playlist there, a private one too if you say so, and whoever follows it gets a copy that stays up to date ([guide](shared-links)).
+- **Web plugins**: songs by year or country, film music, song contests and covers as playlists to read or sync; you can add others by their address ([guide](web-plugins)).
+- **Which edition of an album** a sync takes, and on YouTube the song or its video.
 - **Playlist time machine**: how a playlist was at earlier dates, and the way back ([guide](playlist-time-machine)).
 - **A chat becomes a playlist**: the songs of an exported Telegram or WhatsApp chat ([guide](chat-to-playlist)). Your own Telegram chat can fill a playlist too, with a bot of your own ([guide](notification-channels#music-in-your-telegram-chat)).
 - **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).

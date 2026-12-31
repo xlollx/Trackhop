@@ -10,7 +10,7 @@
     <string name="plugins24_note_badge">비공식</string>
     <string name="plugins24_unchecked">Trackhop 플러그인 목록에 없어요. 플러그인이 스스로 밝힌 내용은 확인되지 않았어요.</string>
     <string name="onboarding_plugins_title">플러그인</string>
-    <string name="onboarding_plugins_text">플러그인은 Trackhop에 없는 것을 더해요. 라디오 플레이리스트, 커뮤니티 목록, 내 서버 등이에요. 무엇이든 하기 전에 먼저 물어봐요. 설정 › 웹 플러그인에서 언제든 추가하세요.</string>
+    <string name="onboarding_plugins_text">플러그인은 Trackhop에 없는 것을 더해요. 라디오 플레이리스트, 커뮤니티 목록, 내 서버 등이에요. 무엇이든 하기 전에 먼저 물어봐요. 도구 › 웹 플러그인에서 언제든 추가하세요.</string>
     <!-- The do-it-yourself connector (this build and F-Droid's only). -->
     <string name="diy_cant_find">찾는 서비스가 없나요? 직접 추가해 보세요</string>
     <string name="diy_cant_find_desc">듣고 있는 웹사이트에서 추가해요. 실험 기능이에요.</string>

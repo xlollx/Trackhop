@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Settings › Web plugins: the web plugins installed here (on/off, what each may do, remove), adding
+ * Tools › Web plugins: the web plugins installed here (on/off, what each may do, remove), adding
  * one from the plugin list or by its address, with the consent sheet in between. A web plugin is
  * data only: Trackhop reads its answers and never runs its code.
  *
