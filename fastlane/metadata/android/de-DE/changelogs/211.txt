@@ -1,0 +1,1 @@
+Trackhop 2.6.1. Nach dem Update auf 2.6 konnte bei jedem Dienst erneut nach bereits zugeordneten Titeln gefragt werden: jetzt nicht mehr. Ein Titel in zwei Schreibweisen („Titel - 2016“ und „Titel (2016)“) gilt als derselbe. Neu in 2.6: Playlists, die sich selbst zusammenstellen, und die Suche nach einem Titel in all deinen Playlists.

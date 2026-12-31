@@ -47,7 +47,9 @@ final class PhoneUITests: XCTestCase {
         link("Add connector")
         let find = web.searchFields.firstMatch
         XCTAssert(find.waitForExistence(timeout: 20))
-        find.tap(); find.typeText("navidrome\n")
+        find.tap()
+        // The service is in the list below too: a slow machine that brings no keyboard finds it there.
+        if keyboard(for: find) { find.typeText("navidrome\n") } else { print("PHONE: no keyboard for the search: the service is taken from the list") }
         link("Subsonic / Navidrome", part: true)
         press("Add")
         type("http://127.0.0.1:14533", field: 0)
@@ -59,6 +61,12 @@ final class PhoneUITests: XCTestCase {
         // The address and the name are still there, the password is not.
         type("tester", field: 0, secret: true)
         press("Check and save")
+        if !words("Connected").waitForExistence(timeout: 30) {
+            // Once more, and said: every test after this one needs the service.
+            print("PHONE: the first sign-in did not go through: tried once more")
+            shot("03-first-sign-in")
+            if web.secureTextFields.firstMatch.exists { type("tester", field: 0, secret: true); press("Check and save") }
+        }
         XCTAssert(words("Connected").waitForExistence(timeout: 30), "not signed in")
         XCTAssert(words("tester").exists)
         shot("03-signed-in")
@@ -564,10 +572,18 @@ final class PhoneUITests: XCTestCase {
         write(what, in: it)
         closeKeyboard()
     }
+    /// The first tap on a slow machine can be lost: without a keyboard the field is touched again, because typing without one fails the test.
+    @discardableResult private func keyboard(for e: XCUIElement) -> Bool {
+        for _ in 0..<3 {
+            if app.keyboards.firstMatch.waitForExistence(timeout: 20) { return true }
+            middle(e)
+        }
+        return app.keyboards.firstMatch.waitForExistence(timeout: 10)
+    }
     /// The first keyboard of a slow machine can take twenty seconds to come: what is typed before goes nowhere.
     private func write(_ what: String, in e: XCUIElement) {
         for _ in 0..<3 {
-            _ = app.keyboards.firstMatch.waitForExistence(timeout: 30)
+            keyboard(for: e)
             e.typeText(what)
             sleep(1)
             let there = e.value as? String ?? ""
@@ -585,13 +601,20 @@ final class PhoneUITests: XCTestCase {
         XCTAssert(e.waitForExistence(timeout: 20), "no \(name) on the page")
         // A page that reads itself again has its links for a moment without a place.
         for _ in 0..<5 where e.exists && e.frame.isEmpty { sleep(1) }
-        for _ in 0..<12 where !e.isHittable { app.swipeUp() }
+        // By its place: asking iOS whether a link half out of the screen can be touched can itself fail the test.
+        var far = false
+        for _ in 0..<12 where e.frame.midY > app.frame.height * 0.92 || (!far && !e.isHittable) { far = true; app.swipeUp() }
+        for _ in 0..<4 where far && e.frame.midY < app.frame.height * 0.12 { // A quick swipe went past it.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65)))
+            sleep(1)
+        }
         // Under the bar or the buttons at the foot, which float over the page: brought up from there, if the page has more to show.
         if e.frame.midY > app.frame.height * 0.78 {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
             sleep(1)
         }
-        e.tap()
+        // One that was scrolled to is touched by its place too.
+        if far { middle(e) } else { e.tap() }
         sleep(1)
     }
     private func shot(_ name: String) {

@@ -1,0 +1,1 @@
+Trackhop 2.6.1. Dopo l'aggiornamento alla 2.6 poteva richiederti brani già abbinati, su ogni servizio: ora non più. Un brano scritto in due modi ("Brano - 2016" e "Brano (2016)") è riconosciuto come lo stesso. Novità della 2.6: Dov'è questa canzone? la cerca nelle tue playlist, e le playlist possono farsi da sole.

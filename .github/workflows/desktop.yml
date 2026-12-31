@@ -59,7 +59,7 @@ jobs:
     # runs them on every pull request too, is another workflow: this one cannot wait for it).
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75   # ~20 min in parallel (tests.init.gradle), as in server.yml; one after the other they passed 45 (2.6.0)
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,7 +79,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests
 
       - name: Tests
-        run: .github/scripts/gradle-again.sh gradle -p server -Pkotlin.daemon.jvmargs=-Xmx6g test --no-daemon --stacktrace
+        run: .github/scripts/gradle-again.sh gradle -p server -Pkotlin.daemon.jvmargs=-Xmx6g -I ../.github/gradle/tests.init.gradle test --no-daemon --stacktrace
 
   package:
     strategy:

@@ -28,8 +28,9 @@ object Matcher {
      * title and album when the artists are written in two scripts, version words in more languages.
      * 5 with [MatchRules]: another version, another piece and another act are never taken unasked, and
      * one thing that disagrees is forgiven where everything else agrees (the place on the album is read too).
+     * 6 with a year written as a subtitle ("Song - 2016" is "Song (2016)") and an act's own name before a title in more ways.
      */
-    val REVISION: Int get() = if (Features.v2) 5 else 2
+    val REVISION: Int get() = if (Features.v2) 6 else 2
 
     /**
      * Like [REVISION], for the misses remembered on a personal server only (the other services keep
@@ -827,8 +828,9 @@ object Matcher {
     /**
      * The score a saved match the engine made by itself is to be asked about with, or null when there is
      * nothing to ask. [revision]: the one it was made under. A live take in place of the studio one is
-     * asked about whenever it was made. One made under an older [REVISION] is asked about when the rules
-     * now doubt a match that was sure; one that was already unsure then was asked about then.
+     * asked about whenever it was made. One that was sure when it was made stays so, whatever [MatchRules] says
+     * of it now: they are for new matches. 2.6.0 asked about those too, on every service, until answered. One that was
+     * unsure ([OPEN_REVISION]) is asked about while it still is.
      */
     fun asksAgain(src: Track, found: Track, policy: MatchPolicy, revision: Int?): Double? {
         val live = liveInPlaceOf(src, found)
@@ -836,8 +838,14 @@ object Matcher {
         val s = norm(src); val c = norm(found)
         val weighed = weighRead(s, c, policy)
         val score = MatchRules.decide(s.read, c.read, policy, weighed, null).score
-        val asked = revision == RULES_BEFORE && weighed < policy.reviewThreshold
-        return score.takeIf { live || (it < policy.reviewThreshold && !asked) }
+        val doubted = when {
+            revision == null -> false
+            revision == OPEN_REVISION -> true
+            // From before 2.2: what the names alone doubt now.
+            revision < RULES_BEFORE -> weighed < policy.reviewThreshold
+            else -> false
+        }
+        return score.takeIf { live || (it < policy.reviewThreshold && doubted) }
     }
 
     /** The score of the names alone, without [MatchRules] and as they were read before them: what recognises a song a playlist holds already ([StandingPairs]). */

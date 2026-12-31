@@ -1,0 +1,1 @@
+Trackhop 2.6.1. 2.6 güncellemesinden sonra, önceden eşleştirilmiş şarkılar her hizmette yeniden sorulabiliyordu: artık sorulmuyor. İki şekilde yazılan bir şarkı ("Şarkı - 2016" ve "Şarkı (2016)") aynı şarkı olarak tanınır. 2.6'daki yenilikler: kendi kendine oluşan çalma listeleri ve bir şarkıyı tüm listelerinizde arama.
