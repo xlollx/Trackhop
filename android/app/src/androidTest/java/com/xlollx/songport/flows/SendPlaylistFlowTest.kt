@@ -159,6 +159,10 @@ class SendPlaylistFlowTest : FlowTest() {
         waitText(s(R.string.follow_know_read))
         snapshot("follow-1-start-light")
         assertEquals("nothing is sent before the yes", 0, store.data.groups.size)
+        // The server's address is asked only of who wants another one.
+        assertFalse(exists(s(R.string.shared_ntfy_server)))
+        tap(scrollTo(row(s(R.string.shared_ntfy_other))), "another ntfy server")
+        waitText(s(R.string.shared_ntfy_server))
         scrollTo(field(R.string.shared_ntfy_server)).performTextReplacement(relay.url)
         compose.waitForIdle()
         snapshot("follow-1-start-light-below")
