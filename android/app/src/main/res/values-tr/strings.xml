@@ -6105,4 +6105,47 @@
     <string name="ai_songs_why_same">Listedeki bir sanatçıyla aynı ad, başka biri olabilir</string>
     <string name="ai_songs_sync_removes">Bu eşitleme onları %1$s üzerinden de kaldırır: %2$s</string>
     <string name="ai_songs_sync_back">Bu eşitleme onları geri koyar: %1$s</string>
+    <string name="credits_title">Bu şarkıyı kim yaptı?</string>
+    <string name="credits_desc">Kim yazdı, kim yapımcılığını üstlendi ve bu isimlerin yer aldığı diğer şarkıların.</string>
+    <string name="credits_intro">İsimler, herkesin katkıda bulunabildiği açık bir müzik ansiklopedisi olan MusicBrainz\'den gelir. Trackhop yalnızca burada açtıklarını, şarkının koduyla ya da adı ve sanatçısıyla sorar ve yanıtı saklar.</string>
+    <string name="credits_role_writer">Söz ve müzik</string>
+    <string name="credits_role_composer">Müzik</string>
+    <string name="credits_role_lyricist">Söz</string>
+    <string name="credits_role_producer">Yapım</string>
+    <string name="credits_role_mixer">Miks</string>
+    <string name="credits_extra_executive">yürütücü</string>
+    <string name="credits_extra_additional">ek katkı</string>
+    <string name="credits_extra_assistant">asistan olarak</string>
+    <string name="credits_how_id">MusicBrainz kimliğiyle bulundu.</string>
+    <string name="credits_how_code">Kaydın kodu olan ISRC ile bulundu.</string>
+    <string name="credits_how_picked">Seçtiğin kayıt.</string>
+    <string name="credits_unsure">Kesin değil: ad ve sanatçıyla bulundu. Senin şarkın olup olmadığına bak.</string>
+    <string name="credits_unsure_code">Kesin değil: şarkının ISRC\'si başka adlı bir kayda ait. Senin şarkın olup olmadığına bak.</string>
+    <string name="credits_unsure_short">kesin değil</string>
+    <string name="credits_nobody">MusicBrainz bu kaydı biliyor, ama kimse henüz kimin yazdığını ya da yapımcısını eklememiş.</string>
+    <string name="credits_none">MusicBrainz\'de kesin olarak bu olan bir şarkı yok.</string>
+    <string name="credits_add_names">İsimleri MusicBrainz\'e ekle</string>
+    <string name="credits_open">MusicBrainz\'de aç</string>
+    <string name="credits_others">Olabilecek diğer kayıtlar</string>
+    <string name="credits_this">Bu o</string>
+    <string name="credits_unanswered">MusicBrainz yanıt vermedi. Bir dakika sonra yeniden dene.</string>
+    <string name="credits_search">Bu sözcükleri MusicBrainz\'de ara</string>
+    <string name="credits_search_none">MusicBrainz bu sözcüklerle bir şey bulamadı.</string>
+    <string name="credits_yours">Çalma listelerinde</string>
+    <string name="credits_yours_none">Şimdilik %1$s ile bilinen bir şarkı yok.</string>
+    <string name="credits_check_note">Trackhop bunları MusicBrainz\'e saniyede bir sorar.</string>
+    <string name="credits_checking">Denetleniyor: %1$d / %2$d</string>
+    <string name="whats_new_26_more_credits">Keşfet\'te ve şarkının menüsünde “Bu şarkıyı kim yaptı?”: kim yazdı, yapımcısı kim ve bu isimlerin yer aldığı diğer şarkıların.</string>
+    <plurals name="credits_looked">
+        <item quantity="one">Trackhop\'un okuduğu %1$d çalma listesinde arandı.</item>
+        <item quantity="other">Trackhop\'un okuduğu %1$d çalma listesinde arandı.</item>
+    </plurals>
+    <plurals name="credits_maybe">
+        <item quantity="one">%1$d şarkı daha bu kişinin çalışmalarından bir ad taşıyor: aynı adlı başka bir şarkı olabilir.</item>
+        <item quantity="other">%1$d şarkı daha bu kişinin çalışmalarından bir ad taşıyor: aynı adlı başka şarkılar olabilir.</item>
+    </plurals>
+    <plurals name="credits_check">
+        <item quantity="one">%1$d şarkıyı denetle</item>
+        <item quantity="other">%1$d şarkıyı denetle</item>
+    </plurals>
 </resources>

@@ -107,7 +107,7 @@ class PhoneLookTest {
     @Test fun theCardsOfDiscoverMoveAndComeBack() {
         fun order() = Regex("<li><a class=\"card\" href=\"(?:/tools)?/([^\"]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }.toList()
         val usual = order()
-        assertEquals(listOf("releases", "playlists?for=link", "concerts", "venues", "diary", "records", "setlists", "overlap", "compat", "roast", "vanished", "poster", "alerts", "myrecords", "lifetime"), usual)
+        assertEquals(listOf("releases", "playlists?for=link", "credits", "concerts", "venues", "diary", "records", "setlists", "overlap", "compat", "roast", "vanished", "poster", "alerts", "myrecords", "lifetime"), usual)
         assertFalse("Reset order" in f.get("/discover").body())
         assertTrue("aria-label=\"Move earlier\"" in f.get("/discover?order=1").body())
         f.post("/discover", "move=roast&by=-1")

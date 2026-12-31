@@ -77,7 +77,7 @@ internal object PhoneLook {
      * order; on a wide window they are among the Tools. Venues and the diary, which the app has inside Concerts, follow it.
      */
     val DISCOVER = linkedMapOf(
-        "/tools/hopback" to "wrapped", "/tools/releases" to "releases", "/playlists?for=link" to "link", "/tools/concerts" to "concerts", "/tools/venues" to "venues", "/tools/diary" to "diary",
+        "/tools/hopback" to "wrapped", "/tools/releases" to "releases", "/playlists?for=link" to "link", CreditsServer.PATH to "credits", "/tools/concerts" to "concerts", "/tools/venues" to "venues", "/tools/diary" to "diary",
         "/tools/records" to "records", "/tools/setlists" to "setlists", "/tools/overlap" to "subs", "/tools/compat" to "compat", "/tools/roast" to "roast", "/tools/vanished" to "vanished",
         "/tools/poster" to "poster", "/tools/alerts" to "followed", "/tools/myrecords" to "myrecords", "/tools/lifetime" to "lifetime", "/tools/plex" to "sonic",
     )
@@ -196,7 +196,7 @@ internal object PhoneLook {
     private val TINTS = mapOf(
         "/tools/releases" to "#8E24AA", "/playlists?for=link" to "#1976D2", "/tools/compat" to "#C2185B", "/tools/roast" to "#D84315", "/tools/vanished" to "#607D8B", "/tools/overlap" to "#2E7D32", "/tools/poster" to "#F9A825",
         "/tools/concerts" to "#AD1457", "/tools/venues" to "#AD1457", "/tools/diary" to "#AD1457", "/tools/setlists" to "#3949AB", "/tools/records" to "#4E342E", "/tools/alerts" to "#00695C",
-        "/tools/myrecords" to "#37474F", "/tools/lifetime" to "#1565C0", "/tools/plex" to "#E5A00D",
+        "/tools/myrecords" to "#37474F", "/tools/lifetime" to "#1565C0", "/tools/plex" to "#E5A00D", CreditsServer.PATH to "#00838F",
     )
 
     /**

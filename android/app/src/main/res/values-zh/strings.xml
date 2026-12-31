@@ -5912,4 +5912,44 @@
     <string name="ai_songs_why_same">与名单中的艺术家同名，可能是另一个人</string>
     <string name="ai_songs_sync_removes">此同步也会在 %1$s 上移除它们：%2$s</string>
     <string name="ai_songs_sync_back">此同步会把它们放回去：%1$s</string>
+    <string name="credits_title">这首歌是谁做的？</string>
+    <string name="credits_desc">谁写的、谁制作的，以及你歌单里他们参与的其他歌曲。</string>
+    <string name="credits_intro">名字来自 MusicBrainz，一个人人都可以补充的开放音乐百科。Trackhop 只查询你在这里打开的内容，用歌曲的代码或歌名和歌手，并保存结果。</string>
+    <string name="credits_role_writer">词曲</string>
+    <string name="credits_role_composer">作曲</string>
+    <string name="credits_role_lyricist">作词</string>
+    <string name="credits_role_producer">制作</string>
+    <string name="credits_role_mixer">混音</string>
+    <string name="credits_extra_executive">监制</string>
+    <string name="credits_extra_additional">附加</string>
+    <string name="credits_extra_assistant">助理</string>
+    <string name="credits_how_id">通过 MusicBrainz ID 找到。</string>
+    <string name="credits_how_code">通过录音代码 ISRC 找到。</string>
+    <string name="credits_how_picked">你选择的录音。</string>
+    <string name="credits_unsure">不确定：按歌名和歌手找到。请确认是不是你的歌。</string>
+    <string name="credits_unsure_code">不确定：这首歌的 ISRC 属于另一个名称的录音。请确认是不是你的歌。</string>
+    <string name="credits_unsure_short">不确定</string>
+    <string name="credits_nobody">MusicBrainz 有这段录音，但还没有人补充是谁写的或制作的。</string>
+    <string name="credits_none">MusicBrainz 上没有能确定就是这首的歌曲。</string>
+    <string name="credits_add_names">在 MusicBrainz 上补充名字</string>
+    <string name="credits_open">在 MusicBrainz 上打开</string>
+    <string name="credits_others">可能是它的其他录音</string>
+    <string name="credits_this">就是这个</string>
+    <string name="credits_unanswered">MusicBrainz 没有回应。请过一分钟再试。</string>
+    <string name="credits_search">在 MusicBrainz 上搜索这些词</string>
+    <string name="credits_search_none">MusicBrainz 没有找到包含这些词的内容。</string>
+    <string name="credits_yours">在你的歌单里</string>
+    <string name="credits_yours_none">目前还没有确认与%1$s有关的歌曲。</string>
+    <string name="credits_check_note">Trackhop 会每秒一首地向 MusicBrainz 查询。</string>
+    <string name="credits_checking">正在检查：%1$d / %2$d</string>
+    <string name="whats_new_26_more_credits">“这首歌是谁做的？”，在“发现”和歌曲菜单里：谁写的、谁制作的，以及你歌单里他们参与的其他歌曲。</string>
+    <plurals name="credits_looked">
+        <item quantity="other">已在 Trackhop 读取过的 %1$d 个歌单中查找。</item>
+    </plurals>
+    <plurals name="credits_maybe">
+        <item quantity="other">还有 %1$d 首歌与此人的作品同名：也可能只是重名。</item>
+    </plurals>
+    <plurals name="credits_check">
+        <item quantity="other">检查 %1$d 首歌</item>
+    </plurals>
 </resources>

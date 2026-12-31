@@ -18,6 +18,8 @@ import java.net.URLEncoder
 
 /** How often the command line asks whether a look has ended; a test asks faster. */
 internal var aiSongsPollMs = 1_500L
+/** How often "credits person --check" looks whether the check is done. */
+internal var creditsPollMs = 1_500L
 
 /**
  * The commands of the app's features brought to Desktop and Docker in 2.2, as the others
@@ -115,6 +117,12 @@ internal class CliParity(private val c: CliCommands) {
                     "likes...); make fills one in with the playlists it asks for, and show then says what it gives.\n" +
                     "likes: the Liked songs of every connected service in a new playlist on that one, by the day of the like, kept up to date.",
                 listOf("show", "set", "rm", "recipes", "make", "likes")),
+            Cli.Cmd("credits", "Services and playlists", listOf(
+                "credits <title, artist> [--again]",
+                "credits --isrc CODE | --id RECORDING",
+                "credits person <id> [--check]",
+            ), "who made this song: who wrote, produced and mixed it, from MusicBrainz; and the songs of your playlists with one of them",
+                "The song is looked for in your playlists first (those Trackhop has read), then on MusicBrainz. The ids it prints go after\n--id (a recording) and person (somebody). --check asks MusicBrainz about twenty more songs that may be theirs, one a second."),
             Cli.Cmd("where", "Services and playlists", listOf(
                 "where <title, artist>",
                 "where <title, artist> --take-from SERVICE:PLAYLIST [--yes]",
@@ -243,8 +251,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("placing", "look", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new") + CliProfiles.valued
-        val flags: Set<String> = setOf("rest", "by-name", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore") + CliProfiles.flags
+        val valued: Set<String> = setOf("isrc", "id", "placing", "look", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new") + CliProfiles.valued
+        val flags: Set<String> = setOf("check", "rest", "by-name", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore") + CliProfiles.flags
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -284,6 +292,7 @@ internal class CliParity(private val c: CliCommands) {
         "timemachine" -> timeMachine(p, o)
         "rules" -> rules(p, o)
         "where" -> where(p, o)
+        "credits" -> credits(p, o)
         "watch" -> watch(p, o)
         "folders" -> folders(p, o)
         "extend" -> extend(p, o)
@@ -639,6 +648,39 @@ internal class CliParity(private val c: CliCommands) {
     }
 
     // ------------------------------------------------------------------ where is this song
+
+    private fun credits(p: List<String>, o: Cli.Opts): Int {
+        val usage = "usage: trackhop credits <title, artist> | --isrc CODE | --id RECORDING | person <id> [--check]"
+        fun says(r: JsonObject) = (r["says"] as? JsonArray).orEmpty().forEach { out.println(it.str()) }
+        if (p.size == 2 && p[0] == "person") {
+            val path = "credits/people/${enc(p[1])}"
+            if (o.has("check") && api.get(path).jsonObject.n("toCheck") > 0) {
+                val task = api.post("$path/check").jsonObject.s("task")
+                while (true) { Thread.sleep(creditsPollMs); val t = api.get("tasks/${enc(task)}").jsonObject; if (t.b("done")) { t["error"].str()?.let { throw Cli.Failure(1, it) }; break } }
+            }
+            val r = api.get(path).jsonObject
+            if (c.asJson) return print(r).let { 0 }
+            out.println(r.s("name") + r.s("note").let { if (it.isEmpty()) "" else " ($it)" })
+            r.list("songs").forEach { s -> out.println("  ${s.s("artist")} - ${s.s("title")}: ${(s["roles"] as? JsonArray).orEmpty().joinToString(", ") { it.str().orEmpty() }}, in ${s.n("in")} of ${r.n("playlists")} playlists" + if (s.b("sure")) "" else " (not certain)") }
+            if (r.list("songs").isEmpty()) out.println("  No song known to be with them so far.")
+            says(r)
+            if (r.n("toCheck") > 0) out.println("Check them: trackhop credits person ${p[1]} --check")
+            return 0
+        }
+        val ask = o.value("id")?.let { "id=${enc(it)}" } ?: o.value("isrc")?.let { "isrc=${enc(it)}" } ?: "q=${enc(p.joinToString(" ").ifBlank { throw Cli.Failure(2, usage) })}"
+        val r = api.get("credits?$ask" + if (o.has("again")) "&again=true" else "").jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        fun line(x: JsonObject) = listOf("${x.s("artist")} - ${x.s("title")}", x.s("album"), x.s("note")).filter { it.isNotBlank() }.joinToString(", ")
+        (r["song"] as? JsonObject)?.let { out.println(line(it)) }
+        r.list("people").forEach { x ->
+            out.println("  ${x.s("name")}: " + x.list("roles").joinToString(", ") { y -> y.s("role") + (y["extra"].str()?.let { " ($it)" } ?: "") } + "  [${x.s("id")}]")
+        }
+        says(r)
+        val others = r.list("others")
+        if (others.isNotEmpty()) { out.println("Recordings it could be (trackhop credits --id ID):"); others.forEach { out.println("  ${line(it)}  [${it.s("id")}]") } }
+        r["addUrl"].str()?.let { out.println("Add it to MusicBrainz: $it") }
+        return 0
+    }
 
     private fun where(p: List<String>, o: Cli.Opts): Int {
         if (o.has("read-again")) {

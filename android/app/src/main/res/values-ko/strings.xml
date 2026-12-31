@@ -5911,4 +5911,44 @@
     <string name="ai_songs_why_same">목록에 있는 아티스트와 같은 이름, 다른 사람일 수 있음</string>
     <string name="ai_songs_sync_removes">이 동기화는 %1$s에서도 곡을 제거합니다: %2$s</string>
     <string name="ai_songs_sync_back">이 동기화는 곡을 다시 넣습니다: %1$s</string>
+    <string name="credits_title">이 노래는 누가 만들었나요?</string>
+    <string name="credits_desc">누가 쓰고 누가 프로듀싱했는지, 그리고 그 사람들이 참여한 내 다른 노래.</string>
+    <string name="credits_intro">이름은 누구나 내용을 추가할 수 있는 열린 음악 백과 MusicBrainz에서 가져옵니다. Trackhop은 여기서 여는 것만 노래의 코드나 제목과 아티스트로 물어보고, 답을 보관합니다.</string>
+    <string name="credits_role_writer">작사·작곡</string>
+    <string name="credits_role_composer">작곡</string>
+    <string name="credits_role_lyricist">작사</string>
+    <string name="credits_role_producer">프로듀싱</string>
+    <string name="credits_role_mixer">믹싱</string>
+    <string name="credits_extra_executive">총괄</string>
+    <string name="credits_extra_additional">추가</string>
+    <string name="credits_extra_assistant">보조</string>
+    <string name="credits_how_id">MusicBrainz ID로 찾았습니다.</string>
+    <string name="credits_how_code">녹음 코드인 ISRC로 찾았습니다.</string>
+    <string name="credits_how_picked">직접 고른 녹음입니다.</string>
+    <string name="credits_unsure">확실하지 않음: 제목과 아티스트로 찾았습니다. 내 노래가 맞는지 확인하세요.</string>
+    <string name="credits_unsure_code">확실하지 않음: 이 노래의 ISRC는 제목이 다른 녹음의 것입니다. 내 노래가 맞는지 확인하세요.</string>
+    <string name="credits_unsure_short">확실하지 않음</string>
+    <string name="credits_nobody">MusicBrainz에 이 녹음은 있지만, 누가 쓰고 프로듀싱했는지는 아직 아무도 추가하지 않았습니다.</string>
+    <string name="credits_none">MusicBrainz에 확실히 이 노래라고 할 만한 것이 없습니다.</string>
+    <string name="credits_add_names">MusicBrainz에 이름 추가</string>
+    <string name="credits_open">MusicBrainz에서 열기</string>
+    <string name="credits_others">해당할 수 있는 다른 녹음</string>
+    <string name="credits_this">이것입니다</string>
+    <string name="credits_unanswered">MusicBrainz가 응답하지 않았습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="credits_search">이 단어를 MusicBrainz에서 찾기</string>
+    <string name="credits_search_none">이 단어로는 MusicBrainz에서 아무것도 찾지 못했습니다.</string>
+    <string name="credits_yours">내 플레이리스트에서</string>
+    <string name="credits_yours_none">아직 %1$s 참여가 확인된 노래가 없습니다.</string>
+    <string name="credits_check_note">Trackhop이 1초에 한 곡씩 MusicBrainz에 물어봅니다.</string>
+    <string name="credits_checking">확인 중: %1$d / %2$d</string>
+    <string name="whats_new_26_more_credits">발견 탭과 노래 메뉴의 “이 노래는 누가 만들었나요?”: 누가 쓰고 누가 프로듀싱했는지, 그리고 그 사람들이 참여한 내 다른 노래.</string>
+    <plurals name="credits_looked">
+        <item quantity="other">Trackhop이 이미 읽은 플레이리스트 %1$d개에서 찾았습니다.</item>
+    </plurals>
+    <plurals name="credits_maybe">
+        <item quantity="other">이 사람의 작업과 제목이 같은 노래가 %1$d곡 더 있습니다. 제목만 같은 다른 노래일 수 있습니다.</item>
+    </plurals>
+    <plurals name="credits_check">
+        <item quantity="other">%1$d곡 확인</item>
+    </plurals>
 </resources>

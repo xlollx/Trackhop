@@ -43,14 +43,15 @@ object SongCredits {
     private const val MAX_FILES = 4_000
     /** Other recordings offered to choose from. */
     private const val MAX_OTHERS = 5
+    private const val MAX_SEARCHED = 12
     /** Songs whose credits one [check] asks for, about a second each. */
     const val CHECK = 20
     /** Two lengths this near are of one recording. */
     private const val NEAR_MS = 3_000L
 
-    enum class Role(val label: String, private vararg val types: String) {
-        WRITER("credits_writer", "writer"), COMPOSER("credits_composer", "composer"), LYRICIST("credits_lyricist", "lyricist"),
-        PRODUCER("credits_producer", "producer"), MIXER("credits_mixer", "mix", "mixer");
+    /** [types]: MusicBrainz's names of the relation (its web service writes "mix", its pages "mixer"). */
+    enum class Role(private vararg val types: String) {
+        WRITER("writer"), COMPOSER("composer"), LYRICIST("lyricist"), PRODUCER("producer"), MIXER("mix", "mixer");
 
         companion object { internal fun of(type: String?): Role? = entries.firstOrNull { type in it.types } }
     }
@@ -143,6 +144,22 @@ object SongCredits {
         val a = byId(env, recording)
         val others = (listOfNotNull(before?.song) + before?.others.orEmpty()).filter { it.id != a.song?.id }.distinctBy { it.id }.take(MAX_OTHERS)
         return a.copy(by = By.PICKED, others = others).also { if (first != null && it.song != null) write(env, first, it, Answer.serializer()) }
+    }
+
+    /** The recordings MusicBrainz finds for [words], for a song that is in none of the user's playlists: to choose from. */
+    suspend fun search(env: Env, words: String): List<Recording> {
+        val w = words.trim().split(Regex("[^\\p{L}\\p{N}$']+")).filter { it.isNotEmpty() }.take(12)
+        if (w.isEmpty()) return emptyList()
+        val key = "words:" + w.joinToString(" ") { bare(it) }
+        return turn.on(key) {
+            read(env, key, Answer.serializer())?.takeIf { now() - it.at < KEEP_EMPTY }?.let { return@on it.others }
+            // Every word in the title, the artist or the album: half of each is what people type.
+            val query = w.joinToString(" AND ") { "(recording:${ArtistMixSource.escape(it)} OR artist:${ArtistMixSource.escape(it)} OR release:${ArtistMixSource.escape(it)})" }
+            // The same song is there once for every take and video: one line for each that can be told apart.
+            val found = page(env, "recording?" + Http.query(mapOf("query" to query, "fmt" to "json", "limit" to "50")))?.get("recordings").arr
+                .filter { it["video"].bool != true }.mapNotNull { read(it) }.distinctBy { listOf(bare(it.title), bare(it.artist), bare(it.note)) }.take(MAX_SEARCHED)
+            found.also { write(env, key, Answer(null, By.NAME, false, others = it, at = now()), Answer.serializer()) }
+        }
     }
 
     /** Who made the recording with this MusicBrainz id. */

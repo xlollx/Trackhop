@@ -130,13 +130,15 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     // Select all / None: plain links (the page works without JavaScript), the tracks drawn again ticked or not.
     val all = removable && r.query["all"] == "1"
     if (removable && tracks.size > 1) body.append("""<p class="muted"><a href="$back?all=1">${th("transfer_select_all")}</a> · <a href="$back">${th("sched_none")}</a></p>""")
-    body.append("<ol>")
+    val songs = !MusicProvider.isLibrary(playlist.id) || playlist.id == MusicProvider.LIKED_ID || playlist.id == MusicProvider.RECENT_ID
+    body.append("""<ol class="cr-l">""")
     tracks.take(1000).forEach { t ->
         val key = t.itemId ?: t.id
-        body.append("<li>${if (removable) """<label class="check" style="margin:0;display:inline-flex"><input type="checkbox" name="t_${h(key)}"${if (all) " checked" else ""}> """ else ""}${h(t.artistLine)} — <b>${h(t.title)}</b>${if (t.available == false) " <span class=\"badge\">${th("web_unplayable")}</span>" else ""}${if (removable) "</label>" else ""}</li>")
+        body.append("<li>${if (removable) """<label class="check" style="margin:0;display:inline-flex"><input type="checkbox" name="t_${h(key)}"${if (all) " checked" else ""}> """ else ""}${h(t.artistLine)} — <b>${h(t.title)}</b>${if (t.available == false) " <span class=\"badge\">${th("web_unplayable")}</span>" else ""}${if (removable) "</label>" else ""}${if (songs && t.title.isNotBlank()) CreditsServer.mark(service.id, playlist.id, t) else ""}</li>")
     }
     if (tracks.size > 1000) body.append("<li class=\"muted\">… ${th("web_more", tracks.size - 1000)}</li>")
     body.append("</ol>")
+    if (songs) body.append(CreditsServer.MARK_STYLE)
     if (removable && tracks.isNotEmpty()) body.append("""<p><button class="danger" onclick="return confirm('${h(Html.js(tx("web_take_the_ticked_out_of", playlist.name)))}')">${th("web_take_out_the_ticked_tracks")}</button></p>""")
     body.append("</form>")
     if (owned && service.canDeletePlaylists) {

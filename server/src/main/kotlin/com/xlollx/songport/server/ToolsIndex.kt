@@ -229,6 +229,7 @@ private fun Web.toolGroups(service: MusicProvider?): List<ToolGroup> {
 private fun Web.discoverTools(): List<Tool> {
     val all = v2DiscoverTools() + listOfNotNull(plexTool()) + listOfNotNull(
         Tool("/playlists?for=link", tx("discover_link_title"), tx("discover_link_desc"), tx("send_desc"), "link"),
+        Tool(CreditsServer.PATH, tx("credits_title"), tx("credits_desc"), tx("credits_intro"), "groups"),
         if (Features.v2) Tool("/tools/releases", tx("discover_releases_title"), tx("discover_releases_desc"),
             tx("web_the_new_albums_eps_and_singles"), "sparkle") else null,
         Tool("/tools/roast", tx("discover_roast_title"), tx("discover_roast_desc"),

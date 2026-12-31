@@ -9,7 +9,7 @@ import org.junit.Test
 class DiscoverOrderTest {
     @Test fun noSavedOrderIsTheDefault() {
         assertEquals(DiscoverOrder.DEFAULT, DiscoverOrder.merge(emptyList()))
-        assertEquals(listOf("releases", "link", "concerts", "records", "setlists", "subs"), DiscoverOrder.DEFAULT.take(6))
+        assertEquals(listOf("releases", "link", "credits", "concerts", "records", "setlists", "subs"), DiscoverOrder.DEFAULT.take(7))
     }
 
     @Test fun theSavedOrderIsKept() {

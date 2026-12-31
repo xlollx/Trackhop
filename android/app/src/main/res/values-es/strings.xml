@@ -6116,4 +6116,47 @@
     <string name="ai_songs_why_same">Mismo nombre que un artista de la lista, puede ser otra persona</string>
     <string name="ai_songs_sync_removes">Esta sincronización las quitaría también en %1$s: %2$s</string>
     <string name="ai_songs_sync_back">Esta sincronización las volvería a poner: %1$s</string>
+    <string name="credits_title">¿Quién hizo esta canción?</string>
+    <string name="credits_desc">Quién la escribió y quién la produjo, y tus otras canciones con esos nombres.</string>
+    <string name="credits_intro">Los nombres vienen de MusicBrainz, una enciclopedia musical abierta en la que cualquiera puede colaborar. Trackhop solo le pregunta por lo que abres aquí, con el código de la canción o con título y artista, y guarda la respuesta.</string>
+    <string name="credits_role_writer">Autoría</string>
+    <string name="credits_role_composer">Música</string>
+    <string name="credits_role_lyricist">Letra</string>
+    <string name="credits_role_producer">Producción</string>
+    <string name="credits_role_mixer">Mezcla</string>
+    <string name="credits_extra_executive">rol ejecutivo</string>
+    <string name="credits_extra_additional">trabajo adicional</string>
+    <string name="credits_extra_assistant">como asistente</string>
+    <string name="credits_how_id">Encontrada por su id de MusicBrainz.</string>
+    <string name="credits_how_code">Encontrada por su ISRC, el código de la grabación.</string>
+    <string name="credits_how_picked">La grabación que elegiste.</string>
+    <string name="credits_unsure">No es seguro: encontrada por título y artista. Comprueba que sea tu canción.</string>
+    <string name="credits_unsure_code">No es seguro: el ISRC de la canción es de una grabación con otro título. Comprueba que sea tu canción.</string>
+    <string name="credits_unsure_short">no es seguro</string>
+    <string name="credits_nobody">MusicBrainz conoce esta grabación, pero nadie ha añadido todavía quién la escribió o la produjo.</string>
+    <string name="credits_none">MusicBrainz no tiene ninguna canción que sea esta con seguridad.</string>
+    <string name="credits_add_names">Añadir los nombres en MusicBrainz</string>
+    <string name="credits_open">Abrir en MusicBrainz</string>
+    <string name="credits_others">Otras grabaciones que podrían ser</string>
+    <string name="credits_this">Es esta</string>
+    <string name="credits_unanswered">MusicBrainz no ha respondido. Vuelve a intentarlo en un minuto.</string>
+    <string name="credits_search">Buscar estas palabras en MusicBrainz</string>
+    <string name="credits_search_none">MusicBrainz no ha encontrado nada con estas palabras.</string>
+    <string name="credits_yours">En tus playlists</string>
+    <string name="credits_yours_none">De momento no consta ninguna canción con %1$s.</string>
+    <string name="credits_check_note">Trackhop pregunta por ellas a MusicBrainz, una por segundo.</string>
+    <string name="credits_checking">Comprobando: %1$d de %2$d</string>
+    <string name="whats_new_26_more_credits">«¿Quién hizo esta canción?», en Descubrir y en el menú de una canción: quién la escribió, quién la produjo y tus otras canciones con esos nombres.</string>
+    <plurals name="credits_looked">
+        <item quantity="one">Buscado en la %1$d playlist que Trackhop ya ha leído.</item>
+        <item quantity="other">Buscado en las %1$d playlists que Trackhop ya ha leído.</item>
+    </plurals>
+    <plurals name="credits_maybe">
+        <item quantity="one">%1$d canción más tiene un título de entre sus trabajos: puede ser otra con el mismo nombre.</item>
+        <item quantity="other">%1$d canciones más tienen un título de entre sus trabajos: pueden ser otras con el mismo nombre.</item>
+    </plurals>
+    <plurals name="credits_check">
+        <item quantity="one">Comprobar %1$d canción</item>
+        <item quantity="other">Comprobar %1$d canciones</item>
+    </plurals>
 </resources>

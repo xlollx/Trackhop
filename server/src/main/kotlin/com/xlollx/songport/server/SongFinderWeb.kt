@@ -78,7 +78,7 @@ internal fun Web.songFinderPage(r: Web.Req) {
         val one = s.places.first { it.track == s.track }
         val from = mapOf("fromService" to one.list.provider, "fromPlaylist" to one.list.playlistId, "track" to one.track.id, "position" to one.position.toString())
         s.missing.forEach { k -> body.append(row(k, FinderWords.missing(env, k), Html.postButton(SongFinderServer.PATH, env.text("watch_add_song"), "secondary", mapOf("do" to "add", "q" to query, "service" to k.provider, "playlist" to k.playlistId) + from))) }
-        body.append("""<p><a href="${addLinkTo(one.list.provider, one.track)}">${t("finder_another")}</a></p></details>""")
+        body.append("""<p><a href="${addLinkTo(one.list.provider, one.track)}">${t("finder_another")}</a> · <a href="${h(CreditsServer.of(one.list.provider, one.list.playlistId, one.track.id, one.position))}">${t("credits_title")}</a></p></details>""")
     }
     FinderWords.notes(env, a).forEach { body.append("""<p class="muted">${h(it)}</p>""") }
     val cost = SongFinder.youtubeCost(env)

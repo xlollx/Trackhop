@@ -6529,4 +6529,53 @@
     <string name="ai_songs_why_same">Ta sama nazwa co artysta z listy, może to ktoś inny</string>
     <string name="ai_songs_sync_removes">Ta synchronizacja usunęłaby je także w %1$s: %2$s</string>
     <string name="ai_songs_sync_back">Ta synchronizacja dodałaby je z powrotem: %1$s</string>
+    <string name="credits_title">Kto stworzył ten utwór?</string>
+    <string name="credits_desc">Kto go napisał i wyprodukował, oraz Twoje inne utwory z tymi osobami.</string>
+    <string name="credits_intro">Nazwiska pochodzą z MusicBrainz, otwartej encyklopedii muzycznej, którą każdy może uzupełniać. Trackhop pyta ją tylko o to, co tu otworzysz, kodem utworu albo tytułem i wykonawcą, i zapamiętuje odpowiedź.</string>
+    <string name="credits_role_writer">Autorstwo</string>
+    <string name="credits_role_composer">Muzyka</string>
+    <string name="credits_role_lyricist">Słowa</string>
+    <string name="credits_role_producer">Produkcja</string>
+    <string name="credits_role_mixer">Miks</string>
+    <string name="credits_extra_executive">rola wykonawcza</string>
+    <string name="credits_extra_additional">dodatkowa praca</string>
+    <string name="credits_extra_assistant">jako asysta</string>
+    <string name="credits_how_id">Znaleziony po identyfikatorze MusicBrainz.</string>
+    <string name="credits_how_code">Znaleziony po kodzie ISRC, czyli kodzie nagrania.</string>
+    <string name="credits_how_picked">Nagranie wybrane przez Ciebie.</string>
+    <string name="credits_unsure">Niepewne: znaleziony po tytule i wykonawcy. Sprawdź, czy to Twój utwór.</string>
+    <string name="credits_unsure_code">Niepewne: kod ISRC utworu należy do nagrania o innym tytule. Sprawdź, czy to Twój utwór.</string>
+    <string name="credits_unsure_short">niepewne</string>
+    <string name="credits_nobody">MusicBrainz zna to nagranie, ale nikt jeszcze nie dodał, kto je napisał lub wyprodukował.</string>
+    <string name="credits_none">MusicBrainz nie ma utworu, który na pewno jest tym.</string>
+    <string name="credits_add_names">Dodaj nazwiska w MusicBrainz</string>
+    <string name="credits_open">Otwórz w MusicBrainz</string>
+    <string name="credits_others">Inne nagrania, które mogą nim być</string>
+    <string name="credits_this">To to nagranie</string>
+    <string name="credits_unanswered">MusicBrainz nie odpowiada. Spróbuj ponownie za minutę.</string>
+    <string name="credits_search">Szukaj tych słów w MusicBrainz</string>
+    <string name="credits_search_none">MusicBrainz nic nie znalazł dla tych słów.</string>
+    <string name="credits_yours">W Twoich playlistach</string>
+    <string name="credits_yours_none">Na razie nie wiadomo o żadnym utworze z udziałem: %1$s.</string>
+    <string name="credits_check_note">Trackhop pyta o nie MusicBrainz, jeden na sekundę.</string>
+    <string name="credits_checking">Sprawdzanie: %1$d z %2$d</string>
+    <string name="whats_new_26_more_credits">„Kto stworzył ten utwór?”, w Odkrywaj i w menu utworu: kto go napisał, kto wyprodukował, i Twoje inne utwory z tymi osobami.</string>
+    <plurals name="credits_looked">
+        <item quantity="one">Szukano w %1$d playliście, którą Trackhop już odczytał.</item>
+        <item quantity="few">Szukano w %1$d playlistach, które Trackhop już odczytał.</item>
+        <item quantity="many">Szukano w %1$d playlistach, które Trackhop już odczytał.</item>
+        <item quantity="other">Szukano w %1$d playlistach, które Trackhop już odczytał.</item>
+    </plurals>
+    <plurals name="credits_maybe">
+        <item quantity="one">Jeszcze %1$d utwór ma tytuł z dorobku tej osoby: może to być inny utwór o tej samej nazwie.</item>
+        <item quantity="few">Jeszcze %1$d utwory mają tytuł z dorobku tej osoby: mogą to być inne utwory o tej samej nazwie.</item>
+        <item quantity="many">Jeszcze %1$d utworów ma tytuł z dorobku tej osoby: mogą to być inne utwory o tej samej nazwie.</item>
+        <item quantity="other">Jeszcze %1$d utworu ma tytuł z dorobku tej osoby: mogą to być inne utwory o tej samej nazwie.</item>
+    </plurals>
+    <plurals name="credits_check">
+        <item quantity="one">Sprawdź %1$d utwór</item>
+        <item quantity="few">Sprawdź %1$d utwory</item>
+        <item quantity="many">Sprawdź %1$d utworów</item>
+        <item quantity="other">Sprawdź %1$d utworu</item>
+    </plurals>
 </resources>

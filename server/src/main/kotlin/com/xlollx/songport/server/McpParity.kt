@@ -112,6 +112,14 @@ internal object McpParity {
             ), readOnly = false) { a ->
             Mcp.Call("rules", listOf("make", a.need("recipe")) + (a["lists"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(), values = listOfNotNull(a.opt("name")?.let { "name" to it }).toMap())
         },
+        Mcp.Tool("who_made_song", "Who made this song?", "Who wrote, produced and mixed a song, from MusicBrainz. It looks in the user's playlists first, then among MusicBrainz's recordings. It says when the song it found is not certain, and which other recordings it could be (ask again with recording). Each person comes with an id for songs_with_person.",
+            listOf(Mcp.Param("song", "string", "Title and artist.", required = false), Mcp.Param("recording", "string", "Instead of the song: the id of a MusicBrainz recording, as this tool shows it.", required = false)), readOnly = true) { a ->
+            a.opt("recording")?.let { Mcp.Call("credits", emptyList(), values = mapOf("id" to it)) } ?: Mcp.Call("credits", listOf(a.need("song")))
+        },
+        Mcp.Tool("songs_with_person", "Songs with a writer or producer", "The songs in the user's playlists somebody wrote, produced or mixed, among the playlists Trackhop has read already. Others only have a title from their work: check asks MusicBrainz about twenty of them, one a second, and waits.",
+            listOf(Mcp.Param("person", "string", "The id who_made_song gives."), Mcp.Param("check", "boolean", "Also check songs that may be theirs.", required = false)), readOnly = true) { a ->
+            Mcp.Call("credits", listOf("person", a.need("person")), flags = if (a.opt("check") == "true") setOf("check") else emptySet())
+        },
         Mcp.Tool("where_is_song", "Where is this song?", "In which of the user's playlists a song is, on every connected service, with its place in each, other versions told apart, and the matching playlists that lack it. It looks in what Trackhop has read already (each place says when) and asks no service.",
             listOf(Mcp.Param("song", "string", "Title and artist, or some of their words.")), readOnly = true) { a -> Mcp.Call("where", listOf(a.need("song"))) },
         Mcp.Tool("remove_song_from_playlist", "Take a song out of one playlist", "Takes the first song where_is_song finds out of one playlist, read again first. Without confirm nothing changes and it says what would happen, with the syncs that may put it back or take it out elsewhere: tell the user, then call it again with confirm.",

@@ -5912,4 +5912,44 @@
     <string name="ai_songs_why_same">リストのアーティストと同じ名前、別人かもしれません</string>
     <string name="ai_songs_sync_removes">この同期は%1$sからも削除します：%2$s</string>
     <string name="ai_songs_sync_back">この同期は曲を元に戻します：%1$s</string>
+    <string name="credits_title">この曲を作ったのは？</string>
+    <string name="credits_desc">作詞・作曲した人とプロデュースした人、そしてその人が関わったあなたの他の曲。</string>
+    <string name="credits_intro">名前は、誰でも書き足せるオープンな音楽百科 MusicBrainz のものです。Trackhop はここで開いた曲だけを、曲のコードまたは曲名とアーティスト名で問い合わせ、答えを保存します。</string>
+    <string name="credits_role_writer">作詞・作曲</string>
+    <string name="credits_role_composer">作曲</string>
+    <string name="credits_role_lyricist">作詞</string>
+    <string name="credits_role_producer">プロデュース</string>
+    <string name="credits_role_mixer">ミックス</string>
+    <string name="credits_extra_executive">エグゼクティブ</string>
+    <string name="credits_extra_additional">追加</string>
+    <string name="credits_extra_assistant">アシスタント</string>
+    <string name="credits_how_id">MusicBrainz の ID で見つかりました。</string>
+    <string name="credits_how_code">録音のコード ISRC で見つかりました。</string>
+    <string name="credits_how_picked">あなたが選んだ録音です。</string>
+    <string name="credits_unsure">確実ではありません。曲名とアーティスト名で見つけたものです。あなたの曲か確認してください。</string>
+    <string name="credits_unsure_code">確実ではありません。この曲の ISRC は別の曲名の録音のものです。あなたの曲か確認してください。</string>
+    <string name="credits_unsure_short">不確実</string>
+    <string name="credits_nobody">MusicBrainz にこの録音はありますが、誰が書いたか、誰がプロデュースしたかはまだ登録されていません。</string>
+    <string name="credits_none">MusicBrainz には、確実にこの曲だと言えるものがありません。</string>
+    <string name="credits_add_names">MusicBrainz に名前を追加</string>
+    <string name="credits_open">MusicBrainz で開く</string>
+    <string name="credits_others">候補になる他の録音</string>
+    <string name="credits_this">これです</string>
+    <string name="credits_unanswered">MusicBrainz から応答がありません。1分後にもう一度お試しください。</string>
+    <string name="credits_search">この言葉を MusicBrainz で探す</string>
+    <string name="credits_search_none">この言葉では MusicBrainz に何も見つかりませんでした。</string>
+    <string name="credits_yours">あなたのプレイリストの中</string>
+    <string name="credits_yours_none">今のところ、%1$s が関わったと分かっている曲はありません。</string>
+    <string name="credits_check_note">Trackhop が1秒に1曲ずつ MusicBrainz に問い合わせます。</string>
+    <string name="credits_checking">確認中: %1$d / %2$d</string>
+    <string name="whats_new_26_more_credits">「この曲を作ったのは？」を「発見」と曲のメニューに追加：作詞・作曲した人、プロデュースした人、その人が関わったあなたの他の曲。</string>
+    <plurals name="credits_looked">
+        <item quantity="other">Trackhop がすでに読み込んだ %1$d 件のプレイリストから探しました。</item>
+    </plurals>
+    <plurals name="credits_maybe">
+        <item quantity="other">ほかに %1$d 曲が、この人の仕事と同じ曲名です。同名の別の曲かもしれません。</item>
+    </plurals>
+    <plurals name="credits_check">
+        <item quantity="other">%1$d 曲を確認</item>
+    </plurals>
 </resources>

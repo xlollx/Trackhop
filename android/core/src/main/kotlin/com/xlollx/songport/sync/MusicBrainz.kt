@@ -31,7 +31,6 @@ import com.xlollx.songport.platform.Env
 object MusicBrainz {
     /** One request a second, for the whole process: the sync engine's lookups and the artist mix share it. */
     @Volatile var pace = Pacer(1100)
-        internal set
 
     private const val PREFS = "musicbrainz_isrc"
     /** The artists of those recordings, by the same ISRC: given by the same answer, for the "Missing on my server" list (see [Wanted]). */
@@ -45,7 +44,7 @@ object MusicBrainz {
     private const val REST_MS = 15L * 60_000
 
     /** Tests point it at a local server. */
-    @Volatile internal var base = "https://musicbrainz.org/ws/2"
+    @Volatile var base = "https://musicbrainz.org/ws/2"
     @Volatile internal var now: () -> Long = { System.currentTimeMillis() }
 
     private val memory = object : LinkedHashMap<String, List<String>>(256, 0.75f, true) {
@@ -265,7 +264,7 @@ object MusicBrainz {
     }
 
     /** Tests: forgets what is in memory and any rest after failures. */
-    internal fun reset() {
+    fun reset() {
         synchronized(memory) { memory.clear() }
         failures = 0
         restUntil = 0

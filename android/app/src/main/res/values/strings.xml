@@ -6124,4 +6124,47 @@
     <string name="ai_songs_why_same">Same name as a listed artist, may be somebody else</string>
     <string name="ai_songs_sync_removes">This sync would remove them on %1$s too: %2$s</string>
     <string name="ai_songs_sync_back">This sync would put them back: %1$s</string>
+    <string name="credits_title">Who made this song?</string>
+    <string name="credits_desc">Who wrote it and who produced it, and your other songs with them.</string>
+    <string name="credits_intro">The names come from MusicBrainz, an open music encyclopedia anyone can add to. Trackhop asks it only about what you open here, by the song\'s code or its title and artist, and keeps the answer.</string>
+    <string name="credits_role_writer">Songwriting</string>
+    <string name="credits_role_composer">Music</string>
+    <string name="credits_role_lyricist">Lyrics</string>
+    <string name="credits_role_producer">Production</string>
+    <string name="credits_role_mixer">Mixing</string>
+    <string name="credits_extra_executive">executive role</string>
+    <string name="credits_extra_additional">additional work</string>
+    <string name="credits_extra_assistant">as an assistant</string>
+    <string name="credits_how_id">Found by its MusicBrainz id.</string>
+    <string name="credits_how_code">Found by its ISRC, the code of the recording.</string>
+    <string name="credits_how_picked">The recording you chose.</string>
+    <string name="credits_unsure">Not certain: found by title and artist. Check that it is your song.</string>
+    <string name="credits_unsure_code">Not certain: the song\'s ISRC belongs to a recording with another title. Check that it is your song.</string>
+    <string name="credits_unsure_short">not certain</string>
+    <string name="credits_nobody">MusicBrainz knows this recording, but nobody has added who wrote or produced it yet.</string>
+    <string name="credits_none">MusicBrainz has no song that is surely this one.</string>
+    <string name="credits_add_names">Add the names on MusicBrainz</string>
+    <string name="credits_open">Open on MusicBrainz</string>
+    <string name="credits_others">Other recordings it could be</string>
+    <string name="credits_this">It\'s this one</string>
+    <string name="credits_unanswered">MusicBrainz did not answer. Try again in a minute.</string>
+    <string name="credits_search">Look for these words on MusicBrainz</string>
+    <string name="credits_search_none">MusicBrainz found nothing with these words.</string>
+    <string name="credits_yours">In your playlists</string>
+    <string name="credits_yours_none">No song known to be with %1$s so far.</string>
+    <string name="credits_check_note">Trackhop asks MusicBrainz about them, one a second.</string>
+    <string name="credits_checking">Checking: %1$d of %2$d</string>
+    <string name="whats_new_26_more_credits">“Who made this song?”, in Discover and in a song\'s menu: who wrote it, who produced it, and your other songs with them.</string>
+    <plurals name="credits_looked">
+        <item quantity="one">Looked in the %1$d playlist Trackhop has already read.</item>
+        <item quantity="other">Looked in the %1$d playlists Trackhop has already read.</item>
+    </plurals>
+    <plurals name="credits_maybe">
+        <item quantity="one">%1$d more song has a title from their work: it may be another song of the same name.</item>
+        <item quantity="other">%1$d more songs have a title from their work: they may be other songs of the same name.</item>
+    </plurals>
+    <plurals name="credits_check">
+        <item quantity="one">Check %1$d song</item>
+        <item quantity="other">Check %1$d songs</item>
+    </plurals>
 </resources>

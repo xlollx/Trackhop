@@ -195,6 +195,16 @@ class SongCreditsTest {
         assertEquals("they still wait", 2, SongCredits.mine(env, p).toCheck.size)
     }
 
+    @Test fun anyWordsAreLookedForAndTheSameSongIsOneLine() {
+        answers["recording"] = list(rec(1, "Paper Boats", "The Tall Grass"), rec(2, "Paper Boats", "The Tall Grass"), rec(3, "Paper Boats", "The Tall Grass", note = "demo"))
+        val found = runBlocking { SongCredits.search(env, "tall grass: boats (AND)") }
+        assertEquals(listOf(id(1), id(3)), found.map { it.id })
+        assertTrue(asked[0], asked[0].startsWith("recording?query=(recording:tall OR artist:tall OR release:tall) AND (recording:grass"))
+        runBlocking { SongCredits.search(env, "Tall grass boats and") }; assertEquals("kept", 1, asked.size)
+        assertEquals(emptyList<SongCredits.Recording>(), runBlocking { SongCredits.search(env, " ?! ") })
+        assertEquals("The Tall Grass · demo · 3:20", CreditWords.line(found[1]))
+    }
+
     @Test fun aNameThatIsNotThereIsSaidSo() {
         assertNull(runBlocking { SongCredits.person(env, id(999)) })
         assertNull(runBlocking { SongCredits.person(env, "not an id") })

@@ -6527,4 +6527,53 @@
     <string name="ai_songs_why_same">То же имя, что у исполнителя из списка; возможно, это кто-то другой</string>
     <string name="ai_songs_sync_removes">Эта синхронизация удалит их и на %1$s: %2$s</string>
     <string name="ai_songs_sync_back">Эта синхронизация вернёт их: %1$s</string>
+    <string name="credits_title">Кто создал эту песню?</string>
+    <string name="credits_desc">Кто её написал и спродюсировал, и другие ваши песни с этими именами.</string>
+    <string name="credits_intro">Имена берутся из MusicBrainz, открытой музыкальной энциклопедии, которую может дополнять каждый. Trackhop спрашивает её только о том, что вы открываете здесь, по коду песни или по названию и исполнителю, и сохраняет ответ.</string>
+    <string name="credits_role_writer">Авторство</string>
+    <string name="credits_role_composer">Музыка</string>
+    <string name="credits_role_lyricist">Слова</string>
+    <string name="credits_role_producer">Продюсирование</string>
+    <string name="credits_role_mixer">Сведение</string>
+    <string name="credits_extra_executive">исполнительная роль</string>
+    <string name="credits_extra_additional">дополнительная работа</string>
+    <string name="credits_extra_assistant">в качестве ассистента</string>
+    <string name="credits_how_id">Найдено по идентификатору MusicBrainz.</string>
+    <string name="credits_how_code">Найдено по ISRC, коду записи.</string>
+    <string name="credits_how_picked">Запись, которую вы выбрали.</string>
+    <string name="credits_unsure">Не наверняка: найдено по названию и исполнителю. Проверьте, та ли это песня.</string>
+    <string name="credits_unsure_code">Не наверняка: ISRC песни принадлежит записи с другим названием. Проверьте, та ли это песня.</string>
+    <string name="credits_unsure_short">не наверняка</string>
+    <string name="credits_nobody">MusicBrainz знает эту запись, но никто ещё не добавил, кто её написал или спродюсировал.</string>
+    <string name="credits_none">В MusicBrainz нет песни, которая точно была бы этой.</string>
+    <string name="credits_add_names">Добавить имена на MusicBrainz</string>
+    <string name="credits_open">Открыть на MusicBrainz</string>
+    <string name="credits_others">Другие записи, которые могут ей быть</string>
+    <string name="credits_this">Это она</string>
+    <string name="credits_unanswered">MusicBrainz не ответил. Попробуйте ещё раз через минуту.</string>
+    <string name="credits_search">Искать эти слова на MusicBrainz</string>
+    <string name="credits_search_none">MusicBrainz ничего не нашёл по этим словам.</string>
+    <string name="credits_yours">В ваших плейлистах</string>
+    <string name="credits_yours_none">Пока не известно ни одной песни с участием: %1$s.</string>
+    <string name="credits_check_note">Trackhop спросит о них MusicBrainz, по одной в секунду.</string>
+    <string name="credits_checking">Проверка: %1$d из %2$d</string>
+    <string name="whats_new_26_more_credits">«Кто создал эту песню?», в «Открытиях» и в меню песни: кто её написал, кто спродюсировал и другие ваши песни с этими именами.</string>
+    <plurals name="credits_looked">
+        <item quantity="one">Поиск по %1$d плейлисту, который Trackhop уже прочитал.</item>
+        <item quantity="few">Поиск по %1$d плейлистам, которые Trackhop уже прочитал.</item>
+        <item quantity="many">Поиск по %1$d плейлистам, которые Trackhop уже прочитал.</item>
+        <item quantity="other">Поиск по %1$d плейлистам, которые Trackhop уже прочитал.</item>
+    </plurals>
+    <plurals name="credits_maybe">
+        <item quantity="one">Ещё %1$d песня носит название из работ этого человека: возможно, это тёзка.</item>
+        <item quantity="few">Ещё %1$d песни носят названия из работ этого человека: возможно, это тёзки.</item>
+        <item quantity="many">Ещё %1$d песен носят названия из работ этого человека: возможно, это тёзки.</item>
+        <item quantity="other">Ещё %1$d песни носят названия из работ этого человека: возможно, это тёзки.</item>
+    </plurals>
+    <plurals name="credits_check">
+        <item quantity="one">Проверить %1$d песню</item>
+        <item quantity="few">Проверить %1$d песни</item>
+        <item quantity="many">Проверить %1$d песен</item>
+        <item quantity="other">Проверить %1$d песни</item>
+    </plurals>
 </resources>
