@@ -42,7 +42,10 @@ object AppPlugins {
         store ?: AndroidEnv.of(ctx.applicationContext).let { env -> PluginStore(File(env.dataDir, "plugins"), env.tokens) }.also { store = it }
     }
 
-    fun catalog(ctx: Context): PluginCatalog = PluginCatalog(registryDir(ctx), policy.channel, policy.platform, policy.appVersion)
+    /** A list signed with a test's own key (as ServerPlugins.testCatalog); null in the app. */
+    @Volatile internal var testCatalog: ((File, PluginPolicy) -> PluginCatalog)? = null
+
+    fun catalog(ctx: Context): PluginCatalog = testCatalog?.invoke(registryDir(ctx), policy) ?: PluginCatalog(registryDir(ctx), policy.channel, policy.platform, policy.appVersion)
 
     /**
      * The plugin list, asked again when its copy is a day old ([force]: now), and what is installed brought in

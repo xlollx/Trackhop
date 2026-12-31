@@ -362,9 +362,16 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         val now = System.currentTimeMillis() / 1000
         val span = period.days * 86_400L
         val plays = extra { Listening.lastFmTotal(call(ctx, mapOf("method" to "user.getrecenttracks", "user" to user, "from" to "${now - span}", "limit" to "1"))) } ?: 0
-        val before = extra { Listening.lastFmBefore(call(ctx, mapOf("method" to "user.getweeklyartistchart", "user" to user, "from" to "${now - 2 * span}", "to" to "${now - span}"))) }
+        val chart = extra { call(ctx, mapOf("method" to "user.getweeklyartistchart", "user" to user, "from" to "${now - 2 * span}", "to" to "${now - span}")) }
+        val before = chart?.let { Listening.lastFmBefore(it) }
+        // A month is told next to the one before: its plays, counted the same way.
+        val playsBefore = if (period != Listening.Period.MONTH || plays == 0) 0
+            else extra { Listening.lastFmTotal(call(ctx, mapOf("method" to "user.getrecenttracks", "user" to user, "from" to "${now - 2 * span}", "to" to "${now - span}", "limit" to "1"))) } ?: 0
         // The plays are user.getrecenttracks' own count over the period: every scrobble, not the top songs' added up.
-        return Listening.Report(tracks, artists, totalTracks, totalArtists, plays, before, playsExact = plays > 0, countsExact = totalTracks > 0 && totalArtists > 0)
+        return Listening.Report(
+            tracks, artists, totalTracks, totalArtists, plays, before, playsExact = plays > 0, countsExact = totalTracks > 0 && totalArtists > 0,
+            playsBefore = playsBefore, topBefore = if (playsBefore > 0) Listening.lastFmTopBefore(chart) else "",
+        )
     }
 
     /**
