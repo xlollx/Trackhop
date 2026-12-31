@@ -94,9 +94,7 @@ final class Home: NSObject, ObservableObject {
         web.backgroundColor = .systemBackground
         web.scrollView.backgroundColor = .systemBackground
         // A sheet of the page is a place in its address ("#new-sync"): its shade goes on over the head of the screen too.
-        address = web.observe(\.url) { [weak self] w, _ in
-            w.evaluateJavaScript("!!document.querySelector('.sheet:target')") { is_, _ in self?.shaded = is_ as? Bool ?? false }
-        }
+        address = web.observe(\.url) { [weak self] _, _ in self?.shade() }
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
         keep.stopped = { [weak self] in self?.stopped() }
         keep.over = { [weak self] in self?.over() }
@@ -239,7 +237,13 @@ final class Home: NSObject, ObservableObject {
         }
     }
 
+    private func shade() {
+        web.evaluateJavaScript("[...document.querySelectorAll('.sheet:target,.wn-shade')].some(e => getComputedStyle(e).display !== 'none')") { [weak self] is_, _ in self?.shaded = is_ as? Bool ?? false }
+    }
+
     private func dress() {
+        // The address of a page to come changes while the old page, with its sheet, still answers.
+        shade()
         let chosen = server?.theme
         let now: ColorScheme? = chosen == "dark" ? .dark : chosen == "light" ? .light : nil
         if now != theme { theme = now }

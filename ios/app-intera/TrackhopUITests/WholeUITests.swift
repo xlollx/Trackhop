@@ -38,6 +38,8 @@ final class WholeUITests: XCTestCase {
         shot("02-services")
         link("TIDAL", part: true)
         shot("03-tidal")
+        // The very first tap on a page can get lost, here too (run 52915886206).
+        if !web.buttons["Add"].firstMatch.waitForExistence(timeout: 8) { link("TIDAL", part: true) }
         press("Add")
         press("Connect")
         // iOS asks first whether the app may use the service's page to sign in.
@@ -73,7 +75,7 @@ final class WholeUITests: XCTestCase {
     func test3Duplicates() {
         place("Tools")
         shot("09-tools")
-        link("Duplicates", part: true)
+        link("Remove duplicates", part: true)
         shot("10-duplicates")
         app.swipeUp()
         shot("11-duplicates")
@@ -129,8 +131,8 @@ final class WholeUITests: XCTestCase {
     /// Ended by iOS while in the background (as it does with any app it needs the memory of): the same page again, not the first one.
     func test7EndedAndBack() {
         place("Tools")
-        link("Library scan", part: true)
-        let title = web.staticTexts["Library scan"].firstMatch
+        link("Where is this song?", part: true)
+        let title = web.staticTexts["Where is this song?"].firstMatch
         XCTAssert(title.waitForExistence(timeout: 20))
         XCUIDevice.shared.press(.home)
         sleep(3)
@@ -195,6 +197,8 @@ final class WholeUITests: XCTestCase {
         press("Upload")
         XCTAssert(text("From the phone").waitForExistence(timeout: 30), "the list did not come in")
         shot("30-file-in")
+        // In the row's own menu, as in the app.
+        tap(web.descendants(matching: .any).matching(NSPredicate(format: "label == 'More: From the phone'")).firstMatch, "the list's menu")
         link("CSV")
         let share = app.otherElements["ActivityListView"]
         XCTAssert(share.waitForExistence(timeout: 20), "iOS did not ask where the file goes")
@@ -316,8 +320,8 @@ final class WholeUITests: XCTestCase {
         } else { print("TOUR no button to put it back") }
         // Back with the finger from the edge of the screen, as everywhere on iOS.
         page("/tools", "tools", down: 0)
-        link("Library scan", part: true)
-        let title = web.staticTexts["Library scan"].firstMatch
+        link("Where is this song?", part: true)
+        let title = web.staticTexts["Where is this song?"].firstMatch
         XCTAssert(title.waitForExistence(timeout: 20))
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)))
         sleep(2); shot("61-swiped-back")
