@@ -619,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">별점을 받는 서버를 고르세요.</string>
     <string name="web_no_songs_found_one_per_line">곡을 찾지 못했습니다. 한 줄에 하나씩 아티스트 - 제목으로 쓰세요.</string>
     <string name="web_pasted">붙여넣음</string>
-    <string name="web_saved_songs">%1$s 저장됨: %2$s곡.</string>
+    <plurals name="web_saved_songs"><item quantity="other">%1$s 저장됨: %2$s곡.</item></plurals>
     <string name="web_tick_the_files_first">먼저 파일을 선택하세요.</string>
     <string name="web_deleted_files">파일 %1$s개를 삭제했습니다.</string>
     <string name="web_no_such_file">그런 파일이 없습니다.</string>
@@ -651,7 +651,7 @@
     <string name="web_nothing_was_added">추가한 것이 없음</string>
     <string name="web_added_then_it_stopped">%1$s 추가 후 멈춤</string>
     <string name="web_could_not_write_the_file">파일을 쓸 수 없습니다</string>
-    <string name="web_added_tracks_2">%1$s 추가됨: %2$s곡.</string>
+    <plurals name="web_added_tracks_2"><item quantity="other">%1$s 추가됨: %2$s곡.</item></plurals>
     <string name="web_added_playlists">플레이리스트 %1$s개 추가됨: %2$s.</string>
     <string name="web_optional">(선택 사항)</string>
     <string name="web_the_key_above_is_the_one">위의 키는 이 서버의 모든 %1$s 계정이 함께 씁니다. 로그인은 계정마다 따로 합니다.</string>
@@ -772,15 +772,15 @@
     <string name="web_replaced_removed">%1$s: %2$s곡 교체, %3$s곡 삭제. %4$s</string>
     <string name="web_the_new_version_is_in_and">새 버전이 들어갔고 옛 항목도 남아 있습니다. %1$s에 \'삭제\'를 고르세요.</string>
     <string name="web_nothing_to_undo">되돌릴 것이 없습니다.</string>
-    <string name="web_entries_back">%1$s: 항목 %2$s개를 되돌렸습니다.</string>
+    <plurals name="web_entries_back"><item quantity="other">%1$s: 항목 %2$s개를 되돌렸습니다.</item></plurals>
     <string name="web_looks_through_your_playlists_and">%1$s의 플레이리스트와 좋아요한 곡에서 더 이상 재생되지 않는 곡을 찾습니다. 고르기 전에는 아무것도 바뀌지 않습니다.</string>
     <string name="web_scan">%1$s 스캔</string>
     <string name="web_last_fixes">최근 수정</string>
-    <string name="web_entries">항목 %1$s개</string>
-    <string name="web_put_the_entries_back_as_they">항목 %1$s개를 원래대로 되돌릴까요?</string>
+    <plurals name="web_entries"><item quantity="other">항목 %1$s개</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="other">항목 %1$s개를 원래대로 되돌릴까요?</item></plurals>
     <string name="web_replaced">교체됨:</string>
     <string name="web_removed_4">삭제됨:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: 플레이리스트 %2$s개 읽음, 재생 불가 %3$s개.</string>
+    <plurals name="web_unplayable_read"><item quantity="other">%1$s: 플레이리스트 %2$s개 읽음</item></plurals>
     <string name="web_everything_plays">모두 재생됩니다.</string>
     <string name="web_replace_with">%1$s — %2$s(으)로 교체</string>
     <string name="web_apply_to">%1$s에 적용</string>
@@ -2174,6 +2174,7 @@
     <string name="web_shared_folder_missing">여기에는 %1$s 폴더가 없어요. 그룹이 공유하는 폴더의 경로를 입력하세요.</string>
     <string name="web_shared_no_server">여기에는 Trackhop 서버가 설정되어 있지 않아요. 먼저 내 서버와의 조율을 켜세요.</string>
     <string name="web_shared_not_yours">“%1$s”은(는) 다른 사람의 것이에요. 그룹은 내 플레이리스트에서 시작해요.</string>
+    <string name="web_rules_pick_below">아래에서 고른 목록 사용</string>
     <string name="web_wanted_itself">자동으로 저장되고 전송됨</string>
     <string name="web_wanted_not_set">아직 설정 안 됨: 이 서버의 폴더 또는 Lidarr</string>
     <string name="web_wanted_written">%1$s에 저장됨</string>

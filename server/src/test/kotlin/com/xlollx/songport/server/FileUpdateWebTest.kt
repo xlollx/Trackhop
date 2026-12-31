@@ -166,7 +166,7 @@ class FileUpdateWebTest {
         val t = to.substringAfter("t=")
         val body = "t=$t&p=0&p=1&p=2&same=1"
         val next = send("/files/library", "application/x-www-form-urlencoded", body.toByteArray())
-        assertTrue(next, next.startsWith("/files/update?t=") && said(next).contains("Added Rain: 1 tracks"))
+        assertTrue(next, next.startsWith("/files/update?t=") && said(next).contains("Added Rain: 1 track."))
         assertEquals(listOf("Beach.csv", "Rain.csv", "Road.csv"), files())
         assertTrue(get(next).let { it.contains("Beach") && it.contains("Added: 1 · Removed: 0 · The same: 2") && it.contains("only their order") })
         assertTrue(said(go(next, "update")).contains("“Beach” updated. Added: 1, removed: 0.\n“Road” updated. Added: 0, removed: 0."))

@@ -42,14 +42,14 @@ class UnplayableFlowTest : FlowTest() {
         waitText("Old Favourites")
         deadTitles.forEach { waitText(it, substring = true) }
         // Both have a sure playable version, accepted already: two changes to apply.
-        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_apply, 2, 2), ms = 20_000)
 
-        click(s(R.string.unplayable_apply, 2))
+        click(plural(R.plurals.unplayable_apply, 2, 2))
         waitText(s(R.string.unplayable_confirm_title))
         // The same two counts as the result: two replaced, none removed.
-        waitText(s(R.string.unplayable_confirm_body, 2, 0))
+        waitText(plural(R.plurals.unplayable_confirm_replace, 2, 2) + " " + s(R.string.unplayable_confirm_log))
         // The dialog's own button (the last of the two with that label).
-        val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, 2)))
+        val buttons = compose.onAllNodes(hasClickAction() and hasText(plural(R.plurals.unplayable_apply, 2, 2)))
         buttons[buttons.fetchSemanticsNodes().size - 1].performClick()
         waitText(s(R.string.unplayable_done, 2, 0), ms = 20_000)
 
@@ -59,7 +59,7 @@ class UnplayableFlowTest : FlowTest() {
         assertEquals((13 until 18).map { Demo.SONGS[it].title }, fixed.map { it.title })
 
         click(s(R.string.unplayable_undo))
-        waitText(s(R.string.unplayable_undone, 2), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_undone, 2, 2), ms = 20_000)
         val back = FakeWorld.playlist("spotify", "Old Favourites")!!.tracks
         assertEquals(2, back.count { it.available == false })
         // Where they were, not at the end.
@@ -91,12 +91,12 @@ class UnplayableFlowTest : FlowTest() {
         click(s(R.string.tools_unplayable_title))
         waitText(s(R.string.unplayable_all_playlists))
         click(s(R.string.unplayable_scan))
-        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_apply, 2, 2), ms = 20_000)
         FakeWorld.addsLeft = 1
         fun apply(n: Int) {
-            click(s(R.string.unplayable_apply, n))
+            click(plural(R.plurals.unplayable_apply, n, n))
             waitText(s(R.string.unplayable_confirm_title))
-            val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, n)))
+            val buttons = compose.onAllNodes(hasClickAction() and hasText(plural(R.plurals.unplayable_apply, n, n)))
             buttons[buttons.fetchSemanticsNodes().size - 1].performClick()
         }
         apply(2)
@@ -107,7 +107,7 @@ class UnplayableFlowTest : FlowTest() {
             assertEquals(1, now.count { it.available == false })
         }
         FakeWorld.addsLeft = Int.MAX_VALUE
-        waitText(s(R.string.unplayable_apply, 1), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_apply, 1, 1), ms = 20_000)
         apply(1)
         waitFor("no unplayable entry left", 20_000) { FakeWorld.playlist("spotify", "Old Favourites")!!.tracks.none { it.available == false } }
         waitFor("each in its place, once") { FakeWorld.playlist("spotify", "Old Favourites")!!.tracks.map { it.title } == titles }
@@ -131,10 +131,10 @@ class UnplayableFlowTest : FlowTest() {
     }
 
     private fun apply(n: Int) {
-        waitText(s(R.string.unplayable_apply, n), ms = 20_000)
-        click(s(R.string.unplayable_apply, n))
+        waitText(plural(R.plurals.unplayable_apply, n, n), ms = 20_000)
+        click(plural(R.plurals.unplayable_apply, n, n))
         waitText(s(R.string.unplayable_confirm_title))
-        val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, n)))
+        val buttons = compose.onAllNodes(hasClickAction() and hasText(plural(R.plurals.unplayable_apply, n, n)))
         buttons[buttons.fetchSemanticsNodes().size - 1].performClick()
     }
 
@@ -150,7 +150,7 @@ class UnplayableFlowTest : FlowTest() {
         click(s(R.string.unplayable_undo_last, 2))
         waitText(s(R.string.unplayable_undoing), substring = true)
         compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_scan))).onFirst().assertIsNotEnabled()
-        assertTrue("nothing to apply, nor to undo twice", !exists(s(R.string.unplayable_undo_last, 2)) && !exists(s(R.string.unplayable_apply, 2)))
+        assertTrue("nothing to apply, nor to undo twice", !exists(s(R.string.unplayable_undo_last, 2)) && !exists(plural(R.plurals.unplayable_apply, 2, 2)))
         waitGone(s(R.string.unplayable_undo))
         snapshot("unplayable-1-undoing")
         back()
@@ -162,7 +162,7 @@ class UnplayableFlowTest : FlowTest() {
         FakeWorld.hold = null
         gate.complete(Unit)
         waitFor("the old entries back", 20_000) { dead() == 2 && old.map { it.title } == titles }
-        waitText(s(R.string.unplayable_undone, 2), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_undone, 2, 2), ms = 20_000)
         waitGone(s(R.string.unplayable_undoing), substring = true)
         compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_scan))).onFirst().assertIsEnabled()
     }
@@ -171,7 +171,7 @@ class UnplayableFlowTest : FlowTest() {
     @Test
     fun theReadAfterTheChangesIsSaid() {
         lookAt()
-        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_apply, 2, 2), ms = 20_000)
         val gate = CompletableDeferred<Unit>()
         FakeWorld.hold = gate
         apply(2)
@@ -186,19 +186,19 @@ class UnplayableFlowTest : FlowTest() {
     @Test
     fun whatIsFineLikeThisIsLeftOutUntilAskedAgain() {
         lookAt()
-        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_apply, 2, 2), ms = 20_000)
         click(deadTitles[0], substring = true)
         waitText(s(R.string.unplayable_keep))
         snapshot("unplayable-3-choices")
         click(s(R.string.unplayable_keep))
         waitText(s(R.string.unplayable_fine, 1))
-        waitText(s(R.string.unplayable_apply, 1))
+        waitText(plural(R.plurals.unplayable_apply, 1, 1))
         click(s(R.string.unplayable_scan))
-        waitText(s(R.string.unplayable_apply, 1), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_apply, 1, 1), ms = 20_000)
         waitText(s(R.string.unplayable_fine, 1))
         snapshot("unplayable-4-fine")
         click(s(R.string.unplayable_fine_again))
-        waitText(s(R.string.unplayable_apply, 2), ms = 20_000)
+        waitText(plural(R.plurals.unplayable_apply, 2, 2), ms = 20_000)
         waitGone(s(R.string.unplayable_fine, 1))
         assertEquals("nothing touched", 2, dead())
     }
@@ -212,7 +212,7 @@ class UnplayableFlowTest : FlowTest() {
         waitText(s(R.string.unplayable_still, "Spotify", 2), ms = 20_000, substring = true)
         waitText(s(R.string.unplayable_put_in, "Spotify"))
         snapshot("unplayable-5-put-in")
-        waitFor("nothing chosen for the person") { !exists(s(R.string.unplayable_apply, 2)) && !exists(s(R.string.unplayable_apply, 1)) }
+        waitFor("nothing chosen for the person") { !exists(plural(R.plurals.unplayable_apply, 2, 2)) && !exists(plural(R.plurals.unplayable_apply, 1, 1)) }
         assertEquals(titles, old.map { it.title })
     }
 }

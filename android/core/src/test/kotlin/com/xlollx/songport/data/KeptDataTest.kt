@@ -327,7 +327,7 @@ class KeptDataTest {
         "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
         "concerts_state" to MISSED, "spotify_charts" to MISSED, // the country and the range chosen
         "unplayable_fixes" to MISSED, // the way back from the last replacement in each playlist
-        "unplayable_put_in" to MISSED, // the versions put in for songs that do not play: one that does not play either is offered once more
+        "unplayable_put_in" to JOINED, // the versions put in for songs that do not play: one that does not play either is not offered again
         "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // what was typed or picked on a page
 
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again
@@ -380,6 +380,7 @@ class KeptDataTest {
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
         "browser" to DEVICE, "browser.key" to DEVICE, // the profiles the web connectors sign in with; what the browser container knows this server by
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
+        "ai-songs" to AGAIN, // the last look for AI-made songs on each service, and the undo of what was done to them
         "song-finder" to AGAIN, "watched" to AGAIN, // the copies Where is this song? looks in, and the last look at each playlist kept an eye on: read again here, the first look tells nothing
         "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
     )

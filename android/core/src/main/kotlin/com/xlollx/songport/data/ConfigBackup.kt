@@ -110,6 +110,8 @@ object ConfigBackup {
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFiles: Map<String, Set<String>> = emptyMap(),
         /** As [StoreData.ownFilesRemovals]: what the syncs that [jobs] says only add remove as well, for 2.6.0 and later. Left out when there are none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
+        /** The versions "Unplayable tracks" put in the place of songs that do not play ([com.xlollx.songport.sync.PutIn]), song ids only. Left out when there are none. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val putIn: Map<String, String> = emptyMap(),
     )
 
     /** The entries of a server's key-value store "ui" that travel. */
@@ -254,6 +256,7 @@ object ConfigBackup {
             matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions, twoSongs = d.twoSongs,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(), playCounts = com.xlollx.songport.sync.PlayHistory.forBackup(env),
+            putIn = com.xlollx.songport.sync.PutIn.forBackup(env),
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
             pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
             ownFiles = syncs.mapNotNull { j -> d.ownFiles[j.id]?.let { j.id to it } }.toMap(),
@@ -398,6 +401,7 @@ object ConfigBackup {
         env.store.update { d -> d.copy(pluginWaits = d.jobs.mapTo(HashSet()) { it.id }.let { ids -> (d.pluginWaits - s.jobs.map { it.id }.toSet() + waiting).filterTo(LinkedHashSet()) { it in ids } }) }
         if (waiting.isNotEmpty()) env.log("config", "${waiting.size} of the syncs brought in wait for a plugin that is not here")
         com.xlollx.songport.sync.PlayHistory.restore(env, s.playCounts)
+        com.xlollx.songport.sync.PutIn.restore(env, s.putIn)
         env.store.flush()
         return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from, plugins, com.xlollx.songport.plugins.PluginNeeds.missing(env, s), chosen(s), again(env, s))
     }

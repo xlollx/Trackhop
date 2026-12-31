@@ -63,6 +63,23 @@ class StringsTest {
         assertEquals(emptyList<String>(), twice)
     }
 
+    /** "Apply 1 change", "Apply 2 changes": the counts of Unplayable tracks, of the rules and of the files, where the language says one and two in different words. */
+    @Test fun oneIsNotSaidAsMany() {
+        val names = listOf(
+            "unplayable_apply", "unplayable_undone", "unplayable_confirm_replace", "unplayable_confirm_remove", "rules_note_kept", "note_own_files_kept",
+            "web_unplayable_read", "web_entries_back", "web_entries", "web_put_the_entries_back_as_they", "web_saved_songs", "web_added_tracks_2",
+        )
+        val named = setOf("web_unplayable_read", "web_entries_back", "web_saved_songs", "web_added_tracks_2") // the name first, then how many
+        val wrong = listOf(null, "de", "es", "fr", "it", "pt-BR").flatMap { lang ->
+            val texts = Strings.load(lang)
+            fun said(name: String, n: Int) = (if (name in named) texts.plural(name, n, "Name", n) else texts.plural(name, n, n, "Name", "Name")).also { assertTrue("$lang $name: $it", "$n" in it) }.replace("$n", "#")
+            // "1 Titel, 2 Titel": German has one word for both.
+            names.filter { said(it, 1) == said(it, 2) && !(lang == "de" && it == "web_added_tracks_2") }.map { "$lang: $it" }
+        }
+        assertEquals(emptyList<String>(), wrong)
+        assertEquals("Apply 1 change", Strings.load(null).plural("unplayable_apply", 1, 1))
+    }
+
     /** The app's own strings.xml are copied into the resources at build time. */
     @Test fun loadsTheAppsTexts() {
         val en = Strings.load(null)

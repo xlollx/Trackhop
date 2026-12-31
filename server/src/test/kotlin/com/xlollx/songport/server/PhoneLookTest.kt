@@ -138,7 +138,11 @@ class PhoneLookTest {
         for (rule in Regex("[^{}]+(?=[{])").findAll(EditorCss.EVERYWHERE.replace(Regex("url[(]\"[^\"]*\"[)]"), "")).map { it.value.trim() }) if (!rule.startsWith("@supports")) for (one in rule.split(','))
             assertTrue(one, mine.containsMatchIn(one))
         assertTrue(editor.trim() in css)
-        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").trim()
+        // And the pages before the sign-in, which have a name of their own on their body.
+        val door = DoorCss.CSS
+        for (rule in Regex("[^{}]+(?=[{])").findAll(door).map { it.value.trim() }) if (!rule.startsWith("@media")) assertTrue(rule, rule.split(',').all { "body.door" in it })
+        assertTrue(door.trim() in css)
+        var rest = css.removePrefix(".ph{display:none}").replace(door.trim(), "").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").trim()
         while (rest.isNotEmpty()) {
             val query = rest.substringBefore('{')
             assertTrue(query, query.startsWith("@media ") && query.removePrefix("@media ").split(',').all { "max-width:599px" in it || ("max-width:960px" in it && "max-height:480px" in it && "pointer:coarse" in it) })
