@@ -6026,4 +6026,7 @@
     <string name="weekly_copies">Her hafta yeni bir çalma listesi</string>
     <string name="weekly_copies_desc">Her haftanın ilk senkronizasyonu, adında tarih olan yeni bir çalma listesi oluşturur ve hafta bitene kadar doldurur. Öncekiler olduğu gibi kalır.</string>
     <string name="server_handover_weekly">Bu senkronizasyon her hafta yeni bir çalma listesi oluşturuyor ve Trackhop sunucun 2.6.0\'dan eski: sonuncusunu doldurmaya devam ederdi. Bu yüzden senkronizasyon bu telefonda kalıyor. Sunucuyu güncelle, sonra yeniden devret.</string>
+    <string name="provider_note_stepmania">StepMania, ITGmania ve Project OutFox şarkıları: Songs klasörün okunur (her .ssc, .sm veya .dwi dosyasından ad, sanatçı, tür ve tempo) ve bir yayın servisine senkronize etmen için \"StepMania songs\" çalma listesi ile her paket için bir liste olur. Salt okunur; adımlara ve sese dokunulmaz.</string>
+    <string name="stepmania_folder_desc">Songs klasörünü seç (her paket bir klasör, içinde her şarkı bir klasör) ya da kurslarını da çalma listesi olarak almak için oyunun ana klasörünü seç. Yalnızca okunur.</string>
+    <string name="stepmania_folder_missing">Şarkı klasörü ayarlanmamış ya da artık okunamıyor. StepMania hesap sayfasında seç.</string>
 </resources>

@@ -905,6 +905,7 @@ object Providers {
         Factory(OsuProvider.SERVICE) { OsuProvider(it) },
         Factory(BeatSaberProvider.SERVICE) { BeatSaberProvider(it) },
         Factory(CloneHeroProvider.SERVICE) { CloneHeroProvider(it) },
+        Factory(StepManiaProvider.SERVICE) { StepManiaProvider(it) },
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { RadioProvider(it) },
     )

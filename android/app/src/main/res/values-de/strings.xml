@@ -6028,4 +6028,7 @@
     <string name="weekly_copies">Jede Woche eine neue Playlist</string>
     <string name="weekly_copies_desc">Die erste Sync jeder Woche legt eine neue Playlist mit dem Datum im Namen an und füllt sie bis zum Ende der Woche. Die früheren bleiben, wie sie sind.</string>
     <string name="server_handover_weekly">Diese Sync legt jede Woche eine neue Playlist an, und dein Trackhop-Server ist älter als 2.6.0: Er würde die letzte weiter füllen. Deshalb bleibt die Sync auf diesem Telefon. Aktualisiere den Server und übergib sie dann erneut.</string>
+    <string name="provider_note_stepmania">Songs von StepMania, ITGmania und Project OutFox: Dein Songs-Ordner wird gelesen (Titel, Künstler, Genre und Tempo aus jeder .ssc-, .sm- oder .dwi-Datei) als Playlist \"StepMania songs\" und eine je Pack, zum Synchronisieren mit einem Streamingdienst. Nur lesend; Schritte und Audio werden nicht angerührt.</string>
+    <string name="stepmania_folder_desc">Wähle deinen Songs-Ordner (jedes Pack ein Ordner, jeder Song ein Ordner darin) oder den Hauptordner des Spiels, um auch seine Kurse als Playlists zu haben. Er wird nur gelesen.</string>
+    <string name="stepmania_folder_missing">Kein Songordner festgelegt, oder er ist nicht mehr lesbar. Wähle ihn auf der StepMania-Kontoseite.</string>
 </resources>

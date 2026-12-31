@@ -126,6 +126,7 @@ internal object FullBackupServer {
                 ConfigBackup.Folder.MISSING_SONGS -> tx("web_lidarr_page_title")
                 ConfigBackup.Folder.GAMES -> "osu!, Beat Saber"
                 ConfigBackup.Folder.CLONE_HERO -> "Clone Hero"
+                ConfigBackup.Folder.STEPMANIA -> "StepMania"
                 ConfigBackup.Folder.KODI -> "Kodi"
                 ConfigBackup.Folder.WATCHED -> tx("files_title")
             }

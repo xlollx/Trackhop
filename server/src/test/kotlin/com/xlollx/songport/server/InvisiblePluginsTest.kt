@@ -61,7 +61,7 @@ class InvisiblePluginsTest {
 
     private val official = listOf(
         "spotify", "youtube", "tidal", "ibroadcast", "deezer", "jamendo", "audius", "subsonic", "koel", "funkwhale", "synology", "jellyfin",
-        "emby", "plex", "lyrion", "mopidy", "kodi", "maloja", "lastfm", "librefm", "listenbrainz", "albums1001", "osu", "beatsaber", "clonehero",
+        "emby", "plex", "lyrion", "mopidy", "kodi", "maloja", "lastfm", "librefm", "listenbrainz", "albums1001", "osu", "beatsaber", "clonehero", "stepmania",
         "kkbox", "radio", "csv", "charts", "shazam", "playlisturl",
     )
     private val all = listOf(

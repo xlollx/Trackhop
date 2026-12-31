@@ -212,6 +212,11 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val gFolder = if (b.containsKey("gamesFolder")) b.text("gamesFolder").orEmpty().trim() else null
             if (gFolder != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
             gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            // The songs folders of Clone Hero / YARG and StepMania, only read.
+            val songs = listOf(com.xlollx.songport.providers.CloneHeroProvider() to "cloneHeroFolder", com.xlollx.songport.providers.StepManiaProvider() to "stepManiaFolder")
+                .filter { b.containsKey(it.second) }.map { (game, key) -> game to b.text(key).orEmpty().trim() }
+            if (songs.isNotEmpty() && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
+            for ((_, f) in songs) if (f.isNotEmpty()) (if (!java.io.File(f).isDirectory) "\"$f\" is not a folder of the server." else backupFolderProblem(f))?.let { return true.also { _ -> error(400, it) } }
             // The File playlists' watched folder (#267), only read.
             val watch = if (b.containsKey("watchedFolder")) b.text("watchedFolder").orEmpty().trim() else null
             if (watch != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
@@ -228,7 +233,8 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
             val counts = b.flag("playHistory")
-            env.store.updateSettings { s ->
+            env.store.updateSettings { before ->
+                val s = songs.fold(before) { now, (game, f) -> game.withFolder(now, f) }
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
@@ -545,6 +551,7 @@ private fun Web.settingsJson() = buildJsonObject {
         put("backupKeepDays", s.backupKeepDays)
         put("wantedFolder", s.wantedFolder)
         put("gamesFolder", s.gamesFolder)
+        put("cloneHeroFolder", s.cloneHeroFolder); put("stepManiaFolder", s.stepManiaFolder)
         put("watchedFolder", s.watchedFolder)
         if (s.watchedFolder.isNotBlank()) put("watchedFolderState", WatchedFolderServer.json(env))
         put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })

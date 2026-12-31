@@ -165,7 +165,7 @@ class KeptDataTest {
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
         "backupFolder" to DEVICE, "backupKeepDays" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
-        "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "kodiFolder" to DEVICE, "watchedFolder" to DEVICE,
+        "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "stepManiaFolder" to DEVICE, "kodiFolder" to DEVICE, "watchedFolder" to DEVICE,
         // Only with this phone linked to the user's server (its address and token are sign-ins).
         "wantedSendToServer" to DEVICE, "logsToServer" to DEVICE,
         "appLock" to DEVICE, "deviceId" to DEVICE, "whatsNewSeen" to DEVICE, "preview2" to DEVICE, "supportPromptReport" to DEVICE, "supportPromptDone" to DEVICE,

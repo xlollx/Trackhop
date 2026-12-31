@@ -106,10 +106,10 @@ class ServerEnv(
         store.data.settings.kodiFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && WantedFolderServer.folderProblem(it) == null }
             ?.let { WantedFolderServer.DirSink(java.io.File(it)) }
 
-    /** The Clone Hero / YARG songs folder: a folder of the server, read only, where folders are allowed to this user. */
-    override fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? =
-        store.data.settings.cloneHeroFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && java.io.File(it).isDirectory }
-            ?.let { com.xlollx.songport.providers.CloneHeroProvider.fromDir(java.io.File(it)) }
+    /** A game's songs folder (Clone Hero / YARG, StepMania): a folder of the server, read only, where folders are allowed to this user. */
+    override fun songsSource(game: com.xlollx.songport.providers.SongsFolderProvider): com.xlollx.songport.providers.SongsFolderProvider.Source? =
+        game.folder(store.data.settings).trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && java.io.File(it).isDirectory }
+            ?.let { game.fromDir(java.io.File(it)) }
 
     /** The File playlists' watched folder: a folder of the server, read only, where folders are allowed to this user. */
     override fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? = WatchedFolderServer.source(this)

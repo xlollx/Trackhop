@@ -2850,8 +2850,8 @@ fun SyncEditorScreen(
     // "Try again" in the picker asks the service once more.
     var srcReload by remember { mutableIntStateOf(0) }
     var dstReload by remember { mutableIntStateOf(0) }
-    // Clone Hero has no account to sign in to: its error is a missing songs folder, chosen here and the list loaded again.
-    val pickSrcFolder = rememberCloneHeroFolderPicker { srcReload++ }
+    // Clone Hero and StepMania have no account to sign in to: its error is a missing songs folder, chosen here and the list loaded again.
+    val pickSrcFolder = rememberSongsFolderPicker(Providers.byId(srcProvider) as? com.xlollx.songport.providers.SongsFolderProvider) { srcReload++ }
     // A list that failed for the connection loads again by itself once it is back.
     val editorOnline = rememberOnline()
     LaunchedEffect(editorOnline) {
@@ -3266,11 +3266,11 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() })
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.SongsFolderProvider) ({ pickSrcFolder() })
                             // One the user made: its own site, then the list again.
                             else if (com.xlollx.songport.diy.DiyServices.isDiy(srcProvider)) DiyEntries.signIn(ctx, srcProvider)?.let { site -> { ownSite.launch(site) } }
                             else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
-                            signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
+                            signInLabel = if (srcObj is com.xlollx.songport.providers.SongsFolderProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.
                             pasted = PastedLink(srcObj?.serviceId) { pastedLink ->

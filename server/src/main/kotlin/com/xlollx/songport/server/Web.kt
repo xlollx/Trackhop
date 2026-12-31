@@ -989,15 +989,15 @@ $removals"""
                 store.updateSettings { it.copy(kodiFolder = folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", folder))}")
             }
-            // Clone Hero / YARG: the folder of the server the songs are read from.
-            "clonehero-folder" -> {
-                if (provider !is com.xlollx.songport.providers.CloneHeroProvider) return redirect(r.ex, back)
+            // Clone Hero / YARG, StepMania: the folder of the server the songs are read from.
+            "songs-folder", "clonehero-folder" -> {
+                if (provider !is com.xlollx.songport.providers.SongsFolderProvider) return redirect(r.ex, back)
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page(tx("web_not_allowed"), NOT_ALLOWED))
                 val folder = r.form["folder"].orEmpty().trim()
                 if (folder.isNotEmpty() && !java.io.File(folder).isDirectory) return redirect(r.ex, "$back?err=${q(tx("web_is_not_a_folder_here_create", folder))}")
                 // As the other folders: never into the others' part of a shared server.
                 if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
-                store.updateSettings { it.copy(cloneHeroFolder = folder) }
+                store.updateSettings { provider.withFolder(it, folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_songs_are_read_from", folder))}")
             }
             // Radio for Euro Truck Simulator 2 / American Truck Simulator: live_streams.sii into the games folder.
@@ -1193,11 +1193,11 @@ $removals"""
             """<p class="muted">${h(env.text("kodi_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
             """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.kodiFolder)}" placeholder="/kodi/playlists/music"><p><button>${th("web_lidarr_save")}</button></p></form>"""
 
-    /** Where the Clone Hero / YARG songs are read from: a folder of the server (with Docker, a mounted volume). */
-    private fun cloneHeroFolderCard(p: MusicProvider): String =
-        """<form method="post" action="/connectors/${q(p.id)}/clonehero-folder" class="card"><h3>${h(env.text("clonehero_folder_title"))}</h3>""" +
-            """<p class="muted">${h(env.text("clonehero_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
-            """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.cloneHeroFolder)}" placeholder="/songs"><p><button>${th("web_lidarr_save")}</button></p></form>"""
+    /** Where the songs of Clone Hero / YARG or StepMania are read from: a folder of the server (with Docker, a mounted volume). */
+    private fun songsFolderCard(p: com.xlollx.songport.providers.SongsFolderProvider): String =
+        """<form method="post" action="/connectors/${q(p.id)}/songs-folder" class="card"><h3>${h(env.text("clonehero_folder_title"))}</h3>""" +
+            """<p class="muted">${h(env.text(p.folderDesc))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
+            """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(p.folder(env.store.data.settings))}" placeholder="/songs"><p><button>${th("web_lidarr_save")}</button></p></form>"""
 
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
@@ -1217,7 +1217,7 @@ $removals"""
             if (p.experimental) body.append("""<p><span class="badge">${th("alpha")}</span></p><p class="muted">${h(env.text(p.experimentalNoteName))}</p>""")
             else if (p.beta) body.append("""<p><span class="badge">${th("web_lidarr_badge")}</span></p>""")
             body.append("</div>")
-            if (p is com.xlollx.songport.providers.CloneHeroProvider) { if (env.may(Permissions.FOLDERS)) body.append(cloneHeroFolderCard(p)) }
+            if (p is com.xlollx.songport.providers.SongsFolderProvider) { if (env.may(Permissions.FOLDERS)) body.append(songsFolderCard(p)) }
             else if (p is com.xlollx.songport.providers.KodiProvider) { if (env.may(Permissions.FOLDERS)) body.append(kodiFolderCard(p)) }
             else if ((p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES || p is com.xlollx.songport.providers.RadioProvider) && env.may(Permissions.FOLDERS)) body.append(gamesFolderCard(p))
             if (p is com.xlollx.songport.providers.RadioProvider && env.may(Permissions.FOLDERS)) body.append(

@@ -6037,4 +6037,7 @@
     <string name="weekly_copies">Una playlist nueva cada semana</string>
     <string name="weekly_copies_desc">La primera sincronización de cada semana crea una playlist nueva con la fecha en el nombre y la va llenando hasta que acaba la semana. Las anteriores se quedan como están.</string>
     <string name="server_handover_weekly">Esta sincronización crea una playlist nueva cada semana y tu servidor Trackhop es anterior a la 2.6.0: seguiría llenando la última. Por eso se queda en este teléfono. Actualiza el servidor y vuelve a pasársela.</string>
+    <string name="provider_note_stepmania">Canciones de StepMania, ITGmania y Project OutFox: se lee tu carpeta Songs (título, artista, género y tempo de cada archivo .ssc, .sm o .dwi) como la playlist \"StepMania songs\" y una por pack, para sincronizarla con un servicio de streaming. Solo lectura; no se tocan los pasos ni el audio.</string>
+    <string name="stepmania_folder_desc">Elige tu carpeta Songs (cada pack una carpeta, cada canción una carpeta dentro), o la carpeta principal del juego para tener también sus cursos como playlists. Solo se lee.</string>
+    <string name="stepmania_folder_missing">No hay carpeta de canciones, o ya no se puede leer. Elígela en la página de la cuenta de StepMania.</string>
 </resources>

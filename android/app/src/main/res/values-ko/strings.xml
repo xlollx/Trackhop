@@ -5839,4 +5839,7 @@
     <string name="weekly_copies">매주 새 재생목록</string>
     <string name="weekly_copies_desc">매주 첫 동기화 때 이름에 날짜가 들어간 새 재생목록을 만들고 그 주가 끝날 때까지 채웁니다. 이전 재생목록은 그대로 남습니다.</string>
     <string name="server_handover_weekly">이 동기화는 매주 새 재생목록을 만드는데, Trackhop 서버가 2.6.0보다 오래되어 마지막 재생목록을 계속 채우게 됩니다. 그래서 동기화는 이 휴대전화에 남습니다. 서버를 업데이트한 뒤 다시 넘겨 주세요.</string>
+    <string name="provider_note_stepmania">StepMania, ITGmania, Project OutFox 곡: Songs 폴더를 읽어(각 .ssc, .sm, .dwi 파일의 제목, 아티스트, 장르, 템포) \"StepMania songs\" 재생목록과 팩별 재생목록으로 만들어 스트리밍 서비스에 동기화합니다. 읽기 전용이며 스텝과 오디오는 건드리지 않습니다.</string>
+    <string name="stepmania_folder_desc">Songs 폴더(팩마다 폴더 하나, 그 안에 곡마다 폴더 하나)를 선택하거나, 코스도 재생목록으로 가져오려면 게임의 기본 폴더를 선택하세요. 읽기만 합니다.</string>
+    <string name="stepmania_folder_missing">곡 폴더가 설정되지 않았거나 더 이상 읽을 수 없습니다. StepMania 계정 페이지에서 선택하세요.</string>
 </resources>

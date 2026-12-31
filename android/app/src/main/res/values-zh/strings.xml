@@ -5840,4 +5840,7 @@
     <string name="weekly_copies">每周一个新播放列表</string>
     <string name="weekly_copies_desc">每周第一次同步会新建一个名称带日期的播放列表，并在这一周内持续更新。以前的播放列表保持不变。</string>
     <string name="server_handover_weekly">这个同步每周新建一个播放列表，而你的 Trackhop 服务器版本低于 2.6.0：它会继续往最后一个里添加。因此同步留在这部手机上。请更新服务器，然后再次移交。</string>
+    <string name="provider_note_stepmania">StepMania、ITGmania 和 Project OutFox 歌曲：读取你的 Songs 文件夹（每个 .ssc、.sm 或 .dwi 文件中的歌名、艺人、流派和速度），生成播放列表“StepMania songs”，并为每个曲包各生成一个，以便同步到流媒体服务。只读；不会改动谱面或音频。</string>
+    <string name="stepmania_folder_desc">选择你的 Songs 文件夹（每个曲包一个文件夹，其中每首歌一个文件夹），或选择游戏的主文件夹，这样它的课程也会成为播放列表。只会读取。</string>
+    <string name="stepmania_folder_missing">未设置歌曲文件夹，或已无法读取。请在 StepMania 账户页面选择。</string>
 </resources>

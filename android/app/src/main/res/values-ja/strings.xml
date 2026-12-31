@@ -5840,4 +5840,7 @@
     <string name="weekly_copies">毎週新しいプレイリストを作る</string>
     <string name="weekly_copies_desc">毎週最初の同期で、名前に日付の入った新しいプレイリストを作り、その週の終わりまで曲を入れます。前のプレイリストはそのまま残ります。</string>
     <string name="server_handover_weekly">この同期は毎週新しいプレイリストを作りますが、Trackhop サーバーが 2.6.0 より古いため、最後のプレイリストに入れ続けてしまいます。そのため同期はこのスマートフォンに残ります。サーバーを更新してから、もう一度引き継いでください。</string>
+    <string name="provider_note_stepmania">StepMania、ITGmania、Project OutFox の曲: Songs フォルダーを読み取り（各 .ssc、.sm、.dwi ファイルのタイトル、アーティスト、ジャンル、テンポ）、プレイリスト「StepMania songs」とパックごとのプレイリストにして、ストリーミングサービスへ同期できます。読み取り専用で、譜面や音声には触れません。</string>
+    <string name="stepmania_folder_desc">Songs フォルダー（パックごとにフォルダー、その中に曲ごとのフォルダー）を選びます。ゲームのメインフォルダーを選ぶと、コースもプレイリストになります。読み取るだけです。</string>
+    <string name="stepmania_folder_missing">曲のフォルダーが設定されていないか、読み取れなくなりました。StepMania のアカウントページで選んでください。</string>
 </resources>

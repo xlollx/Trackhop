@@ -125,6 +125,7 @@ object ConfigBackup {
         MISSING_SONGS("missing-songs", { it.wantedFolder }),
         GAMES("games", { it.gamesFolder }),
         CLONE_HERO("clone-hero", { it.cloneHeroFolder }),
+        STEPMANIA("stepmania", { it.stepManiaFolder }),
         KODI("kodi", { it.kodiFolder }),
         WATCHED("watched", { it.watchedFolder }),
     }
@@ -413,7 +414,7 @@ object ConfigBackup {
 
     /** The settings without what is secret or only means something on this device. */
     private fun portable(st: Settings) = st.copy(
-        clientSecrets = emptyMap(), appLock = false, backupFolder = "", backupKeepDays = 0, wantedFolder = "", gamesFolder = "", cloneHeroFolder = "", kodiFolder = "", watchedFolder = "",
+        clientSecrets = emptyMap(), appLock = false, backupFolder = "", backupKeepDays = 0, wantedFolder = "", gamesFolder = "", cloneHeroFolder = "", stepManiaFolder = "", kodiFolder = "", watchedFolder = "",
         supportPromptReport = null, appOpens = 0, supportNudgeSeen = 0, deviceId = "",
         // Which "What's new" this phone has shown: the phone that imports the file keeps its own.
         whatsNewSeen = "",
@@ -458,7 +459,7 @@ object ConfigBackup {
         clientSecrets = current.clientSecrets,
         appLock = current.appLock,
         backupFolder = current.backupFolder, backupKeepDays = current.backupKeepDays,
-        wantedFolder = current.wantedFolder, gamesFolder = current.gamesFolder, cloneHeroFolder = current.cloneHeroFolder, kodiFolder = current.kodiFolder, watchedFolder = current.watchedFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer, logsToServer = current.logsToServer,
+        wantedFolder = current.wantedFolder, gamesFolder = current.gamesFolder, cloneHeroFolder = current.cloneHeroFolder, stepManiaFolder = current.stepManiaFolder, kodiFolder = current.kodiFolder, watchedFolder = current.watchedFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer, logsToServer = current.logsToServer,
         backupSchedule = current.backupSchedule,
         connectors = (current.connectors + incoming.connectors).distinct(),
         connectorNames = current.connectorNames + incoming.connectorNames,

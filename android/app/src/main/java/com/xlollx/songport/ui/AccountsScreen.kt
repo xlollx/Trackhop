@@ -711,7 +711,7 @@ private fun ProviderCard(
                 Spacer(Modifier.height(8.dp))
                 PageNote(stringResource(if (p.experimental) p.experimentalNoteRes else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
-            if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
+            if (p is com.xlollx.songport.providers.SongsFolderProvider) SongsFolderSection(p)
             else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
             else if (p is com.xlollx.songport.providers.KodiProvider) KodiFolderSection()
             if (p is com.xlollx.songport.providers.RadioProvider) TruckRadioSection()
@@ -1085,7 +1085,7 @@ private fun PlainSourceCard(p: MusicProvider, label: String, onRemove: () -> Uni
             Spacer(Modifier.height(6.dp))
             Text(stringResource(p.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (p === com.xlollx.songport.providers.ChartsProvider) SpotifyChartsOptions()
-            if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroCardFolder()
+            if (p is com.xlollx.songport.providers.SongsFolderProvider) SongsCardFolder(p)
         }
     }
 }
@@ -1248,13 +1248,13 @@ private fun KodiFolderSection() {
     if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = "") } } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 
-/** On the Clone Hero card: the chosen folder's name with Change folder, or Choose folder while none is set. */
+/** On the card of a game read from its songs folder (Clone Hero, StepMania): the chosen folder's name with Change folder, or Choose folder while none is set. */
 @Composable
-private fun CloneHeroCardFolder() {
+private fun SongsCardFolder(p: com.xlollx.songport.providers.SongsFolderProvider) {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
-    val folder = store.state.collectAsState().value.settings.cloneHeroFolder
-    val pick = rememberCloneHeroFolderPicker()
+    val folder = p.folder(store.state.collectAsState().value.settings)
+    val pick = rememberSongsFolderPicker(p)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Text(
             if (folder.isBlank()) stringResource(R.string.wanted_folder_none) else com.xlollx.songport.sync.BackupExport.folderLabel(folder),
@@ -1265,31 +1265,31 @@ private fun CloneHeroCardFolder() {
     Text(stringResource(R.string.clonehero_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** The system's folder picker for the Clone Hero / YARG songs folder (read permission kept); returns what opens it. [onPicked] runs after the choice is saved. */
+/** The system's folder picker for the songs folder of a game (read permission kept); returns what opens it. [onPicked] runs after the choice is saved. */
 @Composable
-internal fun rememberCloneHeroFolderPicker(onPicked: () -> Unit = {}): () -> Unit {
+internal fun rememberSongsFolderPicker(p: com.xlollx.songport.providers.SongsFolderProvider?, onPicked: () -> Unit = {}): () -> Unit {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(cloneHeroFolder = uri.toString()) } }
+            com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { p?.withFolder(it, uri.toString()) ?: it } }
             onPicked()
         }
     }
     return { pick.launch(null) }
 }
 
-/** The Clone Hero / YARG songs folder, picked once with the system's picker; only read. */
+/** A game's songs folder, picked once with the system's picker; only read. */
 @Composable
-private fun CloneHeroFolderSection() {
+private fun SongsFolderSection(p: com.xlollx.songport.providers.SongsFolderProvider) {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
-    val folder = store.state.collectAsState().value.settings.cloneHeroFolder
-    val pick = rememberCloneHeroFolderPicker()
+    val folder = p.folder(store.state.collectAsState().value.settings)
+    val pick = rememberSongsFolderPicker(p)
     Spacer(Modifier.height(8.dp))
     Text(stringResource(R.string.clonehero_folder_title), style = MaterialTheme.typography.titleSmall)
-    Text(stringResource(R.string.clonehero_folder_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(resText(p.folderDesc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(
             if (folder.isBlank()) stringResource(R.string.wanted_folder_none) else com.xlollx.songport.sync.BackupExport.folderLabel(folder),
@@ -1298,7 +1298,7 @@ private fun CloneHeroFolderSection() {
         TextButton(onClick = pick) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.clonehero_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(cloneHeroFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
+    if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { p.withFolder(it, "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
 /** The stations of the radio connectors as live_streams.sii for Euro Truck Simulator 2 and American Truck Simulator, into the games folder. */

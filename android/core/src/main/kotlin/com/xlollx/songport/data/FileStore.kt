@@ -79,6 +79,8 @@ data class Settings(
     val gamesFolder: String = "",
     /** The Clone Hero / YARG songs folder, read only (the phone's picker tree URI, a path on the server); blank = none. */
     val cloneHeroFolder: String = "",
+    /** The StepMania / ITGmania songs folder, or the game's main one, as [cloneHeroFolder]. */
+    val stepManiaFolder: String = "",
     /** Kodi's playlists/music folder, where its playlists are written as .m3u (the phone's picker tree URI, a path on the server); blank = none. */
     val kodiFolder: String = "",
     /** The folder whose playlist files become File playlists and are followed (sync/FolderWatch), read only (the phone's picker tree URI, a path on the server); blank = off. */

@@ -11,7 +11,7 @@ import com.xlollx.songport.platform.env
  */
 object PickedFolders {
     /** The folders something in [d] still writes to or reads: the backups', the lists', the games', Kodi's, the watched one, the groups'. */
-    internal fun inUse(d: StoreData): Set<String> = d.settings.run { listOf(backupFolder, wantedFolder, gamesFolder, cloneHeroFolder, kodiFolder, watchedFolder) }
+    internal fun inUse(d: StoreData): Set<String> = d.settings.run { listOf(backupFolder, wantedFolder, gamesFolder, cloneHeroFolder, stepManiaFolder, kodiFolder, watchedFolder) }
         .plus(d.groups.map { it.folder }).filter { it.startsWith("content://") }.toSet()
 
     /** Runs [change], which saves another folder or none, and gives back those it leaves unused. */

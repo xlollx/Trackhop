@@ -165,8 +165,8 @@ class ContractEnv : Env {
         }
     }
     /** The Clone Hero songs folder; null = none chosen. */
-    var songs: com.xlollx.songport.providers.CloneHeroProvider.Source? = null
-    override fun songsSource() = songs
+    var songs: com.xlollx.songport.providers.SongsFolderProvider.Source? = null
+    override fun songsSource(game: com.xlollx.songport.providers.SongsFolderProvider) = songs
     /** The server this "device" coordinates with; none by default. */
     var coordinator: com.xlollx.songport.sync.TargetCoordinator? = null
     override val targetCoordinator get() = coordinator

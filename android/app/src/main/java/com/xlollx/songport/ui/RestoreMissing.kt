@@ -89,6 +89,7 @@ private fun folderPage(f: ConfigBackup.Folder): String? = when (f) {
     ConfigBackup.Folder.MISSING_SONGS -> stringResource(R.string.tools_wanted_title)
     ConfigBackup.Folder.GAMES -> "osu!, Beat Saber"
     ConfigBackup.Folder.CLONE_HERO -> "Clone Hero"
+    ConfigBackup.Folder.STEPMANIA -> "StepMania"
     ConfigBackup.Folder.KODI -> "Kodi"
     ConfigBackup.Folder.WATCHED -> stringResource(R.string.files_title)
 }

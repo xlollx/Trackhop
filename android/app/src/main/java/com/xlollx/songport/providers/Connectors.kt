@@ -52,6 +52,7 @@ fun installConnectors() = Providers.install(
         Factory(OsuProvider.SERVICE) { OsuProvider(it) },
         Factory(BeatSaberProvider.SERVICE) { BeatSaberProvider(it) },
         Factory(CloneHeroProvider.SERVICE) { CloneHeroProvider(it) },
+        Factory(StepManiaProvider.SERVICE) { StepManiaProvider(it) },
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so in every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { RadioProvider(it) },

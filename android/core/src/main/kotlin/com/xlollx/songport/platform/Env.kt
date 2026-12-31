@@ -63,8 +63,8 @@ interface Env {
      */
     fun kodiSink(): com.xlollx.songport.sync.WantedFolder.Sink? = null
 
-    /** The Clone Hero / YARG songs folder of the settings, read only; null when none is chosen or it cannot be read. */
-    fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? = null
+    /** The songs folder of [game] (Clone Hero / YARG, StepMania) in the settings, read only; null when none is chosen or it cannot be read. */
+    fun songsSource(game: com.xlollx.songport.providers.SongsFolderProvider): com.xlollx.songport.providers.SongsFolderProvider.Source? = null
 
     /** The File playlists' watched folder ([com.xlollx.songport.data.Settings.watchedFolder]), read only; null when none is chosen or it cannot be read. */
     fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? = null

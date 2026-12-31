@@ -437,7 +437,7 @@ class InvisibleUpdateTest {
             "spotify", "spotify_bridge", "apple", "apple_bridge", "ytm", "youtube", "amazon", "tidal", "ibroadcast", "deezer",
             "deezer_bridge", "jamendo", "audius", "liveone_web", "anghami_web", "qobuz_web", "gaana_web", "audiomack_web", "soundcloud", "subsonic",
             "koel", "funkwhale", "synology", "jellyfin", "emby", "plex", "lyrion", "mopidy", "kodi", "maloja",
-            "lastfm", "librefm", "listenbrainz", "albums1001", "osu", "beatsaber", "clonehero", "kkbox", "radio", "csv",
+            "lastfm", "librefm", "listenbrainz", "albums1001", "osu", "beatsaber", "clonehero", "stepmania", "kkbox", "radio", "csv",
             "charts", "shazam", "playlisturl", "netease", "anghami", "qqmusic", "jiosaavn", "gaana", "tunefind",
         )
     }

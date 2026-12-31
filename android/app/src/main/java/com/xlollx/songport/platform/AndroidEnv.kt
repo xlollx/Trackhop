@@ -63,11 +63,11 @@ class AndroidEnv private constructor(val context: Context) : Env {
         store.data.settings.kodiFolder.takeIf { it.isNotBlank() && com.xlollx.songport.sync.WantedFolderExport.problem(context, it) == null }
             ?.let { com.xlollx.songport.sync.WantedFolderExport.sink(context, Uri.parse(it)) }
 
-    /** The Clone Hero / YARG songs folder (Account card of Clone Hero): the picker's tree, read only. */
-    override fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? =
-        store.data.settings.cloneHeroFolder.takeIf { it.isNotBlank() }?.let { Uri.parse(it) }
+    /** A game's songs folder (its Account card: Clone Hero, StepMania): the picker's tree, read only. */
+    override fun songsSource(game: com.xlollx.songport.providers.SongsFolderProvider): com.xlollx.songport.providers.SongsFolderProvider.Source? =
+        game.folder(store.data.settings).takeIf { it.isNotBlank() }?.let { Uri.parse(it) }
             ?.takeIf { t -> context.contentResolver.persistedUriPermissions.any { it.uri == t && it.isReadPermission } }
-            ?.let { com.xlollx.songport.sync.CloneHeroSaf(context, it) }
+            ?.let { com.xlollx.songport.sync.SongsFolderSaf(context, it, game) }
 
     /** The File playlists' watched folder: the picker's tree, read only. */
     override fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? =
