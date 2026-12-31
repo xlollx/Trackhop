@@ -97,9 +97,9 @@ fun MarksPage(connected: List<MusicProvider>) {
                 toId = id; if (fromId == id) fromId = sources.firstOrNull { it.id != id }?.id
                 kept.clear()
             })
-            SwitchRow(stringResource(R.string.marks_stars), dst?.takeIf { can?.setsStars == true && can.starsUnseen }?.let { stringResource(R.string.marks_stars_unseen, it.label(ctx)) }, choice.stars, enabled = !busy && can?.setsStars == true) { stars = it; kept.clear() }
+            SwitchRow(stringResource(R.string.marks_stars), dst?.takeIf { can?.setsStars == true && can.starsUnseen }?.let { stringResource(R.string.marks_stars_unseen, it.label(ctx.env)) }, choice.stars, enabled = !busy && can?.setsStars == true) { stars = it; kept.clear() }
             SwitchRow(
-                stringResource(R.string.marks_plays), dst?.takeIf { can?.setsPlays != true }?.let { stringResource(R.string.marks_no_plays, it.label(ctx)) },
+                stringResource(R.string.marks_plays), dst?.takeIf { can?.setsPlays != true }?.let { stringResource(R.string.marks_no_plays, it.label(ctx.env)) },
                 choice.plays, enabled = !busy && can?.setsPlays == true, modifier = Modifier.testTag("marks_plays"),
             ) { plays = it; kept.clear() }
             Text(stringResource(R.string.marks_own), style = MaterialTheme.typography.titleSmall)
@@ -116,7 +116,7 @@ fun MarksPage(connected: List<MusicProvider>) {
             val ready = !busy && src != null && dst != null && (choice.stars || choice.plays)
             val look = {
                 kept.plan = null
-                work { kept.plan = MarksCopy.plan(ctx.env, src!!, dst!!, choice) { p, n -> kept.busy = ctx.getString(R.string.marks_reading, p.label(ctx), n) } }
+                work { kept.plan = MarksCopy.plan(ctx.env, src!!, dst!!, choice) { p, n -> kept.busy = ctx.getString(R.string.marks_reading, p.label(ctx.env), n) } }
             }
             if (kept.plan == null) MainButton(onClick = look, enabled = ready, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.marks_look)) }
             else OutlinedButton(onClick = look, enabled = ready, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.marks_look)) }
@@ -130,7 +130,7 @@ fun MarksPage(connected: List<MusicProvider>) {
     }
     kept.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     val plan = kept.plan ?: return
-    val name = Providers.byId(plan.to)?.label(ctx) ?: return
+    val name = Providers.byId(plan.to)?.label(ctx.env) ?: return
     kept.done?.let { d ->
         PageCard {
             Column(Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
