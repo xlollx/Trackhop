@@ -23,7 +23,19 @@ interface Paint
 class Color(val red: Int, val green: Int, val blue: Int, val alpha: Int = 255) : Paint {
     constructor(rgb: Int) : this((rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF)
     val rGB: Int get() = (alpha shl 24) or (red shl 16) or (green shl 8) or blue
-    companion object { val WHITE = Color(255, 255, 255); val BLACK = Color(0, 0, 0) }
+    companion object {
+        val WHITE = Color(255, 255, 255); val BLACK = Color(0, 0, 0)
+        /** The JDK's own sum, so that a playlist without a picture has the colours it has on Android. */
+        fun HSBtoRGB(hue: Float, saturation: Float, brightness: Float): Int {
+            fun part(f: Float) = (f * 255.0f + 0.5f).toInt()
+            val v = part(brightness)
+            if (saturation == 0f) return (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+            val h = (hue - kotlin.math.floor(hue)) * 6.0f; val f = h - kotlin.math.floor(h)
+            val p = part(brightness * (1.0f - saturation)); val q = part(brightness * (1.0f - saturation * f)); val t = part(brightness * (1.0f - saturation * (1.0f - f)))
+            val (r, g, b) = when (h.toInt()) { 0 -> Triple(v, t, p); 1 -> Triple(q, v, p); 2 -> Triple(p, v, t); 3 -> Triple(p, q, v); 4 -> Triple(t, p, v); else -> Triple(v, p, q) }
+            return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        }
+    }
 }
 class GradientPaint(val x1: Float, val y1: Float, val from: Color, val x2: Float, val y2: Float, val to: Color) : Paint
 class MultipleGradientPaint private constructor() { enum class CycleMethod { NO_CYCLE } }

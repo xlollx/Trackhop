@@ -39,7 +39,7 @@ object FileSystem { fun getPath(p: String): Path = Path(java.io.File(p)) }
 object Paths { fun get(p: String): Path = Path(java.io.File(p)) }
 interface OpenOption
 enum class StandardOpenOption : OpenOption { CREATE, CREATE_NEW, WRITE, APPEND, TRUNCATE_EXISTING, READ }
-enum class LinkOption { NOFOLLOW_LINKS }
+enum class LinkOption : OpenOption { NOFOLLOW_LINKS }
 enum class FileVisitResult { CONTINUE, TERMINATE, SKIP_SUBTREE }
 abstract class SimpleFileVisitor<T> {
     open fun visitFile(file: T, attrs: java.nio.file.attribute.BasicFileAttributes): FileVisitResult = FileVisitResult.CONTINUE
@@ -47,6 +47,7 @@ abstract class SimpleFileVisitor<T> {
     open fun postVisitDirectory(d: T, exc: java.io.IOException?): FileVisitResult = FileVisitResult.CONTINUE
 }
 interface CopyOption
+class DirectoryStream(private val all: List<Path>) : java.io.Closeable, Iterable<Path> { override fun iterator() = all.iterator(); override fun close() {} }
 enum class StandardCopyOption : CopyOption { REPLACE_EXISTING, ATOMIC_MOVE }
 class AtomicMoveNotSupportedException : java.io.IOException("atomic move not supported")
 class NoSuchFileException(name: String) : java.io.IOException(name)
@@ -63,6 +64,16 @@ object Files {
     fun createDirectories(p: Path): Path { p.file.mkdirs(); return p }
     fun createFile(p: Path, vararg how: Any?): Path { if (!p.file.createNewFile()) throw FileAlreadyExistsException(p.toString()); return p }
     fun size(p: Path): Long = p.file.length()
+    private fun seen(p: Path, plain: Boolean) = java.nio.file.attribute.BasicFileAttributes(p.file.isFile && !(plain && link(p)), p.file.length(), p.file.lastModified())
+    fun readAttributes(p: Path, kind: com.xlollx.songport.ios.JvmClass<java.nio.file.attribute.BasicFileAttributes>, vararg how: LinkOption): java.nio.file.attribute.BasicFileAttributes {
+        if (!p.file.exists()) throw NoSuchFileException(p.toString())
+        return seen(p, LinkOption.NOFOLLOW_LINKS in how)
+    }
+    fun newDirectoryStream(p: Path): DirectoryStream = DirectoryStream((p.file.listFiles() ?: throw NoSuchFileException(p.toString())).map { Path(it) })
+    fun newInputStream(p: Path, vararg how: OpenOption): java.io.InputStream {
+        if (LinkOption.NOFOLLOW_LINKS in how && link(p)) throw java.io.IOException("a link: $p")
+        return java.io.FileInputStream(p.file)
+    }
     fun readAllBytes(p: Path): ByteArray = p.file.readBytes()
     fun write(p: Path, bytes: ByteArray, vararg how: OpenOption): Path {
         if (StandardOpenOption.CREATE_NEW in how && p.file.exists()) throw FileAlreadyExistsException(p.toString())
@@ -74,7 +85,7 @@ object Files {
     private fun link(p: Path): Boolean { val b = ByteArray(1024); return kotlinx.cinterop.memScoped { platform.posix.readlink(p.file.path, b.refTo(0), 1024u.convert()) } >= 0 }
     fun walkFileTree(root: Path, v: SimpleFileVisitor<Path>): Path {
         fun go(d: Path) {
-            for (f in d.file.listFiles().orEmpty()) { val p = Path(f); if (f.isDirectory && !link(p)) go(p) else v.visitFile(p, java.nio.file.attribute.BasicFileAttributes) }
+            for (f in d.file.listFiles().orEmpty()) { val p = Path(f); if (f.isDirectory && !link(p)) go(p) else v.visitFile(p, seen(p, false)) }
             v.postVisitDirectory(d, null)
         }
         go(root); return root
