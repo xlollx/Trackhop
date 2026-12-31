@@ -14,6 +14,7 @@ import com.xlollx.songport.sync.HopbackNotice
 import com.xlollx.songport.sync.ListeningExport
 import com.xlollx.songport.sync.ListeningExport.Play
 import com.xlollx.songport.ui.LifetimeKept
+import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,7 +57,8 @@ class LifetimeFlowTest : FlowTest() {
     private fun openLifetime(waitFor: Int = R.string.lifetime_clock) {
         launch(tabIntent(MainActivity.TAB_DISCOVER))
         waitDiscover()
-        tap(scrollTo(compose.onAllNodes(hasClickAction() and hasText(s(R.string.discover_lifetime_title))).onFirst()), "Lifetime stats")
+        // The cards are a lazy grid: this one is further down.
+        clickTile(s(R.string.discover_lifetime_title))
         waitText(s(waitFor))
     }
 
@@ -126,6 +128,8 @@ class LifetimeFlowTest : FlowTest() {
         snapshot("lifetime-200-buttons")
     }
 
+    private fun looks() = kotlinx.coroutines.runBlocking { androidx.work.WorkManager.getInstance(app).getWorkInfosForUniqueWorkFlow("hopback-notice").first() }.any { !it.state.isFinished }
+
     @Test fun theMonthlyNoticeIsOffUntilTurnedOnAndOpensHopback() {
         launch(tabIntent(MainActivity.TAB_DISCOVER))
         waitDiscover()
@@ -136,7 +140,7 @@ class LifetimeFlowTest : FlowTest() {
         assertFalse(store.data.settings.hopbackNotice)
         snapshot("hopback-notice-off")
         tap(switch, "the monthly notice")
-        waitFor("on") { store.data.settings.hopbackNotice }
+        waitFor("on, with its daily look") { store.data.settings.hopbackNotice && looks() }
         remade()
         waitText(s(R.string.hopback_notice_title))
         scrollTo(compose.onNode(isToggleable() and hasText(s(R.string.hopback_notice_title))))
@@ -147,6 +151,7 @@ class LifetimeFlowTest : FlowTest() {
         assertEquals("Hopback · November", entry.title)
         launch(tabIntent(MainActivity.TAB_SYNCS).putExtra(MainActivity.EXTRA_TARGET, entry.target))
         waitText(s(R.string.hopback_notice_title))
-        HopbackNotice.turn(app.env, false)
+        tap(scrollTo(compose.onNode(isToggleable() and hasText(s(R.string.hopback_notice_title)))), "the monthly notice, off")
+        waitFor("off, and nothing looks any more") { !store.data.settings.hopbackNotice && !looks() }
     }
 }
