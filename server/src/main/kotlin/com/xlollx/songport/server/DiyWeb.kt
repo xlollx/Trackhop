@@ -29,7 +29,7 @@ internal fun Web.refusedText(w: ServerDiy.Refused): String = when (w) {
     ServerDiy.Refused.FULL -> diyText(w.text, DiyServices.MAX)
     ServerDiy.Refused.PASSWORD -> env.text(w.text)
     ServerDiy.Refused.OWNER -> LocalOwner.NEEDED
-    ServerDiy.Refused.NO_BROWSER -> BrowserEngine.needed(env, diyText("diy_missing_title"))
+    ServerDiy.Refused.NO_BROWSER -> BrowserEngine.needed(env, "“${diyText("diy_missing_title")}”")
     else -> diyText(w.text)
 }
 
