@@ -58,8 +58,8 @@ object TimeMachine {
             val before = out.lastOrNull()
             if (before == null) { out += m; continue }
             val d = SongSet.difference(before.tracks, m.tracks, names)
-            // The same songs: worth a line only as another order of the service's own list.
-            if (d.none && m.count == before.count && (m.from != From.SEEN || before.tracks.map { it.id } == m.tracks.map { it.id } || before.from != From.SEEN)) {
+            // The same songs: worth a line only as another order of the service's own list, or as the first time all of them were read.
+            if (d.none && (m.holes || !before.holes) && m.count == before.count && (m.from != From.SEEN || before.tracks.map { it.id } == m.tracks.map { it.id } || before.from != From.SEEN)) {
                 // One reading known by two of them: what it lacked is known of both.
                 if (m.from == From.RUN && m.holes && !before.holes) out[out.lastIndex] = Moment(before.at, before.from, before.tracks, before.came, before.went, before.account, m.unread, m.unsure)
                 continue

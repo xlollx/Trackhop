@@ -133,11 +133,15 @@ class ReleasedBackupTest {
         // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
         // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
         "data.Settings.watchedFolder",
+        // Which playlists a run was about, in the run history only, and the syncs turned off to put a playlist back (2.6.0), which stay on
+        // the device: 2.4.6 leaves those off, without saying why.
+        "model.SyncReport.sourceService", "model.SyncReport.sourceName", "model.SyncReport.targetService", "model.SyncReport.targetName", "model.SyncReport.targetAccount",
+        "data.StoreData.undoPauses",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry")
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry", "sync.AfterPutBack.Paused")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

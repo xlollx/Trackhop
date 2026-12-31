@@ -200,12 +200,10 @@ object PlaylistHistory {
         }
         val shown = name.ifBlank { head?.name ?: playlistId }
         if (head != null && head.versions.isNotEmpty()) {
-            if (head.sum == sum) {
+            // The same songs again, and this time none left out: noted anew, because the version before may have held more ([Version.unread]).
+            if (head.sum == sum && (unread > 0 || head.versions.last().unread == 0)) {
                 swaps { readBody(bodyFile(env, key))?.let(::decode)?.lastOrNull()?.second.orEmpty() }
-                // The same songs, and this time none left out: that version was whole after all.
-                val newest = head.versions.last()
-                val versions = if (unread < newest.unread) head.versions.dropLast(1) + newest.copy(unread = unread) else head.versions
-                if (head.name != shown || head.emptySince != 0L || versions !== head.versions) save(env, key, head.copy(name = shown, emptySince = 0, versions = versions))
+                if (head.name != shown || head.emptySince != 0L) save(env, key, head.copy(name = shown, emptySince = 0))
                 return
             }
             if (songs.isEmpty() && (head.newest?.count ?: 0) > 0) {

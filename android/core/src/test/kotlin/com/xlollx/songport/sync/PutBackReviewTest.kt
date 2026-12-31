@@ -27,7 +27,9 @@ import org.junit.Test
 class PutBackReviewTest {
     private class Svc(id: String) : MemoryService(id) {
         /** Songs it says it did not list. */
-        var hides = 0
+        /** Songs it counts and never lists. */
+        var more = 0
+        override val requiresAuth get() = more > 0
         /** False: a service that does not say how many songs a playlist has. */
         var counts = true
         /** What happens while a run gets its copy ready. */
@@ -37,8 +39,8 @@ class PutBackReviewTest {
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { onAdd?.invoke(); super.addTracks(ctx, playlistId, tracks) }
         override val supportsLikedSongs = true
         override val supportsLikedTarget = true
-        override fun leftOut(playlistId: String): Int { onLeftOut?.invoke(); return hides }
-        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).map { if (counts) it else it.copy(trackCount = -1) }
+        override fun leftOut(playlistId: String): Int { onLeftOut?.invoke(); return 0 }
+        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).map { if (counts) it.copy(trackCount = it.trackCount + more) else it.copy(trackCount = -1) }
     }
 
     private lateinit var env: ContractEnv
@@ -80,17 +82,25 @@ class PutBackReviewTest {
     /** Two songs of a hundred not listed: near enough for a sync, not to take songs out by. */
     @Test fun aCopyWithAFewHolesTakesNothingOut() {
         set(a, 1..101); set(b, 1..98)
-        b.hides = 2
+        b.more = 2
         job(a, b)
         val r = run()
         val m = before(r)!!
         assertFalse(m.exact)
         assertEquals(2, m.unread)
-        b.hides = 0
+        b.more = 0
         val p = plan(b, r)
         assertEquals(setOf(TimeMachine.How.COPY), p.ways)
         assertTrue(p.holes, "2" in p.holes!!)
-        assertTrue("nor by the version the run noted with the same songs", TimeMachine.moments(env, b, "mix", "mix").all { it.holes })
+        assertTrue("nor by the version the run noted with the same songs", TimeMachine.moments(env, b, "mix", "mix").filter { it.count == 98 }.let { l -> l.isNotEmpty() && l.all { it.holes } })
+    }
+
+    /** The service left two out, then gives the same songs and counts no more: from that reading on it is whole, the one before stays as it was. */
+    @Test fun aVersionWithHolesStaysOneAndTheNextReadingIsWhole() {
+        val l = (1..71).map { song(b, it) }
+        val day = System.currentTimeMillis() - 86_400_000L
+        for ((i, unread) in listOf(2, 0, 2, 0).withIndex()) PlaylistHistory.record(env, b, "mix", "mix", l, day + i * 1000L, unread = unread)
+        assertEquals(listOf(true, false), TimeMachine.moments(env, b, "mix", "mix").asReversed().map { it.holes })
     }
 
     /** No count, and the reading ended where a page ends: the rest of the playlist would look like songs that came since. */
