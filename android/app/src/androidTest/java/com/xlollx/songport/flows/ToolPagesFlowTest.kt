@@ -1,10 +1,13 @@
 package com.xlollx.songport.flows
 
 import com.xlollx.songport.ui.VenuesKept
+import com.xlollx.songport.ui.MyRecordsKept
+import com.xlollx.songport.ui.RECORD_SEARCH_TAG
 import com.xlollx.songport.ui.RecordsKept
 import com.xlollx.songport.ui.DiaryKept
 import com.xlollx.songport.ui.ConcertsKept
 import com.xlollx.songport.sync.Venues
+import com.xlollx.songport.sync.Discogs
 import com.xlollx.songport.sync.Records
 import com.xlollx.songport.sync.Concerts
 import com.xlollx.songport.sync.ConcertDiary
@@ -13,6 +16,8 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -355,6 +360,31 @@ class ToolPagesFlowTest : FlowTest() {
         } finally {
             instr.runOnMainSync { ConcertsKept.work.clear(); RecordsKept.work.clear(); VenuesKept.upcoming.clear(); DiaryKept.work.clear() }
             ConcertDiary.saveUser(env, ""); Setlists.saveKey(env, "")
+        }
+    }
+
+    /** My records with a collection and a wantlist read before: Discogs cannot be reached here. */
+    @Test
+    fun myRecordsShowTheCollectionAndTheWantlist() {
+        val long = "A Record with a Very Long Name, Remastered and Expanded for Its Anniversary"
+        val owned = listOf(Discogs.Item(1, "Kid A", "Radiohead", 2000, instance = 11, folder = 1), Discogs.Item(2, "Mezzanine", "Massive Attack", 1998, instance = 12, folder = 1), Discogs.Item(3, long, "A Small Orchestra", 2017, instance = 13, folder = 1), Discogs.Item(4, "Dummy", "Portishead", 1994, instance = 14, folder = 1))
+        val found = listOf(Discogs.Item(77, "Amnesiac", "Radiohead", 2001, formats = listOf("Vinyl")), Discogs.Item(1, "Kid A", "Radiohead", 2000, formats = listOf("CD")))
+        Records.saveToken(env, "TOKEN")
+        Discogs.keep(env, Discogs.Collection("tester", owned, Discogs.Value("€40.10", median = "€61.00", maximum = "€96.50"), at = System.currentTimeMillis()))
+        Discogs.keep(env, Discogs.Wantlist("tester", listOf(Discogs.Item(5, "Homogenic", "Björk", 1997), Discogs.Item(6, long, "A Small Orchestra", 2017)), markets = mapOf("5" to Discogs.Market(12, 18.5, "EUR")), at = System.currentTimeMillis()))
+        fun openPage(tab: Int) { launch(tabIntent(MainActivity.TAB_DISCOVER)); waitDiscover(); clickTile(s(R.string.discover_myrecords_title)); click(s(tab)) }
+        try {
+            pictures("myrecords", long = true) { openPage(R.string.myrecords_tab_collection); waitText("Kid A") }
+            pictures("wantlist", long = true) { openPage(R.string.myrecords_tab_wantlist); waitText("Homogenic · Björk") }
+            pictures("myrecords-search") {
+                openPage(R.string.myrecords_tab_collection)
+                compose.onNode(hasTestTag(RECORD_SEARCH_TAG)).performTextReplacement("radiohead")
+                compose.runOnUiThread { MyRecordsKept.search.show("radiohead", found) }
+                waitText("Amnesiac · Radiohead")
+            }
+        } finally {
+            instr.runOnMainSync { MyRecordsKept.collection.clear(); MyRecordsKept.wants.clear(); MyRecordsKept.search.clear() }
+            Records.saveToken(env, "")
         }
     }
 

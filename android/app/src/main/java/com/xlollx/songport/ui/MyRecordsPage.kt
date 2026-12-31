@@ -8,17 +8,22 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -27,9 +32,10 @@ import androidx.compose.material.icons.filled.LibraryAddCheck
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,15 +60,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
@@ -180,13 +191,12 @@ internal fun MyRecordsPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -
     RecordSearch(snackbar)
     ToolSegmented(listOf(stringResource(R.string.myrecords_tab_collection), stringResource(R.string.myrecords_tab_wantlist)), tab) { tab = it }
     if (tab == 0) CollectionTab(snackbar, onNewSync) else WantlistTab(snackbar)
+    ToolAbout(stringResource(R.string.myrecords_no_buy))
     // Discogs' terms: its data with this line, linking to it.
-    Text(
-        Records.ATTRIBUTION, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.clickable { openUrl(ctx, "https://www.discogs.com/") }.padding(vertical = 4.dp),
-    )
-    Text(stringResource(R.string.myrecords_no_buy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    TextButton(onClick = { tokenOpen = true }) { Text(stringResource(R.string.records_token_title)) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = { openUrl(ctx, "https://www.discogs.com/") }) { Text(Records.ATTRIBUTION) }
+        TextButton(onClick = { tokenOpen = true }) { Text(stringResource(R.string.records_token_title)) }
+    }
 }
 
 /** Reads with [work], saying a failure in the user's words. */
@@ -218,7 +228,7 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
     // Only the first few results show until the user asks for all of them: the own lists stay near.
     var expanded by rememberSaveable { mutableStateOf(false) }
     fun go() { if (text.isNotBlank() && !k.running) { closed = false; expanded = false; readDiscogs(ctx, k, key = text.trim()) { Discogs.search(env, text) } } }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = text, onValueChange = { text = it.take(80); if (text.isEmpty()) closed = true }, singleLine = true,
             label = { Text(stringResource(R.string.myrecords_search_label)) },
@@ -231,36 +241,32 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { go() }),
             modifier = Modifier.weight(1f).testTag(RECORD_SEARCH_TAG),
         )
-        TextButton(onClick = { go() }, enabled = text.isNotBlank() && !k.running) { Text(stringResource(R.string.myrecords_search_go)) }
+        // As high as the field, whose label takes the first 8 dp.
+        FilledTonalIconButton(onClick = { go() }, enabled = text.isNotBlank() && !k.running, modifier = Modifier.padding(top = 8.dp).size(56.dp)) {
+            Icon(Icons.Filled.Search, stringResource(R.string.myrecords_search_go))
+        }
     }
     ReadState(k) { go() }
     if (closed || text.isBlank()) return
     val found = k.result?.takeIf { !k.running } ?: return
-    if (found.isEmpty()) { Text(stringResource(R.string.myrecords_search_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant); return }
+    if (found.isEmpty()) { ToolNote(stringResource(R.string.myrecords_search_none)); return }
     val own = MyRecordsKept.collection.result
     val want = MyRecordsKept.wants.result
     val ownIds = remember(own, MyRecordsKept.addedOwn) { ((own ?: Discogs.keptCollection(env))?.items.orEmpty().map { it.id } + MyRecordsKept.addedOwn).toSet() }
     val wantIds = remember(want, MyRecordsKept.addedWant) { ((want ?: Discogs.keptWantlist(env))?.items.orEmpty().map { it.id } + MyRecordsKept.addedWant).toSet() }
     val images = remember { discoverImagesOn(ctx) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+    PageCard {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.myrecords_results_for, text.trim()), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.myrecords_results_for, text.trim()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).semantics { heading() })
                 IconButton(onClick = { text = ""; closed = true }, modifier = Modifier.testTag(RECORD_RESULTS_CLOSE_TAG)) {
                     Icon(Icons.Filled.Close, stringResource(R.string.chooser_clear_search))
                 }
             }
             val shown = if (expanded) found else found.take(3)
-            shown.forEachIndexed { i, item ->
-                if (i > 0) HorizontalDivider()
-                Row(Modifier.fillMaxWidth().clickable { openUrl(ctx, item.url) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RecordCover(item, 48.dp, images)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(listOf(item.title, item.artist).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        val sub = listOfNotNull(item.year?.toString(), item.formats.firstOrNull()).joinToString(" · ")
-                        if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            shown.forEach { item ->
+                RowLine()
+                RecordRow(item, images, listOfNotNull(item.year?.toString(), item.formats.firstOrNull()).joinToString(" · "), onTap = { openUrl(ctx, item.url) }) {
                     // Two icon buttons on the row itself: filled and disabled when the record is already there.
                     val inWant = item.id in wantIds
                     IconButton(enabled = !inWant && !MyRecordsKept.writing, onClick = {
@@ -281,7 +287,7 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
                 }
             }
             if (found.size > 3) {
-                HorizontalDivider()
+                RowLine()
                 TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth().testTag(RECORD_RESULTS_MORE_TAG)) {
                     Text(if (expanded) stringResource(R.string.myrecords_show_less) else stringResource(R.string.myrecords_results_all, found.size))
                 }
@@ -294,7 +300,34 @@ private fun RecordSearch(snackbar: SnackbarHostState) {
 @Composable
 private fun RecordCover(item: Discogs.Item, side: Dp, images: Boolean) {
     if (images && item.thumb.isNotBlank()) DiscoverImage(item.thumb, side, side)
-    else Box(Modifier.size(side).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { Text("💿") }
+    else Box(Modifier.size(side).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.Album, null, Modifier.size(side / 2), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** The line between two rows of a card. */
+@Composable
+private fun RowLine() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+/**
+ * A record of a list: its cover, its whole name, what is known of it ([sub]) and, under them, its buttons
+ * ([actions]), so that neither takes the other's room on a narrow phone or with a large text. [picked]: whether
+ * it is ticked, null while nothing is being picked.
+ */
+@Composable
+private fun RecordRow(item: Discogs.Item, images: Boolean, sub: String, picked: Boolean? = null, onTap: () -> Unit, actions: @Composable () -> Unit) {
+    val tap = if (picked == null) Modifier.clickable(onClick = onTap) else Modifier.toggleable(picked, role = Role.Checkbox) { onTap() }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth().then(tap).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (picked != null) Checkbox(checked = picked, onCheckedChange = null, modifier = Modifier.padding(horizontal = 4.dp))
+            RecordCover(item, 56.dp, images)
+            Column(Modifier.weight(1f)) {
+                Text(listOf(item.title, item.artist).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (picked == null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { actions() }
+    }
 }
 
 /**
@@ -321,18 +354,23 @@ private fun RemoveDialog(items: List<Discogs.Item>, fromCollection: Boolean, onD
     )
 }
 
-/** "Select" and, once some are picked, the button that asks to remove them. */
+/** What can be done with the list: records picked ("Select", then the button that asks to remove them), a link to share, the list read again. */
 @Composable
-private fun SelectBar(selecting: Boolean, picked: Int, onSelecting: (Boolean) -> Unit, onShare: (() -> Unit)? = null, onRemove: () -> Unit) {
+private fun SelectBar(selecting: Boolean, picked: Int, onSelecting: (Boolean) -> Unit, onShare: (() -> Unit)? = null, onRefresh: (() -> Unit)?, onRemove: () -> Unit) {
     FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = { onSelecting(!selecting) }) { Text(stringResource(if (selecting) R.string.myrecords_select_done else R.string.myrecords_select)) }
-        if (selecting && picked > 0) OutlinedButton(enabled = !MyRecordsKept.writing, onClick = onRemove, modifier = Modifier.testTag(RECORD_REMOVE_TAG)) {
+        BarChip(stringResource(if (selecting) R.string.myrecords_select_done else R.string.myrecords_select), if (selecting) Icons.Filled.Check else Icons.Outlined.CheckBox) { onSelecting(!selecting) }
+        // The whole list, or the records ticked.
+        if (onShare != null && (!selecting || picked > 0)) BarChip(stringResource(R.string.wishlist_share), Icons.Filled.Share, Modifier.testTag(WISHLIST_SHARE_TAG), onClick = onShare)
+        if (onRefresh != null && !selecting) BarChip(stringResource(R.string.diary_refresh), Icons.Filled.Refresh, onClick = onRefresh)
+        if (selecting && picked > 0) MainButton(danger = true, enabled = !MyRecordsKept.writing, onClick = onRemove, modifier = Modifier.testTag(RECORD_REMOVE_TAG)) {
             Text(pluralStringResource(R.plurals.myrecords_remove_n, picked, picked))
         }
-        // The whole list, or the records ticked.
-        if (onShare != null && (!selecting || picked > 0)) TextButton(onClick = onShare, modifier = Modifier.testTag(WISHLIST_SHARE_TAG)) { Text(stringResource(R.string.wishlist_share)) }
     }
 }
+
+@Composable
+private fun BarChip(text: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    AssistChip(onClick = onClick, label = { Text(text) }, leadingIcon = { Icon(icon, null, Modifier.size(18.dp)) }, modifier = modifier)
 
 @Composable
 private fun CollectionTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> SyncJob) -> Unit) {
@@ -350,15 +388,22 @@ private fun CollectionTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
     val c = k.result ?: return
     BackFromDiscogs(k) { read(true) }
     if (c.items.isEmpty()) { ToolEmpty(stringResource(R.string.myrecords_empty_collection), action = { if (!k.running) TextButton(onClick = { read(true) }) { Text(stringResource(R.string.diary_refresh)) } }); return }
-    c.value?.let { v ->
-        Surface(Modifier.fillMaxWidth(), shape = ToolCardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
-            Column(Modifier.padding(16.dp)) {
+    PageCard {
+        Column(Modifier.padding(16.dp).semantics(mergeDescendants = true) {}) {
+            val count = pluralStringResource(R.plurals.myrecords_count, c.items.size, c.items.size)
+            val v = c.value
+            if (v == null) Text(count, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            else {
                 Text(stringResource(R.string.myrecords_value), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(v.minimum + " – " + v.maximum, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                if (v.median.isNotBlank()) Text(stringResource(R.string.myrecords_value_median, v.median), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(listOfNotNull(count, v.median.takeIf { it.isNotBlank() }?.let { stringResource(R.string.myrecords_value_median, it) }).joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
+    val name = stringResource(R.string.discover_myrecords_title)
+    ToolPrimaryButton(stringResource(R.string.myrecords_playlist), onClick = {
+        onNewSync { copy(name = name, source = PlaylistRef(DiscoverSource.SERVICE, DiscoverSource.RECORDS, name), schedule = Schedule.DAILY) }
+    })
     var all by rememberSaveable { mutableStateOf(false) }
     val images = remember { discoverImagesOn(ctx) }
     // The copies picked, by instance (a record held twice is two copies); only ones still in the list count.
@@ -366,16 +411,17 @@ private fun CollectionTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
     var picked by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var asking by rememberSaveable { mutableStateOf(false) }
     val chosen = c.items.filter { it.instance in picked }
-    SelectBar(selecting, chosen.size, { selecting = it; if (!it) picked = emptyList() }) { asking = true }
+    SelectBar(selecting, chosen.size, { selecting = it; if (!it) picked = emptyList() }, onRefresh = if (k.running) null else ({ read(true) })) { asking = true }
     if (asking && chosen.isNotEmpty()) RemoveDialog(chosen, fromCollection = true, onDismiss = { asking = false }) {
         asking = false; picked = emptyList()
         writeDiscogs(ctx, snackbar) { Discogs.removeFromCollection(env, chosen).let { ctx.resources.getQuantityString(R.plurals.myrecords_removed, it.size, it.size) } }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (maxWidth > 560.dp) 5 else 3
-        val gap = 8.dp
+        // Fewer in a row with a large text, so that the names are read.
+        val columns = (if (maxWidth > 560.dp) 5 else 3) - (if (LocalDensity.current.fontScale >= LARGE_NAMES) 1 else 0)
+        val gap = 12.dp
         val side = (maxWidth - gap * (columns - 1)) / columns
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             (if (all) c.items else c.items.take(FIRST_RECORDS)).chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) { row.forEach { item ->
                     RecordTile(item, side, images, selecting, item.instance in picked) {
@@ -385,29 +431,24 @@ private fun CollectionTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
             }
         }
     }
-    if (!all && c.items.size > FIRST_RECORDS) TextButton(onClick = { all = true }) { Text(stringResource(R.string.myrecords_results_all, c.items.size)) }
-    Text(
-        pluralStringResource(R.plurals.myrecords_count, c.items.size, c.items.size) + " · " + stringResource(R.string.myrecords_prices_note),
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    val name = stringResource(R.string.discover_myrecords_title)
-    ToolPrimaryButton(stringResource(R.string.myrecords_playlist), onClick = {
-        onNewSync { copy(name = name, source = PlaylistRef(DiscoverSource.SERVICE, DiscoverSource.RECORDS, name), schedule = Schedule.DAILY) }
-    })
-    Text(stringResource(R.string.myrecords_playlist_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (!k.running) TextButton(onClick = { read(true) }) { Text(stringResource(R.string.diary_refresh)) }
+    if (!all && c.items.size > FIRST_RECORDS) TextButton(onClick = { all = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.myrecords_show_all, c.items.size)) }
+    ToolAbout(stringResource(R.string.myrecords_playlist_note))
+    ToolAbout(stringResource(R.string.myrecords_prices_note))
 }
 
 /** A record's cover (a plain tile where pictures are off or it has none), its title and artist; a tap opens it on Discogs, or picks it while selecting. */
 @Composable
 private fun RecordTile(item: Discogs.Item, side: Dp, images: Boolean, selecting: Boolean, picked: Boolean, onTap: () -> Unit) {
-    Column(Modifier.width(side).clickable(onClick = onTap)) {
+    // Two lines of its name; a long press shows all of it.
+    val whole = rememberWholeText(item.id, item.instance)
+    val state = if (selecting) Modifier.semantics { toggleableState = ToggleableState(picked) } else Modifier
+    Column(Modifier.width(side).clip(RoundedCornerShape(6.dp)).then(state).wholeText(whole, role = if (selecting) Role.Checkbox else null, onTap = onTap)) {
         Box {
             RecordCover(item, side, images)
-            if (selecting) Checkbox(checked = picked, onCheckedChange = { onTap() }, modifier = Modifier.align(Alignment.TopStart))
+            if (selecting) Box(Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surface)) { Checkbox(checked = picked, onCheckedChange = null) }
         }
-        Text(item.title, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(item.artist, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        CutText(item.title, whole, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelLarge, lines = 2)
+        CutText(item.artist, whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -432,12 +473,13 @@ private fun WantlistTab(snackbar: SnackbarHostState) {
     BackFromDiscogs(k) { read(true) }
     if (w.items.isEmpty()) { ToolEmpty(stringResource(R.string.myrecords_empty_wantlist), action = { if (!k.running) TextButton(onClick = { read(true) }) { Text(stringResource(R.string.diary_refresh)) } }); return }
     val images = remember { discoverImagesOn(ctx) }
+    var all by rememberSaveable { mutableStateOf(false) }
     var selecting by rememberSaveable { mutableStateOf(false) }
     var picked by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var asking by rememberSaveable { mutableStateOf(false) }
     val chosen = w.items.filter { it.id in picked }
     var sharing by rememberSaveable { mutableStateOf(false) }
-    SelectBar(selecting, chosen.size, { selecting = it; if (!it) picked = emptyList() }, onShare = { sharing = true }) { asking = true }
+    SelectBar(selecting, chosen.size, { selecting = it; if (!it) picked = emptyList() }, onShare = { sharing = true }, onRefresh = if (k.running) null else ({ read(true) })) { asking = true }
     if (sharing) ShareWishlistDialog(if (selecting) chosen else w.items, onDismiss = { sharing = false }) { snackbar.showSnackbar(it) }
     if (asking && chosen.isNotEmpty()) RemoveDialog(chosen, fromCollection = false, onDismiss = { asking = false; if (!selecting) picked = emptyList() }) {
         asking = false; picked = emptyList()
@@ -451,28 +493,21 @@ private fun WantlistTab(snackbar: SnackbarHostState) {
             ctx.resources.getQuantityString(R.plurals.myrecords_removed, gone.size, gone.size)
         }
     }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-            w.items.forEachIndexed { i, item ->
-                if (i > 0) HorizontalDivider()
+    PageCard {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+            (if (all) w.items else w.items.take(FIRST_RECORDS)).forEachIndexed { i, item ->
+                if (i > 0) RowLine()
                 val alert = alerts[item.id.toString()]
                 val m = w.markets[item.id.toString()]
-                Row(Modifier.fillMaxWidth().clickable {
+                val lines = listOfNotNull(
+                    m?.let { if (it.forSale > 0 && it.lowest != null) stringResource(R.string.myrecords_from, price(it.lowest!!, it.currency), it.forSale) else stringResource(R.string.records_not_for_sale) },
+                    alert?.below?.let { stringResource(R.string.myrecords_alert_below_line, price(it, currency)) },
+                    stringResource(R.string.myrecords_alert_new_line).takeIf { alert?.newCopy == true },
+                )
+                RecordRow(item, images, lines.joinToString(" · "), picked = if (selecting) item.id in picked else null, onTap = {
                     if (selecting) picked = if (item.id in picked) picked - item.id else picked + item.id else openUrl(ctx, item.sellUrl)
-                }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (selecting) Checkbox(checked = item.id in picked, onCheckedChange = { picked = if (it) picked + item.id else picked - item.id })
-                    RecordCover(item, 48.dp, images)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(listOf(item.title, item.artist).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        val lines = listOfNotNull(
-                            m?.let { if (it.forSale > 0 && it.lowest != null) stringResource(R.string.myrecords_from, price(it.lowest!!, it.currency), it.forSale) else stringResource(R.string.records_not_for_sale) },
-                            alert?.below?.let { stringResource(R.string.myrecords_alert_below_line, price(it, currency)) },
-                            stringResource(R.string.myrecords_alert_new_line).takeIf { alert?.newCopy == true },
-                        )
-                        if (lines.isNotEmpty()) Text(lines.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (!selecting) IconButton(enabled = !MyRecordsKept.writing, onClick = {
+                }) {
+                    IconButton(enabled = !MyRecordsKept.writing, onClick = {
                         val line = ctx.getString(R.string.myrecords_bought_done, item.title)
                         val later = ctx.getString(R.string.myrecords_bought_pending, item.title)
                         writeDiscogs(ctx, snackbar) {
@@ -481,7 +516,7 @@ private fun WantlistTab(snackbar: SnackbarHostState) {
                             if (b.wantlistPending) { finishWantlistLater(ctx, b.retryAfterMs); later } else line
                         }
                     }) { Icon(Icons.Filled.Check, stringResource(R.string.myrecords_bought), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    if (!selecting) IconButton(enabled = !MyRecordsKept.writing, onClick = { picked = listOf(item.id); asking = true }) {
+                    IconButton(enabled = !MyRecordsKept.writing, onClick = { picked = listOf(item.id); asking = true }) {
                         Icon(Icons.Filled.Delete, stringResource(R.string.remove), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { editing = item.id }, modifier = Modifier.testTag(WANT_ALERT_TAG)) {
@@ -492,8 +527,8 @@ private fun WantlistTab(snackbar: SnackbarHostState) {
             }
         }
     }
-    if (w.items.size > w.markets.size) Text(stringResource(R.string.myrecords_market_some, Discogs.MARKET_SHOWN), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (!k.running) TextButton(onClick = { read(true) }) { Text(stringResource(R.string.diary_refresh)) }
+    if (!all && w.items.size > FIRST_RECORDS) TextButton(onClick = { all = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.myrecords_show_all, w.items.size)) }
+    if (w.items.size > w.markets.size) ToolAbout(stringResource(R.string.myrecords_market_some, Discogs.MARKET_SHOWN))
     w.items.firstOrNull { it.id == editing }?.let { item ->
         WantAlertDialog(item, alerts[item.id.toString()], currency, onDismiss = { editing = null }) { alert ->
             store.updateSettings { s -> s.copy(discogsWantAlerts = if (alert.any) s.discogsWantAlerts + (item.id.toString() to alert) else s.discogsWantAlerts - item.id.toString()) }
