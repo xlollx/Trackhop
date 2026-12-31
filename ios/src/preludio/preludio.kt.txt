@@ -15,6 +15,7 @@ internal typealias VirtualMachineError = kotlin.OutOfMemoryError
 /** Too deep a call ends a program here, and nobody can catch it; kotlinx reads a nested JSON without going deep. */
 internal typealias StackOverflowError = kotlin.OutOfMemoryError
 internal typealias Math = java.lang.Math
+internal fun Double.toBigDecimal(): java.math.BigDecimal = java.math.BigDecimal(this)
 internal typealias Character = java.lang.Character
 internal typealias Integer = java.lang.Integer
 internal typealias InterruptedException = java.lang.InterruptedException

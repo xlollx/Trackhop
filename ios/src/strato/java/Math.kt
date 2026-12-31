@@ -8,6 +8,10 @@ class BigDecimal(private val v: Double) {
     /** Rounded down, whatever [how] says: the one way there is. What a double loses is far below the last of [digits], of nine at most. */
     fun divide(o: BigDecimal, digits: Int, how: RoundingMode): BigDecimal { var u = 1.0; repeat(digits) { u *= 10 }; return BigDecimal(kotlin.math.floor(v / o.v * u + 2e-7) / u) }
     fun movePointLeft(n: Int): BigDecimal { var u = 1.0; repeat(n) { u *= 10 }; return BigDecimal(v / u) }
+    /** The scale is not kept: there are never zeros to take away. */
+    fun stripTrailingZeros(): BigDecimal = this
+    /** For numbers a person writes (below ten million): beyond that Kotlin writes an exponent. */
+    fun toPlainString(): String = v.toString().removeSuffix(".0")
     fun toDouble(): Double = v
 }
 
