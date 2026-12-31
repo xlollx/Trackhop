@@ -55,9 +55,7 @@ class BottomBarFlowTest : FlowTest() {
         val wrong = ArrayList<String>()
         for (tag in listOf("en", "it", "de", "es", "fr", "pt-BR", "pl", "tr", "ru", "ja", "ko", "zh")) {
             setLocale(tag)
-            // Walnut's bar is the other pills' in wood, which the Android 11 emulator takes over five seconds to paint: there the system ends the test.
-            val styles = ThemeStyle.all.map { it.key }.filter { android.os.Build.VERSION.SDK_INT >= 33 || it != "walnut" }
-            for (style in if (tag in listOf("de", "ru")) styles else listOf(ThemeStyle.default.key)) {
+            for (style in if (tag in listOf("de", "ru")) ThemeStyle.all.map { it.key } else listOf(ThemeStyle.default.key)) {
                 // On the main thread: the screen before is still open and draws itself again where the change is made.
                 instr.runOnMainSync { store.updateSettings { it.copy(themeStyle = style) } }
                 for ((tab, _) in if (tag in listOf("de", "ru")) tabs else tabs.takeLast(2)) {
