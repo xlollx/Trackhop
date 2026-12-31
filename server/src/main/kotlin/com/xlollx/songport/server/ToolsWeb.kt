@@ -35,11 +35,11 @@ internal fun Web.taskPage(r: Web.Req, id: String) {
         env.marks.interrupted(RunMarks.TASK, id)?.let { return send(r.ex, 200, page(Tasks.shown(it.title), interruptedCard(it))) }
         return send(r.ex, 404, page(tx("web_finished"), """<div class="card">${th("web_this_run_is_no_longer_kept", """<a href="/tools">""")}</div>"""))
     }
-    val body = StringBuilder()
+    val body = StringBuilder(notice(r))
     when {
         !t.done -> body.append("""<div class="card"><p>${h(t.progress)}</p><progress></progress><p class="muted">${th("web_this_page_refreshes_by_itself_you")}</p></div>""")
         t.error != null -> body.append("""<div class="card err">${h(t.error)}</div>""")
-        else -> body.append(t.resultHtml.orEmpty())
+        else -> body.append(t.page?.invoke() ?: t.resultHtml.orEmpty())
     }
     body.append("""<p><a href="${h(t.back)}">${th("nav_back")}</a></p>""")
     send(r.ex, 200, page(Tasks.shown(t.title), body.toString(), refresh = if (t.done) null else 3))

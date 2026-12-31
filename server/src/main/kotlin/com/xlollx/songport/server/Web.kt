@@ -1618,6 +1618,7 @@ if (location.hash.length > 1) {
                     // "Search again the N not found" (#103): the last run's misses are forgotten, then it runs.
                     "retry-not-found" -> { if (!runner.isRunning(job.id)) { env.store.forgetLastMisses(job); runner.start(job) }; redirect(r.ex, back) }
                     "preview" -> startPreview(r, job)
+                    "preview-song" -> previewSong(r, job)
                     // After a run stopped by the target's size check: the user says the smaller target is real.
                     // Or by a big change whose copy of the destination could not be made: the user goes ahead without it.
                     "run-anyway" -> { Api.confirmAnyway(env, job); runner.start(job); redirect(r.ex, back) }

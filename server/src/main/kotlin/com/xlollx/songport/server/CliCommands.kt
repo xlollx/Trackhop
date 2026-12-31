@@ -801,7 +801,10 @@ internal class CliCommands(
         remove.take(MAX_LIST).forEach { out.println("- ${ref(it)}") }
         missing.take(MAX_LIST).forEach { out.println("? ${ref(it)}") }
         check.take(MAX_LIST).forEach { out.println("~ ${ref(it["source"]!!.jsonObject)}  ->  ${ref(it["match"]!!.jsonObject)}") }
-        if (listOf(add, remove, missing, check).any { it.size > MAX_LIST }) out.println("(the first $MAX_LIST of each: --json for all)")
+        val ignored = list("ignoredTracks"); val same = list("sameSong")
+        ignored.take(MAX_LIST).forEach { out.println("x ${ref(it["track"]!!.jsonObject)} (ignored before)") }
+        same.take(MAX_LIST).forEach { s -> out.println("= ${s["tracks"]!!.jsonArray.joinToString(" / ") { ref(it.jsonObject) }}  ->  one song there") }
+        if (listOf(add, remove, missing, check, ignored, same).any { it.size > MAX_LIST }) out.println("(the first $MAX_LIST of each: --json for all)")
         if (r.b("removalsNeedConfirmation")) out.println("A normal run would hold the removals back for your confirmation: trackhop run \"${target.s("name")}\" --confirm-removals makes them.")
         r["notes"]?.jsonArray?.forEach { out.println("Note: ${it.str()}") }
         return 0

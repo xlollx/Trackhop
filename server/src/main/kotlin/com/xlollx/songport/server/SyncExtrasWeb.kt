@@ -1,8 +1,11 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.shared.KeptOut
 import com.xlollx.songport.sync.SyncEngine
 
 /**
@@ -109,12 +112,56 @@ internal fun Web.startPreview(r: Web.Req, job: SyncJob) {
         t.progress = tx("web_reading_both_playlists")
         // As the app's preview: every removal is shown, with whether a run would hold it back; nothing is changed.
         val plan = SyncEngine(env).plan(job, createTarget = false, interactive = true)
-        previewHtml(job, plan)
+        t.page = { previewHtml(env.store.job(job.id) ?: job, plan, t.id) }
+        ""
     } ?: return redirect(r.ex, "$back?err=${q(tx("web_its_preview_is_already_being_read"))}")
     redirect(r.ex, "/tools/task/${q(task.id)}")
 }
 
-private fun Web.previewHtml(job: SyncJob, plan: com.xlollx.songport.model.SyncPlan): String {
+/** What the preview's page says of one song: an ignored one is let in again, or one is not the same as the target's. Nothing is written to a playlist: the next run looks for it. */
+internal fun Web.previewSong(r: Web.Req, job: SyncJob) {
+    val song = r.form["song"].orEmpty(); val other = r.form["other"]
+    val said = when {
+        song.isBlank() -> null
+        other == null -> env.text("kept_out_done").takeIf { KeptOut.letIn(env, job, song) }
+        other.isBlank() -> null
+        else -> { SyncEngine(env).twoSongs(job, listOf(MatchReview(Track(id = song, title = ""), Track(id = other, title = ""), 0.0))); env.text("preview_not_same_done") }
+    }
+    val back = Tasks.get(r.form["task"], env.sees)?.let { "/tools/task/${q(it.id)}" } ?: "/syncs/${q(job.id)}"
+    redirect(r.ex, back + (if (said == null) "" else "?ok=${q(said)}") + if (other == null) "#ignored" else "#same")
+}
+
+/** The two notes of the preview that open the songs they count, as the app's: what keeps an ignored one out and the way back, and the songs that are one there. */
+private fun Web.whichSongs(job: SyncJob, plan: com.xlollx.songport.model.SyncPlan, task: String): String {
+    val from = label(job.source.provider); val to = label(job.target.provider)
+    fun note(id: String, text: String, intro: String, rows: String) =
+        """<details class="which" id="$id"><summary>${h(text)}</summary><p class="muted">${h(intro)}</p><ul>$rows</ul></details>"""
+    fun row(t: Track, sub: String, done: Boolean, act: String?, fields: Map<String, String>, confirm: String? = null) =
+        """<li><span>${h("$t")}${if (sub.isBlank()) "" else """<small class="${if (done) "ok" else "muted"}">${h(sub)}</small>"""}</span>${act?.let { Html.postButton("/syncs/${q(job.id)}/preview-song", it, "secondary", fields + ("task" to task), confirm) }.orEmpty()}</li>"""
+    val out = StringBuilder()
+    if (plan.keptOut.isNotEmpty()) {
+        val still = KeptOut.still(env, job, plan.keptOut.map { it.track.id })
+        out.append(note("ignored", env.text("preview_ignored", plan.ignored), env.text("kept_out_note", to), plan.keptOut.joinToString("") { k ->
+            val id = k.track.id
+            val why = if (id !in still) env.text("kept_out_done") else k.service?.let { env.text("kept_out_from", label(it)) }
+                ?: if (id in job.ignoredSourceIds) env.text("preview_ignored_here") else env.text("preview_ignored_between", from, to)
+            row(k.track, why, id !in still, env.text("kept_out_let_in").takeIf { id in still }, mapOf("song" to id))
+        } + if (plan.ignored > plan.keptOut.size) """<li class="muted">${h(env.text("stat_list_more", plan.ignored - plan.keptOut.size))}</li>""" else ""))
+    }
+    if (plan.sharing.isNotEmpty()) out.append(note("same", sameNote(job, plan), env.text("preview_same_body", to), plan.sharing.joinToString("") { s ->
+        (if (s.target.title.isBlank()) "" else """<li class="head"><b>${h("${s.target}")}</b></li>""") + s.sources.joinToString("") { t ->
+            val two = env.store.areTwoSongs(job.source.provider, t.id, job.target.provider, s.target.id)
+            row(t, if (two) env.text("preview_not_same_done") else t.album, two, env.text("preview_not_same").takeIf { !two }, mapOf("song" to t.id, "other" to s.target.id), if (two) null else twoSongsWarning(listOf(job), t, s.target))
+        }
+    }))
+    return out.toString()
+}
+
+/** The run's own note about the songs that are one on the target, as the plan's notes have it. */
+private fun Web.sameNote(job: SyncJob, plan: com.xlollx.songport.model.SyncPlan): String =
+    env.text("note_shared_songs", plan.sharing.sumOf { it.sources.size - 1 }, Providers.byId(job.target.provider)?.displayName ?: job.target.provider)
+
+private fun Web.previewHtml(job: SyncJob, plan: com.xlollx.songport.model.SyncPlan, task: String): String {
     fun songs(title: String, tracks: List<Track>, open: Boolean = true, block: Boolean = false): String {
         if (tracks.isEmpty()) return ""
         // "Will add" rows: put the song or its artist on the blocklist (the app's blacklist actions).
@@ -139,7 +186,8 @@ private fun Web.previewHtml(job: SyncJob, plan: com.xlollx.songport.model.SyncPl
     return """<div class="card"><h2 style="margin-top:0">${h(job.name)}</h2><p class="muted">${h(label(job.source.provider))}: ${h(job.source.playlistName)} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { th("web_new_playlist") })}</p>
 <div class="stats"><p class="stat"><b>${plan.sourceCount}</b><span class="muted">${th("web_in_the_source")}</span></p><p class="stat"><b>${plan.alreadyPresent}</b><span class="muted">${th("preview_tile_present")}</span></p><p class="stat"><b>${plan.ignored}</b><span class="muted">${th("saved_matches_ignored_line")}</span></p></div>
 $nothing$shrunk${songs(tx("web_will_add"), plan.toAdd, block = true)}${songs(tx("web_will_remove"), plan.toRemove)}$held${songs(tx("web_stats_col_not_found"), plan.unmatched, open = false)}${songs(tx("web_to_check"), plan.uncertain.map { it.source }, open = false)}
-${(plan.notes + listOfNotNull(env.text("resume_preview").takeIf { plan.dailyStop != null && job.enabled })).joinToString("") { """<p class="muted">${h(it)}</p>""" }}
+${whichSongs(job, plan, task)}
+${(plan.notes.filter { plan.sharing.isEmpty() || it != sameNote(job, plan) } + listOfNotNull(env.text("resume_preview").takeIf { plan.dailyStop != null && job.enabled })).joinToString("") { """<p class="muted">${h(it)}</p>""" }}
 <p class="muted">${th("web_nothing_was_changed_a_run_may")}</p>
 <div class="actions">${Html.postButton("/syncs/$id/run", tx("run_now"))} <a class="button secondary" href="/syncs/$id">${th("web_back_to_the_sync")}</a></div></div>"""
 }

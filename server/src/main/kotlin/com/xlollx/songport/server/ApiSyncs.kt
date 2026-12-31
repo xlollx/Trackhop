@@ -450,6 +450,9 @@ private fun Web.preview(job: SyncJob, json: (Int, JsonElement) -> Unit, error: (
         put("targetTracks", plan.targetCount)
         put("alreadyThere", plan.alreadyPresent)
         put("ignored", plan.ignored)
+        put("ignoredTracks", buildJsonArray { plan.keptOut.forEach { k -> add(buildJsonObject { put("track", trackRef(k.track)); put("service", k.service?.let { JsonPrimitive(it) } ?: JsonNull) }) } })
+        // The source's songs that are one song on the destination: "match" there, "tracks" those it stands for.
+        put("sameSong", buildJsonArray { plan.sharing.forEach { s -> add(buildJsonObject { put("match", trackRef(s.target)); put("tracks", buildJsonArray { s.sources.forEach { add(trackRef(it)) } }) }) } })
         put("toAdd", buildJsonArray { plan.toAdd.forEach { add(trackRef(it)) } })
         put("toRemove", buildJsonArray { plan.toRemove.forEach { add(trackRef(it)) } })
         put("notFound", buildJsonArray { plan.unmatched.forEach { add(trackRef(it)) } })

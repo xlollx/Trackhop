@@ -25,6 +25,8 @@ object Tasks {
         @Volatile var done: Boolean = false
         /** The result as HTML (escaped by whoever wrote it), or the error. */
         @Volatile var resultHtml: String? = null
+        /** The result made anew each time it is shown, for one that says what was chosen in it; null for [resultHtml] as it is. */
+        @Volatile var page: (() -> String)? = null
         @Volatile var error: String? = null
         @Volatile var finishedAt: Long = 0
         /** The run itself, for [stop]. */
