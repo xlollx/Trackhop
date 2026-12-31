@@ -68,9 +68,11 @@ object MatchRules {
 
     /** [t]'s title without its own artist's name before it ("Marrowbrook - Piano Stairs", a video's or a file's): what follows that dash is the title proper. */
     fun proper(t: Track): String {
-        val dash = DASH.find(t.title) ?: return t.title
-        val before = Matcher.normalizeArtist(t.title.substring(0, dash.range.first)).ifEmpty { return t.title }
-        if (t.artists.none { Matcher.normalizeArtist(it) == before }) return t.title
+        // Every one of them is tried: the act's own name may have a dash or two spaces in it.
+        val dash = DASH.findAll(t.title).firstOrNull { d ->
+            val before = Matcher.normalizeArtist(t.title.substring(0, d.range.first))
+            before.isNotEmpty() && t.artists.any { Matcher.normalizeArtist(it) == before }
+        } ?: return t.title
         val rest = t.title.substring(dash.range.last + 1).trim().ifEmpty { return t.title }
         // "Marrowbrook - Low Tide - 04 - Piano Stairs", a file's name whole: the album and the track's number too.
         return FILE_ALBUM.replace(rest, "")
@@ -412,10 +414,12 @@ object MatchRules {
         if (Matcher.fileTitles(s.track.title, c.track.title).any { sameTitle(Matcher.norm(s.track.copy(title = it)), c) } && (FILE_NUMBER.containsMatchIn(s.track.title) || albumAgrees(s, c) && lengthAgrees(s, c))) return emptySet()
         // A server's title taken from its file's name ("06 In the End"): as the title the matcher reads in it.
         val read = if (policy.fileNames) Matcher.fileTitles(c.track.title, s.track.title).map { Matcher.norm(c.track.copy(title = it)) }.firstOrNull { sameTitle(s, it) } ?: c else c
-        // Each without its own act's name before it, and a guest written without a space ("feat.Name") left out.
-        fun of(n: Norm) = words(if (proper(n.track) == n.track.title && !TIGHT_GUEST.containsMatchIn(n.track.title)) n.title else Matcher.normalizeTitle(TIGHT_GUEST.replace(proper(n.track), " $1. "))).toSet()
-        val a = of(s); val b = of(read)
-        if (a.isNotEmpty() && b.isNotEmpty() && (a.containsAll(b) || b.containsAll(a)) && ((a - b) + (b - a)).all { it in SMALL }) return emptySet()
+        // Each without its own act's name before it, and a guest written without a space ("feat.Name") left out: this only says
+        // that the two are one title. Where it does not, the titles are compared as they are, and no word of theirs is lost.
+        fun bare(n: Norm) = words(Hanzi.simplified(Matcher.normalizeTitle(TIGHT_GUEST.replace(proper(n.track), " $1. ")))).toSet()
+        val x = bare(s); val y = bare(read)
+        if (x.isNotEmpty() && y.isNotEmpty() && (x.containsAll(y) || y.containsAll(x)) && ((x - y) + (y - x)).all { it in SMALL }) return emptySet()
+        val a = words(s.title).toSet(); val b = words(read.title).toSet()
         return if (a.isEmpty() || b.isEmpty() || a == b || !(a.containsAll(b) || b.containsAll(a))) emptySet() else (a - b) + (b - a)
     }
 

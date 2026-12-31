@@ -53,6 +53,12 @@ class MatchRulesTest {
         same("Paper Lantern", "Marrowbrook   Paper Lantern", length = "0:00"); same("Walking in the Rain", "Marrowbrook - Walking in the rain of", length = "0:00")
         same("Paper Lantern (feat. Gillian Ferry)", "Paper Lantern feat.Gillian Ferry", two, length = "0:00")
         same("The Lantern Of Paper", "Marrowbrook - Thin Weather - 04 - The Lantern Of Paper", policy = server)
+        // The act's own name has two spaces in it: the dash after it is tried too.
+        val parade = song("Tin  Sparrow Parade - Paper Lantern", "Tin Sparrow Parade", "", "0:00")
+        assertTrue(Matcher.score(song("Paper Lantern", "Tin Sparrow Parade", "Thin Weather", "3:20"), parade) >= MatchPolicy().reviewThreshold)
+        // A sequel is one in any writing of the title, and behind the act's name.
+        assertTrue(Matcher.score(song("纸灯", "Marrowbrook", "Thin Weather", "3:20"), song("Marrowbrook - 紙燈 2", "Marrowbrook", "Thin Weather", "3:20")) < MatchPolicy().acceptThreshold)
+        assertTrue(Matcher.score(song("Paper Lantern", "Marrowbrook", "Thin Weather", "3:20"), song("Marrowbrook | Paper Lantern 2", "Marrowbrook", "Thin Weather", "3:20")) < MatchPolicy().acceptThreshold)
         // A year that is the title's own, another number, another version: still told apart.
         val plain = song("Paper Lantern", "Marrowbrook", "Thin Weather", "3:20")
         for (t in listOf("Paper Lantern 1999", "Paper Lantern (Take 1)", "Paper Lantern (Reimagined)", "Paper Lantern (Extended Mix)", "Paper Lantern, Pt. 2"))
