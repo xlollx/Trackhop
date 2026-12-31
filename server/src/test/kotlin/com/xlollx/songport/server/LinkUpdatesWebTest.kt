@@ -189,18 +189,14 @@ class LinkUpdatesWebTest {
 
     /** A service that lists less than it counts: a link of that would tell everybody that songs left. */
     @Test fun aPlaylistNotGivenWholeMakesNoMessage() {
-        val before = com.xlollx.songport.sync.shrinkRereadMs
-        com.xlollx.songport.sync.shrinkRereadMs = 0
-        try {
-            post(page, "action" to "tell")
-            short = 40
-            val card = get("$page?send=1")
-            assertFalse("no link of it", card.contains(UniversalLink.BASE + "#"))
-            assertTrue(card.contains("href=\"$page?send=1#send\""))
-            assertEquals(502, api("GET", updates).first)
-            short = 0
-            assertEquals(1, update(get("$page?send=1"))!!.number)
-        } finally { com.xlollx.songport.sync.shrinkRereadMs = before }
+        post(page, "action" to "tell")
+        short = 40
+        val card = get("$page?send=1")
+        assertFalse("no link of it", card.contains(UniversalLink.BASE + "#"))
+        assertTrue(card.contains("href=\"$page?send=1#send\""))
+        assertEquals(502, api("GET", updates).first)
+        short = 0
+        assertEquals(1, update(get("$page?send=1"))!!.number)
     }
 
     /** The same songs in another order: that is asked too. */

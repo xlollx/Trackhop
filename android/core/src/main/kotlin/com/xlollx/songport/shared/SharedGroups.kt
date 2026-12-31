@@ -86,7 +86,7 @@ data class GroupState(
     val own: List<SharedEvent> = emptyList(),
     /** A follower keeping their own additions: group tracks they took out of their playlist, and when. */
     val hidden: Map<String, Long> = emptyMap(),
-    /** Where others follow a playlist: the names in the cards kept here ([MemberCard.sealed]), by their sealed text. Whoever shares it reads each once ("": it would not open); a follower has their own. */
+    /** Where others follow a playlist: the names in the cards kept here ([MemberCard.sealed]), by the signature of the card. Whoever shares it reads each once ("": it would not open); a follower has their own. */
     val names: Map<String, String> = emptyMap(),
     /** The hash of the file last written to the folder: an unchanged file is not written again. */
     val written: Int = 0,
@@ -407,7 +407,7 @@ object SharedGroups {
         val sealed = members.filter { it.sealed.isNotEmpty() }
         val names = if (sealed.isEmpty()) emptyMap() else {
             val me = if (group.createdHere) identity(env, group) else null
-            sealed.associate { c -> c.sealed to (before.names[c.sealed] ?: me?.let { SealedName.open(c.sealed, group.id, c.member, it) }.orEmpty()) }
+            sealed.associate { c -> c.sig to (before.names[c.sig] ?: me?.let { SealedName.open(c.sealed, group.id, c.member, it) }.orEmpty()) }
         }
         var state = before.copy(
             roster = roster, events = events, members = members, highest = highest, names = names,
@@ -556,12 +556,12 @@ object SharedGroups {
         val me = identity(env, group)
         val name = plainOf(group.myName, SealedName.MAX_NAME).trim()
         val old = state.members.firstOrNull { it.member == me.id }
-        val said = old != null && old.left == left && state.names[old.sealed] == name
+        val said = old != null && old.left == left && state.names[old.sig] == name
         val card = if (name.isEmpty() || said || left && old == null) null else SealedName.seal(name, group.id, me.id, group.creator)
             ?.let { MemberCard(group.id, me.id, "", at = maxOf(clock(), (old?.at ?: 0) + 1), left = left, sealed = it).signed(me) }
         if (card != null) try {
             transport.introduce(card)
-            return state.copy(members = state.members.filter { it.member != me.id } + card, names = mapOf(card.sealed to name))
+            return state.copy(members = state.members.filter { it.member != me.id } + card, names = mapOf(card.sig to name))
         } catch (e: Exception) {
             env.log("shared", "${group.name}: the name not said: ${e.message?.take(160)}")
         }
@@ -984,7 +984,7 @@ object SharedGroups {
         return ids.map { id ->
             val c = cards[id]
             // Where others only follow, a name in the clear is only the creator's: any other is not one of ours.
-            val name = if (group.follow && id != group.creator) s.names[c?.sealed].orEmpty() else c?.name.orEmpty()
+            val name = if (group.follow && id != group.creator) s.names[c?.sig].orEmpty() else c?.name.orEmpty()
             Member(id, name, if (group.follow) "" else c?.service.orEmpty(), id in curators, id == group.creator, id == group.me, c?.left == true)
         }.sortedWith(compareBy<Member> { it.left }.thenBy { !it.creator }.thenBy { !it.curator }.thenBy { it.name.lowercase() })
     }

@@ -192,7 +192,7 @@ class LinkUpdatesTest {
         assertEquals(emptyList<Any>(), mine())
         assertNull(LinkUpdates.of(from, "svc", "p"))
         // Turned on again it goes on with the same key: the copies there are still follow.
-        assertEquals(1, LinkUpdates.start(from, "svc", "p", "Road trip").number)
+        assertEquals(1 to 2, LinkUpdates.start(from, "svc", "p", "Road trip").let { it.told to it.number })
     }
 
     @Test fun theSameMessageForAnotherPersonHasTheSameNumber() {
