@@ -145,6 +145,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             // The channels the person set up (core's Notify): in the background, never failing the run.
             val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
             chats.afterRun(job, report)
+            com.xlollx.songport.sync.LinkUpdates.afterRun(env, job, report)
             // A scheduled run that went ahead without the copy of its destination (it could not be made):
             // on the Notifications page even when no channel was told.
             report.copyWarning?.takeIf { !told }?.let { line ->

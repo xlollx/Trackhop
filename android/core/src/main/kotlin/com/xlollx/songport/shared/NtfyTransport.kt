@@ -472,6 +472,8 @@ object NtfyLimits {
 /** An encrypted ntfy topic as a group's transport (see the top of this file). */
 class NtfyTransport(
     private val env: Env, private val groupId: String, private val address: String, private val groupKey: String, private val auth: String? = null,
+    /** The other members' cards go with this member's file; not where followers must not learn of each other. */
+    private val relays: Boolean = true,
 ) : GroupTransport {
     private val key = NtfyKey.of(groupKey) ?: throw IOException("not a group key")
     private val server by lazy { NtfyServer(address, auth) }
@@ -553,7 +555,7 @@ class NtfyTransport(
     override fun publish(member: String, file: MemberFile, written: Int): Int {
         val now = clock() / 1000
         val missing = file.events.filter { fp(it.sig) !in state.onTopic }
-        val relayed = state.cards.values.filter { it.member != member }.sortedByDescending { it.at }.take(RELAYED_CARDS)
+        val relayed = if (relays) state.cards.values.filter { it.member != member }.sortedByDescending { it.at }.take(RELAYED_CARDS) else emptyList()
         val missingCards = relayed.filter { fp(it.sig) !in state.onTopic }
         val news = missing.isNotEmpty() || missingCards.isNotEmpty() || listOfNotNull(file.card.sig, file.roster?.sig).any { fp(it) !in state.onTopic }
         val due = now - state.fullAt >= refreshAfter(env, groupId, state) && state.reading?.takeIf { it.id != state.sending?.id && now - it.last < OTHERS_S } == null
@@ -657,6 +659,14 @@ class NtfyTransport(
             runCatching { NtfyTransport(env, groupId, state.wordFor, groupKey).announce(card, word) }.isSuccess
         if (done) state = state.copy(word = null, wordFor = "")
     }
+
+    /** The card alone in a small packet: never the snapshot [publish] would send on a quiet topic. */
+    override fun introduce(card: MemberCard) {
+        send(NtfyWire.pack(NtfyPacket(file = MemberFile(card = card))))
+        keep()
+    }
+
+    override fun keep() = save(env, groupId, state)
 
     override fun unreachable(env: Env, group: SharedGroup): String =
         env.text(if (refused) "shared_error_ntfy_signin" else if (limited) "shared_error_ntfy_limit" else "shared_error_server", group.folderName.ifBlank { NtfyServer.hostOf(address) })

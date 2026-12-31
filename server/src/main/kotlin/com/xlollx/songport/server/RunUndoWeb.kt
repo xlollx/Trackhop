@@ -51,37 +51,39 @@ internal fun Web.undoRunPage(r: Web.Req, runId: String) {
     val service = a.provider?.label(env) ?: a.head.service
     val body = StringBuilder(notice(r))
     body.append("""<div class="who">${logo(a.head.provider, 32)}<div><b>${h(a.head.name)}</b><br><span class="muted">${h(service)} · ${h(report.jobName)} · ${h(Html.date(report.startedEpoch))}</span></div></div>""")
-    RunMoment.words(env, before, Html::date).forEach { body.append(if (before.exact) """<p class="muted">${h(it)}</p>""" else """<p class="warn">${h(it)}</p>""") }
+    RunMoment.words(env, before, Html::date).forEach { body.append(if (before.own) """<p class="muted">${h(it)}</p>""" else """<p class="warn">${h(it)}</p>""") }
     val plan = runCatching { TimeMachineServer.plan(env, a, moment) }.getOrElse { e ->
         body.append("""<div class="card err">${h(e.message ?: tx("web_error"))}</div>""")
         return send(r.ex, 200, page(env.text("undo_run_title"), body.toString()))
     }
     if (plan.gone) body.append("""<div class="card">${h(env.text("time_machine_gone", service))}</div>""")
     plan.problem?.let { body.append("""<div class="card err">${h(it)}</div>""") }
+    if (plan.problem == null) plan.holes?.let { body.append("""<p class="warn">${h(it)}</p>""") }
     val open = plan.problem == null && !plan.gone
     val same = open && plan.missing.isEmpty() && plan.extra.isEmpty()
-    val syncs = AfterPutBack.syncs(env, a.head.provider, a.head.playlistId)
+    val syncs = AfterPutBack.syncs(env, a.head.provider, a.head.playlistId, adds = plan.missing.isNotEmpty())
     val byItself = syncs.any { it.byItself }
     fun form(how: TimeMachine.How, title: String, words: String, main: Boolean): String {
         val writesHere = how != TimeMachine.How.COPY
-        val next = if (writesHere) syncs.joinToString("") { """<p class="warn">${h(AfterPutBack.words(env, it))}</p>""" } else ""
+        val next = if (writesHere) syncs.joinToString("") { """<p class="warn">${h(AfterPutBack.words(env, it))}</p>""" } + """<p class="muted">${h(env.text("undo_other_devices"))}</p>""" else ""
         val pause = if (writesHere && byItself) """<label><input type="checkbox" name="pause" checked> ${h(env.text("undo_pause"))}</label><p class="muted">${h(env.text("undo_pause_desc"))}</p>""" else ""
         val counts = if (how == TimeMachine.How.EXACT) "\n" + env.text("undo_added", plan.missing.size) + "\n" + env.text("undo_removed", plan.extra.size) else ""
-        return """<form method="post" action="/tools/timemachine" class="card" onsubmit="return confirm('${h(Html.js("$title?$counts"))}')"><input type="hidden" name="run" value="${h(runId)}"><input type="hidden" name="how" value="${how.name}"><input type="hidden" name="seen" value="${h(plan.shown)}">
+        val elsewhere = if (writesHere) "\n" + env.text("undo_other_devices") else ""
+        return """<form method="post" action="/tools/timemachine" class="card" onsubmit="return confirm('${h(Html.js("$title?$counts$elsewhere"))}')"><input type="hidden" name="run" value="${h(runId)}"><input type="hidden" name="how" value="${how.name}"><input type="hidden" name="seen" value="${h(plan.shown)}">
 <p>${h(words)}</p>${if (main) next else ""}$pause<p><button${if (main) "" else " class=\"secondary\""}>${h(title)}</button></p></form>"""
     }
     if (TimeMachine.How.EXACT in plan.ways) {
         val off = if (plan.kept) "" else " " + env.text("time_machine_exact_note_off", plan.extra.size)
         body.append(form(TimeMachine.How.EXACT, env.text("undo_run"), env.text("undo_since") + off, main = true))
     } else if (same) body.append("""<div class="card">${h(env.text("time_machine_same"))}</div>""")
-    else if (open) body.append("""<div class="card">${h(env.text("time_machine_cannot"))}</div>""")
+    else if (open && plan.holes == null) body.append("""<div class="card">${h(env.text("time_machine_cannot"))}</div>""")
     fun songs(title: String, list: List<Track>) {
         if (list.isEmpty()) return
         body.append("""<details class="card" open><summary>${h(title)}</summary><ul>""")
         list.take(500).forEach { body.append("<li>${h(it.artistLine)} – ${h(it.title)}</li>") }
         body.append("</ul>${if (list.size > 500) "<p class=\"muted\">+${list.size - 500}</p>" else ""}</details>")
     }
-    if (open) { songs(env.text("undo_added", plan.missing.size), plan.missing); songs(env.text("undo_removed", plan.extra.size), plan.extra) }
+    if (open) { songs(env.text("undo_added", plan.missing.size), plan.missing); songs(env.text(if (TimeMachine.How.EXACT in plan.ways) "undo_removed" else "time_machine_came", plan.extra.size), plan.extra) }
     val others = listOf(TimeMachine.How.MISSING, TimeMachine.How.COPY).filter { it in plan.ways && !(same && it == TimeMachine.How.COPY) }
     if (others.isNotEmpty()) body.append("<h2>${h(env.text("undo_other_ways"))}</h2>")
     others.forEach { how ->
@@ -100,18 +102,31 @@ internal fun Web.beforeJson(report: SyncReport): JsonElement {
         put("service", ref.provider); put("playlist", ref.playlistId.orEmpty())
         put("version", b.id?.let { JsonPrimitive(it) } ?: JsonNull)
         if (b.id != null) { put("at", b.at); put("tracks", b.count) }
-        put("exact", b.exact); put("unread", b.unread)
+        put("exact", b.exact); put("own", b.own); put("unread", b.unread); if (b.unsure) put("unsure", true)
     }
 }
 
 /** The syncs of a playlist and what each would do after it was put back. */
-internal fun Web.nextRuns(provider: String, playlistId: String) = JsonArray(AfterPutBack.syncs(env, provider, playlistId).map { s ->
+internal fun Web.nextRuns(provider: String, playlistId: String, adds: Boolean = true) = JsonArray(AfterPutBack.syncs(env, provider, playlistId, adds).map { s ->
     buildJsonObject {
         put("sync", s.name)
-        put("effect", when (s.effect) { AfterPutBack.Effect.AGAIN -> "again"; AfterPutBack.Effect.BOTH -> "both"; AfterPutBack.Effect.CARRIED -> "carried" })
+        put("effect", when (s.effect) { AfterPutBack.Effect.AGAIN -> "again"; AfterPutBack.Effect.BOTH -> "both"; AfterPutBack.Effect.CARRIED -> "carried"; AfterPutBack.Effect.GIVEN -> "given" })
         put("scheduled", s.byItself)
     }
 })
+
+/** On the Syncs page: the syncs still off since a playlist was put back, until they are on again or the person says to leave them ([AfterPutBack.left]). */
+internal fun Web.pausedForUndoCards(): String = AfterPutBack.left(env.store.data).joinToString("") { (p, n) ->
+    fun button(what: String, text: String, style: String) = Html.postButton("/syncs/paused-for-undo", env.text(text), style, mapOf("do" to what, "at" to p.at.toString()))
+    """<div class="card"><p>${h(AfterPutBack.words(env, p, n))}</p><div class="actions">${button("on", "undo_left_on", "")} ${button("off", "undo_left_off", "secondary")}</div></div>"""
+}
+
+/** POST /syncs/paused-for-undo: do=on turns them on again, do=off leaves them so; at: which of the cards. */
+internal fun Web.pausedForUndoAnswer(r: Web.Req) {
+    val what = r.form["do"]
+    if (what == "on" || what == "off") AfterPutBack.answer(env, what == "on", r.form["at"]?.toLongOrNull())
+    redirect(r.ex, "/")
+}
 
 internal const val RUNS_CSV = "trackhop-runs.csv"
 
@@ -121,7 +136,7 @@ internal fun Web.runsCsv(entries: List<RunHistory.Entry>): String {
     val rows = entries.map { e ->
         RunsCsv.Row(
             e.started, e.ended, e.name, e.sync, if (!e.ok) RunsCsv.Outcome.FAILED else if (e.skipped) RunsCsv.Outcome.SKIPPED else RunsCsv.Outcome.OK,
-            e.added, e.removed, e.notFound, e.toReview, e.sourceTracks.takeIf { it > 0 }, e.runs, e.error,
+            e.added, e.removed, e.notFound, e.toReview, e.sourceTracks.takeIf { it > 0 }, e.runs, e.error, e.playlists,
         )
     }
     return StringBuilder().also { RunsCsv.write(it, rows, env.store.data.jobs, private::clean) }.toString()

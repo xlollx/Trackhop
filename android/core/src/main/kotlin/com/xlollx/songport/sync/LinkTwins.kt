@@ -73,10 +73,10 @@ object LinkTwins {
         SITES.firstOrNull { it.service == service }?.takeIf { it.shape.matches(id) }?.let { Twin(service, id) }
 
     /** As the link holds them, after the part numbers of its first line. */
-    internal fun write(twins: List<Twin>): String = twins.distinctBy { it.service }.take(MAX).joinToString("") { ":${it.service}=${it.id}" }
+    fun write(twins: List<Twin>): String = twins.distinctBy { it.service }.take(MAX).joinToString("") { ":${it.service}=${it.id}" }
 
     /** The ones this Trackhop knows among the fields of a link's first line: outside text, checked one by one. */
-    internal fun read(fields: List<String>): List<Twin> =
+    fun read(fields: List<String>): List<Twin> =
         fields.take(MAX * 2).mapNotNull { f -> made(f.substringBefore('='), f.substringAfter('=', "")) }.distinctBy { it.service }.take(MAX)
 
     // ------------------------------------------------------------------ which playlists are the same

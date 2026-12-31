@@ -1514,12 +1514,12 @@
     <string name="web_left_your_playlist_stays_as_it">%1$s verlassen. Deine Playlist bleibt, wie sie ist.</string>
     <string name="web_syncing_2">%1$s wird synchronisiert.</string>
     <string name="web_joined_its_songs_are_coming">%1$s beigetreten: Die Songs kommen.</string>
-    <string name="web_a_playlist_shared_with_friends">Eine mit Freunden geteilte Playlist: Hinzugefügte Songs erreichen alle anderen. Füge den Einladungslink eines Mitglieds ein (Geteilt › Einladen in der App) und wähle, wo sie hier liegt. Gruppen in einem geteilten Ordner brauchen das Handy.</string>
-    <string name="web_join_with_an_invite_link">Mit Einladungslink beitreten</string>
+    <string name="web_a_playlist_shared_with_friends">Eine mit Freunden geteilte Playlist: Hinzugefügte Songs erreichen alle anderen. Füge den Einladungslink eines Mitglieds ein (Geteilt › Einladen in der App) und wähle, wo sie hier liegt. Gruppen in einem geteilten Ordner brauchen das Handy. Auch wer dich einer Playlist folgen lässt, schickt so einen Link.</string>
+    <string name="web_join_with_an_invite_link">Mit einem Link beitreten oder folgen</string>
     <string name="web_how_the_others_will_see_you">Wie dich die anderen sehen</string>
     <string name="web_keep_it_on">Ablegen bei</string>
-    <string name="web_a_new_playlist_there_named_as">Eine neue Playlist dort, benannt wie die Gruppe.</string>
-    <string name="web_join">Beitreten</string>
+    <string name="web_a_new_playlist_there_named_as">Eine neue Playlist dort, mit demselben Namen.</string>
+    <string name="web_join">Beitreten oder folgen</string>
     <plurals name="web_members"><item quantity="one">%1$s Mitglied:</item><item quantity="other">%1$s Mitglieder:</item></plurals>
     <string name="web_kept_on">liegt bei %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">%1$s verlassen? Deine Playlist bleibt, wie sie ist.</string>
@@ -2182,6 +2182,7 @@
     <string name="web_fwatch_minute">Wird jede Minute angesehen.</string>
     <string name="web_fwatch_own_folder">Der Server wird geteilt: Nimm einen eigenen Ordner, der wie dein Benutzername heißt, zum Beispiel /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Das mit Flatpak installierte Trackhop sieht %1$s nicht. Gibt es den Ordner, öffne ihn für Trackhop mit diesem Befehl, nur zum Lesen, und starte Trackhop neu: %2$s</string>
+    <string name="web_show_qr">QR-Code zeigen</string>
     <string name="web_event_signin_expired">Eine Anmeldung ist abgelaufen</string>
     <string name="web_event_removals_held">Entfernungen warten auf deine Bestätigung</string>
     <string name="web_event_songs_notfound">Titel werden zum ersten Mal nicht gefunden</string>

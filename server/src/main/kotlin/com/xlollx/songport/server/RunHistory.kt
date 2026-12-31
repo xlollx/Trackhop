@@ -2,6 +2,7 @@ package com.xlollx.songport.server
 
 import com.xlollx.songport.data.AtomicFiles
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.sync.RunsCsv
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -93,6 +94,8 @@ class RunHistory internal constructor(
         val error: String? = null,
         /** It failed or stopped for the connection (no internet, a service out of reach), not because of the service. */
         val network: Boolean = false,
+        /** The playlists it read and wrote, as they were then; null in the lines of before 2.6.0. */
+        val playlists: RunsCsv.Playlists? = null,
     ) {
         val durationMs: Long get() = (ended - started).coerceAtLeast(0)
 
@@ -105,6 +108,7 @@ class RunHistory internal constructor(
             if (!compact || runs != 1) put("runs", runs)
             if (error != null) put("error", error) else if (!compact) put("error", JsonNull)
             if (!compact || network) put("network", network)
+            playlists?.let { put("fromService", it.fromService); put("from", it.from); put("toService", it.toService); put("to", it.to) }
         }
 
         companion object {
@@ -113,7 +117,7 @@ class RunHistory internal constructor(
                 return Entry(
                     id = r.id, sync = r.jobId, name = r.jobName, started = r.startedEpoch, ended = r.startedEpoch + r.durationMs.coerceAtLeast(0),
                     ok = n.ok, added = n.added, removed = n.removed, notFound = n.notFound, toReview = n.toReview, sourceTracks = n.sourceTracks,
-                    skipped = n.skipped, error = r.error?.let { clip(it) }, network = r.netError != null,
+                    skipped = n.skipped, error = r.error?.let { clip(it) }, network = r.netError != null, playlists = RunsCsv.playlists(r),
                 )
             }
 
@@ -133,6 +137,7 @@ class RunHistory internal constructor(
                     added = n("added"), removed = n("removed"), notFound = n("notFound"), toReview = n("toReview"), sourceTracks = n("sourceTracks"),
                     skipped = p("skipped")?.booleanOrNull == true, runs = n("runs").coerceAtLeast(1), error = error,
                     network = p("network")?.booleanOrNull == true,
+                    playlists = s("toService")?.takeIf { it.isNotEmpty() }?.let { RunsCsv.Playlists(s("fromService").orEmpty(), s("from").orEmpty(), it, s("to").orEmpty()) },
                 )
             }
 

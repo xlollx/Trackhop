@@ -1514,12 +1514,12 @@
     <string name="web_left_your_playlist_stays_as_it">Вы вышли из «%1$s». Ваш плейлист остаётся как есть.</string>
     <string name="web_syncing_2">Синхронизация «%1$s».</string>
     <string name="web_joined_its_songs_are_coming">Вы в «%1$s»: песни уже идут.</string>
-    <string name="web_a_playlist_shared_with_friends">Общий с друзьями плейлист: добавленное одним приходит остальным. Вставьте ссылку-приглашение от участника (Общие › Пригласить в приложении) и выберите, где хранить его здесь. Группам в общей папке нужен телефон.</string>
-    <string name="web_join_with_an_invite_link">Вступить по ссылке-приглашению</string>
+    <string name="web_a_playlist_shared_with_friends">Общий с друзьями плейлист: добавленное одним приходит остальным. Вставьте ссылку-приглашение от участника (Общие › Пригласить в приложении) и выберите, где хранить его здесь. Группам в общей папке нужен телефон. Такую же ссылку присылает и тот, кто разрешает подписаться на свой плейлист.</string>
+    <string name="web_join_with_an_invite_link">Вступить или подписаться по ссылке</string>
     <string name="web_how_the_others_will_see_you">Как вас увидят другие</string>
     <string name="web_keep_it_on">Хранить в</string>
-    <string name="web_a_new_playlist_there_named_as">Новый плейлист с именем группы.</string>
-    <string name="web_join">Вступить</string>
+    <string name="web_a_new_playlist_there_named_as">Новый плейлист с тем же именем.</string>
+    <string name="web_join">Вступить или подписаться</string>
     <plurals name="web_members"><item quantity="one">Участники (%1$s):</item><item quantity="few">Участники (%1$s):</item><item quantity="many">Участники (%1$s):</item><item quantity="other">Участники (%1$s):</item></plurals>
     <string name="web_kept_on">хранится в %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">Выйти из «%1$s»? Ваш плейлист останется как есть.</string>
@@ -2182,6 +2182,7 @@
     <string name="web_fwatch_minute">Проверяется каждую минуту.</string>
     <string name="web_fwatch_own_folder">Сервер общий: используй свою папку, названную твоим именем пользователя, например /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop, установленный через Flatpak, не видит %1$s. Если папка есть, открой её для Trackhop только для чтения этой командой и запусти Trackhop снова: %2$s</string>
+    <string name="web_show_qr">Показать QR-код</string>
     <string name="web_event_signin_expired">Срок входа истёк</string>
     <string name="web_event_removals_held">Удаления ждут вашего подтверждения</string>
     <string name="web_event_songs_notfound">Треки не найдены впервые</string>

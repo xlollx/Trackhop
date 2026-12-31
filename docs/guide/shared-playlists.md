@@ -16,7 +16,9 @@ server), with nothing to set up and no account; or, if you prefer, through a **f
 share**, or through **your own Trackhop server** (Docker) when one of you runs one.
 
 Only want to show a playlist to someone, not share it? [Send its link](shared-links#send-a-playlist):
-it opens in a browser, on the services that have it.
+it opens in a browser, on the services that have it. And if only you change the playlist and the others
+just want it on their own service, [let them follow it from the link](shared-links#let-others-follow-a-playlist):
+no group, and they stay unnamed if they like.
 
 ## Three ways for the group to meet
 

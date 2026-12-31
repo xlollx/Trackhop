@@ -74,19 +74,21 @@ const val DEFAULT_TRANSPORT = Invite.NTFY
  * How a new group meets, as cards: an encrypted ntfy channel on [server], first since it asks for nothing
  * (another server, or a sign-in, behind "Use another ntfy server"); a folder the group already shares; or
  * (when "Coordinate with my server" is set, [myServer] its name) a mailbox on the user's own Trackhop
- * server. The chosen card opens on what that way needs; [folderInputs] is the folder's.
+ * server. The chosen card opens on what that way needs; [folderInputs] is the folder's. A playlist others
+ * [follow] has no folder (its members would all write in it), and says what the server in between sees.
  */
 @Composable
 fun TransportChoice(
     transport: String, onTransport: (String) -> Unit, server: String, onServer: (String) -> Unit, myServer: String?, signIn: NtfySignIn,
-    folderInputs: @Composable () -> Unit,
+    follow: Boolean = false, folderInputs: @Composable () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.shared_via), style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
+        Text(stringResource(if (follow) R.string.follow_via else R.string.shared_via), style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val host = if (NtfyServer.valid(server)) NtfyServer.hostOf(server) else NtfyServer.hostOf(DEFAULT_NTFY_SERVER)
             TransportCard(transport == Invite.NTFY, Invite.NTFY, stringResource(R.string.shared_via_easy), stringResource(R.string.shared_via_easy_desc, host), { onTransport(Invite.NTFY) }) {
-                InviteSecretNote(alarm = false)
+                if (follow) Text(stringResource(R.string.follow_know_ntfy, host), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else InviteSecretNote(alarm = false)
                 // Only who runs a server of their own needs these: open when something in them was changed.
                 var other by rememberSaveable { mutableStateOf(server != DEFAULT_NTFY_SERVER || signIn.on) }
                 Row(
@@ -110,13 +112,13 @@ fun TransportChoice(
                     NtfySignInFields(signIn)
                 }
             }
-            TransportCard(transport == Invite.FOLDER, Invite.FOLDER, stringResource(R.string.shared_folder), folderExamples(), { onTransport(Invite.FOLDER) }) {
+            if (!follow) TransportCard(transport == Invite.FOLDER, Invite.FOLDER, stringResource(R.string.shared_folder), folderExamples(), { onTransport(Invite.FOLDER) }) {
                 folderInputs()
             }
             if (myServer != null) {
                 TransportCard(transport == Invite.SERVER, Invite.SERVER, stringResource(R.string.shared_via_server), stringResource(R.string.shared_via_server_short, myServer), { onTransport(Invite.SERVER) }) {
-                    Text(stringResource(R.string.shared_via_server_desc, myServer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    InviteSecretNote()
+                    Text(stringResource(if (follow) R.string.follow_know_server else R.string.shared_via_server_desc, myServer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!follow) InviteSecretNote()
                 }
             }
         }
@@ -190,10 +192,10 @@ private fun TransportCard(selected: Boolean, transport: String, title: String, d
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun GroupCode(code: String, modifier: Modifier = Modifier) {
-    val said = stringResource(R.string.shared_code, code)
+fun GroupCode(code: String, modifier: Modifier = Modifier, follow: Boolean = false) {
+    val said = stringResource(if (follow) R.string.follow_code else R.string.shared_code, code)
     Column(modifier.semantics(mergeDescendants = true) { contentDescription = said }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.shared_code_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(if (follow) R.string.follow_code_label else R.string.shared_code_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             for (part in code.split('-')) Text(
                 part, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold,
@@ -224,9 +226,9 @@ fun InviteSummary(invite: Invite) {
                 }
             }
             // A link changed on its way would make its maker the group's creator here: the code says whose group it is.
-            GroupCode(invite.code)
-            Text(stringResource(R.string.shared_code_check), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (invite.transport != Invite.FOLDER) InviteSecretNote(stringResource(R.string.shared_join_secret))
+            GroupCode(invite.code, follow = invite.follow)
+            Text(stringResource(if (invite.follow) R.string.follow_code_check else R.string.shared_code_check), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (invite.transport != Invite.FOLDER) InviteSecretNote(stringResource(if (invite.follow) R.string.follow_key_note else R.string.shared_join_secret))
         }
     }
 }
