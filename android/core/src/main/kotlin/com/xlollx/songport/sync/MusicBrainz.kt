@@ -64,7 +64,10 @@ object MusicBrainz {
      * One GET of the MusicBrainz API ([path] under ws/2), paced and named: the body, or null when
      * it did not answer (busy, offline). Concerts and keyless setlists ask this way.
      */
-    suspend fun get(path: String): String? = try {
+    suspend fun get(path: String): String? = answer(path)?.takeIf { it.first in 200..299 }?.second
+
+    /** As [get], for who must tell "there is none" (404) from "it did not answer" (null): the code and the body, for a page that was found or is not there. */
+    internal suspend fun answer(path: String): Pair<Int, String>? = try {
         pace.paced {
             // No retry inside: a second request right after a 503 would break the one-a-second rule.
             val r = Http.send(
@@ -72,7 +75,7 @@ object MusicBrainz {
                 mapOf("User-Agent" to ArtistMixSource.userAgent, "Accept" to "application/json"),
                 maxRateLimitRetries = 0, retryServerErrors = false,
             )
-            r.body.takeIf { r.ok }
+            (r.code to r.body).takeIf { r.ok || r.code == 404 }
         }
     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
 

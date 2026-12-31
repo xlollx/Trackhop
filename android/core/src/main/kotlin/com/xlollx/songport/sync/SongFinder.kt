@@ -101,6 +101,9 @@ object SongFinder {
     /** The playlists a search looks in: of services that are connected, and not somebody else's. */
     fun lists(env: Env): List<Known> = looked(env).map { (f, h) -> known(f, h) }.sortedBy { it.name.lowercase() }
 
+    /** Every song of those playlists, one playlist at a time. Reads files: not on the main thread. */
+    internal fun each(env: Env, see: (Known, List<Track>) -> Unit) = looked(env).forEach { (f, h) -> SongFile.read(f)?.let { see(known(f, h), it.second) } }
+
     private fun looked(env: Env): List<Pair<File, SongFile.Head>> {
         val there = HashMap<String, Boolean>()
         return files(env).mapNotNull { f -> SongFile.head(f)?.let { f to it } }.filter { (_, h) -> searched(env, h, there) }
@@ -162,7 +165,7 @@ object SongFinder {
     }
 
     /** A song whatever its version: its first artist and its title without what says live, remix, remastered. */
-    private fun songKey(t: Track): String {
+    internal fun songKey(t: Track): String {
         val first = t.artists.firstOrNull().orEmpty()
         return Matcher.normalizeArtist(Matcher.primaryArtist(first) ?: first) + "|" + Matcher.normalizeTitle(t.title).ifBlank { t.title.trim().lowercase() }
     }
