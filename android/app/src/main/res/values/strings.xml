@@ -5970,6 +5970,33 @@
     <string name="ai_songs_look_again">Check the playlists first.</string>
     <string name="ai_songs_not_moved">No song could be added to the other playlist, so none was removed.</string>
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
+    <string name="folder_all">All folders</string>
+    <string name="folder_full">You already keep %1$d folders in sync, the most there can be. Stop one first.</string>
+    <string name="folder_kept_title">Folders kept in sync</string>
+    <string name="folder_kept_desc">Once a day each folder is read. A playlist you added to it, or to a folder inside it, gets its sync too. Nothing is removed when one leaves the folder.</string>
+    <string name="folder_kind_new">New playlists in your folders</string>
+    <string name="folder_kind_wait">New playlists that wait for you</string>
+    <string name="folder_stop">Stop keeping it in sync</string>
+    <string name="folder_stopped">“%1$s” is no longer kept in sync. The syncs already made stay.</string>
+    <string name="folder_unread">%1$s gave an incomplete answer about this folder. Nothing was changed: the next look is tomorrow.</string>
+    <string name="folder_wait_desc">Many playlists came to this folder at once, so none was started. Shall each get its sync, to a new playlist?</string>
+    <string name="folder_wait_yes">Sync them</string>
+    <string name="folder_wait_no">Leave them alone</string>
+    <string name="transfer_folder_tick">All the playlists in “%1$s”, folders inside included</string>
+    <string name="transfer_folder_kept">kept in sync</string>
+    <string name="transfer_folder_put">Put them in folders with the same names</string>
+    <string name="transfer_folder_prefix">Write the folder before the name</string>
+    <string name="transfer_folder_prefix_desc">For example: %1$s</string>
+    <string name="transfer_folder_keep">Keep the folder in sync</string>
+    <string name="transfer_folder_keep_desc">A playlist you add later to a folder you ticked, or to one inside it, gets its sync too, to a new playlist. Nothing is removed when one leaves the folder.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d new playlist, with a sync of its own</item>
+        <item quantity="other">%1$d new playlists, each with a sync of its own</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d new playlist waits for your answer</item>
+        <item quantity="other">%1$d new playlists wait for your answer</item>
+    </plurals>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
     <string name="policy_edition">Album edition</string>

@@ -133,6 +133,9 @@ class ReleasedBackupTest {
         // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
         // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
         "data.Settings.watchedFolder",
+        // The folders of playlists kept in sync, the ones File playlists are in, and the one a sync's new playlist goes in (2.6.0): 2.4.6 has no folders.
+        // It looks at none, and makes the playlist outside of them. The last is left out of the file when there is none.
+        "data.Settings.keptFolders", "data.Settings.fileFolders", "model.PlaylistRef.folders",
         // Which edition of an album, and on YouTube the song or its video, among tracks that are the same recording (2.6.0), left out of the file
         // when nobody chose: 2.4.6 and 2.5.0 take the one they find, as they did, and what was added before stays as it is.
         "data.Settings.edition", "data.Settings.media", "model.MatchPolicy.edition", "model.MatchPolicy.media",
@@ -141,7 +144,7 @@ class ReleasedBackupTest {
         "model.SyncJob.followDescription", "data.StoreData.descriptions", "data.ConfigBackup.Snapshot.descriptions",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
-    private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
+    private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
         "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry", "sync.DescriptionFollow.State")
 

@@ -720,7 +720,39 @@ interface MusicProvider {
         override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
     }
 
+    /** Whether this connector can say which folder each playlist is in ([playlistFolders]). */
+    val readsFolders: Boolean get() = false
+
+    /**
+     * The folders of the account's playlists. Asked for by the pages that show them and by the folders kept in
+     * sync, never by [playlists]: no sync depends on it. Null where the connector has no way to say (a Bridge older than it).
+     */
+    suspend fun playlistFolders(ctx: Env): FolderMap? = null
+
+    /** [of]: by the playlist's id, the folders it is in, the outermost first; not there: it is in none. [whole] false: the service gave a part. */
+    class FolderMap(val of: Map<String, List<com.xlollx.songport.model.PlaylistFolder>>, val whole: Boolean = true)
+
+    /** Whether [createPlaylist] can make the playlist inside a folder ([InFolder]), making the folder where it is missing. */
+    val makesFolders: Boolean get() = false
+
+    /**
+     * In the coroutine context of a run whose target may still have to be made: the folders to make it in, by name,
+     * the outermost first. A service without folders does not look, and one that refuses makes the playlist outside them.
+     */
+    class InFolder(val names: List<String>) : kotlin.coroutines.CoroutineContext.Element {
+        companion object Key : kotlin.coroutines.CoroutineContext.Key<InFolder>
+        override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
+    }
+
     companion object {
+        /** The folders to make a playlist in; empty: at the top of the library. */
+        suspend fun folderToMakeIn(): List<String> = kotlin.coroutines.coroutineContext[InFolder]?.names.orEmpty()
+
+        /** Runs [block], a run of [job], so that a playlist it makes goes in the folder the job names. */
+        suspend fun <T> madeWhere(job: com.xlollx.songport.model.SyncJob, block: suspend () -> T): T =
+            if (job.target.folders.isEmpty() || job.target.playlistId != null) block()
+            else kotlinx.coroutines.withContext(InFolder(job.target.folders)) { block() }
+
         /** True inside [EachAdded]. */
         suspend fun wantsEachAdded(): Boolean = kotlin.coroutines.coroutineContext[EachAdded.Key] != null
 

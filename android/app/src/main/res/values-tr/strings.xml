@@ -5951,6 +5951,33 @@
     <string name="ai_songs_look_again">Önce listeleri kontrol et.</string>
     <string name="ai_songs_not_moved">Diğer listeye hiçbir şarkı eklenemedi, bu yüzden hiçbiri kaldırılmadı.</string>
     <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
+    <string name="folder_all">Tüm klasörler</string>
+    <string name="folder_full">Zaten %1$d klasörü senkronize tutuyorsun, en fazlası bu. Önce birini bırak.</string>
+    <string name="folder_kept_title">Senkronize tutulan klasörler</string>
+    <string name="folder_kept_desc">Her klasör günde bir kez okunur. Klasöre veya içindeki bir klasöre eklediğin çalma listesi de kendi senkronizasyonunu alır. Biri klasörden çıkınca hiçbir şey kaldırılmaz.</string>
+    <string name="folder_kind_new">Klasörlerindeki yeni çalma listeleri</string>
+    <string name="folder_kind_wait">Seni bekleyen yeni çalma listeleri</string>
+    <string name="folder_stop">Senkronize tutmayı bırak</string>
+    <string name="folder_stopped">“%1$s” artık senkronize tutulmuyor. Oluşturulan senkronizasyonlar kalır.</string>
+    <string name="folder_unread">%1$s bu klasör için eksik yanıt verdi. Hiçbir şey değiştirilmedi: yarın yeniden bakılacak.</string>
+    <string name="folder_wait_desc">Bu klasöre aynı anda çok sayıda çalma listesi geldi, bu yüzden hiçbiri başlatılmadı. Her biri yeni bir çalma listesine senkronize edilsin mi?</string>
+    <string name="folder_wait_yes">Senkronize et</string>
+    <string name="folder_wait_no">Olduğu gibi bırak</string>
+    <string name="transfer_folder_tick">“%1$s” içindeki tüm çalma listeleri, içindeki klasörler dahil</string>
+    <string name="transfer_folder_kept">senkronize tutuluyor</string>
+    <string name="transfer_folder_put">Aynı adlı klasörlere koy</string>
+    <string name="transfer_folder_prefix">Klasörü adın önüne yaz</string>
+    <string name="transfer_folder_prefix_desc">Örneğin: %1$s</string>
+    <string name="transfer_folder_keep">Klasörü senkronize tut</string>
+    <string name="transfer_folder_keep_desc">İşaretlediğin bir klasöre veya içindeki bir klasöre sonradan eklediğin çalma listesi de yeni bir çalma listesine senkronize edilir. Biri klasörden çıkınca hiçbir şey kaldırılmaz.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d yeni çalma listesi, kendi senkronizasyonuyla</item>
+        <item quantity="other">%1$d yeni çalma listesi, her biri kendi senkronizasyonuyla</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d yeni çalma listesi yanıtını bekliyor</item>
+        <item quantity="other">%1$d yeni çalma listesi yanıtını bekliyor</item>
+    </plurals>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
     <string name="policy_edition">Albüm baskısı</string>

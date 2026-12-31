@@ -706,7 +706,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             // What its playlist was before it, to go back to (RunUndoWeb.kt).
             json(200, JsonObject(Api.run(report) + ("before" to beforeJson(report))))
         }
-        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, rest, ::json, ::error)
+        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, query["folders"] in setOf("1", "true"), rest, ::json, ::error)
         // "Which service?": every service this server offers, with its category and other names; ?q= searches, ?category= narrows.
         rest == listOf("catalog") && method == "GET" -> json(200, catalogJson(env, query["q"], query["category"]))
         rest == listOf("services") && method == "GET" -> {

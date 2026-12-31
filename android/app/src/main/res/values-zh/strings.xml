@@ -5767,6 +5767,31 @@
     <string name="ai_songs_look_again">请先检查播放列表。</string>
     <string name="ai_songs_not_moved">没有歌曲能添加到另一个播放列表，因此未移除任何歌曲。</string>
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
+    <string name="folder_all">所有文件夹</string>
+    <string name="folder_full">你已让 %1$d 个文件夹保持同步，已达上限。请先取消一个。</string>
+    <string name="folder_kept_title">保持同步的文件夹</string>
+    <string name="folder_kept_desc">每天查看一次各文件夹。你添加到其中或其子文件夹的歌单也会有自己的同步任务。歌单离开文件夹时，不会删除任何内容。</string>
+    <string name="folder_kind_new">文件夹中的新歌单</string>
+    <string name="folder_kind_wait">等待你确认的新歌单</string>
+    <string name="folder_stop">不再保持同步</string>
+    <string name="folder_stopped">“%1$s”不再保持同步。已创建的同步任务会保留。</string>
+    <string name="folder_unread">%1$s 对此文件夹的回应不完整。未做任何更改，明天会再次查看。</string>
+    <string name="folder_wait_desc">一次有很多歌单加入此文件夹，因此都没有开始。要为每个歌单创建同步任务，同步到新歌单吗？</string>
+    <string name="folder_wait_yes">同步它们</string>
+    <string name="folder_wait_no">保持原样</string>
+    <string name="transfer_folder_tick">“%1$s”中的所有歌单，包括子文件夹</string>
+    <string name="transfer_folder_kept">保持同步中</string>
+    <string name="transfer_folder_put">放入同名文件夹</string>
+    <string name="transfer_folder_prefix">在名称前写上文件夹</string>
+    <string name="transfer_folder_prefix_desc">例如：%1$s</string>
+    <string name="transfer_folder_keep">让文件夹保持同步</string>
+    <string name="transfer_folder_keep_desc">以后添加到所选文件夹或其子文件夹的歌单，也会同步到一个新歌单。歌单离开文件夹时，不会删除任何内容。</string>
+    <plurals name="folder_new">
+        <item quantity="other">%1$d 个新歌单，各有自己的同步任务</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="other">%1$d 个新歌单等待你确认</item>
+    </plurals>
     <string name="plugins26_list_unreachable">无法连接到插件列表。请检查网络，然后刷新。</string>
     <string name="plugins26_list_refused">收到的内容不是有效的 Trackhop 插件列表，因此不会使用。请稍后再试。</string>
     <string name="policy_edition">专辑版本</string>

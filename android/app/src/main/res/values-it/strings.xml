@@ -5956,6 +5956,33 @@
     <string name="ai_songs_look_again">Prima controlla le playlist.</string>
     <string name="ai_songs_not_moved">Nessun brano è entrato nell\'altra playlist, quindi non ne è stato rimosso nessuno.</string>
     <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
+    <string name="folder_all">Tutte le cartelle</string>
+    <string name="folder_full">Tieni già sincronizzate %1$d cartelle, il massimo. Prima togline una.</string>
+    <string name="folder_kept_title">Cartelle tenute sincronizzate</string>
+    <string name="folder_kept_desc">Una volta al giorno ogni cartella viene letta. Una playlist che hai aggiunto lì, o in una cartella al suo interno, riceve anche lei la sua sync. Se una esce dalla cartella non viene tolto niente.</string>
+    <string name="folder_kind_new">Playlist nuove nelle tue cartelle</string>
+    <string name="folder_kind_wait">Playlist nuove che ti aspettano</string>
+    <string name="folder_stop">Non tenerla più sincronizzata</string>
+    <string name="folder_stopped">“%1$s” non è più tenuta sincronizzata. Le sync già create restano.</string>
+    <string name="folder_unread">%1$s ha dato una risposta incompleta su questa cartella. Non è cambiato niente: domani si guarda di nuovo.</string>
+    <string name="folder_wait_desc">In questa cartella sono arrivate molte playlist insieme, quindi non ne è partita nessuna. Vuoi che ognuna abbia la sua sync, verso una playlist nuova?</string>
+    <string name="folder_wait_yes">Sincronizzale</string>
+    <string name="folder_wait_no">Lasciale stare</string>
+    <string name="transfer_folder_tick">Tutte le playlist di “%1$s”, comprese le cartelle al suo interno</string>
+    <string name="transfer_folder_kept">tenuta sincronizzata</string>
+    <string name="transfer_folder_put">Mettile in cartelle con gli stessi nomi</string>
+    <string name="transfer_folder_prefix">Scrivi la cartella prima del nome</string>
+    <string name="transfer_folder_prefix_desc">Per esempio: %1$s</string>
+    <string name="transfer_folder_keep">Tieni sincronizzata la cartella</string>
+    <string name="transfer_folder_keep_desc">Una playlist che aggiungi più avanti a una cartella spuntata, o a una al suo interno, riceve anche lei la sua sync, verso una playlist nuova. Se una esce dalla cartella non viene tolto niente.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d playlist nuova, con la sua sync</item>
+        <item quantity="other">%1$d playlist nuove, ognuna con la sua sync</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d playlist nuova aspetta la tua risposta</item>
+        <item quantity="other">%1$d playlist nuove aspettano la tua risposta</item>
+    </plurals>
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
     <string name="policy_edition">Edizione dell\'album</string>

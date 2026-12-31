@@ -58,7 +58,11 @@ object PlaylistNotices {
         /** Songs the service put in the place of the ones that were chosen: [Entry.pairs]. */
         SWAPPED(true),
         /** Songs that are no longer there, or no longer play: [Entry.went]. */
-        GONE(true);
+        GONE(true),
+        /** Playlists that came to a folder kept in sync ([FolderSyncs]) and got a sync each: [Entry.came], as titles. The entry's playlist is the folder. */
+        FOLDER(false),
+        /** Playlists of such a folder that wait for a yes, too many to start by themselves: [Entry.came] too. */
+        FOLDER_ASK(true);
 
         val key: String get() = name.lowercase()
         companion object { fun of(key: String?): Kind? = entries.firstOrNull { it.key == key?.lowercase() } }
@@ -190,6 +194,8 @@ object PlaylistNotices {
             Kind.WATCHED -> s.watchNotices
             // The weekly look for songs that no longer play, as it was before this list: who had it on keeps it on.
             Kind.SWAPPED, Kind.GONE -> s.unplayableCheck
+            // Asked for when the folder was chosen: "told to the person" is part of it.
+            Kind.FOLDER, Kind.FOLDER_ASK -> true
         }
     }
 
@@ -217,6 +223,8 @@ object PlaylistNotices {
         Kind.WATCHED -> listOf("notices_new" to n.came, "notices_went" to n.went)
         Kind.SWAPPED -> listOf("notices_swapped" to n.pairs)
         Kind.GONE -> listOf("notices_gone" to n.went)
+        Kind.FOLDER -> listOf("folder_new" to n.came)
+        Kind.FOLDER_ASK -> listOf("folder_wait" to n.came)
     }.filter { it.second > 0 }.map { (name, count) -> env.plural(name, count, count) }
 
     /** Nobody is told anything at night: it waits for the morning. */

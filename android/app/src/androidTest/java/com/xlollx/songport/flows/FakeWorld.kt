@@ -98,8 +98,13 @@ object FakeWorld {
     /** What a personal server counted ([FakeProvider.topPlays]). */
     @Volatile var plays: List<com.xlollx.songport.sync.Listening.Play> = emptyList()
 
+    /** The folders Spotify's playlists are in, by playlist id; Deezer then makes folders, and [madeIn] says which each new playlist went in. */
+    val folders = ConcurrentHashMap<String, List<com.xlollx.songport.model.PlaylistFolder>>()
+    val madeIn = ConcurrentHashMap<String, List<String>>()
+
     fun reset() {
         plays = emptyList(); extra.clear(); visible.clear()
+        folders.clear(); madeIn.clear(); com.xlollx.songport.ui.FolderShelf.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; describes = false; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
         playlists["spotify"] = mutableListOf(
@@ -204,6 +209,9 @@ class FakeProvider(
     override fun supportsLibrary(playlistId: String?, asTarget: Boolean): Boolean =
         if (playlistId == MusicProvider.PODCASTS_ID && asTarget) false else super.supportsLibrary(playlistId, asTarget)
     override fun libraryIsV2(playlistId: String, asTarget: Boolean): Boolean = playlistId == MusicProvider.PODCASTS_ID
+    override val readsFolders: Boolean get() = serviceId == "spotify" && FakeWorld.folders.isNotEmpty()
+    override suspend fun playlistFolders(ctx: Env) = MusicProvider.FolderMap(FakeWorld.folders.toMap())
+    override val makesFolders: Boolean get() = serviceId == "deezer" && FakeWorld.folders.isNotEmpty()
     override val canSetCover: Boolean get() = covers
     override suspend fun setPlaylistCover(ctx: Env, playlistId: String, jpeg: ByteArray) { FakeWorld.coversSet += id to playlistId }
     /** Jellyfin takes lyrics through its API (Tools › Synced lyrics, from 1.18). */
@@ -288,6 +296,7 @@ class FakeProvider(
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val p = FakeWorld.FakePlaylist("new-" + System.nanoTime(), name, mutableListOf())
         synchronized(FakeWorld) { own() += p }
+        FakeWorld.madeIn[name] = MusicProvider.folderToMakeIn()
         return Playlist(p.id, p.name, 0)
     }
 

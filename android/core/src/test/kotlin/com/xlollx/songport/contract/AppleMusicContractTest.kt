@@ -94,6 +94,55 @@ class AppleMusicContractTest : ContractTest() {
         assertEquals(LONG, r.jsonBody()["attributes"]["description"].str)
     }
 
+    private fun folder(id: String, name: String) = """{"id":"$id","type":"library-playlist-folders","attributes":{"name":${q(name)}}}"""
+    private fun list(id: String) = """{"id":"$id","type":"library-playlists","attributes":{"name":"x"}}"""
+    private val children = "/v1/me/library/playlist-folders/%s/children"
+
+    /** "Get a Library Playlist Folder's Relationship": the folders inside folders too, each read once, page after page. */
+    @Test fun foldersAreReadFromTheTopDown() = runBlocking {
+        json("""{"next":"/v1/me/library/playlist-folders/p.playlistsroot/children?offset=2","data":[${list("p.top")},${folder("p.ROCK", UNICODE)}],"meta":{"total":3}}""")
+        json("""{"data":[${folder("p.EMPTY", "Empty")}],"meta":{"total":3}}""")
+        json("""{"data":[${list("p.1")},${folder("p.90S", "90s")}]}""")
+        json("""{"data":[${list("p.2")},${folder("p.ROCK", "a loop")}]}""")
+        json("""{"data":[]}""")
+        val map = am.playlistFolders(env)
+        assertEquals(mapOf("p.1" to listOf(UNICODE), "p.2" to listOf(UNICODE, "90s")), map.of.mapValues { (_, l) -> l.map { it.name } })
+        assertTrue(map.whole)
+        val r = next(); assertCall(r, "GET", api, children.format("p.playlistsroot")); assertEquals("100", r.query("limit"))
+        assertEquals("2", next().query("offset"))
+        assertCall(next(), "GET", api, children.format("p.ROCK")); assertCall(next(), "GET", api, children.format("p.90S")); assertCall(next(), "GET", api, children.format("p.EMPTY"))
+        noMoreRequests()
+    }
+
+    private suspend fun createIn(vararg names: String) = kotlinx.coroutines.withContext(MusicProvider.InFolder(names.toList())) { am.createPlaylist(env, "Gym", "") }
+    private val made = """{"data":[{"id":"p.NEW","type":"library-playlists"}]}"""
+
+    /** The folder that is there is used, the one missing is made inside it, and once: Apple lists it only after a while. */
+    @Test fun aPlaylistIsMadeInItsFolderAndTheFolderOnce() = runBlocking {
+        json("""{"data":[${list("p.1")},${folder("p.ROCK", "rock")}]}"""); json("""{"data":[]}"""); json("""{"data":[${folder("p.90S", "90s")}]}""", 201); json(made, 201)
+        assertEquals("p.NEW", createIn("Rock", "90s").id)
+        assertCall(next(), "GET", api, children.format("p.playlistsroot")); assertCall(next(), "GET", api, children.format("p.ROCK"))
+        val f = next(); assertCall(f, "POST", api, "/v1/me/library/playlist-folders")
+        assertEquals("90s", f.jsonBody()["attributes"]["name"].str)
+        assertEquals("p.ROCK" to "library-playlist-folders", f.jsonBody()["relationships"]["parent"]["data"].arr.single().let { it["id"].str to it["type"].str })
+        val p = next(); assertCall(p, "POST", api, "/v1/me/library/playlists")
+        assertEquals("p.90S" to "library-playlist-folders", p.jsonBody()["relationships"]["parent"]["data"].arr.single().let { it["id"].str to it["type"].str })
+        json("""{"data":[${folder("p.ROCK", "rock")}]}"""); json("""{"data":[]}"""); json(made, 201)
+        createIn("Rock", "90s")
+        repeat(2) { next() }
+        assertEquals("p.90S", next().jsonBody()["relationships"]["parent"]["data"][0]["id"].str)
+        noMoreRequests()
+    }
+
+    /** Apple says no to a folder: the playlist is made all the same, as before there were folders. */
+    @Test fun aRefusedFolderLeavesThePlaylistOutsideIt() = runBlocking {
+        json("""{"data":[]}"""); json("""{"errors":[{"detail":"no"}]}""", 400); json(made, 201)
+        assertEquals("p.NEW", createIn("Rock").id)
+        repeat(2) { next() }
+        val p = next(); assertCall(p, "POST", api, "/v1/me/library/playlists"); assertNull(p.jsonBody()["relationships"])
+        noMoreRequests()
+    }
+
     @Test fun removeRenameDeleteAreRefusedWithoutARequest() = runBlocking {
         for (call in listOf<suspend () -> Unit>(
             { am.removeTracks(env, "p.X", listOf(Track("1", "a"))) },
