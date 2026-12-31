@@ -21,7 +21,7 @@ object LibraryStars {
 
     /** The services the stars can go to: signed in and taking ratings (Navidrome and the other Subsonic servers). */
     fun targets(env: Env, connectors: List<MusicProvider>): List<MusicProvider> =
-        connectors.filter { RatingWriter.of(it) != null && it.id != LocalFilesProvider.id && runCatching { it.isConnected(env) }.getOrDefault(false) }
+        connectors.filter { RatingWriter.of(it) != null && com.xlollx.songport.providers.NewWrites.allowed(env, it) && it.id != LocalFilesProvider.id && runCatching { it.isConnected(env) }.getOrDefault(false) }
 
     /** Whether there is anything to copy from: at least one File playlist. */
     fun hasFiles(env: Env): Boolean =

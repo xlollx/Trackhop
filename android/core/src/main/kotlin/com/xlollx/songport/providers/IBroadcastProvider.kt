@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap
  * albums and followed artists the ones with five stars (as on Plex). Writing them was never tried on
  * a real account: it waits for the person ([NewWrites]).
  */
-class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
+class IBroadcastProvider(override val slot: String = "") : OAuthProvider(), RatingWriter {
     override val serviceId = SERVICE
     override val displayName = "iBroadcast"
     override val route: MusicProvider.Route? get() = MusicProvider.Route.OFFICIAL
@@ -148,7 +148,7 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
     /** [ratings]: what each song, album and artist is rated (0 to 5), by [Rated]'s key. */
     internal class Library(
         val tracks: Map<String, Track>, val playlists: Map<String, PlaylistRow>,
-        val albums: Map<String, Track>, val artists: Map<String, Track>, val ratings: Map<String, Int>,
+        val albums: Map<String, Track>, val artists: Map<String, Track>, val ratings: MutableMap<String, Int>,
     ) {
         fun of(kind: Rated): Map<String, Track> = when (kind) { Rated.TRACK -> tracks; Rated.ALBUM -> albums; Rated.ARTIST -> artists }
         fun rating(kind: Rated, id: String): Int = ratings[kind.key(id)] ?: 0
@@ -176,7 +176,7 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
 
     internal fun parseLibrary(root: JsonElement?): Library {
         val j = root["library"] ?: root
-        val ratings = HashMap<String, Int>()
+        val ratings = java.util.concurrent.ConcurrentHashMap<String, Int>()
         fun rated(kind: Rated, id: String, t: Table, r: List<JsonElement>) { t.field(r, "rating").int?.takeIf { it > 0 }?.let { ratings[kind.key(id)] = it } }
         val ars = table(j["artists"])
         val artists = ars.rows.mapValues { (_, r) -> ars.field(r, "name").str.orEmpty() }
@@ -194,6 +194,7 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
                 title = tt.field(r, "title").str.orEmpty(),
                 artists = listOfNotNull(artist),
                 album = albums[tt.field(r, "album_id").str].orEmpty(),
+                albumId = tt.field(r, "album_id").str,
                 durationMs = (tt.field(r, "length").long ?: 0) * 1000,
                 year = tt.field(r, "year").int ?: 0,
                 addedAt = Durations.parseInstant(tt.field(r, "uploaded_on").str),
@@ -241,6 +242,10 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     private fun forget(ctx: Env) { cache.remove(ctx.dataDir.absolutePath + "|" + id) }
+    /** The kept library knows what was just rated: read again after each rating, a big one would be downloaded hundreds of times. */
+    private fun rated(ctx: Env, kind: Rated, itemId: String, rating: Int) {
+        cache[ctx.dataDir.absolutePath + "|" + id]?.second?.ratings?.let { if (rating > 0) it[kind.key(itemId)] = rating else it.remove(kind.key(itemId)) }
+    }
 
     override suspend fun playlists(ctx: Env): List<Playlist> =
         library(ctx, LISTING_MS).playlists.values.map {
@@ -296,13 +301,16 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
     // ---- likes: a rating of five
 
     /** What Trackhop rated five on this account, each with the rating it had before: `track:123=0`, one a line. */
-    private fun given(ctx: Env): MutableMap<String, Int> = ctx.keyValues(GIVEN)[id].orEmpty().lines().filter { '=' in it }
+    private fun given(ctx: Env): MutableMap<String, Int> = marks(ctx, GIVEN)
+    private fun saveGiven(ctx: Env, given: Map<String, Int>) = saveMarks(ctx, GIVEN, given)
+
+    private fun marks(ctx: Env, store: String): MutableMap<String, Int> = ctx.keyValues(store)[id].orEmpty().lines().filter { '=' in it }
         .associateTo(LinkedHashMap()) { it.substringBefore('=') to (it.substringAfter('=').toIntOrNull() ?: 0) }
-    private fun saveGiven(ctx: Env, given: Map<String, Int>) { ctx.keyValues(GIVEN)[id] = given.entries.joinToString("\n") { "${it.key}=${it.value}" } }
+    private fun saveMarks(ctx: Env, store: String, marks: Map<String, Int>) { ctx.keyValues(store)[id] = marks.entries.joinToString("\n") { "${it.key}=${it.value}" } }
 
     private suspend fun rate(ctx: Env, kind: Rated, itemId: String, rating: Int) {
         call(ctx, API, kind.mode, mapOf(kind.field to (itemId.toLongOrNull() ?: throw ProviderException("$displayName: ${kind.name.lowercase()} not found")), "rating" to rating))
-        forget(ctx)
+        rated(ctx, kind, itemId, rating)
     }
 
     private suspend fun freshLibrary(ctx: Env): Library = kotlinx.coroutines.withContext(MusicProvider.FreshRead) { library(ctx) }
@@ -341,6 +349,32 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         }
         if (kept.isNotEmpty()) ctx.log(id, "${kept.size} like(s) given outside Trackhop left as they are")
         return kept
+    }
+
+    // ---- star ratings (RatingWriter)
+
+    override val keepsStars: Boolean get() = true
+
+    /** A song has no stars here, only a thumb: five stars are the thumbs up, fewer have no place and are left out. */
+    override suspend fun setSongRating(ctx: Env, songId: String, stars: Int): Boolean = stars >= LOVED && setStars(ctx, Rated.TRACK, songId, LOVED)
+    override suspend fun albumRating(ctx: Env, albumId: String): Int = library(ctx).rating(Rated.ALBUM, albumId)
+    override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int): Boolean = setStars(ctx, Rated.ALBUM, albumId, stars.coerceIn(1, 5))
+    override suspend fun song(ctx: Env, songId: String): Track? = library(ctx).tracks[songId]
+
+    /** As on Plex: a rating the person gave stays unless they chose otherwise for this account ([RatingWriter.replaces]); one of Trackhop's, unchanged since, follows the source. */
+    private suspend fun setStars(ctx: Env, kind: Rated, itemId: String, stars: Int): Boolean {
+        NewWrites.check(ctx, this)
+        val now = library(ctx).rating(kind, itemId)
+        if (now == stars) return false
+        val key = kind.key(itemId)
+        val given = marks(ctx, STARS)
+        if (now > 0 && given[key] != now && !RatingWriter.replaces(ctx.store.data, this)) return false
+        rate(ctx, kind, itemId, stars)
+        given[key] = stars
+        saveMarks(ctx, STARS, given)
+        // No longer a like of Trackhop's: taking the like away must not clear these stars.
+        given(ctx).let { if (it.remove(key) != null) saveGiven(ctx, it) }
+        return true
     }
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
@@ -411,6 +445,8 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         /** A thumbs up, and an album's or an artist's five stars. */
         private const val LOVED = 5
         private const val GIVEN = "ibroadcast_liked"
+        /** The stars Trackhop gave, by the same keys: told from the person's own. */
+        private const val STARS = "ibroadcast_stars"
         private val cache = ConcurrentHashMap<String, Pair<Long, Library>>()
 
         /** For tests: the time the age of a kept library is told by. */

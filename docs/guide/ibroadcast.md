@@ -47,6 +47,10 @@ Once it is on, a liked song gets a thumbs up, an album or an artist five stars, 
 locker. The rating it had before is kept on this device: when the like goes away in a mirror sync, that rating
 comes back. What you had liked yourself on iBroadcast is never taken away. Start with a few songs, and tell us how it went.
 
+**Copy star ratings** in a sync's options (and *Copy stars for the whole library*) follows the same switch: albums get
+the stars as they are; a song gets a thumbs up for five stars and nothing for fewer, because iBroadcast rates songs
+with thumbs only. What you rated yourself stays.
+
 iBroadcast has no search call, so Trackhop reads your whole library once (kept for a minute) and looks songs up
 in it by title and artist. A very large locker takes a moment on the first read of a run.
 

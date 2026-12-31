@@ -10,6 +10,7 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.IBroadcastProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.NewWrites
+import com.xlollx.songport.providers.RatingWriter
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.ServiceCatalog
 import com.xlollx.songport.providers.Why
@@ -310,6 +311,26 @@ class IBroadcastContractTest : ContractTest() {
         json(rated(album = 4))
         assertEquals(emptySet<String>(), ib.removeTracksReportingKept(env, MusicProvider.ALBUMS_ID, listOf(Track(id = "78903104", title = "Teatro d'ira", kind = Track.KIND_ALBUM))))
         next(); noMoreRequests()
+    }
+
+    @Test fun starsOnAlbumsAndAThumbsUpForFiveOnASong() = runBlocking {
+        assertEquals("new_writes_off(iBroadcast)", runCatching { ib.setAlbumRating(env, "78903104", 4) }.exceptionOrNull()?.message)
+        NewWrites.allow(env, ib, true)
+        json(rated(second = 0, album = 0)); json(ok); json(ok)
+        assertEquals("78903104", ib.song(env, "211504301")!!.albumId)
+        assertFalse("four stars are no thumbs up", ib.setSongRating(env, "211504301", 4))
+        assertTrue(ib.setSongRating(env, "211504301", 5))
+        assertTrue(ib.setAlbumRating(env, "78903104", 4))
+        assertEquals(4, ib.albumRating(env, "78903104"))
+        // The person's own five stars stay, until they say otherwise; the library was read once for all of this.
+        assertFalse(ib.setAlbumRating(env, "78903103", 2))
+        next()
+        next().jsonBody().let { assertEquals(listOf("ratetrack", "5"), listOf(it["mode"].str, it["rating"].toString())) }
+        next().jsonBody().let { assertEquals(listOf("ratealbum", "4"), listOf(it["mode"].str, it["rating"].toString())) }
+        noMoreRequests()
+        env.store.update { RatingWriter.replaces(it, ib, true) }
+        json(ok)
+        assertTrue(ib.setAlbumRating(env, "78903103", 2))
     }
 
     @Test fun searchesTheLibraryByTitleThenArtist() = runBlocking {

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
@@ -1159,16 +1158,9 @@ private fun NewWritesSection(p: MusicProvider) {
     val env = LocalContext.current.env
     var on by remember(p.id) { mutableStateOf(com.xlollx.songport.providers.NewWrites.allowed(env, p)) }
     Spacer(Modifier.height(10.dp))
-    Row(
-        Modifier.fillMaxWidth().toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { on = it; com.xlollx.songport.providers.NewWrites.allow(env, p, it) },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.new_writes_title, p.displayName), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.new_writes_note, p.displayName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(8.dp))
-        androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
+    SwitchRow(stringResource(R.string.new_writes_title, p.displayName), stringResource(R.string.new_writes_note, p.displayName), on) {
+        on = it
+        com.xlollx.songport.providers.NewWrites.allow(env, p, it)
     }
 }
 
