@@ -671,8 +671,10 @@ private fun MainScreen(
     var howToOpen by rememberSaveable { mutableStateOf(false) }
     var transferOpen by rememberSaveable { mutableStateOf(false) }
     // The link of somebody's profile, from the news page or another app: the same page, with the playlists of that profile.
+    // Taken from the link once: this screen keeps it, turned or not, and another start of the app does not open it again.
     val profileAsked by com.xlollx.songport.ui.ProfileAsked.ref.collectAsState()
-    LaunchedEffect(profileAsked) { if (profileAsked != null) transferOpen = true }
+    var profileOf by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(profileAsked) { profileAsked?.let { profileOf = it.service + ":" + it.id; transferOpen = true; com.xlollx.songport.ui.ProfileAsked.ref.value = null } }
     // "Trackhop in numbers", from the Tools list or the Syncs header.
     var statsOpen by rememberSaveable { mutableStateOf(false) }
     var backupOpen by rememberSaveable { mutableStateOf(false) }
@@ -1283,8 +1285,8 @@ private fun MainScreen(
                 top == com.xlollx.songport.ui.Page.SCAN && scan != null -> ({ LibraryScanScreen(scan) { scanProvider = null } })
                 top == com.xlollx.songport.ui.Page.UNPLAYABLE && unplayable != null -> ({ UnplayableScreen(unplayable, unplayableList) { unplayableProvider = null; unplayablePlaylist = null } })
                 top == com.xlollx.songport.ui.Page.TRANSFER -> ({
-                    val shut = { transferOpen = false; com.xlollx.songport.ui.ProfileAsked.ref.value = null }
-                    TransferScreen(onClose = shut, onDone = { shut(); goTo(MainActivity.TAB_SYNCS) }, profile = profileAsked)
+                    val shut = { transferOpen = false; profileOf = null }
+                    TransferScreen(onClose = shut, onDone = { shut(); goTo(MainActivity.TAB_SYNCS) }, profile = remember(profileOf) { profileOf?.let { com.xlollx.songport.sync.PublicProfiles.Ref(it.substringBefore(':'), it.substringAfter(':')) } })
                 })
                 top == com.xlollx.songport.ui.Page.STATS -> ({ com.xlollx.songport.ui.StatsScreen(data, onClose = { statsOpen = false }) })
                 top == com.xlollx.songport.ui.Page.BACKUP -> ({ com.xlollx.songport.ui.BackupScreen(onClose = { backupOpen = false }) })
