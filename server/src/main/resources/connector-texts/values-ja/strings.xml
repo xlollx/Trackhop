@@ -1895,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">ウェブの提供元からのプレイリスト、リンク、検索。</string>
     <string name="web_none_installed">インストールなし。</string>
     <string name="web_installed">%1$s 件インストール済み。</string>
-    <string name="web_trackhop_community">Trackhop コミュニティ</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Plex サーバーからの音の似たミックスと旅</string>
     <string name="web_songs_that_sound_like_one_you">Plex サーバーの音の分析から、選んだ曲に似た曲や、ある曲から別の曲への旅を作ります。プレイリストをサーバーのユーザーにコピーすることもできます。</string>
     <string name="web_connect_a_plex_server_first">先に Plex サーバーを接続してください（サービス）。</string>
@@ -2175,6 +2174,9 @@
     <string name="web_fwatch_minute">1分ごとに確認します。</string>
     <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
     <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
+    <string name="web_event_signin_expired">サインインの期限が切れた</string>
+    <string name="web_event_removals_held">削除が確認を待っている</string>
+    <string name="web_event_songs_notfound">初めて見つからない曲が出た</string>
     <string name="web_welcome_bring">すでに別の場所でTrackhopをお使いですか？設定を持ち込めます</string>
     <string name="web_howto_connect">「%1$s」で、音楽があるサービスを追加してログインします。必要なものはそれぞれの画面に書かれています。サービス自身のログインページがあれば、そこでログインします。</string>
     <string name="web_howto_target">• 同期先：サービスと、そこにある新しいプレイリストまたは既存のプレイリスト。File はリストを Trackhop 内に保存します。</string>

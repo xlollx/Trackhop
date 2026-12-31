@@ -153,9 +153,10 @@ class MultiUserTest {
         try { oneMorePersonIsNoticed(); assertTrue(File(data, "several-people").exists()) } finally { showPlugins(null); ServerPlugins.testCatalog = null }
     }
 
-    /** As every build is today: the same answers, and nothing of it in the data folder. */
+    /** The same answers, and nothing of it in the data folder. */
     @Test fun withPluginsOffNothingIsWrittenAboutHowManyPeopleThereAre() {
-        oneMorePersonIsNoticed()
+        showPlugins(false)
+        try { oneMorePersonIsNoticed() } finally { showPlugins(null) }
         assertFalse(File(data, "several-people").exists())
         assertFalse(File(data, "plugins").exists() || File(data, "plugin-registry").exists())
     }
@@ -163,12 +164,13 @@ class MultiUserTest {
     /** Nor is it looked at: neither for a line of the admin's log nor when a Trackhop starts. */
     @Test fun withPluginsOffNobodyAsksHowManyPeopleThereAre() {
         val asked = java.util.concurrent.atomic.AtomicInteger()
+        showPlugins(false)
         MultiUser.others = MultiUser.others!!.first to { asked.incrementAndGet(); true }
         assertEquals(401, post("/login", mapOf("user" to "nobody", "password" to "x")).statusCode())
         val app = launch(Config(mapOf("SONGPORT_DATA" to tmp.newFolder("alone").path, "SONGPORT_PORT" to "0")), Html.Edition.SERVER)
         val others = MultiUser.others
         MultiUser.others = app.env.dataDir to { asked.incrementAndGet(); true }
-        try { app.started(false, 0) } finally { app.stop() }
+        try { app.started(false, 0) } finally { app.stop(); showPlugins(null) }
         assertEquals(0, asked.get())
         MultiUser.others = others
         showPlugins(true)

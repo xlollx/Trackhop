@@ -1886,7 +1886,6 @@
     <string name="web_playlists_links_and_search_from">Playlists, links and search from sources on the web.</string>
     <string name="web_none_installed">None installed.</string>
     <string name="web_installed">%1$s installed.</string>
-    <string name="web_trackhop_community">Trackhop Community</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Sonic mixes and journeys from your Plex server</string>
     <string name="web_songs_that_sound_like_one_you">Songs that sound like one you pick, or a journey from one song to another, from your Plex server\'s sonic analysis. Also: copy a playlist to a user of the server.</string>
     <string name="web_connect_a_plex_server_first">Connect a Plex server first (Services).</string>
@@ -2175,6 +2174,9 @@
     <string name="web_fwatch_minute">Looked at every minute.</string>
     <string name="web_fwatch_own_folder">The server is shared: use a folder of your own, named like your user name, such as /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop installed with Flatpak does not see %1$s. If the folder is there, open it to Trackhop, only for reading, with this command, then start Trackhop again: %2$s</string>
+    <string name="web_event_signin_expired">A sign-in has expired</string>
+    <string name="web_event_removals_held">Removals wait for your confirmation</string>
+    <string name="web_event_songs_notfound">Songs are not found for the first time</string>
     <string name="web_welcome_bring">Already use Trackhop somewhere else? Bring your set-up</string>
     <string name="web_howto_connect">In %1$s, add the service your music is on and sign in. Each one says there what it needs; wherever a service has a sign-in page of its own, you use that.</string>
     <string name="web_howto_target">• Target: a service, and a new or existing playlist there. File keeps the list inside Trackhop.</string>

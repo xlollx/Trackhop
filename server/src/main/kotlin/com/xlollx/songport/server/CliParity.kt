@@ -86,13 +86,15 @@ internal class CliParity(private val c: CliCommands) {
                 "timemachine",
                 "timemachine keep 0|30|90|365",
                 "timemachine show <service> <playlist> [<version> [--compare now|<version>]]",
-                "timemachine restore <service> <playlist> <version> missing|copy|exact [--wait]",
+                "timemachine restore <service> <playlist> <version> missing|copy|exact [--pause] [--wait]",
+                "timemachine before <run> [--restore [--pause] [--wait]]",
                 "timemachine forget <service> <playlist>",
             ), "how playlists were at earlier dates, and the way back",
                 "Versions are noted as syncs, copies and backups read the playlists; nothing is asked of the services for it. show without a\n" +
                     "version lists them; with one, its songs, or with --compare what left and came since. restore: missing adds the songs that left,\n" +
-                    "copy makes a new private playlist as it was, exact makes the playlist itself what it was. keep: days (0: off, deletes them).",
-                listOf("keep", "show", "restore", "forget")),
+                    "copy makes a new private playlist as it was, exact makes the playlist itself what it was. before: a playlist as it was just before a run (its id: trackhop runs --json), and what\n" +
+                    "--restore would add and remove. --pause turns off first the scheduled syncs that would undo it. keep: days (0: off, deletes them).",
+                listOf("keep", "show", "restore", "before", "forget")),
             Cli.Cmd("rules", "Services and playlists", listOf(
                 "rules",
                 "rules show <rules>",
@@ -219,7 +221,7 @@ internal class CliParity(private val c: CliCommands) {
         )
 
         val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "again")
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "again", "pause", "restore")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -512,7 +514,7 @@ internal class CliParity(private val c: CliCommands) {
     // ------------------------------------------------------------------ the time machine
 
     private fun timeMachine(p: List<String>, o: Cli.Opts): Int {
-        fun usage(): Nothing = throw Cli.Failure(2, "usage: trackhop timemachine [keep|show|restore|forget] (trackhop help timemachine)")
+        fun usage(): Nothing = throw Cli.Failure(2, "usage: trackhop timemachine [keep|show|restore|before|forget] (trackhop help timemachine)")
         /** The playlist by name or id among those with versions: it may be gone from its service. */
         fun path(): String {
             if (p.size < 3) usage()
@@ -559,9 +561,29 @@ internal class CliParity(private val c: CliCommands) {
             }
             "restore" -> {
                 if (p.size < 5) throw Cli.Failure(2, "usage: trackhop timemachine restore <service> <playlist> <version> missing|copy|exact")
-                val r = api.post("${path()}/${enc(p[3])}/restore", buildJsonObject { put("how", p[4]) }).jsonObject
+                val r = api.post("${path()}/${enc(p[3])}/restore", buildJsonObject { put("how", p[4]); if (o.has("pause")) put("pause", true) }).jsonObject
                 if (o.has("wait")) return waitTask(r.s("task"), "Going back")
                 if (c.asJson) print(r) else out.println("Going back: trackhop task ${r.s("task")} shows how it went.")
+            }
+            "before" -> {
+                val run = api.get("runs/${enc(p.getOrNull(1) ?: usage())}").jsonObject
+                val b = run["before"] as? JsonObject ?: throw Cli.Failure(1, "nothing to go back to: that run changed no song, or no version from before it is kept")
+                if (b.n("unread") > 0) c.err?.println("That run did not see the whole playlist (${b.n("unread")} songs it could not read), so it kept no copy of it.")
+                val version = b["version"]?.str() ?: throw Cli.Failure(1, "no older version is kept either")
+                val at = "timemachine/${enc(b.s("service"))}/${enc(b.s("playlist"))}/${enc(version)}"
+                val r = api.get("$at?with=now").jsonObject
+                if (!o.has("restore")) {
+                    if (c.asJson) return print(JsonObject(r + ("before" to b))).let { 0 }
+                    out.println("${date(b.l("at"))}: ${b.n("tracks")} tracks" + if (b.b("exact")) ", just before that run" else ", the nearest version kept")
+                    r["problem"]?.str()?.let { out.println(it) }
+                    songs("Would be put back", r.list("leftSince")); songs("Would be taken out", r.list("cameSince"))
+                }
+                val next = r.list("nextRuns")
+                next.forEach { c.err?.println("The sync \"${it.s("sync")}\" " + when (it.s("effect")) { "again" -> "would make the same changes again"; "both" -> "would bring back what is taken out, and give the others what is put back"; else -> "would take the same songs out of the playlist it copies to" } + if (it.b("scheduled")) " at its next run." else " when you start it.") }
+                if (!o.has("restore")) return 0
+                val t = api.post("$at/restore", buildJsonObject { put("how", "exact"); put("seen", r.s("seen")); if (o.has("pause")) put("pause", true) }).jsonObject
+                if (o.has("wait")) return waitTask(t.s("task"), "Going back")
+                if (c.asJson) print(t) else out.println("Going back: trackhop task ${t.s("task")} shows how it went.")
             }
             "forget" -> { val r = api.send("DELETE", path()); if (c.asJson) print(r) else out.println("Forgotten.") }
             else -> usage()

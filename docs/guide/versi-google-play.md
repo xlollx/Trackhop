@@ -14,7 +14,7 @@ Trackhop dari Google Play hanya memakai antarmuka resmi layanan. Sebagian memint
 
 ## Sebelum mulai
 
-Login cepat memakai antarmuka web yang sama dengan pemutar web layanan, bukan API resminya. Ini bertentangan dengan ketentuan penggunaan layanan tersebut, bisa berhenti berfungsi ketika layanan mengubah sesuatu, dan dalam kasus terburuk layanan bisa membatasi akun yang Anda pakai untuk login. Kata sandi hanya diketik di halaman layanan dan tidak pernah disimpan. Selengkapnya: [Connector plugins](/plugins) (dalam bahasa Inggris).
+Login cepat memakai antarmuka web yang sama dengan pemutar web layanan, bukan API resminya. Ini bertentangan dengan ketentuan penggunaan layanan tersebut, bisa berhenti berfungsi ketika layanan mengubah sesuatu, dan dalam kasus terburuk layanan bisa membatasi akun yang Anda pakai untuk login. Kata sandi hanya diketik di halaman layanan dan tidak pernah disimpan. Selengkapnya: [Connector plugins](/plugin-interface) (dalam bahasa Inggris).
 
 ## 1. Unduh
 

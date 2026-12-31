@@ -14,7 +14,7 @@ Google Play'deki Trackhop yalnızca servislerin resmi arayüzlerini kullanır. B
 
 ## Başlamadan önce
 
-Hızlı giriş, servislerin resmi API'lerini değil, kendi web oynatıcılarının kullandığı arayüzleri kullanır. Bu, o servislerin kullanım koşullarına aykırıdır, bir servis bir şeyi değiştirdiğinde çalışmayabilir ve en kötü durumda servis, giriş yaptığınız hesabı kısıtlayabilir. Şifreniz yalnızca servisin sayfasında yazılır ve asla saklanmaz. Ayrıntılar: [Connector plugins](/plugins) (İngilizce).
+Hızlı giriş, servislerin resmi API'lerini değil, kendi web oynatıcılarının kullandığı arayüzleri kullanır. Bu, o servislerin kullanım koşullarına aykırıdır, bir servis bir şeyi değiştirdiğinde çalışmayabilir ve en kötü durumda servis, giriş yaptığınız hesabı kısıtlayabilir. Şifreniz yalnızca servisin sayfasında yazılır ve asla saklanmaz. Ayrıntılar: [Connector plugins](/plugin-interface) (İngilizce).
 
 ## 1. İndirin
 

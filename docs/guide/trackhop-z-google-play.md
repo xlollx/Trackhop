@@ -14,7 +14,7 @@ Trackhop z Google Play używa tylko oficjalnych interfejsów serwisów. Niektór
 
 ## Zanim zaczniesz
 
-Szybkie logowanie korzysta z tych samych interfejsów internetowych co odtwarzacze serwisów, a nie z ich oficjalnych API. Jest to niezgodne z warunkami korzystania z tych serwisów, może przestać działać, gdy serwis coś zmieni, a w najgorszym razie serwis może ograniczyć konto, na które się logujesz. Hasło wpisujesz tylko na stronie serwisu i nigdy nie jest zapisywane. Więcej: [Connector plugins](/plugins) (po angielsku).
+Szybkie logowanie korzysta z tych samych interfejsów internetowych co odtwarzacze serwisów, a nie z ich oficjalnych API. Jest to niezgodne z warunkami korzystania z tych serwisów, może przestać działać, gdy serwis coś zmieni, a w najgorszym razie serwis może ograniczyć konto, na które się logujesz. Hasło wpisujesz tylko na stronie serwisu i nigdy nie jest zapisywane. Więcej: [Connector plugins](/plugin-interface) (po angielsku).
 
 ## 1. Pobierz
 

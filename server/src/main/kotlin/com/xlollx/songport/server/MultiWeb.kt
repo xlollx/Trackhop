@@ -985,11 +985,11 @@ private fun Web.memberLastPage(r: Web.Req, group: SharedGroup, m: Nway.Member) {
     val body = StringBuilder(notice(r) + """<p><a href="/multi/${q(group.id)}">‹ ${h(group.name)}</a></p><div class="who nway-of">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b><br><span class="muted">${h(m.playlist.playlistName)}</span></div></div>""")
     val last = parts.firstOrNull()
     if (last == null) body.append("<p>${h(env.text("last_run_never"))}</p>")
-    else body.append("""<div class="card"><p class="muted">${h(Html.date(last.at))}</p>${partLists(last, group to m)}${last.down?.takeIf { it.hasReview() }?.let { """<p><a href="/syncs/${q(m.down.id)}/review/${q(it.id)}">${h(env.text("review_open"))}</a></p>""" } ?: ""}</div>""")
+    else body.append("""<div class="card"><p class="muted">${h(Html.date(last.at))}</p>${partLists(last, group to m)}${last.down?.let { undoRunLink(it, m.down) }.orEmpty()}${last.down?.takeIf { it.hasReview() }?.let { """<p><a href="/syncs/${q(m.down.id)}/review/${q(it.id)}">${h(env.text("review_open"))}</a></p>""" } ?: ""}</div>""")
     if (parts.size > 1) body.append("<h2>${h(env.text("nway_last_before"))}</h2>")
     for (p in parts.drop(1)) {
         val words = p.failed?.let { env.text(if (it.offline) "pill_stopped_offline" else "pill_error") } ?: partWords(p) ?: env.text("nway_last_no_changes")
-        body.append("""<details class="card"><summary><b>${h(Html.date(p.at))}</b> · ${h(words)}</summary>${partLists(p)}</details>""")
+        body.append("""<details class="card"><summary><b>${h(Html.date(p.at))}</b> · ${h(words)}</summary>${partLists(p)}${p.down?.let { undoRunLink(it, m.down) }.orEmpty()}</details>""")
     }
     send(r.ex, 200, page(env.text("nway_last_title"), body.toString()))
 }
