@@ -323,7 +323,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "overlap" -> overlapPage(r)
         "compat" -> compatPage(r)
         "listened" -> listenedPage(r)
-        "lifetime" -> lifetimePage(r)
+        "lifetime" -> lifetimePage(r, rest.drop(1))
         "myrecords" -> myRecordsPage(r)
         "venues" -> venuesPage(r)
         "shared" -> sharedPage(r)

@@ -1895,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">Playlists, Links und Suche aus Quellen im Web.</string>
     <string name="web_none_installed">Keine installiert.</string>
     <string name="web_installed">%1$s installiert.</string>
-    <string name="web_trackhop_community">Trackhop-Community</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Klang-Mixe und Reisen von deinem Plex-Server</string>
     <string name="web_songs_that_sound_like_one_you">Songs, die wie ein gewählter klingen, oder eine Reise von einem Song zum anderen, aus der Klanganalyse deines Plex-Servers. Außerdem: eine Playlist zu einem Benutzer des Servers kopieren.</string>
     <string name="web_connect_a_plex_server_first">Verbinde zuerst einen Plex-Server (Dienste).</string>
@@ -2175,6 +2174,9 @@
     <string name="web_fwatch_minute">Wird jede Minute angesehen.</string>
     <string name="web_fwatch_own_folder">Der Server wird geteilt: Nimm einen eigenen Ordner, der wie dein Benutzername heißt, zum Beispiel /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Das mit Flatpak installierte Trackhop sieht %1$s nicht. Gibt es den Ordner, öffne ihn für Trackhop mit diesem Befehl, nur zum Lesen, und starte Trackhop neu: %2$s</string>
+    <string name="web_event_signin_expired">Eine Anmeldung ist abgelaufen</string>
+    <string name="web_event_removals_held">Entfernungen warten auf deine Bestätigung</string>
+    <string name="web_event_songs_notfound">Titel werden zum ersten Mal nicht gefunden</string>
     <string name="web_prof_see">Zeigen, was sich ändert</string>
     <string name="web_prof_saved">Profil „%1$s“ gespeichert. Kein Sync wurde geändert.</string>
     <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>

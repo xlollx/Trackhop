@@ -1895,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">Плейлисты, ссылки и поиск из источников в сети.</string>
     <string name="web_none_installed">Ничего не установлено.</string>
     <string name="web_installed">Установлено: %1$s.</string>
-    <string name="web_trackhop_community">Сообщество Trackhop</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Звуковые миксы и путешествия с вашего сервера Plex</string>
     <string name="web_songs_that_sound_like_one_you">Песни, похожие по звучанию на выбранную, или путь от одной песни к другой, по звуковому анализу сервера Plex. Ещё: копия плейлиста пользователю сервера.</string>
     <string name="web_connect_a_plex_server_first">Сначала подключите сервер Plex («Сервисы»).</string>
@@ -2175,6 +2174,9 @@
     <string name="web_fwatch_minute">Проверяется каждую минуту.</string>
     <string name="web_fwatch_own_folder">Сервер общий: используй свою папку, названную твоим именем пользователя, например /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop, установленный через Flatpak, не видит %1$s. Если папка есть, открой её для Trackhop только для чтения этой командой и запусти Trackhop снова: %2$s</string>
+    <string name="web_event_signin_expired">Срок входа истёк</string>
+    <string name="web_event_removals_held">Удаления ждут вашего подтверждения</string>
+    <string name="web_event_songs_notfound">Треки не найдены впервые</string>
     <string name="web_prof_see">Посмотреть, что изменится</string>
     <string name="web_prof_saved">Профиль «%1$s» сохранён. Ни одна синхронизация не изменилась.</string>
     <string name="web_prof_deleted">Профиль удалён. Синхронизации, которые его получили, сохранят свои настройки.</string>

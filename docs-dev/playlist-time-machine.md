@@ -56,6 +56,26 @@ same target locks as a sync; a sync with removals that would undo it is named be
 and so are the other syncs of the playlist (two-way, multi sync, a mirror of it); a playlist of somebody
 else's is only copied; a block of songs whose answer was lost is looked for before it is sent again.
 
+## Before each run (`sync/RunCopies`, `sync/RunMoment`)
+
+The versions thin out with age, so "as it was before this sync" would often be only near. `RunCopies` keeps
+the list a run read, right before it writes (one call in `SyncEngine.apply`), when the run changes something:
+
+- From what the run has in hand, no request. A list the service did not give whole makes an entry without
+  songs, and the run's row says so. A playlist the run has just made has none.
+- The last 5 of each playlist (the setting *Copies kept*, 0 to 10), one gzip file a playlist, the older ones as
+  differences; 20 MB in all, the playlist untouched for longest goes first.
+- Written by the history's low-priority thread; a failure is a line in the log.
+- Measured (`PutBackTest.aBigLibraryFitsTheRoom`): about 82 bytes a song
+  with its five copies, so 200 playlists of 250 songs (50,000) take about 4 MB, a fifth of the room; the
+  sync waits about 5 ms a run for it, the rest is done by the other thread.
+
+`RunMoment` finds a run's copy, else the nearest version before it (`exact` false). `AfterPutBack` tells what
+the playlist's syncs would do next: the same changes again, equal lists again (two-way, multi), or the same
+removals in another playlist. Going back drops the pair links of the songs it moved, so a two-way or multi
+sync reads them as new or missing and never as removed by the person: nothing is taken out elsewhere.
+Pausing is offered, on by default, on the page and in the app; off unless asked in the API and the CLI.
+
 ## Limits
 
 - It knows a playlist from the first time a sync or a backup reads it with this version.

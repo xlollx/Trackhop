@@ -61,8 +61,8 @@ internal object McpParity {
             Mcp.Call("timemachine", listOf("show", a.need("service"), a.need("playlist"), a.need("version")), values = mapOf("compare" to (a.opt("with") ?: "now")))
         },
         Mcp.Tool("restore_playlist_version", "Go back to an earlier version of a playlist", "missing: adds again the songs that left, removes nothing; copy: a new private playlist as it was; exact: the playlist itself as it was, removing the songs that came since. Ask the user first, and before exact show what compare_playlist_version says.",
-            listOf(SERVICE, PLAYLIST, VERSION, Mcp.Param("how", "string", "missing, copy or exact.")), readOnly = false) { a ->
-            Mcp.Call("timemachine", listOf("restore", a.need("service"), a.need("playlist"), a.need("version"), a.need("how")))
+            listOf(SERVICE, PLAYLIST, VERSION, Mcp.Param("how", "string", "missing, copy or exact."), Mcp.Param("pause", "boolean", "true turns off first the scheduled syncs that would undo it (nextRuns of compare_playlist_version). Ask the user.", required = false)), readOnly = false) { a ->
+            Mcp.Call("timemachine", listOf("restore", a.need("service"), a.need("playlist"), a.need("version"), a.need("how")), flags = if (a.opt("pause") == "true") setOf("pause") else emptySet())
         },
         Mcp.Tool("list_playlist_rules", "List the playlists by rules", "The playlists made by rules from the user's own lists (put together, less others, by artist, year, genre, date added). Each is the source of a sync, on the service \"rules\".",
             emptyList(), readOnly = true) { Mcp.Call("rules") },

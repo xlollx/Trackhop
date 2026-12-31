@@ -284,7 +284,7 @@ fun DiscoverScreen(
                 val wide = current in setOf(DiscoverCard.RELEASES, DiscoverCard.CONCERTS, DiscoverCard.SETLISTS, DiscoverCard.RECORDS, DiscoverCard.FOLLOWED)
                 DiscoverToolScaffold(current.identity, stringResource(current.descRes), maxWidth = if (wide) WindowLayout.WIDE_CONTENT else 840.dp) {
                     when (current) {
-                        DiscoverCard.WRAPPED -> WrappedPage(local, onGoToAccounts, newRequests = wrappedNew)
+                        DiscoverCard.WRAPPED -> WrappedPage(local, onGoToAccounts, newRequests = wrappedNew, onReview = onReview, onLifetime = { open = DiscoverCard.LIFETIME })
                         DiscoverCard.RELEASES -> ReleasesPage(local, onNewSync)
                         DiscoverCard.LINK -> UniversalLinkPage(local)
                         DiscoverCard.COMPAT -> CompatibilityCard(local, compareLinks) { name, tracks ->
@@ -300,7 +300,7 @@ fun DiscoverScreen(
                         DiscoverCard.SETLISTS -> SetlistsPage(local, onReview)
                         DiscoverCard.RECORDS -> RecordsPage(local)
                         DiscoverCard.FOLLOWED -> FollowedArtistsPage(local, followedSettings) { followedSettings = false }
-                        DiscoverCard.LIFETIME -> LifetimePage(local, onNewSync)
+                        DiscoverCard.LIFETIME -> { LifetimePage(local, onNewSync); ToolLink(DiscoverCard.WRAPPED, stringResource(R.string.lifetime_to_hopback)) { open = DiscoverCard.WRAPPED } }
                         DiscoverCard.MYRECORDS -> MyRecordsPage(local, onNewSync)
                         DiscoverCard.SONIC -> SonicPage(local, onNewSyncFromFile)
                     }

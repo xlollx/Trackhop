@@ -36,7 +36,7 @@ internal class CliCommands(
     /** The encrypted backup's password, asked when needed ([Cli.backupPassword]); none for the MCP tools. */
     private val password: (prompt: String, twice: Boolean) -> CharArray? = { _, _ -> null },
     /** Where a remark about a command goes, never among what it answers; null for the MCP tools. */
-    private val err: PrintStream? = null,
+    val err: PrintStream? = null,
 ) {
     fun run(command: String, p: List<String>, o: Cli.Opts = Cli.Opts()): Int = when (command) {
         "status" -> status()
@@ -1459,6 +1459,13 @@ internal class CliCommands(
             ask?.let { "sync=${enc(sync(it).s("id"))}" },
             o.value("since")?.let { "since=${enc(it)}" }, o.value("limit")?.let { "limit=${enc(it)}" }, o.value("offset")?.let { "offset=${enc(it)}" },
         ).joinToString("&")
+        val format = o.value("format")
+        if (format != null && format != "json") {
+            val text = api.raw("GET", "statistics/runs?" + listOf(q, "format=${enc(format)}").filter { it.isNotEmpty() }.joinToString("&"), null)
+            val to = o.value("out")
+            if (to == null) out.print(text) else { CliFiles.save(to, text); out.println("Saved the runs to $to") }
+            return 0
+        }
         val r = api.get("statistics/runs" + if (q.isNotEmpty()) "?$q" else "").jsonObject
         if (asJson) return print(r).let { 0 }
         val list = r["runs"]?.jsonArray.orEmpty().map { it.jsonObject }
