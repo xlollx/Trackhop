@@ -252,14 +252,18 @@ class NtfyLimitsTest {
         ana.refresh()
         ben.refresh()
         assertEquals(all(1..1500), ben.songs)
-        // Only what had not gone out: the server is thought to take 40 a day for now.
+        // The first packets had gone from the server by then (it keeps 12 hours). Ana sends what had not gone out, no more: she
+        // was let 40 that day. Ben, never refused, sends one whole copy: whoever joins now has it all.
         val again = ntfy.published - first
-        assertTrue("sent $again after the first $first", again <= 60)
-        // One bad day is not remembered for ever: the whole copy goes in one go again, and whoever joins then has it all.
-        hours(8 * 24)
-        ana.refresh()
+        assertTrue("sent $again after the first $first", again <= 100)
         join(cleo, invite)
         assertEquals(all(1..1500), cleo.songs)
+        // One bad day is not remembered for ever: after a week Ana sends a whole copy in one go again.
+        hours(8 * 24)
+        ana.refresh()
+        val dora = Member("Dora")
+        join(dora, invite)
+        assertEquals(all(1..1500), dora.songs)
     }
 
     @Test fun aListLargerThanADaysAllowanceArrivesInSomeDays() {
