@@ -261,6 +261,17 @@ class BrowserPageTest {
         BrowserEngine.turn(env, true)
     }
 
+    @Test fun `no service's page is explained with another one's words`() {
+        val deezer = Html.h(tx("web_deezer_without_an_app_id_deezer"))
+        val liveOne = Html.h(tx("web_through_its_own_web_player_no", "@").substringAfter('@').take(60))
+        for (p in com.xlollx.songport.providers.Providers.all().filterIsInstance<CookieConnector>()) {
+            val body = String(send("GET", "/connectors/${p.id}").body())
+            assertEquals("${p.id}: Deezer's words", p is DeezerWebServerProvider, deezer in body)
+            assertEquals("${p.id}: LiveOne's words", p is LiveOneWebServerProvider, liveOne in body)
+            assertTrue("${p.id}: its name", p.familyName in body)
+        }
+    }
+
     @Test fun `taps, typing and the keys of a form go through, the browser's own shortcuts do not`() {
         val ticket = open()
         val d = container.displays.single()
