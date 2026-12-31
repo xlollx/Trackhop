@@ -48,7 +48,7 @@ internal fun Web.orderPage(r: Web.Req, service: MusicProvider, playlist: Playlis
     val here = "$back/order"
     val params = if (r.method == "POST") r.form else r.query
     val by = OrderServer.by(params["by"])
-    val backwards = params["back"] == "1"
+    val backwards = params["back"] in setOf("1", "on")
     val seed = params["seed"]?.toLongOrNull() ?: OrderServer.newSeed()
     fun link(b: PlaylistOrder.By?, round: Boolean = backwards, s: Long? = null) =
         here + if (b == null) "" else "?by=${b.name.lowercase()}" + (if (round && b != PlaylistOrder.By.SHUFFLE) "&back=1" else "") + (if (b == PlaylistOrder.By.SHUFFLE && s != null) "&seed=$s" else "")
@@ -78,7 +78,7 @@ internal fun Web.orderPage(r: Web.Req, service: MusicProvider, playlist: Playlis
     l.problem?.let { body.append("""<p class="warn">${h(it)}</p><p class="muted">${h(env.text("order_instead", env.text("tools_make_title")))}</p>""") }
     val concerned = l.syncs.filter { it.effect != PlaylistOrder.Effect.ADDS }
     val warnings = concerned.joinToString("") { """<p class="warn">${h(PlaylistOrder.words(env, it))}</p>""" }
-    val pause = if (concerned.any { it.toPause }) """<label><input type="checkbox" name="pause" checked> ${h(env.text("undo_pause"))}</label><p class="muted">${h(env.text("undo_pause_desc"))}</p>""" else ""
+    val pause = if (concerned.any { it.toPause }) """<label class="check"><input type="checkbox" name="pause" checked> <span>${h(env.text("undo_pause"))}<br><span class="muted">${h(env.text("undo_pause_desc"))}</span></span></label>""" else ""
     l.undo?.let { u ->
         val title = env.text("order_undo", Html.date(u.at))
         body.append("""<form method="post" action="${h(here)}" class="card" onsubmit="return confirm('${h(Html.js("$title?"))}')"><input type="hidden" name="action" value="undo"><p><b>${h(title)}</b><br><span class="muted">${h(env.text("order_undo_desc"))}</span></p>$warnings$pause<p><button class="secondary">${h(env.text("dest_restore_action"))}</button></p></form>""")
@@ -97,7 +97,7 @@ internal fun Web.orderPage(r: Web.Req, service: MusicProvider, playlist: Playlis
     if (plan != null) {
         if (plan.by == PlaylistOrder.By.SHUFFLE) body.append("""<p><a class="button secondary" href="${h(link(by, s = OrderServer.newSeed()))}">${h(env.text("order_again"))}</a></p>""")
         else body.append(
-            """<form method="get" action="${h(here)}" class="card"><input type="hidden" name="by" value="${plan.by.name.lowercase()}"><label class="check"><input type="checkbox" name="back" value="1"${if (backwards) " checked" else ""} onchange="this.form.submit()"> ${h(env.text("order_backwards"))}</label><p class="muted">${h(env.text("order_backwards_desc"))}</p><noscript><button class="secondary">OK</button></noscript></form>""",
+            """<form method="get" action="${h(here)}" class="card"><input type="hidden" name="by" value="${plan.by.name.lowercase()}"><label class="check"><input type="checkbox" name="back"${if (backwards) " checked" else ""} onchange="this.form.submit()"> <span>${h(env.text("order_backwards"))}<br><span class="muted">${h(env.text("order_backwards_desc"))}</span></span></label><noscript><button class="secondary">OK</button></noscript></form>""",
         )
         plan.problem?.let { body.append("""<p class="warn">${h(it)}</p>""") }
         if (plan.problem == null && plan.moves == 0) body.append("""<div class="card ok">${h(env.text("order_same"))}</div>""")
