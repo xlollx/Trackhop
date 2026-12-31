@@ -6022,6 +6022,14 @@
     </plurals>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="recipe_all_likes_title">Tüm beğenilerim bir listede, tarihe göre</string>
+    <string name="recipe_all_likes_desc">Tüm servislerindeki beğenilen şarkılar tek listede, en yeniler üstte, hep güncel.</string>
+    <string name="recipe_all_likes_name">Tarihe göre beğenilerim</string>
+    <string name="likes_date_taken">%1$s bir beğeninin gününü kabul ediyor: şarkılar, beğendiğin güne göre yerlerine girer.</string>
+    <string name="likes_date_not_taken">%1$s, uygulamaların bir şarkının ne zaman beğenildiğini söylemesine izin vermiyor: yeni beğeniler, beğendiğin sırayla, oradakilerin üstüne eklenir. Orada zaten beğendiklerin hiç yerinden oynatılmaz.</string>
+    <string name="likes_date_make_desc">Hepsini tarih sırasıyla görmek için Trackhop, %1$s üzerinde tüm servislerindeki beğenilerle bir liste oluşturup güncel tutabilir. Beğenilen şarkıların olduğu gibi kalır.</string>
+    <string name="likes_date_done">Trackhop, servislerindeki (%2$d) beğenilen şarkılardan “%1$s” listesini oluşturuyor ve güncel tutacak (%3$s): sıklığını senkronizasyonundan, servisleri Araçlar › %4$s bölümünden değiştirebilirsin.</string>
+    <string name="whats_new_26_more_likes">Beğeniler, beğendiğin güne göre en eskiden en yeniye doğru eklenir; “Tüm beğenilerim bir listede, tarihe göre” tüm servislerindekileri bir araya getirir.</string>
     <string name="profile_title">Bir profili takip et</string>
     <string name="profile_lists">%1$s tarafından oluşturulan ve herkesin görebildiği çalma listeleri. İşaretlediğin her biri kendi yeni çalma listesine kopyalanır.</string>
     <string name="profile_keep">Bu profili takip et</string>

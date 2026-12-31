@@ -6432,6 +6432,14 @@
     </plurals>
     <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
     <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
+    <string name="recipe_all_likes_title">Wszystkie moje polubione na playliście, według daty</string>
+    <string name="recipe_all_likes_desc">Polubione utwory ze wszystkich twoich serwisów na jednej playliście, najnowsze na górze, zawsze aktualne.</string>
+    <string name="recipe_all_likes_name">Moje polubione według daty</string>
+    <string name="likes_date_taken">%1$s przyjmuje dzień polubienia: utwory trafiają na swoje miejsce, według dnia, w którym je polubiono.</string>
+    <string name="likes_date_not_taken">%1$s nie pozwala aplikacjom podać, kiedy utwór polubiono: nowe polubienia trafiają nad te, które już tam są, w kolejności polubienia. Tego, co już tam lubisz, nic nie przesuwa.</string>
+    <string name="likes_date_make_desc">Aby mieć wszystkie według daty, Trackhop może utworzyć w %1$s playlistę z polubionymi ze wszystkich twoich serwisów i ją aktualizować. Twoje polubione utwory zostają bez zmian.</string>
+    <string name="likes_date_done">Trackhop tworzy „%1$s” z polubionych utworów twoich serwisów (%2$d) i będzie ją aktualizować (%3$s): częstotliwość zmienisz w jej synchronizacji, a serwisy w Narzędzia › %4$s.</string>
+    <string name="whats_new_26_more_likes">Polubienia trafiają od najstarszego do najnowszego, według dnia polubienia; „Wszystkie moje polubione na playliście, według daty” łączy te ze wszystkich twoich serwisów.</string>
     <string name="profile_title">Obserwuj profil</string>
     <string name="profile_lists">Playlisty, które %1$s ma na swoim profilu i pokazuje wszystkim. Każda zaznaczona jest kopiowana do nowej playlisty.</string>
     <string name="profile_keep">Obserwuj ten profil</string>

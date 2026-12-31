@@ -102,7 +102,7 @@ internal object McpParity {
             Mcp.Call("chats", listOf("set", a.need("chat")), values = listOf("listen", "commands").mapNotNull { k -> a.opt(k)?.let { k to it } }.toMap(),
                 flags = setOfNotNull("no-diary".takeIf { diary != null && diary.isEmpty() }), multi = if (diary.isNullOrEmpty()) emptyMap() else mapOf("diary" to diary))
         },
-        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
+        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, all the likes of every service by date (all_likes), a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
             emptyList(), readOnly = true) { Mcp.Call("rules", listOf("recipes")) },
         Mcp.Tool("make_playlist_from_recipe", "Make a ready-made playlist by rules", "Fills in one of list_playlist_recipes with the user's playlists and saves the rules. It writes nothing on a service: preview_playlist_rules shows what it gives, create_sync with the source service \"rules\" keeps a playlist filled with it.",
             listOf(

@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -109,7 +109,6 @@ internal fun VenuesTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
     // The venues, the city or the country changed (or the tab opened): looked at again; a day's answers are kept.
     LaunchedEffect(watch) { if (k.upcoming.key != watch || k.upcoming.result == null) look() }
 
-    Text(stringResource(R.string.venues_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     CountryPicker(country) { country = it; Concerts.saveCountry(env, it) }
     OutlinedTextField(
         value = query, onValueChange = { query = it }, singleLine = true, label = { Text(stringResource(R.string.venues_search)) },
@@ -119,8 +118,8 @@ internal fun VenuesTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
     )
     k.search.error?.let { ToolError(it.ifBlank { stringResource(R.string.error_generic) }) }
     val found = k.search.result?.takeIf { k.search.key == query.trim() }
-    if (found != null) Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+    if (found != null) PageCard {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
             if (found.isEmpty()) Text(stringResource(R.string.venues_none_found), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
             // What was typed may be a city: its concerts are looked at too.
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -128,11 +127,11 @@ internal fun VenuesTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
                 TextButton(onClick = { city = query.trim(); store.updateSettings { it.copy(concertCity = query.trim()) } }) { Text(stringResource(R.string.venues_follow)) }
             }
             found.forEach { v ->
-                HorizontalDivider()
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(v.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        if (v.city.isNotBlank()) Text(v.city, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(v.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        if (v.city.isNotBlank()) Text(v.city, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (Venues.isFollowed(followed, v)) Text("✓", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp))
                     else TextButton(onClick = { store.updateSettings { it.copy(followedVenues = Venues.toggle(it.followedVenues, v)) }; Scheduler.applyArtistAlerts(ctx) }) { Text(stringResource(R.string.venues_follow)) }
@@ -163,10 +162,10 @@ internal fun VenuesTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
         notes.forEach { ToolNote(it) }
         if (up.keyRefused || !up.ticketmaster) TextButton(onClick = { keyOpen = true }) { Text(stringResource(R.string.concerts_key_title)) }
         if (up.nights.isEmpty()) Text(stringResource(R.string.venues_no_events), style = MaterialTheme.typography.bodyMedium)
-        else Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+        else PageCard {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                 up.nights.forEachIndexed { i, n ->
-                    if (i > 0) HorizontalDivider()
+                    if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     NightRow(n, settings.followedArtists)
                 }
             }
@@ -179,7 +178,8 @@ internal fun VenuesTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
         })
         Text(stringResource(R.string.venues_playlist_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    Text(stringResource(R.string.venues_no_location), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    ToolAbout(stringResource(R.string.venues_intro))
+    ToolAbout(stringResource(R.string.venues_no_location))
 }
 
 /** One night: its day, who plays, where, whether the user follows them, and the heart that follows or stops. */
@@ -189,12 +189,12 @@ private fun NightRow(n: Venues.Night, followedArtists: List<ArtistAlerts.Followe
     val e = n.event
     val on = ArtistAlerts.isFollowed(followedArtists, e.artist)
     Row(Modifier.fillMaxWidth().clickable(enabled = e.url.isNotBlank()) { openUrl(ctx, e.url) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(runCatching { LocalDate.parse(e.date).format(NIGHT) }.getOrDefault(e.date), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(64.dp))
+        Text(runCatching { LocalDate.parse(e.date).format(NIGHT) }.getOrDefault(e.date), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.widthIn(min = 64.dp).padding(end = 10.dp))
         Column(Modifier.weight(1f)) {
             Text(e.lineup.ifEmpty { listOf(e.artist) }.joinToString(", "), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(
                 listOf(n.venue?.name ?: e.venue.ifBlank { e.city }, stringResource(if (on) R.string.venues_you_follow else R.string.venues_not_followed)).filter { it.isNotBlank() }.joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         IconButton(onClick = { toggleFollow(ctx, e.artist) }) {

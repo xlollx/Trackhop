@@ -107,7 +107,7 @@ internal object Scopes {
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,
         "POST /multi/{}/run" to SYNCS_RUN, "POST /multi/{}/stop" to SYNCS_RUN, "POST /multi/{}/pause" to SYNCS_RUN, "POST /multi/{}/resume" to SYNCS_RUN, "POST /tofix" to SYNCS_RUN,
         // syncs.manage
-        "POST /rules/merge" to SYNCS_MANAGE, "POST /rules" to SYNCS_MANAGE, "PATCH /rules/{}" to SYNCS_MANAGE, "DELETE /rules/{}" to SYNCS_MANAGE,
+        "POST /rules/merge" to SYNCS_MANAGE, "POST /rules/likes" to SYNCS_MANAGE, "POST /rules" to SYNCS_MANAGE, "PATCH /rules/{}" to SYNCS_MANAGE, "DELETE /rules/{}" to SYNCS_MANAGE,
         "POST /syncs" to SYNCS_MANAGE, "PATCH /syncs/{}" to SYNCS_MANAGE, "DELETE /syncs/{}" to SYNCS_MANAGE, "POST /syncs/bulk" to SYNCS_MANAGE,
         "POST /syncs/{}/enable" to SYNCS_MANAGE, "POST /syncs/{}/disable" to SYNCS_MANAGE, "POST /syncs/{}/move" to SYNCS_MANAGE,
         "POST /labels" to SYNCS_MANAGE, "PATCH /labels/{}" to SYNCS_MANAGE, "DELETE /labels/{}" to SYNCS_MANAGE,

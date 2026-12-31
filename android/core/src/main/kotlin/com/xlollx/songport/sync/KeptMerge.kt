@@ -49,6 +49,34 @@ object KeptMerge {
         return job
     }
 
+    /**
+     * "All my likes in a playlist, by date": the likes of every connected service ([RuleRecipes.likedServices]) in a new playlist
+     * [name] on [provider], in one step as [make]. Liked songs show what was saved last on top and most services take no day for a
+     * like; a playlist can hold any order. The latest liked first where the service lets songs be moved, else the
+     * oldest first, so that new likes go where they belong, at the end.
+     */
+    fun likesByDate(env: Env, provider: MusicProvider, name: String, timed: (SyncJob) -> SyncJob): SyncJob {
+        if (!provider.canWrite || !provider.canCreatePlaylists) throw ProviderException(env.text("error_create_unsupported", provider.displayName))
+        val moves = provider.canRemoveTracks && Features.reorderOn(provider) && !provider.movesCostQuota
+        val draft = RuleRecipes.allLikes(env, UUID.randomUUID().toString(), name.ifBlank { env.text("recipe_all_likes_name") }, if (moves) RuleList.Order.ADDED_NEW else RuleList.Order.ADDED_OLD).clean()
+        draft.problem()?.let { throw ProviderException(env.text(it)) }
+        val job = timed(
+            SyncJob(
+                id = UUID.randomUUID().toString(), name = draft.name,
+                source = PlaylistRef(RulesProvider.SERVICE, draft.id, draft.name), target = PlaylistRef(provider.id, null, draft.name),
+                mirrorRemovals = provider.canRemoveTracks, archive = !provider.canRemoveTracks, keepOrder = moves,
+            ),
+        )
+        RulesProvider.save(env, draft)
+        env.store.upsertJob(job)
+        env.log("tools", "${job.name}: made from the Liked songs of ${draft.from.size} services, by the day of the like (${Timing.describe(job)})")
+        return job
+    }
+
+    /** As [said], of [likesByDate]. */
+    fun likesSaid(env: Env, job: SyncJob, timing: String): String =
+        env.text("likes_date_done", job.name, RulesProvider.list(env, job.source.playlistId.orEmpty())?.from?.size ?: 0, timing, env.text("rules_label"))
+
     /** What was done and where it is changed, in one sentence. [timing]: how often, in the user's words. */
     fun said(env: Env, job: SyncJob, timing: String): String =
         env.text("merge_keep_done", job.name, RulesProvider.list(env, job.source.playlistId.orEmpty())?.from?.size ?: 0, timing, env.text("rules_label"))

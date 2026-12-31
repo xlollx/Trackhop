@@ -6041,6 +6041,14 @@
     </plurals>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <string name="recipe_all_likes_title">All my likes in a playlist, by date</string>
+    <string name="recipe_all_likes_desc">The Liked songs of all your services in one playlist, the latest on top, always up to date.</string>
+    <string name="recipe_all_likes_name">My likes by date</string>
+    <string name="likes_date_taken">%1$s takes the day of a like: the songs go in where they belong, by the day you liked them.</string>
+    <string name="likes_date_not_taken">%1$s does not let apps say when a song was liked: new likes go on top of the ones already there, in the order you liked them. What you already like there is never moved.</string>
+    <string name="likes_date_make_desc">To have them all in order of date, Trackhop can make a playlist on %1$s with the likes of all your services and keep it up to date. Your Liked songs stay as they are.</string>
+    <string name="likes_date_done">Trackhop is making “%1$s” from the Liked songs of your services (%2$d) and will keep it up to date (%3$s): change how often in its sync, and which services in Tools › %4$s.</string>
+    <string name="whats_new_26_more_likes">Likes go in from the oldest to the newest, by the day you liked them; “All my likes in a playlist, by date” puts those of all your services together.</string>
     <string name="profile_title">Follow a profile</string>
     <string name="profile_lists">The playlists %1$s made and lets anyone see. Each one you tick is copied to its own new playlist.</string>
     <string name="profile_keep">Follow this profile</string>
