@@ -86,6 +86,8 @@ final class WaysInTests: XCTestCase {
         shot("folder-3-chosen"); open.tap()
         if !text("Band songs").waitForExistence(timeout: 30) { shot("folder-failed"); return fails("Folder", "not in the page") }
         shot("folder-4-after")
+        // Left as a person leaves it: what changed is written then (or half a second later by itself), and iOS ends the app only after that.
+        XCUIDevice.shared.press(.home); sleep(2)
         app.terminate(); start(environment["PRETEND"] ?? "http://127.0.0.1:18080")
         tap(page.links["Services"].firstMatch); tap(page.links.matching(NSPredicate(format: "label CONTAINS 'Playlists'")).firstMatch); tap(page.links["Clone Hero / YARG"].firstMatch); sleep(3)
         shot("folder-5-after-a-restart")

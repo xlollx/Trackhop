@@ -2,7 +2,7 @@
 
 *Scritto dal codice, non a memoria. "Prima" = ramo `ios-whole`, 7babec60e (30/12/2026). "Ora" = ramo `ios-connectors`. Android: `installConnectors()` (`providers/Connectors.kt`), `android/bridge`, `android/ytm`, `android/yandex`. iPhone: `installServerConnectors()` (`server/…/Main.kt`) dentro `ios/pagine`.*
 
-**Prove.** Nessuna riga è provata con un account vero. Corse del 30/12: simulatore 52760358376 (13 accessi su 13, cartella, prime pagine vere), motore nel simulatore 52760222581, Linux 52760226165.
+**Prove.** Nessuna riga è provata con un account vero. Corse del 30 e 31/12: simulatore 52871330498 (13 accessi su 13, setlist.fm, e le 14 prove solite dell'app), 52760358376 (cartella, prime pagine vere), motore nel simulatore 52760222581, Linux 52760226165.
 - **S** = cliccato nel simulatore, in WebKit, contro un sito finto (`WaysInTests`).
 - **L** = cliccato su Linux: il programma dell'app, un Chrome al posto delle viste web, siti finti (`ios/prove/accessi.py`, `cartelle.py`).
 - **M** = le prove del motore per quel servizio passano nel simulatore contro server finti (corsa 51872683065, prima di questo ramo).
