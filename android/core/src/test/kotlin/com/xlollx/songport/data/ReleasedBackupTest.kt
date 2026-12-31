@@ -74,6 +74,10 @@ class ReleasedBackupTest {
      * 2.4.6 cannot read a file that holds it. Add a line here only after thinking of 2.4.6 reading it.
      */
     private val known = setOf(
+        // The notices read on trackhop.org (2.6.0), on or off when chosen: 2.4.6 has none.
+        "data.Settings.siteNotices",
+        // The service music links open on (2.6.0): 2.4.6 asks what to do with a link, as ever.
+        "data.Settings.openOn",
         // The copies of a server's play counts (2.6.0): their switch, a few of them in the file, and the day a Hopback made of two counts
         // from. 2.4.6 takes no copies, leaves those of the file out, and shows such a Hopback with its period and not the day.
         "data.Settings.playHistory", "data.ConfigBackup.Snapshot.playCounts", "sync.Wrapped.Saved.since",

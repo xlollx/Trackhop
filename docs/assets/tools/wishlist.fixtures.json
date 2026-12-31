@@ -1,0 +1,16 @@
+[
+  {
+    "fragment": "BcE7DoJAEADQejjFdDY0iEqssZAEE-K3XmHAicsumR1I6DyGpXfxJp7E9xK4QQpHqr00AYtFg5afhL_3K6rMQIKlcUriAhxYDO69Vbiym22MZQXJNssgWaar9SaLclb9fnAavRoo8Cymx5KcMuQ7ANAHYcsSFAehENh1MXKLsx-xNi460UQOL_1dyFoT_g",
+    "name": "Records I'd like ☀", "total": 3, "part": 1, "parts": 1, "first": 1,
+    "records": [
+      { "title": "Paper Lanterns", "artist": "Mira Holt", "format": "Vinyl, LP", "year": "1977", "release": "1234567", "note": "" },
+      { "title": "Città vuota", "artist": "I Tram Lenti", "format": "CD", "year": "", "release": "", "note": "the first pressing, if you can" },
+      { "title": "Seven Umbrellas", "artist": "", "format": "", "year": "", "release": "", "note": "" }
+    ]
+  },
+  {
+    "fragment": "M-QMtzKyMrYyNDDkNDIx4PRNzKtUKEpNzi9KKebySCxKyi8tUvDJTM8oKeb0yy8qyVAIyEwt4nROLC5OLSlJ5TS0tDDhNDECAA",
+    "name": "Many records", "total": 240, "part": 2, "parts": 3, "first": 101,
+    "records": [{ "title": "Harbour Lights", "artist": "North Pier", "format": "Cassette", "year": "1984", "release": "42", "note": "" }]
+  }
+]

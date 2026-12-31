@@ -1109,7 +1109,7 @@ $removals"""
                 !p.isConfigured(env) -> """<span class="muted">${th("web_needs_your_key")}</span>"""
                 else -> """<span class="muted">${th("web_not_connected")}</span>"""
             }
-            body.append("""<div class="card"><div class="who">${logo(p.id, 40)}<div><a href="/connectors/${q(p.id)}"><b>${h(p.label(env))}</b></a>${unofficialBadges(p)}<br>$state</div></div></div>""")
+            body.append("""<div class="card"><div class="who">${logo(p.id, 40)}<div><a href="/connectors/${q(p.id)}"><b>${h(p.label(env))}</b></a>${unofficialBadges(p)}<br>$state</div></div>${ServerNotices.cards(env, p)}</div>""")
         }
         if (find.isEmpty() && chip == ServicesFilter.Chip.ALL) body.append(diyList())
         // Adding one: "Which service?", with search and categories, as in the app (ServiceChooserWeb).
@@ -1190,6 +1190,7 @@ $removals"""
 
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
+        body.append(ServerNotices.cards(env, p))
         body.append(notWorkingHere(p))
         // How the last browser sign-in ended, said once.
         if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { s ->

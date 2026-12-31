@@ -511,6 +511,9 @@ object ConfigBackup {
         // The folders kept in sync of both: one folder to one service once, this device's list of what it has done kept.
         keptFolders = (current.keptFolders + incoming.keptFolders).groupBy { it.key }.values.map { l -> l[0].copy(known = l.flatMap { it.known }.distinct()) }.take(com.xlollx.songport.sync.FolderSyncs.MAX),
         fileFolders = current.fileFolders + incoming.fileFolders,
+        // Not chosen in the file is no answer: a "no" given here stays.
+        siteNotices = incoming.siteNotices ?: current.siteNotices,
+        openOn = incoming.openOn.ifEmpty { current.openOn },
         deviceId = current.deviceId,
     )
 

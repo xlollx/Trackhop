@@ -256,6 +256,10 @@ data class Settings(
     val synologyWriteAck: Boolean = false,
     /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
     val playHistory: Boolean = true,
+    /** The notices from us (notify/SiteNotices); null: not chosen, on where the build looks for its updates by itself. */
+    val siteNotices: Boolean? = null,
+    /** The service music links that arrive open on (sync/OpenOn.CHOICES); empty: nothing opens by itself. */
+    val openOn: String = "",
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

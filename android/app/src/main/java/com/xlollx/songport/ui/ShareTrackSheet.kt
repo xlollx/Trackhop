@@ -120,7 +120,7 @@ fun ShareTrackSheet(
                 is TikTokShare.Sound.Original -> { sourceNote = ctx.getString(R.string.tiktok_original_sound); null }
                 TikTokShare.Sound.Unknown -> { sourceNote = ctx.getString(R.string.tiktok_unreadable); null }
             }
-            else -> describe(app, ref, link)
+            else -> TrackLookup.ofLink(app.env, ref, link)
         }
         if (source == null) { sourceFailed = true; source = Track(id = ref.trackId, title = "") }
     }
@@ -304,22 +304,6 @@ private fun queryOf(t: Track) = if (t.artists.isEmpty()) t.title else "${t.artis
 private fun serviceName(service: String) = when (service) {
     "spotify" -> "Spotify"; "apple" -> "Apple Music"; "youtube" -> "YouTube Music"; "amazon" -> "Amazon Music"
     "deezer" -> "Deezer"; "tidal" -> "TIDAL"; TikTokShare.SERVICE -> "TikTok"; else -> service.replaceFirstChar { it.uppercase() }
-}
-
-/**
- * The track behind the link: from a connected account of its own service, else from any connected
- * service song.link knows it on, else from the service's public endpoints. Null when none answers.
- */
-private suspend fun describe(app: android.content.Context, ref: TrackLinks.Ref, link: String): Track? {
-    val connected = Providers.connectors().filter { it.requiresAuth && it.isConnected(app) }
-    connected.firstOrNull { TrackLinks.matches(ref.service, it.serviceId) }?.let { own ->
-        attempt { own.track(app, ref.trackId) }?.takeIf { it.title.isNotBlank() }?.let { return it }
-    }
-    for (p in connected.filter { !TrackLinks.matches(ref.service, it.serviceId) }) {
-        val there = attempt { TrackLinks.viaOdesli(link, p.serviceId) } ?: continue
-        attempt { p.track(app, there.trackId) }?.takeIf { it.title.isNotBlank() }?.let { return it }
-    }
-    return TrackLookup.describe(ref, link)
 }
 
 /** The very recording on [dst], when its id is known there: the link's own service, or song.link's word. */

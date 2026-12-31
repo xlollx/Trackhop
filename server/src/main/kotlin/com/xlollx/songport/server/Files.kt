@@ -315,6 +315,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "aisongs" -> if (rest.getOrNull(1) == "report") aiSongsReportTo(r) else aiSongsPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)
+        "openlink" -> openLinkPage(r)
         "songs" -> songsInTextPage(r)
         "newpipe" -> if (NewPipeWeb.here) newPipePage(r) else notFound(r)
         "roast" -> roastPage(r)

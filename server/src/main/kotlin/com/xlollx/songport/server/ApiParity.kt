@@ -40,6 +40,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiAiSongs(method, rest, ::body, json, error)) return true
     if (apiTwins(method, rest, ::body, json, error)) return true
     if (apiTrackLink(method, rest, ::body, json, error)) return true
+    if (apiOpenLink(method, rest, ::body, json, error)) return true
     if (apiConnectionTest(method, rest, json, error)) return true
     if (apiRoast(method, rest, ::body, json, error)) return true
     if (apiSongsInText(method, rest, ::body, json, error)) return true
@@ -52,6 +53,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiListens(method, rest, ::body, json, error)) return true
     if (apiLifetime(ex, method, rest, json, error)) return true
     if (apiMyRecords(method, rest, query, json, error)) return true
+    if (apiWishlistLink(method, rest, query, json, error)) return true
     if (apiMyRecordsWrite(method, rest, query, ::body, json, error)) return true
     if (apiVenues(method, rest, query, ::body, json, error)) return true
     if (apiCover(ex, method, rest, json, error)) return true
@@ -111,6 +113,7 @@ internal val PARITY_CALLS: List<ApiDocs.Call> = listOf(
     ApiDocs.Call("POST", "/diary", "Discover", "Add the concerts of a CSV file of yours to the diary, beside setlist.fm's or alone: a column for the date and one for the artist, by the names in the first row; venue, city, country (two letters) and tour where there. A concert setlist.fm lists too is counted once. Answers added, known and skipped (rows with no date or artist).", body = "{\"csv\": \"date,artist,venue,city\\n...\"}"),
     ApiDocs.Call("DELETE", "/diary", "Discover", "Take the concerts that came from files out of the diary; setlist.fm's stay."),
     ApiDocs.Call("GET", "/records/mine", "Discover", "My records, with your Discogs token (Settings): kind=collection (the default: user, items with id, title, artist, year, formats; value: minimum, median, maximum) or wantlist (items and markets: forSale, lowest, currency). As last read; refresh=true reads Discogs again.", listOf("kind", "refresh")),
+    ApiDocs.Call("GET", "/records/mine/link", "Discover", "Your Discogs wantlist as a link to a page of trackhop.org that lists the records, with where to look for each; whoever has the link can read it. releases= only those (release numbers, with commas), name= the list's name. The records travel in the link itself, nothing is uploaded; about 100 fit in one, more take several: links with url, part, parts, first, last, records, total and qr (SVG, where the link is short enough).", listOf("releases", "name")),
     ApiDocs.Call("GET", "/tools/lifetime", "Discover", "All-time stats, as last read from your service's export of your listening history: sources, from, to, plays, ms, timed, artists, tracks, clock (per hour of the day), topArtists, topTracks, years; null when none was read."),
     ApiDocs.Call("PUT", "/tools/lifetime", "Discover", "Read an export of your listening history (Spotify's extended streaming history, YouTube's Takeout, Deezer's export: the .zip, a .json or the .xlsx) sent as the body: the sums are kept and answered; the listens are not written anywhere.", body = "(the file)"),
     ApiDocs.Call("DELETE", "/tools/lifetime", "Discover", "Forget the all-time stats."),
@@ -122,6 +125,7 @@ internal val PARITY_CALLS: List<ApiDocs.Call> = listOf(
     ApiDocs.Call("POST", "/tools/roast", "Tools", "Roast a playlist with your own AI (set up in Tools › Playlist generator): level gentle, spicy (the default) or savage; explicit allows swear words. Only the playlist's name and a summary of its songs go to the AI. Answers playlist, level and roast (the text).", body = "{\"service\", \"playlist\": \"<id or name>\", \"level\"?, \"explicit\"?}"),
     ApiDocs.Call("POST", "/services/{service}/test", "Services", "Test the connection: three calls, one after the other (who is signed in, the playlist list, one search), each with ok and what the service answered (detail); ok when all three worked. Read only."),
     ApiDocs.Call("POST", "/tracks/link", "Playlists", "A song's link from any service, on one of yours: source (the song the link is about), exact (the same recording there, where song.link knows it), candidates (a search's best, with their score in %), best. With playlist (one of yours, id or name) the best, or choice (a candidate's id), is added to it: added.", body = "{\"link\", \"service\", \"playlist\"?, \"choice\"?}"),
+    ApiDocs.Call("POST", "/tracks/open", "Playlists", "Where a song's or a playlist's link opens on your own service (the setting openOn, or the service named): url, and how: same (it was that service's already), song (the same song there, by song.link or your account), search (the service's search with its artist and title), playlist (the one your syncs keep the same). Nothing is changed.", body = "{\"link\", \"service\"?}"),
     ApiDocs.Call("POST", "/files/text", "Files", "A playlist pasted as text, one song per line (Artist - Title; numbers in front and your own name patterns are understood), saved as a File playlist: its file name and how many songs.", body = "{\"name\"?, \"text\"}"),
     ApiDocs.Call("POST", "/tools/songs", "Tools", "The songs a text names (a discussion, a chat, an article you copied): links to a song, \"Artist - Title\" and \"Title\" by Artist, each once, with sure (false: the line may be no song), times (how often it is named) and its link; unreadLinks. ai true asks your own AI too: the text is sent to its provider, other people's words included, in up to 8 requests of 12,000 characters (aiError when it did not answer). A text too long to be read whole says how much was: readChars, aiReadChars. Nothing is saved, and no page is opened: a page's address alone is refused.", body = "{\"text\", \"ai\"?}"),
     ApiDocs.Call("POST", "/files/songs", "Files", "The same as POST /tools/songs, and the sure songs (all: every one) are saved as a File playlist: name and tracks.", body = "{\"text\", \"name\"?, \"ai\"?, \"all\"?}"),

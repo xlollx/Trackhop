@@ -239,7 +239,7 @@ class Site(unittest.TestCase):
         self.assertRegex(phone, r":where\(\.prose, \.foot\) > \*, :where\(\.section \.wrap\) > :where\(h2, h3, p\)[^{]*{ background: var\(--bg\)")
 
     def test_a_shared_link_asks_nothing_of_another_site(self):
-        for u in ("/open", "/join"):
+        for u in ("/open", "/join", "/wishlist"):
             text = self.text_of(u)
             self.none(f"{u}: {x}" for x in re.findall(r'<(?:script|img|iframe|link)[^>]*(?:src|href)="((?:https?:)?//[^"]*)"', text))
             self.assertNotIn("url(http", text)

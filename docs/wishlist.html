@@ -1,0 +1,53 @@
+---
+layout: shared
+sitemap: false
+permalink: /wishlist
+title: Records wish list · Trackhop
+og_title: A wish list of records
+description: The records somebody would like, and where to look for each one.
+---
+<!-- A wish list of records, inside the address's fragment (after "#"), which the browser never sends to any server:
+     this page only decodes it, here, or makes a new one from what is typed. Made by the app's My records too
+     (android/core/.../WishlistLink.kt). The reader and writer are assets/tools/wishlist.js (tested with
+     wishlist.test.mjs), the page is wishlist-ui.js, its 17 languages wishlist-words.js.
+     No external scripts, no cookies, no pictures from elsewhere, nothing stored but the visitor's theme. -->
+<style>
+.wl{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;line-height:1.4}
+.wl:empty{display:none}
+.wl li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-top:1px solid var(--line)}
+.wl li:first-child{border-top:0}
+.wl .t{flex:1 1 11em;min-width:0;overflow-wrap:anywhere}
+.wl b{display:block;font-weight:600}
+.wl .t span{display:block;color:var(--ink-2);font-size:14px}
+.wl .t .nt{margin-top:4px;color:var(--ink)}
+.wl .where{display:flex;flex-wrap:wrap;gap:8px}
+.wl .where a,.wl .x{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:4px 12px;border:0;border-radius:var(--r-ctl);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.wl .where a:hover,.wl .x:hover{background:var(--line)}
+.wl .x{width:40px;padding:0;font-size:20px;line-height:1}
+.ed{display:grid;gap:14px}
+.ed form{display:grid;gap:12px 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));align-items:end}
+.ed label{display:grid;gap:4px;font-size:14px;color:var(--ink-2)}
+.ed :is(input,select,textarea){width:100%;min-height:44px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--ink-3);border-radius:var(--r-ctl);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.ed textarea{min-height:120px;resize:vertical}
+.ed summary{cursor:pointer;font-weight:600;padding:8px 0}
+.ed .button-dl:disabled{opacity:.5;cursor:default}
+.ed .lk input{font-family:var(--mono);font-size:13px}
+.ed .over{color:var(--link);font-weight:600}
+.ed .actions{margin-top:0}
+.ed p.lim{font-size:14px}
+</style>
+<div class="hero"><div class="wrap"><p class="kicker" id="kicker">Trackhop</p><h1 id="title">…</h1><p class="sub" id="sub"></p></div></div>
+<div class="wrap" id="app">
+  <noscript><div class="card">This page needs JavaScript to read or make the list in its address.</div></noscript>
+</div>
+<script>
+(function () {
+  var v = "?v={{ site.time | date: '%s' }}";
+  import("{{ '/assets/tools/wishlist-ui.js' | relative_url }}" + v).then(function (m) { m.start(document.getElementById("app")); });
+  // Another link opened in the same tab changes only the fragment: read the page again.
+  addEventListener("hashchange", function () { location.reload(); });
+  // The bar is named in the page's language, which is set here, before the bar's own script.
+  var l = (navigator.language || "en").slice(0, 2).toLowerCase();
+  document.documentElement.lang = "en it es pt fr de pl ru uk tr ja ko zh id vi hi th".split(" ").indexOf(l) < 0 ? "en" : l;
+})();
+</script>

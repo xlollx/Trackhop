@@ -40,6 +40,8 @@ Every song says why it is there:
 | Same name as a listed artist | A name of one word: often somebody else. Look for yourself | No |
 | Featuring a listed artist | The main artist is not on the list, a guest is | No |
 
+The *Skip known AI artists* switch goes by the same rule: a name of one word alone never keeps a song out.
+
 Very short names, and names that several listed artists share, are left out where there is no id.
 
 ## What you can do

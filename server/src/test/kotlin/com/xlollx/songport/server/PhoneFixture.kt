@@ -191,6 +191,14 @@ internal class PhoneFixture(data: File, port: Int = 0, /** Put after every text 
 /** The fixture's server, left on for whoever looks at it: its folder and its port. */
 fun main(args: Array<String>) {
     val f = PhoneFixture(File(args[0]).apply { mkdirs() }, args[1].toInt())
+    // To look at by hand too: a notice from us about Deezer, a Discogs wantlist.
+    NoticesSite()
+    kotlinx.coroutines.runBlocking { ServerNotices.tick(f.env, asked = true) }
+    com.xlollx.songport.sync.Records.saveToken(f.env, "TOKEN")
+    com.xlollx.songport.sync.Discogs.run {
+        keep(f.env, com.xlollx.songport.sync.Discogs.Wantlist("tester", listOf("Harbour Lights" to "North Pier", "Blue Kettle" to "Mira Holt", "Rooftop" to "Lena Mars", "Ghost Bicycle" to "Tin Parade")
+            .mapIndexed { i, (t, a) -> com.xlollx.songport.sync.Discogs.Item(100L + i, t, a, 1976 + 7 * i, formats = listOf("Vinyl", "LP")) }, at = System.currentTimeMillis()))
+    }
     File(args[0], "pages.txt").writeText(f.pages().joinToString("\n"))
     // A run that did change something, for the page of its way back.
     Providers.byId("jellyfin")!!.let { p -> kotlinx.coroutines.runBlocking { p.removeTracks(f.env, "Old favourites", p.tracks(f.env, "Old favourites").take(2)) } }

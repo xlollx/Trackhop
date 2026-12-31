@@ -4,7 +4,7 @@ description: "How Trackhop handles your data: service tokens and server password
 ---
 # Trackhop – Privacy Policy / Informativa sulla privacy
 
-_Last updated / Ultimo aggiornamento: 2026-12-23_
+_Last updated / Ultimo aggiornamento: 2026-12-31_
 
 ## English
 
@@ -60,6 +60,13 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   exists. It is an anonymous request: no account, token, playlist or device identifier is sent. It is not
   made when F-Droid or Obtainium installed the app, and it can be turned off in Settings › About. The
   Google Play version asks Google Play instead, through Google Play's own update service.
+- **Notices from Trackhop**: at most once a day while you use it, Trackhop reads a small file on GitHub Pages
+  (xlollx.github.io) that says whether a service has a known problem, and shows it to you in a sentence. It is an
+  anonymous download: no account, token, playlist or device identifier is sent; as with any web request, GitHub sees
+  your internet address. It is on where the automatic update check is on, and in the
+  store versions. It is off, until you turn it on, in the F-Droid
+  version, when F-Droid, Obtainium or a similar app installed Trackhop, and where you turned the update check off. You can
+  turn it off in Settings › About.
 - **Playlist generator (optional)**: if you connect your own AI account (OpenAI, Anthropic, Google Gemini
   or a compatible server you choose), the description you type, the optional reference tracks and the
   number of tracks are sent to that provider, under its own policy; your API key is stored encrypted on
@@ -272,6 +279,13 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   token, playlist o identificativi del dispositivo. Non avviene se l'app è stata installata da F-Droid o
   Obtainium e si può spegnere in Impostazioni › Informazioni. La versione Google Play lo chiede invece a
   Google Play, tramite il servizio di aggiornamento di Google Play.
+- **Avvisi da Trackhop**: al massimo una volta al giorno, mentre lo usi, Trackhop legge un piccolo file su GitHub Pages
+  (xlollx.github.io) che dice se un servizio ha un problema noto, e te lo mostra in una frase. È un download
+  anonimo: non vengono inviati account, token, playlist né identificativi del dispositivo; come per ogni richiesta web,
+  GitHub vede il tuo indirizzo internet. È attivo dove è attivo il controllo automatico degli aggiornamenti, e
+  nelle versioni degli store. È spento,
+  finché non lo accendi tu, nella versione di F-Droid, quando Trackhop è stato installato da F-Droid, Obtainium o app simili, e
+  dove hai spento il controllo degli aggiornamenti. Puoi spegnerlo in Opzioni › Informazioni.
 - **Generatore di playlist (facoltativo)**: se colleghi il tuo account AI (OpenAI, Anthropic, Google Gemini
   o un server compatibile a tua scelta), la descrizione che scrivi, gli eventuali brani di riferimento e il
   numero di brani vengono inviati a quel fornitore, secondo la sua informativa; la chiave API resta cifrata

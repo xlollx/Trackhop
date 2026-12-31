@@ -16,8 +16,8 @@ import java.io.File
  * other people, not a guarantee. It rides on the [Blocklist] hook: where the blocklist applies, so does this.
  *
  * Matching: the exact Spotify artist id when the track carries one ([Track.artistIds]); otherwise the
- * normalised name, only when it is at least [MIN_NAME] characters long and names one artist of the
- * list (a short or doubled name is too often a real artist). "Not AI" exceptions ([Settings.aiNotAi])
+ * normalised name, only when it is of two words or more, at least [MIN_NAME] characters long, and names one
+ * artist of the list (a name of one word, short or doubled is too often somebody else's: [AiSongs.Why.SAME_NAME]). "Not AI" exceptions ([Settings.aiNotAi])
  * win over both.
  */
 object AiArtists {
@@ -59,7 +59,7 @@ object AiArtists {
         /** The list's entry [t] is by (a guest too), unless the user said it is not AI; null if none. */
         fun find(t: Track, notAi: Set<String>): Item? {
             val item = if (t.artistIds.isNotEmpty()) t.artistIds.firstNotNullOfOrNull { byId[it] }
-            else (t.artists.map { Blocklist.artistKey(it) } + Matcher.people(t)).firstNotNullOfOrNull { byName[it] }
+            else (t.artists.map { Blocklist.artistKey(it) } + Matcher.people(t)).firstNotNullOfOrNull { k -> if (' ' in k) byName[k] else null }
             return item?.takeIf { Blocklist.artistKey(it.name) !in notAi }
         }
     }
