@@ -355,7 +355,7 @@ class FoldersWebTest {
         while (env.store.data.jobs.isNotEmpty() && System.currentTimeMillis() < until) Thread.sleep(50)
         assertTrue(env.store.data.jobs.isEmpty() && FolderSyncs.list(env).isEmpty())
         assertEquals("the copies, none of the source", setOf("List x", "List y") to emptyList<String>(), other.deleted.toSet() to full.deleted.toList())
-        assertEquals("each saved first", 2, LocalFilesProvider.playlists(env).count { "List " in it.name })
+        assertEquals("each saved first", 2, kotlinx.coroutines.runBlocking { LocalFilesProvider.playlists(env) }.count { "List " in it.name })
     }
 
     @Test fun theApiAndTheCommandLineDoTheSame() {
