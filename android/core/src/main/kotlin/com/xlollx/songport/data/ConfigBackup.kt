@@ -511,6 +511,8 @@ object ConfigBackup {
         musicChats = incoming.musicChats + current.musicChats.filter { c -> incoming.musicChats.none { it.channel == c.channel } },
         // The watched playlists of both; past the most there can be, this device's are the ones left out.
         watched = (incoming.watched + current.watched).distinctBy { it.ref }.take(com.xlollx.songport.sync.WatchedPlaylists.MAX),
+        // The copies of playlists that came by link, of both; of the same playlist, the one with the later message.
+        linkCopies = (incoming.linkCopies + current.linkCopies).sortedByDescending { it.number }.distinctBy { it.id }.take(com.xlollx.songport.sync.LinkUpdates.MAX_COPIES),
         // The folders kept in sync of both: one folder to one service once, this device's list of what it has done kept.
         keptFolders = (current.keptFolders + incoming.keptFolders).groupBy { it.key }.values.map { l -> l[0].copy(known = l.flatMap { it.known }.distinct()) }.take(com.xlollx.songport.sync.FolderSyncs.MAX),
         fileFolders = current.fileFolders + incoming.fileFolders,

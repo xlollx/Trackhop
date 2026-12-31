@@ -249,6 +249,7 @@ fun SharedScreen(onClose: () -> Unit) {
             Scheduler.runInSequence(ctx, listOf(g.jobId, g.twinId))
             scope.launch {
                 snackbar.showSnackbar(when {
+                    g.follow -> ctx.getString(if (others) R.string.follow_joined else R.string.follow_joined_waiting, g.name)
                     others -> ctx.getString(R.string.shared_joined, g.name)
                     g.transport != Invite.FOLDER -> ctx.getString(R.string.shared_joined_waiting, g.name)
                     else -> ctx.getString(R.string.shared_joined_alone)
@@ -356,6 +357,14 @@ private fun groupRuns(g: SharedGroup): GroupRuns {
     return GroupRuns(jobs.maxOfOrNull { it.lastRunEpoch } ?: 0L, failed)
 }
 
+/** This member's role in [g], in a word: a playlist followed from a link has its own ones. */
+@Composable
+private fun roleSaid(g: SharedGroup, curator: Boolean): String = stringResource(when {
+    g.follow -> if (curator) R.string.follow_pill_mine else R.string.follow_pill_other
+    curator -> R.string.shared_role_curator
+    else -> R.string.shared_role_follower
+})
+
 /** One group in the list: its name, this member's role, how it meets, how many are in it, the last sync, a warning when that failed. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -368,7 +377,8 @@ private fun GroupCard(g: SharedGroup, onOpen: () -> Unit) {
         value = withContext(Dispatchers.IO) { SharedGroups.load(ctx.env, g.id) }
     }
     val curator = st?.let { SharedGroups.role(g, it) == SharedGroups.Role.CURATOR }
-    val count = st?.let { s -> SharedGroups.members(g, s).count { !it.left } }
+    // Who follows a playlist from a link is not known, so not counted.
+    val count = st?.takeIf { !g.follow }?.let { s -> SharedGroups.members(g, s).count { !it.left } }
     val dark = LocalAppDark.current
     androidx.compose.material3.Card(
         onClick = onOpen,
@@ -385,7 +395,7 @@ private fun GroupCard(g: SharedGroup, onOpen: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(g.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (curator != null) StatusPill(stringResource(if (curator) R.string.shared_role_curator else R.string.shared_role_follower), if (curator) Tone.Accent else Tone.Neutral)
+                    if (curator != null) StatusPill(roleSaid(g, curator), if (curator) Tone.Accent else Tone.Neutral)
                     if (runs.failed) StatusDot(stringResource(R.string.pill_error), Tone.Error)
                 }
                 Text(
@@ -575,7 +585,7 @@ internal fun CreateGroupDialog(from: SharedUi.Request.Create?, onDismiss: () -> 
                     FolderPicker(folderName) { pick.launch(null) }
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
                 if (!busy) MissingNote(missing)
             }
         },
@@ -637,6 +647,8 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
     val rekey = remember(link) { invite?.let { SharedGroups.rekeyed(ctx.env, it) } }
     // A new invite of a group this device is in, on another ntfy server (it moved): only the server changes.
     val move = remember(link) { invite?.let { SharedGroups.moved(ctx.env, it) } }
+    // A playlist to follow: nobody else is in it, and a name is only for whoever wants to give one.
+    val follow = invite?.follow == true
     val service = serviceId?.let { Providers.byId(it) }
     val asksSignIn = invite?.transport == Invite.NTFY && invite.signIn && rekey == null
     // A collection's invite: only its list is joined here; which playlists, and where, is chosen on its page next.
@@ -651,7 +663,7 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
         )
         move != null -> listOfNotNull(stringResource(R.string.shared_ntfy_signin_change).takeIf { !signIn.ready })
         else -> listOfNotNull(
-            stringResource(R.string.shared_your_name).takeIf { myName.isBlank() },
+            stringResource(R.string.shared_your_name).takeIf { myName.isBlank() && !follow },
             stringResource(R.string.shared_service).takeIf { service == null },
             stringResource(R.string.shared_folder).takeIf { invite.transport == Invite.FOLDER && folder == null },
             stringResource(R.string.shared_ntfy_signin_change).takeIf { invite.transport == Invite.NTFY && !signIn.ready },
@@ -660,7 +672,7 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
     val close = rememberDiscardGuard(link != initial || myName.isNotBlank() || folder != null || signIn.typed, onClose = onDismiss)
     SheetDialog(
         onDismissRequest = close, closable = !busy,
-        title = { Text(stringResource(R.string.shared_join)) },
+        title = { Text(stringResource(if (follow) R.string.follow_join_title else R.string.shared_join)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val bad = link.isNotBlank() && invite == null
@@ -674,7 +686,7 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
                         }
                     },
                     supportingText = when {
-                        bad -> { { Text(stringResource(R.string.shared_link_invalid)) } }
+                        bad -> { { Text(stringResource(if (Invite.newer(link)) R.string.follow_newer else R.string.shared_link_invalid)) } }
                         link.isBlank() -> { { Text(stringResource(R.string.shared_link_hint)) } }
                         else -> null
                     },
@@ -691,9 +703,14 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
                     else if (move != null) Text(stringResource(R.string.shared_server_new_invite, move.name, NtfyServer.hostOf(invite.server)), style = MaterialTheme.typography.bodyMedium)
                     else {
                         if (services.isEmpty()) Text(stringResource(R.string.shared_no_services), color = MaterialTheme.colorScheme.error)
-                        OutlinedTextField(myName, { myName = it.take(40) }, label = { Text(stringResource(R.string.shared_your_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        if (follow) Text(stringResource(R.string.follow_join_hint), style = MaterialTheme.typography.bodyMedium)
+                        else OutlinedTextField(myName, { myName = it.take(40) }, label = { Text(stringResource(R.string.shared_your_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         ServiceDropdown(services, service) { serviceId = it }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (follow) OutlinedTextField(
+                            myName, { myName = it.take(40) }, label = { Text(stringResource(R.string.follow_your_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                            supportingText = { Text(stringResource(R.string.follow_join_name_desc)) },
+                        )
+                        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(stringResource(R.string.shared_new_playlist), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -702,7 +719,7 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
                     if (asksSignIn && inCollection == null) NtfySignInFields(signIn)
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
                 if (!busy) MissingNote(missing)
             }
         },
@@ -756,7 +773,7 @@ internal fun JoinGroupDialog(initial: String, onDismiss: () -> Unit, onCollectio
                         joined.onSuccess { (g, others) -> onDone(g, others) }.onFailure { error = it.userMessage(ctx) }
                     }
                 },
-            ) { Text(stringResource(R.string.shared_join)) }
+            ) { Text(stringResource(if (follow) R.string.follow_join_title else R.string.shared_join)) }
         },
         dismissButton = { QuietButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
     )
@@ -817,6 +834,9 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
         }
     }
 
+    // The creator's last word: on an own server the mailbox is gone too, and the sync says that.
+    if (group.follow && !group.createdHere && members.any { it.creator && it.left }) Text(stringResource(R.string.follow_ended), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+
     // Who this member is in the group, how it meets, how many are in it and when it last synced.
     val runs = groupRuns(group)
     val count = members.count { !it.left }
@@ -837,8 +857,8 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatusPill(stringResource(if (curator) R.string.shared_role_curator else R.string.shared_role_follower), if (curator) Tone.Accent else Tone.Neutral)
-                    StatusPill(pluralStringResource(R.plurals.shared_members_n, count, count), Tone.Neutral, Icons.Filled.Groups)
+                    StatusPill(roleSaid(group, curator), if (curator) Tone.Accent else Tone.Neutral)
+                    if (!group.follow) StatusPill(pluralStringResource(R.plurals.shared_members_n, count, count), Tone.Neutral, Icons.Filled.Groups)
                     if (runs.failed) StatusDot(stringResource(R.string.pill_error), Tone.Error)
                 }
                 Text(
@@ -856,11 +876,21 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
     // The invite: a QR code for the phone's camera, the code to compare, and the same link to send.
     val secret = group.transport != Invite.FOLDER
     val link = remember(group, version) { SharedTransports.invite(env, group).link() }
-    PrefSection(stringResource(R.string.shared_invite), accent = JobColor.PINK, description = if (secret) null else stringResource(R.string.shared_invite_desc)) {
+    if (!group.follow) PrefSection(stringResource(R.string.shared_invite), accent = JobColor.PINK, description = if (secret) null else stringResource(R.string.shared_invite_desc)) {
         PrefBlock(indent = false) { InviteBlock(link, group.invite().code, secret) }
     }
+    // A playlist to follow is passed on by whoever shares it. Its code is what others compare theirs with.
+    else if (group.createdHere) PrefSection(stringResource(R.string.shared_link), accent = JobColor.PINK) {
+        PrefBlock(indent = false) { InviteBlock(link, group.invite().code, secret, follow = true) }
+    }
 
-    PrefSection(stringResource(R.string.shared_members), accent = JobColor.BLUE, description = stringResource(R.string.shared_roles_desc)) {
+    if (group.follow) {
+        if (group.createdHere) PrefSection(stringResource(R.string.follow_who), accent = JobColor.BLUE, description = stringResource(R.string.follow_who_desc)) {
+            val named = members.filter { !it.me && !it.left && it.name.isNotBlank() }
+            if (named.isEmpty()) PrefBlock { Text(stringResource(R.string.follow_who_none), style = MaterialTheme.typography.bodyMedium) }
+            for (m in named) PrefRow(Icons.Filled.Person, m.name, m.service.takeIf { it.isNotBlank() }, chevron = false)
+        }
+    } else PrefSection(stringResource(R.string.shared_members), accent = JobColor.BLUE, description = stringResource(R.string.shared_roles_desc)) {
         for (m in members) {
             val role = when {
                 m.left -> stringResource(R.string.shared_left)
@@ -884,7 +914,7 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
     }
 
     if (!curator) PrefSection(stringResource(R.string.shared_follow_mode), accent = JobColor.TEAL) {
-        PrefRow(null, stringResource(R.string.shared_mode_exact), stringResource(R.string.shared_mode_exact_desc), chevron = false,
+        PrefRow(null, stringResource(R.string.shared_mode_exact), stringResource(if (group.follow) R.string.follow_exact_desc else R.string.shared_mode_exact_desc), chevron = false,
             trailing = { androidx.compose.material3.RadioButton(selected = !group.keepMine, onClick = { act { SharedGroups.setKeepMine(env, group, false) } }) }) {
             act { SharedGroups.setKeepMine(env, group, false) }
         }
@@ -894,7 +924,17 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
         }
     }
 
-    PrefSection(stringResource(R.string.shared_log), accent = JobColor.ORANGE) {
+    // One person changes a followed playlist: what came and what left, and nobody's name.
+    if (group.follow) PrefSection(stringResource(R.string.follow_log), accent = JobColor.ORANGE) {
+        val changes = remember(state) { SharedGroups.changes(state).take(MAX_LOG) }
+        if (changes.isEmpty()) PrefBlock { Text(stringResource(R.string.shared_log_empty), style = MaterialTheme.typography.bodyMedium) }
+        for (c in changes) PrefBlock {
+            Text(formatDate(c.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (c.first > 0) Text(stringResource(R.string.follow_first, c.first), style = MaterialTheme.typography.bodyMedium)
+            GotSongs(stringResource(R.string.notices_came_list), c.came)
+            GotSongs(stringResource(R.string.notices_went_list), c.went)
+        }
+    } else PrefSection(stringResource(R.string.shared_log), accent = JobColor.ORANGE) {
         val history = remember(state) { SharedGroups.history(state).take(MAX_LOG) }
         if (history.isEmpty()) PrefBlock { Text(stringResource(R.string.shared_log_empty), style = MaterialTheme.typography.bodyMedium) }
         for (e in history) {
@@ -927,17 +967,17 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
                     stringResource(if (remember(version) { SharedTransports.ntfyAuth(env, group) } != null) R.string.shared_ntfy_signin_on else R.string.shared_ntfy_signin_off),
                 ) { signInOpen = true }
                 // A curator moves the group to another ntfy server; the others follow on their next sync.
-                if (curator) PrefRow(Icons.Filled.Dns, stringResource(R.string.shared_change_server), null) { moveOpen = true }
+                if (curator && !group.follow) PrefRow(Icons.Filled.Dns, stringResource(R.string.shared_change_server), null) { moveOpen = true }
             }
             Invite.SERVER -> {
                 PrefRow(Icons.Filled.Dns, stringResource(R.string.shared_server_label), group.folderName, chevron = false)
                 // The creator, with that server's token on this device: a new key shuts out whoever holds the old invite.
-                if (group.createdHere && ServerLocks.config(env)?.address == ServerLocks.normalize(group.folder)) PrefRow(Icons.Filled.Key, stringResource(R.string.shared_new_key), null, chevron = false) { confirmKey = true }
+                if (group.createdHere && !group.follow && ServerLocks.config(env)?.address == ServerLocks.normalize(group.folder)) PrefRow(Icons.Filled.Key, stringResource(R.string.shared_new_key), null, chevron = false) { confirmKey = true }
             }
             else -> PrefRow(Icons.Filled.Folder, stringResource(R.string.shared_change_folder), group.folderName) { changeFolder.launch(null) }
         }
         // A collection's playlist is switched off or left from the collection's page: left alone here, it would be set up again.
-        if (group.collectionId.isBlank()) PrefRow(Icons.AutoMirrored.Filled.Logout, stringResource(R.string.shared_leave), null, danger = true, chevron = false) { confirmLeave = true }
+        if (group.collectionId.isBlank()) PrefRow(Icons.AutoMirrored.Filled.Logout, stringResource(if (!group.follow) R.string.shared_leave else if (group.createdHere) R.string.follow_stop else R.string.follow_leave), null, danger = true, chevron = false) { confirmLeave = true }
     }
     if (confirmKey) FitDialog(
         onDismissRequest = { confirmKey = false },
@@ -950,7 +990,8 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
         },
         dismissButton = { QuietButton(onClick = { confirmKey = false }) { Text(stringResource(R.string.cancel)) } },
     )
-    if (confirmLeave) FitDialog(
+    if (confirmLeave && group.follow) StopFollowDialog(group, onDismiss = { confirmLeave = false }) { confirmLeave = false; onLeft() }
+    else if (confirmLeave) FitDialog(
         onDismissRequest = { confirmLeave = false },
         title = { Text(stringResource(R.string.shared_leave)) },
         text = { Text(stringResource(R.string.shared_leave_confirm)) },
@@ -974,9 +1015,9 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onLeft: (
 
 /** An invite to show: the QR code for a phone's camera, the code to compare, and the same link to send. */
 @Composable
-internal fun androidx.compose.foundation.layout.ColumnScope.InviteBlock(link: String, code: String, secret: Boolean) {
+internal fun androidx.compose.foundation.layout.ColumnScope.InviteBlock(link: String, code: String, secret: Boolean, follow: Boolean = false) {
     val ctx = LocalContext.current
-    if (secret) InviteSecretNote()
+    if (secret) InviteSecretNote(stringResource(if (follow) R.string.follow_key_note else R.string.shared_invite_secret))
     val symbol = remember(link) { runCatching { QrCode.encode(link) }.getOrNull() }
     val qrSaid = stringResource(R.string.shared_invite)
     if (symbol != null) Box(
@@ -988,7 +1029,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.InviteBlock(link: St
             for (y in 0 until symbol.size) for (x in 0 until symbol.size) if (symbol[x, y]) drawRect(Color.Black, Offset(x * m, y * m), Size(m + 0.5f, m + 0.5f))
         }
     }
-    GroupCode(code, Modifier.align(Alignment.CenterHorizontally))
+    GroupCode(code, Modifier.align(Alignment.CenterHorizontally), follow)
     Button(onClick = {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
         runCatching { ctx.startActivity(Intent.createChooser(send, null)) }
@@ -1013,7 +1054,7 @@ private fun NtfySignInDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 NtfySignInFields(signIn)
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
             }
         },
         confirmButton = {
@@ -1054,7 +1095,7 @@ private fun MoveServerDialog(group: SharedGroup, onDismiss: () -> Unit, onDone: 
                 )
                 NtfySignInFields(signIn)
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { FormError(it) }
             }
         },
         confirmButton = {
