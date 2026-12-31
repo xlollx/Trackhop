@@ -111,7 +111,7 @@ class PhoneLookTest {
         assertFalse("Reset order" in f.get("/discover").body())
         assertTrue("aria-label=\"Move earlier\"" in f.get("/discover?order=1").body())
         f.post("/discover", "move=roast&by=-1")
-        assertEquals(listOf("overlap", "roast", "compat"), order().subList(7, 10))
+        assertEquals(listOf("overlap", "roast", "compat"), order().subList(8, 11))
         assertTrue("Reset order" in f.get("/discover").body())
         f.post("/discover", "move=releases&by=-1"); f.post("/discover", "move=nonsense&by=1")
         assertEquals("releases", order().first())

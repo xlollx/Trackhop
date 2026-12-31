@@ -100,6 +100,8 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
     // The likes a service keeps as a playlist (Amazon Music): a song goes out by its heart.
     val likes = !library && provider.isLikes(playlist.id)
     val removable = provider.canRemoveTracks && provider.canWrite
+    // Albums, artists and podcasts are lists too: nobody "made" those rows as a song is made.
+    val songs = !MusicProvider.isLibrary(playlist.id) || playlist.id == MusicProvider.LIKED_ID || playlist.id == MusicProvider.RECENT_ID
     ScreenBackHandler(onClose)
 
     LaunchedEffect(version) {
@@ -212,19 +214,21 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                             val artist = t.artists.firstOrNull().orEmpty()
                             // Selection helpers only (nothing goes before "Remove" is confirmed); in the
                             // followed artists each row is the artist itself, so there is nothing to add.
-                            if (removable && playlist.id != MusicProvider.ARTISTS_ID && (artist.isNotBlank() || t.album.isNotBlank())) {
+                            val choices = removable && playlist.id != MusicProvider.ARTISTS_ID && (artist.isNotBlank() || t.album.isNotBlank())
+                            if (choices || songs && t.title.isNotBlank()) {
                                 var menu by remember { mutableStateOf(false) }
                                 Box {
                                     IconButton(enabled = !busy, onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions)) }
                                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                        if (artist.isNotBlank()) {
+                                        if (songs) DropdownMenuItem(text = { Text(stringResource(R.string.credits_title)) }, onClick = { menu = false; CreditsUi.open(t, provider.id) })
+                                        if (choices && artist.isNotBlank()) {
                                             val a = Matcher.normalizeArtist(artist)
                                             DropdownMenuItem(text = { Text(stringResource(R.string.tracks_select_artist, artist)) }, onClick = {
                                                 menu = false
                                                 selected = selected + all.indices.filter { j -> all[j].artists.any { Matcher.normalizeArtist(it) == a } }
                                             })
                                         }
-                                        if (t.album.isNotBlank()) {
+                                        if (choices && t.album.isNotBlank()) {
                                             val al = Matcher.normalizeTitle(t.album)
                                             DropdownMenuItem(text = { Text(stringResource(R.string.tracks_select_album, t.album)) }, onClick = {
                                                 menu = false

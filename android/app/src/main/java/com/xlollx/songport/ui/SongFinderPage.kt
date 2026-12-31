@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -152,6 +153,7 @@ internal fun SongFinderPage(snackbar: SnackbarHostState, asked: Track?, onAsked:
                     TextButton(enabled = !changing, onClick = { ask(FinderAsk(k.provider, k.playlistId, k.name, one.track, add = true, from = one.list.provider)) }) { Text(stringResource(R.string.watch_add_song)) }
                 })
             }
+            PrefRow(Icons.Filled.Groups, stringResource(R.string.credits_title)) { CreditsUi.open(one.track, one.list.provider) }
             PrefRow(Icons.Filled.Add, stringResource(R.string.finder_another)) { elsewhere = Json.encodeToString(FinderAsk.serializer(), FinderAsk(one.list.provider, "", "", one.track)) }
         }
         OtherSongs(a.songs.drop(at + 1), a.lists) { opened = it.key }

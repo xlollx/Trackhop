@@ -160,6 +160,9 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop where <title, artist>` | Where is this song: in which of your playlists, on every service, with its place in each, other versions told apart, and the playlists that lack it. It looks in what Trackhop has read already and says when. |
 | `trackhop where <title, artist> --take-from\|--add-to <service>:<playlist> [--yes]` | Takes it out of that playlist, or adds it: the playlist is read as it is now and what would happen is said; with `--yes` it is done. |
 | `trackhop where --read-again [<service>]` | Reads your playlists again for these searches (`--wait` to wait for the end). On YouTube at most a fifth of the day's quota. |
+| `trackhop credits <title, artist> [--again]` | Who made this song: who wrote, produced and mixed it, from MusicBrainz, looked for in your playlists first. It says when the song is not certain and lists the other recordings it could be; `--again` asks MusicBrainz again. |
+| `trackhop credits --isrc <code>` or `--id <recording>` | The same for a song by its ISRC, or by its MusicBrainz id. |
+| `trackhop credits person <id> [--check]` | The songs of your playlists with one of them, by the id `credits` prints. `--check` asks about twenty more songs that may be theirs, one a second. |
 | `trackhop watch` | The playlists you keep an eye on, and the last look at each. `watch add <service> <playlist>` or `watch add <link>`; `watch rm <playlist>`; `watch look` looks now. |
 | `trackhop folders` | The folders of playlists [kept in sync](sync-playlists#playlists-in-folders): the last look at each and the playlists that wait for your answer (`folders yes\|no <folder>`). `folders rm <folder>` stops; `folders look` looks now. `trackhop playlists <service> --folders` shows which folder each playlist is in. |
 | `trackhop folders add <service> <folder> --to <service>` | Keeps one in sync: each playlist in it, and each one that comes to it later, gets a sync to a new playlist. `--schedule daily`, `--placing folder\|prefix\|none`. |
@@ -327,6 +330,8 @@ tools allow:
 | `merge_playlists` | Two or more playlists of one service merged into a new one that is made again by itself, every day unless told otherwise |
 | `list_playlist_recipes`, `make_playlist_from_recipe` | Ready-made playlists that make themselves ("Discover Weekly without what I already have"), filled in with your playlists |
 | `where_is_song` | In which of your playlists a song is, on every service, and which ones lack it |
+| `who_made_song` | Who wrote, produced and mixed a song, from MusicBrainz, and whether it is certain that it is that song |
+| `songs_with_person` | The songs in your playlists somebody wrote, produced or mixed |
 | `remove_song_from_playlist`, `add_song_where_missing` | Takes that song out of one playlist, or adds it to one; first it says what would happen, then does it when you confirm |
 | `list_watched_playlists`, `watch_playlist`, `stop_watching_playlist` | The playlists you keep an eye on: what came and went, once a day |
 | `list_kept_folders`, `keep_folder_in_sync`, `answer_folder_playlists`, `stop_keeping_folder` | Folders of playlists kept in sync: a playlist added to one later gets its sync too |

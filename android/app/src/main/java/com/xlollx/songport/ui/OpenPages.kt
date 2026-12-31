@@ -16,7 +16,7 @@ data class OpenPages(
     val files: Boolean = false, val log: Boolean = false, val howTo: Boolean = false, val manage: String? = null, val scan: String? = null,
     val unplayable: String? = null, val unplayablePlaylist: String? = null, val transfer: Boolean = false, val stats: Boolean = false, val backup: Boolean = false,
     val connections: Boolean = false, val shared: Boolean = false, val nwayEdit: String? = null, val nwayAt: String? = null, val nwayOpen: String? = null,
-    val tips: Boolean = false, val editing: SyncJob? = null,
+    val tips: Boolean = false, val editing: SyncJob? = null, val credits: String? = null,
 ) {
     /** Which are open, the first of them over the others where nothing else says it ([PageOrder]). */
     val kinds: List<Page> get() = listOfNotNull(
@@ -24,7 +24,7 @@ data class OpenPages(
         Page.REVIEW.takeIf { review != null }, Page.FILES.takeIf { files }, Page.LOG.takeIf { log }, Page.HOW_TO.takeIf { howTo }, Page.MANAGE.takeIf { manage != null },
         Page.SCAN.takeIf { scan != null }, Page.UNPLAYABLE.takeIf { unplayable != null }, Page.TRANSFER.takeIf { transfer }, Page.STATS.takeIf { stats },
         Page.BACKUP.takeIf { backup }, Page.CONNECTIONS.takeIf { connections }, Page.SHARED.takeIf { shared }, Page.GROUP_EDIT.takeIf { nwayEdit != null },
-        Page.GROUP.takeIf { nwayOpen != null }, Page.TIPS.takeIf { tips }, Page.EDITOR.takeIf { editing != null },
+        Page.GROUP.takeIf { nwayOpen != null }, Page.TIPS.takeIf { tips }, Page.EDITOR.takeIf { editing != null }, Page.CREDITS.takeIf { credits != null },
     )
 
     /** Only the pages something is being typed in: an editor, a key's set-up. */
@@ -52,10 +52,11 @@ data class OpenPages(
         Page.GROUP -> "nway:$nwayOpen"
         Page.TIPS -> "tips"
         Page.EDITOR -> "edit:" + editing?.id
+        Page.CREDITS -> "credits:" + credits?.hashCode()
     }
 }
 
-enum class Page { PREVIEW, MATCHES, TARGET, WIZARD, REVIEW, FILES, LOG, HOW_TO, MANAGE, SCAN, UNPLAYABLE, TRANSFER, STATS, BACKUP, CONNECTIONS, SHARED, GROUP_EDIT, GROUP, TIPS, EDITOR }
+enum class Page { PREVIEW, MATCHES, TARGET, WIZARD, REVIEW, FILES, LOG, HOW_TO, MANAGE, SCAN, UNPLAYABLE, TRANSFER, STATS, BACKUP, CONNECTIONS, SHARED, GROUP_EDIT, GROUP, TIPS, EDITOR, CREDITS }
 
 /** Which page lies over which: the one opened last is on top. */
 object PageOrder {

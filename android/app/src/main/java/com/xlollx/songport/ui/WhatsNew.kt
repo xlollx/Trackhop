@@ -182,6 +182,7 @@ object WhatsNew {
                             R.string.whats_new_26_more_profiles,
                             R.string.whats_new_26_more_stars,
                             R.string.whats_new_26_more_ai_songs,
+                            R.string.whats_new_26_more_credits,
                             R.string.whats_new_26_more_hopback,
                             R.string.whats_new_26_more_leftout,
                         ) + ownMore("2.6"),

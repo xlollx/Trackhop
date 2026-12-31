@@ -691,6 +691,10 @@ private fun MainScreen(
     LaunchedEffect(sharedAsk) { if (sharedAsk != null) sharedOpen = true }
     // "Did you know?": widgets, shortcuts and automation (Syncs pill, Settings › Help).
     var tipsOpen by rememberSaveable { mutableStateOf(false) }
+    // Who made this song?, opened from a song's menu anywhere.
+    var creditsOf by rememberSaveable { mutableStateOf<String?>(null) }
+    val creditsAsked by com.xlollx.songport.ui.CreditsUi.asked.collectAsState()
+    LaunchedEffect(creditsAsked) { creditsAsked?.let { creditsOf = it; com.xlollx.songport.ui.CreditsUi.asked.value = null } }
     // From that page to the automation switch in Settings.
     var focusAutomation by rememberSaveable { mutableStateOf(false) }
     var manageProvider by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
@@ -756,13 +760,13 @@ private fun MainScreen(
         preview = previewJob, matches = matchesJob, target = targetJob?.takeIf { it.target.playlistId != null && Providers.byId(it.target.provider) != null },
         wizard = wizardFor?.id, review = unmatchedReport, files = filesOpen, log = logOpen, howTo = howToOpen, manage = manageProvider?.id, scan = scanProvider?.id,
         unplayable = unplayableProvider?.id, unplayablePlaylist = unplayablePlaylist, transfer = transferOpen, stats = statsOpen, backup = backupOpen,
-        connections = connectionsOpen, shared = sharedOpen, nwayEdit = nwayEdit, nwayAt = nwayAt, nwayOpen = nwayOpen, tips = tipsOpen, editing = editing,
+        connections = connectionsOpen, shared = sharedOpen, nwayEdit = nwayEdit, nwayAt = nwayAt, nwayOpen = nwayOpen, tips = tipsOpen, editing = editing, credits = creditsOf,
     )
     fun showPages(p: com.xlollx.songport.ui.OpenPages) {
         previewJob = p.preview; matchesJob = p.matches; targetJob = p.target; wizardFor = p.wizard?.let { Providers.byId(it) }; unmatchedReport = p.review
         filesOpen = p.files; logOpen = p.log; howToOpen = p.howTo; manageProvider = p.manage?.let { Providers.byId(it) }; scanProvider = p.scan?.let { Providers.byId(it) }
         unplayableProvider = p.unplayable?.let { Providers.byId(it) }; unplayablePlaylist = p.unplayablePlaylist; transferOpen = p.transfer; statsOpen = p.stats
-        backupOpen = p.backup; connectionsOpen = p.connections; sharedOpen = p.shared; nwayEdit = p.nwayEdit; nwayAt = p.nwayAt; nwayOpen = p.nwayOpen; tipsOpen = p.tips; editing = p.editing
+        backupOpen = p.backup; connectionsOpen = p.connections; sharedOpen = p.shared; nwayEdit = p.nwayEdit; nwayAt = p.nwayAt; nwayOpen = p.nwayOpen; tipsOpen = p.tips; editing = p.editing; creditsOf = p.credits
     }
     // Which page lies over which, the last opened on top.
     var pageOrder by rememberSaveable(stateSaver = PageOrderSaver) { mutableStateOf(emptyList<com.xlollx.songport.ui.Page>()) }
@@ -1091,6 +1095,7 @@ private fun MainScreen(
             // "Sync my Shazams": the editor opens on Shazam as the source.
             onNewSync = { sharedLink = null; tab = MainActivity.TAB_SYNCS; editing = newJob().copy(shazam = true) },
             onWhere = { t -> sharedLink = null; songAsked = t; goTo(MainActivity.TAB_TOOLS) },
+            onCredits = { t -> sharedLink = null; com.xlollx.songport.ui.CreditsUi.open(t, null) },
         )
     }
     /** A service that needs no sign-in, added to Accounts if it is not there yet. */
@@ -1240,6 +1245,7 @@ private fun MainScreen(
         val groupEdited = nwayEdit
         val groupEditedAt = nwayAt
         val groupOpen = nwayOpen
+        val creditsAt = creditsOf
         // Under the page's own name: Compose keeps one object for a lambda written in one place and changes it, so that two
         // pages of a kind (a review, then another's) would be one, and the one going out be drawn as the one coming in.
         val page: @Composable () -> Unit = androidx.compose.runtime.key(overlay) { when {
@@ -1294,6 +1300,7 @@ private fun MainScreen(
                 top == com.xlollx.songport.ui.Page.TIPS -> ({ com.xlollx.songport.ui.TipsScreen(data, onClose = { tipsOpen = false }, onOpenAutomation = {
                     focusAutomation = true; goTo(MainActivity.TAB_SETTINGS)
                 }) })
+                top == com.xlollx.songport.ui.Page.CREDITS && creditsAt != null -> ({ com.xlollx.songport.ui.CreditsScreen(creditsAt) { creditsOf = null } })
                 top == com.xlollx.songport.ui.Page.EDITOR && current != null -> ({
                     val classic: @Composable (com.xlollx.songport.ui.NewSyncKinds?) -> Unit = { kinds ->
                         SyncEditorScreen(
@@ -1334,8 +1341,8 @@ private fun MainScreen(
                 })
                 else -> ({})
         } }
-        // Left by a link, a page keeps where it was scrolled to and what was open in it for Back.
-        val kept: @Composable () -> Unit = androidx.compose.runtime.key(overlay) { { com.xlollx.songport.ui.KeptForTrip(tabStates, PAGE_STATE + overlay, { ways.any { it.top == overlay } }, page) } }
+        // Left by a link, a page keeps where it was scrolled to and what was open in it for Back. So does one a song's credits were opened from.
+        val kept: @Composable () -> Unit = androidx.compose.runtime.key(overlay) { { com.xlollx.songport.ui.KeptForTrip(tabStates, PAGE_STATE + overlay, { creditsOf != null || ways.any { it.top == overlay } }, page) } }
         ReadableWidth { BackAwareScreen(overlay, kept) }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
         }

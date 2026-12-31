@@ -68,6 +68,7 @@ import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.JoinInner
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.LocalFireDepartment
@@ -89,6 +90,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.animateDpAsState
@@ -135,6 +137,7 @@ internal enum class DiscoverCard(val mark: ImageVector, val tint: Long, val titl
     WRAPPED(Icons.Outlined.AutoAwesome, 0xFF6B4BD8, R.string.discover_wrapped_title, R.string.discover_wrapped_desc, Icons.Filled.AutoAwesome, longArrayOf(0xFF5B3FD9, 0xFFC2185B, 0xFFE0562F)),
     RELEASES(Icons.Outlined.NewReleases, 0xFF8E24AA, R.string.discover_releases_title, R.string.discover_releases_desc, Icons.Filled.NewReleases),
     LINK(Icons.Outlined.Link, 0xFF1976D2, R.string.discover_link_title, R.string.discover_link_desc, Icons.Filled.Link, longArrayOf(0xFF0D47A1, 0xFF1976D2, 0xFF0097A7)),
+    CREDITS(Icons.Outlined.Groups, 0xFF00838F, R.string.credits_title, R.string.credits_desc, Icons.Filled.Groups),
     COMPAT(Icons.Outlined.JoinInner, 0xFFC2185B, R.string.tools_compat_title, R.string.discover_compat_desc, Icons.Filled.JoinInner, longArrayOf(0xFFC2185B, 0xFF7B1FA2, 0xFF1565C0)),
     ROAST(Icons.Outlined.LocalFireDepartment, 0xFFD84315, R.string.discover_roast_title, R.string.discover_roast_desc, Icons.Filled.LocalFireDepartment, longArrayOf(0xFFB71C1C, 0xFFD84315, 0xFFEF6C00), ai = true),
     VANISHED(Icons.Outlined.VisibilityOff, 0xFF607D8B, R.string.discover_vanished_title, R.string.discover_vanished_desc, Icons.Filled.VisibilityOff, longArrayOf(0xFF263238, 0xFF455A64, 0xFF78909C)),
@@ -287,6 +290,7 @@ fun DiscoverScreen(
                         DiscoverCard.WRAPPED -> WrappedPage(local, onGoToAccounts, newRequests = wrappedNew, onReview = onReview, onLifetime = { open = DiscoverCard.LIFETIME })
                         DiscoverCard.RELEASES -> ReleasesPage(local, onNewSync)
                         DiscoverCard.LINK -> UniversalLinkPage(local)
+                        DiscoverCard.CREDITS -> CreditsSearchPage()
                         DiscoverCard.COMPAT -> CompatibilityCard(local, compareLinks) { name, tracks ->
                             // The songs in common become a file playlist, the source of a new sync to any service.
                             val id = LocalFilesProvider.importTracks(ctx, name, tracks)

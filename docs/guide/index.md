@@ -35,6 +35,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Help add a service from your country](help-add-a-service): VK Music, NetEase, Pandora and other services the developer cannot sign in to; how to record the website safely and what to send ([Русский](help-add-a-service-ru), [中文](help-add-a-service-zh)).
 - [Cards](cards): "how compatible are we?" between two playlists, and the playlist poster with a QR code.
 - [Where is this song?](where-is-this-song): in which of your playlists a song is, on every service, and how to add it or take it out.
+- [Who made this song?](who-made-this-song): who wrote and produced it, and your other songs with them.
 - [Keep an eye on a playlist](watch-a-playlist): what came and what went in a friend's playlist, once a day.
 - [Playlists that make themselves](playlists-that-make-themselves): Discover Weekly without what you already have, several playlists in one, and more.
 - [Playlists by rules](playlists-by-rules): lists put together or taken away from each other, by artist, year, genre and date added.

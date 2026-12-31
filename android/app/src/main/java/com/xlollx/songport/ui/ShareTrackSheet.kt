@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -84,6 +85,7 @@ fun ShareTrackSheet(
     known: Pair<String, Track>? = null,
     /** "Where is this song?" on what was shared. */
     onWhere: ((Track) -> Unit)? = null,
+    onCredits: ((Track) -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     val app = ctx.applicationContext
@@ -193,6 +195,7 @@ fun ShareTrackSheet(
                     // Heard in the video's audio rather than named by its page: said, it may be wrong.
                     sourceNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     onWhere?.let { InMyPlaylists(src, it) }
+                    onCredits?.let { open -> PrefRow(Icons.Filled.Groups, stringResource(R.string.credits_title), modifier = Modifier.testTag("share_credits")) { open(src) } }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
