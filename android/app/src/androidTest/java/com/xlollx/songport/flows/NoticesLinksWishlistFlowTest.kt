@@ -81,7 +81,6 @@ class NoticesLinksWishlistFlowTest : FlowTest() {
         compose.onNode(hasTestTag(BAR_BELL_TAG)).performSemanticsAction(SemanticsActions.OnClick)
         waitText(s(R.string.site_notice_title))
         snapshot("nlw-1-bell-light")
-        back()
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         waitText("Deezer changed something", substring = true)
         assertEquals("on Deezer's card only", 1, compose.onAllNodes(hasText("Deezer changed something", substring = true)).fetchSemanticsNodes().size)
