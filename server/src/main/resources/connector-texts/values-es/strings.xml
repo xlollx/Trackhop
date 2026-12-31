@@ -268,10 +268,7 @@
     <string name="web_last_run_2">última ejecución: %1$s</string>
     <string name="web_not_found_on">No encontrada en %1$s.</string>
     <string name="web_unlike_these_songs">Quitar el «me gusta» a estas %1$s canciones</string>
-    <string name="web_show_ticked_ones_too">Mostrar también las marcadas (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">la lista se puede guardar automáticamente en el formato que quieras (CSV, M3U, texto, JSON, Lidarr) en una carpeta que elijas, para que herramientas como Lidarr puedan leerla.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> canciones</string>
-    <string name="web_no_album">sin álbum</string>
     <string name="diy_server_start_over">Empezar de cero</string>
     <string name="web_this_address_does_not_answer_like">Esta dirección no responde como un plugin de Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Este plugin responde en otra dirección</string>
@@ -622,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">Elige un servidor que acepte estrellas.</string>
     <string name="web_no_songs_found_one_per_line">No se encontraron canciones: una por línea, como Artista - Título.</string>
     <string name="web_pasted">Pegada</string>
-    <string name="web_saved_songs">%1$s guardada: %2$s canciones.</string>
+    <plurals name="web_saved_songs"><item quantity="one">%1$s guardada: %2$s canción.</item><item quantity="other">%1$s guardada: %2$s canciones.</item></plurals>
     <string name="web_tick_the_files_first">Marca primero los archivos.</string>
     <string name="web_deleted_files">%1$s archivos eliminados.</string>
     <string name="web_no_such_file">No existe ese archivo.</string>
@@ -654,7 +651,7 @@
     <string name="web_nothing_was_added">No se añadió nada</string>
     <string name="web_added_then_it_stopped">Se añadió %1$s y luego se detuvo</string>
     <string name="web_could_not_write_the_file">no se pudo escribir el archivo</string>
-    <string name="web_added_tracks_2">%1$s añadida: %2$s canciones.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">%1$s añadida: %2$s canción.</item><item quantity="other">%1$s añadida: %2$s canciones.</item></plurals>
     <string name="web_added_playlists">%1$s playlists añadidas: %2$s.</string>
     <string name="web_optional">(opcional)</string>
     <string name="web_the_key_above_is_the_one">La clave de arriba es la de todas las cuentas de %1$s en este servidor: cada cuenta inicia sesión por su lado.</string>
@@ -772,18 +769,18 @@
     <string name="web_unknown_playlist">Playlist desconocida.</string>
     <string name="web_these_entries_are_done_already_or">%1$s: estas entradas ya están hechas, o se están haciendo. Escanea otra vez para ver qué queda.</string>
     <string name="web_nothing_chosen_in_every_entry_stays">Nada elegido en %1$s: todo se queda como está.</string>
-    <string name="web_replaced_removed">%1$s: %2$s sustituidas, %3$s quitadas. %4$s</string>
+    <string name="web_replaced_removed">%1$s: sustituidas: %2$s, quitadas: %3$s. %4$s</string>
     <string name="web_the_new_version_is_in_and">La versión nueva está y la entrada antigua sigue ahí: elige «Quitarla» para %1$s.</string>
     <string name="web_nothing_to_undo">Nada que deshacer.</string>
-    <string name="web_entries_back">%1$s: %2$s entradas devueltas.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s: %2$s entrada devuelta.</item><item quantity="other">%1$s: %2$s entradas devueltas.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Busca en tus playlists y canciones favoritas de %1$s las que ya no puede reproducir. Nada cambia hasta que elijas.</string>
     <string name="web_scan">Escanear %1$s</string>
     <string name="web_last_fixes">Últimas correcciones</string>
-    <string name="web_entries">%1$s entradas</string>
-    <string name="web_put_the_entries_back_as_they">¿Dejar las %1$s entradas como estaban?</string>
+    <plurals name="web_entries"><item quantity="one">%1$s entrada</item><item quantity="other">%1$s entradas</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">¿Dejar %1$s entrada como estaba?</item><item quantity="other">¿Dejar las %1$s entradas como estaban?</item></plurals>
     <string name="web_replaced">Sustituidas:</string>
     <string name="web_removed_4">Quitadas:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: %2$s playlists leídas, %3$s entradas no reproducibles.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: %2$s playlist leída</item><item quantity="other">%1$s: %2$s playlists leídas</item></plurals>
     <string name="web_everything_plays">Todo suena.</string>
     <string name="web_replace_with">Sustituir por %1$s — %2$s</string>
     <string name="web_apply_to">Aplicar a %1$s</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">%1$s de vuelta en la lista.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Las canciones de tus playlists que tu servidor (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) aún no tiene: lo que tus sincronizaciones no encontraron allí, cada una una vez. Marca lo que conseguiste: sale de la lista. Aquí no se descarga ni se compra nada.</string>
     <string name="web_none_of_your_syncs_goes_to">Aún ninguna sincronización va a tu propio servidor.</string>
-    <string name="web_one_line_per_track">Una línea por canción</string>
-    <string name="web_hide_ticked_ones">Ocultar las marcadas (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Mostrar también las marcadas (0): aún no hay nada marcado. Marca una canción cuando la consigas y aparecerá aquí.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (esta clave solo abre esta lista; un token de API nuevo la cambia). Lidarr añade los artistas cuyo id de MusicBrainz se conoce (por los ISRC de las canciones, o por su nombre exacto).</string>
     <string name="web_the_songs_not_found_on_every">Las canciones no encontradas en todos los servicios, no solo en tu servidor: %1$sCanciones no encontradas&lt;/a>.</string>
-    <string name="web_nothing_missing">No falta nada</string>
-    <string name="web_or_you_got_it_all">(o ya lo conseguiste todo)</string>
-    <string name="web_buy_on_bandcamp">Comprar en %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">de %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Conseguí las marcadas</string>
-    <string name="web_put_back_on_the_list_what">Devuelve a la lista lo que marcaste por error:</string>
-    <string name="web_not_got_after_all">En realidad no las tengo</string>
     <string name="web_saved_tracks_in_the_file_playlist">Guardadas %1$s canciones en la playlist de Archivo «%2$s»: sincronízala con cualquier servicio desde Playlists de Archivo.</string>
     <string name="web_the_songs_your_syncs_last_runs">Las canciones que las últimas ejecuciones no encontraron, en todos los servicios, cada una una vez. Descárgalas, o guárdalas como playlist de Archivo y sincronízala con otro servicio. Para la lista de tu servidor, con marcas y Lidarr, mira %1$sFaltan en mi servidor&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">No falta nada: tus sincronizaciones encontraron todas las canciones.</string>
@@ -2179,4 +2166,13 @@
     <string name="web_exact_copies_keep_only">Las copias exactas solo conservan lo que tiene su origen: la próxima ejecución de estas puede quitar una de las dos: %1$s.</string>
     <string name="web_iphone_alpha">¿Tienes un iPhone? Prueba la alfa: gratis, se instala desde un ordenador. %1$sGuía&lt;/a></string>
     <string name="web_it_had_got_to_song">Había llegado a la canción %1$s de %2$s: lo que encontró se guarda y no se busca otra vez.</string>
+    <string name="web_rules_pick_below">Usar la lista elegida abajo</string>
+    <string name="web_wanted_itself">Se guarda y se envía sola</string>
+    <string name="web_wanted_not_set">Aún sin configurar: una carpeta de este servidor o Lidarr</string>
+    <string name="web_wanted_written">escrita: %1$s</string>
+    <string name="web_wanted_lidarr_too">también a Lidarr</string>
+    <string name="web_update_the_link">Actualizar el enlace</string>
+    <string name="web_fwatch_minute">Se mira cada minuto.</string>
+    <string name="web_fwatch_own_folder">El servidor es compartido: usa una carpeta tuya, que se llame como tu nombre de usuario, por ejemplo /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop instalado con Flatpak no ve %1$s. Si la carpeta existe, ábresela a Trackhop, solo para leer, con este comando y vuelve a iniciar Trackhop: %2$s</string>
 </resources>

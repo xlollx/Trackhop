@@ -42,6 +42,10 @@ internal object McpParity {
             listOf(SERVICE), readOnly = true) { a -> Mcp.Call("test", listOf(a.need("service"))) },
         Mcp.Tool("scan_library", "Scan a service's library", "The songs in more than one of the user's playlists on a service, and the liked songs in none. Read only; it reads every playlist once.",
             listOf(SERVICE), readOnly = true) { a -> Mcp.Call("scan", listOf(a.need("service"))) },
+        Mcp.Tool("find_ai_made_songs", "Find AI-made songs", "How many of the user's songs on a service are by artists on a public list of AI-made music, kept by volunteers, and which. It recognises artists, never a song by its sound: the percentage is a minimum and the list can be wrong, so say \"listed as AI-made\", never that somebody is. Read only; it reads every playlist once, which takes minutes on a big library, unless last is true: then what the last look found.",
+            listOf(SERVICE, PLAYLIST.copy(required = false), Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
+            Mcp.Call("ai-songs", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
+        },
         Mcp.Tool("vanished_songs", "List vanished songs", "The songs that left the user's playlists, from the backups' dated copies and what mirror syncs removed.",
             emptyList(), readOnly = true) { Mcp.Call("vanished") },
         Mcp.Tool("find_own_files", "Find the user's files for a playlist", "How many songs of a playlist have a file of the user's own, as far as File playlists and their own servers say, and the songs without one. Read only. The file for rekordbox, Serato or Traktor is made on the page Tools, For your DJ program, or with trackhop dj.",
@@ -143,8 +147,9 @@ internal object McpParity {
                 values = mapOf("keep" to (a.opt("songs") ?: "now")) + listOf("name", "schedule", "at", "days").mapNotNull { k -> a.opt(k)?.let { k to it } },
                 multi = mapOf("with" to lists.drop(1)))
         },
-        Mcp.Tool("playlist_link", "A playlist as a universal link", "The playlist as links (trackhop.org/open) that open it on any service; the songs travel in the link itself.",
-            listOf(SERVICE, PLAYLIST), readOnly = true) { a -> Mcp.Call("link", listOf(a.need("service"), a.need("playlist"))) },
+        Mcp.Tool("playlist_link", "A playlist as a universal link", "The playlist as links (trackhop.org/open) that open it on any service; the songs travel in the link itself. With \"with\" it also opens the whole playlist on the services where the user's syncs keep the same one.",
+            listOf(SERVICE, PLAYLIST, Mcp.Param("with", "string", "all, or services (spotify,tidal). A private playlist is left out and said.", required = false)), readOnly = true) { a ->
+            Mcp.Call("link", listOf(a.need("service"), a.need("playlist")), values = a.opt("with")?.let { mapOf("with" to it) } ?: emptyMap()) },
         Mcp.Tool("add_song_from_link", "Add a song from a link", "A song's link from any music app, found on one of the user's services and added to one of their playlists there (without playlist: only what was found).",
             listOf(Mcp.Param("link", "string", "The song's link."), SERVICE, Mcp.Param("playlist", "string", "The playlist to add it to, as list_playlists shows it.", required = false)), readOnly = false) { a ->
             Mcp.Call("add-link", listOfNotNull(a.need("link"), a.need("service"), a.opt("playlist")))

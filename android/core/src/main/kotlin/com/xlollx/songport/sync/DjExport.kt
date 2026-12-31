@@ -22,6 +22,9 @@ import java.util.zip.ZipOutputStream
  * [DjFiles] and [TraktorNml].
  */
 object DjExport {
+    /** What a Mac calls its own disk until its owner changes it. */
+    const val MAC_DISK = TraktorNml.MAC_DISK
+
     enum class Format(val id: String, val label: String, val ext: String) {
         REKORDBOX("rekordbox", "rekordbox", "xml"), SERATO("serato", "Serato", "crate"), TRAKTOR("traktor", "Traktor", "nml");
         companion object { fun of(id: String?): Format? = entries.firstOrNull { it.id.equals(id?.trim(), ignoreCase = true) } }

@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sell
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Groups
@@ -135,6 +136,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     FINDER(Icons.Filled.Search, R.string.finder_label, R.string.finder_line, false),
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
+    AISONGS(Icons.Filled.SmartToy, R.string.ai_songs_title, R.string.ai_songs_row, true),
     MBTAGS(Icons.Filled.Sell, R.string.tools_mbtags_title, R.string.tools_row_mbtags, true),
     LYRICS(Icons.Filled.Lyrics, R.string.tools_lyrics_title, R.string.tools_row_lyrics, true),
     WANTED(Icons.Filled.Checklist, R.string.tools_wanted_title, R.string.tools_row_wanted, false),
@@ -173,7 +175,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, openRecipe: String? = null, onRecipeOpened: () -> Unit = {}, openFinder: Track? = null, onFinderOpened: () -> Unit = {}, onReplaceGone: (MusicProvider, playlistId: String) -> Unit = { _, _ -> }, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, openNews: Boolean = false, onNewsOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
+fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onGoToSyncs: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, openRecipe: String? = null, onRecipeOpened: () -> Unit = {}, openFinder: Track? = null, onFinderOpened: () -> Unit = {}, onReplaceGone: (MusicProvider, playlistId: String) -> Unit = { _, _ -> }, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, openNews: Boolean = false, onNewsOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
     val ctx = LocalContext.current
     val storeData = remember { com.xlollx.songport.data.Store.get(ctx) }.state.collectAsState().value
     // Not at every recomposition: asking each connector reads the Keystore (or calls the plugin, on the stores' builds).
@@ -198,9 +200,11 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
     LaunchedEffect(openFiles) { if (openFiles != null) open = Tool.FILES }
     // Missing on my server, from a sync's not found or a notice: on that sync ("" = all of them).
     var wantedSync by rememberSaveable { mutableStateOf<String?>(null) }
+    // Its page "Where the list goes", open.
+    var wantedWhere by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openWanted) {
         val id = openWanted ?: return@LaunchedEffect
-        wantedSync = id.ifEmpty { null }; open = Tool.WANTED
+        wantedSync = id.ifEmpty { null }; wantedWhere = false; open = Tool.WANTED
         onWantedOpened()
     }
     // News about your playlists, from its notice or the bell.
@@ -260,13 +264,14 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
         val selection = remember(current) { mutableStateOf<ToolSelection?>(null) }
         // A playlist or a form open inside the tool's page: Back leaves that first.
         val inner = remember(current) { mutableStateOf<ToolInner?>(null) }
+        var barHeight by remember(current) { mutableStateOf(0.dp) }
         fun leave() { inner.value?.back?.invoke() ?: close() }
         BackHandler { leave() }
         // Nested in the tab, which keeps the status-bar inset (no second gap); the end of the page
         // clears the glass bottom bar.
         ThemedScaffold(
-            // Above the glass bottom bar, which the page runs under: a snackbar there would be hidden by it.
-            snackbarHost = { SnackbarHost(local, Modifier.padding(bottom = LocalBottomBarInset.current)) },
+            // Above the glass bottom bar, which the page runs under: a snackbar there would be hidden by it. And above a page's own bar.
+            snackbarHost = { SnackbarHost(local, Modifier.padding(bottom = LocalBottomBarInset.current + barHeight)) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 val picked = selection.value
@@ -275,7 +280,8 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                     title = { Text(inner.value?.title ?: stringResource(current.titleRes)) },
                     navigationIcon = { IconButton(onClick = { leave() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                     // Saved matches: what changing, accepting a proposal and ignoring do, as in a sync's review.
-                    actions = { if (current == Tool.MATCHES) HelpButton(Helps.change, Helps.proposal, Helps.ignore, label = stringResource(R.string.help_review_title)) },
+                    actions = { if (current == Tool.MATCHES) HelpButton(Helps.change, Helps.proposal, Helps.ignore, label = stringResource(R.string.help_review_title))
+                        if (current == Tool.WANTED) HelpButton(Helps.wanted) },
                     windowInsets = WindowInsets(0, 0, 0, 0),
                 )
             },
@@ -283,7 +289,10 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
             bottomBar = { selection.value?.bottom?.let { bar -> Box(Modifier.padding(bottom = LocalBottomBarInset.current)) { bar() } } },
         ) { padding ->
             androidx.compose.runtime.CompositionLocalProvider(LocalToolSelection provides selection, LocalToolInner provides inner) {
-                Column(
+                // A list of thousands: lazy, so it scrolls by itself.
+                if (current == Tool.WANTED) Box(Modifier.padding(padding)) {
+                    WantedPage(local, wantedSync, { wantedSync = null }, onGoToSyncs = onGoToSyncs, where = wantedWhere, onWhere = { wantedWhere = it }, barHeight = { barHeight = it })
+                } else Column(
                     // Each page from its top: one tool can open another (File playlists, Playlists for NewPipe).
                     Modifier.padding(padding).verticalScroll(androidx.compose.runtime.key(current) { rememberScrollState() })
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
@@ -304,7 +313,6 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.DEDUPE -> provider?.let { DedupeCard(it, local) }
                         Tool.MBTAGS -> provider?.let { MbTagsCard(it, local) }
                         Tool.LYRICS -> provider?.let { LyricsCard(it, local) }
-                        Tool.WANTED -> WantedCard(local, wantedSync) { wantedSync = null }
                         Tool.SERVER -> ServerSyncsPage(local)
                         Tool.RECENT -> RecentTransfersPage(onReview)
                         Tool.MATCHES -> SavedMatchesPage(local) { open = Tool.FILES }
@@ -314,6 +322,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.FINDER -> SongFinderPage(local, openFinder, onFinderOpened)
                         Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
+                        Tool.AISONGS -> provider?.let { AiSongsPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
                         Tool.TEXT -> SongsInTextPage(local, onSendTo)
                         Tool.DJ -> DjPage(connected, local)
@@ -385,7 +394,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
             ToolRow(Tool.FINDER, provider) { open = Tool.FINDER }
             ToolRow(Tool.STATS, provider) { onStats() }
             // Only for who syncs to a server of their own (Navidrome, Jellyfin, Plex…): the songs it still lacks.
-            if (hasServerSync) ToolRow(Tool.WANTED, provider) { wantedSync = null; open = Tool.WANTED }
+            if (hasServerSync) ToolRow(Tool.WANTED, provider) { wantedSync = null; wantedWhere = false; open = Tool.WANTED }
             // Every service's songs not found, as a file or a File playlist.
             if (notFound > 0) ToolRow(Tool.NOTFOUND, provider) { exporting = true }
             // Only with "Coordinate with my server" set: the server's syncs, run and reviewed from here.
@@ -428,7 +437,7 @@ private fun PartTitle(text: String, service: MusicProvider? = null) {
             Box(Modifier.clearAndSetSemantics {}) { ProviderBadge(service, 28.dp, accountRing(service.id)) }
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        WholeWords(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
     }
 }
 

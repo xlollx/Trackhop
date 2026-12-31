@@ -1,6 +1,7 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
@@ -219,5 +220,39 @@ class UnplayableAgainTest {
             LibraryTools.undoUnplayable(env, s, fix()) { steps += it.step }
         }
         assertEquals("[FETCH_TARGET, ADDING, REMOVING, FETCH_TARGET, ORDERING]", steps.toString())
+    }
+
+    /** On another device, brought there by a backup: the round does not start again, and what the person took out is not chosen for them. */
+    @Test fun aBackupTakesTheVersionsPutInWithIt() {
+        s.catalogue += listOf(song("d1", "One", null), song("n1", "One", null), song("n2", "One", null), song("m1", "Two"))
+        put("d1", song("n1", "One", false)); scan()
+        put("d2", song("m1", "Two"))
+        runBlocking { LibraryTools.undoUnplayable(env, s, fix()) }
+        val text = ConfigBackup.export(env, "test")
+        val putIn = ConfigBackup.read(text).putIn
+        assertEquals("the services' song ids and nothing else", setOf("mem|d1", "mem|n1", "mem|d2", "mem|m1"), putIn.keys)
+        assertFalse("One" in putIn.values.joinToString() || "Band" in putIn.values.joinToString())
+
+        val other = ContractEnv()
+        PutIn.put(other, "mem", "x", "n1")
+        repeat(2) { ConfigBackup.import(other, ConfigBackup.read(text)) }
+        assertEquals(setOf("d1", "x", "n1"), PutIn.spent(other, "mem", "n1"))
+        assertTrue(PutIn.has(other, "mem", "m1"))
+        assertEquals(setOf("m1"), PutIn.outAgain(other, "mem", "d2"))
+        // Put in once more on that device: its own word stays.
+        PutIn.put(other, "mem", "d2", "m1")
+        ConfigBackup.import(other, ConfigBackup.read(text))
+        assertEquals(emptySet<String>(), PutIn.outAgain(other, "mem", "d2"))
+    }
+
+    /** A file of before has none of it, and one with a note that cannot be read is brought in all the same. */
+    @Test fun aBackupWithoutThemOrWithOneSpoiltIsRead() {
+        PutIn.put(env, "mem", "d1", "n1")
+        val before = ConfigBackup.read(ConfigBackup.export(ContractEnv(), "test"))
+        assertFalse("putIn" in ConfigBackup.export(ContractEnv(), "test"))
+        ConfigBackup.import(env, before)
+        assertTrue(PutIn.has(env, "mem", "n1"))
+        ConfigBackup.import(env, before.copy(putIn = mapOf("mem|q" to "{", "no" to "{}", "mem|r" to """{"gave":["w"],"later":1}""", "mem|w" to """{"from":["r"]}""")))
+        assertTrue(PutIn.has(env, "mem", "w") && PutIn.has(env, "mem", "n1"))
     }
 }

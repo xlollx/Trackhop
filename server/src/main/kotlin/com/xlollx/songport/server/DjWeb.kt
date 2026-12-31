@@ -6,7 +6,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.DjExport
-import com.xlollx.songport.sync.TraktorNml
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -91,7 +90,7 @@ private const val DJ_STYLE = """<style>.dj-how{margin:2px 0 10px 1.8em}@supports
 /** What was found: how many songs have a file, the choice of the program, and the songs without. [was]: what the form held, when it comes back with a mistake. */
 private fun Web.djResult(token: String, found: DjExport.Found, was: Map<String, String> = emptyMap()): String {
     val sb = StringBuilder(DJ_STYLE)
-    fun t(name: String, vararg a: Any?) = h(env.text(name, *a))
+    fun t(name: String, vararg a: Any) = h(env.text(name, *a))
     sb.append("""<div class="card"><h3>${h(found.name)}</h3><p>${t("dj_counts", found.withFile, found.songs.size - found.withFile)}</p>""")
     if (found.inPart > 0) sb.append("""<p>${t("dj_part", found.inPart)}</p>""")
     if (found.withFile < found.songs.size && DjExport.servers(env).any { it.serviceId == "subsonic" }) sb.append("""<p class="muted">${t("dj_navidrome")}</p>""")
@@ -103,7 +102,7 @@ private fun Web.djResult(token: String, found: DjExport.Found, was: Map<String, 
         sb.append("""<h3>${t("dj_folders")}</h3><p class="muted">${t("dj_folders_about")}</p>
 <label for="df">${t("dj_from")}</label><input id="df" type="text" name="from" value="${h(was["from"] ?: found.commonFolder().takeIf { found.inPart == 0 }.orEmpty())}" autocapitalize="off" spellcheck="false">
 <label for="dt">${t("dj_to")}</label><input id="dt" type="text" name="to" value="${h(was["to"].orEmpty())}" autocapitalize="off" spellcheck="false" aria-describedby="dth"><p class="muted" id="dth">${t("dj_to_hint")}</p>
-<div class="dj-disk"><label for="dd">${t("dj_disk")}</label><input id="dd" type="text" name="disk" value="${h(was["disk"] ?: TraktorNml.MAC_DISK)}" aria-describedby="ddh"><p class="muted" id="ddh">${t("dj_disk_about")}</p></div>
+<div class="dj-disk"><label for="dd">${t("dj_disk")}</label><input id="dd" type="text" name="disk" value="${h(was["disk"] ?: DjExport.MAC_DISK)}" aria-describedby="ddh"><p class="muted" id="ddh">${t("dj_disk_about")}</p></div>
 <p><button>${t("dj_save")}</button></p></form>""")
     }
     val without = found.songs.filter { !it.whole }.map { it.track }

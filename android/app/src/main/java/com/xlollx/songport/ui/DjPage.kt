@@ -43,7 +43,6 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.AppRun
 import com.xlollx.songport.sync.DjExport
-import com.xlollx.songport.sync.TraktorNml
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,7 +129,7 @@ private fun DjFound(found: DjExport.Found, subsonic: Boolean, say: (String) -> U
     // Prefilled with the folder the files share; empty when some paths only start at a folder nobody named.
     var from by rememberSaveable(found) { mutableStateOf(if (found.inPart == 0) found.commonFolder() else "") }
     var to by rememberSaveable(found) { mutableStateOf("") }
-    var disk by rememberSaveable { mutableStateOf(TraktorNml.MAC_DISK) }
+    var disk by rememberSaveable { mutableStateOf(DjExport.MAC_DISK) }
     var wrong by remember(to) { mutableStateOf(false) }
     var all by remember(found) { mutableStateOf(false) }
     val list = stringResource(R.string.dj_without)

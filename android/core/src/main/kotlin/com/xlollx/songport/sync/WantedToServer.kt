@@ -99,6 +99,28 @@ object WantedToServer {
         val c = ServerLocks.config(env) ?: return null
         val r = send(c.address, c.token, Wanted.list(env, data), http, com.xlollx.songport.data.ConfigBackup.deviceId(env).take(8))
         if (r is Result.Failed) env.log("server", "missing list not sent: ${r.why}")
+        remember(env, r)
         return r
+    }
+
+    /** The sends so far: when one last went well (0: never), what went wrong with the last one (null: nothing), and whether the server said it has a folder. */
+    data class Last(val sentAt: Long, val failed: Result.Failed?, val folder: Boolean?)
+
+    private const val KEPT = "wanted_sent"
+
+    /** Null before the first send. */
+    fun last(env: Env): Last? {
+        val kv = env.keyValues(KEPT)
+        val at = kv["at"]?.toLongOrNull() ?: 0
+        val failed = Kind.entries.firstOrNull { it.name == kv["failed"] }?.let { Result.Failed(kv["why"].orEmpty(), it) }
+        return if (at == 0L && failed == null) null else Last(at, failed, kv["folder"]?.toBooleanStrictOrNull())
+    }
+
+    internal fun remember(env: Env, r: Result, now: Long = System.currentTimeMillis()) {
+        val kv = env.keyValues(KEPT)
+        when (r) {
+            is Result.Sent -> { kv["at"] = now.toString(); kv["folder"] = r.folder?.toString().orEmpty(); kv["failed"] = "" }
+            is Result.Failed -> { kv["why"] = r.why; kv["failed"] = r.kind.name }
+        }
     }
 }

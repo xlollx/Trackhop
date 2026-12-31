@@ -1014,15 +1014,29 @@
     <string name="unplayable_undecide">Annulla scelta</string>
     <string name="unplayable_decided_replace">Sarà sostituito con %1$s</string>
     <string name="unplayable_decided_remove">Sarà tolto</string>
-    <string name="unplayable_apply">Applica %1$d modifiche</string>
+    <plurals name="unplayable_apply">
+        <item quantity="one">Applica %1$d modifica</item>
+        <item quantity="other">Applica %1$d modifiche</item>
+    </plurals>
     <string name="unplayable_applying">Applico %1$d/%2$d…</string>
     <string name="unplayable_confirm_title">Applicare le modifiche?</string>
-    <string name="unplayable_confirm_body">%1$d brani ricevono una versione riproducibile, %2$d voci vengono tolte. Gli originali restano nel registro di Trackhop, così puoi annullare.</string>
+    <plurals name="unplayable_confirm_replace">
+        <item quantity="one">%1$d brano riceve una versione riproducibile.</item>
+        <item quantity="other">%1$d brani ricevono una versione riproducibile.</item>
+    </plurals>
+    <plurals name="unplayable_confirm_remove">
+        <item quantity="one">%1$d voce viene tolta.</item>
+        <item quantity="other">%1$d voci vengono tolte.</item>
+    </plurals>
+    <string name="unplayable_confirm_log">Gli originali restano nel registro di Trackhop, così puoi annullare.</string>
     <string name="unplayable_no_removal">%1$s non permette alle app di togliere brani: la versione riproducibile viene aggiunta e la voce non riproducibile resta.</string>
-    <string name="unplayable_done">%1$d sostituiti, %2$d tolti</string>
+    <string name="unplayable_done">Sostituiti: %1$d, tolti: %2$d</string>
     <string name="unplayable_undo">Annulla</string>
     <string name="unplayable_undo_last">Annulla ultima correzione (%1$d)</string>
-    <string name="unplayable_undone">%1$d voci rimesse</string>
+    <plurals name="unplayable_undone">
+        <item quantity="one">%1$d voce rimessa</item>
+        <item quantity="other">%1$d voci rimesse</item>
+    </plurals>
     <string name="unplayable_reason_market">Non nel tuo paese o nella tua regione</string>
     <string name="unplayable_reason_product">Non nel tuo piano</string>
     <string name="unplayable_reason_explicit">Filtro espliciti</string>
@@ -2306,20 +2320,11 @@
     <string name="tools_wanted_desc">Quello che le sync verso il tuo server non hanno trovato, ogni brano una volta sola. Spunta quello che hai preso: esce dalla lista. Niente viene scaricato o comprato.</string>
     <string name="tools_wanted_no_server">Nessuna sync va ancora verso il tuo server (Navidrome, Jellyfin, Emby, Plex, Lyrion o Mopidy).</string>
     <string name="tools_wanted_empty">Non manca niente: il tuo server ha tutto.</string>
-    <plurals name="tools_wanted_count">
-        <item quantity="one">Manca %1$d brano</item>
-        <item quantity="other">Mancano %1$d brani</item>
-    </plurals>
     <string name="tools_wanted_by_album">Per album</string>
-    <string name="tools_wanted_show_got">Mostra quelli che ho</string>
-    <string name="tools_wanted_from">Da %1$s · dal %2$s</string>
     <string name="tools_wanted_no_album">Senza album</string>
-    <string name="tools_wanted_export">Esporta la lista</string>
     <string name="wanted_buy">Dove acquistare</string>
     <string name="wanted_buy_bandcamp">Acquista su Bandcamp</string>
     <string name="wanted_buy_qobuz">Acquista su Qobuz</string>
-    <string name="wanted_folder_pointer">Invia questa lista a una cartella del tuo server</string>
-    <string name="wanted_folder_pointer_desc">La lista può essere salvata automaticamente nel formato che preferisci (CSV, M3U, testo, JSON, Lidarr) in una cartella a tua scelta, così strumenti come Lidarr possono leggerla.</string>
     <string name="tools_wanted_lidarr">Lista per Lidarr</string>
     <string name="tools_wanted_lidarr_left_out">%1$d artisti esclusi dalla lista per Lidarr: MusicBrainz non ha un loro id.</string>
     <string name="discover_releases_title">Nuove uscite</string>
@@ -4043,7 +4048,6 @@
     <string name="library_left_podcasts">podcast: %1$d</string>
     <string name="library_left_videos">video: %1$d</string>
     <string name="library_left_memos">memo vocali: %1$d</string>
-    <string name="tools_wanted_show_ticked">Mostra anche quelli spuntati (%1$d)</string>
     <string name="auth_google_test_users">Google ha bloccato l\'accesso perché il tuo Gmail non è nell\'elenco Utenti di test del tuo progetto Google. Apri Google Auth Platform › Pubblico, premi “Aggiungi utenti” sotto “Utenti di test”, aggiungi il Gmail con cui accedi, salva e riprova.</string>
     <string name="auth_google_timeout_hint">Nessuna risposta dal browser. Se Google ha mostrato “Accesso bloccato: il processo di verifica di Google non è stato completato”, il tuo Gmail non è nell\'elenco Utenti di test del tuo progetto Google: apri Pubblico, premi “Aggiungi utenti” sotto “Utenti di test”, aggiungilo, salva e riprova.</string>
     <string name="auth_open_console">Apri Google</string>
@@ -4068,14 +4072,11 @@
     <string name="setup_long_way_show">Strada lunga (7 passi, come prima)</string>
     <string name="setup_long_way_hide">Nascondi la strada lunga</string>
     <string name="wanted_folder_title">Salva anche in una cartella</string>
-    <string name="wanted_folder_desc">Dopo ogni sync che cambia l\'elenco, Trackhop riscrive questi file in una cartella a tua scelta (il telefono, Syncthing, Nextcloud, una condivisione SMB…) per importarli più facilmente. Un file che Trackhop non ha creato non viene mai sovrascritto.</string>
     <string name="wanted_folder_none">Nessuna cartella scelta</string>
     <string name="wanted_folder_pick">Scegli una cartella</string>
     <string name="wanted_folder_per_sync">Anche un file per ogni sync</string>
     <string name="wanted_folder_stop">Smetti di salvare in questa cartella</string>
-    <string name="wanted_send_server">Invia al mio server Trackhop</string>
     <string name="wanted_send_server_desc">Dopo ogni sync, invia questo elenco anche al tuo server Trackhop, che lo salva nella sua cartella.</string>
-    <string name="wanted_folder_phone">Salva in una cartella di questo telefono</string>
     <string name="wanted_sent_server">Inviata al tuo server Trackhop: %1$d brani. La scrive nella sua cartella.</string>
     <string name="wanted_sent_server_no_folder">Inviata al tuo server Trackhop: %1$d brani. Perché venga scritta in una cartella, scegline una nella pagina del server, Strumenti › Mancano sul mio server.</string>
     <string name="tools_wanted_lidarr_working">Cerco gli artisti su MusicBrainz per Lidarr: può volerci un minuto. Il file viene salvato anche se lasci questa pagina.</string>
@@ -4555,17 +4556,9 @@
     <string name="wanted_where_loading">Lettura delle impostazioni del server…</string>
     <string name="wanted_where_hidden">Questo server non condivide con questo dispositivo le impostazioni della cartella.</string>
     <string name="wanted_where_retry">Riprova</string>
-    <string name="wanted_where_folder">Cartella: %1$s</string>
     <string name="wanted_where_no_folder">Nessuna cartella impostata</string>
-    <string name="wanted_where_formats">Formati: %1$s</string>
     <string name="wanted_where_none">nessuno</string>
-    <string name="wanted_where_per_sync">Un file per sync: %1$s</string>
-    <string name="wanted_where_lidarr">Invio automatico a Lidarr: %1$s · indirizzo impostato: %2$s</string>
-    <string name="wanted_where_on">attivo</string>
-    <string name="wanted_where_off">disattivo</string>
     <string name="wanted_where_yes">sì</string>
-    <string name="wanted_where_no">no</string>
-    <string name="wanted_where_change">Modifica</string>
     <string name="wanted_where_folder_label">Cartella sul server</string>
     <string name="wanted_where_save">Salva</string>
     <string name="wanted_where_cancel">Annulla</string>
@@ -5115,7 +5108,10 @@
     <string name="community_never_arrived">Non è arrivata: nel nostro database non c’è niente di lei. Puoi inviarla di nuovo.</string>
     <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
     <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
-    <string name="note_own_files_kept">%1$d brani su %2$s venivano da tuoi file su %3$s, che quella playlist non elenca più. Restano su %2$s: toglili tu da lì se non li vuoi più.</string>
+    <plurals name="note_own_files_kept">
+        <item quantity="one">%1$d brano su %2$s veniva da tuoi file su %3$s, che quella playlist non elenca più. Resta su %2$s: toglilo tu da lì se non lo vuoi più.</item>
+        <item quantity="other">%1$d brani su %2$s venivano da tuoi file su %3$s, che quella playlist non elenca più. Restano su %2$s: toglili tu da lì se non li vuoi più.</item>
+    </plurals>
     <string name="songs_text_title">Brani da un testo</string>
     <string name="songs_text_row">I brani citati in una discussione, una chat o un articolo, come playlist</string>
     <string name="songs_text_intro">Incolla il testo di una discussione, una chat o un articolo. Trackhop trova i brani citati: link musicali e nomi scritti come Artista - Titolo.</string>
@@ -5211,7 +5207,10 @@
     <string name="rules_missing_explicit">non detto se esplicito: %1$d</string>
     <string name="rules_note_unjudged">Regole: %1$d esclusi, perché il servizio non dice abbastanza (%2$s): %3$s</string>
     <string name="rules_note_unjudged_kept">Regole: %1$d tenuti senza certezza, perché il servizio non dice abbastanza (%2$s): %3$s</string>
-    <string name="rules_note_kept">Regole: %1$d restano su %2$s, perché non si è potuto dire se ci devono stare.</string>
+    <plurals name="rules_note_kept">
+        <item quantity="one">Regole: %1$d resta su %2$s, perché non si è potuto dire se ci deve stare.</item>
+        <item quantity="other">Regole: %1$d restano su %2$s, perché non si è potuto dire se ci devono stare.</item>
+    </plurals>
     <string name="rules_error_name">Dalle un nome.</string>
     <string name="rules_error_no_list">Scegli almeno una lista da cui prendere i brani.</string>
     <string name="rules_error_too_many">Troppe liste: al massimo 20.</string>
@@ -5360,7 +5359,6 @@
     <string name="again_language">Dove è stato salvato il file, Trackhop era in %1$s.</string>
     <string name="again_language_use">Usa %1$s</string>
     <string name="wanted_rescan_button">Rileggi la mia libreria e completa le playlist</string>
-    <string name="wanted_rescan_desc">Per i brani che hai spuntato: il tuo server rilegge i suoi file, poi partono le sync a cui mancano.</string>
     <string name="wanted_rescan_working">%1$s sta rileggendo i suoi file. Può richiedere qualche minuto.</string>
     <string name="wanted_rescan_done">%1$s ha riletto i suoi file.</string>
     <string name="wanted_rescan_slow">%1$s sta ancora leggendo i suoi file. I brani a cui non è ancora arrivato entrano con la prossima sync.</string>
@@ -5551,7 +5549,10 @@
     <string name="finder_line">In quali tue playlist sta, su tutti i servizi</string>
     <string name="finder_hint">Titolo, artista</string>
     <string name="finder_share_tip">Puoi anche condividere un brano a Trackhop da qualsiasi app.</string>
-    <string name="finder_in">in %1$d playlist su %2$d</string>
+    <plurals name="finder_in">
+        <item quantity="one">in %1$d playlist su %2$d</item>
+        <item quantity="other">in %1$d playlist su %2$d</item>
+    </plurals>
     <string name="finder_position">brano %1$d</string>
     <string name="finder_read_today">letta oggi</string>
     <string name="finder_read_yesterday">letta ieri</string>
@@ -5755,6 +5756,148 @@
     <string name="whats_new_26_more_file">Una playlist File si può aggiornare da un file più recente, e resta nelle sue sync.</string>
     <string name="whats_new_26_more_off">Una sync spenta non chiede niente.</string>
     <string name="note_source_in_part">%1$s ha dato %2$d brani su %3$d questa volta. Per gli altri non è stato tolto niente: si cercano di nuovo alla prossima sincronizzazione.</string>
+    <string name="rules_file_open">Apri regole da un file</string>
+    <string name="rules_file_save">Salva le regole in un file</string>
+    <string name="rules_file_note">Da usare su un altro telefono o server, o da mandare a un amico: le regole e i nomi delle liste, mai un account o un accesso.</string>
+    <string name="rules_file_opened">Aperte da un file: niente viene salvato finché non premi Salva.</string>
+    <string name="rules_to_choose">Da scegliere</string>
+    <string name="rules_error_choose">Alcune liste non sono qui: per ogni “Da scegliere” indica una delle tue, oppure toglila.</string>
+    <string name="rules_file_not">Questo non è il file di una playlist con regole.</string>
+    <string name="rules_file_big">Questo file è troppo grande per una playlist con regole.</string>
+    <string name="rules_file_newer">Questo file viene da un Trackhop più recente. Aggiorna questo, poi riaprilo.</string>
+    <string name="rules_file_wrong">Non è stato aperto niente: in questo file “%1$s” ha un valore che non si può usare.</string>
+    <plurals name="wanted_hero">
+        <item quantity="one">brano da procurare · %1$d presi</item>
+        <item quantity="other">brani da procurare · %1$d presi</item>
+    </plurals>
+    <plurals name="wanted_group">
+        <item quantity="one">%1$d brano · dal %2$s</item>
+        <item quantity="other">%1$d brani · dal %2$s</item>
+    </plurals>
+    <plurals name="wanted_ticked">
+        <item quantity="one">%1$d preso</item>
+        <item quantity="other">%1$d presi</item>
+    </plurals>
+    <string name="wanted_chip_open">Da procurare %1$d</string>
+    <string name="wanted_chip_got">Presi %1$d</string>
+    <string name="wanted_from">Da %1$s</string>
+    <string name="wanted_also">anche per %1$s</string>
+    <string name="wanted_since">dal %1$s</string>
+    <string name="wanted_complete">Completa</string>
+    <string name="wanted_complete_desc">Il tuo server li cerca, poi le playlist si completano</string>
+    <string name="wanted_goes">Va da solo sul tuo server</string>
+    <string name="wanted_every_sync">dopo ogni sync</string>
+    <string name="wanted_by_hand">solo quando lo invii tu</string>
+    <string name="wanted_sent_today">inviato oggi %1$s</string>
+    <string name="wanted_sent_on">inviato: %1$s</string>
+    <string name="wanted_not_set">Non ancora impostato: la cartella del tuo server, Lidarr o una cartella di questo telefono</string>
+    <string name="wanted_phone_too">anche su questo telefono</string>
+    <string name="wanted_folder_row">Cartella</string>
+    <string name="wanted_formats_row">Formati</string>
+    <string name="wanted_simple_csv">CSV semplice</string>
+    <string name="wanted_lidarr_itself">Collegato · invia da solo</string>
+    <string name="wanted_lidarr_by_hand">Collegato · invia quando lo chiedi</string>
+    <string name="wanted_phone_hint">Il telefono, Syncthing, Nextcloud, una condivisione SMB</string>
+    <string name="wanted_where_footer">I file vengono riscritti dopo ogni sync che cambia l\'elenco. Niente viene scaricato o comprato. Un file che Trackhop non ha creato non viene mai sovrascritto.</string>
+    <string name="wanted_none_title">Ancora nessuna sync verso il tuo server</string>
+    <string name="wanted_off_title">Le sync verso il tuo server sono disattivate</string>
+    <string name="wanted_off_body">Una sync disattivata non chiede niente. Attivane una e i brani che non trova compaiono qui.</string>
+    <string name="wanted_go_syncs">Vai alle tue sync</string>
+    <string name="link_twins_switch">Con le playlist sugli altri servizi</string>
+    <string name="link_twins_switch_one">Con la playlist su %1$s</string>
+    <string name="link_twins_switch_desc">Chi apre il link può aprire anche la playlist intera sui servizi spuntati qui.</string>
+    <string name="link_twins_looking">Controllo chi può aprire la playlist su ogni servizio…</string>
+    <string name="link_twins_everyone">Pubblica: può aprirla chiunque.</string>
+    <string name="link_twins_by_link">Può aprirla chi ha il suo link.</string>
+    <string name="link_twins_private">Privata: nessun altro può aprirla, quindi resta fuori dal link.</string>
+    <string name="link_twins_unknown">Trackhop non può sapere se gli altri possono aprirla. Controlla su %1$s.</string>
+    <string name="link_twins_make_public">Rendila pubblica su %1$s</string>
+    <string name="link_twins_make_by_link">Falla aprire su %1$s a chi ha il link</string>
+    <string name="link_twins_opened_public">Ora la playlist è pubblica su %1$s.</string>
+    <string name="link_twins_opened_by_link">Ora chi ha il link può aprire la playlist su %1$s.</string>
+    <string name="fwatch_title">Cartella seguita</string>
+    <string name="fwatch_desc">I file di playlist di questa cartella diventano Playlist da file, e quando un file cambia la sua playlist lo segue da sola. Un file che toglierebbe tanti brani, o che sembra un\'altra playlist, non cambia niente e aspetta la tua risposta. La cartella viene solo letta, senza le cartelle al suo interno.</string>
+    <string name="fwatch_lost">La cartella seguita non si può leggere: non c\'è, o Trackhop ha perso l\'accesso. Le tue playlist restano come sono.</string>
+    <string name="fwatch_taken">%1$s: c\'è già una playlist chiamata “%2$s”. Scegli se aggiornarla.</string>
+    <string name="fwatch_another">%1$s non ha nessun brano di “%2$s”, che resta com\'è finché non decidi.</string>
+    <string name="fwatch_fewer">%1$s toglierebbe tanti brani da “%2$s”, che resta com\'è finché non decidi.</string>
+    <string name="fwatch_changed">%1$s è cambiato, e qui è cambiata anche “%2$s”: resta com\'è finché non decidi.</string>
+    <string name="fwatch_none">%1$s: nessuna playlist trovata.</string>
+    <string name="fwatch_several">%1$s ha più playlist: importalo a mano per sceglierle.</string>
+    <string name="fwatch_big">%1$s è troppo grande per essere seguito: importalo a mano.</string>
+    <string name="fwatch_gone">%1$s non è più nella cartella: “%2$s” resta com\'è e non viene più aggiornata.</string>
+    <string name="fwatch_deleted">%1$s: hai eliminato “%2$s”, quindi questo file non fa più niente.</string>
+    <string name="fwatch_own">Trackhop scrive i suoi file in questa cartella: scegline un\'altra.</string>
+    <string name="fwatch_following">File seguiti: %1$d</string>
+    <string name="fwatch_waiting">Cambiati da poco, letti appena sono fermi: %1$d</string>
+    <string name="fwatch_more">Troppi file nella cartella, lasciati fuori: %1$d</string>
+    <string name="fwatch_looked">Aggiunte: %1$d · Aggiornate: %2$d · Da guardare: %3$d</string>
+    <string name="fwatch_phone">Guardata prima di ogni sync programmata e quando apri questa pagina.</string>
+    <string name="whats_new_26_more_watch">Si può seguire una cartella di file di playlist: un file che cambia aggiorna da solo la sua playlist File.</string>
+    <string name="ai_songs_title">Brani fatti con l\'AI</string>
+    <string name="ai_songs_row">Quanti dei tuoi brani sono di artisti elencati come AI.</string>
+    <string name="ai_songs_note">Trackhop cerca gli artisti presenti in un elenco pubblico della comunità: non giudica un brano dal suono. Quindi il numero è un minimo, e l\'elenco può sbagliare.</string>
+    <string name="ai_songs_list">Vedi l\'elenco</string>
+    <string name="ai_songs_all">Tutte le mie playlist e i brani preferiti</string>
+    <string name="ai_songs_reading">Leggo “%1$s”. Playlist lette: %2$d di %3$d</string>
+    <string name="ai_songs_share">Almeno %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d di %2$d brano</item>
+        <item quantity="other">%1$d di %2$d brani</item>
+    </plurals>
+    <string name="ai_songs_half">Fermato. Playlist lette finora: %1$d di %2$d</string>
+    <string name="ai_songs_none">Nessun brano trovato di un artista nell\'elenco.</string>
+    <string name="ai_songs_why_id">Artista nell\'elenco della comunità</string>
+    <string name="ai_songs_why_name">Artista nell\'elenco della comunità, riconosciuto dal nome</string>
+    <string name="ai_songs_same_title">Stesso nome di un artista in elenco</string>
+    <string name="ai_songs_same_note">Spesso è qualcun altro: non contati.</string>
+    <string name="ai_songs_guest_title">Con un artista in elenco come ospite</string>
+    <string name="ai_songs_guest_note">L\'artista principale non è nell\'elenco: non contati.</string>
+    <string name="ai_songs_why_guest">Con %1$s, nell\'elenco della comunità</string>
+    <string name="ai_songs_move">Sposta in una playlist</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">Rimuovere %1$d brano?</item>
+        <item quantity="other">Rimuovere %1$d brani?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">Sposta %1$d brano in</item>
+        <item quantity="other">Sposta %1$d brani in</item>
+    </plurals>
+    <string name="ai_songs_where">Da queste playlist su %1$s: %2$s</string>
+    <string name="ai_songs_undo_note">Puoi annullare da questa pagina.</string>
+    <string name="ai_songs_block_too">Blocca anche questi artisti, così le sync non aggiungono di nuovo i loro brani</string>
+    <string name="ai_songs_block">Blocca nelle sync</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d artista bloccato nelle sync</item>
+        <item quantity="other">%1$d artisti bloccati nelle sync</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">%1$d brano rimosso</item>
+        <item quantity="other">%1$d brani rimossi</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d brano spostato in “%2$s”</item>
+        <item quantity="other">%1$d brani spostati in “%2$s”</item>
+    </plurals>
+    <string name="ai_songs_left">Non fatti: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Annulla l\'ultima modifica: %1$d brano</item>
+        <item quantity="other">Annulla l\'ultima modifica: %1$d brani</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">%1$d brano rimesso al suo posto</item>
+        <item quantity="other">%1$d brani rimessi al loro posto</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Non è AI</string>
+    <string name="ai_songs_report">Segnala un artista che manca</string>
+    <string name="ai_songs_report_note">Si apre il modulo pubblico dell\'elenco della comunità su GitHub, con il nome già scritto. Non viene inviato nulla finché non lo invii lì.</string>
+    <string name="ai_songs_report_name">Nome dell\'artista</string>
+    <string name="ai_songs_start_again">Ricomincia</string>
+    <string name="ai_songs_working">Modifico le playlist…</string>
+    <string name="ai_songs_no_playlist">Quella playlist non c\'è più.</string>
+    <string name="ai_songs_look_again">Prima controlla le playlist.</string>
+    <string name="ai_songs_not_moved">Nessun brano è entrato nell\'altra playlist, quindi non ne è stato rimosso nessuno.</string>
+    <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
     <string name="dj_file_not_crate">Questa non è una crate di Serato.</string>
     <string name="dj_file_not_nml">Questa non è una playlist o una collezione di Traktor.</string>
     <string name="dj_file_rekordbox_columns">Le colonne di questa lista di rekordbox non sono in inglese, quindi Trackhop non riconosce i titoli. Esportala di nuovo come M3U8 o come XML.</string>

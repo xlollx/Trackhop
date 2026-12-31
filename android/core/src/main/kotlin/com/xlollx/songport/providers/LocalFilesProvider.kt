@@ -174,6 +174,7 @@ object LocalFilesProvider : MusicProvider {
         // What undoes its last update goes with it, and never stays behind for another playlist of the old name.
         forgetUpdate(ctx, candidate)
         if (updatedAt(ctx, playlistId) != null) { beforeFile(ctx, playlistId).renameTo(beforeFile(ctx, candidate)); wroteFile(ctx, playlistId).renameTo(wroteFile(ctx, candidate)) }
+        com.xlollx.songport.sync.FolderWatch.renamed(ctx, playlistId, candidate)
         // Syncs point at the file by name: follow it.
         val store = ctx.store
         store.data.jobs.filter { j -> (j.source.provider == id && j.source.playlistId == playlistId) || (j.target.provider == id && j.target.playlistId == playlistId) }
@@ -219,6 +220,9 @@ object LocalFilesProvider : MusicProvider {
     private fun forgetUpdate(ctx: Env, id: String) { beforeFile(ctx, id).delete(); wroteFile(ctx, id).delete() }
 
     private fun versionOf(text: String): String = text.toByteArray(Charsets.UTF_8).let { b -> java.util.zip.CRC32().apply { update(b) }.value.toString(16) + "|" + b.size }
+
+    /** What [playlistId] holds now, as [FileUpdate.Plan.version] says it; null when it is not here. */
+    fun contentVersion(ctx: Env, playlistId: String): String? = file(ctx, playlistId).takeIf { it.exists() }?.let { versionOf(read(it)) }
 
     /** What an update of [playlistId] with [read] would do; nothing is written. */
     fun planUpdate(ctx: Env, playlistId: String, fileName: String, read: FileUpdate.Read): FileUpdate.Plan {

@@ -88,6 +88,25 @@ class MultiUserTest {
         assertEquals("/", away.headers().firstValue("Location").get())
     }
 
+    /** The pages before the sign-in wear what the admin chose for this server, and ask for the same things in the same form as ever. */
+    @Test fun theSignInPageIsInTheServersOwnLook() {
+        assertTrue("data-style=\"vinyl\"" in get("/login").body())
+        val admin = signIn("admin", "admin-secret")
+        assertEquals(303, post("/settings", mapOf("action" to "theme", "theme" to "dark"), admin).statusCode())
+        assertEquals(303, post("/settings", mapOf("action" to "style", "style" to "walnut", "texture" to "on"), admin).statusCode())
+        val made = postPairs("/users", listOf("action" to "add", "name" to "Bea", "how" to "invite"), admin).body()
+        val invite = Regex("value=\"[^\"]*(/invite/[A-Za-z0-9_-]+)\"").find(made)!!.groupValues[1]
+        val wrong = post("/login", mapOf("user" to "x", "password" to "y", "next" to "/tools")).body()
+        for ((what, page) in mapOf("sign-in" to get("/login?next=${enc("/tools")}").body(), "refused" to wrong, "invitation" to get(invite).body(), "no invitation" to get("/invite/none").body())) {
+            assertTrue("$what: $page", "data-theme=\"dark\"" in page && "data-style=\"walnut\"" in page && "<body class=\"bare door\">" in page)
+            assertFalse("$what: nothing to go to yet", "href=\"/tools\"" in page)
+        }
+        val form = Regex("<form method=\"post\" action=\"/login\".*?</form>", RegexOption.DOT_MATCHES_ALL).find(wrong)!!.value
+        assertEquals(listOf("next", "user", "password"), Regex(" name=\"([^\"]+)\"").findAll(form).map { it.groupValues[1] }.toList())
+        assertTrue(form, "value=\"/tools\"" in form && "autocomplete=\"username\"" in form && "autocomplete=\"current-password\"" in form)
+        assertTrue("body.door" in get("/style.css").body())
+    }
+
     @Test fun wrongPasswordsBehindAProxyMakeOnlyTheGuessingClientWait() {
         // Every request comes from the proxy (loopback here); the client it names is who waits.
         repeat(LoginLimit.FREE) { assertEquals(401, post("/login", mapOf("user" to "admin", "password" to "guess$it"), from = "203.0.113.7").statusCode()) }
@@ -484,17 +503,17 @@ class MultiUserTest {
         val set = call("PATCH", "settings", annaKey, """{"lidarrUrl":"http://192.168.1.50:8686","lidarrApiKey":"anna-lidarr-key"}""")
         assertEquals(set.body(), 200, set.statusCode())
         assertTrue(set.body(), set.body().contains("\"lidarrApiKeySet\":true") && !set.body().contains("anna-lidarr-key"))
-        assertTrue(get("/tools/wanted", anna).body().contains("http://192.168.1.50:8686"))
-        assertFalse("another person's Lidarr is not shown", get("/tools/wanted", admin).body().contains("192.168.1.50"))
-        assertFalse(call("GET", "settings", annaKey).body().contains("anna-lidarr-key") || get("/tools/wanted", anna).body().contains("anna-lidarr-key"))
+        assertTrue(get("/tools/wanted/where", anna).body().contains("http://192.168.1.50:8686"))
+        assertFalse("another person's Lidarr is not shown", get("/tools/wanted/where", admin).body().contains("192.168.1.50"))
+        assertFalse(call("GET", "settings", annaKey).body().contains("anna-lidarr-key") || get("/tools/wanted/where", anna).body().contains("anna-lidarr-key"))
         // The admin may connect the server's own address (Lidarr next to Trackhop).
         val own = post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://127.0.0.1:9", "key" to "admin-lidarr-key"), admin)
         assertTrue(own.headers().firstValue("Location").orElse(""), own.headers().firstValue("Location").orElse("").contains("ok="))
         // Without the API permission there is no card and no action.
-        assertFalse(get("/tools/wanted", carl).body().contains("id=\"lidarr\""))
+        assertFalse(get("/tools/wanted/where", carl).body().contains("id=\"lidarr\""))
         assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://192.168.1.50:8686", "key" to "k"), carl).statusCode())
         assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-preview"), carl).statusCode())
-        assertTrue(get("/tools/wanted", anna).body().contains("id=\"lidarr\""))
+        assertTrue(get("/tools/wanted/where", anna).body().contains("id=\"lidarr\""))
     }
 
     /** Security review 04/12, point 2: everyone on one address with no proxy (Docker Desktop, rootless): a guesser does not lock out a browser that signed in before. */
