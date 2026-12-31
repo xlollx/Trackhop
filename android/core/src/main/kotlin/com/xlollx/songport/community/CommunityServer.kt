@@ -9,14 +9,14 @@ package com.xlollx.songport.community
 object CommunityServer {
     /** [address]: `https://<reference>.supabase.co`; [key]: the publishable key, the same for everybody; [status]: the file that says whether reports are taken. */
     class Target internal constructor(val address: String, val key: String, val status: String, internal val testing: Boolean = false) {
-        /** False with the placeholders below: then nothing is offered, and nothing can be sent. */
+        /** False where these are not a real address and key: then nothing is offered, and nothing can be sent. */
         val configured: Boolean get() = testing || REAL_ADDRESS.matches(address) && REAL_KEY.matches(key)
     }
 
-    /** PLACEHOLDERS until the project is ready: put its address and its publishable key here, nowhere else. */
+    /** The project and its publishable key, which is public by nature: who has it can only do what the four functions of `community/schema.sql` allow. Nowhere else but here. */
     val BUILT = Target(
-        address = "https://PROJECT-REFERENCE.supabase.co",
-        key = "sb_publishable_PLACEHOLDER",
+        address = "https://yvjkhvxtjhhxcndtdxfk.supabase.co",
+        key = "sb_publishable_aJHRZ7A8mUgtDY3-tbYRBA_CueDrEtY",
         status = "https://trackhop.org/community/status.json",
     )
 
