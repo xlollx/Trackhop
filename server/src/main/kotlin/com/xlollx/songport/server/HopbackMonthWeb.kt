@@ -125,7 +125,7 @@ internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
 }
 
 /** The services as round tiles, as the app's ServicePicker: the one picked has its ring and its tick. */
-private const val TILES_CSS = "<style>.strip .tile-s{position:relative;cursor:pointer}.tile-s input:checked~.logo{outline:3px solid var(--accent);outline-offset:2px}.tile-s input:checked~span{font-weight:700}.tile-s input:focus-visible~.logo{outline:3px solid var(--link);outline-offset:2px}.tile-s .tk{display:none;position:absolute;top:0;right:8px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg)}.tile-s input:checked~.tk{display:flex;align-items:center;justify-content:center}.tk .mi{width:14px;height:14px}.hb-go.hb-go{width:100%;min-height:52px;background:#6b4bd8;color:#fff}</style>"
+private const val TILES_CSS = "<style>.strip .tile-s{position:relative;cursor:pointer}.tile-s input:checked~.logo{outline:3px solid var(--accent);outline-offset:2px}.tile-s input:checked~span{font-weight:700}.tile-s input:focus-visible~.logo{outline:3px solid var(--link);outline-offset:2px}.tile-s .tk{display:none;position:absolute;top:0;right:8px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg)}.tile-s input:checked~.tk{display:flex;align-items:center;justify-content:center}.tk .mi{width:14px;height:14px}.hb-go.hb-go.hb-go.hb-go{width:100%;min-height:52px;background:#6b4bd8;color:#fff}</style>"
 
 internal const val ROWS_CSS = "<style>.hb-rows{list-style:none;margin:0;padding:0}.hb-rows li{display:flex;align-items:center;gap:10px;padding:6px 0;min-height:44px}.hb-rows li>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}</style>"
 
