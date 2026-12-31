@@ -17,6 +17,7 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Progress
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SharedSong
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncPlan
 import com.xlollx.songport.model.SyncReport
@@ -999,6 +1000,7 @@ class SyncEngine(
             if (!createTarget) {
                 // Anteprima senza destinazione: tutto cio' che si abbina verrebbe aggiunto.
                 return previewWithoutTarget(job, src, dst, srcTracks, ignored, notes, onProgress, block, trail, parts)
+                    .copy(keptOut = keptOutSongs(allSource, srcTracks, emptySet(), emptyMap()))
             }
             targetId = makeTarget(job, src, srcPlaylistId, dst, onProgress)
             targetCreated = true
@@ -1569,6 +1571,7 @@ class SyncEngine(
         // #94: two songs of the source that end as one song of the target leave it one shorter than the
         // source ("42 of 50"): said, not left to be found out. (Different songs never share one, see above.)
         val shared = (presentLinks.toList() + addingLinks.toList()).filterNot { parts.shares(it.second) }.let { l -> l.size - l.mapTo(HashSet()) { it.second }.size }
+        val sharedThere = if (shared <= 0) emptyList() else sharedSongs(srcTracks, (presentLinks.toList() + addingLinks.toList()).filterNot { parts.shares(it.second) }) { toAdd[it] ?: dstById[it] }
         if (shared > 0) {
             notes += str("note_shared_songs", shared, dst.displayName)
             env.log("engine", "${job.name}: $shared ${tracksWord(shared)} of the source share a song with another one on ${dst.displayName}")
@@ -1982,6 +1985,7 @@ class SyncEngine(
             unmatched = unmatched,
             ignored = ignored + srcTracks.count { it.id in keptOut },
             keptOut = keptOutSongs(allSource, srcTracks, keptOut, ignoredElsewhere),
+            sharing = sharedThere,
             uncertain = uncertain,
             notes = notes,
             newMatches = newCache - unsure,
@@ -2723,6 +2727,14 @@ class SyncEngine(
         fun named(t: Track) = Track(id = t.id, title = t.title, artists = t.artists, artistCredit = t.artistCredit)
         return (all.asSequence().filter { it.id !in ids }.map { KeptOutSong(named(it)) } + searched.asSequence().filter { it.id in here }.map { KeptOutSong(named(it), from[it.id]) })
             .take(MAX_LISTED).toList()
+    }
+
+    /** [links] (a source song's id, its song's on the target) that end on the same song, by name. */
+    private fun sharedSongs(source: List<Track>, links: List<Pair<String, String>>, there: (String) -> Track?): List<SharedSong> {
+        val byId = source.associateBy { it.id }
+        return links.groupBy({ it.second }, { it.first }).mapNotNull { (id, from) ->
+            from.distinct().mapNotNull { byId[it] }.takeIf { it.size > 1 }?.let { SharedSong(there(id) ?: Track(id = id, title = ""), it) }
+        }.take(MAX_LISTED)
     }
 
     /** Anteprima quando la destinazione non esiste ancora: si cerca tutto, non si crea niente. */

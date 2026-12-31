@@ -459,6 +459,9 @@ data class MatchReview(
     val parts: List<Track> = emptyList(),
 )
 
+/** [sources], songs of the source that the target holds as one: [target] (its title empty when the service does not list it). */
+data class SharedSong(val target: Track, val sources: List<Track>)
+
 /**
  * A song a run left out because the person had ignored it ([SyncReport.ignored]): its name, and the [service] whose
  * playlist it was ignored from when that was not this sync's own source (a multi sync's other playlist).
@@ -698,6 +701,9 @@ data class SyncPlan(
     val dailyStop: DailyStop? = null,
     /** The songs of which this run adds several tracks that are one song together ([com.xlollx.songport.sync.SongParts]): all of them go in, or none stays. */
     val whole: List<WholeSong> = emptyList(),
+
+    /** The songs of the source that are one song on the target: those the preview's note counts, by name. */
+    val sharing: List<SharedSong> = emptyList(),
 )
 
 /** A song of the [source] and the target's [tracks] that together are it, the ones this run adds. */
