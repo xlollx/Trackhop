@@ -158,6 +158,11 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   messages pass, and from which internet address) or the Trackhop server of someone in the group (whoever
   runs it can read them). An invite link carries the group's name and, for the last two, its key after
   the "#": anyone who has it can read the group.
+- **Letting others follow a playlist (optional, off by default)**: turned on for a playlist, its link also
+  carries a key: whoever has the link can read that playlist's songs and when each one came, and your name if
+  you gave one. The songs travel through the ntfy server you choose (encrypted, as above) or your own
+  Trackhop server. Whoever follows sends nothing, unless they choose to give a name; that name goes to you.
+  The key stays after the "#" and never reaches trackhop.org.
 - **Music links from another service**: when you share a song's link to the app, or paste one, the link may
   be sent to song.link (api.song.link) to find the same song on your service, and the song's public page,
   or Deezer's or Apple's public catalogue, may be read for its title. No account, token or playlist.
@@ -374,6 +379,11 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   vede solo che passano messaggi e da quale indirizzo internet) oppure il server Trackhop di qualcuno del
   gruppo (chi lo gestisce può leggerli). Il link di invito contiene il nome del gruppo e, negli ultimi due
   casi, la sua chiave dopo il "#": chiunque lo abbia può leggere il gruppo.
+- **Far seguire una playlist ad altri (facoltativo, spento all'inizio)**: acceso per una playlist, il suo link
+  contiene anche una chiave: chi ha il link può leggere i brani di quella playlist e quando è arrivato ognuno, e
+  il tuo nome se lo hai dato. I brani passano dal server ntfy che scegli (cifrati, come sopra) o dal tuo server
+  Trackhop. Chi segue non invia nulla, a meno che non scelga di dare un nome; quel nome arriva a te. La chiave
+  resta dopo il "#" e non raggiunge mai trackhop.org.
 - **Link musicali di un altro servizio**: quando condividi con l'app il link di un brano, o ne incolli uno, il
   link può essere inviato a song.link (api.song.link) per trovare lo stesso brano sul tuo servizio, e la
   pagina pubblica del brano, o il catalogo pubblico di Deezer o di Apple, può essere letta per il titolo.

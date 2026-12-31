@@ -54,7 +54,7 @@ class ShareLinkWebTest {
         override fun disconnect(ctx: Env) {}
         override suspend fun playlists(ctx: Env) = listOf(Playlist(list, "Mix", 1, ownedByMe = true, isPublic = public))
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(list, "Mix", 1)
-        override suspend fun tracks(ctx: Env, playlistId: String) = listOf(Track("1", "Tall Grass", listOf("Paper Owls")))
+        override suspend fun tracks(ctx: Env, playlistId: String) = listOf(Track("1", "Tall Grass", listOf("Paper Owls"), album = "Night Lanterns"))
         override suspend fun search(ctx: Env, track: Track) = emptyList<Track>()
         override suspend fun createPlaylist(ctx: Env, name: String, description: String) = error("nothing is made by a link")
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = error("nothing is written by a link")
@@ -121,6 +121,20 @@ class ShareLinkWebTest {
         assertEquals(1, opened.size)
     }
 
+    @Test fun aSongItsAlbumAndItsArtistGoAsLinksOfTheirOwn() {
+        assertTrue(get(page).body().contains("href=\"$page?one=1#one\""))
+        val card = get("$page?one=1").body().substringAfter("id=\"one\"").substringBefore("</script>")
+        val links = Regex("value=\"(https://trackhop\\.org/open#[A-Za-z0-9_-]+)\"").findAll(card).map { UniversalLink.parse(it.groupValues[1])!! }.toList()
+        assertEquals(listOf("" to "Tall Grass", "album" to "Night Lanterns", "artist" to "Paper Owls"), links.map { it.kind to it.items.single().title })
+        assertFalse(get("$page?one=none").body().contains("id=\"one\""))
+        val key = "Bearer " + Api.newToken(env)
+        fun call(song: String) = client.send(HttpRequest.newBuilder(URI("$base/api/v1/services/spotify/playlists/$mix/link?song=$song")).header("Authorization", key).GET().build(), HttpResponse.BodyHandlers.ofString())
+        val said = Json.parseToJsonElement(call("tall%20grass").body()).jsonObject.getValue("links").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("song", "album", "artist"), said.map { it.getValue("kind").jsonPrimitive.content })
+        assertEquals("Paper Owls", said[1].getValue("artist").jsonPrimitive.content)
+        assertEquals(404, call("nothing").statusCode())
+    }
+
     @Test fun theApiAddsThemOnlyWhenAsked() {
         val key = "Bearer " + Api.newToken(env)
         fun call(path: String) = client.send(HttpRequest.newBuilder(URI("$base/api/v1/$path")).header("Authorization", key).GET().build(), HttpResponse.BodyHandlers.ofString())
@@ -134,5 +148,75 @@ class ShareLinkWebTest {
         assertEquals(listOf("spotify"), inLink(all.toString()))
         assertEquals(400, call("$at?with=navidrome").statusCode())
         assertEquals(emptyList<String>(), opened)
+    }
+
+    /** An ntfy server of this test: keeps what is sent and gives it back. */
+    private fun ntfy(): HttpServer = HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0).apply {
+        val sent = java.util.Collections.synchronizedList(ArrayList<String>())
+        createContext("/") { ex ->
+            val body = String(ex.requestBody.readBytes())
+            val answer = if (ex.requestMethod == "GET") synchronized(sent) { sent.joinToString("") } else {
+                val line = Json.encodeToString(JsonObject.serializer(), kotlinx.serialization.json.buildJsonObject {
+                    put("id", kotlinx.serialization.json.JsonPrimitive("m${sent.size}")); put("time", kotlinx.serialization.json.JsonPrimitive(System.currentTimeMillis() / 1000))
+                    put("event", kotlinx.serialization.json.JsonPrimitive("message")); put("topic", kotlinx.serialization.json.JsonPrimitive(ex.requestURI.path.trim('/')))
+                    put("message", kotlinx.serialization.json.JsonPrimitive(body))
+                }) + "\n"
+                sent += line; line
+            }.toByteArray()
+            ex.sendResponseHeaders(200, answer.size.toLong().let { if (it == 0L) -1 else it }); if (answer.isNotEmpty()) ex.responseBody.write(answer); ex.close()
+        }
+        start()
+    }
+
+    @Test fun othersFollowItOnlyAfterItIsTurnedOnAndTicked() {
+        val v2 = Features.v2; Features.v2 = true
+        val relay = ntfy()
+        try {
+            val before = get("$page?send=1&follow=on").body()
+            assertTrue("what it means is said first", before.contains("name=\"action\" value=\"follow\""))
+            fun invited(text: String) = UniversalLink.parse(Regex("https://trackhop\\.org/open#[A-Za-z0-9_-]+").find(text)!!.value)!!.follow
+            assertEquals("asked for in the address, but not turned on", "", invited(before))
+            assertTrue(env.store.data.groups.isEmpty())
+            val r = post(page, "action=follow&server=" + java.net.URLEncoder.encode("http://127.0.0.1:${relay.address.port}", "UTF-8"))
+            val to = r.headers().firstValue("Location").orElse("")
+            assertTrue(to, to.contains("ok=") && to.contains("follow=on"))
+            val g = env.store.data.groups.single()
+            assertTrue(g.follow && g.createdHere)
+            assertEquals("", g.myName)
+            assertEquals("off again for the next link", "", invited(get("$page?send=1").body()))
+            val invite = com.xlollx.songport.shared.Invite.parse("https://trackhop.org/join#" + invited(get("$page?send=1&follow=on").body()))!!
+            assertTrue(invite.follow)
+            assertEquals(g.id, invite.groupId)
+            // The API: the same playlist, and nothing about the key where it was not asked for.
+            val key = "Bearer " + Api.newToken(env)
+            fun api(method: String, path: String) = client.send(
+                HttpRequest.newBuilder(URI("$base/api/v1/services/spotify/playlists/$mix/$path")).header("Authorization", key).method(method, HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString())
+            assertEquals("", invited(api("GET", "link").body()))
+            assertEquals(invite.fields, invited(api("GET", "link?follow=1").body()))
+            assertFalse(invite.key in get("/tools/shared").body())
+            // One choice for the whole card: a switch touched makes the link anew, and there is no button to forget.
+            val card = get("$page?send=1&follow=on").body().substringAfter("id=\"send\"").substringBefore("</details></details>")
+            assertEquals(1, Regex("name=\"chosen\"").findAll(card).count())
+            assertTrue(card.contains("name=\"follow\" onchange=\"this.form.submit()\" checked"))
+            // The page of who follows: what came, nobody's name, and their own choice about what they add.
+            val first = env.text("follow_first", com.xlollx.songport.shared.SharedGroups.load(env, g.id).events.size.coerceAtLeast(1)).substringBefore(':')
+            var left = 200
+            while (left-- > 0 && !get("/tools/shared").body().contains(first)) Thread.sleep(50)
+            assertTrue(get("/tools/shared").body().contains(first))
+            assertFalse("not a choice of who shares", get("/tools/shared").body().contains("value=\"mode\""))
+            fun by(who: String) = env.store.update { d -> d.copy(groups = d.groups.map { it.copy(creator = who) }) }
+            by("somebody else")
+            assertTrue(get("/tools/shared").body().contains("value=\"mode\""))
+            post("/tools/shared", "action=mode&group=${g.id}&keep=1")
+            assertTrue(env.store.data.groups.single().keepMine)
+            by(g.creator)
+            post(page, "action=unfollow")
+            assertTrue(env.store.data.groups.isEmpty())
+            assertEquals(409, api("GET", "link?follow=1").statusCode())
+            assertEquals(404, api("DELETE", "follow").statusCode())
+            // A server that is none is refused, and nothing is left behind.
+            assertTrue(post(page, "action=follow&server=nonsense").headers().firstValue("Location").orElse("").contains("err="))
+            assertTrue(env.store.data.groups.isEmpty())
+        } finally { relay.stop(0); Features.v2 = v2 }
     }
 }

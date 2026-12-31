@@ -201,6 +201,9 @@ internal class CliParity(private val c: CliCommands) {
                     "kept (--no-add: not), and each deleted copy is saved in Files. A copy a sync uses is never deleted.", listOf("keep")),
             Cli.Cmd("add-link", "Services and playlists", listOf("add-link <link> <service> [<playlist>]"), "a song's link from any music app, found on a service and added to one of your playlists",
                 "Without <playlist>: what was found (the song, the same recording there, the candidates). With it: the best is added."),
+            Cli.Cmd("open-link", "Services and playlists", listOf("open-link <link> [--to SERVICE] [--yes]"), "the link of a playlist that is sent again when it changes: your own copy, or its update",
+                "Paste the link or the whole message, in quotes. Without more it only says what it would do. --to spotify makes your copy there; --yes updates the copy you have.\n" +
+                    "Only songs that came with these links are ever taken out, never your own. A long playlist comes in several links: open each."),
             Cli.Cmd("test", "Services and playlists", listOf("test <service>"), "test a service's connection: who is signed in, the playlists, one search",
                 "Three calls, one after the other, each with what the service answered: the first thing to look at when a sync stops.\nExit code 1 when one failed."),
             Cli.Cmd("roast", "Tools", listOf("roast <service> <playlist> [--level gentle|spicy|savage] [--explicit-words]"), "your own AI teases a playlist",
@@ -214,10 +217,15 @@ internal class CliParity(private val c: CliCommands) {
                 "The backup is the .zip of NewPipe's Export database: it is only read. The copy (<backup>-Trackhop.zip, or --save-as) goes back with Import database;\n" +
                     "what you do in NewPipe between the two is lost. Songs are looked for on YouTube (a connected account); the ones not found are listed."),
             Cli.Cmd("vanished", "Services and playlists", listOf("vanished"), "the songs that left your playlists (from your backups and mirror syncs)"),
-            Cli.Cmd("link", "Services and playlists", listOf("link <service> <playlist> [--with all|SERVICES]"), "a playlist as a link that opens it on any service",
+            Cli.Cmd("link", "Services and playlists", listOf("link <service> <playlist> [--with all|SERVICES] [--follow | --unfollow]", "link <service> <playlist> --updates [--sent] | --no-updates", "link <service> <playlist> --song <title or id>"), "a playlist as a link that opens it on any service",
                 "The songs travel in the link itself (trackhop.org/open), nothing is uploaded; a long playlist takes several links.\n" +
                     "--with all, or --with spotify,tidal: the link also opens the whole playlist there (this one, and the ones your syncs keep the same as it).\n" +
-                    "One that nobody else can open is left out and said: nothing is made public."),
+                    "One that nobody else can open is left out and said: nothing is made public.\n" +
+                    "--follow: whoever opens the link with Trackhop can also follow the playlist, a copy of their own kept up to date, while yours can stay private.\n" +
+                    "Whoever has that link can read the playlist, also if it is passed on; only you can change it. --unfollow stops it.\n" +
+                    "--updates: links that a later one can update, and the message to send now; run it again when the playlist has changed, with --sent once you sent it.\n" +
+                    "Trackhop sends nothing by itself. --no-updates turns it off.\n" +
+                    "--song: the links of that one song, of its album and of its artist instead."),
             Cli.Cmd("overlap", "Tools", listOf("overlap <service> <service>"), "two subscriptions: how much of your music on two services is on both",
                 "Your liked songs and your own playlists (up to sixty each) are read on both: it can take minutes."),
             Cli.Cmd("compat", "Tools", listOf("compat <service> <playlist> (<link> | <service> <playlist>)"), "the compatibility of two playlists: yours and a friend's (one of yours, or a public link)"),
@@ -244,8 +252,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("placing", "look", "seen", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new") + CliProfiles.valued
-        val flags: Set<String> = setOf("rest", "by-name", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore", "nearest") + CliProfiles.flags
+        val valued: Set<String> = setOf("placing", "look", "seen", "song", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new") + CliProfiles.valued
+        val flags: Set<String> = setOf("updates", "no-updates", "sent", "rest", "by-name", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore", "nearest") + CliProfiles.flags
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -294,6 +302,7 @@ internal class CliParity(private val c: CliCommands) {
         "ai-songs" -> aiSongs(p, o)
         "twins" -> twins(p, o)
         "add-link" -> addLink(p)
+        "open-link" -> openLink(p, o)
         "test" -> testService(p)
         "roast" -> roastCmd(p, o)
         "songs" -> songsInText(p, o)
@@ -1164,6 +1173,28 @@ internal class CliParity(private val c: CliCommands) {
         return 0
     }
 
+    // ------------------------------------------------------------------ open-link
+
+    private fun openLink(p: List<String>, o: Cli.Opts): Int {
+        if (p.isEmpty()) throw Cli.Failure(2, "usage: trackhop open-link <link> [--to SERVICE] [--yes]")
+        val to = o.value("to")?.let { c.service(it).s("id") }
+        val r = api.post("links", buildJsonObject { put("link", p.joinToString(" ")); to?.let { put("service", it) }; if (o.has("yes")) put("apply", true) }).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        fun song(t: JsonObject) = "${t.s("artist")} - ${t.s("title")}"
+        val name = r.s("name")
+        when (r.s("state")) {
+            "new" -> out.println("$name: ${r.n("songs")} songs. " + if (r.b("done")) "Your copy is being filled." else "Make your copy with --to SERVICE.")
+            "update" -> {
+                r.list("add").forEach { out.println("+ ${song(it)}") }; r.list("remove").forEach { out.println("- ${song(it)}") }
+                out.println(if (r.b("done")) "$name: your copy is being updated." else "$name: update your copy with --yes.")
+            }
+            "missing" -> out.println("$name: only the latest changes, and what comes before them is not here. Ask for the whole playlist.")
+            "part" -> out.println("$name: ${r.n("have")} of ${r.n("of")} links are here. Open the others too.")
+            else -> out.println("$name: your copy has this already.")
+        }
+        return if (r.s("state") == "missing") 1 else 0
+    }
+
     // ------------------------------------------------------------------ test
 
     private fun testService(p: List<String>): Int {
@@ -1273,13 +1304,31 @@ internal class CliParity(private val c: CliCommands) {
     // ------------------------------------------------------------------ link
 
     private fun shareLink(p: List<String>, o: Cli.Opts): Int {
-        if (p.size < 2) throw Cli.Failure(2, "usage: trackhop link <service> <playlist> [--with all|SERVICES]")
+        if (p.size < 2) throw Cli.Failure(2, "usage: trackhop link <service> <playlist> [--with all|SERVICES] [--follow | --unfollow] [--song TITLE]")
         val s = c.service(p[0]).s("id")
         val pl = c.playlist(s, p.drop(1).joinToString(" ")).s("id")
-        val r = api.get("services/${enc(s)}/playlists/${enc(pl)}/link" + (o.value("with")?.let { "?with=${enc(it)}" } ?: "")).jsonObject
+        val at = "services/${enc(s)}/playlists/${enc(pl)}"
+        if (o.has("unfollow")) return api.send("DELETE", "$at/follow").let { if (c.asJson) print(it) else out.println("Stopped: who follows it gets nothing new."); 0 }
+        o.value("song")?.let { song ->
+            val r = api.get("$at/link?song=${enc(song)}").jsonObject
+            if (c.asJson) print(r) else r.list("links").forEach { out.println("${it.s("kind")}: ${listOfNotNull(it.s("artist")?.ifBlank { null }, it.s("title")).joinToString(" - ")}: ${it.s("url")}") }
+            return 0
+        }
+        if (o.has("no-updates")) return api.send("DELETE", "$at/updates").let { if (c.asJson) print(it) else out.println("Off: its links are plain ones again."); 0 }
+        if (o.has("updates")) {
+            val r = api.post("$at/updates", buildJsonObject { if (o.has("sent")) put("sent", true) }).jsonObject
+            if (c.asJson) return print(r).let { 0 }
+            (r["messages"] as JsonArray).forEach { out.println((it as JsonPrimitive).content); out.println() }
+            out.println(if (r.b("sent")) "Message ${r.n("number")}: sent. Run this again when the playlist has changed." else "Message ${r.n("number")}: send it yourself, then run this again with --sent.")
+            return 0
+        }
+        val follow = o.has("follow")
+        if (follow) api.post("$at/follow", buildJsonObject {})
+        val r = api.get("$at/link" + listOfNotNull(o.value("with")?.let { "with=${enc(it)}" }, "follow=1".takeIf { follow }).joinToString("&").let { if (it.isEmpty()) "" else "?$it" }).jsonObject
         if (c.asJson) return print(r).let { 0 }
         val links = r.list("links")
         links.forEach { b -> out.println((if (links.size > 1) "${b.n("part")}/${b.n("parts")} (songs ${b.n("first")}-${b.n("last")}): " else "") + b.s("url")) }
+        if (follow) out.println("Whoever has this link can read and follow the playlist, also if it is passed on.")
         r.list("playlists").forEach { t ->
             out.println((if (t.b("inLink")) "Opens on " else "Left out: ") + "${t.s("service")} (" + when (t.s("opens")) { "everyone" -> "public"; "link" -> "whoever has its link"; "nobody" -> "private, nobody else can open it"; else -> "who can open it is not known" } + ")")
         }

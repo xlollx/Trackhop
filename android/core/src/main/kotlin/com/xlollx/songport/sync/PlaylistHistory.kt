@@ -143,6 +143,7 @@ object PlaylistHistory {
      * where who reads it cannot say; what the service changed in it by itself is noted then ([SongSwaps]).
      */
     fun record(env: Env, provider: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis(), own: Boolean? = null, unread: Int = 0) {
+        LinkUpdates.note(env, provider.id, playlistId, name, tracks, now)
         if (days(env) == 0 || !followed(provider, playlistId)) return
         fun failed(e: Exception) = env.log("history", "$name: not kept: ${e.message?.take(120) ?: e.javaClass.simpleName}")
         try {

@@ -118,6 +118,8 @@ data class Settings(
     val playsAgain: Boolean = true,
     /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
     val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
+    /** The copies of playlists that came by link, for their next links to update (sync/LinkUpdates). */
+    val linkCopies: List<com.xlollx.songport.sync.LinkCopy> = emptyList(),
     /** The folders of playlists kept in sync (sync/FolderSyncs): a playlist added to one gets its sync too. */
     val keptFolders: List<com.xlollx.songport.sync.KeptFolder> = emptyList(),
     /** By a File playlist's name, the folders it was in where it came from, the outermost first (LocalFilesProvider). */
