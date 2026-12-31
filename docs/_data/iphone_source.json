@@ -1,0 +1,49 @@
+{
+  "name": "Trackhop",
+  "subtitle": "The iPhone alpha of Trackhop",
+  "description": "Trackhop is free and open source. This is an alpha, for trying out with playlists you can do without: it can stop, get things wrong or lose its data.",
+  "iconURL": "https://trackhop.org/store/icon512.png",
+  "website": "https://trackhop.org",
+  "tintColor": "#A3263F",
+  "featuredApps": [
+    "com.xlollx.trackhop.whole"
+  ],
+  "apps": [
+    {
+      "name": "Trackhop",
+      "bundleIdentifier": "com.xlollx.trackhop.whole",
+      "developerName": "xlollx",
+      "subtitle": "Your playlists across music services. Alpha.",
+      "localizedDescription": "An early try of Trackhop for iPhone. Use playlists you can do without.\n\nWhat it does: copies playlists between music services and your own music servers, keeps them in sync, shows the songs it did not find, and has the tools of Trackhop for Docker and Desktop. Everything runs on the iPhone: there is no server of ours in between.\n\nOn iOS 26 and later a sync you start can go on after you leave the app, for as long as iOS allows; on iOS 15 to 18 iOS stops it after half a minute, and it goes on when you come back.\n\nWhat it does not do: start a sync by itself at a set time. In English for now, with parts in other languages.\n\nThe app must be renewed every 7 days: that is Apple's limit for apps installed this way.\n\nSource code: https://github.com/xlollx/Trackhop (AGPL-3.0)",
+      "iconURL": "https://trackhop.org/store/icon512.png",
+      "tintColor": "#A3263F",
+      "category": "utilities",
+      "screenshots": [
+        "https://trackhop.org/ios/sync.jpg",
+        "https://trackhop.org/ios/tools.jpg",
+        "https://trackhop.org/ios/long-sync.jpg"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-31",
+          "localizedDescription": "The first Trackhop for iPhone, an alpha. This version has not been tried yet with a real account nor on a real iPhone (earlier tries ran on rented iPhones, with a made-up music server): use playlists you can do without, and tell us what happens.\nYour syncs, playlists and tools, the same as on Docker and Desktop, on the phone itself, in 12 languages.\nOn iOS 26 and later a sync you start can go on after you leave the app, for as long as iOS allows. On iOS 15 to 18 it goes on while Trackhop is on the screen; off the screen iOS stops it after half a minute, and it waits for you.\nSomething wrong? Settings › Log: \"Report on GitHub\" opens a report with the log in it, \"Share the log\" sends it any other way. Trackhop takes out the keys, addresses and account names it recognizes; read it before you send it.",
+          "downloadURL": "https://github.com/xlollx/Trackhop/releases/download/ios-v0.1.0/Trackhop-iphone-0.1.0.ipa",
+          "size": 17908154,
+          "sha256": "5727e173ba61087f0e0e7bd4655795fa287fbb99a339cadc7115806e7b611bc2",
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Only when you choose to take a photo, as the cover of a playlist.",
+          "NSFaceIDUsageDescription": "To open Trackhop, when you ask for it in its settings.",
+          "NSLocalNetworkUsageDescription": "Trackhop talks to the music server you add, when it is on your home network.",
+          "NSMicrophoneUsageDescription": "iOS asks for it when you choose to record a video. Trackhop has no use for sound."
+        }
+      }
+    }
+  ],
+  "news": []
+}
