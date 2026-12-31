@@ -45,6 +45,9 @@ data class CloudBundle(
 
         fun new() = CloudBundle(NtfyWire.newSnap())
 
+        /** Whether [b] was written by Trackhop, or by nobody: also what a write cut short left of it. */
+        fun ours(b: ByteArray): Boolean = b.toString(Charsets.UTF_8).let { it.startsWith(MARK) || MARK.startsWith(it) }
+
         /** The bundle in [b], or null: a page to sign in, a file cut short, something else. One line: what an app left of a longer text after it is not read. */
         fun parse(b: ByteArray): CloudBundle? {
             val text = b.toString(Charsets.UTF_8)
@@ -79,6 +82,8 @@ data class CloudBody(val file: MemberFile, val cards: List<MemberCard> = emptyLi
 interface CloudDocument {
     /** What it holds, or null when it is gone, not readable or larger than [max]. */
     fun read(max: Int): ByteArray?
+    /** Whether nothing is in it: just made, or gone. A file that cannot be read, or too large to, is not. */
+    fun empty(): Boolean
     /** Its content replaced, the file staying the same one (its link goes on working). */
     fun write(bytes: ByteArray)
 }
@@ -86,6 +91,8 @@ interface CloudDocument {
 /** A file in a folder the cloud's program keeps in step (Desktop, Docker). */
 class PathDocument(private val file: File) : CloudDocument {
     override fun read(max: Int): ByteArray? = runCatching { if (!file.isFile || file.length() > max) null else file.readBytes() }.getOrNull()
+
+    override fun empty(): Boolean = !file.exists() || file.isFile && file.length() == 0L
 
     // Written over, not put in its place: a cloud's program may take another file under the same name for a new one, with a new link.
     override fun write(bytes: ByteArray) { file.absoluteFile.parentFile?.mkdirs(); file.writeBytes(bytes) }
@@ -104,10 +111,9 @@ object CloudFiles {
     /** Gives [ref] its first content, unless Trackhop writes there already (a file used by another group). */
     fun prepare(ref: String) {
         val doc = CloudDocuments.open(ref)
-        val there = doc.read(CloudBundle.MAX_BYTES)
-        if (there != null && CloudBundle.parse(there)?.id?.isNotEmpty() == true) return
-        // The user's own file, chosen by mistake: never written over.
-        if (there != null && there.isNotEmpty()) throw IOException("not an empty file")
+        if (doc.read(CloudBundle.MAX_BYTES)?.let(CloudBundle::parse)?.id?.isNotEmpty() == true) return
+        // The user's own file, chosen by mistake: never written over, also when it is too large to read.
+        if (!doc.empty()) throw IOException("not an empty file")
         doc.write(CloudBundle.new().text())
     }
 
@@ -133,7 +139,10 @@ object CloudFiles {
     internal fun update(ref: String, groupId: String, sealed: String) = synchronized(locks.getOrPut(ref) { Any() }) {
         val doc = CloudDocuments.open(ref)
         // Unreadable now: begun again; the other groups see their entry missing and write it with their next sync.
-        val old = doc.read(CloudBundle.MAX_BYTES)?.let(CloudBundle::parse) ?: CloudBundle.new()
+        val there = doc.read(CloudBundle.MAX_BYTES)
+        // Something else has come in its place, under the same name: that is the user's, and is left alone.
+        if (if (there == null) !doc.empty() else !CloudBundle.ours(there)) throw IOException("the file holds something else")
+        val old = there?.let(CloudBundle::parse) ?: CloudBundle.new()
         val bytes = old.copy(groups = old.groups + (groupId to sealed)).text()
         if (bytes.size > CloudBundle.MAX_BYTES) throw IOException("the file would be larger than ${CloudBundle.MAX_BYTES / 1024 / 1024} MB")
         doc.write(bytes)

@@ -258,6 +258,17 @@ class CloudFileTest {
         // A file of the user's own, chosen by mistake, is not written over.
         val photo = File(disk, "photo").apply { writeText("a picture") }
         try { CloudFiles.prepare(photo.path); fail() } catch (e: java.io.IOException) { assertEquals("a picture", photo.readText()) }
+        // Too large to be read, it is still somebody's.
+        java.io.RandomAccessFile(photo, "rw").use { it.setLength(CloudBundle.MAX_BYTES + 1L) }
+        try { CloudFiles.prepare(photo.path); fail() } catch (e: java.io.IOException) { assertEquals(CloudBundle.MAX_BYTES + 1L, photo.length()) }
+        // Put later in the place of the file Trackhop wrote: left alone too. A write of Trackhop's cut short is not that.
+        val mine = File(tmp.newFolder("place"), "file")
+        CloudFiles.prepare(mine.path)
+        mine.writeText("my shopping list")
+        try { CloudFiles.update(mine.path, "g", "x"); fail() } catch (e: java.io.IOException) { assertEquals("my shopping list", mine.readText()) }
+        mine.writeText(CloudBundle.HEAD.take(9))
+        CloudFiles.update(mine.path, "g", "x")
+        assertEquals(mapOf("g" to "x"), CloudBundle.parse(mine.readBytes())!!.groups)
     }
 
     @Test fun redirectsAreFollowedAndCheckedOneByOne() {

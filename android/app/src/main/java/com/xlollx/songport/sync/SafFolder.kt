@@ -128,6 +128,15 @@ class SafDocument(ctx: Context, private val uri: Uri) : CloudDocument {
         }
     }.getOrNull()
 
+    override fun empty(): Boolean = try {
+        resolver.openInputStream(uri)?.use { it.read() < 0 } ?: true
+    } catch (e: Exception) {
+        // Just made, some apps cannot open it yet: its size says it, where they give one.
+        runCatching {
+            resolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)?.use { if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else 0L }
+        }.getOrNull().let { it == null || it == 0L }
+    }
+
     override fun write(bytes: ByteArray) {
         // "wt": cut to the new length. An app that knows only "w" gets that, and what is left over of a longer text is no part of ours.
         try {

@@ -24,6 +24,8 @@ internal object CloudServer {
         val f = File(typed).let { if (it.isDirectory) File(it, FILE_NAME) else it }.absoluteFile
         val folder = f.parentFile ?: throw IllegalArgumentException(tx("web_shared_folder_missing", typed))
         web.wantedFolderProblem(folder.path)?.let { throw IllegalArgumentException(it) }
+        // A link to a file elsewhere would lead out of the folders this person may use.
+        if (java.nio.file.Files.isSymbolicLink(f.toPath())) throw IllegalArgumentException(tx("shared_cloud_err_write"))
         if (!folder.isDirectory) throw IllegalArgumentException(tx("web_shared_folder_missing", folder.path))
         return f.path
     }
