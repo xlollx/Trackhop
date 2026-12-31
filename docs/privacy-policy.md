@@ -116,6 +116,9 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   opens its public page). Only when you ask, never in the background; no account, no location,
   nothing else about you. If you add your own setlist.fm key it goes along to setlist.fm and is kept
   encrypted on the device.
+- **Who made this song? (optional)**: it sends MusicBrainz (musicbrainz.org) the song's ISRC or MusicBrainz id,
+  else its title and artist or the words you typed, and the id of a person you open. Only when you ask; the
+  answers are kept on your device.
 - **Records and merch (optional)**: when you tap Find records (Discover › Records and merch), the names
   of the artists of the playlist you picked are sent to the Discogs API (api.discogs.com, under Discogs'
   own privacy policy) and to MusicBrainz (musicbrainz.org). Only when you ask, never in the background;
@@ -330,6 +333,10 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   chiave, apre la sua pagina pubblica). Solo quando lo chiedi, mai in background; nessun account,
   nessuna posizione, nient'altro su di te. Se aggiungi la tua chiave setlist.fm, viene inviata a
   setlist.fm e resta cifrata sul dispositivo.
+- **Chi ha fatto questo brano? (facoltativo)**: manda a MusicBrainz (musicbrainz.org) il codice ISRC o
+  l'identificativo MusicBrainz della canzone, oppure titolo e artista o le parole che hai scritto, e
+  l'identificativo della persona che apri. Succede solo quando lo chiedi; le risposte restano sul tuo
+  dispositivo.
 - **Dischi e merch (facoltativo)**: quando tocchi Cerca dischi (Scopri › Dischi e merch), i nomi degli
   artisti della playlist scelta vengono inviati all'API di Discogs (api.discogs.com, secondo
   l'informativa di Discogs) e a MusicBrainz (musicbrainz.org). Solo quando lo chiedi, mai in background;
