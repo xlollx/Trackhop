@@ -104,7 +104,7 @@ internal fun DjPage(connected: List<MusicProvider>, snackbar: SnackbarHostState)
     PlaylistChoice(stringResource(R.string.editor_playlist), lists, playlist, service, onPick = { playlistId = it.id; playlistName = it.name; DjKept.clear() })
     val asked = servers.filter { it.id != service?.id }
     if (asked.isNotEmpty()) PrefSection(null) {
-        for (s in asked) PrefSwitch(null, stringResource(R.string.dj_ask, s.label(ctx)), null, s.id !in notAsked, enabled = !busy) { on -> notAsked = ArrayList(if (on) notAsked - s.id else notAsked + s.id) }
+        for (s in asked) PrefSwitch(null, stringResource(R.string.dj_ask, s.label(ctx.env)), null, s.id !in notAsked, enabled = !busy) { on -> notAsked = ArrayList(if (on) notAsked - s.id else notAsked + s.id) }
     }
     if (busy) ToolLoading(progress?.let { (n, all) -> stringResource(R.string.dj_looking, n, all) } ?: stringResource(R.string.loading), progress = progress?.let { (n, all) -> if (all > 0) n.toFloat() / all else null })
     val found = DjKept.found

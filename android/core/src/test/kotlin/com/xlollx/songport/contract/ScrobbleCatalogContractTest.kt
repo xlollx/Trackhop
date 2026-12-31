@@ -202,7 +202,7 @@ class KoitoContractTest : ContractTest() {
         k.login(env, "https://koito.lan/apis/web/v1/", "", "")
         val r = next()
         assertCall(r, "GET", "koito.lan", "/apis/web/v1/listens")
-        assertEquals(null, r.header("Authorization"))
+        assertEquals(null, r.getHeader("Authorization"))
         assertEquals(mapOf("url" to "https://koito.lan"), env.tokens.get("koito")!!.extra)
         assertTrue(k.isConnected(env)); assertTrue(k.offersSecondAddress)
         noMoreRequests()
@@ -213,7 +213,7 @@ class KoitoContractTest : ContractTest() {
         k.login(env, "https://koito.lan", "", " K-1 ")
         val r = next()
         assertCall(r, "GET", "koito.lan", "/apis/listenbrainz/1/validate-token")
-        assertEquals("Token K-1", r.header("Authorization")); assertEquals("Token K-1", next().header("Authorization"))
+        assertEquals("Token K-1", r.getHeader("Authorization")); assertEquals("Token K-1", next().getHeader("Authorization"))
         assertEquals("K-1", env.tokens.get("koito")!!.extra["key"])
     }
 
@@ -245,7 +245,7 @@ class KoitoContractTest : ContractTest() {
         assertEquals(java.time.Instant.parse("2026-12-30T20:03:20Z").toEpochMilli(), ts[0].addedAt)
         val r = next()
         // Without the period Koito answers with the last day alone.
-        assertEquals(listOf("200", "1", "all_time", "Token K"), listOf(r.query("limit"), r.query("page"), r.query("period"), r.header("Authorization")))
+        assertEquals(listOf("200", "1", "all_time", "Token K"), listOf(r.query("limit"), r.query("page"), r.query("period"), r.getHeader("Authorization")))
         noMoreRequests()
     }
 
