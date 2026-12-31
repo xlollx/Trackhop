@@ -282,4 +282,72 @@ class FolderWatchTest {
         settle()
         assertEquals(listOf("Road"), ids())
     }
+
+    /** A copy that stopped half way looks like a list whose last songs were taken off: only time tells. */
+    @Test fun aListThatLostOnlyItsEndWaitsForASecondReading() {
+        put("Road.m3u8", m3u(1..20)); settle()
+        now += 1; put("Road.m3u8", m3u(1..17))
+        val r = settle()
+        assertEquals((1..20).toList(), songs("Road"))
+        assertEquals(Why.SHORTER, why("Road.m3u8"))
+        assertNull("nothing to answer", r.notice); assertEquals(0, r.waiting)
+        opened.clear(); look(30_000)
+        assertEquals("not read again before its time", emptyList<String>(), opened)
+        assertEquals(listOf("Road"), look(FolderWatch.SHORTER_MS).updated)
+        assertEquals((1..17).toList(), songs("Road")); assertNull(why("Road.m3u8"))
+    }
+
+    @Test fun aFileCutInTheMiddleOfALineTakesNothingAwayOnceItIsWhole() {
+        val whole = m3u(1..20)
+        put("Road.m3u8", whole); settle()
+        now += 1; put("Road.m3u8", whole.substring(0, whole.indexOf("Song 18.mp3") + 4)); settle()
+        assertEquals((1..20).toList(), songs("Road"))
+        // Cut somewhere else: the time starts again.
+        now += FolderWatch.SHORTER_MS; put("Road.m3u8", m3u(1..15)); look(); look(10_000)
+        assertEquals((1..20).toList(), songs("Road")); assertEquals(Why.SHORTER, why("Road.m3u8"))
+        now += FolderWatch.SHORTER_MS; put("Road.m3u8", m3u(1..21)); assertEquals(listOf("Road"), settle().updated)
+        assertEquals((1..21).toList(), songs("Road")); assertNull(why("Road.m3u8"))
+    }
+
+    @Test fun aSongTakenFromTheMiddleOrAShortListWrittenAgainNeedsNoWaitOfItsOwn() {
+        put("Road.m3u8", m3u(1..20)); settle()
+        now += 1; put("Road.m3u8", m3u((1..20) - 7)); assertEquals(listOf("Road"), settle().updated)
+        now += 1; put("Road.m3u8", m3u((1..18) - 7)); settle()
+        assertEquals(19, songs("Road").size)
+        // An automatic export writes the same list again: with another date it is still the second reading.
+        now += FolderWatch.SHORTER_MS; put("Road.m3u8", m3u((1..18) - 7))
+        assertEquals(listOf("Road"), settle().updated); assertEquals(17, songs("Road").size)
+    }
+
+    @Test fun aFolderOfTrackhopsOwnIsKnownByAnotherNameToo() {
+        val top = java.nio.file.Files.createTempDirectory("songport-watch").toFile()
+        try {
+            val lists = java.io.File(top, "lists").apply { mkdirs() }
+            val link = java.io.File(top, "link"); java.nio.file.Files.createSymbolicLink(link.toPath(), lists.toPath())
+            env.store.updateSettings { it.copy(watchedFolder = link.path) }
+            assertFalse(FolderWatch.isWatched(env.store.data.settings, top.path)); assertFalse(FolderWatch.isWatched(env.store.data.settings, ""))
+            for (same in listOf(lists.path, link.path, lists.path + "/", lists.path + "/../lists")) assertTrue(same, FolderWatch.isWatched(env.store.data.settings, same))
+            assertTrue(FolderWatch.isWatched(env.store.data.settings.copy(watchedFolder = "content://x/tree/a"), "content://x/tree/a"))
+            // Chosen for the lists after it was watched, by whatever way: nothing is read, and the reason is said.
+            env.store.updateSettings { it.copy(kodiFolder = lists.path) }
+            put("Road.m3u8", m3u(1..3)); settle()
+            assertEquals(emptyList<String>(), ids()); assertEquals(emptyList<String>(), opened)
+            assertEquals(env.text("fwatch_own"), look(FolderWatch.AWAY_MS).notice!!.text)
+        } finally { top.deleteRecursively() }
+    }
+
+    @Test fun aZipIsRefusedByItsFirstBytes() {
+        val zip = java.io.ByteArrayOutputStream().also { o -> java.util.zip.ZipOutputStream(o).use { z -> z.putNextEntry(java.util.zip.ZipEntry("a")); repeat(40) { z.write(ByteArray(1 shl 16)) } } }.toByteArray()
+        var taken = 0L
+        val one = object : FolderWatch.Source {
+            override fun files() = listOf(FolderWatch.Entry("Road.m3u", zip.size.toLong(), 5))
+            override fun open(name: String) = object : java.io.FilterInputStream(zip.inputStream()) {
+                override fun read(): Int = super.read().also { if (it >= 0) taken++ }
+                override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { if (it > 0) taken += it }
+            }
+        }
+        FolderWatch.look(env, one, 1_000); FolderWatch.look(env, one, 100_000)
+        assertEquals(Why.UNREADABLE, why("Road.m3u"))
+        assertTrue("$taken bytes of ${zip.size}", taken <= 64)
+    }
 }

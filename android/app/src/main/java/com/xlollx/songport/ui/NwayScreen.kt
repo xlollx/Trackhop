@@ -86,8 +86,6 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
-import com.xlollx.songport.model.Track
-import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
@@ -96,6 +94,7 @@ import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayChanges
 import com.xlollx.songport.shared.NwayEdit
+import com.xlollx.songport.shared.NwayFirstRun
 import com.xlollx.songport.shared.NwayForm
 import com.xlollx.songport.shared.NwayKind
 import com.xlollx.songport.shared.SharedGroup
@@ -103,7 +102,6 @@ import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.shared.toConfirm
 import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.Labels
-import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.Scheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -306,28 +304,6 @@ private fun NwayRow(
     )
 }
 
-/** What the first run would do to each playlist, counted from their listings with the sync's own matching: no search, nothing written. */
-private class FirstRun(val group: Int, val plus: Map<Int, Int>, val extra: Map<Int, Int>)
-
-private suspend fun firstRunOf(env: Env, members: List<NwayDraft>): FirstRun? = withContext(Dispatchers.IO) {
-    runCatching {
-        // Only the listings the figures need: the main ones, and the playlists an exact copy would take songs from.
-        val read = members.mapIndexed { i, m ->
-            i to if (m.playlistId != null && (m.main || !m.keepMine)) Providers.byId(m.provider)!!.tracks(env, m.playlistId) else null
-        }.toMap()
-        val group = ArrayList<Track>()
-        members.forEachIndexed { i, m ->
-            if (m.main) { val have = Matcher.TrackIndex(group.toList()); group += read[i].orEmpty().filter { have.either(it) == null } }
-        }
-        val all = Matcher.TrackIndex(group)
-        FirstRun(
-            group.size,
-            members.indices.filter { members[it].main }.associateWith { i -> Matcher.TrackIndex(read[i].orEmpty()).let { own -> group.count { own.either(it) == null } } },
-            members.indices.filter { !members[it].main && read[it] != null }.associateWith { i -> read[i].orEmpty().count { all.either(it) == null } },
-        )
-    }.getOrNull()
-}
-
 /**
  * "What happens at the first sync", service by service, before anything is made: Back, or Create and
  * sync, which is [action] (the caller's own way of making the group; what it throws is said here).
@@ -339,10 +315,10 @@ internal fun NwayFirstRunSheet(name: String, members: List<NwayDraft>, losing: L
     val env = ctx.env
     val scope = rememberCoroutineScope()
     var loaded by remember { mutableStateOf(false) }
-    var figures by remember { mutableStateOf<FirstRun?>(null) }
+    var figures by remember { mutableStateOf<NwayFirstRun.Figures?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(members) { figures = firstRunOf(env, members); loaded = true }
+    LaunchedEffect(members) { figures = NwayFirstRun.of(env, members.map { NwayFirstRun.Member(it.provider, it.playlistId, it.main, it.keepMine) }); loaded = true }
     val create = askExactFirst(losing) { yes ->
         busy = true; error = null
         scope.launch {

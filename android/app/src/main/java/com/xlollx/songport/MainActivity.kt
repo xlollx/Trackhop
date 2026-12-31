@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -60,6 +61,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -675,6 +679,11 @@ private fun MainScreen(
     // Settings › How to: the offline guides.
     var howToOpen by rememberSaveable { mutableStateOf(false) }
     var transferOpen by rememberSaveable { mutableStateOf(false) }
+    // The link of somebody's profile, from the news page or another app: the same page, with the playlists of that profile.
+    // Taken from the link once: this screen keeps it, turned or not, and another start of the app does not open it again.
+    val profileAsked by com.xlollx.songport.ui.ProfileAsked.ref.collectAsState()
+    var profileOf by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(profileAsked) { profileAsked?.let { profileOf = it.service + ":" + it.id; transferOpen = true; com.xlollx.songport.ui.ProfileAsked.ref.value = null } }
     // "Trackhop in numbers", from the Tools list or the Syncs header.
     var statsOpen by rememberSaveable { mutableStateOf(false) }
     var backupOpen by rememberSaveable { mutableStateOf(false) }
@@ -967,6 +976,7 @@ private fun MainScreen(
             }
             val links = Regex("""https?://\S+|spotify:playlist:\S+""").findAll(text).map { it.value }.filter { PlaylistLinks.parse(it) != null }.distinct().toList()
             if (links.size >= 2) { compareLinks = links[0] to links[1]; goTo(MainActivity.TAB_DISCOVER); return@launch }
+            if (links.isEmpty() && com.xlollx.songport.ui.SongsInTextKept.oneLink(text)) com.xlollx.songport.sync.PublicProfiles.parse(text)?.let { com.xlollx.songport.ui.ProfileAsked.ref.value = it; return@launch }
             // A discussion, several songs' links or a text that names songs here and there: the page that lists them to go through.
             // One link with a title may be a playlist a web plugin opens: asked first, as its name reads like a song.
             val kept = com.xlollx.songport.ui.SongsInTextKept
@@ -1012,7 +1022,9 @@ private fun MainScreen(
                 }
             } else if (ref == null) {
                 val byPlugin = plugin ?: com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text)
-                if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
+                val profile = if (byPlugin == null) withContext(Dispatchers.IO) { com.xlollx.songport.sync.PublicProfiles.find(text) } else null
+                if (profile != null) com.xlollx.songport.ui.ProfileAsked.ref.value = profile
+                else if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
                 else {
                     tab = MainActivity.TAB_SYNCS
                     editing = newJob().copy(source = PlaylistRef(provider = byPlugin.providerId, playlistId = byPlugin.playlistId, playlistName = ""))
@@ -1311,7 +1323,10 @@ private fun MainScreen(
                 top == com.xlollx.songport.ui.Page.MANAGE && manage != null -> ({ PlaylistsScreen(manage) { manageProvider = null } })
                 top == com.xlollx.songport.ui.Page.SCAN && scan != null -> ({ LibraryScanScreen(scan) { scanProvider = null } })
                 top == com.xlollx.songport.ui.Page.UNPLAYABLE && unplayable != null -> ({ UnplayableScreen(unplayable, unplayableList) { unplayableProvider = null; unplayablePlaylist = null } })
-                top == com.xlollx.songport.ui.Page.TRANSFER -> ({ TransferScreen(onClose = { transferOpen = false }, onDone = { transferOpen = false; goTo(MainActivity.TAB_SYNCS) }) })
+                top == com.xlollx.songport.ui.Page.TRANSFER -> ({
+                    val shut = { transferOpen = false; profileOf = null }
+                    TransferScreen(onClose = shut, onDone = { shut(); goTo(MainActivity.TAB_SYNCS) }, profile = remember(profileOf) { profileOf?.let { com.xlollx.songport.sync.PublicProfiles.Ref(it.substringBefore(':'), it.substringAfter(':')) } })
+                })
                 top == com.xlollx.songport.ui.Page.STATS -> ({ com.xlollx.songport.ui.StatsScreen(data, onClose = { statsOpen = false }) })
                 top == com.xlollx.songport.ui.Page.BACKUP -> ({ com.xlollx.songport.ui.BackupScreen(onClose = { backupOpen = false }) })
                 top == com.xlollx.songport.ui.Page.CONNECTIONS -> ({ com.xlollx.songport.ui.ConnectionsScreen(onClose = { connectionsOpen = false }) })
@@ -1645,15 +1660,28 @@ private fun MainScreen(
 }
 
 /**
- * A tab's name under its icon. Five tabs leave a long word ("Einstellungen") little room: it
- * shrinks a little to fit instead of losing its end.
+ * A tab's name under its icon, or beside it. Five tabs leave a long word ("Einstellungen") little room: it
+ * shrinks to fit. Where not even its smallest size fits (large text), the icon stays alone and the name is
+ * only read out: never a piece of a word. [before]: the space to the icon at its side, gone with the name.
  */
 @Composable
-internal fun TabLabel(name: String) {
-    val style = androidx.compose.material3.LocalTextStyle.current
+internal fun TabLabel(name: String, before: Dp = 0.dp) {
     // Its letters no farther apart than they are wide: the room goes to the name.
-    com.xlollx.songport.ui.FittedLine(name, style.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(0f, androidx.compose.ui.unit.TextUnitType.Sp)), minSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp))
+    val style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 0.sp)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val smallest = remember(name, style, measurer) { measurer.measure(name, style.copy(fontSize = TAB_LABEL_MIN), softWrap = false, maxLines = 1).size.width }
+    var fits by remember { mutableStateOf(true) }
+    Box(
+        Modifier.testTag(TAB_NAME_TAG).layout { label, room ->
+            fits = smallest + before.roundToPx() <= room.maxWidth
+            val placed = label.measure(room)
+            layout(if (fits) placed.width else 0, if (fits) placed.height else 0) { placed.place(0, 0) }
+        }.drawWithContent { if (fits) drawContent() }.padding(start = before),
+    ) { com.xlollx.songport.ui.FittedLine(name, style, minSize = TAB_LABEL_MIN) }
 }
+
+private val TAB_LABEL_MIN = 8.sp
+internal const val TAB_NAME_TAG = "tab_name"
 
 /** The first sync is offered for whichever service signs in first (the first sheet's "See all services" and server). */
 private const val ANY_SERVICE = "*"

@@ -201,13 +201,13 @@ class ShareLinkWebTest {
             // The page of who follows: what came, nobody's name, and their own choice about what they add.
             val first = env.text("follow_first", com.xlollx.songport.shared.SharedGroups.load(env, g.id).events.size.coerceAtLeast(1)).substringBefore(':')
             var left = 200
-            while (left-- > 0 && !get("/tools/shared").body().contains(first)) Thread.sleep(50)
-            assertTrue(get("/tools/shared").body().contains(first))
-            assertFalse("not a choice of who shares", get("/tools/shared").body().contains("value=\"mode\""))
+            while (left-- > 0 && !get("/tools/shared/${g.id}").body().contains(first)) Thread.sleep(50)
+            assertTrue(get("/tools/shared/${g.id}").body().contains(first))
+            assertFalse("not a choice of who shares", get("/tools/shared/${g.id}").body().contains("value=\"mode\""))
             fun by(who: String) = env.store.update { d -> d.copy(groups = d.groups.map { it.copy(creator = who) }) }
             by("somebody else")
-            assertTrue(get("/tools/shared").body().contains("value=\"mode\""))
-            post("/tools/shared", "action=mode&group=${g.id}&keep=1")
+            assertTrue(get("/tools/shared/${g.id}").body().contains("value=\"mode\""))
+            post("/tools/shared/${g.id}", "do=mode&mode=keep")
             assertTrue(env.store.data.groups.single().keepMine)
             by(g.creator)
             post(page, "action=unfollow")

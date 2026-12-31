@@ -50,6 +50,9 @@ class ServerEnv(
     /** Whose background runs ([Tasks]) this person sees: their own, or everyone's (null) for an admin. */
     val sees: String? get() = if (may(Permissions.ADMIN)) null else owner
 
+    /** Desktop and the iPhone app may take turns with the person's own server, as the Android app ([ServerLocksWeb]); a server is the one the others ask. */
+    override val targetCoordinator: com.xlollx.songport.sync.TargetCoordinator? get() = if (!ServerLocksWeb.offered) null else runCatching { com.xlollx.songport.sync.ServerLocks.of(this, ServerLocksWeb.holder) }.getOrNull()
+
     override val store: FileStore = FileStore(dataDir).also { FileStore.install(it) }
     override val tokens: TokenVault = JsonTokenVault.of(File(dataDir, "tokens.json")) { SessionsKeepAlive.works(this, it) }
 

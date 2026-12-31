@@ -363,6 +363,7 @@ for an empty one.
 | `TRACKHOP_BROWSER_HOST` | none | The name of the browser's container, to [sign in with the browser](#sign-in-with-the-browser). The `browser` image has one inside and sets it by itself. |
 | `TRACKHOP_BROWSER_KEY` | made by itself | What the two containers know each other by; the same on both. Needed only when several Trackhops share a Docker network. |
 | `TRACKHOP_BROWSER` | on | `off`: no browser, also in the `browser` image. |
+| `TRACKHOP_WATCH_BASE` | none | The folder (inside the container) that holds the [watched folders](export-playlist-csv#watched-folder). On a server shared by several people each may watch only `<it>/<user name>`; without it only the admin watches one. With it, the API sets `watchedFolder` only in there; without it, an AI assistant cannot set it at all. |
 | `PUID`, `PGID` | the image's own user | The user and group that own the data folder and run Trackhop, for a folder that has to stay yours on a NAS (Unraid: `99` and `100`). Never `0`: Trackhop does not run as root. |
 | `SPOTIFY_CLIENT_ID`, `TIDAL_CLIENT_ID`, `DEEZER_APP_ID`, `GOOGLE_CLIENT_ID`, `LASTFM_API_KEY` | none | Your keys, if you'd rather pass them here than type them in the page. |
 | `TICKETMASTER_API_KEY` | none | A Ticketmaster Consumer Key (never its secret) for Tools › Concerts, for everyone on this server; each person can also save their own in Settings. Without one, MusicBrainz's dates only. |
@@ -866,6 +867,11 @@ three at once and never two on one service, so a slow service does not hold the 
 run carries a change everywhere. Its schedule runs it the same way, as one run, never its services
 each at its own time. A playlist's songs not found are in its review, as for any sync.
 
+**See matches** (on its page and in its card's menu, in the app too) shows its songs one by one with the
+song matched to each, on one of its playlists at a time: choose it at the top. The songs are all there
+at once, no service is asked; **Read the playlist** only adds the names of those on that service. A
+match can be changed or forgotten there, as in any sync's matches.
+
 A card *multi sync with no playlist to start from* is one whose first sync was deleted by itself from
 the command line, the API or an assistant, which earlier versions allowed: it still runs on the
 others. **Delete multi sync** ends it (every playlist stays as it is); **Open** can choose the one it
@@ -957,7 +963,7 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
   (without `--user`, the admin's). The API's token is per person too (Tools › API), and says whose
   Trackhop answers.
 - **Backups to a folder**: each person picks a folder of their own, such as `/backups/anna`.
-- **A [watched folder](export-playlist-csv#watched-folder)**: only one named like the person's user name, such as `/playlists/anna`; whoever manages the server may choose any.
+- **A [watched folder](export-playlist-csv#watched-folder)**: only the one with the person's user name in the place you set with `TRACKHOP_WATCH_BASE`, such as `/playlists/anna` with `TRACKHOP_WATCH_BASE=/playlists`; without it, nobody but whoever manages the server can watch a folder. Whoever manages it may choose any on the page.
 - **Addresses the server calls for someone**: the people you add make the server call the addresses
   they give (their Jellyfin or Navidrome, a webhook, a radio stream), from your network. The server's
   own address (`localhost`, `127.0.0.1`) and link-local ones (`169.254.…`, a cloud's metadata) are
@@ -1561,7 +1567,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `DELETE /api/v1/chats/{chat}` | Stop using a chat and forget its list of songs; refused while a sync reads it. The messages in Telegram and the playlists stay. |
 | `GET /api/v1/chats/{chat}/songs` | The songs taken from it, the first written first: id, title, artist, link, at, and results (how each ended, by sync: ok, missing, unsure). Never who wrote. |
 | `DELETE /api/v1/chats/{chat}/songs/{song}` | Take a song off the list; the message and the playlists already filled keep it. |
-| `GET /api/v1/playlist-notices` | News about your playlists, newest first: `id`, `kind` (`watched`: a playlist you keep an eye on; `swapped`: songs your service put in the place of yours; `gone`: songs no longer there; `folder` and `folder_ask`: playlists new in a folder kept in sync, started or waiting for your answer; `again`: songs that did not play, that you kept or removed, and that play again), `service`, `playlist`, `name`, `at`, `seen`, `summary`, `counts`, and the songs (`came`, `went`, `swapped` with `was` and `now`; for `again`, a list `again` with `was`, `now` and `why`: `removed`, `kept`, or `plays`, which asks nothing). |
+| `GET /api/v1/playlist-notices` | News about your playlists, newest first: `id`, `kind` (`watched`: a playlist you keep an eye on; `swapped`: songs your service put in the place of yours; `gone`: songs no longer there; `folder` and `folder_ask`: playlists new in a folder or a followed profile, started or waiting for your answer; `again`: songs that did not play, that you kept or removed, and that play again), `service`, `playlist`, `name`, `at`, `seen`, `summary`, `counts`, and the songs (`came`, `went`, `swapped` with `was` and `now`; for `again`, a list `again` with `was`, `now` and `why`: `removed`, `kept`, or `plays`, which asks nothing). |
 | `POST /api/v1/playlist-notices/seen` | Mark one as seen (`{"id"}`), or all of them with an empty body: what is seen is not sent to the channels. |
 | `POST /api/v1/playlist-notices/{notice}/answer` | Answer about one song swapped or gone: `{"answer": "fine" \| "mine", "song": "<id of the song that was>"}`. `fine`: it stays as it is and is not brought up again; `mine` (swapped only): your version goes back in its place, if the service still has it. `outcome`: `fine`, `done`, `added`, `nothing` or `not_there`. For songs that play again: `{"answer": "yes" \| "no", "song"?}`. `yes` puts a song you removed back in its place, and the version that plays in the place of one you kept; `no` never asks again; without `song`, all of them. `outcome`: `done`, `nothing`, `not_now` or `no`, and `songs` has one for each. |
 | `DELETE /api/v1/playlist-notices/{notice}` | Take one off the list. Nothing changes in the playlist; songs swapped or gone count as fine as they are. |
@@ -1569,8 +1575,9 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/watched` | Keep an eye on one more: a playlist of a connected service, or a link to one. It is read now, so what cannot be read is refused now, with the reason; so is a list that renews itself. Body: `{"service", "playlist"} or {"link"}`. |
 | `DELETE /api/v1/watched/{service}/{playlist}` | Stop keeping an eye on it; its news go too. |
 | `POST /api/v1/watched/look` | Look at all of them now (a background task: GET /tasks/{task}). |
-| `GET /api/v1/folders` | The folders of playlists [kept in sync](sync-playlists#playlists-in-folders): once a day each is read, and a playlist that came to it, or to a folder inside it, gets a sync of its own to a new playlist. `id`, `service`, `folder` (its id there), `name`, `to`, `schedule`, `placing`, `since`, `lastLook`, `waiting` (more than 10 new at once wait for an answer), and `failingSince` and `why` when it could not be read. |
-| `POST /api/v1/folders` | Keep a folder in sync: each playlist in it that has no sync to that service gets one now (`syncs`: their ids). `folder` is an id or a name ("Rock / 90s"). Body: `{"service", "folder", "to", "schedule"?, "placing"?: "folder" or "prefix" or "none"}`. |
+| `GET /api/v1/folders` | The folders of playlists [kept in sync](sync-playlists#playlists-in-folders), and the [public profiles followed](sync-playlists#follow-a-public-profile): once a day each is read, and a playlist that came to it, or to a folder inside it, gets a sync of its own to a new playlist. `id`, `kind` (`folder` or `profile`), `service`, `folder` (its id there), `name`, `to`, `schedule`, `placing`, `since`, `lastLook`, `waiting` (more than 10 new at once wait for an answer), and `failingSince` and `why` when it could not be read. |
+| `POST /api/v1/folders` | Keep a folder in sync: each playlist in it that has no sync to that service gets one now (`syncs`: their ids). `folder` is an id or a name ("Rock / 90s"). With `link`, the link of a public profile, in place of `service` and `folder`, its playlists are followed the same way; more than 10 wait for an answer from the start. Body: `{"service" and "folder", or "link", "to", "schedule"?, "placing"?: "folder" or "prefix" or "none"}`. |
+| `GET /api/v1/folders/profile` | `?link=`: the public playlists of the [profile](sync-playlists#follow-a-public-profile) a link belongs to, before following it: `service`, `profile`, `name`, `playlists` (`id`, `name`, `tracks`). |
 | `POST /api/v1/folders/look` | Look at all of them now (a background task: GET /tasks/{task}). |
 | `POST /api/v1/folders/{folder}/answer` | Answer for the playlists that wait: `{"answer": "yes"}` starts a sync for each, `"no"` leaves them alone for good. |
 | `DELETE /api/v1/folders/{folder}` | Stop keeping it in sync. The syncs it has made stay. |
@@ -1792,7 +1799,9 @@ calls of its own group and nothing else here. [More](#shared-playlists-on-this-s
 |---|---|
 | `GET /api/v1/groups` | The mailboxes of shared playlists kept here: `id`, `name`, `items`, `bytes`, `cursor`, `created`, `lastWrite`. |
 | `GET /api/v1/shared` | The shared playlists this Trackhop is in as a member (**Tools › Shared playlists**): `id`, `name`, `transport`, `syncId` and the `members`. |
-| `POST /api/v1/shared` | Join a shared playlist from its invite link (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's needs the phone): `{"link", "service", "name"?, "playlist"?}`. |
+| `POST /api/v1/shared` | Join a shared playlist from its invite link: `{"link", "service", "name"?, "playlist"?}`. Or make one of a playlist of yours, and get its `invite`: `{"group": "<its name>", "service", "playlist"?, "name"?, "meets"?}`. `meets` is `ntfy` (the default: an encrypted channel on ntfy.sh, or on `server`), `folder` (with `folder`, one the others see too) or `server` (this server's mailbox). An ntfy server that needs a sign-in takes `token`, or `user` and `password`. |
+| `GET /api/v1/shared/{group}` | One of them, with its `invite` and `code`, `where` it meets, `waitsUntil` (its changes wait for the ntfy server's limit) and the `chats` that feed it. Needs a token with every scope: the invite holds the group's key. |
+| `PUT /api/v1/shared/{group}/chat` | Let one of your [Telegram chats](chat-to-playlist) feed the group: `{"chat"}`. |
 | `DELETE /api/v1/shared/{group}` | Leave it: the others are told, your playlist stays as it is. |
 | `POST /api/v1/groups` | Make a group's mailbox (the app does it): `{"group": "<16 hex>", "creator": "<the creator's public key>", "name"?, "follow"?}`; with `follow` only the creator's songs are taken. Answers the group's `key`, shown once; only its hash is kept. |
 | `GET /api/v1/groups/{group}` | One mailbox: its name, items, bytes, cursor, created, last write. |
@@ -2065,8 +2074,8 @@ computer. Any tool can use the same calls ([Locks](#api)): reserve, renew while 
 
 ### Shared playlists on this server
 
-With the address and token set, the app offers a third way for a [shared playlist](shared-playlists)'s
-members to meet: **My Trackhop server**. Creating the group makes a mailbox for it here
+With the address and token set, the app offers one more way for a [shared playlist](shared-playlists)'s
+members to meet: **My Trackhop server**. This server's own page (*Tools › Shared playlists*) offers it too. Creating the group makes a mailbox for it here
 (`POST /api/v1/groups`) and a key for that group alone, which goes in the invite. Members join with
 the invite only: they need no account here, and the key opens nothing else (no syncs, settings,
 services or other groups). Each member's Trackhop sends its signed changes and reads the others'

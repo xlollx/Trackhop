@@ -1417,7 +1417,7 @@
     <string name="howto_discover_body">「発見」タブは、プレイリストのアーティストについて、頼んだときだけ調べます。バックグラウンドで確認するのはフォロー中のアーティストだけです。「コンサート」「セットリスト」「レコードとグッズ」では、「アーティストを選ぶ」で調べる相手を指定できます。\n# 新作\n過去 7・30・90 日に出たアルバム、EP、シングルと、近日発売の作品。どのサービスにもプレイリストを作れるほか、「プレイリストに追加」で既存のプレイリストに入れたり、「毎週」で新作を追加し続ける同期を作れます。\n# コンサート\n国または地域ごとの今後の公演日を「期間」で選んだ範囲で表示し、チケットへのリンクと「カレンダーに追加」があります。公演日が見つからないアーティストは、ボタンでチケットサイトを検索できます。\n# セットリスト\nアーティストがライブで演奏した曲を setlist.fm から表示します。公演を選んで、どのサービスにも新しいプレイリストを作るか、自分のプレイリストに追加できます。\n# レコードとグッズ\nDiscogs の CD・レコード・カセット、公式サイトと公式ショップ、ほかのショップでの検索。リンクだけで、購入は各サイトで行います。\n# フォロー中のアーティスト\nアーティストの横のベルをタップしてフォローし、「フォロー中のアーティスト」で知りたいことを選びます：新作、近くのコンサート、新しいグッズ、レコード。1日（または1週間）に1回 Trackhop が確認し、新しいことを1つの通知で送ります。最初の確認では、すでにあるものを記録するだけです。\n# キー\nTicketmaster の公演日とセットリストには、自分の無料キーが必要です。Discogs のトークンがあると、販売中の枚数と最安値も表示されます。設定 › 詳細設定 ›「サービスのキー」で追加でき、「キーを取得」で最初の手順が開きます。Ticketmaster のキーがない場合、公演日は MusicBrainz から取得します。setlist.fm キーがない場合、セットリストは MusicBrainz から取得します (公演数は少なめ)。\n# タブ\nカードを長押ししてドラッグすると順番を変えられ、「順番をリセット」で元に戻ります。設定 › 外観 ›「「発見」の画像」で、画像をオフにしたり Wi‑Fi のときだけにしたりできます。</string>
     <string name="howto_shared_title">共有プレイリスト</string>
     <string name="howto_shared_summary">グループでひとつのプレイリスト、それぞれ自分のサービスで。</string>
-    <string name="howto_shared_body">ツール ›「共有プレイリスト」：同じサービスを使っていない人たちのための、ひとつのプレイリストです。各自が自分のサービスにコピーを持ち、Trackhop がコピーをそろえます。\n# 作成と参加\n「グループを作成」で名前を付け、自分のサービスとプレイリスト、グループの集まり方を選びます。「招待」で QR コードと送るためのリンクが表示されます。ほかの人は「リンクで参加」をタップし、「グループコード」があなたのものと一致するか確かめます。\n# グループの集まり方\n• 共有フォルダー：グループがすでに共有している Google Drive、Nextcloud、Dropbox、Syncthing のフォルダー。フォルダーを開ける人はグループを読めます。\n• 暗号化された ntfy チャンネル：変更は暗号化され、ntfy.sh か自分の ntfy サーバーを通ります。\n• 自分の Trackhop サーバー：変更は設定 › 詳細設定 ›「自分のサーバーと調整」で設定した Trackhop サーバーに集まります。サーバーの管理者はグループの曲を見られます。\nntfy チャンネルやサーバーでは、招待を持つ人は誰でもグループを読めます。招待する人にだけ送ってください。\n# 役割\nキュレーターの変更は全員に届きます。キュレーターはグループの作成者が選びます。ほかの人はフォローし、「完全なコピー」か「自分の追加を残す」を選べます。後者では自分で追加した曲は自分のプレイリストにだけ残ります。\n# 自分のサービスにない曲\n自分のサービスで見つからない曲が、ほかの人から消されることはありません。その曲は自分の同期のレビューで待ちます。\n# グループのページ\nメンバー、誰が何を変えたか、グループコード。「グループを退出」で変更の受信が止まり、プレイリストはそのまま残ります。</string>
+    <string name="howto_shared_body">ツール ›「共有プレイリスト」：同じサービスを使っていない人たちのための、ひとつのプレイリストです。各自が自分のサービスにコピーを持ち、Trackhop がコピーをそろえます。\n# 作成と参加\n「グループを作成」で名前を付け、自分のサービスとプレイリスト、グループの集まり方を選びます。「招待」で QR コードと送るためのリンクが表示されます。ほかの人は「リンクで参加」をタップし、「グループコード」があなたのものと一致するか確かめます。\n# グループの集まり方\n• 準備は不要：変更は暗号化され、ntfy.sh か自分の ntfy サーバーを通ります。\n• 共有フォルダー：グループがすでに共有しているフォルダー（たとえば Nextcloud や Syncthing）。フォルダーを開ける人はグループを読めます。\n• 自分の Trackhop サーバー：変更は設定 › 詳細設定 ›「自分のサーバーと調整」で設定した Trackhop サーバーに集まります。サーバーの管理者はグループの曲を見られます。\nntfy チャンネルやサーバーでは、招待を持つ人は誰でもグループを読めます。招待する人にだけ送ってください。\n# 役割\nキュレーターの変更は全員に届きます。キュレーターはグループの作成者が選びます。ほかの人はフォローし、「完全なコピー」か「自分の追加を残す」を選べます。後者では自分で追加した曲は自分のプレイリストにだけ残ります。\n# 自分のサービスにない曲\n自分のサービスで見つからない曲が、ほかの人から消されることはありません。その曲は自分の同期のレビューで待ちます。\n# グループのページ\nメンバー、誰が何を変えたか、グループコード。「グループを退出」で変更の受信が止まり、プレイリストはそのまま残ります。</string>
     <string name="howto_server_title">自分の Trackhop サーバー</string>
     <string name="howto_server_summary">交代で書き込み、同期を任せ、そこでレビュー。</string>
     <string name="howto_server_body">Docker でも Trackhop を動かしている場合に。設定 › 詳細設定 ›「自分のサーバーと調整」に、サーバーのアドレスと、サーバーのページのツール › API で作った API トークンを入力します。\n# 交代で書き込む\nプレイリストに書き込む前に、このスマホとサーバーがそのプレイリストを予約するので、両方で動く同期が同じ曲を二度追加することはありません。相手が書き込み中なら、その実行は飛ばされ、次の回にまた試します。\n# 同期をサーバーに任せる\nカードの ⋮ メニューの「サーバーに任せる」で、サーバーが自分のスケジュールと自分のアカウントで同期を実行します。カードはここに残り、「サーバー上」の印とサーバーでの最後の実行が表示されます。「このスマホに戻す」で再びここで実行されます。ラジオ、Shazam、ファイル、双方向の同期はスマホに残ります。\n# ツール › マイサーバー\nサーバーの同期を実行し、結果を見て、曲をレビューできます。両方にある同期では、「レビューの選択を共有」で無視した曲や確定した曲を両側でそろえます。</string>
@@ -2583,7 +2583,7 @@
     <!-- Shared playlists (1.19) -->
     <string name="shared_title">共有プレイリスト</string>
     <string name="shared_row_desc">グループで1つのプレイリスト、各自のサービスで</string>
-    <string name="shared_intro">共有プレイリストは、グループですでに共有しているフォルダー（Google Drive、Nextcloud、Dropbox、Syncthing）、暗号化された ntfy チャンネル、または自分の Trackhop サーバーを通ります。各自が自分のサービスにコピーを持ち、Trackhop がそれをそろえます。アカウントは不要です。</string>
+    <string name="shared_intro">共有プレイリストは各自が自分のサービスにコピーを持ち、Trackhop がそれをそろえます。新しいグループに準備は不要です。変更は暗号化されてインターネットを通ります。グループですでに共有しているフォルダーや自分の Trackhop サーバーも使えます。アカウントは不要です。</string>
     <string name="shared_create">グループを作成</string>
     <string name="shared_join">リンクで参加</string>
     <string name="shared_name">グループ名</string>
@@ -2678,7 +2678,7 @@
     <string name="discover_order_reset">順番をリセット</string>
     <string name="shared_empty_title">グループとプレイリストを共有</string>
     <string name="shared_empty_copy">各自が自分のサービスに自分のコピーを持ちます。</string>
-    <string name="shared_empty_meet">変更は共有フォルダ、暗号化された ntfy チャンネル、または自分の Trackhop サーバーを通って届きます。</string>
+    <string name="shared_empty_meet">準備は不要。変更は暗号化されてインターネットで届きます。</string>
     <string name="shared_empty_invite">招待リンクだけで OK。アカウントは不要です。</string>
     <string name="shared_how">しくみ</string>
     <string name="shared_via_folder_short">Google Drive、Nextcloud、Dropbox、Syncthing</string>
@@ -5424,7 +5424,7 @@
     <string name="watch_count">見守り中：%1$d / %2$d</string>
     <string name="watch_add">別のプレイリストも見守る</string>
     <string name="watch_add_desc">自分のもの、友だちのもの、リンクのもの</string>
-    <string name="watch_link">プレイリストのリンク</string>
+    <string name="watch_link">プレイリストまたはプロフィールのリンク</string>
     <string name="watch_look">今すぐ確認</string>
     <string name="watch_nothing">変化はありません。</string>
     <string name="watch_last">最終確認：%1$s</string>
@@ -5602,6 +5602,22 @@
     <string name="again_switch_desc">再生できずに残した曲や削除した曲を、Trackhopが週に1回もう一度探します。「はい」と答えるまで何も変更しません。</string>
     <string name="note_taken_out">%1$d 曲は再追加していません: 再生できないためあなたが削除した曲です。</string>
     <string name="again_version">再生できるバージョン: %1$s</string>
+    <string name="shared_via_easy">準備は不要</string>
+    <string name="shared_via_easy_desc">すぐに使えます。変更は暗号化されて %1$s を通ります。アカウントは不要です。</string>
+    <string name="shared_ntfy_other">別の ntfy サーバーを使う</string>
+    <string name="shared_via_folder_picker">たとえば Nextcloud や Syncthing</string>
+    <string name="shared_error_ntfy_limit">%1$s は今、このインターネット接続からはこれ以上受け付けません。何も失われません。次の同期でもう一度試します。</string>
+    <string name="shared_waits_until">%1$s は、このインターネット接続から 1 日に受け付ける量に達しました。最新の変更はここに保存され、%2$s 以降に自動で送られます。</string>
+    <string name="shared_waits_next">最新の変更はまだ送られていません。%1$s が 1 日に受け付ける量に達していました。次の同期で送られます。</string>
+    <string name="chat_group_row">Telegram のチャットから曲を追加</string>
+    <string name="chat_group_row_desc">そこに書いた曲がグループの全員に届きます</string>
+    <string name="chat_group_about">Telegram のチャットに曲を書くかリンクを送ると、「%1$s」の自分のプレイリストに入り、そこからグループの全員に、それぞれのサービスで届きます。</string>
+    <string name="chat_group_warn">このチャットに書く人は誰でも、グループ全員のために「%1$s」へ曲を追加することになります。チャットは追加だけで、削除はしません。</string>
+    <string name="chat_group_on">このチャットの曲はこのグループに届きます</string>
+    <string name="chat_group_use">このチャットを使う</string>
+    <string name="chat_group_done">「%1$s」に書かれた曲は「%2$s」に届くようになりました。</string>
+    <string name="chat_group_only_curator">このグループに曲を追加できるのはキュレーターだけです。</string>
+    <string name="whats_new_26_more_groups">新しい共有プレイリストは準備が不要になり、Telegram のチャットから曲を入れられます。</string>
     <string name="rules_file_open">ファイルからルールを開く</string>
     <string name="rules_file_save">ルールをファイルに保存</string>
     <string name="rules_file_note">別のスマホやサーバーで使ったり、友だちに送ったりできます。入るのはルールとリストの名前だけで、アカウントやサインインは入りません。</string>
@@ -5935,15 +5951,15 @@
     <string name="review_parts_head">この曲のトラック（順番どおり）</string>
     <string name="review_parts_next">次のトラックもチェックしてください。2 つ以上で 1 曲として使えます。</string>
     <string name="folder_all">すべてのフォルダ</string>
-    <string name="folder_full">すでに上限の%1$d個のフォルダを同期しています。先にひとつやめてください。</string>
-    <string name="folder_kept_title">同期し続けるフォルダ</string>
-    <string name="folder_kept_desc">1日に1回、それぞれのフォルダを確認します。フォルダやその中のフォルダに追加したプレイリストにも同期が作られます。フォルダから外れても、何も削除されません。</string>
-    <string name="folder_kind_new">フォルダの新しいプレイリスト</string>
+    <string name="folder_full">すでに上限の%1$d件を同期しています。先にひとつやめてください。</string>
+    <string name="folder_kept_title">新しいプレイリストも含めて同期</string>
+    <string name="folder_kept_desc">1日に1回、それぞれを確認します。新しいプレイリストにも同期が作られます。なくなったものがあっても、何も削除されません。</string>
+    <string name="folder_kind_new">同期を始めた新しいプレイリスト</string>
     <string name="folder_kind_wait">確認待ちの新しいプレイリスト</string>
     <string name="folder_stop">同期し続けるのをやめる</string>
     <string name="folder_stopped">「%1$s」の同期の継続をやめました。作成済みの同期は残ります。</string>
-    <string name="folder_unread">%1$s からこのフォルダの完全な応答がありませんでした。何も変更していません。明日もう一度確認します。</string>
-    <string name="folder_wait_desc">このフォルダに一度に多くのプレイリストが追加されたため、どれも開始していません。それぞれ新しいプレイリストへの同期を作りますか？</string>
+    <string name="folder_unread">%1$s から完全な応答がありませんでした。何も変更していません。明日もう一度確認します。</string>
+    <string name="folder_wait_desc">一度に多くのプレイリストが追加されたため、どれも開始していません。それぞれ新しいプレイリストへの同期を作りますか？</string>
     <string name="folder_wait_yes">同期する</string>
     <string name="folder_wait_no">そのままにする</string>
     <string name="transfer_folder_tick">「%1$s」のすべてのプレイリスト（中のフォルダも含む）</string>
@@ -5969,6 +5985,9 @@
     <string name="likes_date_make_desc">すべてを日付順に並べたいときは、すべてのサービスのお気に入りを集めたプレイリストを %1$s に作成し、最新に保てます。お気に入りの曲はそのまま残ります。</string>
     <string name="likes_date_done">Trackhop がサービス（%2$d）のお気に入りの曲から「%1$s」を作成中で、今後も最新に保ちます（%3$s）。間隔はその同期で、元のサービスは「ツール › %4$s」で変更できます。</string>
     <string name="whats_new_26_more_likes">お気に入りは、追加した日の古い順に転送されます。「すべてのお気に入りを日付順のプレイリストに」で、すべてのサービスのお気に入りを 1 つにまとめられます。</string>
+    <string name="match_view_names">%1$s の一部の曲は、プレイリストを読み込むまで曲名が表示されません。</string>
+    <string name="fwatch_shorter">%1$sは「%2$s」より短く、末尾だけがなくなっています。数分後にもう一度同じ内容で読めるまで、曲はそのまま残ります。</string>
+    <string name="fwatch_is_watched">Trackhopはこのフォルダのプレイリストファイルを監視しています。別のフォルダを選ぶか、先に監視をやめてください。</string>
     <plurals name="undo_copy_holes">
         <item quantity="other">そのとき、このプレイリストの %1$d 曲を読み取れなかったため、何も取り除きません。足りない曲を戻すか、コピーを作成できます。</item>
     </plurals>
@@ -5986,4 +6005,12 @@
     <string name="ai_songs_why_same">リストのアーティストと同じ名前、別人かもしれません</string>
     <string name="ai_songs_sync_removes">この同期は%1$sからも削除します：%2$s</string>
     <string name="ai_songs_sync_back">この同期は曲を元に戻します：%1$s</string>
+    <string name="profile_title">プロフィールをフォロー</string>
+    <string name="profile_lists">%1$s が作成して公開しているプレイリストです。選んだものはそれぞれ新しいプレイリストにコピーされます。</string>
+    <string name="profile_keep">このプロフィールをフォローする</string>
+    <string name="profile_keep_desc">あとから追加されたプレイリストもコピーされます。プロフィールからなくなっても、何も削除されません。</string>
+    <string name="profile_spotify">Spotify は、ほかの人のプロフィールにあるプレイリストの一覧を Trackhop に教えません。それぞれのリンクからひとつずつ見守ってください。</string>
+    <string name="profile_empty">「%1$s」には公開されているプレイリストがないか、プロフィールが存在しません。</string>
+    <string name="schedule_needed">%1$s（追加を追うために必要）</string>
+    <string name="notices_unseen">新着</string>
 </resources>

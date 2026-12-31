@@ -121,4 +121,25 @@ class MatchViewWebTest {
         assertTrue(get("/syncs/j").body().contains("/syncs/j/matches"))
         assertEquals(404, get("/syncs/none/matches").statusCode())
     }
+
+    /** A multi sync's: one of its playlists at a time, every song of the group by name; the one the others copy from is not looked at. */
+    @Test fun aMultiSyncsSongsOnEachOfItsPlaylists() {
+        com.xlollx.songport.Features.build = true
+        val group = com.xlollx.songport.shared.Nway.create(env, "Harbour Mix", listOf(PlaylistRef("spotify", "h", "Harbour Mix") to true, PlaylistRef("deezer", "h1", "Harbour Mix") to false, PlaylistRef("tidal", "h2", "Harbour Mix") to false))
+        val songs = listOf("Glass Ferry", "Night Pier").map { com.xlollx.songport.shared.SharedGroups.asGroupTrack(env, group.id, Track(id = it, title = it, artists = listOf("Ash Of A Crown"))) }
+        com.xlollx.songport.shared.SharedGroups.add(env, group, songs)
+        env.store.update { d -> d.copy(matchCache = d.matchCache + ("shared:${songs[0].id}>deezer" to "dz-ferry") + ("shared:somewhere-else>deezer" to "dz-other")) }
+        val (from, deezer, tidal) = com.xlollx.songport.shared.Nway.members(env, group).let { l -> listOf("spotify", "deezer", "tidal").map { p -> l.first { it.playlist.provider == p }.down.id } }
+
+        assertTrue(get("/").body().contains("/multi/${group.id}/matches"))
+        assertEquals("/syncs/$deezer/matches", get("/multi/${group.id}/matches").headers().firstValue("Location").get())
+        assertEquals("/syncs/$tidal/matches", get("/multi/${group.id}/matches?member=$tidal").headers().firstValue("Location").get())
+        val body = get("/syncs/$deezer/matches").body()
+        assertTrue(body, body.contains("Glass Ferry") && body.contains("Night Pier") && body.contains("not searched yet"))
+        assertTrue("a song without a name shows its service, as the app does", !Regex(">[^<]*dz-ferry").containsMatchIn(body) && body.contains("main to\"><span class=\"muted\">Deezer<"))
+        assertTrue("another group's song is not one of these", !body.contains("dz-other"))
+        assertTrue(body.contains("/syncs/$tidal/matches\"") && !body.contains("/syncs/$from/matches"))
+        assertTrue("the multi sync's own name", body.contains("Harbour Mix") && !body.contains("Shared playlist"))
+        assertTrue(get("/syncs/$tidal/matches").body().let { it.contains("Glass Ferry") && !it.contains("class=\"muted\">Tidal<", ignoreCase = true) })
+    }
 }

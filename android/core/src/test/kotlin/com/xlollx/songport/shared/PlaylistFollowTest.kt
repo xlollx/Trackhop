@@ -107,6 +107,10 @@ class PlaylistFollowTest {
         assertTrue("Song 5" in all[1].second)
         assertEquals("the first copy is one line", Triple(3, emptyList<String>(), emptyList<String>()), all.last())
         assertEquals("who shares it reads the same", all, said(ana))
+        // A sync that writes in blocks, some seconds apart, is still one change; in the order the songs were given.
+        now += 3_600_000; ana.add("7", "6"); now += 20_000; ana.add("8")
+        assertEquals(Triple(0, listOf("Song 7", "Song 6", "Song 8"), emptyList<String>()), said(ana).first())
+        assertEquals(all, said(ana).drop(1))
     }
 
     @Test fun aNameIsSaidOnceAndOnlyToWhoShares() {
