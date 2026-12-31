@@ -124,7 +124,7 @@ class AppWindowTest {
 
         val cookie = window()
         val page = get("/log", cookie).body()
-        assertTrue(PhoneSettings.SHARE_LOG in page && PhoneSettings.REPORT_LOG in page && "github.com/xlollx/Trackhop/issues/new?" !in page)
+        assertTrue(PhoneSettings.SHARE_LOG in page && PhoneSettings.REPORT_LOG in page && "also copies the whole log" in page && "github.com/xlollx/Trackhop/issues/new?" !in page)
         Auth.appRedirect = null
         assertTrue(get("/log", cookie).body().let { PhoneSettings.SHARE_LOG !in it && "github.com/xlollx/Trackhop/issues/new?" in it })
     }

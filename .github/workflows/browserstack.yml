@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: The secrets
@@ -130,7 +130,7 @@ jobs:
           [ -n "$TESTS" ] || TESTS=$(sed -nE 's/^ *func (test[A-Za-z0-9]+)\(\).*/PhoneUITests\/\1/p' ios/app-intera/TrackhopUITests/PhoneUITests.swift | paste -sd, -)
           python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" "$TESTS"
       # Our app on made-up services, and nothing else: anyone may see it.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: real-phones-iphone
@@ -151,7 +151,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 130
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: The secrets
@@ -160,7 +160,7 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
         run: python3 .github/scripts/browserstack.py check
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
@@ -185,7 +185,7 @@ jobs:
             "$(ls android/app/build/outputs/apk/full/debug/*.apk | head -1)" "$(ls android/app/build/outputs/apk/androidTest/full/debug/*.apk | head -1)" \
             ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest
       # Our app on made-up services, and nothing else: anyone may see it.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: real-phones-android

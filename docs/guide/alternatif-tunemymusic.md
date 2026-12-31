@@ -61,11 +61,13 @@ Panduan langkah demi langkah: [Spotify ke YouTube Music](spotify-to-youtube-musi
 **Apakah Trackhop benar-benar gratis?** Ya: perangkat lunak bebas berlisensi AGPL-3.0, tanpa paket berbayar
 dan tanpa batas jumlah lagu. Tidak ada versi Trackhop yang menampilkan iklan.
 
-**Apakah Trackhop bisa digunakan di iPhone?** Tidak ada aplikasi Trackhop untuk iPhone. Di komputer,
+**Apakah Trackhop bisa digunakan di iPhone?** {% include iphone-app.html no="Tidak ada aplikasi Trackhop untuk iPhone." %} Di komputer,
 [Trackhop Desktop](desktop) melakukan hal yang sama seperti aplikasi ponsel, kecuali untuk Apple Music dan
 Amazon Music; di server rumah, [Docker](docker) menjalankan sinkronisasi Anda sepanjang waktu, dan halamannya
 dapat ditambahkan ke layar utama iPhone.
 Di Desktop dan Docker, Spotify memerlukan kunci Anda sendiri, yang hanya diberikan kepada akun Premium.
+
+{% include iphone-alpha.html %}
 
 **Apakah lagu yang disukai dan album juga ikut dipindahkan?** Selain playlist, lagu yang disukai, album yang
 disimpan, dan artis yang diikuti juga bisa dijadikan sumber sinkronisasi.

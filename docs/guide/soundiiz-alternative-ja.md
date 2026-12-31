@@ -60,10 +60,12 @@ i18n: soundiiz
 **Trackhop は本当に無料ですか？** はい。AGPL-3.0 ライセンスのフリーソフトウェアで、有料プランや、
 課金しないと使えない機能はありません。どのビルドでも広告は表示されません。
 
-**iPhone でも使えますか？** iPhone 版のアプリはありません。コンピューターでは、[Trackhop Desktop](desktop) で、
+**iPhone でも使えますか？** {% include iphone-app.html no="iPhone 版のアプリはありません。" %}コンピューターでは、[Trackhop Desktop](desktop) で、
 Apple Music と Amazon Music 以外はスマートフォンアプリと同じことができます。自宅のサーバーでは
 [Docker](docker) を使って 24 時間休みなく同期を実行でき、そのページを iPhone のホーム画面に追加することもできます。
 Desktop と Docker では、Spotify に自分のキーが必要で、キーは Premium アカウントにのみ発行されます。
+
+{% include iphone-alpha.html %}
 
 **Soundiiz も使い続けられますか？** もちろんです。Trackhop はプレイリスト自体を扱うため、
 移行に何を使ったかは関係ありません。

@@ -82,4 +82,5 @@
     <string name="ios_blank">Sayfa açılmadı.</string>
     <string name="ios_expires">Trackhop\'un son günü: %1$s. Daha önce yenilemediysen bundan sonra açılmaz. Yenile, silme.</string>
     <string name="ios_asks">iOS devam edilsin mi diye sorarsa evet deyin.</string>
+    <string name="ios_log_copied">\'%1$s\' günlüğün tamamını da kopyalar: orada eksik varsa yapıştırın.</string>
 </resources>

@@ -1,0 +1,47 @@
+{%- comment -%}
+  /ios/ and /it/ios: where the iPhone alpha is downloaded. Words: _data/iphone_page.yml. The file is the newest version of
+  _data/iphone_source.json, the same data /ios/source.json is printed from. Online with scripts/iphone_alpha.py. No script and
+  nothing from other sites: the QR codes are files of ours (assets/ios-qr-*.svg, this page's address; made once with
+  "segno.make(address, error='m')", nothing of the version in them).
+{%- endcomment -%}
+{%- assign il = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign w = site.data.iphone_page[il] -%}
+{%- assign ia = site.data.iphone_alpha -%}
+{%- assign v = site.data.iphone_source.apps[0].versions[0] -%}
+{%- assign mb = v.size | divided_by: 1000000.0 | round: 1 -%}
+{%- if il == 'it' %}{% assign mb = mb | replace: '.', ',' %}{% endif -%}
+<h1>{{ w.h1 }} <span class="stage">alpha</span></h1>
+<p class="ios-lead">{{ w.lead | replace: '%IOS%', v.minOSVersion }}</p>
+<p><a class="ios-guide" href="{{ ia.guide[il] }}">{{ w.guide }}</a></p>
+<section class="ios-way first" aria-labelledby="way-a">
+<h2 id="way-a"><span class="ios-letter">A</span> {{ w.a_h }}</h2>
+<p>{{ w.a_text }}</p>
+<p class="ios-phone">{{ w.on_phone }}</p>
+<p><a class="button-dl ios-dl" href="{{ v.downloadURL }}">{{ w.download }}<small>{{ v.version }} · {{ mb }} MB</small></a></p>
+<ol>{% for s in w.a_steps %}<li>{{ s }}</li>{% endfor %}</ol>
+<p>{{ w.a_again }}</p>
+<dl>
+<div><dt>{{ w.version }}</dt><dd>{{ v.version }} (alpha)</dd></div>
+<div><dt>{{ w.date }}</dt><dd><time datetime="{{ v.date }}">{{ v.date }}</time></dd></div>
+<div><dt>{{ w.file }}</dt><dd>{{ v.downloadURL | split: '/' | last }}</dd></div>
+<div><dt>{{ w.size }}</dt><dd>{{ v.size }} byte{% if il == 'en' %}s{% endif %}</dd></div>
+<div><dt>{{ w.sha }}</dt><dd><code>{{ v.sha256 }}</code></dd></div>
+</dl>
+</section>
+<section class="ios-way" aria-labelledby="way-b">
+<h2 id="way-b"><span class="ios-letter">B</span> {{ w.b_h }}</h2>
+<div class="ios-b">
+<div>
+<p>{{ w.b_text }}</p>
+{%- if ia.sidestore_broken %}
+<p class="ios-warn">{{ w.broken }}</p>
+{%- endif %}
+<p class="ios-add"><a class="button-dl ghost" href="sidestore://source?url=https://trackhop.org/ios/source.json">{{ w.sidestore }}</a> <a class="button-dl ghost" href="https://altstore.io/source/trackhop.org/ios/source.json">{{ w.altstore }}</a></p>
+<p class="ios-small">{{ w.alt_note }}</p>
+<p class="ios-small">{{ w.source }} <code>https://trackhop.org/ios/source.json</code></p>
+</div>
+<figure class="ios-qr"><img src="/assets/ios-qr-{{ il }}.svg" width="148" height="148" alt="{{ w.qr_alt }}"><figcaption>{{ w.qr }}</figcaption></figure>
+</div>
+</section>
+<h2>{{ w.tell_h }}</h2>
+<p>{{ w.tell }} <a href="{{ ia.form }}">{{ w.form }}</a></p>

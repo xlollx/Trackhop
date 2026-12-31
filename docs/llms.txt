@@ -23,7 +23,7 @@ How it works, in short:
 - [Services](https://trackhop.org/services): what Trackhop reads and writes on each music service
 - [Comparison](https://trackhop.org/guide/compare): Trackhop, Soundiiz, TuneMyMusic, FreeYourMusic and SongShift side by side
 - [Free playlist sync](https://trackhop.org/guide/free-playlist-sync): what is free and why
-- [iPhone and iPad](https://trackhop.org/guide/iphone): there is no iPhone app; what works there instead
+- [iPhone and iPad](https://trackhop.org/guide/iphone): {% if site.data.iphone_alpha.show %}an alpha to try, not in the App Store; your own server on the home screen{% else %}there is no iPhone app; what works there instead{% endif %}
 
 ## Compared with one other tool
 

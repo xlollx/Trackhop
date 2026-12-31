@@ -1,33 +1,42 @@
 ---
 bridge: false
 title: Trackhop su iPhone e iPad
-description: Perché non c'è un'app Trackhop per iPhone (i costi di Apple, le sue regole, niente lavoro in background) e cosa funziona al suo posto, il tuo server Trackhop, la cui pagina sta nella schermata Home dell'iPhone come un'app.
+description: Trackhop su iPhone, con il tuo server Trackhop, la cui pagina sta nella schermata Home come un'app, e cosa vogliono dire per un'app per iPhone i costi di Apple, le sue regole e niente lavoro in background.
 lang: it
 i18n: iphone
 ---
 
 # Trackhop su iPhone e iPad
 
-Un'app Trackhop per iPhone o iPad non c'è, e non per mancanza di voglia. L'iPhone è la piattaforma
+{% include iphone-alpha.html %}
+
+{% if site.data.iphone_alpha.show %}C'è un'alpha di Trackhop per iPhone, una prima versione [da provare e raccontarci](alpha-su-iphone). Non è sull'App Store, e
+iOS la ferma poco dopo che ne esci: per le sincronizzazioni che partono da sole ogni notte serve altro.
+
+È il tuo **server Trackhop**: fa girare{% else %}Un'app Trackhop per iPhone o iPad non c'è, e non per mancanza di voglia. L'iPhone è la piattaforma
 più chiusa tra quelle su cui Trackhop potrebbe girare: quello che su Android, Windows, macOS e Linux
 è libero e gratuito, Apple lo fa pagare oppure non lo permette.
 
-Quello che oggi funziona su iPhone è il tuo **server Trackhop**: fa girare le sincronizzazioni giorno
+Quello che oggi funziona su iPhone è il tuo **server Trackhop**: fa girare{% endif %} le sincronizzazioni giorno
 e notte, e la sua pagina sta nella schermata Home e si apre a schermo intero, come un'app.
 
 Non hai un computer o un NAS sempre acceso, ma un vecchio telefono Android in un cassetto? Lasciato a casa in
 carica può fare lui le sincronizzazioni: [un vecchio telefono Android come server](vecchio-telefono-android-server).
 
-## Perché non c'è un'app per iPhone
+{% if site.data.iphone_alpha.show %}## Perché l'alpha non è come l'app Android{% else %}## Perché non c'è un'app per iPhone{% endif %}
 
-- **Apple fa pagare per pubblicare qualsiasi cosa.** Un'app per iPhone, anche gratuita e open source,
+{% if site.data.iphone_alpha.show %}- **Apple fa pagare per pubblicare.** Per l'App Store serve l'abbonamento sviluppatore di Apple, da rinnovare ogni anno, anche
+  per un'app gratuita e open source. Su Android la stessa app è su GitHub e F-Droid, gratis.
+- **Installare da altre parti è più scomodo.** Su Android installi Trackhop dalla sua pagina, da F-Droid o da Obtainium.
+  L'alpha per iPhone si installa dal computer: gratis, ma va rinnovata ogni 7 giorni, di nuovo dal computer o sull'iPhone
+  con SideStore.{% else %}- **Apple fa pagare per pubblicare qualsiasi cosa.** Un'app per iPhone, anche gratuita e open source,
   arriva alle persone solo dall'App Store, e per pubblicarci serve l'abbonamento sviluppatore di Apple,
   da rinnovare ogni anno. Trackhop è gratuito e senza pubblicità: dovrebbe pagare Apple ogni anno per
   regalare un'app. Su Android la stessa app è su GitHub e F-Droid, gratis.
 - **Niente installazione da altre parti.** Su Android installi Trackhop dalla sua pagina, da F-Droid o
   da Obtainium. Su iPhone le strade alternative all'App Store costano lo stesso abbonamento, oppure
   richiedono un computer e una reinstallazione ogni settimana: niente che una persona normale
-  sopporterebbe.
+  sopporterebbe.{% endif %}
 - **Niente lavoro in background.** iOS mette in pausa un'app pochi secondi dopo che l'hai lasciata.
   Una sincronizzazione che parte da sola ogni notte, il cuore di Trackhop, è qualcosa che iOS non
   lascia fare in modo affidabile a un'app: partirebbe solo quando decide iOS, spesso mai. Le web app
@@ -43,10 +52,10 @@ carica può fare lui le sincronizzazioni: [un vecchio telefono Android come serv
 Insomma, le cose che rendono Trackhop comodo (accedi con il tuo account, poi te ne dimentichi mentre
 sincronizza da solo) sono proprio quelle che l'iPhone toglie. Un server le fa al suo posto, per tutti
 i tuoi dispositivi, iPhone compreso.
-
+{% if site.data.iphone_alpha.show %}{% else %}
 Se un'app per iPhone farebbe la differenza per te, dillo in una
 [issue](https://github.com/xlollx/Trackhop/issues/new/choose) (anche in italiano): sono le richieste a
-decidere cosa viene dopo.
+decidere cosa viene dopo.{% endif %}
 
 ## Cosa serve
 

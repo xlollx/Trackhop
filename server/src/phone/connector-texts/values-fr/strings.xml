@@ -82,4 +82,5 @@
     <string name="ios_blank">La page ne s\'est pas ouverte.</string>
     <string name="ios_expires">Expiration de Trackhop : %1$s. Ensuite, il ne s\'ouvre plus, sauf si vous l\'avez déjà renouvelé. Renouvelez-le, ne le supprimez pas.</string>
     <string name="ios_asks">Si iOS demande s\'il faut continuer, acceptez.</string>
+    <string name="ios_log_copied">« %1$s » copie aussi tout le journal : s\'il en manque là-bas, collez-le.</string>
 </resources>

@@ -41,7 +41,8 @@ description (architecture, matching, services and their limits) stays in the
 - [Songs swapped or gone](swapped-songs): Trackhop tells you when a service puts another version in the place of your song, and can put yours back.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
 - [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.
-- [Trackhop on iPhone and iPad](iphone): no App Store app; your own Trackhop server on the home screen, like an app ([Italiano](trackhop-su-iphone)).
+{% if site.data.iphone_alpha.show %}- [Try the Trackhop alpha on iPhone](iphone-alpha): how to install it from a computer, or with SideStore ([Italiano](alpha-su-iphone)). [Download](/ios/).
+{% endif %}- [Trackhop on iPhone and iPad](iphone): no App Store app; your own Trackhop server on the home screen, like an app ([Italiano](trackhop-su-iphone)).
 - [An old Android phone as your music sync server](android-phone-server): left at home on a charger, it syncs for your iPhone, with no computer or NAS ([Italiano](vecchio-telefono-android-server)).
 - [The trackhop command](cli): run syncs, read their results, add and remove tracks from a terminal or a script, with Desktop or Docker.
 - [Recipes: scripts for common jobs](api-recipes): ready-to-copy bash and PowerShell for the API and the command (run every sync, star ratings on many syncs, saved matches, the Wanted list for Lidarr, backups).

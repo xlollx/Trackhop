@@ -1,13 +1,14 @@
 name: iPhone release
 
-# The iPhone app (ios/app-intera) as people get it through SideStore: tried on a simulator, built for a real iPhone without
-# a signature (SideStore signs it with the user's own Apple Account), and the source SideStore reads (packaging/ios/README.md).
+# The iPhone app (ios/app-intera) as people get it, through iloader or SideStore: tried on a simulator, built for a real iPhone
+# without a signature (those tools sign it with the user's own Apple Account), and the source SideStore reads (packaging/ios/README.md).
 #
 # By hand: only built, as the artifact "Trackhop-iphone". Nothing is published. Until this file is on main, where GitHub lets
 # it be started by itself, "iPhone (trial)" on the branch does it with its box "release".
 # With a tag ios-v<version> (the version of ios/app-intera/Version.xcconfig): built the same way, then the .ipa goes in a
-# GitHub PRERELEASE of that name, never "latest" (that is the Android app's), and after it the source goes on trackhop.org,
-# where SideStore finds the new version. Pushing the tag is the yes to all of it.
+# GitHub PRERELEASE of that name, never "latest" (that is the Android app's), and after it docs/_data/iphone_source.json goes on
+# main: trackhop.org/ios/ and /ios/source.json, where SideStore finds the new version, are both made from it. Pushing the tag is
+# the yes to all of it. The download page itself, the guides and the banner wait for scripts/iphone_alpha.py on.
 on:
   push:
     tags: ['ios-v*']
@@ -26,7 +27,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 100
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # First what costs nothing: a release with a wrong number or without words stops here.
@@ -39,12 +40,12 @@ jobs:
           python3 -m unittest discover packaging/ios
       - run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
       # The machine has one of its own: a download that is refused must not stop the run.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         continue-on-error: true
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: The app's library for the simulator
         working-directory: ios
         run: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
@@ -75,13 +76,13 @@ jobs:
           CODE=$(curl -sL -m 60 --retry 3 -o "$RUNNER_TEMP/now.json" -w '%{http_code}' https://trackhop.org/ios/source.json)
           case "$CODE" in 200) PREVIOUS="--previous $RUNNER_TEMP/now.json";; 404) echo "The first version: no source is out yet";; *) echo "::error::trackhop.org answered $CODE"; exit 1;; esac
           python3 packaging/ios/make_source.py "$IPA" --notes "$(cat "packaging/ios/notes/$VERSION.txt")" ${PREVIOUS:-} --out "$RUNNER_TEMP/ipa/source.json"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: Trackhop-iphone
           path: ${{ runner.temp }}/ipa
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: Trackhop-iphone-pictures
@@ -101,11 +102,11 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       # main takes pushes only through a pull request or from this key, as for the site's data (site-data.yml).
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           ssh-key: ${{ secrets.BOT_DEPLOY_KEY }}
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: Trackhop-iphone
           path: ${{ runner.temp }}/ipa
@@ -114,7 +115,7 @@ jobs:
         run: |
           V=${GITHUB_REF_NAME#ios-v}; cd "$RUNNER_TEMP/ipa"
           python3 -c "import json; print(json.load(open('source.json'))['apps'][0]['versions'][0]['localizedDescription'])" > notes.md
-          printf '\nFor SideStore: how to install it is in the guide on trackhop.org. Built from %s.\n' "$GITHUB_SHA" >> notes.md
+          printf '\nHow to install it: https://trackhop.org/ios/ (not by opening this file on the iPhone). Built from %s.\n' "$GITHUB_SHA" >> notes.md
           gh release create "$GITHUB_REF_NAME" "Trackhop-iphone-$V.ipa" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --latest=false --title "Trackhop for iPhone $V (alpha)" --notes-file notes.md
       - name: What people will download is what the source says
         run: |
@@ -125,12 +126,14 @@ jobs:
           assert len(got) == v["size"] and hashlib.sha256(got).hexdigest() == v["sha256"], "not the same file"
           print("The same file,", len(got), "bytes")
           PY
+      # One file for the download page and for the source SideStore reads (docs/ios/source.json prints it, from the first version on).
       - name: The source
         run: |
-          mkdir -p docs/ios; cp "$RUNNER_TEMP/ipa/source.json" docs/ios/source.json
+          cp "$RUNNER_TEMP/ipa/source.json" docs/_data/iphone_source.json
+          sed -i '/^published: false$/d' docs/ios/source.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/ios/source.json; git commit -m "Site: Trackhop for iPhone ${GITHUB_REF_NAME#ios-v} in SideStore's source [skip ci]"
+          git add docs/_data/iphone_source.json docs/ios/source.json; git commit -m "Site: Trackhop for iPhone ${GITHUB_REF_NAME#ios-v} in SideStore's source [skip ci]"
           pushed=0
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && { pushed=1; break; }; sleep 5; done
           [ "$pushed" = 1 ] || { echo "::error::The source could not be pushed to main after 3 tries: the prerelease is out, SideStore does not know it yet."; exit 1; }

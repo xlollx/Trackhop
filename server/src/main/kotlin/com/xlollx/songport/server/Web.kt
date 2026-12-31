@@ -1922,7 +1922,7 @@ ${colourFields(job)}
         val lines = Log.recent().takeLast(500).reversed()
         // The iPhone app does both by itself (ios/app-intera, Diary.swift), with what only it knows: the pages only ask.
         val report = if (Auth.appRedirect == null) """<div class="card row"><div><b>${th("web_something_wrong")}</b><br><span class="muted">${th("web_opens_a_report_on_github_with")}</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">${th("web_report_an_issue_on_github", communityButton())}</div>"""
-        else """<div class="card"><b>${th("web_something_wrong")}</b><p class="muted">${th("diag_read_first")}</p><div class="actions"><a class="button" href="${PhoneSettings.REPORT_LOG}">${th("report_issue")}</a> <a class="button secondary" href="${PhoneSettings.SHARE_LOG}">${th("ios_share_log")}</a>${communityButton()}</div></div>"""
+        else """<div class="card"><b>${th("web_something_wrong")}</b><p class="muted">${th("diag_read_first")}</p><div class="actions"><a class="button" href="${PhoneSettings.REPORT_LOG}">${th("report_issue")}</a> <a class="button secondary" href="${PhoneSettings.SHARE_LOG}">${th("ios_share_log")}</a>${communityButton()}</div><p class="muted">${th("ios_log_copied", th("report_issue"))}</p></div>"""
         send(r.ex, 200, page(tx("tab_log"), """$report
 <p class="muted">${th("web_newest_first_the_full_log_is")}${if (edition == Html.Edition.SERVER) ", ${th("web_and_docker_logs_shows_it_too")}" else ""}.</p><pre>${h(lines.joinToString("\n"))}</pre>"""))
     }

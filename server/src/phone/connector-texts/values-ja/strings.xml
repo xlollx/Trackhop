@@ -82,4 +82,5 @@
     <string name="ios_blank">ページを開けませんでした。</string>
     <string name="ios_expires">Trackhop の有効期限：%1$s。すでに更新していなければ、その後は開けなくなります。削除せずに更新してください。</string>
     <string name="ios_asks">続けるかどうかを iOS に聞かれたら、続けるを選んでください。</string>
+    <string name="ios_log_copied">「%1$s」はログ全体もコピーします。足りない部分があれば、そこに貼り付けてください。</string>
 </resources>

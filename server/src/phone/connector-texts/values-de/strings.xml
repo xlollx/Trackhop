@@ -82,4 +82,5 @@
     <string name="ios_blank">Die Seite wurde nicht geöffnet.</string>
     <string name="ios_expires">Trackhop läuft ab: %1$s. Danach öffnet es sich nicht mehr, außer du hast es schon erneuert. Erneuere es, lösche es nicht.</string>
     <string name="ios_asks">Wenn iOS fragt, ob es weitergehen soll, bestätige es.</string>
+    <string name="ios_log_copied">„%1$s“ kopiert auch das ganze Protokoll: Fehlt dort etwas, füge es ein.</string>
 </resources>

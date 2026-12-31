@@ -68,3 +68,4 @@ exclude:
   # The sources the README's pictures are made from: read from the repository, never from the site.
   - assets/readme/demo-src
   - assets/readme/services-src
+  - assets/readme/iphone-src
