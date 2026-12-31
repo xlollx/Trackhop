@@ -77,7 +77,7 @@ class OnboardingFlowTest : FlowTest() {
         assertFalse("Skip still shown on the last page", exists(s(R.string.onboarding_skip)))
         assertTrue(exists(s(R.string.tour_offer)))
         // The button's edge stays clear of the page dots.
-        val dots = compose.onNodeWithContentDescription(s(R.string.onboarding_page, 4, 4)).fetchSemanticsNode().boundsInRoot
+        val dots = compose.onNodeWithContentDescription(s(R.string.onboarding_page, pages, pages)).fetchSemanticsNode().boundsInRoot
         val connect = compose.onAllNodes(hasClickAction() and hasText(s(R.string.onboarding_connect_first))).onFirst().fetchSemanticsNode().boundsInRoot
         assertTrue("dots end at ${dots.right}, the button begins at ${connect.left}", connect.left - dots.right >= 8 * app.resources.displayMetrics.density)
         click(s(R.string.onboarding_connect_first))
