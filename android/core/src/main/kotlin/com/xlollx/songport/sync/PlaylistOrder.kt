@@ -97,6 +97,29 @@ object PlaylistOrder {
     fun words(env: Env, c: Concern): String =
         env.text("order_sync_" + c.effect.name.lowercase(), c.sync.name) + if (c.sync.byItself || c.effect == Effect.ADDS) "" else " " + env.text("undo_next_hand")
 
+    /** How an order is called, in the words of the tool that makes a sorted playlist. */
+    fun label(env: Env, by: By): String = env.text(
+        when (by) {
+            By.TEMPO -> "order_sort_tempo"
+            By.SHUFFLE -> "tools_make_shuffle"
+            else -> "tools_make_sort_" + by.name.lowercase()
+        },
+    )
+
+    /** Beside a song in the preview: what the order went by, or its album; [day] writes a date as the page does. */
+    fun detail(t: Track, by: By, day: (Long) -> String): String = listOf(
+        t.artistLine,
+        when (by) {
+            By.YEAR -> if (t.year > 0) t.year.toString() else ""
+            By.ADDED -> if (t.addedAt > 0) day(t.addedAt) else ""
+            By.TEMPO -> if (t.bpm > 0) "${Math.round(t.bpm)} BPM" else ""
+            else -> t.album
+        },
+    ).filter { it.isNotBlank() }.joinToString(" · ")
+
+    /** How many songs of the new order a page shows before anything is written. */
+    const val PREVIEW = 10
+
     // ------------------------------------------------------------------ what can be done
 
     /** Whether [p] can move songs inside a playlist without writing the playlist again; null: it can, else why not. */

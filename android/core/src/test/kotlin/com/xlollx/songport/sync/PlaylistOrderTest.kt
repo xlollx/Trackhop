@@ -230,7 +230,8 @@ class PlaylistOrderTest {
         assertEquals(env.text("order_off_quota", "mov", plan.moves, 1), plan.problem)
         assertThrows(ProviderException::class.java) { runBlocking { PlaylistOrder.run(env, plan) } }
         assertEquals(0, svc.calls)
-        assertEquals("one move is one the quota has", 1, look().plan(env, By.ADDED).let { svc.lists["p"] = mutableListOf(four[1], four[0], four[2], four[3]); look().plan(env, By.TITLE).moves }.coerceAtMost(1))
+        svc.lists["p"] = mutableListOf(four[1], four[0], four[3], four[2])
+        assertEquals("one move is what is left", 1 to null, look().plan(env, By.TITLE).let { it.moves to it.problem })
     }
 
     // ------------------------------------------------------------------ the syncs, the copies

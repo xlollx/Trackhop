@@ -67,7 +67,7 @@ internal object Scopes {
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "list_left_out_of_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ, "find_ai_made_songs" to READ,
-        "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ, "list_kept_folders" to READ,
+        "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "preview_playlist_order" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ, "list_kept_folders" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "pause_multi_sync" to SYNCS_RUN, "resume_multi_sync" to SYNCS_RUN, "pause_all_syncs" to SYNCS_RUN, "resume_all_syncs" to SYNCS_RUN,
@@ -77,7 +77,7 @@ internal object Scopes {
         "keep_folder_in_sync" to SYNCS_MANAGE, "answer_folder_playlists" to SYNCS_MANAGE, "stop_keeping_folder" to SYNCS_MANAGE,
         "set_sync_enabled" to SYNCS_MANAGE, "set_sync_continues" to SYNCS_MANAGE, "spread_syncs" to SYNCS_MANAGE, "delete_files" to SYNCS_MANAGE, "set_file_patterns" to SYNCS_MANAGE,
         // Playlists on the services.
-        "restore_playlist_version" to PLAYLISTS, "answer_playlist_news" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS, "remove_song_from_playlist" to PLAYLISTS, "add_song_where_missing" to PLAYLISTS, "watch_playlist" to PLAYLISTS, "stop_watching_playlist" to PLAYLISTS,
+        "restore_playlist_version" to PLAYLISTS, "order_playlist" to PLAYLISTS, "undo_playlist_order" to PLAYLISTS, "answer_playlist_news" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS, "remove_song_from_playlist" to PLAYLISTS, "add_song_where_missing" to PLAYLISTS, "watch_playlist" to PLAYLISTS, "stop_watching_playlist" to PLAYLISTS,
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
         "change_setting" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
@@ -121,6 +121,7 @@ internal object Scopes {
         "POST /services/{}/playlists" to PLAYLISTS, "PATCH /services/{}/playlists/{}" to PLAYLISTS, "DELETE /services/{}/playlists/{}" to PLAYLISTS,
         "POST /services/{}/playlists/{}/tracks" to PLAYLISTS, "DELETE /services/{}/playlists/{}/tracks" to PLAYLISTS,
         "POST /services/{}/playlists/{}/tracks/remove" to PLAYLISTS, "POST /services/{}/playlists/{}/duplicates/remove" to PLAYLISTS,
+        "POST /services/{}/playlists/{}/order" to PLAYLISTS, "POST /services/{}/playlists/{}/order/undo" to PLAYLISTS,
         "POST /services/{}/playlists/{}/new" to PLAYLISTS, "PUT /services/{}/playlists/{}/cover" to PLAYLISTS, "POST /services/{}/twins" to PLAYLISTS,
         "POST /services/{}/ai-songs/remove" to PLAYLISTS, "POST /services/{}/ai-songs/undo" to PLAYLISTS,
         "POST /backup" to PLAYLISTS, "POST /tracks/link" to PLAYLISTS, "POST /transfers" to PLAYLISTS, "DELETE /transfers/{}" to PLAYLISTS, "POST /hopback/{}/playlist" to PLAYLISTS,

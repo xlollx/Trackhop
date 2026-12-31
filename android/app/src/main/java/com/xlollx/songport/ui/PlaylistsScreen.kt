@@ -60,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,6 +126,10 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
         return
     }
     ScreenBackHandler(onClose)
+    // "Put in order", from a playlist's menu: the playlist itself, on its service.
+    var ordering by rememberSaveable(stateSaver = PlaylistSaver) { mutableStateOf<Playlist?>(null) }
+    ordering?.let { pl -> OrderPlaylistPage(provider, pl, onChanged = {}) { ordering = null } }
+    OrderOutcome(snackbar) {}
     // "Send it to someone on another service", from a playlist's menu.
     var sending by rememberSaveable(stateSaver = PlaylistSaver) { mutableStateOf<Playlist?>(null) }
     sending?.let { pl -> SendPlaylistDialog(provider, pl, onClose = { sending = null }) { msg -> scope.launch { snackbar.showSnackbar(msg) } } }
@@ -404,6 +409,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                                     if (provider.canSetVisibility && ownMade(pl) && pl.isPublic != true) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_public)) }, onClick = { menu = false; setVisibility(pl, true) })
                                     if (provider.canSetVisibility && ownMade(pl) && pl.isPublic != false) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_private)) }, onClick = { menu = false; setVisibility(pl, false) })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.manage_tracks)) }, onClick = { menu = false; viewing = pl })
+                                    if (provider.canWrite && ownMade(pl)) DropdownMenuItem(text = { Text(stringResource(R.string.order_title) + "…") }, onClick = { menu = false; ordering = pl }, modifier = Modifier.testTag(ORDER_OPEN_TAG))
                                     if (aiReady && provider.canWrite) DropdownMenuItem(text = { Text(stringResource(R.string.ai_expand)) }, onClick = { menu = false; expanding = pl })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.send_title)) }, onClick = { menu = false; sending = pl })
                                     if (!watchBusy) WatchMenuItem(provider, pl, { menu = false }) { msg -> scope.launch { snackbar.showSnackbar(msg) } }

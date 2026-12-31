@@ -95,6 +95,15 @@ internal class CliParity(private val c: CliCommands) {
                     "copy makes a new private playlist as it was, exact makes the playlist itself what it was. before: a playlist as it was just before a run (its id: trackhop runs --json), and what\n" +
                     "--restore would add and remove. --pause turns off first the scheduled syncs that would undo it. keep: days (0: off, deletes them).",
                 listOf("keep", "show", "restore", "before", "forget")),
+            Cli.Cmd("order", "Services and playlists", listOf(
+                "order <service> <playlist>",
+                "order <service> <playlist> title|artist|album|added|year|tempo|shuffle [--backwards] [--seed N] [--yes [--pause] [--wait]]",
+                "order <service> <playlist> undo [--pause] [--wait]",
+            ), "put a playlist itself in order on its service, songs only moved, and back",
+                "Without an order it says which are possible there, and which syncs would put another order back. With one it shows the first songs of\n" +
+                    "it; --yes does it: the order the playlist has is copied first, no song is taken out, and undo goes back. --backwards: Z first, the newest\n" +
+                    "first. shuffle says its seed, which gives the same order again. --pause turns off first the scheduled syncs that would undo it.",
+                listOf("undo")),
             Cli.Cmd("rules", "Services and playlists", listOf(
                 "rules",
                 "rules show <rules>",
@@ -233,8 +242,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore")
+        val valued: Set<String> = setOf("placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new", "seed")
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore", "backwards")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -271,6 +280,7 @@ internal class CliParity(private val c: CliCommands) {
         "transfers" -> transfers(p)
         "copies" -> copies(p, o)
         "timemachine" -> timeMachine(p, o)
+        "order" -> order(p, o)
         "rules" -> rules(p, o)
         "where" -> where(p, o)
         "watch" -> watch(p, o)
@@ -603,6 +613,48 @@ internal class CliParity(private val c: CliCommands) {
             else -> usage()
         }
         return 0
+    }
+
+    // ------------------------------------------------------------------ a playlist in order
+
+    private fun order(p: List<String>, o: Cli.Opts): Int {
+        if (p.size !in 2..3) throw Cli.Failure(2, "usage: trackhop order <service> <playlist> [title|artist|album|added|year|tempo|shuffle|undo]")
+        val s = c.service(p[0]).s("id")
+        val pl = c.playlist(s, p[1])
+        val path = "services/${enc(s)}/playlists/${enc(pl.s("id"))}/order"
+        val by = p.getOrNull(2)
+        fun done(task: String, what: String): Int {
+            if (o.has("wait")) return waitTask(task, what)
+            if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("$what: trackhop task $task shows how it went.")
+            return 0
+        }
+        if (by == "undo") return done(api.post("$path/undo", buildJsonObject { if (o.has("pause")) put("pause", true) }).jsonObject.s("task"), "Going back to the order of before")
+        val seed = o.value("seed")?.let { it.toLongOrNull() ?: throw Cli.Failure(2, "--seed is a number") }
+        val r = api.get(path + if (by == null) "" else "?by=${enc(by)}" + (if (o.has("backwards")) "&backwards=true" else "") + (seed?.let { "&seed=$it" } ?: "")).jsonObject
+        val go = by != null && o.has("yes")
+        val problem = r["problem"]?.str()
+        if (c.asJson && !go) return print(r).let { 0 }
+        r.list("syncs").forEach { c.err?.println("The sync \"${it.s("sync")}\" " + when (it.s("effect")) { "back" -> "keeps its source's order and would put it back at its next run"; "carried" -> "copies this playlist's order to another playlist"; else -> "adds songs here, at the end" }) }
+        if (problem != null) throw Cli.Failure(1, problem)
+        if (by == null) {
+            r.list("orders").forEach { out.println("${it.s("by").padEnd(8)} ${if (it.b("possible")) "possible" else it["why"]?.str() ?: "not possible"}") }
+            (r["undo"] as? JsonObject)?.let { out.println("undo     back to the order of ${date(it.l("at"))}") }
+            return 0
+        }
+        if (r.n("moves") == 0) { if (c.asJson) print(r) else out.println("The playlist is in this order already."); return 0 }
+        if (!go) {
+            r.list("first").forEachIndexed { i, t -> out.println("${"${i + 1}".padStart(3)}  ${t.s("artist")} - ${t.s("title")}") }
+            out.println("${r.n("moves")} of ${r.n("tracks")} songs to move" + (if (r.n("unknown") > 0) ", ${r.n("unknown")} without that detail go last" else "") + (r["movesLeftToday"]?.let { ", ${r.n("movesLeftToday")} moves left today" } ?: ""))
+            out.println("--yes does it" + if (by == "shuffle") " (this very order: --seed ${r.l("seed")})" else "")
+            return 0
+        }
+        val t = api.post(path, buildJsonObject {
+            put("by", by); put("seen", r.s("seen"))
+            if (o.has("backwards")) put("backwards", true)
+            if (by == "shuffle") put("seed", r.l("seed"))
+            if (o.has("pause")) put("pause", true)
+        }).jsonObject
+        return done(t.s("task"), "Putting ${pl.s("name")} in order")
     }
 
     /** SERVICE:PLAYLIST, by names or ids, as the API's {"service", "playlist"}. */

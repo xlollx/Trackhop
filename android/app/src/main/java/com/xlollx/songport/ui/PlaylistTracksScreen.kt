@@ -1,5 +1,7 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.ui.platform.testTag
 import com.xlollx.songport.providers.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -130,6 +132,11 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
 
     PutBackResults(snackbar) { version++ }
 
+    // The playlist itself in order, on its service.
+    var ordering by rememberSaveable { mutableStateOf(false) }
+    if (ordering) OrderPlaylistPage(provider, playlist, onChanged = { onChanged(); version++ }) { ordering = false }
+    OrderOutcome(snackbar) { version++ }
+
     ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -140,6 +147,8 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                     if (busy) CircularProgressIndicator(Modifier.padding(end = 16.dp).width(20.dp))
                     else if (selected.isNotEmpty()) TextButton(onClick = { confirming = true }) {
                         Text(if (library) stringResource(R.string.library_remove_n, selected.size) else pluralStringResource(R.plurals.tracks_remove_n, selected.size, selected.size), color = MaterialTheme.colorScheme.error)
+                    } else if (!library && !likes && provider.canWrite) IconButton(onClick = { ordering = true }, modifier = Modifier.testTag(ORDER_OPEN_TAG)) {
+                        Icon(Icons.AutoMirrored.Filled.Sort, stringResource(R.string.order_title))
                     }
                 },
             )

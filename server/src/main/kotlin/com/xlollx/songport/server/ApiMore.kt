@@ -482,7 +482,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
     return true
 }
 
-private fun Web.connected(id: String, error: (Int, String) -> Unit): MusicProvider? {
+internal fun Web.connected(id: String, error: (Int, String) -> Unit): MusicProvider? {
     val p = Providers.byId(id) ?: return null.also { error(404, "No service with that id: see GET /api/v1/services.") }
     if (p.requiresAuth && !p.isConnected(env)) return null.also { error(409, "${p.label(env)} is not connected.") }
     return p

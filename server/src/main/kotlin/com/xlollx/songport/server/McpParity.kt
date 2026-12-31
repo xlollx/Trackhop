@@ -17,6 +17,16 @@ internal object McpParity {
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
     private val VERSION = Mcp.Param("version", "string", "The version's id, as list_playlist_versions shows it.")
 
+    private val ORDER_BY = Mcp.Param("by", "string", "title, artist, album, added, year, tempo or shuffle.")
+    private val BACKWARDS = Mcp.Param("backwards", "boolean", "true for the other way round: Z first, the newest first.", required = false)
+    private val SEED = Mcp.Param("seed", "number", "For shuffle: the same number gives the same order.", required = false)
+
+    private fun orderCall(a: JsonObject, by: String?, flags: Set<String>) = Mcp.Call(
+        "order", listOfNotNull(a.need("service"), a.need("playlist"), by),
+        flags = flags + listOf("backwards", "pause").filter { a.opt(it) == "true" },
+        values = listOfNotNull(a.opt("seed")?.let { "seed" to it }).toMap(),
+    )
+
     val tools: List<Mcp.Tool> get() = BASE + diyTools
 
     private val BASE: List<Mcp.Tool> = listOf(
@@ -64,6 +74,14 @@ internal object McpParity {
             listOf(SERVICE, PLAYLIST, VERSION, Mcp.Param("how", "string", "missing, copy or exact."), Mcp.Param("pause", "boolean", "true turns off first the scheduled syncs that would undo it (nextRuns of compare_playlist_version). Ask the user.", required = false)), readOnly = false) { a ->
             Mcp.Call("timemachine", listOf("restore", a.need("service"), a.need("playlist"), a.need("version"), a.need("how")), flags = if (a.opt("pause") == "true") setOf("pause") else emptySet())
         },
+        Mcp.Tool("preview_playlist_order", "What putting a playlist in order would do", "The very playlist, in order on its own service, not a new one: without by, which orders are possible there and why others are not, the syncs that would put another order back, and whether there is an earlier order to go back to; with by, the first songs of the new order and how many songs move. Changes nothing.",
+            listOf(SERVICE, PLAYLIST, ORDER_BY.copy(required = false), BACKWARDS, SEED), readOnly = true) { a -> orderCall(a, a.opt("by"), emptySet()) },
+        Mcp.Tool("order_playlist", "Put a playlist in order", "Moves the songs of the playlist itself on its service; none is taken out, and the order it had is kept for undo_playlist_order. Ask the user first, and show what preview_playlist_order says. For a shuffle pass the seed the preview gave, to get that very order.",
+            listOf(SERVICE, PLAYLIST, ORDER_BY, BACKWARDS, SEED, Mcp.Param("pause", "boolean", "true turns off first the scheduled syncs that would undo it (syncs of the preview with effect back or carried). Ask the user.", required = false)), readOnly = false) { a ->
+            orderCall(a, a.need("by"), setOf("yes"))
+        },
+        Mcp.Tool("undo_playlist_order", "Give a playlist its order of before back", "Goes back to the order the playlist had before it was last put in order here; songs that came since stay at the end. Ask the user first.",
+            listOf(SERVICE, PLAYLIST, Mcp.Param("pause", "boolean", "true turns off first the scheduled syncs that would undo it. Ask the user.", required = false)), readOnly = false) { a -> orderCall(a, "undo", emptySet()) },
         Mcp.Tool("list_playlist_rules", "List the playlists by rules", "The playlists made by rules from the user's own lists (put together, less others, by artist, year, genre, date added). Each is the source of a sync, on the service \"rules\".",
             emptyList(), readOnly = true) { Mcp.Call("rules") },
         Mcp.Tool("preview_playlist_rules", "What a playlist by rules gives now", "The songs a playlist by rules gives now, and those that could not be judged because their service does not say enough. Changes nothing.",

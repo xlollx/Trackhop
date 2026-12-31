@@ -103,6 +103,7 @@ object Tasks {
         ServerAlerts.TITLE -> tx("followed_artists")
         DestinationCopiesServer.TITLE -> tx("web_restore_a_copy")
         TimeMachineServer.TITLE -> tx("time_machine_title")
+        OrderServer.TITLE -> tx("order_title")
         UnplayableWeekly.TITLE -> tx("web_task_unplayable")
         AiExtend.TITLE -> tx("ai_expand")
         else -> title

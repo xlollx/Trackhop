@@ -80,6 +80,8 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
         return send(r.ex, 200, page(tx("web_playlists_on", service.label(env)), body.toString()))
     }
     val back = "$base/${q(playlist.id)}"
+    // "Put in order" (OrderWeb.kt): the playlist itself, on its service.
+    if (rest.getOrNull(2) == "order") return orderPage(r, service, playlist, back)
     if (r.method == "POST" && r.form["action"] == "make") return makePost(r, service, playlist, back)
     if (r.method == "POST" && r.form["action"] == "openlink") return shareLinkOpen(r, service, playlist, back)
     // The cover (CoversWeb.kt): drawn ones to pick from, their pictures, and putting one on the playlist.
@@ -119,6 +121,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     val owned = playlist.ownedByMe && !MusicProvider.isLibrary(playlist.id)
     body.append(playlistOwnNews(service, playlist))
     body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs", open = want == PlaylistsFor.MAKE))
+    body.append(orderCard(service, playlist, back))
     body.append(shareLinkCard(r, service, playlist, tracks, back, open = want == PlaylistsFor.LINK))
     if (service.requiresAuth) body.append("""<div class="card row"><div><b>${h(env.text("watch_title"))}</b><br><span class="muted">${h(env.text("watch_desc"))}</span></div>${watchButton(service, playlist, back)}</div>""")
     body.append(coverCard(service, playlist, back))
