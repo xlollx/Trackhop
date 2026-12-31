@@ -337,7 +337,8 @@ object Mcp {
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->
             // Lidarr's API key is a secret the user types on the page (or the command line): it never goes through an assistant.
             if (a.text("key").equals("lidarrApiKey", ignoreCase = true)) throw Cli.Failure(2, "The Lidarr API key is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr) or with \"trackhop settings set lidarrApiKey ...\".")
-            Call("settings", listOf("set", a.text("key"), a.text("value")))
+            // Empty is a value here: it stops what the setting does.
+            Call("settings", listOf("set", a.text("key"), (a["value"] as? JsonPrimitive)?.contentOrNull?.trim() ?: a.text("value")))
         },
         Tool("list_notification_channels", "List notification channels", "The channels Trackhop tells about syncs (their tokens masked).", emptyList(), readOnly = true) { Call("notify") },
         Tool("test_notification", "Send a test notification", "Sends a test message through a channel.",

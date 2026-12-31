@@ -36,8 +36,8 @@ class FolderLimitsTest {
         val token = Api.newToken(env)
         val settings get() = env.store.data.settings
 
-        fun api(body: String): Pair<Int, String> = client.send(
-            HttpRequest.newBuilder(URI("$base/api/v1/settings")).header("Authorization", "Bearer $token").header("Content-Type", "application/json").method("PATCH", HttpRequest.BodyPublishers.ofString(body)).build(),
+        fun api(body: String, path: String = "settings", method: String = "PATCH"): Pair<Int, String> = client.send(
+            HttpRequest.newBuilder(URI("$base/api/v1/$path")).header("Authorization", "Bearer $token").header("Content-Type", "application/json").method(method, HttpRequest.BodyPublishers.ofString(body)).build(),
             HttpResponse.BodyHandlers.ofString(),
         ).let { it.statusCode() to it.body() }
 
@@ -110,6 +110,21 @@ class FolderLimitsTest {
         for ((what, form) in forms(boss, out.path)) { form.first().let { assertTrue("$what: $it", it.contains("ok=")) }; assertEquals(what, out.path, form.second()) }
     }
 
+    /** A shared playlist's group may meet in a folder: the same places. */
+    @Test fun aGroupMeetsOnlyInAFolderOfOnesOwn() {
+        val root = tmp.newFolder("shared")
+        val ana = Person(File(root, "users/ana"), setOf(Permissions.FOLDERS, Permissions.API), root)
+        val hers = File(lists, "ana/met").apply { mkdirs() }
+        fun make(folder: File) = ana.api("""{"group":"Sunday","name":"Ana","service":"csv","meets":"folder","folder":"${folder.path}"}""", "shared", "POST")
+        make(hers).let { assertEquals(it.second, 400, it.first); assertTrue(it.second, it.second.contains("only the admin can choose one")) }
+        assertTrue(ana.page("/tools/shared/new").contains("only the admin can choose one"))
+        WatchedFolderServer.base = lists
+        make(out).let { assertEquals(it.second, 400, it.first); assertTrue(it.second, it.second.contains("or a folder in it")) }
+        assertEquals(emptyList<String>(), ana.env.store.data.groups.map { it.name })
+        make(hers).let { assertEquals(it.second, 201, it.first) }
+        assertEquals(listOf(hers.path), ana.env.store.data.groups.map { it.folder })
+    }
+
     /** Chosen before there was such a rule (or by the admin for them): nothing stops, and the rest of the form is still saved. */
     @Test fun aFolderChosenBeforeStays() {
         val root = tmp.newFolder("shared")
@@ -120,7 +135,7 @@ class FolderLimitsTest {
             WatchedFolderServer.base = base
             for ((what, form) in forms(ana, out.path)) form.first().let { assertTrue("$what: $it", it.contains("ok=")) }
         }
-        assertEquals(com.xlollx.songport.sync.Schedule.WEEKLY, ana.settings.backupSchedule)
+        assertEquals(com.xlollx.songport.model.Schedule.WEEKLY, ana.settings.backupSchedule)
         assertEquals(200, ana.api("""{"backupFolder":"${out.path}","backupKeepDays":30}""").first)
         for ((what, form) in forms(ana, "")) { assertTrue(what, form.first().contains("ok=")); assertEquals(what, "", form.second()) }
     }

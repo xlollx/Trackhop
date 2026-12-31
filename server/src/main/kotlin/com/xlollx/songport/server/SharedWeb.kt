@@ -48,11 +48,11 @@ internal object SharedServer {
     fun folders(web: Web): Boolean = Auth.appRedirect == null && web.env.may(Permissions.FOLDERS)
     fun noFolders(web: Web): String = if (Auth.appRedirect != null) tx("web_shared_folder_iphone") else tx("web_folders_on_the_server_are_not")
 
-    /** The folder typed, checked: it must be there already, since it is one the group shares. */
-    private fun folder(web: Web, path: String): String {
+    /** The folder typed, checked: it must be there already, since it is one the group shares. [now]: where the group meets already. */
+    private fun folder(web: Web, path: String, now: String = ""): String {
         if (!folders(web)) throw IllegalArgumentException(noFolders(web))
         val f = path.trim().ifEmpty { throw IllegalArgumentException(tx("web_that_group_meets_in_a_shared")) }
-        web.wantedFolderProblem(f)?.let { throw IllegalArgumentException(it) }
+        web.wantedFolderProblem(f, now)?.let { throw IllegalArgumentException(it) }
         if (!File(f).isDirectory) throw IllegalArgumentException(tx("web_shared_folder_missing", f))
         return File(f).absolutePath
     }
@@ -143,7 +143,7 @@ internal object SharedServer {
 
     /** The folder a group meets in, now somewhere else on this computer. */
     fun moveFolder(web: Web, g: SharedGroup, path: String) {
-        val f = folder(web, path)
+        val f = folder(web, path, g.folder)
         web.env.store.update { d -> d.copy(groups = d.groups.map { if (it.id == g.id) it.copy(folder = f, folderName = File(f).name) else it }) }
     }
 

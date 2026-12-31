@@ -98,6 +98,7 @@ private fun signInFields(on: Boolean): String =
 <label for="g-pass">${th("login_password")}</label><input type="password" id="g-pass" name="password" autocomplete="off" maxlength="200"></div></div>"""
 
 private fun Web.folderField(value: String): String =
+    WatchedFolderServer.where(env)?.let { """<p class="warn">⚠️ ${h(it)}</p>""" }.orEmpty() +
     """<label for="g-folder">${th("web_shared_folder_path")}</label><input type="text" id="g-folder" name="folder" value="${h(value)}" autocapitalize="none" spellcheck="false" placeholder="${if (edition == Html.Edition.DESKTOP) "" else "/shared"}"><p class="muted">${th(if (edition == Html.Edition.DESKTOP) "web_shared_folder_desktop" else "web_shared_folder_server")}</p>"""
 
 /** Sends the form again when the service changes, so its playlists are the ones listed. Without a script the button does it. */
