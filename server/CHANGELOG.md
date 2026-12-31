@@ -5,6 +5,13 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.6.1
+
+Released with the app's 2.6.1.
+
+- **Songs already matched are not asked about again**; after the update to 2.6.0 a match made before it, in another version or written another way, came back as *to check* on every service and at every run. It stays as it is now, and those questions go away with the next run. Nothing was taken off a playlist. A new song found only in another version is still asked about.
+- **A song written in two ways is one song**; "Song - 2016" and "Song (2016)", "Artist | Song" and "Song", a file named "Artist - Album - 04 - Song", "feat.Name" without a space.
+
 ## 2.6.0
 
 Released with the app's 2.6.0.

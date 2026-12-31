@@ -1,0 +1,1 @@
+Trackhop 2.6.1. After the update to 2.6, songs already matched could be asked about again, on every service: no more. A song written in two ways ("Song - 2016" and "Song (2016)") is recognised as the same one. New in 2.6: Where is this song? finds it in your playlists, and playlists can make themselves.

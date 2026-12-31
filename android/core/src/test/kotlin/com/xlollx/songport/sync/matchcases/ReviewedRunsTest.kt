@@ -447,7 +447,7 @@ class ReviewedRunsTest {
         println("RUNS|cost|5,000 saved matches: searches ${b.searches}; first run ${(t1 - t0) / 1_000_000} ms asked ${first.reviewTracks.size}; second run ${(t2 - t1) / 1_000_000} ms asked ${second.reviewTracks.size}; added ${first.added + second.added} removed ${first.removed + second.removed}")
         assertEquals(0, b.searches)
         assertEquals(0, first.added + first.removed + second.added + second.removed)
-        assertEquals(n / 10, first.reviewTracks.size)
+        assertEquals(0, first.reviewTracks.size)
     }
 
     /** 5,000 songs against a playlist of 5,000 with no saved match: what the names alone cost before, and what the two readings cost now. */

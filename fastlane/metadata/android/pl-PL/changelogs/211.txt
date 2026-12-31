@@ -1,0 +1,1 @@
+Trackhop 2.6.1. Po aktualizacji do 2.6 aplikacja mogła ponownie pytać o już dopasowane utwory, w każdym serwisie: już nie. Utwór zapisany na dwa sposoby („Utwór - 2016” i „Utwór (2016)”) jest rozpoznawany jako ten sam. Nowości w 2.6: playlisty, które tworzą się same, i szukanie utworu we wszystkich playlistach.

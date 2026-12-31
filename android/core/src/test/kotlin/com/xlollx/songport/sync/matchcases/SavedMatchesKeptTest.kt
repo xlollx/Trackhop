@@ -29,7 +29,7 @@ import org.junit.Test
 
 /**
  * Matches saved by the matching before revision 5, met by the one of now: the playlists stay as they
- * are, only a match that was sure and no longer is gets asked about, and the log says what changed.
+ * are, a match that was sure is not asked about again, and the log says what changed for the new ones.
  * On the gold set's songs and the invented cases, both sides in memory.
  */
 class SavedMatchesKeptTest {
@@ -68,7 +68,7 @@ class SavedMatchesKeptTest {
         return SyncJob(id = "j", name = "Kept", source = PlaylistRef("msrc", "p", "p"), target = PlaylistRef("jellyfin", "t", "t"), mirrorRemovals = true).also { env.store.upsertJob(it) }
     }
 
-    @Test fun thePlaylistIsTheSameAndOnlyWhatIsNoLongerSureIsAsked() = runBlocking {
+    @Test fun thePlaylistIsTheSameAndWhatWasSureIsNotAsked() = runBlocking {
         val matches = oldMatches(Matcher.SERVER_POLICY)
         assertTrue("${matches.size} saved matches", matches.size > 120)
         val job = saved(matches)
@@ -77,29 +77,37 @@ class SavedMatchesKeptTest {
         assertEquals("the same songs, in the same order", there, dst.lists["t"]!!.map { it.id })
         assertEquals(0, report.added); assertEquals(0, report.removed); assertEquals(emptyList<Track>(), report.unmatchedTracks)
         for ((s, c) in matches) assertEquals(c.id, env.store.cachedMatch("msrc", s.id, "jellyfin"))
-        // Asked: matches that were sure, and live takes in place of a studio one, asked about under any revision.
+        // Asked: only live takes in place of a studio one, asked about under any revision.
         val sure = matches.filter { it.third }.associate { it.first.id to it.second }
         val live = matches.filter { Matcher.liveInPlaceOf(it.first, it.second) }.map { it.first.id }.toSet()
         val asked = report.reviewTracks.map { it.source.id }.toSet()
         println("MATCH-STEP-1 saved matches: ${matches.size}, of them sure ${sure.size}; asked about now: ${asked.size} (${asked.joinToString()})")
-        assertEquals("unsure ones were asked about when they were made", emptySet<String>(), asked - sure.keys - live)
-        for (id in asked - live) assertTrue(id, Matcher.score(matches.first { it.first.id == id }.first, sure.getValue(id), Matcher.SERVER_POLICY) < Matcher.REVIEW_THRESHOLD)
+        assertEquals("what was sure stays so, what was not was asked about when it was made", emptySet<String>(), asked - live)
         // Once answered, never again; and the rest is noted under the matching of now.
         SyncEngine(env).confirmMatches(report.id, report.reviewTracks)
         assertEquals(0, SyncEngine(env).run(env.store.job("j")!!).reviewTracks.size)
         assertEquals(there, dst.lists["t"]!!.map { it.id })
     }
 
-    /** How many of the gold set's sure matches the update asks about: the figure to hold. */
-    @Test fun ofTheGoldSetsSureMatchesOneIsAsked() {
+    /** How many of the gold set's sure matches the update asks about: none. */
+    @Test fun ofTheGoldSetsSureMatchesNoneIsAsked() {
         val asked = MatchBench.loadGold().mapNotNull { e ->
             ArtistAliases.reset(); e.aliases.forEach { ArtistAliases.teach(it) }
             val old = RuleChanges.before(e.source, e.candidates, e.policy)?.takeIf { it.score >= e.policy.reviewThreshold } ?: return@mapNotNull null
-            e.id to (!Matcher.liveInPlaceOf(e.source, old.track) && Matcher.asksAgain(e.source, old.track, e.policy, 4) != null)
+            e.id to (!Matcher.liveInPlaceOf(e.source, old.track) && listOf(4, 5).any { Matcher.asksAgain(e.source, old.track, e.policy, it) != null })
         }
         ArtistAliases.reset()
         println("MATCH-STEP-1 gold set: ${asked.size} sure before, asked about now: ${asked.filter { it.second }.map { it.first }}")
-        assertEquals(listOf("title_style-08"), asked.filter { it.second }.map { it.first })
+        assertEquals(emptyList<String>(), asked.filter { it.second }.map { it.first })
+    }
+
+    /** 2.6.0 asked about old matches on every run and every service: the first run after it asks nothing, and every song stays. */
+    @Test fun whatTheUpdateTo260AskedAboutIsSettled() = runBlocking {
+        val s = song("Slow Antidote", "Marrowbrook", "Thin Weather", "3:20", "s"); val c = song("Slow Antidote (Take 1)", "Marrowbrook", "Thin Weather", "3:18", "c")
+        val job = saved(listOf(Triple(s, c, true)))
+        repeat(2) { assertEquals(0, SyncEngine(env).run(env.store.job(job.id)!!).reviewTracks.size) }
+        assertEquals(listOf("c"), dst.lists["t"]!!.map { it.id })
+        assertEquals(Matcher.REVISION, env.store.autoRevision(FileStore.cacheKey("msrc", "s", "jellyfin")))
     }
 
     @Test fun whatThePersonChoseIsNeverAsked() = runBlocking {
@@ -133,6 +141,8 @@ class SavedMatchesKeptTest {
     @Test fun theLinesOfARunAreBounded() = runBlocking {
         val n = RuleChanges.MAX_LINES + 7
         saved((1..n).map { i -> Triple(song("Lantern ${'a' + i % 26}${'a' + i / 26}x", "Marrowbrook", "Thin Weather", "3:20", "s$i"), song("Lantern ${'a' + i % 26}${'a' + i / 26}x (Revisited)", "Marrowbrook", "Thin Weather", "3:20", "d$i"), true) })
+        // Songs the playlist holds, with no match saved: asked about ([StandingPairs]).
+        env.store.update { d -> d.copy(matchCache = emptyMap(), autoMatches = emptyMap()) }
         val r = SyncEngine(env).run(env.store.job("j")!!)
         assertEquals(n, r.reviewTracks.size)
         assertEquals(RuleChanges.MAX_LINES, changes().count { "→" in it })

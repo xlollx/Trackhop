@@ -70,10 +70,15 @@ object MatchRules {
     fun proper(t: Track): String {
         val dash = DASH.find(t.title) ?: return t.title
         val before = Matcher.normalizeArtist(t.title.substring(0, dash.range.first)).ifEmpty { return t.title }
-        return if (t.artists.any { Matcher.normalizeArtist(it) == before }) t.title.substring(dash.range.last + 1).trim().ifEmpty { t.title } else t.title
+        if (t.artists.none { Matcher.normalizeArtist(it) == before }) return t.title
+        val rest = t.title.substring(dash.range.last + 1).trim().ifEmpty { return t.title }
+        // "Marrowbrook - Low Tide - 04 - Piano Stairs", a file's name whole: the album and the track's number too.
+        return FILE_ALBUM.replace(rest, "")
     }
 
-    private val DASH = Regex("""\s[-–—]\s""")
+    /** What parts an act's name from a title after it: a spaced dash or bar, or more spaces than one. */
+    private val DASH = Regex("""\s[-–—|]\s|\s{2,}""")
+    private val FILE_ALBUM = Regex("""^\S.*?\s[-–—]\s\d{1,3}\s?[-–—.]\s(?=\S)""")
 
     /** A "… version" that is the same recording: "(Album Version)", "(Single Version)". */
     private val SAME_VERSION = setOf(
@@ -407,9 +412,19 @@ object MatchRules {
         if (Matcher.fileTitles(s.track.title, c.track.title).any { sameTitle(Matcher.norm(s.track.copy(title = it)), c) } && (FILE_NUMBER.containsMatchIn(s.track.title) || albumAgrees(s, c) && lengthAgrees(s, c))) return emptySet()
         // A server's title taken from its file's name ("06 In the End"): as the title the matcher reads in it.
         val read = if (policy.fileNames) Matcher.fileTitles(c.track.title, s.track.title).map { Matcher.norm(c.track.copy(title = it)) }.firstOrNull { sameTitle(s, it) } ?: c else c
-        val a = words(s.title).toSet(); val b = words(read.title).toSet()
+        // Each without its own act's name before it, and a guest written without a space ("feat.Name") left out.
+        fun of(n: Norm) = words(if (proper(n.track) == n.track.title && !TIGHT_GUEST.containsMatchIn(n.track.title)) n.title else Matcher.normalizeTitle(TIGHT_GUEST.replace(proper(n.track), " $1. "))).toSet()
+        val a = of(s); val b = of(read)
+        if (a.isNotEmpty() && b.isNotEmpty() && (a.containsAll(b) || b.containsAll(a)) && ((a - b) + (b - a)).all { it in SMALL }) return emptySet()
         return if (a.isEmpty() || b.isEmpty() || a == b || !(a.containsAll(b) || b.containsAll(a))) emptySet() else (a - b) + (b - a)
     }
+
+    private val TIGHT_GUEST = Regex("""\s(feat|ft)\.(?=\p{L})""", RegexOption.IGNORE_CASE)
+    /** Words a title is often written without: "Killing in the Name (Of)". */
+    private val SMALL = setOf("the", "a", "an", "of")
+
+    /** A year that is a whole subtitle, the release's: "Song - 2016", "Song (2016)". Not the "1999" of a title. */
+    private val YEAR_TAIL = Regex("""(?:\s[-–—]\s|[(\[])\s*((?:19|20)\d\d)\s*[)\]]?\s*(?=$|[(\[]|\sfeat|\sft)""", RegexOption.IGNORE_CASE)
 
     private fun looseApart(s: Norm, c: Norm): Set<String> = if (s.loose == c.loose) emptySet() else (s.loose - c.loose) + (c.loose - s.loose)
 
@@ -428,6 +443,7 @@ object MatchRules {
      * number, or a Roman numeral written as one, in capitals ("Lantern VI"): never "ci", "li" or a size.
      */
     private fun aNumber(w: String, s: Norm, c: Norm): Boolean {
+        if (aYear(w) && listOf(s, c).any { n -> YEAR_TAIL.findAll(n.track.title).any { it.groupValues[1] == w } }) return false
         if (w.all(Char::isDigit)) return listOf(s, c).none { n -> words(n.title).zipWithNext().any { (a, b) -> b == w && a in CATALOGUE } }
         if (w.length < 2 || w == "xl" || w == "xxl" || Matcher.roman(w) == null) return false
         return listOf(s, c).any { n ->
