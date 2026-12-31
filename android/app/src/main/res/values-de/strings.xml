@@ -5118,6 +5118,7 @@
     <string name="songs_text_none">In diesem Text wurde kein Song gefunden. Namen werden als Künstler - Titel gelesen, einer oder mehrere pro Zeile.</string>
     <string name="songs_text_review">Entferne die Häkchen bei dem, was du nicht willst. Zeilen, die vielleicht kein Song sind, haben kein Häkchen.</string>
     <string name="songs_text_unread">Links, die nicht gelesen werden konnten: %1$d</string>
+    <string name="songs_text_many_links">Dieser Text enthält mehr als %1$d Trackhop-Links: Nur die ersten %1$d werden gelesen. Füge die anderen extra ein.</string>
     <string name="songs_text_links">Links werden gelesen: %1$d von %2$d</string>
     <string name="songs_text_ai">Auch deine KI fragen</string>
     <string name="songs_text_ai_note">Sie findet auch Songs, die in normalen Sätzen genannt werden. Der Text selbst wird an %1$s gesendet, mit den Namen und Worten anderer Personen darin.</string>
@@ -5886,6 +5887,9 @@
     <string name="linkup_update_note">Entfernt werden nur Songs, die mit diesen Links kamen. Was du selbst hinzugefügt hast, bleibt.</string>
     <string name="linkup_same">Deine Kopie von %1$s ist schon aktuell.</string>
     <string name="linkup_missing">Dieser Link enthält nur die letzten Änderungen von %1$s, und was davor kam, fehlt hier. Bitte um die ganze Playlist.</string>
+    <string name="linkup_not_whole">%1$s hat gerade nicht die ganze Playlist geliefert. Darum gibt es keinen Link: Er würde bei den anderen Songs entfernen.</string>
+    <string name="linkup_order_only">Die Songs sind dieselben. Nur ihre Reihenfolge kann sich ändern.</string>
+    <string name="linkup_too_long">%1$s kommt in %2$d Links. Trackhop kann höchstens %3$d zusammensetzen.</string>
     <string name="linkup_part">Diese Playlist kommt in %2$d Links, bisher sind %1$d da. Öffne auch die anderen, egal in welcher Reihenfolge.</string>
     <string name="undo_run">Auf den Stand vor diesem Sync zurücksetzen</string>
     <string name="undo_run_title">Vor diesem Sync</string>

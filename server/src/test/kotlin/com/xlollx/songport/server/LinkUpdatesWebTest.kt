@@ -111,9 +111,9 @@ class LinkUpdatesWebTest {
         val card = get("$page?send=1")
         assertEquals(1, update(card)!!.number)
         assertTrue("shared or copied, it counts as sent", card.contains("action:&#39;told&#39;") || card.contains("action:'told'"))
-        assertEquals("looking at it sends nothing", 0, LinkUpdates.of(env, "deezer", "10")!!.number)
+        assertEquals("looking at it sends nothing", 0, LinkUpdates.of(env, "deezer", "10")!!.told)
         assertEquals(200, post(page, "action" to "told", "number" to "1", "with" to "").statusCode())
-        assertEquals(1, LinkUpdates.of(env, "deezer", "10")!!.number)
+        assertEquals(1, LinkUpdates.of(env, "deezer", "10")!!.told)
         post(page, "action" to "untell")
         assertNull(update(get("$page?send=1")))
     }
@@ -129,7 +129,7 @@ class LinkUpdatesWebTest {
         assertEquals(2, update(news)!!.number)
         val id = PlaylistNotices.entries(env).single { it.kind == PlaylistNotices.Kind.SENT }.id
         assertEquals(200, post(PlaylistNews.PATH, "action" to "told", "id" to id, "number" to "2").statusCode())
-        assertEquals(2, LinkUpdates.of(env, "deezer", "10")!!.number)
+        assertEquals(2, LinkUpdates.of(env, "deezer", "10")!!.told)
         val m = api("GET", updates).second
         assertEquals("true" to "2", m.s("sent") to m.s("number"))
         assertTrue(m.getValue("messages").jsonArray.single().jsonPrimitive.content.startsWith("Mix: + 1, − 1\n"))

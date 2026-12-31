@@ -5127,6 +5127,7 @@
     <string name="songs_text_none">No se encontró ninguna canción en este texto. Los nombres se leen como Artista - Título, uno o más por línea.</string>
     <string name="songs_text_review">Desmarca lo que no quieras. Una línea que quizá no sea una canción queda sin marcar.</string>
     <string name="songs_text_unread">Enlaces que no se pudieron leer: %1$d</string>
+    <string name="songs_text_many_links">Este texto tiene más de %1$d enlaces de Trackhop: solo se leen los primeros %1$d. Pega los demás aparte.</string>
     <string name="songs_text_links">Leyendo los enlaces: %1$d de %2$d</string>
     <string name="songs_text_ai">Preguntar también a tu IA</string>
     <string name="songs_text_ai_note">También encuentra canciones nombradas en frases normales. El propio texto se envía a %1$s, con los nombres y las palabras de otras personas que contenga.</string>
@@ -5895,6 +5896,9 @@
     <string name="linkup_update_note">Solo se quitan canciones que llegaron con estos enlaces. Las que añadiste tú se quedan.</string>
     <string name="linkup_same">Tu copia de %1$s ya está al día.</string>
     <string name="linkup_missing">Este enlace solo lleva los últimos cambios de %1$s y falta lo que va antes. Pide la playlist entera a quien te lo envió.</string>
+    <string name="linkup_not_whole">%1$s no ha dado la playlist entera, así que no hay enlace: diría a los demás que quiten canciones.</string>
+    <string name="linkup_order_only">Las canciones son las mismas. Solo puede cambiar el orden.</string>
+    <string name="linkup_too_long">%1$s viene en %2$d enlaces. Trackhop puede juntar %3$d como máximo.</string>
     <string name="linkup_part">Esta playlist viene en %2$d enlaces y de momento han llegado %1$d. Abre también los demás, en cualquier orden.</string>
     <string name="undo_run">Dejarla como estaba antes de esta sincronización</string>
     <string name="undo_run_title">Antes de esta sincronización</string>

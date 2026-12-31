@@ -4955,6 +4955,7 @@
     <string name="songs_text_none">이 텍스트에서 노래를 찾지 못했습니다. 이름은 \"아티스트 - 제목\" 형식으로 한 줄에 하나 이상 읽습니다.</string>
     <string name="songs_text_review">원하지 않는 항목은 선택을 해제하세요. 노래가 아닐 수 있는 줄은 선택되어 있지 않습니다.</string>
     <string name="songs_text_unread">읽지 못한 링크: %1$d</string>
+    <string name="songs_text_many_links">이 텍스트에는 Trackhop 링크가 %1$d개보다 많아 처음 %1$d개만 읽습니다. 나머지는 따로 붙여 넣으세요.</string>
     <string name="songs_text_links">링크 읽는 중: %1$d / %2$d</string>
     <string name="songs_text_ai">내 AI에게도 묻기</string>
     <string name="songs_text_ai_note">일반 문장에 나온 노래도 찾습니다. 텍스트 자체가, 그 안에 있는 다른 사람의 이름과 말까지 함께 %1$s(으)로 전송됩니다.</string>
@@ -5709,6 +5710,9 @@
     <string name="linkup_update_note">이 링크들로 받은 곡만 제거됩니다. 직접 추가한 곡은 그대로 남습니다.</string>
     <string name="linkup_same">%1$s 사본은 이미 최신입니다.</string>
     <string name="linkup_missing">이 링크에는 %1$s의 최근 변경만 있고 그 이전 내용이 여기에 없습니다. 보낸 사람에게 전체 플레이리스트를 요청하세요.</string>
+    <string name="linkup_not_whole">%1$s에서 플레이리스트 전체를 받지 못해 링크를 만들지 않았습니다. 그대로 보내면 받은 사람의 곡이 제거됩니다.</string>
+    <string name="linkup_order_only">곡은 같습니다. 순서만 바뀔 수 있습니다.</string>
+    <string name="linkup_too_long">%1$s은(는) 링크 %2$d개로 옵니다. Trackhop이 합칠 수 있는 링크는 최대 %3$d개입니다.</string>
     <string name="linkup_part">이 플레이리스트는 링크 %2$d개로 오며 지금까지 %1$d개가 도착했습니다. 나머지도 순서에 상관없이 여세요.</string>
     <string name="undo_run">이 동기화 전 상태로 되돌리기</string>
     <string name="undo_run_title">이 동기화 전</string>

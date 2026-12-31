@@ -247,6 +247,7 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
         if (c.chats > 1) Text(stringResource(R.string.songs_chat_chats, c.chats), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         if (!c.whole) Text(stringResource(R.string.songs_chat_cut, ChatExport.MAX_SONGS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
+    if (found.tooManyLinks) Text(stringResource(R.string.songs_text_many_links, com.xlollx.songport.sync.UniversalLink.MAX_LINKS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     if (found.unread > 0) Text(stringResource(R.string.songs_text_unread, found.unread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         TextButton(onClick = { k.ticked = found.songs.indices.toSet() }) { Text(stringResource(R.string.library_select_all)) }

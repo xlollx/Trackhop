@@ -5130,6 +5130,7 @@
     <string name="songs_text_none">No song found in this text. Names are read as Artist - Title, one or more on a line.</string>
     <string name="songs_text_review">Untick what you do not want. A line that may not be a song is left unticked.</string>
     <string name="songs_text_unread">Links that could not be read: %1$d</string>
+    <string name="songs_text_many_links">This text has more than %1$d Trackhop links: only the first %1$d are read. Paste the others on their own.</string>
     <string name="songs_text_links">Reading the links: %1$d of %2$d</string>
     <string name="songs_text_ai">Ask your AI too</string>
     <string name="songs_text_ai_note">It finds songs named in plain sentences too. The text itself is sent to %1$s, with the names and words of other people in it.</string>
@@ -5903,6 +5904,9 @@
     <string name="linkup_update_note">Only songs that came with these links are taken out. The ones you added yourself stay.</string>
     <string name="linkup_same">Your copy of %1$s is already up to date.</string>
     <string name="linkup_missing">This link only carries the latest changes of %1$s, and what comes before them isn\'t here. Ask whoever sent it for the whole playlist.</string>
+    <string name="linkup_not_whole">%1$s didn\'t give the whole playlist just now, so no link was made: it would tell the others to take songs out.</string>
+    <string name="linkup_order_only">The songs are the same. Only their order may change.</string>
+    <string name="linkup_too_long">%1$s comes in %2$d links. Trackhop can put together %3$d at most.</string>
     <string name="linkup_part">This playlist comes in %2$d links and %1$d of them arrived so far. Open the others too, in any order.</string>
     <string name="undo_run">Put it back as it was before this sync</string>
     <string name="undo_run_title">Before this sync</string>

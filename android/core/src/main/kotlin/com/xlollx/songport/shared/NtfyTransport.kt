@@ -20,9 +20,7 @@ import java.security.SecureRandom
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
-import javax.crypto.Cipher
 import javax.crypto.Mac
-import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /*
@@ -58,31 +56,13 @@ class NtfyKey(groupKey: ByteArray) {
     val topic: String = B64.encode(hmac(groupKey, "trackhop-ntfy-topic-1").copyOf(24))
     private val aes = SecretKeySpec(hmac(groupKey, "trackhop-ntfy-aes-1"), "AES")
 
-    /** [plain] sealed: nonce (12 bytes), then the ciphertext and its 16-byte tag. */
-    fun seal(plain: ByteArray, aad: ByteArray): ByteArray {
-        val nonce = ByteArray(NONCE).also { random.nextBytes(it) }
-        val c = Cipher.getInstance("AES/GCM/NoPadding")
-        c.init(Cipher.ENCRYPT_MODE, aes, GCMParameterSpec(TAG_BITS, nonce))
-        c.updateAAD(aad)
-        return nonce + c.doFinal(plain)
-    }
+    /** [plain] sealed ([Gcm]). */
+    fun seal(plain: ByteArray, aad: ByteArray): ByteArray = Gcm.seal(aes, plain, aad)
 
     /** What [sealed] holds, or null when it was not sealed with this key and [aad], or was changed since. */
-    fun open(sealed: ByteArray, aad: ByteArray): ByteArray? {
-        if (sealed.size < NONCE + TAG_BITS / 8) return null
-        return runCatching {
-            val c = Cipher.getInstance("AES/GCM/NoPadding")
-            c.init(Cipher.DECRYPT_MODE, aes, GCMParameterSpec(TAG_BITS, sealed, 0, NONCE))
-            c.updateAAD(aad)
-            c.doFinal(sealed, NONCE, sealed.size - NONCE)
-        }.getOrNull()
-    }
+    fun open(sealed: ByteArray, aad: ByteArray): ByteArray? = Gcm.open(aes, sealed, aad)
 
     companion object {
-        const val NONCE = 12
-        const val TAG_BITS = 128
-        private val random = SecureRandom()
-
         fun of(text: String): NtfyKey? = B64.decode(text)?.takeIf { it.size == 32 }?.let { NtfyKey(it) }
 
         private fun hmac(key: ByteArray, label: String): ByteArray =
@@ -322,7 +302,7 @@ data class NtfyState(
 /** An encrypted ntfy topic as a group's transport (see the top of this file). */
 class NtfyTransport(
     private val env: Env, private val groupId: String, private val address: String, groupKey: String, private val auth: String? = null,
-    /** The other members' cards go with this member's file; not where followers must not learn of each other. */
+    /** The other members' cards go with this member's file, and are kept here for that; not where followers must not learn of each other. */
     private val relays: Boolean = true,
 ) : GroupTransport {
     private val key = NtfyKey.of(groupKey) ?: throw IOException("not a group key")
@@ -355,7 +335,7 @@ class NtfyTransport(
         }
         if (st.onTopic.size > MAX_FINGERPRINTS) st = st.copy(onTopic = emptySet(), fullAt = 0)
         // Kept for the publish that follows: a read that is not merged and saved is read again.
-        state = st.copy(cards = cards.values.sortedByDescending { it.at }.take(MAX_CARDS).associateBy { it.member })
+        state = st.copy(cards = if (relays) cards.values.sortedByDescending { it.at }.take(MAX_CARDS).associateBy { it.member } else emptyMap())
         return packets.flatMap { a -> listOf(a.packet.file) + a.packet.cards.filter { it.groupId == groupId && it.wellFormed() }.map { MemberFile(card = it) } }
     }
 

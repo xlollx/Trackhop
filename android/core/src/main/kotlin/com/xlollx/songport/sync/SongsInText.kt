@@ -143,7 +143,7 @@ object SongsInText {
         val link = ANY_LINK.find(t) ?: return false
         if (URL.findAll(t).any { TrackLinks.parse(it.value) != null }) return false
         // Our own link of a playlist or a song has its songs in it.
-        if (UniversalLink.IN_TEXT.findAll(t).any { UniversalLink.parse(it.groupValues[1])?.kind == "" }) return false
+        if (UniversalLink.inText(t).any { it.second.kind == "" }) return false
         val words = ANY_LINK.replace(t, " ").trim()
         // A share's own title is one line; more than that is a text to read.
         return link.value.isNotEmpty() && words.lines().count { it.isNotBlank() } <= 1 && words.length <= 300 && read(words).none { it.sure }
@@ -330,11 +330,11 @@ object SongsInText {
         } ?: TrackLookup.describe(ref, link)
     }
 
-    /** [text] without Trackhop's own links, and the songs that travel in them, in their order. */
+    /** [text] without Trackhop's own links, and the songs that travel in them (in the first [UniversalLink.MAX_LINKS]), in their order. */
     fun ownLinks(text: String): Pair<String, List<Found>> {
-        val out = ArrayList<Found>(); var changes = false
+        val out = ArrayList<Found>(); var changes = false; var links = 0
         val rest = UniversalLink.IN_TEXT.replace(text) { m ->
-            UniversalLink.parse(m.groupValues[1])?.takeIf { it.kind.isEmpty() }?.also { if (it.update != null) changes = true }?.items?.filter { it.title.isNotBlank() && it.change >= 0 }?.forEach { i ->
+            if (links++ < UniversalLink.MAX_LINKS) UniversalLink.parse(m.groupValues[1])?.takeIf { it.kind.isEmpty() }?.also { if (it.update != null) changes = true }?.items?.filter { it.title.isNotBlank() && it.change >= 0 }?.forEach { i ->
                 out += Found(CsvCodec.withStableId(CsvCodec.credited(Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), isrc = i.isrc), i.artist)))
             }
             " "
@@ -363,20 +363,21 @@ object SongsInText {
     /**
      * What a search of a text came to: [aiError] is why the user's AI added nothing (the rest is there
      * all the same). [read] and [aiRead]: how many characters were read, by Trackhop and by the AI,
-     * where the text was longer; null when it was read whole. [chat]: what was read, when it was an exported chat.
+     * where the text was longer; null when it was read whole. [tooManyLinks]: it had more of Trackhop's own links than are read. [chat]: what was read, when it was an exported chat.
      */
-    data class Outcome(val songs: List<Found>, val unread: Int, val aiError: String? = null, val read: Int? = null, val aiRead: Int? = null, val chat: ChatExport.Read? = null)
+    data class Outcome(val songs: List<Found>, val unread: Int, val aiError: String? = null, val read: Int? = null, val aiRead: Int? = null, val chat: ChatExport.Read? = null, val tooManyLinks: Boolean = false)
 
     /** Everything at once, for the app, the web page, the API and the command line: [read], the links ([fill]), and [ai] when the user asked for theirs. */
     suspend fun find(env: Env, given: String, ai: AiClient.Config? = null, progress: (Int, Int) -> Unit = { _, _ -> }): Outcome {
         val (text, own) = withContext(Dispatchers.Default) { ownLinks(given) }
+        val many = UniversalLink.tooMany(given)
         val found = withContext(Dispatchers.Default) { readUntil(text) }
         val r = fill(own + found.songs, progress) { ref, link -> describe(env, ref, link) }
-        if (ai == null) return Outcome(r.songs, r.unread, read = found.chars)
+        if (ai == null) return Outcome(r.songs, r.unread, read = found.chars, tooManyLinks = many)
         val tidy = tidy(text).text
         val more = try { AiClient.songsIn(ai, tidy) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            return Outcome(r.songs, r.unread, e.message ?: e.javaClass.simpleName, found.chars)
+            return Outcome(r.songs, r.unread, e.message ?: e.javaClass.simpleName, found.chars, tooManyLinks = many)
         }
-        return Outcome(withAi(r.songs, more, tidy), r.unread, read = found.chars, aiRead = AiClient.textRead(ai, tidy))
+        return Outcome(withAi(r.songs, more, tidy), r.unread, read = found.chars, aiRead = AiClient.textRead(ai, tidy), tooManyLinks = many)
     }
 }

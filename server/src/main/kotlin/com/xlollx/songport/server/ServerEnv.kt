@@ -38,6 +38,10 @@ class ServerEnv(
     /** The page's language, on the thread of a page or of what it began; else the server's own. */
     private val strings: Strings get() = Texts.speaking.get() ?: start
 
+    /** One of several people on this server, and not its admin: nothing they are sent makes the server call itself ([internalAddress]). */
+    @Volatile internal var outsideOnly = false
+    override fun mayCall(address: String): Boolean = !outsideOnly || internalAddress(address) == null
+
     /** True when this person may use [permission] ([Permissions]). */
     fun may(permission: String) = permissions == null || permission in permissions
 

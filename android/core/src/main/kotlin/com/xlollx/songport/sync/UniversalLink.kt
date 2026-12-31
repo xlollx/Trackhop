@@ -51,8 +51,11 @@ object UniversalLink {
     private const val FOLLOW = "follow="
     /** An invitation longer than this is not one of ours. */
     private const val MAX_FOLLOW = 1200
-    /** A link's text at most once unpacked: ours stay far below. */
-    private const val MAX_TEXT = 2 * 1024 * 1024
+    /** A link's text at most once unpacked, in bytes and in lines: ours are made to stay below ([weight]), and a few characters cannot hold a book. */
+    private const val MAX_TEXT = 256 * 1024
+    private const val MAX_LINES = 2000
+    /** Of one text at most this many links are read; the rest is said ([tooMany]). */
+    const val MAX_LINKS = 60
 
     /** At most this many tracks travel in a link, and the fragment stays under [MAX_FRAGMENT] characters. */
     const val MAX_TRACKS = 300
@@ -72,8 +75,8 @@ object UniversalLink {
     /** The playlist [id] as its message [number] has it; [after]: the link has only the changes since that one (0: the whole list). */
     data class Update(val id: String, val number: Int, val after: Int = 0)
 
-    /** What makes a link the message [number] of a playlist that is sent again when it changes: its key, and what [came] (by [Track.id]) and [went] since the one before. */
-    class Sending(val me: Identity, val number: Int, val came: Set<String> = emptySet(), val went: List<Track> = emptyList())
+    /** What makes a link the message [number] of a playlist that is sent again when it changes: its key, and what [came] (by [Track.id]) and [went] since the message [after]. */
+    class Sending(val me: Identity, val number: Int, val came: Set<String> = emptySet(), val went: List<Track> = emptyList(), val after: Int = number - 1)
 
     /** What a link carries: [total] is how many tracks the playlist had, [items] the ones that fit. */
     data class Shared(
@@ -108,15 +111,21 @@ object UniversalLink {
 
     private fun Shared.sent(by: Sending?) = if (by == null) this else copy(update = Update(by.me.id, by.number), goneCount = by.went.size, gone = by.went.take(MAX_GONE).map { clean(it.toString()).take(MAX_GONE_NAME) })
 
+    /** How full the link [fragment] of [s] is, out of [maxChars] and of what its text may be once unpacked: over 1 it holds too much. */
+    private fun weight(s: Shared, fragment: String, maxChars: Int): Double =
+        maxOf(fragment.length.toDouble() / maxChars, s.items.sumOf { (it.title.length + it.artist.length) * 3 + 20 } / (MAX_TEXT * 0.9))
+
     /** The playlist [name] with its [tracks] (only real tracks: no albums, artists or podcasts) as a link. */
     fun build(name: String, tracks: List<Track>, maxChars: Int = MAX_FRAGMENT, twins: List<LinkTwins.Twin> = emptyList(), follow: String = ""): Built {
         val items = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.map(::item)
         var count = minOf(items.size, MAX_TRACKS)
         while (true) {
-            val fragment = encode(Shared(clean(name), items.take(count), items.size, twins = twins, follow = follow))
-            if (fragment.length <= maxChars || count <= 1) return Built("$BASE#$fragment", count, items.size)
+            val shared = Shared(clean(name), items.take(count), items.size, twins = twins, follow = follow)
+            val fragment = encode(shared)
+            val full = weight(shared, fragment, maxChars)
+            if (full <= 1 || count <= 1) return Built("$BASE#$fragment", count, items.size)
             // Shrink in proportion to the overshoot, a little more to land under the limit in a step or two.
-            count = minOf(count - 1, (count * maxChars.toDouble() / fragment.length * 0.97).toInt()).coerceAtLeast(1)
+            count = minOf(count - 1, (count / full * 0.97).toInt()).coerceAtLeast(1)
         }
     }
 
@@ -137,9 +146,9 @@ object UniversalLink {
             var count = minOf(items.size - from, MAX_TRACKS)
             while (true) {
                 val probe = Shared(title, items.subList(from, from + count), items.size, part = wide, parts = wide, first = from + 1, twins = twins, follow = follow).sent(update)
-                val length = encode(probe, me).length
-                if (length <= maxChars || count <= 1) break
-                count = minOf(count - 1, (count * maxChars.toDouble() / length * 0.97).toInt()).coerceAtLeast(1)
+                val full = weight(probe, encode(probe, me), maxChars)
+                if (full <= 1 || count <= 1) break
+                count = minOf(count - 1, (count / full * 0.97).toInt()).coerceAtLeast(1)
             }
             cuts += from to count
             from += count
@@ -151,13 +160,15 @@ object UniversalLink {
     }
 
     /**
-     * What changed alone, for a list too long for one link: [came] and [Sending.went] since the message before, of a
+     * What changed alone, for a list too long for one link: [came] and [Sending.went] since the message [Sending.after], of a
      * playlist that now has [total] songs. Null when even that does not fit.
      */
     fun buildChanges(name: String, came: List<Track>, total: Int, by: Sending): Built? {
         val items = came.filter(::real).map { item(it).copy(change = 1) } + by.went.filter(::real).map { item(it).copy(change = -1) }
-        val fragment = encode(Shared(clean(name), items, total, update = Update(by.me.id, by.number, by.number - 1)), by.me)
-        return if (fragment.length > PART_FRAGMENT) null else Built("$BASE#$fragment", items.size, items.size)
+        if (items.size >= MAX_LINES) return null
+        val shared = Shared(clean(name), items, total, update = Update(by.me.id, by.number, by.after))
+        val fragment = encode(shared, by.me)
+        return if (weight(shared, fragment, PART_FRAGMENT) > 1) null else Built("$BASE#$fragment", items.size, items.size)
     }
 
     /** One track as a link; an album or an artist too, by its [Track.kind]. */
@@ -235,6 +246,13 @@ object UniversalLink {
     /** Our links inside a message or a text that was shared: the fragment is the first group. One longer than Trackhop makes is not opened. */
     val IN_TEXT = Regex("""https?://(?:www\.)?trackhop\.org/open(?:\.html)?/?#([A-Za-z0-9_-]{8,8000})(?![A-Za-z0-9_-])""")
 
+    /** The first [MAX_LINKS] links in [text] that can be read, with their fragments, in their order. */
+    fun inText(text: String): List<Pair<String, Shared>> =
+        IN_TEXT.findAll(text).take(MAX_LINKS).mapNotNull { m -> parse(m.groupValues[1])?.let { m.groupValues[1] to it } }.toList()
+
+    /** Whether [text] has more links than are read of one text. */
+    fun tooMany(text: String): Boolean = IN_TEXT.findAll(text).drop(MAX_LINKS).any()
+
     /** The update in the kind field of [raw], a link's whole text: only with the signature of the key that is its id. */
     private fun update(raw: String, kind: String): Update? {
         val sig = kind.substringAfterLast(SIG, "").takeIf { SIG_TEXT.matches(it) } ?: return null
@@ -258,21 +276,24 @@ object UniversalLink {
         return version > VERSION_TWO.toInt() || head[0] == VERSION_TWO && head[1] !in KINDS && head[1].substringBefore(':') != CHANGES
     }
 
-    /** The text of a link or of its fragment alone; null when there is none in it. */
+    /** The text of a link or of its fragment alone; null when there is none in it, or more than a link of ours ever holds. */
     private fun unpack(link: String): String? = runCatching {
         val fragment = link.substringAfter('#', link).trim()
         val bytes = Base64.getUrlDecoder().decode(fragment)
         val inflater = Inflater(true)
-        inflater.setInput(bytes)
         val out = ByteArrayOutputStream()
-        val buf = ByteArray(4096)
-        while (!inflater.finished()) {
-            val n = inflater.inflate(buf)
-            if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) break
-            out.write(buf, 0, n)
-            if (out.size() > MAX_TEXT) return null
-        }
-        inflater.end()
+        try {
+            inflater.setInput(bytes)
+            val buf = ByteArray(4096)
+            var lines = 1
+            while (!inflater.finished()) {
+                val n = inflater.inflate(buf)
+                if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) break
+                out.write(buf, 0, n)
+                for (i in 0 until n) if (buf[i] == '\n'.code.toByte()) lines++
+                if (out.size() > MAX_TEXT || lines > MAX_LINES) return null
+            }
+        } finally { inflater.end() }
         out.toString(Charsets.UTF_8.name())
     }.getOrNull()
 

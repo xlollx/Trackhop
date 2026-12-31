@@ -170,7 +170,9 @@ class GroupMailboxesTest {
         val made = api("POST", "groups", """{"group":"$groupId","creator":"${creator.id}","name":"Road trip","follow":true}""")
         val key = made.obj["key"]!!.jsonPrimitive.content
         val other = Identity.create()
+        creatorSays = creator.sign("trackhop-mailbox-creator-1\n$groupId\n$key".toByteArray())
         assertEquals(200, api("POST", "groups/$groupId/items", json(events = listOf(event(creator, 1, 1))), key).code)
+        creatorSays = null
         val refused = api("POST", "groups/$groupId/items", json(events = listOf(event(other, 1, 2))), key)
         assertEquals(refused.text, 403, refused.code)
         assertEquals("a follower who gives a name", 200, api("POST", "groups/$groupId/items", json(cards = listOf(card(other, "Cleo"))), key).code)

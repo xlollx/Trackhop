@@ -72,7 +72,8 @@ object SharedTransports {
 
     fun open(env: Env, group: SharedGroup): GroupTransport = when (group.transport) {
         Invite.NTFY -> NtfyTransport(env, group.id, group.folder, groupKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)), ntfyAuth(env, group), relays = !group.follow)
-        Invite.SERVER -> ServerGroupTransport(env, group.id, group.folder, mailboxKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)))
+        Invite.SERVER -> ServerGroupTransport(env, group.id, group.folder, mailboxKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)),
+            creator = if (group.follow && group.createdHere) env.tokens.get(SharedGroups.tokenKey(group.id))?.accessToken?.let { Identity.of(it) } else null)
         Invite.LOCAL -> LocalGroupTransport
         else -> FolderGroupTransport(SharedFolders.open(group.folder), group.id)
     }

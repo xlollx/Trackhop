@@ -949,7 +949,7 @@ private fun MainScreen(
             // Any app can share any text: its runs of spaces are cut before anything here looks for names in it, off this thread.
             val text = withContext(Dispatchers.Default) { com.xlollx.songport.sync.SongsInText.tidy(sent, Int.MAX_VALUE).text }
             // A universal link: its songs are in it. One goes where a song's link does, several to the page that lists them; an album or an artist is looked up.
-            val own = com.xlollx.songport.sync.UniversalLink.IN_TEXT.findAll(text).mapNotNull { com.xlollx.songport.sync.UniversalLink.parse(it.groupValues[1]) }.filter { s -> s.items.any { it.title.isNotBlank() } }.toList()
+            val own = com.xlollx.songport.sync.UniversalLink.inText(text).map { it.second }.filter { s -> s.items.any { it.title.isNotBlank() } }
             if (own.size == 1 && own[0].kind.isNotEmpty()) { sharedOne = own[0]; return@launch }
             if (own.size == 1 && own[0].single) {
                 val i = own[0].items[0]

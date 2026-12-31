@@ -38,6 +38,9 @@ internal object SharedServer {
     }
 }
 
+/** Why the address where the group of the invitation [link] meets is not one to call from here ([internalAddressProblem]); null when it is, or [link] is none. */
+private fun Web.inviteProblem(link: String): String? = internalAddressProblem(Invite.parse(link)?.takeIf { it.transport == Invite.NTFY || it.transport == Invite.SERVER }?.server)
+
 internal fun Web.sharedPage(r: Web.Req) {
     val back = "/tools/shared"
     if (r.method == "POST") {
@@ -56,6 +59,7 @@ internal fun Web.sharedPage(r: Web.Req) {
                     startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id }); tx("web_syncing_2", g.name)
                 }
                 else -> {
+                    inviteProblem(r.form["link"].orEmpty())?.let { throw IllegalArgumentException(it) }
                     val g = SharedServer.join(env, r.form["link"].orEmpty(), r.form["name"].orEmpty(), r.form["service"].orEmpty(), r.form["playlist"])
                     startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id })
                     if (g.follow) env.text("follow_joined", g.name) else tx("web_joined_its_songs_are_coming", g.name)
@@ -115,6 +119,7 @@ internal fun Web.apiShared(method: String, rest: List<String>, body: () -> JsonO
         }))
         rest.size == 1 && method == "POST" -> {
             val b = body() ?: return true.also { error(400, "Send JSON: {\"link\", \"service\", \"name\"?, \"playlist\"?}.") }
+            inviteProblem(b.text("link").orEmpty())?.let { return true.also { _ -> error(403, it) } }
             val g = runCatching { SharedServer.join(env, b.text("link").orEmpty(), b.text("name").orEmpty(), b.text("service").orEmpty(), b.text("playlist")) }
                 .getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
             startSyncs(env.store.data.jobs.filter { SharedGroups.sharedSide(it) == g.id })

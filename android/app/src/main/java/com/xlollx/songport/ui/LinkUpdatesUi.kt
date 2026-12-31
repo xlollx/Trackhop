@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -50,6 +51,9 @@ internal class LinkUpdateState(private val ctx: Context, val provider: String?, 
     var sent by mutableStateOf<LinkUpdates.Sent?>(null)
     /** What the links on screen are, once they are made. */
     var message by mutableStateOf<LinkUpdates.Message?>(null)
+    /** The service did not list the playlist whole: no link of it until it does ([LinkUpdates.whole]). */
+    var notWhole by mutableStateOf(false)
+    var reads by mutableIntStateOf(0)
 
     /** One of the links went to an app, or was copied: from here on what changes is counted from it. */
     fun handed() { val m = message ?: return; keeping.launch { LinkUpdates.commit(ctx.env, m) } }
@@ -61,6 +65,13 @@ internal fun rememberLinkUpdate(provider: String?, playlistId: String?, name: St
     val state = remember(provider, playlistId) { LinkUpdateState(app, provider, playlistId, name) }
     LaunchedEffect(state) { if (state.offered) state.sent = withContext(Dispatchers.IO) { LinkUpdates.of(app.env, provider!!, playlistId!!) } }
     return state
+}
+
+/** In place of the links, where the service did not list the whole playlist ([LinkUpdateState.notWhole]). */
+@Composable
+internal fun LinkNotWhole(state: LinkUpdateState) {
+    val ctx = LocalContext.current
+    ToolError(stringResource(R.string.linkup_not_whole, Providers.byId(state.provider.orEmpty())?.label(ctx.env).orEmpty()), onRetry = { state.reads++ })
 }
 
 /** "Offer to tell them when it changes": off until turned on, for this playlist alone. */
@@ -120,13 +131,12 @@ internal fun GotListSheet(got: LinkUpdates.Got, onLook: (() -> Unit)?, onMessage
         scope.launch {
             val done = withContext(Dispatchers.IO) { runCatching { block() } }
             busy = false
-            done.onSuccess { jobs -> Scheduler.runInSequence(app, jobs.map { it.id }); onMessage(ctx.getString(R.string.linkup_working, got.name)); onClose() }.onFailure { error = it.userMessage(ctx) }
+            done.onSuccess { jobs -> Scheduler.runInSequence(app, jobs.map { it.id }); onMessage(ctx.getString(if (jobs.isEmpty()) R.string.linkup_same else R.string.linkup_working, got.name)); onClose() }.onFailure { error = it.userMessage(ctx) }
         }
     }
-    val nothing = got is LinkUpdates.Got.Update && got.add.isEmpty() && got.remove.isEmpty()
     SheetDialog(
         onDismissRequest = onClose, closable = !busy, modifier = Modifier.testTag("got_list"),
-        title = { Text(if (got is LinkUpdates.Got.Update && !nothing) stringResource(R.string.linkup_update_title, got.name) else got.name) },
+        title = { Text(if (got is LinkUpdates.Got.Update) stringResource(R.string.linkup_update_title, got.name) else got.name) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (got) {
@@ -135,7 +145,7 @@ internal fun GotListSheet(got: LinkUpdates.Got, onLook: (() -> Unit)?, onMessage
                         if (services.isEmpty()) Text(stringResource(R.string.no_connected_providers), style = MaterialTheme.typography.bodyMedium)
                         else { Text(stringResource(if (to == null) R.string.linkup_choose else R.string.shared_service), style = MaterialTheme.typography.labelLarge); ServicePicker(services, to, onSelect = { to = it }) }
                     }
-                    is LinkUpdates.Got.Update -> if (nothing) Text(stringResource(R.string.linkup_same, got.copy.name)) else {
+                    is LinkUpdates.Got.Update -> if (got.onlyOrder) Text(stringResource(R.string.linkup_order_only)) else {
                         Text(stringResource(R.string.linkup_update_count, got.add.size, got.remove.size), style = MaterialTheme.typography.titleMedium)
                         GotSongs(stringResource(R.string.notices_came_list), got.add)
                         GotSongs(stringResource(R.string.notices_went_list), got.remove)
@@ -144,6 +154,7 @@ internal fun GotListSheet(got: LinkUpdates.Got, onLook: (() -> Unit)?, onMessage
                     is LinkUpdates.Got.Same -> Text(stringResource(R.string.linkup_same, got.name))
                     is LinkUpdates.Got.Missing -> Text(stringResource(R.string.linkup_missing, got.name))
                     is LinkUpdates.Got.Part -> Text(stringResource(R.string.linkup_part, got.have, got.of))
+                    is LinkUpdates.Got.TooLong -> Text(stringResource(R.string.linkup_too_long, got.name, got.of, LinkUpdates.MAX_PARTS))
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp))
                 error?.let { FormError(it) }
@@ -158,17 +169,13 @@ internal fun GotListSheet(got: LinkUpdates.Got, onLook: (() -> Unit)?, onMessage
                         LinkUpdates.keep(app.env, got, target)
                     }
                 }) { Text(stringResource(R.string.linkup_new)) }
-                got is LinkUpdates.Got.Update && !nothing -> MainButton(enabled = !busy, onClick = { act { LinkUpdates.apply(app.env, got) } }) { Text(stringResource(R.string.bell_update_update)) }
-                else -> MainButton(onClick = {
-                    // Nothing to change: the copy still learns the message's number, or the next one would seem to miss it.
-                    if (got is LinkUpdates.Got.Update) keeping.launch { runCatching { LinkUpdates.apply(app.env, got) } }
-                    onClose()
-                }) { Text(stringResource(R.string.ok)) }
+                got is LinkUpdates.Got.Update -> MainButton(enabled = !busy, onClick = { act { LinkUpdates.apply(app.env, got) } }) { Text(stringResource(R.string.bell_update_update)) }
+                else -> MainButton(onClick = onClose) { Text(stringResource(R.string.ok)) }
             }
         },
         dismissButton = {
             if (onLook != null && got !is LinkUpdates.Got.Update && got !is LinkUpdates.Got.Same) QuietButton(onClick = onLook, enabled = !busy) { Text(stringResource(R.string.linkup_look)) }
-            else if (got is LinkUpdates.Got.Update && !nothing) QuietButton(onClick = onClose, enabled = !busy) { Text(stringResource(R.string.cancel)) }
+            else if (got is LinkUpdates.Got.Update) QuietButton(onClick = onClose, enabled = !busy) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
