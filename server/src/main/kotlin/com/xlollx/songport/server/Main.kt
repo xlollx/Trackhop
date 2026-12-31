@@ -62,6 +62,7 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     com.xlollx.songport.providers.SpotifyCharts.reader = com.xlollx.songport.providers.SpotifyCharts.readerFor(!officialOnly) { SpotifyChartsServer }
     // Web plugins: the Microsoft Store's package reads the store list and adds only its plugins, like the app's Play build.
     ServerPlugins.storeRules = officialOnly
+    com.xlollx.songport.plugins.PluginsSwitch.storeBuild = officialOnly
     installServerConnectorsOnly(officialOnly)
 }
 

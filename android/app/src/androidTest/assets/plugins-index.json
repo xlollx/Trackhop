@@ -1,0 +1,197 @@
+{
+ "index": 1,
+ "channel": "full",
+ "generated": "GENERATED",
+ "plugins": [
+  {
+   "manifest": 1,
+   "id": "org.trackhop.on-this-day",
+   "kind": "web",
+   "name": "On this day in music",
+   "version": "1.0.0",
+   "description": "Known songs first published on each day of the year, and a playlist of this week that changes every Tuesday.",
+   "author": "Trackhop",
+   "license": "AGPL-3.0-only",
+   "source": "https://github.com/xlollx/trackhop-plugins",
+   "homepage": "https://github.com/xlollx/trackhop-plugins/blob/main/docs/hosted-plugins.md",
+   "official": true,
+   "minAppVersion": {
+    "android": "2.6.0",
+    "desktop": "2.6.0",
+    "docker": "2.6.0"
+   },
+   "capabilities": {
+    "playlists": true
+   },
+   "auth": {
+    "type": "none"
+   },
+   "web": {
+    "base": "https://xlollx.github.io/trackhop-plugins/data/on-this-day"
+   }
+  },
+  {
+   "manifest": 1,
+   "id": "org.trackhop.song-contests",
+   "kind": "web",
+   "name": "Song contests",
+   "version": "1.0.0",
+   "description": "Every Eurovision song since 1956, by year and by country. Sanremo since 2011, Melodifestivalen since 2001, and all the winners.",
+   "author": "Trackhop",
+   "license": "AGPL-3.0-only",
+   "source": "https://github.com/xlollx/trackhop-plugins",
+   "homepage": "https://github.com/xlollx/trackhop-plugins/blob/main/docs/hosted-plugins.md",
+   "official": true,
+   "minAppVersion": {
+    "android": "2.6.0",
+    "desktop": "2.6.0",
+    "docker": "2.6.0"
+   },
+   "capabilities": {
+    "playlists": true
+   },
+   "auth": {
+    "type": "none"
+   },
+   "web": {
+    "base": "https://xlollx.github.io/trackhop-plugins/data/song-contests"
+   },
+   "notice": "Not made by the contests, nor by who organises them."
+  },
+  {
+   "manifest": 1,
+   "id": "org.trackhop.song-covers",
+   "kind": "web",
+   "name": "Songs and their covers",
+   "version": "1.0.0",
+   "description": "A famous song by who made it, then by the best known of the others who recorded it.",
+   "author": "Trackhop",
+   "license": "AGPL-3.0-only",
+   "source": "https://github.com/xlollx/trackhop-plugins",
+   "homepage": "https://github.com/xlollx/trackhop-plugins/blob/main/docs/hosted-plugins.md",
+   "official": true,
+   "minAppVersion": {
+    "android": "2.6.0",
+    "desktop": "2.6.0",
+    "docker": "2.6.0"
+   },
+   "capabilities": {
+    "playlists": true
+   },
+   "auth": {
+    "type": "none"
+   },
+   "web": {
+    "base": "https://xlollx.github.io/trackhop-plugins/data/song-covers"
+   }
+  },
+  {
+   "manifest": 1,
+   "id": "org.trackhop.songs-by-country",
+   "kind": "web",
+   "name": "Songs by country and region",
+   "version": "1.0.0",
+   "description": "The best known songs of 65 countries and regions. New every week.",
+   "author": "Trackhop",
+   "license": "AGPL-3.0-only",
+   "source": "https://github.com/xlollx/trackhop-plugins",
+   "homepage": "https://github.com/xlollx/trackhop-plugins/blob/main/docs/hosted-plugins.md",
+   "official": true,
+   "minAppVersion": {
+    "android": "2.6.0",
+    "desktop": "2.6.0",
+    "docker": "2.6.0"
+   },
+   "capabilities": {
+    "playlists": true
+   },
+   "auth": {
+    "type": "none"
+   },
+   "web": {
+    "base": "https://xlollx.github.io/trackhop-plugins/data/songs-by-country"
+   }
+  },
+  {
+   "manifest": 1,
+   "id": "org.trackhop.songs-by-genre",
+   "kind": "web",
+   "name": "Songs by genre and language",
+   "version": "1.1.0",
+   "description": "The best known songs of 38 genres, for Christmas, and in 14 languages. New every week.",
+   "author": "Trackhop",
+   "license": "AGPL-3.0-only",
+   "source": "https://github.com/xlollx/trackhop-plugins",
+   "homepage": "https://github.com/xlollx/trackhop-plugins/blob/main/docs/hosted-plugins.md",
+   "official": true,
+   "minAppVersion": {
+    "android": "2.6.0",
+    "desktop": "2.6.0",
+    "docker": "2.6.0"
+   },
+   "capabilities": {
+    "playlists": true
+   },
+   "auth": {
+    "type": "none"
+   },
+   "web": {
+    "base": "https://xlollx.github.io/trackhop-plugins/data/songs-by-genre"
+   }
+  },
+  {
+   "manifest": 1,
+   "id": "org.trackhop.songs-by-year",
+   "kind": "web",
+   "name": "Songs by year",
+   "version": "1.1.0",
+   "description": "The best known songs of every year since 1956, and of every decade. New every week.",
+   "author": "Trackhop",
+   "license": "AGPL-3.0-only",
+   "source": "https://github.com/xlollx/trackhop-plugins",
+   "homepage": "https://github.com/xlollx/trackhop-plugins/blob/main/docs/hosted-plugins.md",
+   "official": true,
+   "minAppVersion": {
+    "android": "2.6.0",
+    "desktop": "2.6.0",
+    "docker": "2.6.0"
+   },
+   "capabilities": {
+    "playlists": true
+   },
+   "auth": {
+    "type": "none"
+   },
+   "web": {
+    "base": "https://xlollx.github.io/trackhop-plugins/data/songs-by-year"
+   }
+  },
+  {
+   "manifest": 1,
+   "id": "org.trackhop.soundtracks",
+   "kind": "web",
+   "name": "Soundtracks",
+   "version": "1.0.0",
+   "description": "The music of 300 films and of almost 200 TV series and games, an album each.",
+   "author": "Trackhop",
+   "license": "AGPL-3.0-only",
+   "source": "https://github.com/xlollx/trackhop-plugins",
+   "homepage": "https://github.com/xlollx/trackhop-plugins/blob/main/docs/hosted-plugins.md",
+   "official": true,
+   "minAppVersion": {
+    "android": "2.6.0",
+    "desktop": "2.6.0",
+    "docker": "2.6.0"
+   },
+   "capabilities": {
+    "playlists": true
+   },
+   "auth": {
+    "type": "none"
+   },
+   "web": {
+    "base": "https://xlollx.github.io/trackhop-plugins/data/soundtracks"
+   }
+  }
+ ]
+}
