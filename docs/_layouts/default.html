@@ -112,6 +112,7 @@
         <a href="{{ tp }}/lidarr-list" data-l10n="lidarr-list"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><span><b>{{ m.items["lidarr-list"][0] }}</b><small>{{ m.items["lidarr-list"][1] }}</small></span></a>
         <a href="{{ tp }}/merge" data-l10n="merge"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v4a6 6 0 0 0 6 6M18 4v4a6 6 0 0 1-6 6M12 14v6M9 17l3 3 3-3"/></svg></span><span><b>{{ m.items["merge"][0] }}</b><small>{{ m.items["merge"][1] }}</small></span></a>
         <a href="{{ tp }}/stats" data-l10n="stats"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span><b>{{ m.items["stats"][0] }}</b><small>{{ m.items["stats"][1] }}</small></span></a>
+        <a href="{{ '/wishlist' | relative_url }}" data-l10n="wishlist"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg></span><span><b>{{ m.items["wishlist"][0] }}</b><small>{{ m.items["wishlist"][1] }}</small></span></a>
       </div>
       <div class="grp" data-lang="en">
       <h4>Get Trackhop</h4>
@@ -514,6 +515,7 @@
         // The tools open in the menu's language: three of them exist in English and Italian only.
         strip.querySelectorAll('a[data-l10n]').forEach(function (a) {
           var tool = (a.getAttribute('data-l10n') || '').replace(/[^a-z-]/g, ''), two = /^(hopback|link|convert)$/.test(tool);
+          if (tool === 'wishlist') return; // one page, which reads in the browser's language
           a.setAttribute('href', (l === 'en' || two && l !== 'it' ? '' : '/' + l) + '/' + tool);
         });
       }
