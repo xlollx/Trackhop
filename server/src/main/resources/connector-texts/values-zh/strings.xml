@@ -2184,7 +2184,7 @@
     <string name="web_cloud_path_server">在这台服务器上由你的云端程序保持同步的文件夹里，例如 Nextcloud 的文件夹。使用 Docker 时必须将其挂载到容器中。填写该文件夹，Trackhop 会在其中创建文件。</string>
     <string name="web_cloud_made">文件已准备好：%1$s。请将其共享为“知道链接的任何人都可查看”，然后粘贴该链接。</string>
     <string name="web_fwatch_minute">每分钟查看一次。</string>
-    <string name="web_fwatch_own_folder">服务器是共享的：请使用你自己的文件夹，文件夹名要和你的用户名相同，例如 /lists/%1$s。</string>
+    <string name="web_fwatch_own_folder">服务器是共享的：你只能监视 %1$s。管理员可以为你创建它。</string>
     <string name="web_fwatch_flatpak">用 Flatpak 安装的 Trackhop 看不到 %1$s。如果文件夹存在，请用这条命令以只读方式向 Trackhop 开放它，然后重新启动 Trackhop：%2$s</string>
     <string name="web_show_qr">显示二维码</string>
     <string name="web_event_signin_expired">登录已过期</string>
@@ -2195,4 +2195,19 @@
     <string name="web_prof_deleted">配置已删除。已应用过它的同步会保留各自的选项。</string>
     <string name="web_prof_needs">请为配置填写名称并至少设置一个选项。</string>
     <string name="web_prof_yes_first">没有更改：此配置只是允许同步移除歌曲，需要你勾选同意。</string>
+    <string name="web_welcome_bring">已经在别处使用 Trackhop？把你的设置带过来</string>
+    <string name="web_howto_connect">在“%1$s”中添加你的音乐所在的服务并登录。每个服务都会在那里说明需要什么；如果服务有自己的登录页面，就用那个页面登录。</string>
+    <string name="web_howto_target">• 目标：一个服务，以及其中的新歌单或已有歌单。File 把列表保存在 Trackhop 内。</string>
+    <string name="web_howto_preview">同步的卡片和页面上的“%1$s”会显示将要添加的歌曲、未找到的歌曲和需要确认的匹配，不会更改任何内容。</string>
+    <string name="web_howto_run">点按“%1$s”，再打开这个同步查看进度。你可以在步骤之间停止它。完成后，卡片会显示数字；如果有需要你处理的事，还会显示标签。</string>
+    <string name="web_howto_held">如果一次运行会删除超过 10 首且超过目标四分之一的歌曲，暂时不会删除任何歌曲：同步会显示有多少首在等待。在那里打开列表，检查并确认。在你确认之前，定时运行会一直保留它们。</string>
+    <string name="web_howto_search">• 按歌名或“歌手 - 歌名”搜索，或粘贴歌曲链接。</string>
+    <string name="web_howto_order">在卡片的 ⋮ 菜单中：%1$s。在宽窗口中使用大卡片时：用卡片上的箭头。星标、颜色和标签在“%2$s”中。</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s：大、中、小卡片，或网格中的小方块。</string>
+    <string name="web_howto_restore">• 歌单：它的副本在 %1$s › %2$s。用其中一个副本创建到任意服务的同步。</string>
+    <string name="web_howto_discover">页面底部的“%1$s”可以移动卡片；“%2$s”会恢复原来的顺序。</string>
+    <string name="web_images_summary">歌单的封面，显示在列表和“发现”中。关闭可节省流量。</string>
+    <string name="web_server_locks_desc">这台电脑和你的 Trackhop 服务器（Docker）轮流写入每个歌单，因此在两边运行的同步绝不会重复添加歌曲。如果无法连接服务器，同步会照常运行。</string>
+    <string name="web_server_locks_unreachable">服务器没有响应。请检查地址，并确认这台电脑可以连接到它。</string>
+    <string name="web_fwatch_admin_only">服务器是共享的，管理员还没有为每个人的文件夹指定位置：只有管理员可以监视文件夹。</string>
 </resources>

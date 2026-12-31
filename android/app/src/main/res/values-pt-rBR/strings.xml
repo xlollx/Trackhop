@@ -6219,6 +6219,8 @@
     <string name="likes_date_make_desc">Para ter todas por data, o Trackhop pode criar em %1$s uma playlist com as curtidas de todos os seus serviços e mantê-la atualizada. Suas músicas curtidas ficam como estão.</string>
     <string name="likes_date_done">O Trackhop está criando “%1$s” a partir das músicas curtidas dos seus serviços (%2$d) e vai mantê-la atualizada (%3$s): mude a frequência na sincronização dela, e os serviços em Ferramentas › %4$s.</string>
     <string name="whats_new_26_more_likes">As curtidas entram da mais antiga para a mais nova, conforme o dia em que você curtiu; “Todas as minhas curtidas em uma playlist, por data” junta as de todos os seus serviços.</string>
+    <string name="fwatch_shorter">%1$s está mais curto que “%2$s” e só falta o fim: as músicas ficam até o arquivo ser lido igual de novo, alguns minutos depois.</string>
+    <string name="fwatch_is_watched">O Trackhop acompanha esta pasta em busca de arquivos de playlist: escolha outra ou pare antes de acompanhá-la.</string>
     <plurals name="undo_copy_holes">
         <item quantity="one">%1$d música desta playlist não pôde ser lida naquele momento, então nada é tirado: você pode colocar de volta o que falta ou criar uma cópia.</item>
         <item quantity="other">%1$d músicas desta playlist não puderam ser lidas naquele momento, então nada é tirado: você pode colocar de volta o que falta ou criar uma cópia.</item>

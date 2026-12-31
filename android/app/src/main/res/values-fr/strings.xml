@@ -6219,6 +6219,8 @@
     <string name="likes_date_make_desc">Pour les avoir tous par date, Trackhop peut créer sur %1$s une playlist avec les likes de tous tes services et la garder à jour. Tes titres likés restent comme ils sont.</string>
     <string name="likes_date_done">Trackhop crée « %1$s » à partir des titres likés de tes services (%2$d) et la gardera à jour (%3$s) : change la fréquence dans sa synchro, et les services dans Outils › %4$s.</string>
     <string name="whats_new_26_more_likes">Les likes arrivent du plus ancien au plus récent, selon le jour où tu les as likés ; « Tous mes likes dans une playlist, par date » réunit ceux de tous tes services.</string>
+    <string name="fwatch_shorter">%1$s est plus court que « %2$s », seule la fin manque : les titres restent jusqu\'à ce que le fichier soit relu à l\'identique, quelques minutes plus tard.</string>
+    <string name="fwatch_is_watched">Trackhop surveille ce dossier pour ses fichiers de playlist : choisis-en un autre, ou arrête d\'abord de le surveiller.</string>
     <plurals name="undo_copy_holes">
         <item quantity="one">%1$d titre de cette playlist n’a pas pu être lu à ce moment-là, donc rien n’est retiré : tu peux remettre ce qui manque ou créer une copie.</item>
         <item quantity="other">%1$d titres de cette playlist n’ont pas pu être lus à ce moment-là, donc rien n’est retiré : tu peux remettre ce qui manque ou créer une copie.</item>

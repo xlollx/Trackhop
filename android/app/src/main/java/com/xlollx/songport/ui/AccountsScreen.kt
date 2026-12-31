@@ -1192,8 +1192,12 @@ private fun GamesFolderSection() {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
     val folder = store.state.collectAsState().value.settings.gamesFolder
+    // The folder picked is the watched one (#267): nothing of ours is written there.
+    var watched by rememberSaveable { mutableStateOf(false) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
+            watched = com.xlollx.songport.sync.FolderWatch.isWatched(store.data.settings, uri.toString())
+            if (watched) return@rememberLauncherForActivityResult
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = uri.toString()) } }
         }
@@ -1210,7 +1214,7 @@ private fun GamesFolderSection() {
         TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    (if (watched) stringResource(R.string.fwatch_is_watched) else lost)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
@@ -1220,8 +1224,12 @@ private fun KodiFolderSection() {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
     val folder = store.state.collectAsState().value.settings.kodiFolder
+    // The folder picked is the watched one (#267): nothing of ours is written there.
+    var watched by rememberSaveable { mutableStateOf(false) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
+            watched = com.xlollx.songport.sync.FolderWatch.isWatched(store.data.settings, uri.toString())
+            if (watched) return@rememberLauncherForActivityResult
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = uri.toString()) } }
         }
@@ -1238,7 +1246,7 @@ private fun KodiFolderSection() {
         TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.kodi_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    (if (watched) stringResource(R.string.fwatch_is_watched) else lost)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = "") } } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 

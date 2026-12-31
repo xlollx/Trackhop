@@ -163,7 +163,7 @@ class PagesLanguageTest {
                 "Lidarr|MusicBrainz|ListenBrainz|Gonic|Airsonic|Fediverse|Audio Station|DSM|NAS|My Shazam Tracks|OpenAI-compatible|OpenAI|Anthropic|Google Gemini|Groq|OpenRouter|" +
                 "Telegram|ntfy.sh|ntfy|Gotify|Discord|Slack|Matrix|Pushover|Apprise|" +
                 // What fields show as an example.
-                "General|music|ABC|abcdef:matrix.org|trackhop-|tk_|genre=metal, mood=gym, kids"
+                "General|music|<name>|trackhop.org/guide|ABC|abcdef:matrix.org|trackhop-|tk_|genre=metal, mood=gym, kids"
             ).split('|')
     }
 }

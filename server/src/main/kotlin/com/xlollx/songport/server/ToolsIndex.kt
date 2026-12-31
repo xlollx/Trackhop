@@ -267,7 +267,15 @@ internal fun Web.discoverPage(r: Web.Req) {
         val known = PhoneLook.DISCOVER.values - "wrapped"
         val id = r.form["move"]?.takeIf { it in known }
         if (r.form["reset"] == "1") env.store.updateSettings { it.copy(discoverOrder = emptyList()) }
-        else if (id != null) {
+        // The cards dragged into another order: those shown now, each once; the ones not shown (Plex's, without a Plex) keep their places.
+        else if (r.form["order"] != null) {
+            val shown = discoverTools().mapNotNull { PhoneLook.DISCOVER[it.href] } - "wrapped"
+            val asked = r.form["order"].orEmpty().split(',').filter { it in shown }.distinct()
+            if (asked.size == shown.size) env.store.updateSettings { s ->
+                val next = asked.iterator()
+                s.copy(discoverOrder = DiscoverOrder.toSave(DiscoverOrder.merge(s.discoverOrder, known).map { if (it in shown) next.next() else it }, known))
+            }
+        } else if (id != null) {
             // Past the cards that are not shown now (Plex's, without a Plex): one touch moves it one place on the page.
             val shown = discoverTools().mapNotNull { PhoneLook.DISCOVER[it.href] } - "wrapped"
             val next = shown.getOrNull(shown.indexOf(id) + if (r.form["by"] == "-1") -1 else 1)

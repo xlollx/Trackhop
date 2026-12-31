@@ -2184,7 +2184,7 @@
     <string name="web_cloud_path_server">クラウドのプログラムが同期している、このサーバーのフォルダーの中です（たとえば Nextcloud のもの）。Docker ではコンテナーにマウントされている必要があります。フォルダーを指定すると、Trackhop がその中にファイルを作ります。</string>
     <string name="web_cloud_made">ファイルができました：%1$s。リンクを知っている人が誰でも閲覧できるように共有し、そのリンクを貼り付けてください。</string>
     <string name="web_fwatch_minute">1分ごとに確認します。</string>
-    <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
+    <string name="web_fwatch_own_folder">サーバーは共有されています。監視できるのは%1$sだけです。管理者に作成してもらえます。</string>
     <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
     <string name="web_show_qr">QR コードを表示</string>
     <string name="web_event_signin_expired">サインインの期限が切れた</string>
@@ -2195,4 +2195,19 @@
     <string name="web_prof_deleted">プロファイルを削除しました。適用済みの同期のオプションはそのままです。</string>
     <string name="web_prof_needs">プロファイルに名前と、少なくとも 1 つのオプションを設定してください。</string>
     <string name="web_prof_yes_first">変更はありません。このプロファイルの内容は曲の削除を許可することだけで、チェックが必要です。</string>
+    <string name="web_welcome_bring">すでに別の場所でTrackhopをお使いですか？設定を持ち込めます</string>
+    <string name="web_howto_connect">「%1$s」で、音楽があるサービスを追加してログインします。必要なものはそれぞれの画面に書かれています。サービス自身のログインページがあれば、そこでログインします。</string>
+    <string name="web_howto_target">• 同期先：サービスと、そこにある新しいプレイリストまたは既存のプレイリスト。File はリストを Trackhop 内に保存します。</string>
+    <string name="web_howto_preview">同期のカードとページにある「%1$s」は、何も変更せずに、追加される曲、見つからなかった曲、確認が必要な一致を表示します。</string>
+    <string name="web_howto_run">「%1$s」を押してから同期を開くと、進み具合がわかります。ステップの区切りで停止できます。終わるとカードに数字が表示され、対応が必要なことがあればラベルが付きます。</string>
+    <string name="web_howto_held">1回の実行で10曲を超え、かつ同期先の4分の1を超える曲が削除される場合、まだ何も削除されません。同期に保留中の曲数が表示されます。そこでリストを開き、確認して承認してください。それまでは、スケジュール実行でも保留のままです。</string>
+    <string name="web_howto_search">• 曲名、または「アーティスト - 曲名」で検索するか、曲のリンクを貼り付けます。</string>
+    <string name="web_howto_order">カードの ⋮ メニュー：%1$s。幅の広いウィンドウの大きいカードでは、カードの矢印を使います。星、色、タグは「%2$s」にあります。</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s：大・中・小のカード、またはグリッド状の小さなタイル。</string>
+    <string name="web_howto_restore">• プレイリスト：コピーは %1$s › %2$s にあります。その1つから、好きなサービスへの同期を作成します。</string>
+    <string name="web_howto_discover">ページの下にある「%1$s」でカードを移動できます。「%2$s」で元に戻ります。</string>
+    <string name="web_images_summary">リストと「発見」に表示されるプレイリストのカバー。オフにすると通信量を節約できます。</string>
+    <string name="web_server_locks_desc">このパソコンと Trackhop サーバー（Docker）が各プレイリストに交代で書き込むので、両方で実行される同期でも曲が二重に追加されることはありません。サーバーに接続できないときは、同期は通常どおり実行されます。</string>
+    <string name="web_server_locks_unreachable">サーバーから応答がありません。アドレスと、このパソコンから接続できることを確認してください。</string>
+    <string name="web_fwatch_admin_only">サーバーは共有されていて、管理者が各自のフォルダの場所を決めていません。フォルダを監視できるのは管理者だけです。</string>
 </resources>

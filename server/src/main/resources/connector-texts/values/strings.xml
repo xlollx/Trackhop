@@ -2184,7 +2184,7 @@
     <string name="web_cloud_path_server">In a folder of this server that your cloud\'s program keeps in step, for example Nextcloud\'s. In Docker it must be mounted into the container. Give the folder, and Trackhop makes the file in it.</string>
     <string name="web_cloud_made">The file is ready: %1$s. Share it so that anyone with the link can view it, then paste that link.</string>
     <string name="web_fwatch_minute">Looked at every minute.</string>
-    <string name="web_fwatch_own_folder">The server is shared: use a folder of your own, named like your user name, such as /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">The server is shared: the only folder you can watch is %1$s. The admin can make it for you.</string>
     <string name="web_fwatch_flatpak">Trackhop installed with Flatpak does not see %1$s. If the folder is there, open it to Trackhop, only for reading, with this command, then start Trackhop again: %2$s</string>
     <string name="web_show_qr">Show the QR code</string>
     <string name="web_event_signin_expired">A sign-in has expired</string>
@@ -2195,4 +2195,19 @@
     <string name="web_prof_deleted">Profile deleted. The syncs that were given it keep their options.</string>
     <string name="web_prof_needs">Give the profile a name and at least one option.</string>
     <string name="web_prof_yes_first">Nothing changed: this profile only lets the syncs remove songs, and that needs your tick.</string>
+    <string name="web_welcome_bring">Already use Trackhop somewhere else? Bring your set-up</string>
+    <string name="web_howto_connect">In %1$s, add the service your music is on and sign in. Each one says there what it needs; wherever a service has a sign-in page of its own, you use that.</string>
+    <string name="web_howto_target">• Target: a service, and a new or existing playlist there. File keeps the list inside Trackhop.</string>
+    <string name="web_howto_preview">%1$s, on the sync\'s card and on its page, shows what would be added, what was not found and the matches to double-check, without changing anything.</string>
+    <string name="web_howto_run">Press %1$s, then open the sync to see how far it is. You can stop it between one step and the next. Afterwards the card shows the numbers, and a label when something needs you.</string>
+    <string name="web_howto_held">If one run would remove more than 10 tracks and over a quarter of the target, nothing is removed yet: the sync says how many are waiting. Open the list there, check it and confirm. Scheduled runs keep holding them back until you do.</string>
+    <string name="web_howto_search">• Search by title, by “artist - title”, or paste a link to the track.</string>
+    <string name="web_howto_order">In a card\'s ⋮ menu: %1$s. On a wide window with large cards: the arrows on the card. The star, the colour and the tags are in %2$s.</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: large, medium or small cards, or small tiles in a grid.</string>
+    <string name="web_howto_restore">• A playlist: its copies are in %1$s › %2$s. Make a sync from one of them to any service.</string>
+    <string name="web_howto_discover">“%1$s”, at the end of the page, lets you move the cards; “%2$s” puts them back.</string>
+    <string name="web_images_summary">The covers of your playlists, in the lists and in Discover. Turn off to save data.</string>
+    <string name="web_server_locks_desc">This computer and your Trackhop server (Docker) take turns on each playlist, so a sync that runs on both never adds a song twice. If the server can\'t be reached, syncs run as usual.</string>
+    <string name="web_server_locks_unreachable">No answer from the server. Check the address and that this computer can reach it.</string>
+    <string name="web_fwatch_admin_only">The server is shared, and its admin has not set a place for each person\'s folder: only the admin can watch one.</string>
 </resources>

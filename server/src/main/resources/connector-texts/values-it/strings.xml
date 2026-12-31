@@ -2184,7 +2184,7 @@
     <string name="web_cloud_path_server">In una cartella di questo server che il programma del tuo cloud tiene aggiornata, per esempio quella di Nextcloud. In Docker deve essere montata nel container. Indica la cartella e Trackhop ci crea il file.</string>
     <string name="web_cloud_made">Il file è pronto: %1$s. Condividilo in modo che chiunque abbia il link possa vederlo, poi incolla quel link.</string>
     <string name="web_fwatch_minute">Guardata ogni minuto.</string>
-    <string name="web_fwatch_own_folder">Il server è condiviso: usa una cartella tua, che si chiama come il tuo nome utente, per esempio /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">Il server è condiviso: l\'unica cartella che puoi seguire è %1$s. L\'amministratore può crearla per te.</string>
     <string name="web_fwatch_flatpak">Trackhop installato con Flatpak non vede %1$s. Se la cartella c\'è, aprila a Trackhop, in sola lettura, con questo comando, poi riavvia Trackhop: %2$s</string>
     <string name="web_show_qr">Mostra il codice QR</string>
     <string name="web_event_signin_expired">Un accesso è scaduto</string>
@@ -2195,4 +2195,19 @@
     <string name="web_prof_deleted">Profilo eliminato. Le sync che l’hanno ricevuto tengono le loro opzioni.</string>
     <string name="web_prof_needs">Dai al profilo un nome e almeno un’opzione.</string>
     <string name="web_prof_yes_first">Non è cambiato niente: questo profilo permette solo alle sync di togliere brani, e per questo serve la tua spunta.</string>
+    <string name="web_welcome_bring">Usi già Trackhop altrove? Porta qui la tua configurazione</string>
+    <string name="web_howto_connect">In %1$s aggiungi il servizio dove c\'è la tua musica e accedi. Ognuno dice lì di cosa ha bisogno; se un servizio ha una sua pagina di accesso, usi quella.</string>
+    <string name="web_howto_target">• Destinazione: un servizio, e lì una playlist nuova o esistente. File tiene l\'elenco dentro Trackhop.</string>
+    <string name="web_howto_preview">%1$s, sulla scheda della sync e nella sua pagina, mostra cosa verrebbe aggiunto, cosa non è stato trovato e gli abbinamenti da ricontrollare, senza cambiare niente.</string>
+    <string name="web_howto_run">Premi %1$s, poi apri la sync per vedere a che punto è. Puoi interromperla tra un passo e l\'altro. Alla fine la scheda mostra i numeri, e un\'etichetta quando qualcosa ti aspetta.</string>
+    <string name="web_howto_held">Se un\'esecuzione toglierebbe più di 10 brani e oltre un quarto della destinazione, per ora non viene tolto niente: la sync dice quanti aspettano. Apri lì l\'elenco, controllalo e conferma. Le esecuzioni pianificate continuano a trattenerli finché non lo fai.</string>
+    <string name="web_howto_search">• Cerca per titolo, per “artista - titolo”, o incolla un link al brano.</string>
+    <string name="web_howto_order">Nel menu ⋮ di una scheda: %1$s. In una finestra larga con le schede grandi: le frecce sulla scheda. Stella, colore ed etichette sono in %2$s.</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: schede grandi, medie o piccole, oppure piccoli riquadri in griglia.</string>
+    <string name="web_howto_restore">• Una playlist: le sue copie sono in %1$s › %2$s. Crea una sync da una di queste verso qualsiasi servizio.</string>
+    <string name="web_howto_discover">“%1$s”, in fondo alla pagina, ti fa spostare le schede; “%2$s” le rimette a posto.</string>
+    <string name="web_images_summary">Le copertine delle tue playlist, negli elenchi e in Scopri. Spegnile per risparmiare dati.</string>
+    <string name="web_server_locks_desc">Questo computer e il tuo server Trackhop (Docker) scrivono in ogni playlist a turno, così una sync che gira su entrambi non aggiunge mai un brano due volte. Se il server non è raggiungibile, le sync vanno come al solito.</string>
+    <string name="web_server_locks_unreachable">Nessuna risposta dal server. Controlla l\'indirizzo e che questo computer possa raggiungerlo.</string>
+    <string name="web_fwatch_admin_only">Il server è condiviso e l\'amministratore non ha indicato un posto per la cartella di ognuno: solo l\'amministratore può seguirne una.</string>
 </resources>
