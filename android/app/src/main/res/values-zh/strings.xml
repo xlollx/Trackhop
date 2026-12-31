@@ -5914,4 +5914,5 @@
     <string name="marks_empty">%1$s 没有列出任何歌曲。</string>
     <string name="marks_need_two">请先连接两个家庭服务器：Navidrome 或其他 Subsonic 服务器、Plex、Jellyfin。Emby 也可以读取。</string>
     <string name="whats_new_26_more_marks">星级可以从一个家庭服务器复制到另一个（Navidrome、Plex、Jellyfin 等），播放次数可以复制到 Jellyfin；会先显示哪些内容会改变。</string>
+    <string name="marks_stars_unseen">%1$s 会保存这些星级，但它自己的应用不会显示；只有从中读取评分的其他应用才会显示。</string>
 </resources>

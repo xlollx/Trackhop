@@ -6126,4 +6126,5 @@
     <string name="marks_empty">%1$s lists no songs.</string>
     <string name="marks_need_two">Connect two home servers first: Navidrome or another Subsonic server, Plex, Jellyfin. Emby can be read too.</string>
     <string name="whats_new_26_more_marks">Star ratings can go from one home server to another (Navidrome, Plex, Jellyfin and more), play counts to Jellyfin; you see what would change first.</string>
+    <string name="marks_stars_unseen">%1$s keeps these stars, but its own apps do not show them: only other apps that read ratings from it do.</string>
 </resources>

@@ -90,7 +90,7 @@ class MarksServerTest {
     @Test fun thePageShowsWhatWouldChangeAndWritesItOnlyWhenAsked() {
         assertTrue(send("GET", "/tools").body().contains("href=\"/tools/marks\""))
         val page = send("GET", "/tools/marks").body()
-        assertTrue(page, page.contains("name=\"from\" value=\"emby\"") && page.contains("name=\"to\" value=\"jellyfin\"") && page.contains("value=\"keep\" checked"))
+        assertTrue(page, page.contains("name=\"from\" value=\"emby\"") && page.contains("name=\"to\" value=\"jellyfin\"") && page.contains("value=\"keep\" checked") && page.contains("marks_stars_unseen"))
         val preview = ended(form("from" to "emby", "to" to "jellyfin", "stars" to "on", "plays" to "on", "existing" to "keep").also { assertTrue(it, it.startsWith("/tools/task/")) })
         assertTrue(preview, preview.contains("Slow Harbour") && preview.contains("Nowhere Else"))
         assertTrue("$written", written.isEmpty())
@@ -130,6 +130,7 @@ class MarksServerTest {
         val (code, said) = cli("marks", "emby", "jellyfin", "--existing", "higher")
         assertEquals(said, 0, code)
         assertTrue(said, said.contains("stars 0 -> 4  Velmora - Slow Harbour") && said.contains("stars 2 -> 5  Velmora - Two Lanterns") && said.contains("Nothing was written"))
+        assertTrue("where they are seen: $said", said.contains("its own apps do not show them"))
         assertTrue(written.isEmpty())
         val (done, text) = cli("marks", "emby", "jellyfin", "--plays", "--no-stars", "--write", "--wait")
         assertEquals(text, 0, done)

@@ -5913,4 +5913,5 @@
     <string name="marks_empty">%1$s에 곡이 없습니다.</string>
     <string name="marks_need_two">먼저 홈 서버 두 개를 연결하세요: Navidrome 또는 다른 Subsonic 서버, Plex, Jellyfin. Emby도 읽을 수 있습니다.</string>
     <string name="whats_new_26_more_marks">별점을 한 홈 서버에서 다른 홈 서버로(Navidrome, Plex, Jellyfin 등), 재생 횟수는 Jellyfin으로 복사할 수 있습니다. 무엇이 바뀌는지 먼저 보여 줍니다.</string>
+    <string name="marks_stars_unseen">%1$s은(는) 이 별점을 보관하지만 자체 앱에는 표시하지 않습니다. 평점을 읽어 오는 다른 앱에서만 보입니다.</string>
 </resources>

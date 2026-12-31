@@ -6118,4 +6118,5 @@
     <string name="marks_empty">%1$s ne liste aucun titre.</string>
     <string name="marks_need_two">Connecte d\'abord deux serveurs personnels : Navidrome ou un autre serveur Subsonic, Plex, Jellyfin. Emby peut aussi être lu.</string>
     <string name="whats_new_26_more_marks">Les étoiles peuvent passer d’un serveur personnel à un autre (Navidrome, Plex, Jellyfin et d’autres), les écoutes vers Jellyfin ; tu vois d’abord ce qui changerait.</string>
+    <string name="marks_stars_unseen">%1$s garde ces étoiles, mais ses propres applis ne les affichent pas : seules d’autres applis qui y lisent les notes le font.</string>
 </resources>

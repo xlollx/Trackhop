@@ -18,6 +18,9 @@ interface SongMarks {
     val setsStars: Boolean get() = false
     val setsPlays: Boolean get() = false
 
+    /** The server keeps the stars but its own apps show none (Jellyfin): said before they are written. */
+    val starsUnseen: Boolean get() = false
+
     /** Every song of the library; [onProgress] gets the songs read so far. */
     suspend fun markedSongs(ctx: Env, onProgress: (Int) -> Unit = {}): List<Marked>
 

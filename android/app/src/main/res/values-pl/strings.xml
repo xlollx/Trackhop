@@ -6529,4 +6529,5 @@
     <string name="marks_empty">%1$s nie pokazuje żadnych utworów.</string>
     <string name="marks_need_two">Najpierw połącz dwa domowe serwery: Navidrome lub inny serwer Subsonic, Plex, Jellyfin. Emby też można odczytać.</string>
     <string name="whats_new_26_more_marks">Gwiazdki można przenieść z jednego domowego serwera na drugi (Navidrome, Plex, Jellyfin i inne), a liczbę odtworzeń do Jellyfin; najpierw widzisz, co by się zmieniło.</string>
+    <string name="marks_stars_unseen">%1$s przechowuje te gwiazdki, ale jego własne aplikacje ich nie pokazują: robią to tylko inne aplikacje, które odczytują stamtąd oceny.</string>
 </resources>

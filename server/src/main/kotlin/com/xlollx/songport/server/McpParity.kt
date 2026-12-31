@@ -122,7 +122,7 @@ internal object McpParity {
             listOf(Mcp.Param("song", "string", "Title and artist."), Mcp.Param("to", "string", "\"service:playlist\", names or ids."), Mcp.Param("confirm", "boolean", "true: do it.", required = false)), readOnly = false) { a ->
             Mcp.Call("where", listOf(a.need("song")), flags = if (a.opt("confirm") == "true") setOf("yes") else emptySet(), values = mapOf("add-to" to a.need("to")))
         },
-        Mcp.Tool("copy_stars_and_plays", "Copy stars and play counts between home servers", "From one of the user's home servers (Navidrome and other Subsonic servers, Plex, Jellyfin, Emby) to another (not Emby). Without confirm nothing is written and it says what would change: tell the user, then call it again with confirm. It reads both libraries: it can take minutes. Play counts can go only to Jellyfin.",
+        Mcp.Tool("copy_stars_and_plays", "Copy stars and play counts between home servers", "From one of the user's home servers (Navidrome and other Subsonic servers, Plex, Jellyfin, Emby) to another (not Emby). Without confirm nothing is written and it says what would change: tell the user, then call it again with confirm. It reads both libraries: it can take minutes. Play counts can go only to Jellyfin, which keeps stars too but does not show them in its own apps: say so.",
             listOf(
                 Mcp.Param("from", "string", "The service to read, its name or id."), Mcp.Param("to", "string", "The service to write to, its name or id."),
                 Mcp.Param("stars", "boolean", "Star ratings of songs and albums (default true).", required = false), Mcp.Param("plays", "boolean", "Play counts (default false).", required = false),

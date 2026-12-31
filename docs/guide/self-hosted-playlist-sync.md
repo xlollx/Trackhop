@@ -124,11 +124,12 @@ A song without stars, or never played, changes nothing on the other server: noth
 | Navidrome and other Subsonic servers | yes | yes | no |
 | Koel | stars | yes | no |
 | Plex | yes | yes | no |
-| Jellyfin 10.9 or newer | yes | yes | yes |
+| Jellyfin 10.9 or newer | yes | yes, not shown by its own apps | yes |
 | Emby | yes | no | no |
 
 Play counts go only to Jellyfin because it is the only one whose API lets an app set them. On the others an app can
-only say "this song was played now": Trackhop does not make up plays. Jellyfin keeps the stars for the apps that ask it for them.
+only say "this song was played now": Trackhop does not make up plays. Jellyfin keeps the stars it is given, but
+its own apps do not show them: only other apps that read ratings from it do. The page says so before you write.
 
 ## A server behind an authenticating proxy
 

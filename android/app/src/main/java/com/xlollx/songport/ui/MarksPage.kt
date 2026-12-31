@@ -97,7 +97,7 @@ fun MarksPage(connected: List<MusicProvider>) {
                 toId = id; if (fromId == id) fromId = sources.firstOrNull { it.id != id }?.id
                 kept.clear()
             })
-            SwitchRow(stringResource(R.string.marks_stars), null, choice.stars, enabled = !busy && can?.setsStars == true) { stars = it; kept.clear() }
+            SwitchRow(stringResource(R.string.marks_stars), dst?.takeIf { can?.setsStars == true && can.starsUnseen }?.let { stringResource(R.string.marks_stars_unseen, it.label(ctx)) }, choice.stars, enabled = !busy && can?.setsStars == true) { stars = it; kept.clear() }
             SwitchRow(
                 stringResource(R.string.marks_plays), dst?.takeIf { can?.setsPlays != true }?.let { stringResource(R.string.marks_no_plays, it.label(ctx)) },
                 choice.plays, enabled = !busy && can?.setsPlays == true, modifier = Modifier.testTag("marks_plays"),

@@ -5914,4 +5914,5 @@
     <string name="marks_empty">%1$s に曲が見つかりません。</string>
     <string name="marks_need_two">先に自宅サーバーを 2 つ接続してください：Navidrome などの Subsonic サーバー、Plex、Jellyfin。Emby は読み取りもできます。</string>
     <string name="whats_new_26_more_marks">星評価を自宅サーバー間（Navidrome、Plex、Jellyfin など）でコピーでき、再生回数は Jellyfin へコピーできます。先に変更内容を確認できます。</string>
+    <string name="marks_stars_unseen">%1$s はこの星を保存しますが、公式アプリには表示されません。評価を読み取るほかのアプリでのみ表示されます。</string>
 </resources>

@@ -6109,4 +6109,5 @@
     <string name="marks_empty">%1$s listet keine Songs auf.</string>
     <string name="marks_need_two">Verbinde zuerst zwei Heimserver: Navidrome oder einen anderen Subsonic-Server, Plex, Jellyfin. Auch Emby kann gelesen werden.</string>
     <string name="whats_new_26_more_marks">Sterne können von einem Heimserver zum anderen wandern (Navidrome, Plex, Jellyfin und mehr), Wiedergabezahlen zu Jellyfin; vorher siehst du, was sich ändern würde.</string>
+    <string name="marks_stars_unseen">%1$s behält diese Sterne, zeigt sie in den eigenen Apps aber nicht an: nur andere Apps, die dort Bewertungen lesen, tun das.</string>
 </resources>

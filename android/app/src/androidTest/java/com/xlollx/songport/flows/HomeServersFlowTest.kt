@@ -84,6 +84,7 @@ class HomeServersFlowTest : FlowTest() {
 
     @Test fun thePreviewComesFirstAndOnlyItsSongsAreWritten() {
         openMarks()
+        waitText(s(R.string.marks_stars_unseen, "Jellyfin"))
         tap(scrollTo(compose.onNode(hasTestTag("marks_plays"))), "Play counts")
         click(s(R.string.marks_look))
         waitText(s(R.string.marks_would, "Jellyfin", 2))

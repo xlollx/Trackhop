@@ -75,6 +75,7 @@ internal object MarksServer {
         val p = k.plan
         put("preview", k.id); put("from", p.from); put("to", p.to); put("stars", p.choice.stars); put("plays", p.choice.plays); put("existing", p.choice.rule.name.lowercase())
         put("same", p.same); put("kept", p.kept)
+        Providers.byId(p.to)?.takeIf { p.choice.stars && SongMarks.of(it)?.starsUnseen == true }?.let { put("note", Strings.english.text("marks_stars_unseen", it.displayName)) }
         put("changes", JsonArray(p.changes.map { c ->
             buildJsonObject { put("what", c.what.name.lowercase()); put("kind", if (c.album) "album" else "song"); put("item", trackRef(c.target)); put("now", c.from); put("then", c.to) }
         }))
@@ -117,7 +118,7 @@ internal fun Web.marksPage(r: Web.Req) {
     send(r.ex, 200, page(title, intro + """<form method="post" action="${MarksServer.PATH}" class="card"><input type="hidden" name="from" value="${h(src.id)}"><input type="hidden" name="to" value="${h(dst.id)}">
 <h3>${th("transfer_from")}</h3>${serviceMarks(sources, src, "${MarksServer.PATH}?to=${q(dst.id)}", "from")}
 <h3>${th("transfer_to")}</h3>${serviceMarks(targets, dst, "${MarksServer.PATH}?from=${q(src.id)}", "to")}
-<label class="check"><input type="checkbox" name="stars"${if (can.setsStars) " checked" else " disabled"}> ${th("marks_stars")}</label>$plays
+<label class="check"><input type="checkbox" name="stars"${if (can.setsStars) " checked" else " disabled"}> ${th("marks_stars")}${if (can.setsStars && can.starsUnseen) """ <span class="muted">${h(tx("marks_stars_unseen", dst.label(env)))}</span>""" else ""}</label>$plays
 <h3>${th("marks_own")}</h3>$rules<p><button>${th("marks_look")}</button></p></form>"""))
 }
 

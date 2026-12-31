@@ -1261,6 +1261,7 @@ internal class CliParity(private val c: CliCommands) {
             changes.take(MARKS_SHOWN).forEach { x -> out.println("  ${x.s("what")} ${x.n("now")} -> ${x.n("then")}  ${x["item"]!!.jsonObject.let { t -> "${t.s("artist")} - ${t.s("title")}" }}${if (x.s("kind") == "album") " (album)" else ""}") }
             if (changes.size > MARKS_SHOWN) out.println("  and ${changes.size - MARKS_SHOWN} more")
             out.println("${b.s("name")}: ${changes.size} to write, ${r.n("same")} the same already, ${r.n("kept")} left as they are, ${r.list("missing").size} not there, ${r.list("unsure").size} unsure (not written)")
+            r["note"].str()?.let { out.println(it) }
         }
         if (!o.has("write")) return 0.also { if (changes.isNotEmpty()) out.println("Nothing was written: add --write to do it.") }
         if (changes.isEmpty()) return 0.also { if (c.asJson) print(r) }

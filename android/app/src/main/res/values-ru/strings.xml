@@ -6527,4 +6527,5 @@
     <string name="marks_empty">%1$s не показывает ни одной песни.</string>
     <string name="marks_need_two">Сначала подключите два домашних сервера: Navidrome или другой сервер Subsonic, Plex, Jellyfin. Emby тоже можно прочитать.</string>
     <string name="whats_new_26_more_marks">Звёзды можно перенести с одного домашнего сервера на другой (Navidrome, Plex, Jellyfin и другие), число прослушиваний — в Jellyfin; сначала видно, что изменится.</string>
+    <string name="marks_stars_unseen">%1$s хранит эти звёзды, но его собственные приложения их не показывают: их видят только другие приложения, которые читают оттуда оценки.</string>
 </resources>

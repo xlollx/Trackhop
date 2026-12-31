@@ -6107,4 +6107,5 @@
     <string name="marks_empty">%1$s hiç şarkı listelemiyor.</string>
     <string name="marks_need_two">Önce iki ev sunucusu bağla: Navidrome veya başka bir Subsonic sunucusu, Plex, Jellyfin. Emby de okunabilir.</string>
     <string name="whats_new_26_more_marks">Yıldızlar bir ev sunucusundan diğerine (Navidrome, Plex, Jellyfin ve diğerleri), çalma sayıları Jellyfin’e taşınabilir; önce neyin değişeceğini görürsün.</string>
+    <string name="marks_stars_unseen">%1$s bu yıldızları saklar ama kendi uygulamaları göstermez: yalnızca puanları oradan okuyan başka uygulamalar gösterir.</string>
 </resources>

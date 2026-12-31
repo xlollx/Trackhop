@@ -426,6 +426,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     // ---- stars and plays carried from or to another server (SongMarks): `UserData`, whose Rating goes from 0 to 10
 
     override val setsStars: Boolean get() = true
+    override val starsUnseen: Boolean get() = true
     override val setsPlays: Boolean get() = true
 
     private fun marked(i: JsonElement?, album: Boolean): SongMarks.Marked? = (if (album) toAlbum(i) else toTrack(i))?.let {
