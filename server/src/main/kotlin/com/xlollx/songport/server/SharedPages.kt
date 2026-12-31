@@ -354,7 +354,7 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
         """<div class="gline">${SettingsRows.icon(if (m.curator && !m.left) "star" else "person")}<span><b>${h(names[m.id])}</b><small>${h(about)}</small></span>$change</div>"""
     }, 2))
 
-    if (!curator) {
+    if (if (group.follow) !group.createdHere else !curator) {
         fun mode(key: String, name: String, on: Boolean) = """<label class="check"><input type="radio" name="mode" value="$key"${if (on) " checked" else ""}> <span><b>${th(name)}</b><br><span class="muted">${th(if (group.follow && key == "exact") "follow_exact_desc" else "${name}_desc")}</span></span></label>"""
         body.append(SettingsRows.section(tx("shared_follow_mode"), listOf("""<form method="post" action="$here" id="mode" data-now style="padding:4px 16px"><input type="hidden" name="do" value="mode">${mode("exact", "shared_mode_exact", !group.keepMine)}${mode("keep", "shared_mode_keep", group.keepMine)}<noscript><p><button>${th("save")}</button></p></noscript></form>"""), 4))
     }
