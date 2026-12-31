@@ -268,7 +268,6 @@
     <string name="web_last_run_2">última execução: %1$s</string>
     <string name="web_not_found_on">Não encontrada no %1$s.</string>
     <string name="web_unlike_these_songs">Descurtir estas %1$s músicas</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> faixas</string>
     <string name="diy_server_start_over">Começar do zero</string>
     <string name="web_this_address_does_not_answer_like">Este endereço não responde como um plugin do Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Este plugin responde em outro endereço</string>
@@ -2178,6 +2177,7 @@
     <string name="web_wanted_not_set">Ainda não configurado: uma pasta neste servidor ou o Lidarr</string>
     <string name="web_wanted_written">gravada: %1$s</string>
     <string name="web_wanted_lidarr_too">também para o Lidarr</string>
+    <string name="web_lidarr_short">Pede ao seu próprio Lidarr os álbuns que têm estas músicas, e nada mais.</string>
     <string name="web_update_the_link">Atualizar o link</string>
     <string name="web_fwatch_minute">Verificada a cada minuto.</string>
     <string name="web_fwatch_own_folder">O servidor é compartilhado: use uma pasta sua, com o mesmo nome do seu usuário, como /lists/%1$s.</string>
@@ -2185,4 +2185,9 @@
     <string name="web_event_signin_expired">Um login expirou</string>
     <string name="web_event_removals_held">Remoções aguardam a sua confirmação</string>
     <string name="web_event_songs_notfound">Músicas não são encontradas pela primeira vez</string>
+    <string name="web_prof_see">Ver o que muda</string>
+    <string name="web_prof_saved">Perfil “%1$s” salvo. Nenhuma sincronização mudou.</string>
+    <string name="web_prof_deleted">Perfil excluído. As sincronizações que o receberam mantêm suas opções.</string>
+    <string name="web_prof_needs">Dê ao perfil um nome e pelo menos uma opção.</string>
+    <string name="web_prof_yes_first">Nada mudou: este perfil só permite que as sincronizações removam músicas, e isso precisa da sua marcação.</string>
 </resources>

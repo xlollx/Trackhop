@@ -268,7 +268,6 @@
     <string name="web_last_run_2">dernière exécution : %1$s</string>
     <string name="web_not_found_on">Introuvable sur %1$s.</string>
     <string name="web_unlike_these_songs">Retirer le like de ces %1$s titres</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> titres</string>
     <string name="diy_server_start_over">Tout recommencer</string>
     <string name="web_this_address_does_not_answer_like">Cette adresse ne répond pas comme un plugin Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Ce plugin répond à une autre adresse</string>
@@ -2178,6 +2177,7 @@
     <string name="web_wanted_not_set">Pas encore configuré : un dossier de ce serveur ou Lidarr</string>
     <string name="web_wanted_written">écrite : %1$s</string>
     <string name="web_wanted_lidarr_too">aussi vers Lidarr</string>
+    <string name="web_lidarr_short">Demande à votre propre Lidarr les albums qui contiennent ces titres, et rien d\'autre.</string>
     <string name="web_update_the_link">Mettre à jour le lien</string>
     <string name="web_fwatch_minute">Regardé chaque minute.</string>
     <string name="web_fwatch_own_folder">Le serveur est partagé : utilise un dossier à toi, qui porte ton nom d\'utilisateur, par exemple /lists/%1$s.</string>
@@ -2185,4 +2185,9 @@
     <string name="web_event_signin_expired">Une connexion a expiré</string>
     <string name="web_event_removals_held">Des suppressions attendent votre confirmation</string>
     <string name="web_event_songs_notfound">Des titres sont introuvables pour la première fois</string>
+    <string name="web_prof_see">Voir ce qui change</string>
+    <string name="web_prof_saved">Profil « %1$s » enregistré. Aucune synchro n’a changé.</string>
+    <string name="web_prof_deleted">Profil supprimé. Les synchros qui l’ont reçu gardent leurs options.</string>
+    <string name="web_prof_needs">Donne au profil un nom et au moins une option.</string>
+    <string name="web_prof_yes_first">Rien n’a changé : ce profil laisse seulement les synchros retirer des titres, et il faut ta coche.</string>
 </resources>

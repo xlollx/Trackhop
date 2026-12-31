@@ -12,6 +12,7 @@ import com.xlollx.songport.providers.RatingWriter
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -29,18 +30,24 @@ class CopyRatingsTest {
         val albumRatings = HashMap<String, Int>()
         var albumReads = 0
         var refuse = false
+        /** A service that leaves the stars given there as they are, as Plex does unless told otherwise. */
+        var keeps = false
         /** What `getSong` answers: the song with its album id and rating. */
         val songInfo = HashMap<String, Track>()
         var songReads = 0
         override suspend fun song(ctx: Env, songId: String): Track? { songReads++; return songInfo[songId] }
-        override suspend fun setSongRating(ctx: Env, songId: String, stars: Int) {
+        override suspend fun setSongRating(ctx: Env, songId: String, stars: Int): Boolean {
             if (refuse) throw ProviderException("mdst: not supported")
+            if (keeps) return false
             songSets += songId to stars
+            return true
         }
         override suspend fun albumRating(ctx: Env, albumId: String): Int { albumReads++; return albumRatings[albumId] ?: 0 }
-        override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int) {
+        override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int): Boolean {
             if (refuse) throw ProviderException("mdst: not supported")
+            if (keeps) return false
             albumSets += albumId to stars
+            return true
         }
     }
 
@@ -126,6 +133,24 @@ class CopyRatingsTest {
         assertTrue(dst.songSets.isEmpty() && dst.albumSets.isEmpty())
         assertEquals(0, dst.albumReads)
         assertEquals(0, r.ratingsSet)
+    }
+
+    /** Twelve songs with other stars there, all kept: the report counts what was written, not what was asked. */
+    @Test fun starsLeftAsTheyAreAreNotCounted() = runBlocking {
+        val titles = listOf("Amber", "Birch", "Cedar", "Dune", "Ember", "Fjord", "Grove", "Heath", "Islet", "Juniper", "Kelp", "Lagoon")
+        dst.lists["t"] = titles.mapIndexedTo(mutableListOf()) { i, t -> song("k$i", t, rating = 2, albumId = "al1") }
+        dst.catalogue += dst.lists.getValue("t")
+        val file = LocalFilesProvider.importTracks(env, "Twelve", titles.map { song("", it, rating = 4, albumRating = 5) })
+        val j = SyncJob(id = "j12", name = "Twelve", source = PlaylistRef(LocalFilesProvider.id, file, file), target = PlaylistRef("mdst", "t", "t"), copyRatings = true)
+        env.store.upsertJob(j)
+        dst.keeps = true
+        val kept = SyncEngine(env).run(j)
+        assertNull(kept.error)
+        assertEquals(0, kept.ratingsSet)
+        assertFalse(kept.notes.toString(), kept.notes.any { it.startsWith("note_ratings_failed") })
+        // A service that writes them all: twelve songs and their album.
+        dst.keeps = false
+        assertEquals(13, SyncEngine(env).run(j).ratingsSet)
     }
 
     @Test fun aRefusedRatingIsANoteNotAFailure() = runBlocking {

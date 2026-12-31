@@ -61,6 +61,9 @@ Without it, the admin's.
 | `trackhop run --tag genre=metal` | Starts a group: the syncs with that tag that are turned on (with `--wait` too). `--label Gym` and `--favorite` choose the group the same way. |
 | `trackhop new <service> <playlist> <service> [<playlist>]` | Makes a sync from a playlist (or a link to a public one) to a playlist; without the second playlist, a new one is made at the first run. Options below. |
 | `trackhop edit <sync> [options]` | Changes a sync: only what you name. |
+| `trackhop sync-profiles` | The profiles for syncs: options with a name ([what they are](organise-syncs#profiles-the-same-options-for-many-syncs)). `sync-profiles show <profile>` one of them; `sync-profiles rm <profile>` deletes it, and no sync changes. |
+| `trackhop sync-profiles add <name> [options]` | Saves one, with the options of `edit`, or those of a sync you have: `--from-sync <sync>`. `sync-profiles edit <profile> [options]` changes it (`--leave <option>` takes one out). |
+| `trackhop sync-profiles apply <profile> <sync> [<sync>…]` | Copies its options onto those syncs. `--dry-run` only says what would change and on how many. Syncs that would start removing songs are named and their removals left out, unless `--allow-removals`. `trackhop new … --profile <profile>` starts a new sync from it. |
 | `trackhop enable <sync>`, `trackhop disable <sync>` | Turns a sync's schedule on or off. |
 | `trackhop continue <sync> on` (or `off`) | A sync stopped by a service's daily limit goes on by itself a few minutes after the limit renews, every day until the copy is done. `off` keeps it waiting for you. |
 | `trackhop delete <sync>` | Deletes a sync (its whole name, or its id); its playlists stay as they are. A piece of a name deletes nothing and says what to type (`--yes`: delete the one it finds). |
@@ -120,6 +123,8 @@ the command lists them and asks you to say which.
 | `trackhop review <sync> keep <n>… [--list <code>]`, `discard <n>… [--list <code>]` | A match to check is right, or wrong (then removed). |
 | `trackhop review <sync> pick <n> <track> [--list <code>]` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
 | `trackhop review <sync> replace <n> <track> [--list <code>]` | The right track for a match to check. |
+| `trackhop review <sync> pick <n> <track> <track>… --parts`, also `replace` | The two to four tracks that together are the song, in order, each in quotes. |
+| `trackhop review <sync> together <n> [--list <code>]`, `not-together <n>` | A proposal of the list: one song that is several tracks there, or the other way round. Adds them, or never proposes it again. |
 | `trackhop review <sync> restore` | Puts back what the run removed. |
 
 The choices made here (ignored, picked, kept) reach the phone too, for a sync the app handed over to
@@ -153,12 +158,15 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop rules set <name> --from <service>:<playlist>… [--minus <service>:<playlist>]…` | Makes one, or changes it: `--in any\|all`, `--artist`, `--not-artist`, `--genre`, `--year 1980-1989`, `--added-days 30`, `--explicit only\|none\|any`, `--unjudged leave\|keep`, `--order added_new`, `--limit 100`. In a sync its service is `rules`. |
 | `trackhop rules recipes` | Ready-made ones for the services you have connected (Discover Weekly less what you have, several playlists in one, the last months' likes…), each with its id and the playlists it asks for; one that cannot be used says why. |
 | `trackhop rules make <recipe> [<service>:<playlist>…] [--name <name>]` | Makes one of them. `rules show` then says what it gives. |
+| `trackhop rules likes <service> [--name <name>]` | The Liked songs of all your services in a new playlist on that one, by the day you liked them, made now and kept up to date. |
 | `trackhop ai-songs <service> [--playlist <playlist>] [--again]` | How many of your songs are by artists on the public list of AI-made music, and which ([more](ai-made-songs)). It only reads; one that was stopped goes on where it was, unless `--again`. `ai-songs show <service>` prints the last look, `ai-songs stop <service>` stops one |
 | `trackhop ai-songs remove <service> <number>…\|all [--to <playlist>\|--new <name>] [--yes]` | Takes the numbered songs out of their playlists, or moves them; without `--yes` it only says which. `ai-songs undo <service>` puts them back; `ai-songs not-ai <artist>`: the list is wrong about this artist |
 | `trackhop where <title, artist>` | Where is this song: in which of your playlists, on every service, with its place in each, other versions told apart, and the playlists that lack it. It looks in what Trackhop has read already and says when. |
 | `trackhop where <title, artist> --take-from\|--add-to <service>:<playlist> [--yes]` | Takes it out of that playlist, or adds it: the playlist is read as it is now and what would happen is said; with `--yes` it is done. |
 | `trackhop where --read-again [<service>]` | Reads your playlists again for these searches (`--wait` to wait for the end). On YouTube at most a fifth of the day's quota. |
 | `trackhop watch` | The playlists you keep an eye on, and the last look at each. `watch add <service> <playlist>` or `watch add <link>`; `watch rm <playlist>`; `watch look` looks now. |
+| `trackhop folders` | The folders of playlists [kept in sync](sync-playlists#playlists-in-folders): the last look at each and the playlists that wait for your answer (`folders yes\|no <folder>`). `folders rm <folder>` stops; `folders look` looks now. `trackhop playlists <service> --folders` shows which folder each playlist is in. |
+| `trackhop folders add <service> <folder> --to <service>` | Keeps one in sync: each playlist in it, and each one that comes to it later, gets a sync to a new playlist. `--schedule daily`, `--placing folder\|prefix\|none`. |
 | `trackhop newfrom <service> <playlist> merge --with <playlist>… --keep now\|all` | Merges playlists into a new one and keeps it up to date, every day unless `--schedule weekly`, `--every`, `--at` or `--days` say otherwise. `now`: only the songs they have at that moment; `all`: every song stays. |
 | `trackhop nolyrics [<service>]` | The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics. Nothing is changed; to add lyrics from LRCLIB, use Tools › Synced lyrics on the page. |
 | `trackhop plex signin [--pick "<server>"] [--service plex@2] [--header "Name: value"]` | Signs in to Plex without the web page: it prints a link to open on any device, waits until you approve Trackhop there, and connects your server. With several servers it asks which; `--pick` names it beforehand (needed in a script, or in `docker exec` without `-it`). |
@@ -210,7 +218,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop patterns layout <layout>` | `auto`, `artist_title`, `artist_album_title` or `custom`. |
 | `trackhop patterns try <line>` | Reads a line or a path from a file with your patterns (or with `--pattern P`, repeated): what is the artist, the album, the title. Saves nothing. |
 | `trackhop backup` | Backs up every playlist now (`--wait` to wait for the end). |
-| `trackhop news` | What came, went or was swapped in your playlists without you ([more](swapped-songs)). `news mine <notice> <song>` puts your version of a swapped song back, `news fine <notice> [<song>]` leaves it as it is and does not bring it up again. `trackhop unplayable weekly on\|off\|now` is the look that finds them. |
+| `trackhop news` | What came, went or was swapped in your playlists without you ([more](swapped-songs)). `news mine <notice> <song>` puts your version of a swapped song back, `news fine <notice> [<song>]` leaves it as it is and does not bring it up again. `news yes <notice> [<song>]` and `news no <notice> [<song>]` answer about songs that play again ([more](unplayable-tracks)). `trackhop unplayable weekly on\|off\|now` is the look that finds them, `trackhop unplayable again on\|off` the one for songs that play again. |
 | `trackhop timemachine` | The playlists whose earlier versions are known, noted as syncs and backups read them. `timemachine keep 0\|30\|90\|365`: for how many days (0: off, and deletes them). |
 | `trackhop timemachine show <service> <playlist> [<version>] [--compare now\|<version>]` | A playlist's versions; one version's songs; with `--compare`, what left and what came since. |
 | `trackhop timemachine restore <service> <playlist> <version> missing\|copy\|exact` | The way back: `missing` adds the songs that left, `copy` makes a new private playlist as it was, `exact` makes the playlist itself what it was (`--wait` to wait for the end, `--pause` to turn off first the scheduled syncs that would undo it). `timemachine forget <service> <playlist>` deletes its versions. |
@@ -310,6 +318,7 @@ tools allow:
 | `list_syncs`, `get_sync` | The syncs, their schedule, labels and tags, and their last results; `list_syncs` can list only those with a tag, a label or a star |
 | `run_sync`, `run_all_syncs`, `run_syncs_by_tag` | Run one, all those turned on, or a group: "sync the playlists tagged gym" (by tag, label or star; optionally waiting for the result). `run_sync` can confirm the removals a run held back (`confirm_removals`) |
 | `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, matching rules, order, ratings, colour, label, tags, star, two-way), move it in the list |
+| `list_sync_profiles`, `save_sync_profile`, `delete_sync_profile`, `apply_sync_profile` | Options with a name, to copy onto one or many syncs: it first says what would change, and what would start removing songs waits for your yes |
 | `set_sync_continues` | Whether a sync stopped by a service's daily limit goes on by itself |
 | `set_sync_enabled`, `stop_sync`, `pause_sync`, `resume_sync` | Turn a sync's schedule on or off; stop, pause or resume a run |
 | `stop_multi_sync`, `stop_all_syncs` | Stop the whole run of a multi sync, or every sync |
@@ -324,6 +333,7 @@ tools allow:
 | `where_is_song` | In which of your playlists a song is, on every service, and which ones lack it |
 | `remove_song_from_playlist`, `add_song_where_missing` | Takes that song out of one playlist, or adds it to one; first it says what would happen, then does it when you confirm |
 | `list_watched_playlists`, `watch_playlist`, `stop_watching_playlist` | The playlists you keep an eye on: what came and went, once a day |
+| `list_kept_folders`, `keep_folder_in_sync`, `answer_folder_playlists`, `stop_keeping_folder` | Folders of playlists kept in sync: a playlist added to one later gets its sync too |
 | `create_playlist`, `add_tracks` | A new playlist; tracks found and added ("Artist - Title", a link, an id) |
 | `find_duplicates`, `find_untagged_songs`, `export_playlist` | A playlist's duplicates; the songs on your own server without MusicBrainz tags; a playlist as a file's text |
 | `find_new_releases` | The new albums, EPs and singles of a playlist's artists (7, 30 or 90 days, and what is announced) |

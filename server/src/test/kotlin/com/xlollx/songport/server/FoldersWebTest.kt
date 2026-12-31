@@ -1,0 +1,245 @@
+package com.xlollx.songport.server
+
+import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistFolder
+import com.xlollx.songport.model.Schedule
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.FolderPlacing
+import com.xlollx.songport.sync.FolderSyncs
+import com.xlollx.songport.sync.PlaylistNotices
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.PrintStream
+import java.net.URI
+import java.net.URLEncoder
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.util.Base64
+
+/** Folders of playlists on Desktop and Docker: where playlists are ticked, the folders kept in sync, and the same from the API, the command line and MCP. */
+class FoldersWebTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private lateinit var data: File
+    private lateinit var env: ServerEnv
+    private lateinit var runner: Runner
+    private lateinit var server: HttpServer
+    private lateinit var base: String
+    private lateinit var token: String
+    private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
+    private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
+    private val rock = PlaylistFolder("f1", "Rock & roll")
+    private val nineties = PlaylistFolder("f2", "90s")
+
+    /** A service in memory, with folders. */
+    private class Shelf(override val serviceId: String, private val makes: Boolean) : MusicProvider {
+        val lists = LinkedHashMap<String, MutableList<Track>>()
+        val folders = LinkedHashMap<String, List<PlaylistFolder>>()
+        val madeIn = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
+        override val displayName = serviceId.uppercase()
+        override val brandColor = 0xFF888888
+        override val noteName = ""
+        override val requiresAuth = false
+        override val searchParallelism = 1
+        override val readsFolders get() = true
+        override val makesFolders get() = makes
+        override fun isConfigured(ctx: Env) = true
+        override fun isConnected(ctx: Env) = true
+        override fun accountName(ctx: Env) = "tester"
+        override fun startAuth(ctx: Env) {}
+        override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
+        override fun disconnect(ctx: Env) {}
+        override suspend fun playlistFolders(ctx: Env) = MusicProvider.FolderMap(folders.toMap())
+        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, "List $id", t.size) } }
+        override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = synchronized(lists) { lists[playlistId]?.toList() } ?: emptyList()
+        override suspend fun search(ctx: Env, track: Track): List<Track> = listOf(track.copy(id = "$serviceId-${track.id}"))
+        override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; madeIn[name] = MusicProvider.folderToMakeIn(); return Playlist(name, name, 0) }
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks } }
+        override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) = error("nothing is removed")
+    }
+
+    private val from = Shelf("shelf", makes = false)
+    private val maker = Shelf("maker", makes = true)
+    private val plain = Shelf("plainer", makes = false)
+
+    private fun put(id: String, vararg path: PlaylistFolder) { from.lists[id] = mutableListOf(Track("t$id", "Song $id", listOf("Band"))); if (path.isNotEmpty()) from.folders[id] = path.toList() }
+
+    @Before fun start() {
+        installServerConnectors()
+        // Among the connectors, not beside them: the pages list only those.
+        Providers.install(emptyList(), listOf(LocalFilesProvider, from, maker, plain))
+        LocalKey.reset()
+        data = tmp.newFolder("data")
+        env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
+        env.store.updateSettings { it.copy(connectors = listOf("csv", "shelf", "maker", "plainer"), connectorsInit = true) }
+        runner = Runner(env)
+        server = Web(env, runner, Auth(env), "sekret", "test").start(0)
+        base = "http://127.0.0.1:${server.address.port}"
+        token = Api.newToken(env)
+        LocalKey.write(data, server.address.port)
+        put("a", rock); put("b", rock); put("c", rock, nineties); put("top")
+    }
+
+    @After fun stop() {
+        server.stop(0); runner.stop(); LocalKey.reset()
+        installServerConnectors()
+    }
+
+    private fun get(path: String): String = client.send(HttpRequest.newBuilder(URI(base + path)).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).also { assertEquals(path, 200, it.statusCode()) }.body()
+    private fun post(path: String, vararg form: Pair<String, String>): String = client.send(
+        HttpRequest.newBuilder(URI(base + path)).header("Authorization", auth).header("Content-Type", "application/x-www-form-urlencoded").header("Origin", base)
+            .POST(HttpRequest.BodyPublishers.ofString(form.joinToString("&") { (k, v) -> "$k=" + URLEncoder.encode(v, "UTF-8") })).build(), HttpResponse.BodyHandlers.ofString(),
+    ).let { r -> r.headers().firstValue("Location").orElse(r.body()) }
+
+    private fun api(method: String, path: String, body: String? = null, code: Int = 200): JsonElement {
+        val r = client.send(
+            HttpRequest.newBuilder(URI("$base/api/v1/$path")).header("Authorization", "Bearer $token").header("Content-Type", "application/json")
+                .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals("$method $path: ${r.body()}", code, r.statusCode())
+        return Json.parseToJsonElement(r.body())
+    }
+
+    private fun cli(vararg args: String): String {
+        val out = ByteArrayOutputStream()
+        val code = Cli.run(args.toList(), emptyMap(), PrintStream(out, true, "UTF-8"), PrintStream(out, true, "UTF-8")) { data }
+        assertEquals(args.joinToString(" ") + ": " + out.toString("UTF-8"), 0, code)
+        return out.toString("UTF-8")
+    }
+
+    private fun jobs(): Map<String?, SyncJob> = env.store.data.jobs.associateBy { it.source.playlistId }
+    private fun settled() { val until = System.currentTimeMillis() + 30_000; while (env.store.data.jobs.any { runner.isRunning(it.id) || it.lastReportId == null } && System.currentTimeMillis() < until) Thread.sleep(50) }
+
+    @Test fun theFoldersAreHeadingsWithTheirOwnTick() {
+        val html = get("/playlists/shelf")
+        assertTrue(html, """name="f" value="f1"""" in html && """name="f" value="f2"""" in html)
+        for (s in listOf("Rock &amp; roll</b>", "</span>90s</b>", "Put them in folders with the same names", "Write the folder before the name", "Rock &amp; roll / List a", "Keep the folder in sync")) assertTrue(s, s in html)
+        assertFalse("the prefix is off", """name="folderprefix" checked""" in html)
+        assertFalse("nor is anything kept before the tick", """name="followfolders" checked""" in html)
+        assertTrue("a row says its folders to the script", """data-of="f1 f2"""" in html)
+        val one = get("/playlists/shelf?folder=f2")
+        assertTrue("List c" in one && "List a" !in one && "List top" !in one && """value="f1"""" !in one)
+        // Without folders the page is as it was.
+        from.folders.clear()
+        assertFalse(get("/playlists/shelf").let { """name="f"""" in it || "infolders" in it || "data-of" in it })
+    }
+
+    @Test fun aFolderTickedIsAllOfItsPlaylistsAndTheCopiesGoInFolders() {
+        post("/playlists/shelf/transfer", "f" to "f1", "to" to "maker", "infolders" to "on")
+        settled()
+        assertEquals(setOf("a", "b", "c"), jobs().keys)
+        assertEquals(mapOf("List a" to listOf("Rock & roll"), "List b" to listOf("Rock & roll"), "List c" to listOf("Rock & roll", "90s")), maker.madeIn.toMap())
+        assertTrue("not kept unless asked", FolderSyncs.list(env).isEmpty())
+        assertTrue(jobs().values.all { it.schedule == Schedule.MANUAL })
+    }
+
+    @Test fun whereNoFolderCanBeMadeTheNameSaysItOnlyWhenAsked() {
+        post("/playlists/shelf/transfer", "p" to "c", "to" to "plainer", "infolders" to "on")
+        assertEquals("List c", jobs()["c"]!!.target.playlistName)
+        post("/playlists/shelf/transfer", "p" to "b", "p" to "top", "to" to "maker", "infolders" to "on", "folderprefix" to "on")
+        assertEquals("Rock & roll / List b", jobs()["b"]!!.target.playlistName)
+        assertTrue(jobs()["b"]!!.target.folders.isEmpty())
+        assertEquals("List top", jobs()["top"]!!.target.playlistName)
+        settled()
+    }
+
+    @Test fun aFolderKeptInSyncGivesTheNextPlaylistItsSyncAndItIsOnThePage() {
+        post("/playlists/shelf/transfer", "f" to "f1", "f" to "f2", "to" to "maker", "infolders" to "on", "followfolders" to "on")
+        val k = FolderSyncs.list(env).single()
+        assertEquals("the one inside comes with it", "f1" to FolderPlacing.FOLDER, k.folderId to k.placing)
+        assertTrue("kept means every day", jobs().values.all { it.schedule == Schedule.DAILY })
+        assertTrue("kept in sync" in get("/playlists/shelf"))
+        put("d", rock, nineties)
+        val task = post(PlaylistNews.PATH, "action" to "folderlook")
+        assertTrue(task, task.startsWith("/tools/task/"))
+        val until = System.currentTimeMillis() + 30_000
+        while (PlaylistNotices.entries(env).none { it.kind == PlaylistNotices.Kind.FOLDER } && System.currentTimeMillis() < until) Thread.sleep(50)
+        assertEquals(listOf("Rock & roll", "90s"), jobs()["d"]!!.target.folders)
+        assertNull(jobs()["d"]!!.target.playlistId.takeIf { it != null && it != "List d" })
+        val page = get(PlaylistNews.PATH)
+        for (s in listOf("Folders kept in sync", "New playlists in your folders", "1 new playlist, with a sync of its own", "List d", "SHELF → MAKER")) assertTrue(s, s in page)
+        post(PlaylistNews.PATH, "action" to "folderstop", "folder" to k.id)
+        assertTrue(FolderSyncs.list(env).isEmpty())
+        assertEquals("its syncs stay", 4, jobs().size)
+        settled()
+    }
+
+    @Test fun manyAtOnceWaitForAnAnswer() {
+        val made = api("POST", "folders", """{"service":"shelf","folder":"rock & roll","to":"maker"}""", 201).jsonObject
+        assertEquals(3, made["syncs"]!!.jsonArray.size)
+        assertEquals("folder", made["placing"]!!.jsonPrimitive.content)
+        settled()
+        (1..11).forEach { put("n$it", rock) }
+        val id = made["id"]!!.jsonPrimitive.content
+        api("POST", "folders/look", code = 202)
+        val until = System.currentTimeMillis() + 30_000
+        while (PlaylistNotices.entries(env).none { it.kind == PlaylistNotices.Kind.FOLDER_ASK } && System.currentTimeMillis() < until) Thread.sleep(50)
+        assertEquals("none was started", 3, jobs().size)
+        assertEquals(11, api("GET", "folders").jsonObject["folders"]!!.jsonArray.single().jsonObject["waiting"]!!.jsonArray.size)
+        val page = get(PlaylistNews.PATH)
+        for (s in listOf("New playlists that wait for you", "Sync them", "Leave them alone", "11 new playlists wait for your answer")) assertTrue(s, s in page)
+        assertTrue("the answers stay in sight", "and 6 more</summary>" in page && page.indexOf("List n5") < page.indexOf("and 6 more</summary>") && page.indexOf("List n6") > page.indexOf("and 6 more</summary>"))
+        assertTrue("the switches come last", page.indexOf("Folders kept in sync</h2>") < page.indexOf("<h2>Notifications</h2>"))
+        assertTrue("11 new playlists wait" in cli("folders"))
+        // Two wait on one page: no is for good, yes makes them.
+        api("POST", "folders/$id/answer", """{"answer":"maybe"}""", 400)
+        assertEquals(11, api("POST", "folders/$id/answer", """{"answer":"yes"}""").jsonObject["syncs"]!!.jsonArray.size)
+        assertEquals(14, jobs().size)
+        assertTrue(PlaylistNotices.entries(env).none { it.kind == PlaylistNotices.Kind.FOLDER_ASK })
+        settled()
+    }
+
+    @Test fun theCommandLineSaysTheFoldersAndKeepsOne() {
+        cli("playlists", "shelf", "--folders").let { assertTrue(it, "Rock & roll / 90s / List c" in it) }
+        assertTrue("List c" in cli("playlists", "shelf") && "Rock" !in cli("playlists", "shelf"))
+        assertTrue("3 syncs made" in cli("folders", "add", "shelf", "Rock & roll", "--to", "plainer", "--placing", "prefix", "--schedule", "weekly"))
+        assertEquals(setOf("Rock & roll / List a", "Rock & roll / List b", "Rock & roll / 90s / List c"), jobs().values.mapTo(HashSet()) { it.target.playlistName })
+        assertTrue(jobs().values.all { it.schedule == Schedule.WEEKLY })
+        assertTrue("Rock & roll [shelf] -> plainer" in cli("folders"))
+        cli("folders", "rm", "Rock & roll")
+        assertTrue("No folder" in cli("folders"))
+        settled()
+    }
+
+    @Test fun theApiSaysTheFoldersOnlyWhenAskedAndRefusesWhatItCannotKeep() {
+        assertTrue(api("GET", "services/shelf/playlists").jsonArray.none { "folders" in it.jsonObject })
+        val c = api("GET", "services/shelf/playlists?folders=1").jsonArray.first { it.jsonObject["id"]!!.jsonPrimitive.content == "c" }.jsonObject
+        assertEquals(listOf("f1", "f2"), c["folders"]!!.jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content })
+        api("POST", "folders", """{"service":"shelf","folder":"none such","to":"maker"}""", 400)
+        api("POST", "folders", """{"service":"shelf","folder":"f1","to":"shelf"}""", 400)
+        api("POST", "folders", """{"service":"csv","folder":"f1","to":"maker"}""", 400)
+        api("DELETE", "folders/nothing", code = 404)
+        assertTrue(FolderSyncs.list(env).isEmpty() && env.store.data.jobs.isEmpty())
+    }
+
+    @Test fun aPickerShowsAFolderAtATimeAndFindsByItsName() {
+        val all = get("/syncs/new/pick?pick=src&svc=shelf")
+        assertTrue(all, "Rock &amp; roll / 90s · 1" in all && """name="fold" value="f1"""" in all)
+        val one = get("/syncs/new/pick?pick=src&svc=shelf&fold=f2")
+        assertTrue("List c" in one && "List top" !in one)
+        val found = get("/syncs/new/pick?pick=src&svc=shelf&q=90s")
+        assertTrue("List c" in found && "List a" !in found)
+        assertFalse("where it goes needs none", "Rock" in get("/syncs/new/pick?pick=dst&svc=maker"))
+    }
+}
