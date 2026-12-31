@@ -1886,7 +1886,6 @@
     <string name="web_playlists_links_and_search_from">웹의 플레이리스트, 링크, 검색.</string>
     <string name="web_none_installed">설치된 것 없음.</string>
     <string name="web_installed">%1$s개 설치됨.</string>
-    <string name="web_trackhop_community">Trackhop 커뮤니티</string>
     <string name="web_sonic_mixes_and_journeys_from_your">내 Plex 서버의 소리 믹스와 여정</string>
     <string name="web_songs_that_sound_like_one_you">Plex 서버의 소리 분석으로 고른 곡과 비슷하게 들리는 곡이나 한 곡에서 다른 곡으로 가는 여정을 만듭니다. 플레이리스트를 서버 사용자에게 복사할 수도 있습니다.</string>
     <string name="web_connect_a_plex_server_first">먼저 Plex 서버를 연결하세요(서비스).</string>

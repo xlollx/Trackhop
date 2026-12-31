@@ -5956,6 +5956,8 @@
     <string name="ai_songs_look_again">Prima controlla le playlist.</string>
     <string name="ai_songs_not_moved">Nessun brano è entrato nell\'altra playlist, quindi non ne è stato rimosso nessuno.</string>
     <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
+    <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
+    <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
     <string name="notify_event_hopback">L\'Hopback del mese scorso si può fare (solo con l\'avviso mensile acceso)</string>
     <string name="hopback_notice_title">Ricordami il mio Hopback ogni mese</string>
     <string name="hopback_notice_note">Un avviso nei primi giorni del mese, quando si può fare l\'Hopback del mese scorso. Non viene letto nulla finché non lo fai.</string>

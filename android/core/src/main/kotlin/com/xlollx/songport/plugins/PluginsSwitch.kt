@@ -12,12 +12,23 @@ import com.xlollx.songport.community.CommunityServer
 object PluginsSwitch {
     const val ON = false
 
+    /**
+     * The store builds too (Google Play, AppGallery, the Microsoft Store's package)? They read a list of their own
+     * (`index-play.json`), and no plugin is in it yet: they would show a page with nothing to add.
+     */
+    const val STORES = false
+
+    /** Whether this is one of those builds: said once, at the start (SongportApp, installServerConnectors). */
+    @Volatile var storeBuild = false
+
     /** Tests only (the app's and the server's set it by reflection): shown or hidden whatever the build; null: as the build has it. */
     @Volatile internal var force: Boolean? = null
 
     private val keys by lazy { PluginRegistry.keys().size }
 
-    val shown: Boolean get() = shown(ON, { keys }) { CommunityServer.target.configured }
+    val shown: Boolean get() = shown(here(ON, storeBuild), { keys }) { CommunityServer.target.configured }
+
+    internal fun here(on: Boolean, storeBuild: Boolean): Boolean = on && (STORES || !storeBuild)
 
     /** [community]: the plugin built into Trackhop has its database, and needs no list. Neither is looked at while [on] is false. */
     internal inline fun shown(on: Boolean, keys: () -> Int, community: () -> Boolean): Boolean = force ?: (on && (keys() > 0 || community()))

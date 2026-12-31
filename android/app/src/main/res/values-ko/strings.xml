@@ -5766,6 +5766,8 @@
     <string name="ai_songs_look_again">먼저 플레이리스트를 확인하세요.</string>
     <string name="ai_songs_not_moved">다른 플레이리스트에 추가된 곡이 없어 아무것도 삭제하지 않았습니다.</string>
     <string name="whats_new_26_more_ai_songs">AI로 만든 곡: 공개된 AI 음악 목록에 있는 아티스트의 곡이 얼마나 있는지.</string>
+    <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
+    <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
     <string name="notify_event_hopback">지난달 Hopback을 만들 수 있음(매월 알림을 켰을 때만)</string>
     <string name="hopback_notice_title">매월 내 Hopback 알려주기</string>
     <string name="hopback_notice_note">매월 초 한 번, 지난달 Hopback을 만들 수 있을 때 알려줍니다. 만들기 전까지는 아무것도 읽지 않습니다.</string>

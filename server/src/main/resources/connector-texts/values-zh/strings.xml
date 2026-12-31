@@ -1886,7 +1886,6 @@
     <string name="web_playlists_links_and_search_from">来自网络来源的歌单、链接和搜索。</string>
     <string name="web_none_installed">未安装。</string>
     <string name="web_installed">已安装 %1$s 个。</string>
-    <string name="web_trackhop_community">Trackhop 社区</string>
     <string name="web_sonic_mixes_and_journeys_from_your">来自你 Plex 服务器的音色混音与旅程</string>
     <string name="web_songs_that_sound_like_one_you">根据 Plex 服务器的声音分析，找出与所选歌曲听感相似的歌，或从一首歌到另一首歌的旅程。还可将歌单复制给服务器的某个用户。</string>
     <string name="web_connect_a_plex_server_first">请先连接 Plex 服务器（服务）。</string>

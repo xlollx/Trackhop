@@ -5962,6 +5962,8 @@
     <string name="ai_songs_look_again">Primero comprueba las listas.</string>
     <string name="ai_songs_not_moved">No se pudo añadir ninguna canción a la otra lista, así que no se quitó ninguna.</string>
     <string name="whats_new_26_more_ai_songs">Canciones hechas con IA: cuántas de tus canciones son de artistas de una lista pública de música IA.</string>
+    <string name="plugins26_list_unreachable">No se puede acceder a la lista de plugins. Comprueba la conexión y actualiza.</string>
+    <string name="plugins26_list_refused">Lo que se ha recibido no es una lista válida de plugins de Trackhop, así que no se usa. Inténtalo más tarde.</string>
     <string name="notify_event_hopback">Ya puedes hacer el Hopback del mes pasado (solo con el aviso mensual activado)</string>
     <string name="hopback_notice_title">Recuérdame mi Hopback cada mes</string>
     <string name="hopback_notice_note">Un aviso en los primeros días del mes, cuando ya puedes hacer el Hopback del mes pasado. No se lee nada hasta que lo haces.</string>

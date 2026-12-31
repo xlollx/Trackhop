@@ -6355,6 +6355,8 @@
     <string name="ai_songs_look_again">Najpierw sprawdź playlisty.</string>
     <string name="ai_songs_not_moved">Żadnego utworu nie udało się dodać do drugiej playlisty, więc żadnego nie usunięto.</string>
     <string name="whats_new_26_more_ai_songs">Utwory stworzone przez AI: ile Twoich utworów jest od artystów z publicznej listy muzyki AI.</string>
+    <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
+    <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
     <string name="notify_event_hopback">Można zrobić Hopback z zeszłego miesiąca (tylko przy włączonym powiadomieniu miesięcznym)</string>
     <string name="hopback_notice_title">Przypominaj mi co miesiąc o moim Hopback</string>
     <string name="hopback_notice_note">Jedno powiadomienie w pierwszych dniach miesiąca, gdy można zrobić Hopback z zeszłego. Nic nie jest czytane, dopóki go nie zrobisz.</string>

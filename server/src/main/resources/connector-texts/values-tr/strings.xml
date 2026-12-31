@@ -1886,7 +1886,6 @@
     <string name="web_playlists_links_and_search_from">Web\'deki kaynaklardan liste, bağlantı ve arama.</string>
     <string name="web_none_installed">Kurulu yok.</string>
     <string name="web_installed">%1$s kurulu.</string>
-    <string name="web_trackhop_community">Trackhop Topluluğu</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Plex sunucunuzdan sonik karışımlar ve yolculuklar</string>
     <string name="web_songs_that_sound_like_one_you">Plex sunucunuzun ses analizinden, seçtiğinize benzeyen şarkılar ya da bir şarkıdan diğerine yolculuk. Ayrıca: listeyi sunucudaki bir kullanıcıya kopyalama.</string>
     <string name="web_connect_a_plex_server_first">Önce bir Plex sunucusu bağlayın (Hizmetler).</string>

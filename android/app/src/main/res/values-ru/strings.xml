@@ -6353,6 +6353,8 @@
     <string name="ai_songs_look_again">Сначала проверьте плейлисты.</string>
     <string name="ai_songs_not_moved">Ни одну песню не удалось добавить в другой плейлист, поэтому ни одна не удалена.</string>
     <string name="whats_new_26_more_ai_songs">Песни, созданные ИИ: сколько ваших песен принадлежит исполнителям из открытого списка ИИ-музыки.</string>
+    <string name="plugins26_list_unreachable">Список плагинов недоступен. Проверь подключение и обнови.</string>
+    <string name="plugins26_list_refused">Полученный файл не является действительным списком плагинов Trackhop, поэтому он не используется. Попробуй позже.</string>
     <string name="notify_event_hopback">Можно сделать Hopback за прошлый месяц (только если включено ежемесячное уведомление)</string>
     <string name="hopback_notice_title">Напоминать о Hopback каждый месяц</string>
     <string name="hopback_notice_note">Одно уведомление в первые дни месяца, когда можно сделать Hopback за прошлый. До этого ничего не читается.</string>

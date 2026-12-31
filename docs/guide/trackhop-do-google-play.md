@@ -14,7 +14,7 @@ O Trackhop do Google Play usa só as interfaces oficiais dos serviços. Algumas 
 
 ## Antes de começar
 
-O login rápido usa as mesmas interfaces web dos players dos serviços, não as APIs oficiais. Isso vai contra os termos de uso desses serviços, pode parar de funcionar quando um serviço muda algo e, no pior caso, um serviço pode restringir a conta com que você entra. A senha é digitada só na página do serviço e nunca é guardada. Mais detalhes: [Connector plugins](/plugins) (em inglês).
+O login rápido usa as mesmas interfaces web dos players dos serviços, não as APIs oficiais. Isso vai contra os termos de uso desses serviços, pode parar de funcionar quando um serviço muda algo e, no pior caso, um serviço pode restringir a conta com que você entra. A senha é digitada só na página do serviço e nunca é guardada. Mais detalhes: [Connector plugins](/plugin-interface) (em inglês).
 
 ## 1. Baixe
 

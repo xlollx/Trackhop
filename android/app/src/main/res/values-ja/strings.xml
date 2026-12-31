@@ -5767,6 +5767,8 @@
     <string name="ai_songs_look_again">先にプレイリストを確認してください。</string>
     <string name="ai_songs_not_moved">他のプレイリストに追加できた曲がないため、何も削除していません。</string>
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
+    <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
+    <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
     <string name="notify_event_hopback">先月の Hopback を作れるお知らせ（毎月のお知らせがオンのときだけ）</string>
     <string name="hopback_notice_title">毎月 Hopback を知らせる</string>
     <string name="hopback_notice_note">月の初めに一度だけ、先月の Hopback を作れることをお知らせします。作るまで何も読み込みません。</string>
