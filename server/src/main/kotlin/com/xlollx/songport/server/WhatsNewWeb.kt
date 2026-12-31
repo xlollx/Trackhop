@@ -14,19 +14,26 @@ internal object WhatsNew {
     private const val MAX_SHOWN = 3
     private const val KEY = "whatsNew"
 
-    /** A highlight: its icon in [color] (the app's JobColor), the texts "whats_new_[key]_title" and "_body", and [more] lines. [own]: not where only the official connectors are. */
-    class Item(val icon: String, val color: String, val key: String, val more: List<String> = emptyList(), val own: Boolean = false)
+    /** A highlight: its icon in [color] (the app's JobColor), the texts "whats_new_[key]_title" and "_body", and with [more] all the release's short lines ("whats_new_26_more_…"). [own]: not where only the official connectors are. */
+    class Item(val icon: String, val color: String, val key: String, val more: Boolean = false, val own: Boolean = false)
     class Release(val version: String, val items: List<Item>)
 
-    /** Newest first; from 2.6, the first the server shows. What is said of the app's screens alone is left out ("whats_new_26_more_titles"). */
+    /** Newest first; from 2.6, the first the server shows. What is said of the app's screens alone is left out ([APP_ONLY]). */
     val releases = listOf(
         Release("2.6", listOf(
             Item("checklist", "yellow", "26_match"), Item("sync", "purple", "26_multi"), Item("swap_horiz", "red", "26_swapped"), Item("filter_list", "teal", "26_rules"),
             Item("search", "blue", "26_finder"), Item("history", "green", "26_changed"),
-            Item("auto_awesome", "orange", "26_small", listOf("whats_new_26_more_replaced", "whats_new_26_more_file", "whats_new_26_more_watch", "whats_new_26_more_off")),
+            Item("auto_awesome", "orange", "26_small", more = true),
             Item("library_music", "yellow", "26_apps", own = true), Item("devices", "green", "26_browser", own = true),
         )),
     )
+    private val APP_ONLY = setOf("whats_new_26_more_titles")
+    /** Services whose connection is not an official one: not where only those are. */
+    private val OWN = setOf("whats_new_26_more_anghami")
+
+    /** The short lines of [item]'s release, all those the app has: one added there is told here too. */
+    fun more(item: Item): List<String> = if (!item.more) emptyList() else "whats_new_${item.key.substringBefore('_')}_more_".let { start -> Strings.english.names.filter { it.startsWith(start) && it !in APP_ONLY && (it !in OWN || !ServerPlugins.storeRules) } }
+
     val newest: String get() = releases.first().version
 
     /** The app's JobColor, light and dark: the light one a third darker, so that it reads on its own pale tile. */
@@ -48,7 +55,7 @@ internal object WhatsNew {
     /** [shown]'s highlights, each release under its name when there are several. */
     fun rows(shown: List<Release>): String = shown.joinToString("") { r ->
         (if (shown.size > 1) "<h3>${th("whats_new_release", r.version)}</h3>" else "") + r.items.filter { !it.own || !ServerPlugins.storeRules }.joinToString("") { i ->
-            val lines = (listOf("whats_new_${i.key}_body") + i.more).flatMap { tx(it).lines() }.filter { it.isNotBlank() }
+            val lines = (listOf("whats_new_${i.key}_body") + more(i)).flatMap { tx(it).lines() }.filter { it.isNotBlank() }
             """<div class="wn-r"><span class="wn-i wn-${i.color}">${icon(i.icon)}</span><div><b>${th("whats_new_${i.key}_title")}</b><p>${lines.joinToString("<br>") { h(it.trim()) }}</p></div></div>"""
         }
     }
