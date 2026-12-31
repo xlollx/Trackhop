@@ -17,6 +17,7 @@ import com.xlollx.songport.sync.PlaylistFolders
 import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.PublicProfile
 import com.xlollx.songport.sync.PublicProfiles
+import com.xlollx.songport.sync.WholeAccount
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -32,6 +33,7 @@ internal object FoldersServer {
         put("id", k.id); put("kind", k.kind.name.lowercase()); put("service", k.provider); put("folder", k.folderId); put("name", k.name); put("to", k.target)
         put("schedule", k.schedule.name.lowercase()); put("placing", k.placing.name.lowercase()); put("since", k.since); put("lastLook", l?.at ?: 0)
         put("waiting", JsonArray(l?.waiting.orEmpty().map { w -> buildJsonObject { put("id", w.id); put("name", w.name) } }))
+        if (k.kind == KeptKind.ACCOUNT) { put("removals", k.removals); put("made", k.made.size) }
         if (l != null && l.failing > 0) { put("failingSince", l.failing); put("why", l.why) }
     }
 
@@ -53,6 +55,14 @@ internal object FoldersServer {
 
     /** Where the copies go and how, as the API was asked: by default every day, and in folders where the service can make them. */
     private class Ways(val to: MusicProvider, val every: Schedule, val placing: FolderPlacing)
+
+    /** All of an account, from the API: what the page does with its button. */
+    suspend fun account(web: Web, from: String?, to: String?, schedule: String?, placing: String?, removals: Boolean): Pair<KeptFolder, List<SyncJob>> {
+        val (p, dst) = web.wholeServices(from, to)
+        val w = ways(web, p, dst.id, schedule, placing)
+        val (kept, jobs) = WholeAccount.start(web.env, p, dst, WholeAccount.plan(web.env, p, dst), w.every, w.placing, removals) ?: no(web.env.text("folder_full", FolderSyncs.MAX))
+        return kept to start(web, jobs)
+    }
 
     private fun ways(web: Web, from: MusicProvider, to: String?, schedule: String?, placing: String?): Ways {
         val dst = to?.let { Providers.byId(it) }?.takeIf { web.usable(it) && it.canWrite && it.canCreatePlaylists && it.id != from.id } ?: no(tx("web_pick_a_service_that_can_create"))
@@ -182,7 +192,7 @@ internal fun Web.foldersCard(): String {
     for (k in all) {
         val l = looks[k.id]
         val how = when { l == null -> ""; l.failing > 0 -> " · " + env.text("watch_failing", Html.date(l.failing), l.why); l.at > 0 -> " · " + env.text("watch_last", Html.date(l.at)); else -> "" }
-        body.append("""<div class="card row"><div class="who">${logo(k.provider, 32)}<div><b>${h(k.name)}</b><br><span class="muted">${h(label(k.provider))} → ${h(label(k.target))}${h(how)}</span></div></div>${Html.postButton(PlaylistNews.PATH, env.text("folder_stop"), "secondary", mapOf("action" to "folderstop", "folder" to k.id))}</div>""")
+        body.append("""<div class="card row"><div class="who">${logo(k.provider, 32)}<div><b>${h(if (k.kind == KeptKind.ACCOUNT) env.text("whole_title") else k.name)}</b><br><span class="muted">${h(label(k.provider))} → ${h(label(k.target))}${h(how)}</span></div></div>${Html.postButton(PlaylistNews.PATH, env.text("folder_stop"), "secondary", mapOf("action" to "folderstop", "folder" to k.id))}${if (k.kind == KeptKind.ACCOUNT) wholeStop(k) else ""}</div>""")
     }
     return body.append("<p>${Html.postButton(PlaylistNews.PATH, env.text("watch_look"), "secondary", mapOf("action" to "folderlook"))}</p>").toString()
 }
@@ -197,13 +207,14 @@ internal fun Web.folderPost(r: Web.Req): Boolean {
             if (made > 0) env.plural("folder_new", made, made) else ""
         })
         "folderstop" -> { val name = FolderSyncs.of(env, id)?.name; FolderSyncs.stop(env, id); answer(Result.success(name?.let { env.text("folder_stopped", it) }.orEmpty())) }
+        "wholeback" -> wholeBack(r)
         "folderlook" -> { val t = FoldersServer.look(this); redirect(r.ex, if (t == null) PlaylistNews.PATH else "/tools/task/${q(t.id)}") }
         else -> return false
     }
     return true
 }
 
-/** GET/POST /folders, GET /folders/profile, POST /folders/look, POST /folders/{folder}/answer, DELETE /folders/{folder}. False for any other call. */
+/** GET/POST /folders, GET /folders/profile and /folders/account, POST /folders/{folder}/takeback, POST /folders/look, POST /folders/{folder}/answer, DELETE /folders/{folder}. False for any other call. */
 internal fun Web.apiFolders(method: String, rest: List<String>, query: Map<String, String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     if (rest.firstOrNull() != "folders") return false
     fun none() = error(404, "Not one of the folders kept in sync: see GET /api/v1/folders.")
@@ -213,9 +224,10 @@ internal fun Web.apiFolders(method: String, rest: List<String>, query: Map<Strin
             json(200, buildJsonObject { put("most", FolderSyncs.MAX); put("folders", JsonArray(FolderSyncs.list(env).map { FoldersServer.json(it, looks[it.id]) })) })
         }
         rest.size == 1 && method == "POST" -> {
-            val b = body() ?: return true.also { error(400, "Send JSON: {\"service\", \"folder\", \"to\"} or {\"link\", \"to\"}.") }
+            val b = body() ?: return true.also { error(400, "Send JSON: {\"service\", \"folder\", \"to\"} or {\"link\", \"to\"} or {\"account\", \"to\"}.") }
             val link = b.text("link")
-            runCatching { runBlocking { if (!link.isNullOrBlank()) FoldersServer.follow(this@apiFolders, link, b.text("to"), b.text("schedule"), b.text("placing")) else FoldersServer.keep(this@apiFolders, b.text("service"), b.text("folder"), b.text("to"), b.text("schedule"), b.text("placing")) } }
+            val account = b.text("account")
+            runCatching { runBlocking { if (!account.isNullOrBlank()) FoldersServer.account(this@apiFolders, account, b.text("to"), b.text("schedule"), b.text("placing"), b["removals"] == kotlinx.serialization.json.JsonPrimitive(true)) else if (!link.isNullOrBlank()) FoldersServer.follow(this@apiFolders, link, b.text("to"), b.text("schedule"), b.text("placing")) else FoldersServer.keep(this@apiFolders, b.text("service"), b.text("folder"), b.text("to"), b.text("schedule"), b.text("placing")) } }
                 .onSuccess { (k, made) -> json(201, JsonObject(FoldersServer.json(k, FolderSyncs.look(env, k)) + ("syncs" to JsonArray(made.map { kotlinx.serialization.json.JsonPrimitive(it.id) })))) }
                 .onFailure { error(if (it is IllegalArgumentException) 400 else if (it is ProviderException) 409 else 502, it.message ?: tx("web_error")) }
         }
@@ -225,6 +237,13 @@ internal fun Web.apiFolders(method: String, rest: List<String>, query: Map<Strin
                 put("playlists", JsonArray(of.playlists.map { l -> buildJsonObject { put("id", l.id); put("name", l.name); put("tracks", l.trackCount) } }))
             }) }
             .onFailure { error(if (it is IllegalArgumentException) 400 else if (it is ProviderException) 409 else 502, it.message ?: tx("web_error")) }
+        rest == listOf("folders", "account") && method == "GET" -> runCatching { runBlocking { wholeServices(query["service"], query["to"]).let { (p, to) -> WholeAccountServer.json(p, to, WholeAccount.plan(env, p, to)) } } }
+            .onSuccess { json(200, it) }.onFailure { error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) }
+        rest.size == 3 && rest[2] == "takeback" && method == "POST" -> {
+            FolderSyncs.of(env, rest[1])?.takeIf { it.kind == KeptKind.ACCOUNT } ?: return true.also { error(404, "Not a whole account kept in sync: see GET /api/v1/folders.") }
+            runCatching { runBlocking { WholeAccountServer.takeBack(this@apiFolders, rest[1], body()?.get("copies") == kotlinx.serialization.json.JsonPrimitive(true)) } }
+                .onSuccess { t -> json(200, buildJsonObject { put("syncs", t.syncs.size); put("playlists", t.playlists) }) }.onFailure { error(502, it.message ?: tx("web_error")) }
+        }
         rest == listOf("folders", "look") && method == "POST" -> { val t = FoldersServer.look(this) ?: return true.also { error(409, "Already looking.") }; json(202, buildJsonObject { put("task", t.id) }) }
         rest.size == 3 && rest[2] == "answer" && method == "POST" -> {
             FolderSyncs.of(env, rest[1]) ?: return true.also { none() }

@@ -76,6 +76,26 @@ of yours. With **Follow this profile** the copies stay in sync, and a playlist t
 - **To another service only**: copies go to a service other than the profile's. Playlists the profile only follows
   belong to somebody else and are left out.
 
+## The whole account
+
+Everything of one service to another, and not only what is there today: every playlist of your own, those you make
+later too, and your liked songs, albums and artists (podcasts as well) where both services have them.
+
+- **Where**: in the app, **Tools › Transfer many playlists › The whole account**; on Desktop and Docker, **Playlists**,
+  open a service, **The whole account**; `trackhop folders account <service> --to <service>` from the command line.
+- **Before it starts** it says how many playlists and songs there are, and about how long the first time takes: by
+  your own runs to that service, or, before there are any, at about a thousand songs in an hour and a half. The liked songs are
+  not in that count. Nothing is made until you say so.
+- **What it makes** are ordinary syncs, one for each playlist to a new playlist, that you find in your list and can
+  change or delete one by one. A playlist that has a sync there already keeps it, and one you only follow is left out.
+- **Each day** the account is read once: a playlist you made since gets its sync too. More than ten at once wait for
+  your answer, and an account that reads empty or with less than half of its playlists counts as not read.
+- **Removals are off**. If you turn them on, a song you take out of a playlist is taken out of its copy; never out of
+  the liked songs, albums and artists there, where your other likes are.
+- **Stop, or take it back**: in **News about your playlists**. Stopping leaves the syncs. Taking it back deletes the
+  syncs it made and, only if you tick it, the copied playlists too, each saved in Files first. A copy you
+  have renamed stays, and so do the songs added to your liked songs, albums and artists.
+
 ## Popular pairs
 
 - [Spotify and YouTube Music](spotify-to-youtube-music) · [YouTube Music and Spotify](youtube-music-to-spotify)

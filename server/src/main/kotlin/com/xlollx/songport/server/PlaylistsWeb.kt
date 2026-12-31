@@ -46,6 +46,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
         .getOrElse { return send(r.ex, 200, page(service.label(env), """<div class="card err">${h(it.message)}</div>""")) }
     val base = "/playlists/${q(service.id)}"
+    if (rest.size == 2 && rest[1] == "account") return wholeAccount(r, service)
     fun inFolders() = runBlocking { PlaylistFolders.inFolders(env, service, lists) }
     if (rest.size >= 2 && rest[1] == "transfer" && r.method == "POST") return transfer(r, service, if (r.rawForm.any { it.first == "f" || it.first == "infolders" || it.first == "folderprefix" }) inFolders() else lists)
     val playlist = rest.getOrNull(1)?.let { id -> lists.firstOrNull { it.id == id } }
@@ -54,6 +55,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
         val targets = services.filter { it.canWrite && it.id != service.id }
         val body = StringBuilder(notice(r))
         if (want != null) body.append("""<p>${th(want.hint)}</p>""")
+        if (want == null) body.append(wholeAccountCard(service))
         body.append("""<form method="post" action="$base/transfer"><div class="card"><div class="who">${logo(service.id, 40)}<div><b>${h(service.label(env))}</b><br><span class="muted">${th("web_playlists_open_one_to_see_and", lists.size)}</span></div></div>""")
         // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
         val all = r.query["all"] == "1"

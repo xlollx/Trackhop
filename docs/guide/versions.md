@@ -55,6 +55,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **AI-made songs**: how many of your songs are by artists on a public list of AI-made music, and which ([guide](ai-made-songs)).
 - **Keep an eye on a playlist**: once a day, what came and what went ([guide](watch-a-playlist)).
 - **Playlist folders**: shown where a service lets them be read, ticked whole, copied and kept in sync ([guide](sync-playlists#playlists-in-folders)).
+- **The whole account** to another service: every playlist of your own, the ones made later too, with liked songs, albums and artists; how much and about how long is said first, and all of it can be taken back ([guide](sync-playlists#the-whole-account)).
 - **Follow a public profile**: from its link, the playlists somebody lets anyone see, and those they make later, as copies kept in sync ([guide](sync-playlists#follow-a-public-profile)).
 - **Playlist time machine**: how a playlist was at earlier dates, and the way back ([guide](playlist-time-machine)).
 - **A chat becomes a playlist**: the songs of an exported Telegram or WhatsApp chat ([guide](chat-to-playlist)). Your own Telegram chat can fill a playlist too, with a bot of your own ([guide](notification-channels#music-in-your-telegram-chat)).

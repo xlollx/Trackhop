@@ -45,7 +45,7 @@ object WholeAccount {
     /** Reads the account; nothing is made. The playlists that have a sync to [to] already, or are written by one, are left as they are. */
     suspend fun plan(env: Env, from: MusicProvider, to: MusicProvider): Plan {
         val own = own(from, from.playlists(env))
-        val lists = own.filter { !FolderSyncs.hasSync(env, from.id, to.id, it.id) }
+        val lists = own.filter { !FolderSyncs.hasSync(env, from.id, to.id, it.id) && !FolderSyncs.coming(env, from.id, it) }
         val library = library(env, from, to)
         val more = library.filter { !FolderSyncs.hasSync(env, from.id, to.id, it.id) }
         val songs = lists.sumOf { maxOf(it.trackCount, 0) }

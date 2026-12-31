@@ -144,7 +144,7 @@ internal fun FolderWaysTicks(ways: FolderWays, to: MusicProvider, example: Playl
 }
 
 @Composable
-private fun Tick(tag: String, text: String, about: String?, on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun Tick(tag: String, text: String, about: String?, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox, onValueChange = onChange).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
         Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
@@ -221,11 +221,15 @@ internal fun FolderList(snackbar: SnackbarHostState) {
     }
     val news by PlaylistNotices.changes.collectAsState()
     val looks by produceState(emptyMap<String, FolderSyncs.Look>(), kept, busy, news) { value = withContext(Dispatchers.IO) { FolderSyncs.looks(ctx.env).associateBy { it.id } } }
+    fun stop(k: com.xlollx.songport.sync.KeptFolder) { scope.launch { withContext(Dispatchers.IO) { FolderSyncs.stop(ctx.env, k.id) }; snackbar.showSnackbar(ctx.getString(R.string.folder_stopped, k.name)) } }
+    var stopping by remember { mutableStateOf<com.xlollx.songport.sync.KeptFolder?>(null) }
+    stopping?.let { k -> WholeStopSheet(k, { stopping = null }) { stop(k) } }
     if (kept.isEmpty()) return
     PrefSection(stringResource(R.string.folder_kept_title), Modifier.testTag("folder_list"), accent = JobColor.TEAL, description = stringResource(R.string.folder_kept_desc)) {
         kept.forEach { k ->
             val p = Providers.byId(k.provider)
             val l = looks[k.id]
+            val all = k.kind == com.xlollx.songport.sync.KeptKind.ACCOUNT
             val how = when {
                 l == null -> null
                 l.failing > 0 -> stringResource(R.string.watch_failing, formatDate(l.failing), l.why)
@@ -233,10 +237,8 @@ internal fun FolderList(snackbar: SnackbarHostState) {
                 else -> null
             }
             val route = (p?.label(ctx.env) ?: k.provider) + " \u2192 " + (Providers.byId(k.target)?.label(ctx.env) ?: k.target)
-            PrefRow(null, k.name, listOfNotNull(route, how).joinToString("\n"), leading = { ProviderBadge(p) }, chevron = false, trailing = {
-                IconButton(onClick = {
-                    scope.launch { withContext(Dispatchers.IO) { FolderSyncs.stop(ctx.env, k.id) }; snackbar.showSnackbar(ctx.getString(R.string.folder_stopped, k.name)) }
-                }, Modifier.testTag("folder_stop_${k.id}")) { Icon(Icons.Filled.Close, stringResource(R.string.folder_stop) + ": " + k.name) }
+            PrefRow(null, if (all) stringResource(R.string.whole_title) else k.name, listOfNotNull(route, how).joinToString("\n"), leading = { ProviderBadge(p) }, chevron = false, trailing = {
+                IconButton(enabled = !busy, onClick = { if (all) stopping = k else stop(k) }, modifier = Modifier.testTag("folder_stop_${k.id}")) { Icon(Icons.Filled.Close, stringResource(R.string.folder_stop) + ": " + k.name) }
             })
         }
         if (busy) PrefBlock(indent = false) { WorkBar(null, Modifier.fillMaxWidth()) }

@@ -92,6 +92,28 @@ class FoldersWebTest {
         override suspend fun tracks(ctx: Env, playlistId: String) = listOf(Track("t$playlistId", "Song $playlistId", listOf("Band")))
     }
 
+    /** A service with liked songs, whose playlists can be deleted. */
+    private class Full(id: String) : MusicProvider by Shelf(id, false) {
+        val inner = LinkedHashMap<String, MutableList<Track>>()
+        val deleted = java.util.concurrent.CopyOnWriteArrayList<String>()
+        override val id get() = serviceId
+        override val supportsLikedSongs get() = true
+        override val supportsLikedTarget get() = true
+        override val canRenamePlaylists get() = true
+        override val canDeletePlaylists get() = true
+        override val canRemoveTracks get() = true
+        override val readsFolders get() = false
+        override fun supportsLibrary(playlistId: String?, asTarget: Boolean) = playlistId == MusicProvider.LIKED_ID
+        override fun libraryEntries(ctx: Env, asTarget: Boolean) = listOf(Playlist(MusicProvider.LIKED_ID, "Liked songs"))
+        override suspend fun playlists(ctx: Env) = synchronized(inner) { inner.filterKeys { it != MusicProvider.LIKED_ID }.map { (id, t) -> Playlist(id, "List $id".takeIf { deleted.isEmpty() && !id.startsWith("List") } ?: id, t.size) } }
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = synchronized(inner) { inner[playlistId]?.toList() } ?: emptyList()
+        override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(inner) { inner[name] = ArrayList() }; return Playlist(name, name, 0) }
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(inner) { inner.getOrPut(playlistId) { ArrayList() } += tracks } }
+        override suspend fun deletePlaylist(ctx: Env, playlistId: String) { synchronized(inner) { inner.remove(playlistId) }; deleted += playlistId }
+    }
+
+    private val full = Full("full")
+    private val other = Full("other")
     private val site = Site()
     private val from = Shelf("shelf", makes = false)
     private val maker = Shelf("maker", makes = true)
@@ -102,11 +124,11 @@ class FoldersWebTest {
     @Before fun start() {
         installServerConnectors()
         // Among the connectors, not beside them: the pages list only those.
-        Providers.install(emptyList(), listOf(LocalFilesProvider, from, maker, plain, site))
+        Providers.install(emptyList(), listOf(LocalFilesProvider, from, maker, plain, site, full, other))
         LocalKey.reset()
         data = tmp.newFolder("data")
         env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
-        env.store.updateSettings { it.copy(connectors = listOf("csv", "shelf", "maker", "plainer", "deezer"), connectorsInit = true) }
+        env.store.updateSettings { it.copy(connectors = listOf("csv", "shelf", "maker", "plainer", "deezer", "full", "other"), connectorsInit = true) }
         runner = Runner(env)
         server = Web(env, runner, Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
@@ -306,5 +328,53 @@ class FoldersWebTest {
         assertTrue("Some One [deezer] -> plainer" in cli("folders"))
         settled()
         for (n in listOf("show_profile", "follow_profile")) assertTrue(n, McpParity.tools.any { it.name == n })
+    }
+
+    // ---------------------------------------------------------------- the whole account
+
+    private fun fill() { for ((id, n) in listOf("x" to 2, "y" to 3)) full.inner[id] = (1..n).mapTo(ArrayList()) { Track("$id$it", "Song $id$it", listOf("Band")) } }
+
+    @Test fun theWholeAccountIsSaidThenCopiedThenTakenBack() {
+        fill()
+        assertTrue("offered with its playlists", "/playlists/full/account" in get("/playlists/full"))
+        val before = get("/playlists/full/account?to=other")
+        for (s in listOf("The whole account", "2 playlists · 5 songs", "Also: Liked songs", "less than an hour", "Remove there what I remove here")) assertTrue("$s\n$before", s in before)
+        assertFalse("removals are off", """name="removals" checked""" in before)
+        assertTrue("nothing yet", env.store.data.jobs.isEmpty() && FolderSyncs.list(env).isEmpty())
+        post("/playlists/full/account", "to" to "other").let { assertTrue(it, it.startsWith("/playlists/news?ok=")) }
+        settled()
+        val k = FolderSyncs.list(env).single()
+        assertEquals(KeptKind.ACCOUNT, k.kind)
+        assertEquals(setOf("x", "y", MusicProvider.LIKED_ID), jobs().keys)
+        assertTrue(jobs().values.all { it.schedule == Schedule.DAILY && !it.mirrorRemovals })
+        val page = get(PlaylistNews.PATH)
+        for (s in listOf("The whole account", "FULL → OTHER", "Stop keeping it in sync", "Stop and take it back", "Delete the copied playlists too")) assertTrue(s, s in page)
+        val t = post(PlaylistNews.PATH, "action" to "wholeback", "folder" to k.id, "copies" to "on")
+        assertTrue(t, t.startsWith("/tools/task/"))
+        val until = System.currentTimeMillis() + 30_000
+        while (env.store.data.jobs.isNotEmpty() && System.currentTimeMillis() < until) Thread.sleep(50)
+        assertTrue(env.store.data.jobs.isEmpty() && FolderSyncs.list(env).isEmpty())
+        assertEquals("the copies, none of the source", setOf("List x", "List y") to emptyList<String>(), other.deleted.toSet() to full.deleted.toList())
+        assertEquals("each saved first", 2, LocalFilesProvider.playlists(env).count { "List " in it.name })
+    }
+
+    @Test fun theApiAndTheCommandLineDoTheSame() {
+        fill()
+        val plan = api("GET", "folders/account?service=full&to=other").jsonObject
+        assertEquals(listOf("2", "5", "1", "0"), listOf(plan["playlists"]!!.jsonArray.size.toString(), plan["songs"]!!.jsonPrimitive.content, plan["library"]!!.jsonArray.size.toString(), plan["synced"]!!.jsonPrimitive.content))
+        cli("folders", "account", "full", "--to", "other").let { assertTrue(it, "2 playlists, 5 songs" in it && "Nothing was started" in it) }
+        assertTrue(env.store.data.jobs.isEmpty())
+        cli("folders", "account", "full", "--to", "other", "--removals", "--yes").let { assertTrue(it, "3 syncs made" in it) }
+        settled()
+        assertEquals(listOf("x", "y"), env.store.data.jobs.filter { it.mirrorRemovals }.map { it.source.playlistId })
+        val k = api("GET", "folders").jsonObject["folders"]!!.jsonArray.single().jsonObject
+        assertEquals("account" to "3", k["kind"]!!.jsonPrimitive.content to k["made"]!!.jsonPrimitive.content)
+        val id = k["id"]!!.jsonPrimitive.content
+        cli("folders", "takeback", id).let { assertTrue(it, "3 syncs deleted, 0 copied" in it) }
+        assertTrue(env.store.data.jobs.isEmpty() && other.deleted.isEmpty())
+        api("POST", "folders/$id/takeback", """{"copies":true}""", 404)
+        api("POST", "folders", """{"account":"csv","to":"other"}""", 400)
+        api("GET", "folders/account?service=full&to=full", code = 400)
+        for (n in listOf("show_whole_account", "copy_whole_account", "take_back_whole_account")) assertTrue(n, McpParity.tools.any { it.name == n })
     }
 }

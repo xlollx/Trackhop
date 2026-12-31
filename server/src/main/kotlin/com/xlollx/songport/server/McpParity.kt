@@ -130,7 +130,7 @@ internal object McpParity {
         },
         Mcp.Tool("stop_watching_playlist", "Stop keeping an eye on a playlist", "Its changes are not told any more.",
             listOf(Mcp.Param("playlist", "string", "Its name or id, as list_watched_playlists shows it.")), readOnly = false) { a -> Mcp.Call("watch", listOf("rm", a.need("playlist"))) },
-        Mcp.Tool("list_kept_folders", "List the folders kept in sync", "The folders of playlists, and the public profiles followed (kind), whose new playlists get a sync by themselves: to which service, the last look at each, why one cannot be read, and the new playlists that wait for the user's answer.",
+        Mcp.Tool("list_kept_folders", "List the folders kept in sync", "The folders of playlists, the public profiles followed and the whole accounts copied (kind), whose new playlists get a sync by themselves: to which service, the last look at each, why one cannot be read, and the new playlists that wait for the user's answer.",
             emptyList(), readOnly = true) { Mcp.Call("folders") },
         Mcp.Tool("keep_folder_in_sync", "Keep a folder of playlists in sync", "Makes and starts a sync to another service for each playlist of the folder that has none there, and from then on, once a day, for the playlists added to it or to a folder inside it. Each goes to a new playlist. Nothing is removed when a playlist leaves the folder.",
             listOf(
@@ -149,6 +149,21 @@ internal object McpParity {
                 Mcp.Param("placing", "string", "folder: in a folder with the profile's name, where the service can make one (the default there); prefix: its name is written before the playlist's; none.", required = false),
             ), readOnly = false) { a ->
             Mcp.Call("folders", listOf("add", a.need("link")), values = listOfNotNull("to" to a.need("to"), a.opt("schedule")?.let { "schedule" to it }, a.opt("placing")?.let { "placing" to it }).toMap())
+        },
+        Mcp.Tool("show_whole_account", "Say what copying a whole account would be", "How many playlists and songs of a service would go to another, which lists of the library, and about how many hours the first time takes. Nothing starts.",
+            listOf(SERVICE, Mcp.Param("to", "string", "The service to copy to.")), readOnly = true) { a -> Mcp.Call("folders", listOf("account", a.need("service")), values = mapOf("to" to a.need("to"))) },
+        Mcp.Tool("copy_whole_account", "Copy a whole account", "Makes and starts a sync to another service for every playlist of the user's own, for the liked songs, albums and artists both services have, and from then on for each playlist made later. Tell the user what show_whole_account says and ask first. Undone by take_back_whole_account.",
+            listOf(
+                SERVICE, Mcp.Param("to", "string", "The service to copy to."),
+                Mcp.Param("schedule", "string", "manual, hourly, every_6h, daily (default) or weekly.", required = false),
+                Mcp.Param("placing", "string", "folder: in folders of the same names, where the service can make them (the default there); prefix: the folder is written before the name; none.", required = false),
+                Mcp.Param("removals", "boolean", "true: what is taken out of a playlist here is taken out of its copy too. Off by default.", required = false),
+            ), readOnly = false) { a ->
+            Mcp.Call("folders", listOf("account", a.need("service")), flags = setOfNotNull("yes", if (a.opt("removals") == "true") "removals" else null), values = listOfNotNull("to" to a.need("to"), a.opt("schedule")?.let { "schedule" to it }, a.opt("placing")?.let { "placing" to it }).toMap())
+        },
+        Mcp.Tool("take_back_whole_account", "Take back the copy of a whole account", "Stops it and deletes the syncs it made; the songs copied stay. With copies the playlists it made on the other service are deleted too, each saved in Files first: only when the user asks for that.",
+            listOf(Mcp.Param("folder", "string", "Its id, from list_kept_folders."), Mcp.Param("copies", "boolean", "true: delete the copied playlists too.", required = false)), readOnly = false, destructive = true) { a ->
+            Mcp.Call("folders", listOf("takeback", a.need("folder")), flags = setOfNotNull(if (a.opt("copies") == "true") "copies" else null))
         },
         Mcp.Tool("answer_folder_playlists", "Answer for a folder's new playlists", "Many playlists came at once to a folder kept in sync, so none was started. yes gives each its sync, no leaves them alone for good: ask the user first.",
             listOf(Mcp.Param("folder", "string", "Its name or id, as list_kept_folders shows it."), Mcp.Param("answer", "string", "yes or no.")), readOnly = false) { a ->

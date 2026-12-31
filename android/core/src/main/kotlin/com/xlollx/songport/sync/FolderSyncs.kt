@@ -186,7 +186,7 @@ object FolderSyncs {
         val path = held.path
         val fresh = held.ids - k.known.toSet()
         // The names, only when there is something to name. One the library does not list yet is new tomorrow.
-        val named = if (fresh.isEmpty()) emptyList() else held.lists().filter { it.id in fresh }
+        val named = if (fresh.isEmpty()) emptyList() else held.lists().filter { it.id in fresh && !coming(env, k.provider, it) }
         // Stopped, while the service answered.
         if (of(env, k.id) == null) return emptyList()
         val (had, new) = named.partition { hasSync(env, k, it.id) }
@@ -212,7 +212,7 @@ object FolderSyncs {
             Held(inside.keys, path, map?.whole == true) { reads.playlists(p).mapNotNull { l -> inside[l.id]?.let { l.copy(folders = it) } } }
         }
         KeptKind.ACCOUNT -> WholeAccount.own(p, reads.playlists(p)).let { l ->
-            Held(l.mapTo(LinkedHashSet()) { it.id }, WholeAccount.shelf(env, p)) { reads.folders(p)?.of.orEmpty().let { of -> l.map { it.copy(folders = of[it.id].orEmpty()) } } }
+            Held(l.mapTo(LinkedHashSet()) { it.id }, WholeAccount.shelf(env, p)) { if (k.placing == FolderPlacing.NONE) l else reads.folders(p)?.of.orEmpty().let { of -> l.map { it.copy(folders = of[it.id].orEmpty()) } } }
         }
         KeptKind.PROFILE -> reads.profile(p, k.folderId).let { f -> Held(f.playlists.mapTo(LinkedHashSet()) { it.id }, if (f.name == f.id) k.folder else f.shelf) { f.playlists } }
     }
@@ -243,6 +243,9 @@ object FolderSyncs {
     internal fun hasSync(env: Env, from: String, to: String, playlistId: String): Boolean = env.store.data.jobs.any { j ->
         (j.source.provider == from && j.source.playlistId == playlistId && j.target.provider == to) || (j.target.provider == from && j.target.playlistId == playlistId)
     }
+
+    /** Of the name of a copy that a sync of ours has still to make there, or is making: whose it is, the next look can tell. */
+    internal fun coming(env: Env, provider: String, l: Playlist): Boolean = env.store.data.jobs.any { j -> j.target.provider == provider && j.target.playlistId == null && j.target.playlistName == l.name }
 
     private fun KeptFolder.with(jobs: List<SyncJob>) = if (kind == KeptKind.ACCOUNT) copy(made = made + jobs.map { it.id }) else this
 

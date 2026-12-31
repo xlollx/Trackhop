@@ -98,6 +98,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
     var schedule by remember { mutableStateOf(Schedule.MANUAL) }
     var busy by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    var account by remember { mutableStateOf(false) }
 
     var folder by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
@@ -157,6 +158,11 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
                 Schedule.entries.forEach { s -> FilterChip(selected = schedule == s, onClick = { schedule = s }, label = { Text(scheduleLabel(s)) }) }
             }
             Spacer(Modifier.height(10.dp))
+            if (profile == null && src != null && dst != null && srcId != dstId) {
+                PrefRow(null, stringResource(R.string.whole_title), stringResource(R.string.whole_desc, src.label(ctx)), Modifier.testTag("whole_account")) { account = true }
+                if (account) WholeAccountSheet(src, dst, schedule, { account = false }) { said -> account = false; scope.launch { snackbar.showSnackbar(said); onDone() } }
+                Spacer(Modifier.height(10.dp))
+            }
 
             val all = lists
             when {

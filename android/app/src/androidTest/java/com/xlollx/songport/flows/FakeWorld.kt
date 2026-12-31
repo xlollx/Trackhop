@@ -103,7 +103,11 @@ object FakeWorld {
     /** Somebody's public profile on Deezer: the ids of its playlists, all in [public]. Empty: no profile is there to read. */
     val profile = java.util.concurrent.CopyOnWriteArrayList<String>()
 
+    /** The services that keep liked songs, while [likes] is on. */
+    @Volatile var likesAt = setOf("spotify", "ytm")
+
     fun reset() {
+        likesAt = setOf("spotify", "ytm")
         profile.clear()
         plays = emptyList(); extra.clear(); visible.clear()
         folders.clear(); madeIn.clear(); com.xlollx.songport.ui.FolderShelf.clear()
@@ -201,7 +205,7 @@ class FakeProvider(
     override fun isLikes(playlistId: String?): Boolean =
         super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList
     override val supportsAlbums: Boolean get() = FakeWorld.savedAlbums && serviceId == "spotify"
-    override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm")
+    override val supportsLikedSongs: Boolean get() = FakeWorld.likes && serviceId in FakeWorld.likesAt
     override val supportsLikedTarget: Boolean get() = supportsLikedSongs
     override val listsEveryLike: Boolean get() = serviceId != "ytm"
     /** As the real ones: Spotify counts its likes. */

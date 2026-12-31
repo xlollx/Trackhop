@@ -159,6 +159,7 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop watch` | The playlists you keep an eye on, and the last look at each. `watch add <service> <playlist>` or `watch add <link>`; `watch rm <playlist>`; `watch look` looks now. |
 | `trackhop folders` | The folders of playlists [kept in sync](sync-playlists#playlists-in-folders): the last look at each and the playlists that wait for your answer (`folders yes\|no <folder>`). `folders rm <folder>` stops; `folders look` looks now. `trackhop playlists <service> --folders` shows which folder each playlist is in. |
 | `trackhop folders add <service> <folder> --to <service>` | Keeps one in sync: each playlist in it, and each one that comes to it later, gets a sync to a new playlist. `--schedule daily`, `--placing folder\|prefix\|none`. |
+| `trackhop folders account <service> --to <service>` | [The whole account](sync-playlists#the-whole-account): says how many playlists and songs and about how long; `--yes` starts it, `--removals` takes out of the copies what you take out here. `folders takeback <folder>` stops and deletes the syncs it made, `--copies` the copied playlists too. |
 | `trackhop folders add <link of a profile> --to <service>` | [Follows a public profile](sync-playlists#follow-a-public-profile) the same way: the playlists it lets anyone see, and those made later. `folders show <link>` lists them first. |
 | `trackhop newfrom <service> <playlist> merge --with <playlist>… --keep now\|all` | Merges playlists into a new one and keeps it up to date, every day unless `--schedule weekly`, `--every`, `--at` or `--days` say otherwise. `now`: only the songs they have at that moment; `all`: every song stays. |
 | `trackhop nolyrics [<service>]` | The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics. Nothing is changed; to add lyrics from LRCLIB, use Tools › Synced lyrics on the page. |
@@ -325,6 +326,7 @@ tools allow:
 | `where_is_song` | In which of your playlists a song is, on every service, and which ones lack it |
 | `remove_song_from_playlist`, `add_song_where_missing` | Takes that song out of one playlist, or adds it to one; first it says what would happen, then does it when you confirm |
 | `list_watched_playlists`, `watch_playlist`, `stop_watching_playlist` | The playlists you keep an eye on: what came and went, once a day |
+| `show_whole_account`, `copy_whole_account`, `take_back_whole_account` | All of a service to another, playlists made later included: what it would be, starting it, and taking it back |
 | `show_profile`, `follow_profile` | The playlists of somebody's public profile, and following it: those made later get their copy too |
 | `list_kept_folders`, `keep_folder_in_sync`, `answer_folder_playlists`, `stop_keeping_folder` | Folders of playlists kept in sync: a playlist added to one later gets its sync too |
 | `create_playlist`, `add_tracks` | A new playlist; tracks found and added ("Artist - Title", a link, an id) |

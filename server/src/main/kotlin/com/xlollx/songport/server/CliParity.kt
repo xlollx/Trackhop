@@ -133,6 +133,8 @@ internal class CliParity(private val c: CliCommands) {
                 "folders add <service> <folder> --to <service> [--schedule manual|hourly|every_6h|daily|weekly] [--placing folder|prefix|none]",
                 "folders add <link of a profile> --to <service> [--schedule …] [--placing …]",
                 "folders show <link of a profile>",
+                "folders account <service> --to <service> [--removals] [--yes] [--schedule …] [--placing …]",
+                "folders takeback <folder> [--copies]",
                 "folders yes <folder>",
                 "folders no <folder>",
                 "folders rm <folder>",
@@ -143,8 +145,11 @@ internal class CliParity(private val c: CliCommands) {
                     "copies in folders of the same names, where the service can make them (there it is what happens unless you say otherwise); prefix writes\n" +
                     "the folder before the name. More than ${com.xlollx.songport.sync.FolderSyncs.ASK_OVER} new playlists at once wait: yes starts them, no leaves them alone. Nothing is ever removed.\n" +
                     "With the link of a public profile (${com.xlollx.songport.sync.PublicProfiles.SERVICES}) add follows it: the playlists it made\n" +
-                    "and lets anyone see, those made later too. show lists them first.",
-                listOf("add", "show", "yes", "no", "rm", "look")),
+                    "and lets anyone see, those made later too. show lists them first.\n" +
+                    "account copies all of a service: every playlist of your own, those made later too, and the liked songs, albums and artists both have. It says how much\n" +
+                    "and about how long, and starts with --yes. --removals takes out of the copies what you take out here. takeback deletes the syncs it made, and with\n" +
+                    "--copies the playlists too, each saved in Files first.",
+                listOf("add", "show", "account", "takeback", "yes", "no", "rm", "look")),
             Cli.Cmd("extend", "Tools", listOf("extend <service> <playlist> [--count N] [--describe TEXT] [--into-new NAME] [--wait]"),
                 "more songs in a playlist's spirit from your own AI, added at its end (or into a new playlist)",
                 "Your AI is the one set up on the page (Tools, Playlist generator). The names of the songs already there go to it with --describe;\n" +
@@ -238,7 +243,7 @@ internal class CliParity(private val c: CliCommands) {
         )
 
         val valued: Set<String> = setOf("placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore")
+        val flags: Set<String> = setOf("rest", "removals", "copies", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -723,6 +728,28 @@ internal class CliParity(private val c: CliCommands) {
                 out.println("${r.s("name")} [${r.s("service")}]")
                 r.list("playlists").forEach { l -> out.println("    ${l.s("name")}  (${l.n("tracks")} tracks)  ${l.s("id")}") }
             }
+            "account" -> {
+                val from = c.service(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop folders account <service> --to <service> [--yes]")).s("id")
+                val to = c.service(o.value("to") ?: throw Cli.Failure(2, "usage: trackhop folders account <service> --to <service> [--yes]")).s("id")
+                if (!o.has("yes")) {
+                    val r = api.get("folders/account?service=" + enc(from) + "&to=" + enc(to)).jsonObject
+                    if (c.asJson) return print(r).let { 0 }
+                    out.println("${r.list("playlists").size} playlists, ${r.n("songs")} songs, about ${maxOf(r.n("hours"), 1)} hours the first time.")
+                    r.list("library").takeIf { it.isNotEmpty() }?.let { l -> out.println("Also: " + l.joinToString(", ") { it.s("name") }) }
+                    if (r.n("synced") > 0) out.println("${r.n("synced")} have a sync there already and stay as they are.")
+                    out.println("Nothing was started: add --yes to copy it all, and the playlists made later too.")
+                    return 0
+                }
+                val r = api.post("folders", buildJsonObject {
+                    put("account", from); put("to", to); if (o.has("removals")) put("removals", true)
+                    o.value("schedule")?.let { put("schedule", it) }; o.value("placing")?.let { put("placing", it) }
+                }).jsonObject
+                if (c.asJson) print(r) else out.println("The whole account of ${r.s("name")} is copied to ${r.s("to")}: ${(r["syncs"] as? JsonArray).orEmpty().size} syncs made and started.")
+            }
+            "takeback" -> {
+                val r = api.post("folders/" + enc(one().s("id")) + "/takeback", buildJsonObject { if (o.has("copies")) put("copies", true) }).jsonObject
+                if (c.asJson) print(r) else out.println("${r.n("syncs")} syncs deleted, ${r.n("playlists")} copied playlists deleted.")
+            }
             "yes", "no" -> {
                 val f = one()
                 val r = api.post("folders/${enc(f.s("id"))}/answer", buildJsonObject { put("answer", what) }).jsonObject
@@ -734,7 +761,7 @@ internal class CliParity(private val c: CliCommands) {
                 if (o.has("wait")) return waitTask(task, "Looking at the folders")
                 if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking at the folders: trackhop task $task")
             }
-            else -> throw Cli.Failure(2, "usage: trackhop folders [add|show|yes|no|rm|look] (trackhop help folders)")
+            else -> throw Cli.Failure(2, "usage: trackhop folders [add|show|account|takeback|yes|no|rm|look] (trackhop help folders)")
         }
         return 0
     }

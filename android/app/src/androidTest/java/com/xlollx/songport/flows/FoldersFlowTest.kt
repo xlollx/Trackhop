@@ -181,6 +181,49 @@ class FoldersFlowTest : FlowTest() {
 
     @Test fun aProfileInTheDark() = profile("DARK")
 
+    /** Everything of one service: said in full before it starts, stopped or taken back where the folders are. */
+    private fun wholeAccount(theme: String) {
+        FakeWorld.likes = true; FakeWorld.likesAt = setOf("spotify", "deezer")
+        store.update { it.copy(settings = it.settings.copy(themeMode = theme)) }
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.tools_transfer_title))
+        click(s(R.string.tools_transfer_title))
+        waitText("Chill Evening", ms = 30_000)
+        waitText(s(R.string.whole_title))
+        compose.waitForIdle()
+        snapshot("account-1-transfer-${theme.lowercase()}")
+        tap(compose.onNodeWithTag("whole_account"), "the whole account")
+        waitText(app.resources.getQuantityString(R.plurals.collection_playlists_n, 3, 3), substring = true, ms = 30_000)
+        waitText(s(R.string.whole_also, s(R.string.liked_songs)))
+        compose.onNodeWithTag("whole_removals").assertIsOff()
+        compose.waitForIdle()
+        snapshot("account-2-before-${theme.lowercase()}")
+        assertTrue("nothing yet", store.data.syncs.isEmpty() && FolderSyncs.list(env).isEmpty())
+    }
+
+    @Test fun theWholeAccountIsCopiedAndTakenBack() {
+        wholeAccount("LIGHT")
+        tap(compose.onNodeWithTag("whole_start"), "copy it all")
+        waitFor("a sync each", 30_000) { store.data.syncs.size == 4 && FolderSyncs.list(env).singleOrNull()?.kind == KeptKind.ACCOUNT }
+        assertTrue(store.data.syncs.all { it.schedule == Schedule.DAILY && !it.mirrorRemovals })
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.notices_title))
+        click(s(R.string.notices_title))
+        waitText(s(R.string.folder_kept_title), ms = 30_000)
+        waitText(s(R.string.whole_title))
+        compose.waitForIdle()
+        snapshot("account-3-kept-light")
+        tap(compose.onNodeWithTag("folder_stop_" + FolderSyncs.list(env).single().id), "stop")
+        waitText(s(R.string.whole_stop_desc))
+        compose.waitForIdle()
+        snapshot("account-4-stop-light")
+        tap(compose.onNodeWithTag("whole_back"), "take it back")
+        waitFor("its syncs gone", 30_000) { store.data.syncs.isEmpty() && FolderSyncs.list(env).isEmpty() }
+        assertTrue("the user's own stay", FakeWorld.playlists.getValue("spotify").size == 3 && FakeWorld.playlists.getValue("deezer").any { it.id == FakeWorld.DEEZER_WORKOUT })
+    }
+
+    @Test fun theWholeAccountInTheDark() = wholeAccount("DARK")
+
     /** Where one playlist is chosen: a folder at a time. */
     @Test fun aPickerShowsOneFolder() {
         folders()
