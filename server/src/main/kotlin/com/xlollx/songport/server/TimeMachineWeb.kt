@@ -240,7 +240,7 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
                     put("ways", buildJsonArray { plan.ways.forEach { add(JsonPrimitive(it.name.lowercase())) } })
                     put("undoneBy", buildJsonArray { plan.undoneBy.forEach { add(JsonPrimitive(it)) } })
                     put("alsoUsedBy", buildJsonArray { plan.others.forEach { add(JsonPrimitive(it)) } })
-                    put("nextRuns", nextRuns(a.head.provider, a.head.playlistId))
+                    put("nextRuns", nextRuns(a.head.provider, a.head.playlistId, plan.missing.isNotEmpty()))
                     put("gone", plan.gone); put("seen", plan.shown)
                     plan.problem?.let { put("problem", it) }
                     plan.holes?.let { put("incomplete", it) }
@@ -265,7 +265,7 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
                 json(409, buildJsonObject {
                     put("error", "Nothing was changed. \"exact\" takes out the songs in cameSince and puts back those in leftSince: look at them, then send it again with \"seen\", as in \"send\" (trackhop timemachine restore … exact --seen ${plan.shown}).")
                     put("leftSince", JsonArray(plan.missing.map { trackRef(it) })); put("cameSince", JsonArray(plan.extra.map { trackRef(it) }))
-                    put("nextRuns", nextRuns(a.head.provider, a.head.playlistId))
+                    put("nextRuns", nextRuns(a.head.provider, a.head.playlistId, plan.missing.isNotEmpty()))
                     put("send", buildJsonObject { put("how", "exact"); put("seen", plan.shown); if (pause) put("pause", true) })
                 })
             }

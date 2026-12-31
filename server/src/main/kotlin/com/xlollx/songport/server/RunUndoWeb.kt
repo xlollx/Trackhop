@@ -107,7 +107,7 @@ internal fun Web.beforeJson(report: SyncReport): JsonElement {
 }
 
 /** The syncs of a playlist and what each would do after it was put back. */
-internal fun Web.nextRuns(provider: String, playlistId: String) = JsonArray(AfterPutBack.syncs(env, provider, playlistId).map { s ->
+internal fun Web.nextRuns(provider: String, playlistId: String, adds: Boolean = true) = JsonArray(AfterPutBack.syncs(env, provider, playlistId, adds).map { s ->
     buildJsonObject {
         put("sync", s.name)
         put("effect", when (s.effect) { AfterPutBack.Effect.AGAIN -> "again"; AfterPutBack.Effect.BOTH -> "both"; AfterPutBack.Effect.CARRIED -> "carried"; AfterPutBack.Effect.GIVEN -> "given" })
