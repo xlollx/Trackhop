@@ -39,7 +39,7 @@ on:
         type: boolean
         default: false
       only:
-        description: With whole, "ways" for the sign-ins on the services' own pages alone
+        description: With whole, "ways" for the sign-ins alone, with a look at the first page of the real sites too
         type: string
         default: ""
       devices:
@@ -117,8 +117,13 @@ jobs:
 
   whole:
     if: ${{ inputs.whole && inputs.linux_tasks == '' }}
+    # Two machines side by side: the app's own tests on one, the sign-ins and the .ipa on the other. Together they did not fit in the 90 minutes.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.only == 'ways' && '["real"]' || '["app", "ways"]') }}
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
@@ -133,10 +138,10 @@ jobs:
         run: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
       - working-directory: ios
         env:
-          ONLY: ${{ inputs.only }}
+          PART: ${{ matrix.part }}
         run: prove/intera.sh "$RUNNER_TEMP/out"
       # Its size on a phone: built, not signed, not tried.
-      - if: ${{ !cancelled() && inputs.only == '' }}
+      - if: ${{ !cancelled() && matrix.part == 'ways' }}
         working-directory: ios
         run: |
           ./gradlew :pagine:linkReleaseFrameworkIosArm64 :pagine:pageFiles
@@ -148,7 +153,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: ios-whole
+          name: ios-whole-${{ matrix.part }}
           path: |
             ${{ runner.temp }}/out
             !${{ runner.temp }}/out/*.xcresult

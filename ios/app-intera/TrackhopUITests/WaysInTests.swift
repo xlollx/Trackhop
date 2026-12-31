@@ -25,7 +25,7 @@ final class WaysInTests: XCTestCase {
         for (n, way) in ways.enumerated() {
             let (name, called, byItself) = way, picture = String(format: "way-%02d-", n + 1) + name.filter { $0.isLetter }
             guard connector(name) else { fails(name, "not in the list"); continue }
-            notices()
+            signedOut(); notices()
             shot(picture + "-1-page")
             // Once: closed with "Cancel", nothing is kept and the page says so.
             if n == 0 {
@@ -60,12 +60,7 @@ final class WaysInTests: XCTestCase {
         start((environment["PRETEND"] ?? "http://127.0.0.1:18080") + "#real")
         for (name, called) in [("YouTube Music", "YouTube Music"), ("Apple Music (web)", "Apple Music"), ("Deezer (web)", "Deezer"), ("SoundCloud (web)", "SoundCloud"), ("Tunefind (web)", "Tunefind"), ("Gaana (web)", "Gaana"), ("Anghami (web)", "Anghami")] {
             guard connector(name) else { fails(name, "not in the list"); continue }
-            // Signed in on a made-up site by an earlier test.
-            if page.buttons["Disconnect"].firstMatch.waitForExistence(timeout: 5) {
-                tap(page.buttons["Disconnect"].firstMatch)
-                let sure = app.buttons.matching(NSPredicate(format: "label IN {'OK', 'Disconnect'}")).allElementsBoundByIndex.last; sleep(1); if let sure, sure.isHittable { sure.tap() }
-            }
-            notices()
+            signedOut(); notices()
             sign(in: called)
             guard site.waitForExistence(timeout: 20) else { fails(name, "no window"); continue }
             sleep(15)
@@ -128,6 +123,13 @@ final class WaysInTests: XCTestCase {
         guard it.waitForExistence(timeout: 20) else { return false }
         tap(it)
         return page.staticTexts[name].firstMatch.waitForExistence(timeout: 20)
+    }
+    /// Signed in on a made-up site by an earlier test: out again.
+    private func signedOut() {
+        guard page.buttons["Disconnect"].firstMatch.waitForExistence(timeout: 3) else { return }
+        tap(page.buttons["Disconnect"].firstMatch)
+        let sure = app.buttons.matching(NSPredicate(format: "label IN {'OK', 'Disconnect'}")).allElementsBoundByIndex.last; sleep(1); if let sure, sure.isHittable { sure.tap() }
+        _ = gone(page.buttons["Disconnect"].firstMatch, 15)
     }
     /// What is asked before a service's page opens: once for all of them, and Amazon's own.
     private func notices() {

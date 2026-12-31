@@ -35,7 +35,7 @@ Una vista web dell'app (WebKit, il motore di Safari) fa da browser: la finestra 
 | **Anghami** | sito desktop, largo 1280 | si chiude da sola; sessione letta dalle chiamate della pagina | non bastava | S, P, L |
 | **LiveOne, Gaana** | sito desktop | si chiude da sola; sessione letta dalla memoria della pagina | non bastava | S, L; Gaana anche P |
 | Last.fm (sessione web, "mi piace") | – | cookie incollati, come su Android | c'è | M |
-| Più account dello stesso servizio | – | un archivio di cookie per account | non per tutti | L (YouTube Music) |
+| Più account dello stesso servizio | – | un archivio di cookie per account | non per tutti | L (YouTube Music, anche il profilo di un account di marca) |
 
 Resta, piegato sotto, "incolla la sessione di un browser".
 
@@ -60,7 +60,7 @@ Resta, piegato sotto, "incolla la sessione di un browser".
 
 | Via | iPhone ora | Prova |
 |---|---|---|
-| setlist.fm senza chiave, dal suo sito | c'è: finestra, si apre un concerto, "Fine" | L |
+| setlist.fm senza chiave, dal suo sito | c'è: finestra, si apre un concerto, "Fine" | S, L |
 | Pagina di Google quando blocca YouTube Music | c'è, mostrata alla persona | L |
 | Servizi fai da te | spenti, come oggi su Android | – |
 | Plugin in un'app a parte (la Bridge) | non serve: qui è già tutto dentro; iOS non lascia parlare due app così | – |
