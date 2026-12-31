@@ -99,6 +99,8 @@ class SongportApp : Application() {
                 "collections" to { com.xlollx.songport.ui.CollectionUi.recover(this) },
                 // Riallinea i lavori periodici alla configurazione salvata (idempotente).
                 "schedules" to { Scheduler.applyAll(this, atStart = true) },
+                // Scheduled runs that Android starts long after their time: the Syncs page says it (LateRunsCard).
+                "late syncs" to { com.xlollx.songport.sync.LateWatch.start(this) },
                 // "Missing on my server" saved or sent elsewhere follows the syncs turned off and on.
                 "missing list" to {
                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {

@@ -338,6 +338,7 @@ class KeptDataTest {
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
         "play_history" to DEVICE, // the day a server was last asked in vain for its play counts
         "crash_log" to DEVICE, "host_log" to DEVICE,
+        "late_runs" to DEVICE, // how late this phone started the scheduled syncs, and "Not now"
         "phone" to DEVICE, // the iPhone app's own: what a long sync does with the screen
         "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more
         "playlist_looks" to DEVICE, // when each playlist was last looked at for them
@@ -373,6 +374,7 @@ class KeptDataTest {
         "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
         "csv-before" to DEVICE, // what a File playlist held before its last update from a file, for one Undo; the playlist itself is in csv
         "playlist-history" to MISSED, // the time machine's versions
+        "run-copies" to MISSED, // each playlist as it was just before its last syncs, for "Before this sync…": as the two above, they stay on this device
         "chats" to MISSED, // the songs taken from the music chats, and what their diaries wrote: the playlists have them
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
