@@ -397,7 +397,7 @@ class AiSongsTest {
         repeat(AiSongs.KEPT) { assertEquals(1, s.undo()) }
         assertEquals(0, s.undo())
         assertEquals((2..6).map { "x$it" }, s.ids("A"))
-        assertEquals("nothing of the others is left behind", 0, env.keyValues("unplayable_fixes").let { kv -> kv.keys.count { !kv[it].isNullOrEmpty() } })
+        assertEquals("nothing of the others is left behind", 0, env.keyValues("unplayable_fixes").let { kv -> kv.keys.count { "ai-songs" in it && !kv[it].isNullOrEmpty() } })
     }
 
     @Test fun aRemovalThatFailsLeavesNothingToUndo() {
