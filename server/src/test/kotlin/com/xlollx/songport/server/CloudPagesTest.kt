@@ -167,8 +167,8 @@ class CloudPagesTest {
         page(at, mapOf("do" to "role", "member" to ben, "curator" to "1"))
         waitFor("the curator's word in the file") { runCatching { SharedGroups.refresh(friend, theirs).let { SharedGroups.role(theirs, it) == SharedGroups.Role.CURATOR } }.getOrDefault(false) }
         SharedGroups.add(friend, theirs, listOf(song(3)))
-        page(at, mapOf("do" to "run"))
-        waitFor("the friend's song") { "Song 3" in here("Best") }
+        // Asked for again while the sync that the new curator started is still going: that one may have read before the song was there.
+        waitFor("the friend's song") { ("Song 3" in here("Best")).also { if (!it) page(at, mapOf("do" to "run")) } }
         assertTrue("Ben" in page(at).body())
     }
 
