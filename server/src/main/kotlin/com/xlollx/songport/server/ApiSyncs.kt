@@ -13,6 +13,7 @@ import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.ReviewDecisions
 import com.xlollx.songport.sync.MatchExplain
+import com.xlollx.songport.sync.PartsOffers
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
@@ -60,6 +61,8 @@ internal fun trackRef(t: Track) = buildJsonObject {
 
 private fun review(m: MatchReview) = buildJsonObject {
     put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score)
+    // The song is several tracks there: all of them, in order.
+    if (m.parts.isNotEmpty()) put("parts", buildJsonArray { m.parts.forEach { add(trackRef(it)) } })
 }
 
 /** The schedule names the API takes, as minutes between runs (Timing). */
@@ -329,15 +332,18 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 // handed this sync over (or has the same one) sends its own and gets these back, the
                 // newest choice of each track winning on both (ReviewDecisions).
                 rest[2] == "decisions" && (method == "GET" || method == "POST") -> {
+                    // One that does not say it reads "tracks" (an app of before 2.6.0) is not given the songs that are several.
+                    var parts = method == "GET"
                     if (method == "POST") {
-                        val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"decisions\": [{\"source\", \"kind\", \"track\"?, \"at\"}]}.") }
+                        val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"decisions\": [{\"source\", \"kind\", \"track\"?, \"tracks\"?, \"at\"}]}.") }
+                        parts = b.flag("parts") == true
                         val incoming = runCatching { ReviewDecisions.parse(b["decisions"] ?: JsonArray(emptyList()), System.currentTimeMillis()) }
                             .getOrElse { e -> return true.also { bad(e) } }
                         val taken = ReviewDecisions.apply(env.store, job.id, incoming)
                         if (taken > 0) env.log("api", "${job.name}: $taken review choices taken in")
                     }
                     val now = env.store.job(job.id) ?: job
-                    json(200, buildJsonObject { put("syncId", job.id); put("decisions", ReviewDecisions.toJson(ReviewDecisions.ofSync(env.store.data, now))) })
+                    json(200, buildJsonObject { put("syncId", job.id); put("decisions", ReviewDecisions.toJson(ReviewDecisions.ofSync(env.store.data, now), parts)); put("parts", true) })
                 }
                 // "Why wasn't it matched?" (2.2): ?track=<id of a track not found in the last run> or ?q=Artist - Title.
                 rest[2] == "why" && method == "GET" -> {
@@ -495,15 +501,19 @@ private fun Web.reviewOf(r: SyncReport, job: SyncJob) = buildJsonObject {
     // Each with why it is to check, in English words.
     put("toCheck", buildJsonArray { r.reviewTracks.forEach { m -> add(JsonObject(review(m) + ("why" to JsonPrimitive(MatchExplain.reasonsLine(MatchExplain.ofReview(env.store.data, job, m, SyncEngine(env).matchPolicy(job))))))) } })
     put("removed", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
+    // One song that is several tracks there ("merge" false), or several of these songs that are one track there, as the search recognised it.
+    put("together", buildJsonArray { PartsOffers.of(env.store.data, job, r).forEach { o -> add(buildJsonObject { put("key", o.key); put("merge", o.merge); put("one", trackRef(o.one)); put("tracks", buildJsonArray { o.parts.forEach { add(trackRef(it)) } }) }) } })
 }
 
 /**
  * One of the page's review actions on a run. "tracks" names the rows by their source ids ("all" for
  * every row of the section); "choice" is the track to use instead (an id on the target service, a
- * link from any service, "Artist - Title", or an object as the playlist calls take).
+ * link from any service, "Artist - Title", or an object as the playlist calls take). "chosen" instead
+ * names two to four of them, in order, that together are the song. "together" and "not-together" answer the
+ * proposal of the review named by "key".
  */
 private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
-    val action = b.text("action") ?: return error(400, "\"action\" is one of ignore, keep, two, discard, pick, replace, restore.")
+    val action = b.text("action") ?: return error(400, "\"action\" is one of ignore, keep, two, discard, pick, replace, restore, together, not-together.")
     val ids: Set<String>? = when (val t = b["tracks"]) {
         is JsonArray -> t.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.toSet()
         is JsonPrimitive -> if (t.contentOrNull == "all") null else setOfNotNull(t.contentOrNull)
@@ -513,13 +523,20 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
     fun toCheck() = report.reviewTracks.filter { ids == null || it.source.id in ids }
     val engine = SyncEngine(env)
     val dst: MusicProvider? = Providers.byId(job.target.provider)
-    suspend fun choice(): Track {
-        val asked = b["choice"]?.let { ApiPlaylists.asWanted(it) } ?: throw IllegalArgumentException("\"choice\" is needed: the track to use.")
+    suspend fun choice(one: JsonElement): Track {
+        val asked = ApiPlaylists.asWanted(one) ?: throw IllegalArgumentException("\"choice\" is needed: the track to use.")
         val p = dst ?: throw IllegalArgumentException("The sync's destination is not on this server.")
         return ApiPlaylists.find(env, p, asked) ?: throw IllegalArgumentException("${p.label(env)} has nothing for ${ApiPlaylists.describe(asked)}.")
     }
+    suspend fun choices(): List<Track> {
+        val several = b["chosen"] ?: return listOf(choice(b["choice"] ?: throw IllegalArgumentException("\"choice\" is needed: the track to use, or \"chosen\": the tracks that together are the song.")))
+        if (several !is JsonArray || several.size !in 1..com.xlollx.songport.sync.SongParts.MAX) throw IllegalArgumentException("\"chosen\" is a list of the tracks that together are the song, in order, ${com.xlollx.songport.sync.SongParts.MAX} at most.")
+        return several.map { choice(it) }.also { l -> if (l.distinctBy { it.id }.size < l.size) throw IllegalArgumentException("\"chosen\" names the same track twice.") }
+    }
+    fun names(l: List<Track>) = l.joinToString(" + ") { "${it.artistLine} - ${it.title}" }
     // The songs the action was about, named in the answer.
-    val about = when (action) { "ignore", "pick" -> notFound(); "keep", "discard", "replace" -> toCheck().map { it.source }; "restore" -> report.removedTracks; else -> emptyList() }
+    val offer = if (action == "together" || action == "not-together") PartsOffers.of(env.store.data, job, report).firstOrNull { it.key == b.text("key") } else null
+    val about = when (action) { "together", "not-together" -> offer?.sources.orEmpty(); "ignore", "pick" -> notFound(); "keep", "discard", "replace" -> toCheck().map { it.source }; "restore" -> report.removedTracks; else -> emptyList() }
     val done = runCatching {
         runBlocking {
             when (action) {
@@ -535,15 +552,21 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                     .let { "Removed ${engine.discardMatches(job, report.id, it)}; this sync no longer adds them." }
                 "pick" -> {
                     val one = notFound().singleOrNull() ?: throw IllegalArgumentException("Name one track of the not-found list.")
-                    val c = choice()
+                    val c = choices()
                     engine.resolveManually(job, report.id, one, c)
-                    "Added ${c.artistLine} - ${c.title}."
+                    "Added ${names(c)}."
                 }
                 "replace" -> {
                     val one = toCheck().singleOrNull() ?: throw IllegalArgumentException("Name one track of the to-check list.")
-                    val c = choice()
+                    val c = choices()
                     engine.replaceMatch(job, report.id, one, c)
-                    "Replaced with ${c.artistLine} - ${c.title}."
+                    "Replaced with ${names(c)}."
+                }
+                "together", "not-together" -> {
+                    if (offer == null) throw IllegalArgumentException("\"key\" names one of the review's \"together\".")
+                    if (action == "not-together") { engine.refuseOffer(offer.key); "Not proposed again." }
+                    else if (engine.takeOffer(offer.key, report.id)) "Added ${names(if (offer.merge) listOf(offer.one) else offer.parts)}."
+                    else throw IllegalArgumentException("That proposal is no longer there.")
                 }
                 "restore" -> {
                     if (report.removedTracks.isEmpty()) throw IllegalArgumentException("That run removed nothing.")
@@ -551,7 +574,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                     engine.restoreRemoved(job, report)
                     "Put back ${report.removedTracks.size}."
                 }
-                else -> throw IllegalArgumentException("\"action\" is one of ignore, keep, two, discard, pick, replace, restore.")
+                else -> throw IllegalArgumentException("\"action\" is one of ignore, keep, two, discard, pick, replace, restore, together, not-together.")
             }
         }
     }

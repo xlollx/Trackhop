@@ -337,7 +337,8 @@ object Api {
             put("removedTracks", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
             // Left out because the person ignored them before; "service": from which playlist of a multi sync, when not this sync's own source.
             put("keptOutTracks", buildJsonArray { r.keptOut.forEach { k -> add(buildJsonObject { put("track", trackRef(k.track)); put("service", k.service?.let { JsonPrimitive(it) } ?: JsonNull) }) } })
-            put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score) }) } })
+            put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score)
+                if (m.parts.isNotEmpty()) put("parts", buildJsonArray { m.parts.forEach { add(trackRef(it)) } }) }) } })
             // What the run had to say along the way (the page's grey lines under a run).
             put("notes", buildJsonArray { r.notes.forEach { add(it) } })
         }
@@ -565,8 +566,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     when {
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)
-            // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles).
-            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate"); add("edition"); add("followDescription") })
+            // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles, needsParts).
+            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate"); add("parts"); add("edition"); add("followDescription") })
             put("syncs", jobs.size)
             put("running", buildJsonArray { running.keys.forEach { add(it) } })
             put("lastRun", jobs.maxOfOrNull { it.lastRunEpoch } ?: 0)

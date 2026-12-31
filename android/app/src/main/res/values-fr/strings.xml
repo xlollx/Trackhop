@@ -5465,7 +5465,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Du nouveau dans tes playlists</string>
     <string name="notices_row">Ce qui est arrivé, parti ou a été échangé sans toi</string>
-    <string name="notices_about">Une notification par jour au plus, pour tout ce qui est ici. Une entrée reste %1$d jours.</string>
+    <string name="notices_about">Tu es prévenu au plus une fois par jour de ce qui est ici. Une entrée reste %1$d jours.</string>
     <string name="notices_none">Rien à signaler. Quand quelque chose change sans toi dans une playlist, tu le trouves ici.</string>
     <string name="notices_kind_watched">Playlists que tu gardes à l\'œil</string>
     <string name="notices_kind_swapped">Titres échangés par ton service</string>
@@ -5475,7 +5475,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">et %1$d de plus</string>
     <string name="notices_remove">Retirer de cette liste</string>
-    <string name="notices_channel_desc">Une notification par jour au plus, pour toutes tes playlists.</string>
+    <string name="notices_channel_desc">Une fois par jour au plus, pour toutes tes playlists.</string>
     <string name="notify_event_playlists">Du nouveau dans tes playlists (titres disparus, échangés, nouveaux)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d nouveau</item>
@@ -5757,11 +5757,32 @@
     <string name="whats_new_26_changed_body">Garde une playlist à l\'œil, la tienne, celle d\'un ami ou une par lien : une notification par jour au plus dit ce qui est arrivé et ce qui est parti. Avec ta propre clé Spotify, seules tes playlists peuvent être lues : c\'est la règle de Spotify. La machine à remonter le temps montre comment était une playlist et remet les titres partis ; ça commence maintenant. Les deux sont dans Outils.</string>
     <string name="whats_new_26_small_title">Et aussi</string>
     <string name="whats_new_26_small_body">Un texte, une discussion exportée ou ta discussion Telegram devient une playlist : dans Outils.\n« À corriger » a une recherche et des filtres.\nUne recherche trouve une playlist même sans les accents.\nKoel accepte les étoiles.\nUne sauvegarde garde plus de choses qu\'avant, et une grosse configuration demande moins de mémoire.</string>
-    <string name="whats_new_26_more_replaced">Titres injouables : un titre déjà remplacé n\'est plus proposé.</string>
+    <string name="whats_new_26_more_replaced">Titres injouables : un titre déjà remplacé n\'est plus proposé. Quand un titre gardé ou retiré est de nouveau lisible, Trackhop te le demande.</string>
     <string name="whats_new_26_more_titles">Un titre long peut se lire en entier, et le titre à associer s\'ouvre sur son propre service.</string>
     <string name="whats_new_26_more_file">Une playlist Fichier peut être mise à jour depuis un fichier plus récent, et reste dans ses syncs.</string>
     <string name="whats_new_26_more_off">Une sync désactivée ne demande rien.</string>
     <string name="note_source_in_part">%1$s a donné %2$d titres sur %3$d cette fois. Rien n\'a été retiré pour les autres : ils sont recherchés à nouveau à la prochaine synchronisation.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Titres de nouveau lisibles</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d titre est de nouveau lisible</item>
+        <item quantity="other">%1$d titres sont de nouveau lisibles</item>
+    </plurals>
+    <string name="again_song">« %1$s » de %2$s</string>
+    <string name="again_put_back">%1$s est de nouveau lisible sur %2$s. Le remettre dans « %3$s » ?</string>
+    <string name="again_replace">%1$s est de nouveau lisible sur %2$s, dans une autre version. La mettre dans « %3$s » à la place de celle qui ne l\'est pas ?</string>
+    <string name="again_plays">%1$s est de nouveau lisible sur %2$s. Il est déjà dans « %3$s » : il n\'y a rien à faire.</string>
+    <string name="again_many">Ces titres de « %1$s » sont de nouveau lisibles sur %2$s : %3$s. Mettre la playlist à jour ?</string>
+    <string name="again_plays_many">Ces titres de « %1$s » sont de nouveau lisibles sur %2$s : %3$s. Ils sont déjà dans la playlist : il n\'y a rien à faire.</string>
+    <string name="again_done">Titres remis : %1$d.</string>
+    <string name="again_not_now">%1$s ne le lit plus. Rien n\'a été modifié, et Trackhop continue à le chercher.</string>
+    <string name="again_yes_all">Oui à tous</string>
+    <string name="again_no_all">Non à tous</string>
+    <string name="again_refused">Titres auxquels tu as dit non : %1$d</string>
+    <string name="again_switch">Me prévenir quand un titre gardé ou retiré est de nouveau lisible</string>
+    <string name="again_switch_desc">Une fois par semaine, Trackhop recherche les titres qui n\'étaient plus lisibles et que tu as gardés ou retirés. Rien ne change sans ton oui.</string>
+    <string name="note_taken_out">%1$d non remis : tu les as retirés parce qu\'ils n\'étaient plus lisibles.</string>
+    <string name="again_version">La version lisible : %1$s</string>
     <string name="rules_file_open">Ouvrir des règles depuis un fichier</string>
     <string name="rules_file_save">Enregistrer les règles dans un fichier</string>
     <string name="rules_file_note">Pour un autre téléphone ou serveur, ou pour un ami : les règles et les noms des listes, jamais un compte ni une connexion.</string>
@@ -5962,6 +5983,27 @@
     <string name="ai_songs_look_again">Vérifie d\'abord les playlists.</string>
     <string name="ai_songs_not_moved">Aucun titre n\'a pu être ajouté à l\'autre playlist, donc aucun n\'a été retiré.</string>
     <string name="whats_new_26_more_ai_songs">Titres faits par IA : combien de tes titres sont d\'artistes d\'une liste publique de musique IA.</string>
+    <string name="note_parts_gone">« %1$s » correspond à plusieurs pistes sur %3$s, qui n\'a plus %2$s : le titre attend dans la révision et rien n\'a été retiré.</string>
+    <string name="note_parts_taken_off">Tu as retiré « %1$s » de %2$s : « %3$s » reste où il était et cette piste n\'est pas remise.</string>
+    <string name="note_parts_counted">Titres qui sont plusieurs pistes sur %1$s : %2$d, soit %3$d pistes en tout.</string>
+    <string name="error_parts_count">Un titre peut être %1$d pistes au maximum.</string>
+    <string name="server_handover_parts">Cette synchro a un titre qui est plusieurs pistes, et votre serveur Trackhop est antérieur à la 2.6.0. Mettez Trackhop à jour sur votre serveur pour utiliser deux pistes comme un seul titre, puis confiez-lui de nouveau la synchro.</string>
+    <string name="review_parts_hint">Ce titre est-il plusieurs pistes ici ? Coche-les dans leur ordre.</string>
+    <string name="review_parts_tick">%1$s : une des pistes de ce titre</string>
+    <string name="review_parts_use">Utiliser les %1$s cochées comme un seul titre</string>
+    <string name="review_parts_total">Ensemble : %1$s</string>
+    <string name="whats_new_26_more_parts">Un titre ici, deux pistes là-bas ? Coche les deux dans la révision : Trackhop les garde comme un seul titre. Revenir à la 2.5 annule cela.</string>
+    <string name="parts_offer_split">Sur %1$s, ce sont %2$s pistes</string>
+    <string name="parts_offer_merge">Sur %1$s, ces %2$s titres sont une seule piste</string>
+    <string name="parts_offer_sum">%1$s ensemble (le tien dure %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, pistes %2$s</string>
+    <string name="parts_offer_add_both">Ajouter les deux</string>
+    <string name="parts_offer_add_all">Ajouter les %1$s</string>
+    <string name="parts_offer_add_one">Ajouter</string>
+    <string name="parts_offer_no">Pas ça</string>
+    <string name="parts_offer_gone">Cette proposition n\'existe plus.</string>
+    <string name="review_parts_head">Les pistes de ce titre, dans l\'ordre</string>
+    <string name="review_parts_next">Coche aussi la suivante : à partir de deux, elles comptent comme un seul titre.</string>
     <string name="folder_all">Tous les dossiers</string>
     <string name="folder_full">Tu gardes déjà %1$d dossiers synchronisés, le maximum. Enlèves-en un d\'abord.</string>
     <string name="folder_kept_title">Dossiers gardés synchronisés</string>
@@ -5991,6 +6033,14 @@
     </plurals>
     <string name="plugins26_list_unreachable">La liste des plugins est injoignable. Vérifie la connexion et actualise.</string>
     <string name="plugins26_list_refused">Ce qui a été reçu n’est pas une liste valide des plugins de Trackhop : elle n’est pas utilisée. Réessaie plus tard.</string>
+    <string name="recipe_all_likes_title">Tous mes likes dans une playlist, par date</string>
+    <string name="recipe_all_likes_desc">Les titres likés de tous tes services dans une playlist, les derniers en haut, toujours à jour.</string>
+    <string name="recipe_all_likes_name">Mes likes par date</string>
+    <string name="likes_date_taken">%1$s accepte le jour d\'un like : les titres se placent là où il faut, selon le jour où tu les as likés.</string>
+    <string name="likes_date_not_taken">%1$s ne laisse pas les applis dire quand un titre a été liké : les nouveaux likes vont au-dessus de ceux déjà présents, dans l\'ordre où tu les as likés. Ce que tu aimes déjà là-bas n\'est jamais déplacé.</string>
+    <string name="likes_date_make_desc">Pour les avoir tous par date, Trackhop peut créer sur %1$s une playlist avec les likes de tous tes services et la garder à jour. Tes titres likés restent comme ils sont.</string>
+    <string name="likes_date_done">Trackhop crée « %1$s » à partir des titres likés de tes services (%2$d) et la gardera à jour (%3$s) : change la fréquence dans sa synchro, et les services dans Outils › %4$s.</string>
+    <string name="whats_new_26_more_likes">Les likes arrivent du plus ancien au plus récent, selon le jour où tu les as likés ; « Tous mes likes dans une playlist, par date » réunit ceux de tous tes services.</string>
     <string name="policy_edition">Édition de l\'album</string>
     <string name="policy_edition_desc">Pour un titre présent sur plusieurs éditions de son album, quand c\'est le même enregistrement. Jamais un live, un remix ou une compilation à la place. Les titres déjà dans la playlist restent tels quels.</string>
     <string name="edition_any">Ce qui est trouvé</string>

@@ -124,6 +124,8 @@ the command lists them and asks you to say which.
 | `trackhop review <sync> keep <n>… [--list <code>]`, `discard <n>… [--list <code>]` | A match to check is right, or wrong (then removed). |
 | `trackhop review <sync> pick <n> <track> [--list <code>]` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
 | `trackhop review <sync> replace <n> <track> [--list <code>]` | The right track for a match to check. |
+| `trackhop review <sync> pick <n> <track> <track>… --parts`, also `replace` | The two to four tracks that together are the song, in order, each in quotes. |
+| `trackhop review <sync> together <n> [--list <code>]`, `not-together <n>` | A proposal of the list: one song that is several tracks there, or the other way round. Adds them, or never proposes it again. |
 | `trackhop review <sync> restore` | Puts back what the run removed. |
 
 The choices made here (ignored, picked, kept) reach the phone too, for a sync the app handed over to
@@ -153,6 +155,7 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop rules set <name> --from <service>:<playlist>… [--minus <service>:<playlist>]…` | Makes one, or changes it: `--in any\|all`, `--artist`, `--not-artist`, `--genre`, `--year 1980-1989`, `--added-days 30`, `--explicit only\|none\|any`, `--unjudged leave\|keep`, `--order added_new`, `--limit 100`. In a sync its service is `rules`. |
 | `trackhop rules recipes` | Ready-made ones for the services you have connected (Discover Weekly less what you have, several playlists in one, the last months' likes…), each with its id and the playlists it asks for; one that cannot be used says why. |
 | `trackhop rules make <recipe> [<service>:<playlist>…] [--name <name>]` | Makes one of them. `rules show` then says what it gives. |
+| `trackhop rules likes <service> [--name <name>]` | The Liked songs of all your services in a new playlist on that one, by the day you liked them, made now and kept up to date. |
 | `trackhop ai-songs <service> [--playlist <playlist>] [--again]` | How many of your songs are by artists on the public list of AI-made music, and which ([more](ai-made-songs)). It only reads; one that was stopped goes on where it was, unless `--again`. `ai-songs show <service>` prints the last look, `ai-songs stop <service>` stops one |
 | `trackhop ai-songs remove <service> <number>…\|all [--to <playlist>\|--new <name>] [--yes]` | Takes the numbered songs out of their playlists, or moves them; without `--yes` it only says which. `ai-songs undo <service>` puts them back; `ai-songs not-ai <artist>`: the list is wrong about this artist |
 | `trackhop where <title, artist>` | Where is this song: in which of your playlists, on every service, with its place in each, other versions told apart, and the playlists that lack it. It looks in what Trackhop has read already and says when. |
@@ -212,7 +215,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop patterns layout <layout>` | `auto`, `artist_title`, `artist_album_title` or `custom`. |
 | `trackhop patterns try <line>` | Reads a line or a path from a file with your patterns (or with `--pattern P`, repeated): what is the artist, the album, the title. Saves nothing. |
 | `trackhop backup` | Backs up every playlist now (`--wait` to wait for the end). |
-| `trackhop news` | What came, went or was swapped in your playlists without you ([more](swapped-songs)). `news mine <notice> <song>` puts your version of a swapped song back, `news fine <notice> [<song>]` leaves it as it is and does not bring it up again. `trackhop unplayable weekly on\|off\|now` is the look that finds them. |
+| `trackhop news` | What came, went or was swapped in your playlists without you ([more](swapped-songs)). `news mine <notice> <song>` puts your version of a swapped song back, `news fine <notice> [<song>]` leaves it as it is and does not bring it up again. `news yes <notice> [<song>]` and `news no <notice> [<song>]` answer about songs that play again ([more](unplayable-tracks)). `trackhop unplayable weekly on\|off\|now` is the look that finds them, `trackhop unplayable again on\|off` the one for songs that play again. |
 | `trackhop timemachine` | The playlists whose earlier versions are known, noted as syncs and backups read them. `timemachine keep 0\|30\|90\|365`: for how many days (0: off, and deletes them). |
 | `trackhop timemachine show <service> <playlist> [<version>] [--compare now\|<version>]` | A playlist's versions; one version's songs; with `--compare`, what left and what came since. |
 | `trackhop timemachine restore <service> <playlist> <version> missing\|copy\|exact` | The way back: `missing` adds the songs that left, `copy` makes a new private playlist as it was, `exact` makes the playlist itself what it was (`--wait` to wait for the end, `--pause` to turn off first the scheduled syncs that would undo it). `timemachine forget <service> <playlist>` deletes its versions. |

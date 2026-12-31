@@ -5470,7 +5470,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">News about your playlists</string>
     <string name="notices_row">What came, went or was swapped, without you</string>
-    <string name="notices_about">One notice a day at most, for everything that is here. An entry stays for %1$d days.</string>
+    <string name="notices_about">You are told once a day at most of what is here. An entry stays for %1$d days.</string>
     <string name="notices_none">Nothing to tell. When something changes in a playlist without you, you find it here.</string>
     <string name="notices_kind_watched">Playlists you keep an eye on</string>
     <string name="notices_kind_swapped">Songs your service swapped</string>
@@ -5480,7 +5480,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">and %1$d more</string>
     <string name="notices_remove">Remove from this list</string>
-    <string name="notices_channel_desc">One notice a day at most, for all your playlists.</string>
+    <string name="notices_channel_desc">Once a day at most, for all your playlists.</string>
     <string name="notify_event_playlists">News about your playlists (songs gone, swapped, new)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d new</item>
@@ -5765,11 +5765,32 @@
     <string name="whats_new_26_changed_body">Keep an eye on a playlist, yours, a friend\'s or one from a link: one notice a day at most says what came and what went. With your own Spotify key only your own playlists can be read: it is Spotify\'s rule. The time machine shows how a playlist was at earlier dates and brings back the songs that left; it starts from now. Both in Tools.</string>
     <string name="whats_new_26_small_title">Smaller things</string>
     <string name="whats_new_26_small_body">A text, an exported chat or your own Telegram chat becomes a playlist: in Tools.\nTo fix has a search and filters.\nA search finds a playlist without its accents too.\nKoel takes star ratings.\nA backup keeps more than before, and a large set-up takes less memory.</string>
-    <string name="whats_new_26_more_replaced">Unplayable tracks: a song already replaced is not proposed again.</string>
+    <string name="whats_new_26_more_replaced">Unplayable tracks: a song already replaced is not proposed again. When one you kept or removed plays again, Trackhop asks you.</string>
     <string name="whats_new_26_more_titles">A long title can be read whole, and the song to match opens on its own service.</string>
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Songs that play again</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d song plays again</item>
+        <item quantity="other">%1$d songs play again</item>
+    </plurals>
+    <string name="again_song">“%1$s” by %2$s</string>
+    <string name="again_put_back">%1$s can be played again on %2$s. Put it back in “%3$s”?</string>
+    <string name="again_replace">%1$s can be played again on %2$s, in another version. Put that one in “%3$s” in place of the one that doesn\'t play?</string>
+    <string name="again_plays">%1$s plays again on %2$s. It is already in “%3$s”: there is nothing to do.</string>
+    <string name="again_many">These songs of “%1$s” can be played again on %2$s: %3$s. Update the playlist with them?</string>
+    <string name="again_plays_many">These songs of “%1$s” play again on %2$s: %3$s. They are already there: there is nothing to do.</string>
+    <string name="again_done">Songs put back: %1$d.</string>
+    <string name="again_not_now">%1$s doesn\'t play it any more. Nothing was changed, and Trackhop goes on looking.</string>
+    <string name="again_yes_all">Yes to all</string>
+    <string name="again_no_all">No to all</string>
+    <string name="again_refused">Songs you said no to: %1$d</string>
+    <string name="again_switch">Tell me when a song I kept or removed plays again</string>
+    <string name="again_switch_desc">Once a week Trackhop looks again for the songs that didn\'t play and that you kept or removed. Nothing is changed without your yes.</string>
+    <string name="note_taken_out">%1$d not added again: you removed them because they didn\'t play.</string>
+    <string name="again_version">The version that plays: %1$s</string>
     <string name="rules_file_open">Open rules from a file</string>
     <string name="rules_file_save">Save the rules as a file</string>
     <string name="rules_file_note">To use on another phone or server, or to send to a friend: the rules and the names of the lists, never an account or a sign-in.</string>
@@ -5970,6 +5991,27 @@
     <string name="ai_songs_look_again">Check the playlists first.</string>
     <string name="ai_songs_not_moved">No song could be added to the other playlist, so none was removed.</string>
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
+    <string name="note_parts_gone">\"%1$s\" is several tracks on %3$s, which no longer has %2$s: the song waits in the review, and nothing was removed.</string>
+    <string name="note_parts_taken_off">You took \"%1$s\" off %2$s: \"%3$s\" stays where it was, and that track is not put back.</string>
+    <string name="note_parts_counted">Songs that are several tracks on %1$s: %2$d, with %3$d tracks in all.</string>
+    <string name="error_parts_count">One song can be %1$d tracks at most.</string>
+    <string name="server_handover_parts">This sync has a song that is several tracks, and your Trackhop server is older than 2.6.0. Update Trackhop on your server to use two tracks as one song, then hand the sync over again.</string>
+    <string name="review_parts_hint">Is this song several tracks here? Tick them in their order.</string>
+    <string name="review_parts_tick">%1$s: one of the tracks of this song</string>
+    <string name="review_parts_use">Use the %1$s ticked as one song</string>
+    <string name="review_parts_total">Together: %1$s</string>
+    <string name="whats_new_26_more_parts">One song here, two tracks there? Tick both in the review: Trackhop keeps them as one song. Going back to 2.5 undoes this.</string>
+    <string name="parts_offer_split">On %1$s this is %2$s tracks</string>
+    <string name="parts_offer_merge">On %1$s these %2$s songs are one track</string>
+    <string name="parts_offer_sum">%1$s together (yours is %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, tracks %2$s</string>
+    <string name="parts_offer_add_both">Add both</string>
+    <string name="parts_offer_add_all">Add all %1$s</string>
+    <string name="parts_offer_add_one">Add it</string>
+    <string name="parts_offer_no">Not this</string>
+    <string name="parts_offer_gone">That proposal is no longer there.</string>
+    <string name="review_parts_head">The tracks of this song, in order</string>
+    <string name="review_parts_next">Tick the next one too: from two on they are used as one song.</string>
     <string name="folder_all">All folders</string>
     <string name="folder_full">You already keep %1$d folders in sync, the most there can be. Stop one first.</string>
     <string name="folder_kept_title">Folders kept in sync</string>
@@ -5999,6 +6041,14 @@
     </plurals>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <string name="recipe_all_likes_title">All my likes in a playlist, by date</string>
+    <string name="recipe_all_likes_desc">The Liked songs of all your services in one playlist, the latest on top, always up to date.</string>
+    <string name="recipe_all_likes_name">My likes by date</string>
+    <string name="likes_date_taken">%1$s takes the day of a like: the songs go in where they belong, by the day you liked them.</string>
+    <string name="likes_date_not_taken">%1$s does not let apps say when a song was liked: new likes go on top of the ones already there, in the order you liked them. What you already like there is never moved.</string>
+    <string name="likes_date_make_desc">To have them all in order of date, Trackhop can make a playlist on %1$s with the likes of all your services and keep it up to date. Your Liked songs stay as they are.</string>
+    <string name="likes_date_done">Trackhop is making “%1$s” from the Liked songs of your services (%2$d) and will keep it up to date (%3$s): change how often in its sync, and which services in Tools › %4$s.</string>
+    <string name="whats_new_26_more_likes">Likes go in from the oldest to the newest, by the day you liked them; “All my likes in a playlist, by date” puts those of all your services together.</string>
     <string name="policy_edition">Album edition</string>
     <string name="policy_edition_desc">For a song that is on several editions of its album, when they are the same recording. Never a live, a remix or a compilation instead. Songs already in the playlist stay as they are.</string>
     <string name="edition_any">Whatever is found</string>

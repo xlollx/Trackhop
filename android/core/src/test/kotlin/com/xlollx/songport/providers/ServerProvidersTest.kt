@@ -1272,6 +1272,21 @@ class FakeServerProvidersTest {
         assertTrue(p.playlistPlays(ctx, MusicProvider.ALBUMS_ID).isEmpty())
     }
 
+    /** A star's day is `starred`; `created` is when the file came to the server. */
+    @Test fun subsonicDatesAStarredSongByItsStar() = runBlocking {
+        answer = { r ->
+            if (r.path.endsWith("/getStarred2")) 200 to subsonic("1.16.1", ""","starred2":{"song":[
+                {"id":"s1","title":"One","artist":"Band","created":"2019-01-01T00:00:00Z","starred":"2026-01-02T00:00:00Z"},
+                {"id":"s2","title":"Two","artist":"Band","created":"2019-01-01T00:00:00Z"}]}""")
+            else 200 to subsonic("1.16.1")
+        }
+        val p = SubsonicProvider()
+        p.login(ctx, url, "admin", "pw")
+        val songs = p.tracks(ctx, MusicProvider.LIKED_ID)
+        assertEquals(listOf(java.time.Instant.parse("2026-01-02T00:00:00Z").toEpochMilli(), 0L), songs.map { it.addedAt })
+        assertEquals(setOf("s1"), p.likeDates(ctx, MusicProvider.LIKED_ID, songs).keys)
+    }
+
     @Test fun subsonicTopSongsComeFromTheMostPlayedAlbumsByTheirOwnCounts() = runBlocking {
         answer = { r ->
             when {

@@ -192,4 +192,39 @@ class SameSongTest {
         assertEquals(SameSong.wish(MatchPolicy(), com.xlollx.songport.data.Settings()), null)
         assertNull("a word of a later version", SameSong.wish(MatchPolicy(edition = "vinyl"), com.xlollx.songport.data.Settings()))
     }
+
+    /** One song that is two tracks there ([PartsPlan]), and an ordinary one that is, or could be, one of the two: with a preference the playlist gets what it gets without. */
+    @Test fun aTrackThatIsPartOfASongIsNeitherReplacedNorTaken() {
+        com.xlollx.songport.Features.build = true
+        try {
+            for (part in listOf(deluxe, plain)) for (preview in listOf(false, true)) {
+                fun got(wish: String?): List<String> {
+                    setUp(); if (preview) dst.lists.clear()
+                    val whole = t("w", "Glass Rivers", "Velvet Lantern / Paper Harbour", 400_000)
+                    val first = t("l", "Glass Rivers", "Velvet Lantern")
+                    dst.catalogue += listOf(deluxe, plain, first)
+                    val key = com.xlollx.songport.data.FileStore.cacheKey("msrc", "w", "mdst")
+                    env.store.recordDecisions(mapOf(key to ReviewDecision(DecisionKind.MATCH, "l", 1_000, Named.of(whole), Named.of(first), SongParts.chosen(listOf(first, part)))))
+                    env.store.putMatches(mapOf(key to "l"))
+                    val song = t("s", "Glass Rivers (Deluxe Edition)")
+                    if (!preview) return run(wish, null, false, whole, song)
+                    src.lists["p"] = mutableListOf(whole, song)
+                    val j = SyncJob("j", "J", PlaylistRef("msrc", "p", "p"), PlaylistRef("mdst", null, "t"), policy = MatchPolicy(edition = wish))
+                    env.store.upsertJob(j)
+                    return runBlocking { engine.plan(j, interactive = true) }.toAdd.map { it.id }
+                }
+                val today = got(null)
+                assertTrue("$today", "l" in today && part.id in today)
+                assertEquals("part ${part.id}, preview $preview", today, got(MatchPolicy.ORIGINAL))
+            }
+        } finally { com.xlollx.songport.Features.build = false }
+    }
+
+    /** A song the person took out as it did not play comes back by their yes alone ([PlaysAgain]), also as the edition a sync prefers. */
+    @Test fun aSongTakenOutAsItDidNotPlayIsNotPutBackAsThePreferredOne() {
+        dst.catalogue += listOf(deluxe, plain)
+        env.store.updateSettings { it.copy(playsAgain = false) }
+        PlaysAgain.remember(env, "mdst", "t", "t", listOf(plain to 0), removed = true)
+        assertEquals(listOf("d"), run(MatchPolicy.ORIGINAL, null, false, t("s", "Glass Rivers (Deluxe Edition)")))
+    }
 }

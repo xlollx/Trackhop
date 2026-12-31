@@ -5465,7 +5465,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Novidades das suas playlists</string>
     <string name="notices_row">O que entrou, saiu ou foi trocado sem você</string>
-    <string name="notices_about">No máximo um aviso por dia, para tudo o que está aqui. Uma entrada fica %1$d dias.</string>
+    <string name="notices_about">Você é avisado no máximo uma vez por dia do que está aqui. Uma entrada fica %1$d dias.</string>
     <string name="notices_none">Nada a contar. Quando algo mudar em uma playlist sem você, aparece aqui.</string>
     <string name="notices_kind_watched">Playlists que você acompanha</string>
     <string name="notices_kind_swapped">Faixas que o serviço trocou</string>
@@ -5475,7 +5475,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">e mais %1$d</string>
     <string name="notices_remove">Tirar desta lista</string>
-    <string name="notices_channel_desc">No máximo um aviso por dia, para todas as suas playlists.</string>
+    <string name="notices_channel_desc">No máximo uma vez por dia, para todas as suas playlists.</string>
     <string name="notify_event_playlists">Novidades das suas playlists (faixas sumidas, trocadas, novas)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d nova</item>
@@ -5757,11 +5757,32 @@
     <string name="whats_new_26_changed_body">Fique de olho em uma playlist, sua, de um amigo ou de um link: no máximo um aviso por dia diz o que entrou e o que saiu. Com a sua própria chave do Spotify só dá para ler as suas playlists: é regra do Spotify. A máquina do tempo mostra como era uma playlist em datas anteriores e traz de volta as músicas que saíram; começa a partir de agora. As duas em Ferramentas.</string>
     <string name="whats_new_26_small_title">Coisas menores</string>
     <string name="whats_new_26_small_body">Um texto, uma conversa exportada ou o seu próprio chat do Telegram vira playlist: em Ferramentas.\nA corrigir tem busca e filtros.\nUma busca encontra uma playlist também sem os acentos.\nO Koel aceita estrelas.\nUm backup guarda mais do que antes, e uma configuração grande usa menos memória.</string>
-    <string name="whats_new_26_more_replaced">Faixas que não tocam: uma música já substituída não é proposta de novo.</string>
+    <string name="whats_new_26_more_replaced">Faixas que não tocam: uma música já substituída não é proposta de novo. Quando uma que você manteve ou removeu volta a tocar, o Trackhop pergunta.</string>
     <string name="whats_new_26_more_titles">Um título longo pode ser lido inteiro, e a música a combinar abre no serviço dela.</string>
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Músicas que voltaram a tocar</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d música voltou a tocar</item>
+        <item quantity="other">%1$d músicas voltaram a tocar</item>
+    </plurals>
+    <string name="again_song">“%1$s” de %2$s</string>
+    <string name="again_put_back">%1$s pode ser tocada de novo no %2$s. Colocar de volta em “%3$s”?</string>
+    <string name="again_replace">%1$s pode ser tocada de novo no %2$s, em outra versão. Colocar essa em “%3$s” no lugar da que não toca?</string>
+    <string name="again_plays">%1$s voltou a tocar no %2$s. Já está em “%3$s”: não há nada a fazer.</string>
+    <string name="again_many">Estas músicas de “%1$s” podem ser tocadas de novo no %2$s: %3$s. Atualizar a playlist com elas?</string>
+    <string name="again_plays_many">Estas músicas de “%1$s” voltaram a tocar no %2$s: %3$s. Já estão na playlist: não há nada a fazer.</string>
+    <string name="again_done">Músicas colocadas de volta: %1$d.</string>
+    <string name="again_not_now">O %1$s não toca mais essa música. Nada foi alterado, e o Trackhop continua procurando.</string>
+    <string name="again_yes_all">Sim para todas</string>
+    <string name="again_no_all">Não para todas</string>
+    <string name="again_refused">Músicas para as quais você disse não: %1$d</string>
+    <string name="again_switch">Avisar quando uma música que mantive ou removi voltar a tocar</string>
+    <string name="again_switch_desc">Uma vez por semana o Trackhop procura de novo as músicas que não tocavam e que você manteve ou removeu. Nada muda sem o seu sim.</string>
+    <string name="note_taken_out">%1$d não adicionadas de novo: você as removeu porque não tocavam.</string>
+    <string name="again_version">A versão que toca: %1$s</string>
     <string name="rules_file_open">Abrir regras de um arquivo</string>
     <string name="rules_file_save">Salvar as regras em um arquivo</string>
     <string name="rules_file_note">Para usar em outro celular ou servidor, ou mandar a um amigo: as regras e os nomes das listas, nunca uma conta ou um login.</string>
@@ -5962,6 +5983,27 @@
     <string name="ai_songs_look_again">Verifique primeiro as playlists.</string>
     <string name="ai_songs_not_moved">Nenhuma música pôde ser adicionada à outra playlist, então nenhuma foi removida.</string>
     <string name="whats_new_26_more_ai_songs">Músicas feitas com IA: quantas das suas músicas são de artistas de uma lista pública de música de IA.</string>
+    <string name="note_parts_gone">\"%1$s\" são várias faixas no %3$s, que não tem mais %2$s: a música espera na revisão e nada foi removido.</string>
+    <string name="note_parts_taken_off">Você tirou \"%1$s\" do %2$s: \"%3$s\" fica onde estava e essa faixa não é colocada de volta.</string>
+    <string name="note_parts_counted">Músicas que são várias faixas no %1$s: %2$d, com %3$d faixas ao todo.</string>
+    <string name="error_parts_count">Uma música pode ser no máximo %1$d faixas.</string>
+    <string name="server_handover_parts">Esta sync tem uma música que são várias faixas, e seu servidor Trackhop é anterior à 2.6.0. Atualize o Trackhop no servidor para usar duas faixas como uma só música e passe a sync de novo para ele.</string>
+    <string name="review_parts_hint">Esta música são várias faixas aqui? Marque-as na ordem.</string>
+    <string name="review_parts_tick">%1$s: uma das faixas desta música</string>
+    <string name="review_parts_use">Usar as %1$s marcadas como uma só música</string>
+    <string name="review_parts_total">Juntas: %1$s</string>
+    <string name="whats_new_26_more_parts">Uma música aqui, duas faixas lá? Marque as duas na revisão: o Trackhop as mantém como uma só música. Voltar para a 2.5 desfaz isso.</string>
+    <string name="parts_offer_split">No %1$s isto são %2$s faixas</string>
+    <string name="parts_offer_merge">No %1$s estas %2$s músicas são uma só faixa</string>
+    <string name="parts_offer_sum">%1$s juntas (a sua dura %2$s)</string>
+    <string name="parts_offer_numbers">%1$s, faixas %2$s</string>
+    <string name="parts_offer_add_both">Adicionar as duas</string>
+    <string name="parts_offer_add_all">Adicionar as %1$s</string>
+    <string name="parts_offer_add_one">Adicionar</string>
+    <string name="parts_offer_no">Não é isso</string>
+    <string name="parts_offer_gone">Essa proposta não existe mais.</string>
+    <string name="review_parts_head">As faixas desta música, em ordem</string>
+    <string name="review_parts_next">Marque também a próxima: a partir de duas, valem como uma só música.</string>
     <string name="folder_all">Todas as pastas</string>
     <string name="folder_full">Você já mantém %1$d pastas sincronizadas, o máximo. Pare uma primeiro.</string>
     <string name="folder_kept_title">Pastas sincronizadas</string>
@@ -5991,6 +6033,14 @@
     </plurals>
     <string name="plugins26_list_unreachable">Não foi possível acessar a lista de plugins. Verifique a conexão e atualize.</string>
     <string name="plugins26_list_refused">O que chegou não é uma lista válida de plugins do Trackhop, então não é usado. Tente mais tarde.</string>
+    <string name="recipe_all_likes_title">Todas as minhas curtidas em uma playlist, por data</string>
+    <string name="recipe_all_likes_desc">As músicas curtidas de todos os seus serviços em uma playlist, as últimas no topo, sempre atualizada.</string>
+    <string name="recipe_all_likes_name">Minhas curtidas por data</string>
+    <string name="likes_date_taken">%1$s aceita o dia de uma curtida: as músicas entram no lugar certo, conforme o dia em que você curtiu.</string>
+    <string name="likes_date_not_taken">%1$s não deixa os apps dizerem quando uma música foi curtida: as novas curtidas ficam acima das que já estão lá, na ordem em que você curtiu. O que você já curte lá nunca muda de lugar.</string>
+    <string name="likes_date_make_desc">Para ter todas por data, o Trackhop pode criar em %1$s uma playlist com as curtidas de todos os seus serviços e mantê-la atualizada. Suas músicas curtidas ficam como estão.</string>
+    <string name="likes_date_done">O Trackhop está criando “%1$s” a partir das músicas curtidas dos seus serviços (%2$d) e vai mantê-la atualizada (%3$s): mude a frequência na sincronização dela, e os serviços em Ferramentas › %4$s.</string>
+    <string name="whats_new_26_more_likes">As curtidas entram da mais antiga para a mais nova, conforme o dia em que você curtiu; “Todas as minhas curtidas em uma playlist, por data” junta as de todos os seus serviços.</string>
     <string name="policy_edition">Edição do álbum</string>
     <string name="policy_edition_desc">Para uma música que está em várias edições do seu álbum, quando são a mesma gravação. Nunca um ao vivo, um remix ou uma coletânea no lugar. As músicas que já estão na playlist ficam como estão.</string>
     <string name="edition_any">O que for encontrado</string>
