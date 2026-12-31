@@ -90,6 +90,21 @@ of the `scripts/live_servers.sh` set. To check a pod by hand: request the Subson
 `curl "https://POD/rest/ping?u=USER&t=$(printf %s"PASSWORDSALT" | md5sum | cut -d' ' -f1)&s=SALT&v=1.16.1&c=test&f=json"`
 must answer `"status":"ok"` with `"type":"funkwhale"`; then add the pod in Trackhop and run a sync to a new playlist.
 
+## The stars of your iTunes library
+
+A playlist file exported from iTunes or Music keeps your star ratings, and a sync from it can set them
+on your server: Navidrome and the other Subsonic servers, Koel, and Plex. Turn on **Copy star
+ratings** in the sync's options, or use **Copy stars for the whole library** on the **File playlists**
+page, which makes no playlist. Songs and albums you never rated are left as they are.
+
+On Plex two things are different, because you may rate songs there too:
+
+- **Five stars also mean "loved".** A song that gets five stars is among your liked songs on Plex, for
+  Trackhop too.
+- **The stars you gave on Plex stay.** Only songs and albums without a rating get the stars of the file,
+  and those Trackhop set follow the file later. To let a sync change yours as well, turn on **Replace the
+  stars I gave on Plex**: it counts for every sync to that Plex account.
+
 ## A server behind an authenticating proxy
 
 If your Navidrome (or another Subsonic server), Jellyfin, Emby or Plex sits behind a proxy that

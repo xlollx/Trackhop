@@ -105,6 +105,22 @@ class AnghamiPartsTest {
         assertEquals(listOf("Three", "One", "Two"), AnghamiWebClient.parseSongs(page).map { it.title })
     }
 
+    /** Whether an answer says when a song was liked: the names of such fields reach the log, never a song's name or a value. */
+    @Test fun theLogNamesTheFieldsThatMayBeADate() {
+        fun varint(n: Int, v: Long) = ByteArrayOutputStream().apply {
+            write(n shl 3)
+            var x = v
+            while (x > 127) { write((x and 127 or 128).toInt()); x = x shr 7 }
+            write(x.toInt())
+        }.toByteArray()
+        val packed = Base64.getEncoder().encodeToString(field(2, text(1, "3") + field(2, text(1, "3") + text(2, "Three") + varint(14, 1_767_355_200) + varint(15, 7))))
+        val page = parseJson("""{"sections":[{"type":"song","data":[
+            {"id":"1767355200","title":"2026-01-02","duration":"200.0","likedAt":"5","stamp":"1767355200","plays":"12","video_id":"1767355200","empty_date":""}]}],"songbuffers":["$packed"]}""")
+        assertEquals(setOf("likedAt", "number 14", "stamp"), AnghamiWebClient.dateFields(page))
+        liked()
+        assertTrue(logs.last(), logs.last().endsWith("; fields of a song that may be a date: none)"))
+    }
+
     // ---- the listing
 
     @Test fun aListSentInPartsIsReadWhole() {
