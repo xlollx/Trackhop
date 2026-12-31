@@ -124,7 +124,7 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
             val tag = when (e.kind) { SavedMatches.Kind.CHOSEN -> tx("saved_matches_chosen"); SavedMatches.Kind.AUTO -> tx("files_names_auto"); SavedMatches.Kind.NOT_FOUND -> tx("web_stats_chart_not_found"); SavedMatches.Kind.IGNORED -> tx("saved_matches_ignored") }
             // A row: the box, the song and under it the one chosen for it, how it was chosen, and the way to forget it.
             body.append("""<div class="wt-r wt-m"><input type="checkbox" name="key" value="${h(e.key)}" form="forget-matches" aria-label="${th("web_tick")}"${if (all) " checked" else ""}>""")
-            body.append("""<div><small>${h(service(e.source, e.sourceId))} → ${h(service(e.target))} <span class="badge">${h(tag)}</span></small><b>${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId, e.source, e.target.substringAfter('#', ""))}</b><span>→ $target</span></div>""")
+            body.append("""<div><small>${h(service(e.source, e.sourceId))} → ${h(service(e.target))} <span class="badge">${h(tag)}</span></small> <b>${song(names[SavedMatches.nameKey(e.source, e.sourceId)], e.sourceId, e.source, e.target.substringAfter('#', ""))}</b> <span>→ $target</span></div>""")
             body.append(Html.postButton("/tools/matches", tx("saved_matches_forget_short"), "link", fields = mapOf("key" to e.key)))
             body.append("</div>")
         }
