@@ -806,7 +806,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Playlists enviadas una vez, y las canciones por revisar</string>
     <string name="web_the_playlists_sent_once_to_a">Las playlists enviadas una vez a un servicio (un setlist, una lista pegada): qué hizo cada una y las canciones por revisar.</string>
     <string name="web_join_a_playlist_shared_with_friends">Únete a una playlist compartida con amigos</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Únete a una playlist compartida con su enlace de invitación: lo que añade uno llega a los demás.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Una playlist para ti y tus amigos, cada uno en su servicio: crea una o únete con un enlace de invitación. Las canciones añadidas en un lado llegan a los demás.</string>
     <string name="web_new_albums_and_singles_of_a">Álbumes y sencillos nuevos de los artistas de una playlist</string>
     <string name="web_the_new_albums_eps_and_singles">Los álbumes, EP y sencillos nuevos de los artistas de una playlist (Deezer y MusicBrainz, sin cuenta): como playlist en cualquier servicio, ahora o cada semana.</string>
     <string name="web_roast_my_playlist">Búrlate de mi playlist</string>
@@ -1508,7 +1508,7 @@
     <string name="web_the_songs">Las canciones</string>
     <string name="web_not_an_invite_link_https_trackhop">No es un enlace de invitación (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">Es la invitación de una colección: por ahora únete a las colecciones desde la app.</string>
-    <string name="web_that_group_meets_in_a_shared">Ese grupo se reúne en una carpeta compartida: únete desde el teléfono.</string>
+    <string name="web_that_group_meets_in_a_shared">Ese grupo se reúne en una carpeta compartida: di qué carpeta es aquí.</string>
     <string name="web_pick_a_connected_service_to_keep">Elige un servicio conectado donde guardarla.</string>
     <string name="web_not_in_that_group">No estás en ese grupo.</string>
     <string name="web_left_your_playlist_stays_as_it">Saliste de %1$s. Tu playlist se queda como está.</string>
@@ -2164,6 +2164,14 @@
     <string name="web_exact_copies_keep_only">Las copias exactas solo conservan lo que tiene su origen: la próxima ejecución de estas puede quitar una de las dos: %1$s.</string>
     <string name="web_iphone_alpha">¿Tienes un iPhone? Prueba la alfa: gratis, se instala desde un ordenador. %1$sGuía&lt;/a></string>
     <string name="web_it_had_got_to_song">Había llegado a la canción %1$s de %2$s: lo que encontró se guarda y no se busca otra vez.</string>
+    <string name="web_shared_signin_desc">Tu propio token de acceso (tk_…), o tu usuario y contraseña en ese servidor. Se quedan aquí: la invitación solo dice que el servidor pide iniciar sesión, y cada miembro pone los suyos.</string>
+    <string name="web_shared_folder_path">Ruta de la carpeta</string>
+    <string name="web_shared_folder_desktop">Una carpeta de este ordenador que el grupo ya comparte: Google Drive, Dropbox, Nextcloud y Syncthing tienen aquí la suya. Quien puede abrirla puede leer el grupo.</string>
+    <string name="web_shared_folder_server">Una carpeta de este servidor que el grupo ya comparte, por ejemplo una de Nextcloud o Syncthing. En Docker tiene que estar montada en el contenedor. Quien puede abrirla puede leer el grupo.</string>
+    <string name="web_shared_folder_iphone">Ese grupo se reúne en una carpeta compartida, que la app del iPhone no puede abrir. Pide un grupo que no necesite configurar nada: también funciona aquí.</string>
+    <string name="web_shared_folder_missing">Aquí no hay ninguna carpeta %1$s. Pon la ruta de la carpeta que el grupo comparte.</string>
+    <string name="web_shared_no_server">Aquí no hay ningún servidor Trackhop configurado: activa primero la coordinación con tu servidor.</string>
+    <string name="web_shared_not_yours">«%1$s» es de otra persona: un grupo empieza con una playlist tuya.</string>
     <string name="web_rules_pick_below">Usar la lista elegida abajo</string>
     <string name="web_wanted_itself">Se guarda y se envía sola</string>
     <string name="web_wanted_not_set">Aún sin configurar: una carpeta de este servidor o Lidarr</string>

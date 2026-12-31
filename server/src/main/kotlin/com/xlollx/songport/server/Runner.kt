@@ -348,6 +348,16 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         return n
     }
 
+    /** Starts [jobs] one after the other, as the app's runInSequence: the songs of a playlist reach its group before the group's come to it. */
+    fun startInOrder(jobs: List<SyncJob>) {
+        scope.launch(Texts.going()) {
+            for (j in jobs) {
+                start(env.store.job(j.id) ?: continue)
+                while (isRunning(j.id)) delay(200)
+            }
+        }
+    }
+
     /**
      * The multi syncs due by their schedule at [now]: a group whose syncs are on runs when one of them
      * is due ([isDue]), as one batch ([startGroup]), never its syncs each alone at their own time.

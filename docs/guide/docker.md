@@ -1793,7 +1793,9 @@ calls of its own group and nothing else here. [More](#shared-playlists-on-this-s
 |---|---|
 | `GET /api/v1/groups` | The mailboxes of shared playlists kept here: `id`, `name`, `items`, `bytes`, `cursor`, `created`, `lastWrite`. |
 | `GET /api/v1/shared` | The shared playlists this Trackhop is in as a member (**Tools › Shared playlists**): `id`, `name`, `transport`, `syncId` and the `members`. |
-| `POST /api/v1/shared` | Join a shared playlist from its invite link (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's needs the phone): `{"link", "service", "name"?, "playlist"?}`. |
+| `POST /api/v1/shared` | Join a shared playlist from its invite link: `{"link", "service", "name"?, "playlist"?}`. Or make one of a playlist of yours, and get its `invite`: `{"group": "<its name>", "service", "playlist"?, "name"?, "meets"?}`. `meets` is `ntfy` (the default: an encrypted channel on ntfy.sh, or on `server`), `folder` (with `folder`, one the others see too) or `server` (this server's mailbox). An ntfy server that needs a sign-in takes `token`, or `user` and `password`. |
+| `GET /api/v1/shared/{group}` | One of them, with its `invite` and `code`, `where` it meets, `waitsUntil` (its changes wait for the ntfy server's limit) and the `chats` that feed it. Needs a token with every scope: the invite holds the group's key. |
+| `PUT /api/v1/shared/{group}/chat` | Let one of your [Telegram chats](chat-to-playlist) feed the group: `{"chat"}`. |
 | `DELETE /api/v1/shared/{group}` | Leave it: the others are told, your playlist stays as it is. |
 | `POST /api/v1/groups` | Make a group's mailbox (the app does it): `{"group": "<16 hex>", "creator": "<the creator's public key>", "name"?}`. Answers the group's `key`, shown once; only its hash is kept. |
 | `GET /api/v1/groups/{group}` | One mailbox: its name, items, bytes, cursor, created, last write. |
@@ -2066,8 +2068,8 @@ computer. Any tool can use the same calls ([Locks](#api)): reserve, renew while 
 
 ### Shared playlists on this server
 
-With the address and token set, the app offers a third way for a [shared playlist](shared-playlists)'s
-members to meet: **My Trackhop server**. Creating the group makes a mailbox for it here
+With the address and token set, the app offers one more way for a [shared playlist](shared-playlists)'s
+members to meet: **My Trackhop server**. This server's own page (*Tools › Shared playlists*) offers it too. Creating the group makes a mailbox for it here
 (`POST /api/v1/groups`) and a key for that group alone, which goes in the invite. Members join with
 the invite only: they need no account here, and the key opens nothing else (no syncs, settings,
 services or other groups). Each member's Trackhop sends its signed changes and reads the others'

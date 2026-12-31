@@ -25,7 +25,7 @@ class PhoneLookTest {
     private lateinit var f: PhoneFixture
     private val places = listOf("/", "/connectors", "/discover", "/tools", "/settings")
 
-    @Before fun start() { f = PhoneFixture(tmp.newFolder("data")) }
+    @Before fun start() { f = PhoneFixture(tmp.newFolder("data")).withSharedPlaylist() }
     @After fun stop() = f.close()
 
     private fun tabs(page: String) = page.substringAfter("<nav class=\"tabs ph\"", "").substringBefore("</nav>")

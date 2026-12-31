@@ -806,7 +806,7 @@
     <string name="web_playlists_sent_once_and_the_songs">单次发送的歌单，以及需检查的歌</string>
     <string name="web_the_playlists_sent_once_to_a">单次发送到服务的歌单（演出曲目、粘贴的列表）：各自的结果和需检查的歌。</string>
     <string name="web_join_a_playlist_shared_with_friends">加入与朋友共享的歌单</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">通过邀请链接加入共享歌单：任何一方添加的歌都会到其他人那里。</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">你和朋友共用的歌单，各自在自己的服务上：新建一个，或用邀请链接加入。任何一方添加的歌曲都会到达其他人。</string>
     <string name="web_new_albums_and_singles_of_a">歌单中艺人的新专辑和单曲</string>
     <string name="web_the_new_albums_eps_and_singles">歌单中艺人的新专辑、EP 和单曲（来自 Deezer 和 MusicBrainz，无需账号）：做成任意服务上的歌单，现在或每周。</string>
     <string name="web_roast_my_playlist">吐槽我的歌单</string>
@@ -1508,7 +1508,7 @@
     <string name="web_the_songs">歌曲</string>
     <string name="web_not_an_invite_link_https_trackhop">不是邀请链接（https://trackhop.org/join#…）。</string>
     <string name="web_that_is_a_collections_invite_join">这是合集的邀请：目前请在应用中加入合集。</string>
-    <string name="web_that_group_meets_in_a_shared">该群组通过共享文件夹协作：请在手机上加入。</string>
+    <string name="web_that_group_meets_in_a_shared">该小组通过共享文件夹同步：请说明它在这里是哪个文件夹。</string>
     <string name="web_pick_a_connected_service_to_keep">请选择保存它的已连接服务。</string>
     <string name="web_not_in_that_group">不在该群组中。</string>
     <string name="web_left_your_playlist_stays_as_it">已退出 %1$s。你的歌单保持不变。</string>
@@ -2164,6 +2164,14 @@
     <string name="web_exact_copies_keep_only">完全复制只保留来源中有的歌曲：以下同步下次运行时可能会移除其中一首：%1$s。</string>
     <string name="web_iphone_alpha">你用 iPhone 吗？来试试 alpha 版：免费，从电脑安装。%1$s指南&lt;/a></string>
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
+    <string name="web_shared_signin_desc">你在该服务器上的访问令牌（tk_…），或用户名和密码。它们只保存在这里：邀请只说明服务器需要登录，每位成员输入自己的。</string>
+    <string name="web_shared_folder_path">文件夹路径</string>
+    <string name="web_shared_folder_desktop">此电脑上小组已经在共享的文件夹：Google Drive、Dropbox、Nextcloud 和 Syncthing 都会在这里保留一个。能打开它的人就能读取小组内容。</string>
+    <string name="web_shared_folder_server">此服务器上小组已经在共享的文件夹，例如 Nextcloud 或 Syncthing 的文件夹。在 Docker 中必须挂载到容器里。能打开它的人就能读取小组内容。</string>
+    <string name="web_shared_folder_iphone">该小组通过共享文件夹同步，iPhone 应用无法打开它。请让对方改用无需任何设置的小组：在这里也能用。</string>
+    <string name="web_shared_folder_missing">这里没有文件夹 %1$s。请填写小组共享的文件夹的路径。</string>
+    <string name="web_shared_no_server">这里没有设置 Trackhop 服务器：请先开启与你的服务器的协调。</string>
+    <string name="web_shared_not_yours">“%1$s”属于别人：小组要从你自己的歌单开始。</string>
     <string name="web_rules_pick_below">使用下方选中的列表</string>
     <string name="web_wanted_itself">自动保存并发送</string>
     <string name="web_wanted_not_set">尚未设置：此服务器上的文件夹或 Lidarr</string>

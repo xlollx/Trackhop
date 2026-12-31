@@ -1417,7 +1417,7 @@
     <string name="howto_discover_body">“发现”标签页只在你要求时才查询你某个歌单中艺人的信息，后台只会查看你关注的艺人。在“演唱会”“演出曲目”和“唱片与周边”中，“选择艺人”可指定要查的艺人。\n# 新发行\n最近 7、30 或 90 天的新专辑、EP 和单曲，以及即将发行的作品。可以在任何服务上创建歌单，用“添加到播放列表”放进已有歌单，或选“每周”创建一个持续添加新作的同步。\n# 演唱会\n某个国家/地区在“时间”所选范围内的近期演出，附购票链接和“添加到日历”。某位艺人没有日期？按钮会在票务网站上搜索。\n# 演出曲目\n艺人现场演唱的曲目，来自 setlist.fm。选一场演出，在任何服务上生成新歌单，或加入你已有的歌单。\n# 唱片与周边\nDiscogs 上的 CD、黑胶和磁带，官方网站和官方商店，以及在其他商店中的搜索。只有链接：在它们的网站上购买。\n# 关注的艺人\n点艺人旁边的铃铛即可关注，然后在“关注的艺人”中选择想知道的内容：新发行、附近的演唱会、新周边、唱片。Trackhop 每天（或每周）查看一次，并用一条通知发送新内容。第一次查看只会记下已有的内容。\n# 密钥\nTicketmaster 的演出日期和演出曲目需要你自己的免费密钥；Discogs 令牌还会显示在售数量和最低价格。在 设置 › 高级 ›“服务密钥”中添加，点“获取密钥”打开第一步。没有 Ticketmaster 密钥时，日期来自 MusicBrainz。没有 setlist.fm 密钥时，演出曲目来自 MusicBrainz，覆盖的演出较少。\n# 这个标签页\n长按卡片并拖动可调整顺序，“恢复默认顺序”可还原。设置 › 外观 ›“发现中的图片”可关闭图片，或只在 Wi‑Fi 下显示。</string>
     <string name="howto_shared_title">共享歌单</string>
     <string name="howto_shared_summary">一个小组共用一个歌单，各自用自己的服务。</string>
-    <string name="howto_shared_body">工具 ›“共享歌单”：给不都用同一服务的人共用的一个歌单。每人在自己的服务上保留一份副本，Trackhop 让各副本保持一致。\n# 创建或加入\n“创建小组”：起个名字，选择你的服务、歌单以及小组的交汇方式。“邀请”会显示二维码和可发送的链接。其他人点“通过链接加入”，并核对“群组代码”与你的一致。\n# 小组如何交汇\n• 共享文件夹：小组已经在共享的 Google Drive、Nextcloud、Dropbox 或 Syncthing 文件夹。能打开文件夹的人就能读取小组内容。\n• 加密的 ntfy 频道：更改经 ntfy.sh 或你自己的 ntfy 服务器加密传递。\n• 我的 Trackhop 服务器：更改在 设置 › 高级 ›“与我的服务器协调”中设置的 Trackhop 服务器上交汇。服务器的管理者能看到小组的歌曲。\n使用 ntfy 频道或服务器时，拿到邀请的任何人都能读取小组内容：只发给你邀请的人。\n# 角色\n策展人的更改会到达所有人；由小组创建者指定策展人。其他人关注，可选“完全一致”或“保留我添加的”，后者让自己添加的歌只留在自己的歌单里。\n# 你的服务没有的歌\n你的服务找不到的歌，永远不会从其他人那里删除：它会在你的同步审核中等待。\n# 小组页面\n成员、谁改了什么以及群组代码。“退出小组”会停止接收更改，你的歌单保持原样。</string>
+    <string name="howto_shared_body">工具 ›“共享歌单”：给不都用同一服务的人共用的一个歌单。每人在自己的服务上保留一份副本，Trackhop 让各副本保持一致。\n# 创建或加入\n“创建小组”：起个名字，选择你的服务、歌单以及小组的交汇方式。“邀请”会显示二维码和可发送的链接。其他人点“通过链接加入”，并核对“群组代码”与你的一致。\n# 小组如何交汇\n• 无需任何设置：更改经 ntfy.sh 或你自己的 ntfy 服务器加密传递。\n• 共享文件夹：小组已经在共享的文件夹，例如 Nextcloud 或 Syncthing。能打开文件夹的人就能读取小组内容。\n• 我的 Trackhop 服务器：更改在 设置 › 高级 ›“与我的服务器协调”中设置的 Trackhop 服务器上交汇。服务器的管理者能看到小组的歌曲。\n使用 ntfy 频道或服务器时，拿到邀请的任何人都能读取小组内容：只发给你邀请的人。\n# 角色\n策展人的更改会到达所有人；由小组创建者指定策展人。其他人关注，可选“完全一致”或“保留我添加的”，后者让自己添加的歌只留在自己的歌单里。\n# 你的服务没有的歌\n你的服务找不到的歌，永远不会从其他人那里删除：它会在你的同步审核中等待。\n# 小组页面\n成员、谁改了什么以及群组代码。“退出小组”会停止接收更改，你的歌单保持原样。</string>
     <string name="howto_server_title">你的 Trackhop 服务器</string>
     <string name="howto_server_summary">轮流写入、交给服务器、在服务器上审核。</string>
     <string name="howto_server_body">适用于你也在 Docker 上运行 Trackhop 的情况。在 设置 › 高级 ›“与我的服务器协调”中填写服务器地址，以及在服务器页面 工具 › API 中创建的 API 令牌。\n# 轮流写入\n写入歌单前，这部手机和服务器会先预留它，因此两边都运行的同步不会把同一首歌添加两次。若另一方正在写入，本次运行会跳过，下次再试。\n# 把同步交给服务器\n在卡片的 ⋮ 菜单中点“交给服务器”：服务器按自己的计划、用自己的账号运行这个同步。卡片仍留在这里，标为“在服务器上”，并显示服务器的最近一次运行。“带回这部手机”会让它重新在这里运行。电台、Shazam、文件和双向同步留在手机上。\n# 工具 › 我的服务器\n服务器上的同步：运行、查看结果并审核歌曲。对两边都有的同步，“共享审核选择”让你忽略或确认的歌曲在两边保持一致。</string>
@@ -2583,7 +2583,7 @@
     <!-- Shared playlists (1.19) -->
     <string name="shared_title">共享歌单</string>
     <string name="shared_row_desc">一个小组共用一个歌单，各自用自己的服务</string>
-    <string name="shared_intro">共享歌单通过小组已经在共享的文件夹（Google Drive、Nextcloud、Dropbox、Syncthing）、加密的 ntfy 频道或你自己的 Trackhop 服务器传递。每个人在自己的服务上保留一份副本，Trackhop 让这些副本保持一致。无需账号。</string>
+    <string name="shared_intro">每个人在自己的服务上保留一份共享歌单的副本，Trackhop 让这些副本保持一致。新小组无需任何设置：更改经互联网加密传递。小组已经在共享的文件夹或你自己的 Trackhop 服务器也可以使用。无需账号。</string>
     <string name="shared_create">创建小组</string>
     <string name="shared_join">通过链接加入</string>
     <string name="shared_name">小组名称</string>
@@ -2678,7 +2678,7 @@
     <string name="discover_order_reset">恢复默认顺序</string>
     <string name="shared_empty_title">与你的群组共享播放列表</string>
     <string name="shared_empty_copy">每个人在自己的服务上保留自己的副本。</string>
-    <string name="shared_empty_meet">更改通过共享文件夹、加密的 ntfy 频道或你的 Trackhop 服务器传递。</string>
+    <string name="shared_empty_meet">无需任何设置：更改经加密后通过互联网传递。</string>
     <string name="shared_empty_invite">只需一个邀请链接，无需账号。</string>
     <string name="shared_how">工作原理</string>
     <string name="shared_via_folder_short">Google Drive、Nextcloud、Dropbox、Syncthing</string>
@@ -5601,6 +5601,22 @@
     <string name="again_switch_desc">Trackhop 每周会再次查找那些无法播放、被你保留或移除的歌曲。没有你的同意，不会更改任何内容。</string>
     <string name="note_taken_out">%1$d 首未重新添加：它们因无法播放而被你移除。</string>
     <string name="again_version">可播放的版本：%1$s</string>
+    <string name="shared_via_easy">无需任何设置</string>
+    <string name="shared_via_easy_desc">立即可用：更改经 %1$s 加密传递。无需账号。</string>
+    <string name="shared_ntfy_other">使用其他 ntfy 服务器</string>
+    <string name="shared_via_folder_picker">例如 Nextcloud 或 Syncthing</string>
+    <string name="shared_error_ntfy_limit">%1$s 暂时不再接收来自此网络连接的内容。不会丢失任何内容：下次同步会重试。</string>
+    <string name="shared_waits_until">%1$s 今天从此网络连接接收的内容已达上限。你最近的更改保存在这里，%2$s 之后会自动发出。</string>
+    <string name="shared_waits_next">你最近的更改尚未发出：%1$s 当天接收的内容已达上限。它们会随下次同步发出。</string>
+    <string name="chat_group_row">来自 Telegram 聊天的歌曲</string>
+    <string name="chat_group_row_desc">在那里写下的歌曲会到达小组的每个人</string>
+    <string name="chat_group_about">在 Telegram 聊天中写下一首歌或发送它的链接：它会进入你的“%1$s”歌单，再到达小组的每个人，各自在自己的服务上。</string>
+    <string name="chat_group_warn">在此聊天中发言的任何人都会为整个小组向“%1$s”添加歌曲。聊天只会添加，绝不会移除。</string>
+    <string name="chat_group_on">其中的歌曲会进入此小组</string>
+    <string name="chat_group_use">使用此聊天</string>
+    <string name="chat_group_done">“%1$s”中写下的歌曲现在会进入“%2$s”。</string>
+    <string name="chat_group_only_curator">只有策展人可以向此小组添加歌曲。</string>
+    <string name="whats_new_26_more_groups">新的共享歌单无需任何设置，还可以由 Telegram 聊天来添加歌曲。</string>
     <string name="rules_file_open">从文件打开规则</string>
     <string name="rules_file_save">将规则保存为文件</string>
     <string name="rules_file_note">可用于另一部手机或服务器，或发给朋友：只含规则和列表名称，绝不含账号或登录信息。</string>

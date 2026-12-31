@@ -806,7 +806,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Einmal gesendete Playlists und die zu prüfenden Songs</string>
     <string name="web_the_playlists_sent_once_to_a">Einmal zu einem Dienst gesendete Playlists (eine Setlist, eine eingefügte Liste): was jede getan hat und welche Songs zu prüfen sind.</string>
     <string name="web_join_a_playlist_shared_with_friends">Einer mit Freunden geteilten Playlist beitreten</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Tritt einer geteilten Playlist über den Einladungslink bei: Hinzugefügte Songs erreichen alle anderen.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Eine Playlist für dich und deine Freunde, jeder auf seinem eigenen Dienst: Starte eine oder tritt mit einem Einladungslink bei. Songs, die jemand hinzufügt, erreichen die anderen.</string>
     <string name="web_new_albums_and_singles_of_a">Neue Alben und Singles der Künstler einer Playlist</string>
     <string name="web_the_new_albums_eps_and_singles">Neue Alben, EPs und Singles der Künstler einer Playlist (Deezer und MusicBrainz, ohne Konto): als Playlist bei jedem Dienst, jetzt oder jede Woche.</string>
     <string name="web_roast_my_playlist">Playlist-Roast</string>
@@ -1508,7 +1508,7 @@
     <string name="web_the_songs">Die Songs</string>
     <string name="web_not_an_invite_link_https_trackhop">Kein Einladungslink (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">Das ist die Einladung einer Sammlung: Tritt Sammlungen vorerst in der App bei.</string>
-    <string name="web_that_group_meets_in_a_shared">Diese Gruppe trifft sich in einem geteilten Ordner: Tritt am Handy bei.</string>
+    <string name="web_that_group_meets_in_a_shared">Diese Gruppe trifft sich in einem geteilten Ordner: Gib an, welcher Ordner das hier ist.</string>
     <string name="web_pick_a_connected_service_to_keep">Wähle einen verbundenen Dienst, bei dem sie liegen soll.</string>
     <string name="web_not_in_that_group">Nicht in dieser Gruppe.</string>
     <string name="web_left_your_playlist_stays_as_it">%1$s verlassen. Deine Playlist bleibt, wie sie ist.</string>
@@ -2164,6 +2164,14 @@
     <string name="web_exact_copies_keep_only">Exakte Kopien behalten nur, was ihre Quelle hat: Der nächste Lauf dieser Syncs kann einen der beiden entfernen: %1$s.</string>
     <string name="web_iphone_alpha">Hast du ein iPhone? Teste die Alpha: kostenlos, vom Computer aus installiert. %1$sAnleitung&lt;/a></string>
     <string name="web_it_had_got_to_song">Er war bei Titel %1$s von %2$s: Was er bis dahin gefunden hat, bleibt und wird nicht erneut gesucht.</string>
+    <string name="web_shared_signin_desc">Dein eigenes Zugriffstoken (tk_…) oder dein Benutzername und Passwort auf diesem Server. Sie bleiben hier: Die Einladung sagt nur, dass der Server eine Anmeldung braucht, und jedes Mitglied gibt die eigene ein.</string>
+    <string name="web_shared_folder_path">Pfad des Ordners</string>
+    <string name="web_shared_folder_desktop">Ein Ordner auf diesem Computer, den die Gruppe schon teilt: Google Drive, Dropbox, Nextcloud und Syncthing haben hier jeweils einen. Wer ihn öffnen kann, kann die Gruppe lesen.</string>
+    <string name="web_shared_folder_server">Ein Ordner dieses Servers, den die Gruppe schon teilt, zum Beispiel einer von Nextcloud oder Syncthing. In Docker muss er in den Container eingebunden sein. Wer ihn öffnen kann, kann die Gruppe lesen.</string>
+    <string name="web_shared_folder_iphone">Diese Gruppe trifft sich in einem geteilten Ordner, den die iPhone-App nicht öffnen kann. Bitte um eine Gruppe, für die nichts einzurichten ist: Die geht auch hier.</string>
+    <string name="web_shared_folder_missing">Hier gibt es keinen Ordner %1$s. Gib den Pfad des Ordners an, den die Gruppe teilt.</string>
+    <string name="web_shared_no_server">Hier ist kein Trackhop-Server eingestellt: Schalte zuerst die Abstimmung mit deinem Server ein.</string>
+    <string name="web_shared_not_yours">„%1$s“ gehört jemand anderem: Eine Gruppe beginnt mit einer Playlist von dir.</string>
     <string name="web_rules_pick_below">Unten gewählte Liste nehmen</string>
     <string name="web_wanted_itself">Wird von selbst gespeichert und gesendet</string>
     <string name="web_wanted_not_set">Noch nicht eingerichtet: ein Ordner auf diesem Server oder Lidarr</string>

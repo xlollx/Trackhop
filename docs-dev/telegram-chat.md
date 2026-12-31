@@ -23,6 +23,9 @@ worker, the server's reader (`ChatListener`), page, API, CLI and MCP.
 6. **The diary is told once.** What a playlist holds at the first look is known. A song is news by its
    id and by its name, so one that goes and comes back is not. A song that came from that very chat is
    not said back. It counts as written only when Telegram took the message.
+7. **A chat can feed a shared playlist** (`chat/ChatToGroup`): the same add-only sync, from the chat into
+   the curator's own playlist of the group; the group's sync then signs and sends the songs. The group
+   knows nothing of the chat, and an older Trackhop sees songs added by a curator.
 
 ## Telegram's rules that shape it
 

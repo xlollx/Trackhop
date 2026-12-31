@@ -502,5 +502,5 @@ th{overflow-wrap:normal}
 """
 
     /** The base stylesheet, the five styles (LookCss), the phone's look (PhoneLook) and, last, the pages before the sign-in (DoorCss). */
-    val CSS: String by lazy { BASE_CSS + LookCss.CSS + SyncCardsCss.css + PhoneLook.CSS + DoorCss.CSS }
+    val CSS: String by lazy { BASE_CSS + LookCss.CSS + SyncCardsCss.css + SharedPages.CSS + PhoneLook.CSS + DoorCss.CSS }
 }

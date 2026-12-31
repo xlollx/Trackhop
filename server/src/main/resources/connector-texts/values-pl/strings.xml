@@ -806,7 +806,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Playlisty wysłane jednorazowo i utwory do sprawdzenia</string>
     <string name="web_the_playlists_sent_once_to_a">Playlisty wysłane jednorazowo do serwisu (setlista, wklejona lista): co zrobiła każda i utwory do sprawdzenia.</string>
     <string name="web_join_a_playlist_shared_with_friends">Dołącz do playlisty dzielonej ze znajomymi</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Dołącz do wspólnej playlisty z linku z zaproszeniem: utwory dodane przez jednych trafiają do pozostałych.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Jedna playlista dla ciebie i znajomych, każdy na swoim serwisie: załóż ją albo dołącz przez link z zaproszeniem. Utwory dodane po jednej stronie trafiają do pozostałych.</string>
     <string name="web_new_albums_and_singles_of_a">Nowe albumy i single wykonawców z playlisty</string>
     <string name="web_the_new_albums_eps_and_singles">Nowe albumy, EP-ki i single wykonawców z playlisty (Deezer i MusicBrainz, bez konta): jako playlista w dowolnym serwisie, teraz lub co tydzień.</string>
     <string name="web_roast_my_playlist">Obśmiej moją playlistę</string>
@@ -1508,7 +1508,7 @@
     <string name="web_the_songs">Utwory</string>
     <string name="web_not_an_invite_link_https_trackhop">To nie jest link z zaproszeniem (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">To zaproszenie do kolekcji: na razie dołączaj do kolekcji w aplikacji.</string>
-    <string name="web_that_group_meets_in_a_shared">Ta grupa spotyka się we wspólnym folderze: dołącz z telefonu.</string>
+    <string name="web_that_group_meets_in_a_shared">Ta grupa spotyka się we wspólnym folderze: wskaż, który to folder tutaj.</string>
     <string name="web_pick_a_connected_service_to_keep">Wybierz połączony serwis, w którym ją trzymać.</string>
     <string name="web_not_in_that_group">Nie ma cię w tej grupie.</string>
     <string name="web_left_your_playlist_stays_as_it">Opuszczono %1$s. Twoja playlista zostaje bez zmian.</string>
@@ -2164,6 +2164,14 @@
     <string name="web_exact_copies_keep_only">Dokładne kopie zachowują tylko to, co ma ich źródło: następne uruchomienie tych synchronizacji może usunąć jeden z dwóch: %1$s.</string>
     <string name="web_iphone_alpha">Masz iPhone\'a? Wypróbuj wersję alfa: za darmo, instalowaną z komputera. %1$sPoradnik&lt;/a></string>
     <string name="web_it_had_got_to_song">Doszła do utworu %1$s z %2$s: to, co znalazła, zostaje i nie będzie szukane ponownie.</string>
+    <string name="web_shared_signin_desc">Twój własny token dostępu (tk_…) albo nazwa użytkownika i hasło na tym serwerze. Zostają tutaj: zaproszenie mówi tylko, że serwer wymaga logowania, a każdy członek wpisuje swoje.</string>
+    <string name="web_shared_folder_path">Ścieżka folderu</string>
+    <string name="web_shared_folder_desktop">Folder na tym komputerze, który grupa już współdzieli: Google Drive, Dropbox, Nextcloud i Syncthing mają tu swoje. Kto może go otworzyć, może czytać grupę.</string>
+    <string name="web_shared_folder_server">Folder tego serwera, który grupa już współdzieli, na przykład z Nextcloud lub Syncthing. W Dockerze musi być zamontowany w kontenerze. Kto może go otworzyć, może czytać grupę.</string>
+    <string name="web_shared_folder_iphone">Ta grupa spotyka się we wspólnym folderze, którego aplikacja na iPhone\'a nie może otworzyć. Poproś o grupę, w której nie ma nic do ustawiania: działa też tutaj.</string>
+    <string name="web_shared_folder_missing">Nie ma tu folderu %1$s. Podaj ścieżkę folderu, który grupa współdzieli.</string>
+    <string name="web_shared_no_server">Nie ustawiono tu serwera Trackhop: najpierw włącz koordynację ze swoim serwerem.</string>
+    <string name="web_shared_not_yours">„%1$s” należy do kogoś innego: grupa zaczyna się od twojej playlisty.</string>
     <string name="web_rules_pick_below">Użyj listy wybranej poniżej</string>
     <string name="web_wanted_itself">Zapisuje i wysyła się sama</string>
     <string name="web_wanted_not_set">Jeszcze nieustawione: folder na tym serwerze lub Lidarr</string>
