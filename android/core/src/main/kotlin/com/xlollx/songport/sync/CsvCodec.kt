@@ -34,6 +34,14 @@ object CsvCodec {
     private const val GENRE_HEADER = "genre"
     private const val COMPOSER_HEADER = "composer"
 
+    /**
+     * The MusicBrainz recording id ([Track.recordingMbid]): written only when a song has one, named as ListenBrainz names it
+     * (its API's `recording_mbid`, MusicBrainz's own canonical data too). Read from any file under that name or those of
+     * beets (`mb_trackid`) and of the tags MusicBrainz Picard writes (`musicbrainz_trackid`, which is the recording's id).
+     */
+    internal const val MBID_HEADER = "recording_mbid"
+    internal val MBID_KEYS = listOf("recordingmbid", "musicbrainzrecordingid", "mbtrackid", "musicbrainztrackid")
+
     /** Each track's page on its service (#150): only in an export given links, so stored files stay as they were. Read back as an unknown column. */
     private const val LINK_HEADER = "track_url"
 
@@ -61,10 +69,11 @@ object CsvCodec {
         val exact = tracks.any { idOn(it) != null }
         val added = exact && tracks.any { it.addedAt > 0 }
         val by = exact && tracks.any { it.addedBy.isNotBlank() }
+        val recordings = tracks.any { it.recordingMbid != null }
         append((HEADER + (if (shows) PODCAST_HEADER else emptyList()) + (if (rated) RATING_HEADER else emptyList()) + (if (located) listOf(PATH_HEADER) else emptyList()) + (if (derived) listOf(COMPUTED_HEADER) else emptyList()) +
             (if (dated) listOf(YEAR_HEADER) else emptyList()) + (if (genres) listOf(GENRE_HEADER) else emptyList()) + (if (composers) listOf(COMPOSER_HEADER) else emptyList()) +
             (if (exact) listOf(SERVICE_HEADER, ID_HEADER) else emptyList()) + (if (added) listOf(ADDED_HEADER) else emptyList()) + (if (by) listOf(BY_HEADER) else emptyList()) +
-            (if (linked) listOf(LINK_HEADER) else emptyList())).joinToString(",")).append("\r\n")
+            (if (recordings) listOf(MBID_HEADER) else emptyList()) + (if (linked) listOf(LINK_HEADER) else emptyList())).joinToString(",")).append("\r\n")
         fun stars(n: Int) = if (n > 0) n.toString() else ""
         for ((i, t) in tracks.withIndex()) {
             var cells = listOf(t.title, t.artistLine, t.album, if (t.durationMs > 0) t.durationMs.toString() else "", t.isrc ?: "")
@@ -78,6 +87,7 @@ object CsvCodec {
             if (exact) cells = cells + listOf(idOn(t)?.substringBefore(':').orEmpty(), idOn(t)?.substringAfter(':').orEmpty())
             if (added) cells = cells + (if (t.addedAt > 0) java.time.Instant.ofEpochMilli(t.addedAt).toString() else "")
             if (by) cells = cells + t.addedBy
+            if (recordings) cells = cells + t.recordingMbid.orEmpty()
             if (linked) cells = cells + links[i].orEmpty()
             append(cells.joinToString(",") { quote(it) }).append("\r\n")
         }
@@ -107,6 +117,7 @@ object CsvCodec {
         private val iIsrc = col(ISRC_KEYS)
         private val iFeed = col(FEED_KEYS)
         private val iItunes = col(ITUNES_KEYS)
+        private val iMbid = MBID_KEYS.firstNotNullOfOrNull { k -> header.indexOf(k).takeIf { it >= 0 } }
         private val ours = headerRow.take(HEADER.size).map { it.trim().lowercase() } == HEADER
         private val raw = headerRow.map { it.trim().lowercase() }
         private val iRating = if (ours) raw.indexOf(RATING_HEADER[0]).takeIf { it >= 0 } else null
@@ -145,6 +156,7 @@ object CsvCodec {
                 genre = at(iGenre), composer = at(iComposer),
                 idOn = at(iId).takeIf { it.isNotEmpty() && at(iService).isNotEmpty() }?.let { "${at(iService)}:$it" },
                 addedAt = at(iAdded).ifEmpty { null }?.let { Durations.parseInstant(it) } ?: 0, addedBy = at(iBy),
+                mbids = listOfNotNull(MusicBrainz.mbid(at(iMbid))),
             ), artist))
         }
     }

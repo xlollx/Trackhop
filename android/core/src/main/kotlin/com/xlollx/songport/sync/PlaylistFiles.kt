@@ -335,7 +335,7 @@ object PlaylistFiles {
                 if (t.artists.isNotEmpty()) put("creator", t.artistLine)
                 if (t.album.isNotBlank()) put("album", t.album)
                 if (t.durationMs > 0) put("duration", t.durationMs)
-                val ids = listOfNotNull(t.isrcNorm?.let { "isrc:$it" }, link(t)?.takeIf { it.isNotBlank() })
+                val ids = listOfNotNull(t.isrcNorm?.let { "isrc:$it" }, t.recordingMbid?.let { RECORDING + it }, link(t)?.takeIf { it.isNotBlank() }).distinct()
                 if (ids.isNotEmpty()) put("identifier", JsonArray(ids.map(::JsonPrimitive)))
             }
         }
@@ -384,7 +384,8 @@ object PlaylistFiles {
             if (t.album.isNotBlank()) append("<album>").append(escapeXml(t.album)).append("</album>")
             if (t.durationMs > 0) append("<duration>").append(t.durationMs).append("</duration>")
             t.isrcNorm?.let { append("<identifier>isrc:").append(escapeXml(it)).append("</identifier>") }
-            link(t)?.takeIf { it.isNotBlank() }?.let { append("<identifier>").append(escapeXml(it)).append("</identifier>") }
+            t.recordingMbid?.let { append("<identifier>").append(RECORDING).append(it).append("</identifier>") }
+            link(t)?.takeIf { it.isNotBlank() && it != t.recordingMbid?.let { id -> RECORDING + id } }?.let { append("<identifier>").append(escapeXml(it)).append("</identifier>") }
             append("</track>\n")
         }
         append("  </trackList>\n</playlist>\n")
@@ -468,6 +469,11 @@ object PlaylistFiles {
     }
 
     private val XSPF_FIELDS = setOf("title", "creator", "album", "duration", "identifier")
+    /** A recording on MusicBrainz, as ListenBrainz's playlists identify theirs (JSPF, XSPF). */
+    private const val RECORDING = "https://musicbrainz.org/recording/"
+    private val RECORDING_ID = Regex("""https?://(?:www\.)?musicbrainz\.org/recording/([0-9A-Fa-f-]{36})/?""")
+    private fun recordingOf(identifier: String): String? = RECORDING_ID.matchEntire(identifier.trim())?.let { MusicBrainz.mbid(it.groupValues[1]) }
+
     private val XSPF_ISRC = Regex("""isrc:([A-Za-z0-9]+)""")
 
     fun parseXspf(text: String): List<Track> = readXspf(CharSource(text.reader()), strict = false)
@@ -496,7 +502,10 @@ object PlaylistFiles {
                     val value = XmlTokens.unescape(xml.text.toString()).trim()
                     open = null; xml.keep = false
                     if (name != "identifier") f[name] = value
-                    else if ("isrc" !in f) XSPF_ISRC.matchEntire(value)?.let { f["isrc"] = it.groupValues[1] }
+                    else {
+                        if ("isrc" !in f) XSPF_ISRC.matchEntire(value)?.let { f["isrc"] = it.groupValues[1] }
+                        if ("mbid" !in f) recordingOf(value)?.let { f["mbid"] = it }
+                    }
                 } else if (name == "track") {
                     fields = null; open = null; xml.keep = false
                     val title = f["title"]?.takeIf { it.isNotEmpty() } ?: return
@@ -507,7 +516,7 @@ object PlaylistFiles {
                             artists = CsvCodec.splitArtists(f["creator"].orEmpty()),
                             album = f["album"].orEmpty(),
                             durationMs = f["duration"]?.toLongOrNull() ?: 0,
-                            isrc = f["isrc"],
+                            isrc = f["isrc"], mbids = listOfNotNull(f["mbid"]),
                         ).let { CsvCodec.credited(it, f["creator"].orEmpty()) }
                     )
                 }
@@ -632,8 +641,8 @@ object PlaylistFiles {
         // JSPF (ListenBrainz, XSPF in JSON): "creator" is one credit line, "duration" is always ms, the ISRC sits in "identifier" as "isrc:XX".
         val jspf = "creator" in o || "identifier" in o
         val ms = if (jspf) pick(o, listOf("duration"))?.toDoubleOrNull()?.toLong() else null
-        val jspfIsrc = (o["identifier"] as? JsonArray ?: (o["identifier"]?.let { JsonArray(listOf(it)) }))
-            ?.firstNotNullOfOrNull { (it as? JsonPrimitive)?.content?.takeIf { c -> c.startsWith("isrc:", ignoreCase = true) }?.substring(5)?.trim() }
+        val identifiers = (o["identifier"] as? JsonArray ?: (o["identifier"]?.let { JsonArray(listOf(it)) }))?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
+        val jspfIsrc = identifiers.firstOrNull { it.startsWith("isrc:", ignoreCase = true) }?.substring(5)?.trim()
         // JSPF's "creator" is one credit line, kept whole; any other artist field is split, as a CSV's is.
         val creator = jspf && "creator" in o
         val artist = pick(o, if (creator) listOf("creator") else ARTIST_KEYS).orEmpty()
@@ -644,6 +653,7 @@ object PlaylistFiles {
             album = pick(o, ALBUM_KEYS).orEmpty(),
             durationMs = ms ?: CsvCodec.parseDuration(pick(o, DURATION_KEYS).orEmpty()),
             isrc = (pick(o, ISRC_KEYS) ?: jspfIsrc)?.takeIf { it.isNotBlank() },
+            mbids = listOfNotNull(MusicBrainz.mbid(pick(o, CsvCodec.MBID_KEYS)) ?: identifiers.firstNotNullOfOrNull(::recordingOf)),
         )
         return if (creator) t else CsvCodec.credited(t, artist)
     }

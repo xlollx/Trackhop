@@ -252,6 +252,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
             // the track of one release there, and the recording on Emby and older servers. Either one
             // says the file is tagged; only a recording id can equal the one a search asks for.
             mbids = listOfNotNull(MusicBrainz.mbid(i["ProviderIds"]["MusicBrainzRecording"].str), MusicBrainz.mbid(i["ProviderIds"]["MusicBrainzTrack"].str)).distinct(),
+            mbidUnsure = serviceId != "emby" && MusicBrainz.mbid(i["ProviderIds"]["MusicBrainzRecording"].str) == null,
             // The file, where asked for ([SONG_FIELDS]): the same file as a library's song is that song (#103).
             path = i["Path"].str?.takeIf { it.isNotBlank() },
             // In every song's answer, asked for or not (Jellyfin 12.4, Emby 4.10); the disc only for a file that has that tag.

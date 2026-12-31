@@ -36,7 +36,7 @@ data class Track(
     /**
      * MusicBrainz recording ids, lowercase: on a personal server's track the ones its file is tagged
      * with, on a source track the ones MusicBrainz lists for its ISRC (see sync/MusicBrainz). Two
-     * tracks sharing one are the same recording. Only lives during a run: never saved.
+     * tracks sharing one are the same recording. Never in JSON; Trackhop's playlist files keep [recordingMbid].
      */
     @kotlinx.serialization.Transient val mbids: List<String> = emptyList(),
     /**
@@ -129,7 +129,14 @@ data class Track(
     @kotlinx.serialization.Transient val discNo: Int = 0,
     /** Whose album it is, where the service says ("" = not said): on a compilation another name than [artists]. As [trackNo]. */
     @kotlinx.serialization.Transient val albumArtist: String = "",
+    /**
+     * True when the first of [mbids] may be the id of a track of one release, not of the recording (Plex; Jellyfin for a file
+     * without a recording id): it still helps to match, and is not written in a file as a recording's.
+     */
+    @kotlinx.serialization.Transient val mbidUnsure: Boolean = false,
 ) {
+    /** The song's MusicBrainz recording id, for the files Trackhop writes; null when none is known for sure. */
+    val recordingMbid: String? get() = if (mbidUnsure) null else mbids.firstOrNull()
     /** The artists as one line: the file's own [artistCredit] while it names [artists], otherwise their names joined with ", ". */
     val artistLine: String get() = artistCredit?.takeIf { lettersOf(it) == artists.joinToString("") { a -> lettersOf(a) } } ?: artists.joinToString(", ")
     val isrcNorm: String? get() = isrc?.trim()?.uppercase()?.takeIf { it.length >= 10 }

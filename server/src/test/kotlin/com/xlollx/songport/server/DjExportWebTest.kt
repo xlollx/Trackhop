@@ -42,7 +42,7 @@ class DjExportWebTest {
         File(data, "csv").mkdirs()
         // The set came from a streaming service: no path. The library was brought in with its paths.
         File(data, "csv/Friday.csv").writeText("title,artist\nTide,Nora Vale\nNot <here>,Mina\nLamp,Mina\n")
-        File(data, "csv/All.csv").writeText("title,artist,path\nLamp,Mina,/music/Mina/lamp.mp3\nTide,Nora Vale,/music/Nora/tide.mp3\n")
+        File(data, "csv/All.csv").writeText("title,artist,album,duration_ms,isrc,path\nLamp,Mina,,,,/music/Mina/lamp.mp3\nTide,Nora Vale,,,,/music/Nora/tide.mp3\n")
     }
 
     @After fun stop() { server.stop(0) }
