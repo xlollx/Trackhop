@@ -147,6 +147,7 @@ open class InetAddress(val address: ByteArray) {
     override fun hashCode(): Int = address.contentHashCode()
     private fun at(i: Int) = address[i].toInt() and 0xFF
     private val v4 get() = address.size == 4
+    val hostName: String get() = hostAddress
     val hostAddress: String get() = if (v4) address.indices.joinToString(".") { at(it).toString() } else (0 until 16 step 2).joinToString(":") { (at(it) * 256 + at(it + 1)).toString(16) }
     val isAnyLocalAddress: Boolean get() = address.all { it == 0.toByte() }
     val isMulticastAddress: Boolean get() = if (v4) at(0) and 0xF0 == 0xE0 else at(0) == 0xFF
@@ -154,6 +155,8 @@ open class InetAddress(val address: ByteArray) {
     val isLoopbackAddress: Boolean get() = if (v4) at(0) == 127 else (0..14).all { at(it) == 0 } && at(15) == 1
     val isSiteLocalAddress: Boolean get() = if (v4) at(0) == 10 || at(0) == 172 && at(1) and 0xF0 == 16 || at(0) == 192 && at(1) == 168 else at(0) == 0xFE && at(1) and 0xC0 == 0xC0
     companion object {
+        /** Asked for only on a computer, for its name: the phone says "iPhone". */
+        fun getLocalHost(): InetAddress = getLoopbackAddress()
         fun getLoopbackAddress(): InetAddress = Inet4Address(byteArrayOf(127, 0, 0, 1))
         fun getByAddress(b: ByteArray): InetAddress = if (b.size == 4) Inet4Address(b) else Inet6Address(b)
         fun getByAddress(name: String?, b: ByteArray): InetAddress = getByAddress(b)
