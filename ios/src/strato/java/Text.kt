@@ -27,3 +27,19 @@ class SimpleDateFormat(val pattern: String, val locale: Locale) : DateFormat() {
 class Collator { var strength: Int = 0
     fun compare(a: String, b: String): Int = com.xlollx.songport.ios.inOrder(a, b, strength)
     companion object { const val PRIMARY = 0; const val SECONDARY = 1; fun getInstance(l: Locale) = Collator() } }
+
+/** Per cents only, always rounded down, written as in the twelve languages of the app: the sign's place, the space before it, the point or the comma. */
+class NumberFormat private constructor(private val language: String) {
+    var roundingMode = java.math.RoundingMode.DOWN
+    var maximumFractionDigits = 0
+    fun format(n: java.math.BigDecimal): String {
+        // As whole numbers: a double's 0.29 times a hundred is a little less than 29.
+        var unit = 10_000_000L; repeat(maximumFractionDigits) { unit /= 10 }
+        val all = kotlin.math.round(n.toDouble() * 1e9).toLong() / unit
+        var one = 1L; repeat(maximumFractionDigits) { one *= 10 }
+        val part = (all % one).toString().padStart(maximumFractionDigits, '0').trimEnd('0')
+        val said = (all / one).toString() + if (part.isEmpty() || maximumFractionDigits == 0) "" else (if (language in setOf("en", "ja", "ko", "zh")) "." else ",") + part
+        return when (language) { "tr" -> "%$said"; "de", "es", "fr", "ru" -> "$said\u00A0%"; else -> "$said%" }
+    }
+    companion object { fun getPercentInstance(l: Locale) = NumberFormat(l.language) }
+}

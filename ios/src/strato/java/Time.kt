@@ -86,6 +86,7 @@ class LocalDate private constructor(private val day: Long) : Comparable<LocalDat
     fun atTime(h: Int, m: Int): LocalDateTime = atTime(LocalTime.of(h, m))
     fun atStartOfDay(): LocalDateTime = atTime(0, 0)
     fun withDayOfMonth(d: Int): LocalDate = of(year, monthValue, d)
+    fun withMonth(m: Int): LocalDate = of(year, m, minOf(dayOfMonth, days(year, m)))
     fun withDayOfYear(d: Int): LocalDate = of(year, 1, 1).plusDays(d - 1L)
     val dayOfYear: Int get() = (day - of(year, 1, 1).day + 1).toInt()
     fun plusYears(n: Long): LocalDate = plusMonths(12 * n)
@@ -245,5 +246,5 @@ class YearMonth private constructor(val year: Int, val monthValue: Int) : Compar
     override fun equals(other: Any?): Boolean = other is YearMonth && compareTo(other) == 0
     override fun hashCode(): Int = year * 12 + monthValue
     override fun toString(): String = "${year.toString().padStart(4, '0')}-${monthValue.toString().padStart(2, '0')}"
-    companion object { fun of(y: Int, m: Int) = YearMonth(y, m); fun from(d: LocalDate) = YearMonth(d.year, d.monthValue) }
+    companion object { fun of(y: Int, m: Int) = YearMonth(y, m); fun from(d: LocalDate) = YearMonth(d.year, d.monthValue); fun from(d: OffsetDateTime) = from(d.toLocalDate()) }
 }

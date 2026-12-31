@@ -223,6 +223,7 @@ class TreeMap<K, V>(private val order: Comparator<in K>) : AbstractMutableMap<K,
     override fun remove(key: K): V? = at(key).let { if (it >= 0) { keysInOrder.removeAt(it); vals.removeAt(it) } else null }
     fun firstKey(): K = keysInOrder.first()
     fun lastKey(): K = keysInOrder.last()
+    fun lastEntry(): Map.Entry<K, V>? = entries.lastOrNull()
     override val entries: MutableSet<MutableMap.MutableEntry<K, V>> = object : AbstractMutableSet<MutableMap.MutableEntry<K, V>>() {
         override val size: Int get() = keysInOrder.size
         override fun add(element: MutableMap.MutableEntry<K, V>): Boolean = put(element.key, element.value) != element.value

@@ -1,7 +1,12 @@
 package java.math
 
+enum class RoundingMode { DOWN }
+
 class BigDecimal(private val v: Double) {
     constructor(text: String) : this(text.toDouble())
+    constructor(n: Int) : this(n.toDouble())
+    /** Rounded down, whatever [how] says: the one way there is. What a double loses is far below the last of [digits], of nine at most. */
+    fun divide(o: BigDecimal, digits: Int, how: RoundingMode): BigDecimal { var u = 1.0; repeat(digits) { u *= 10 }; return BigDecimal(kotlin.math.floor(v / o.v * u + 2e-7) / u) }
     fun movePointLeft(n: Int): BigDecimal { var u = 1.0; repeat(n) { u *= 10 }; return BigDecimal(v / u) }
     fun toDouble(): Double = v
 }
