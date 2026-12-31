@@ -98,7 +98,7 @@ final class WaysInTests: XCTestCase {
     /// setlist.fm without a key: its site in the app's window, a concert opened there, "Done", and its songs.
     func testDSetlistSite() {
         start(environment["PRETEND"] ?? "http://127.0.0.1:18080")
-        tap(page.links["Tools"].firstMatch); tap(page.links.matching(NSPredicate(format: "label CONTAINS 'Setlists'")).firstMatch)
+        tap(page.links["Discover"].firstMatch); tap(page.links.matching(NSPredicate(format: "label CONTAINS 'Setlists'")).firstMatch)
         tap(page.buttons["Browse setlist.fm"].firstMatch)
         let concert = site.links["The Made Ups, Milan"].firstMatch
         guard concert.waitForExistence(timeout: 30) else { shot("setlist-failed"); return fails("setlist.fm", "its site did not open") }
