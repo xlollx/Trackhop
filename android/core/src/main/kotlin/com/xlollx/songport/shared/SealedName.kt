@@ -47,8 +47,8 @@ internal object SealedName {
     /** 40 characters of UTF-16 are 120 bytes of UTF-8 at most. */
     private const val PADDED = 128
     private const val KEY_BYTES = 32
-    /** The one-time public key, the nonce, the name and the tag, in base64url. */
-    val TEXT = Regex("[A-Za-z0-9_-]{${((KEY_BYTES + Gcm.NONCE + PADDED + Gcm.TAG_BITS / 8) * 8 + 5) / 6}}")
+    /** The one-time public key, the nonce, the name and the tag: 188 bytes, in base64url. */
+    val TEXT = Regex("[A-Za-z0-9_-]{251}")
 
     private fun key(secret: ByteArray, once: ByteArray, creator: ByteArray) = Gcm.key(secret, "trackhop-name-1".toByteArray() + once + creator)
     private fun aad(groupId: String, member: String) = canon("trackhop-name-1", groupId, member)
