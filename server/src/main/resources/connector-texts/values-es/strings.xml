@@ -2172,7 +2172,7 @@
     <string name="web_lidarr_short">Pide a tu propio Lidarr los álbumes que contienen estas canciones, y nada más.</string>
     <string name="web_update_the_link">Actualizar el enlace</string>
     <string name="web_fwatch_minute">Se mira cada minuto.</string>
-    <string name="web_fwatch_own_folder">El servidor es compartido: usa una carpeta tuya, que se llame como tu nombre de usuario, por ejemplo /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">El servidor es compartido: la única carpeta que puedes vigilar es %1$s. El administrador puede crearla.</string>
     <string name="web_fwatch_flatpak">Trackhop instalado con Flatpak no ve %1$s. Si la carpeta existe, ábresela a Trackhop, solo para leer, con este comando y vuelve a iniciar Trackhop: %2$s</string>
     <string name="web_show_qr">Mostrar el código QR</string>
     <string name="web_event_signin_expired">Un inicio de sesión ha caducado</string>
@@ -2183,4 +2183,5 @@
     <string name="web_prof_deleted">Perfil eliminado. Las sincronizaciones que lo recibieron conservan sus opciones.</string>
     <string name="web_prof_needs">Ponle al perfil un nombre y al menos una opción.</string>
     <string name="web_prof_yes_first">No cambió nada: este perfil solo permite que las sincronizaciones quiten canciones, y para eso hace falta tu casilla.</string>
+    <string name="web_fwatch_admin_only">El servidor es compartido y su administrador no ha fijado un lugar para la carpeta de cada persona: solo el administrador puede vigilar una.</string>
 </resources>

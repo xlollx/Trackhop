@@ -2172,7 +2172,7 @@
     <string name="web_lidarr_short">Bittet dein eigenes Lidarr um die Alben mit diesen Songs, und um sonst nichts.</string>
     <string name="web_update_the_link">Link aktualisieren</string>
     <string name="web_fwatch_minute">Wird jede Minute angesehen.</string>
-    <string name="web_fwatch_own_folder">Der Server wird geteilt: Nimm einen eigenen Ordner, der wie dein Benutzername heißt, zum Beispiel /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">Der Server wird geteilt: Du kannst nur den Ordner %1$s beobachten. Der Admin kann ihn für dich anlegen.</string>
     <string name="web_fwatch_flatpak">Das mit Flatpak installierte Trackhop sieht %1$s nicht. Gibt es den Ordner, öffne ihn für Trackhop mit diesem Befehl, nur zum Lesen, und starte Trackhop neu: %2$s</string>
     <string name="web_show_qr">QR-Code zeigen</string>
     <string name="web_event_signin_expired">Eine Anmeldung ist abgelaufen</string>
@@ -2183,4 +2183,5 @@
     <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
     <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
     <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
+    <string name="web_fwatch_admin_only">Der Server wird geteilt, und der Admin hat keinen Platz für die Ordner der Einzelnen festgelegt: Nur der Admin kann einen beobachten.</string>
 </resources>

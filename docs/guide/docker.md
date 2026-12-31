@@ -363,6 +363,7 @@ for an empty one.
 | `TRACKHOP_BROWSER_HOST` | none | The name of the browser's container, to [sign in with the browser](#sign-in-with-the-browser). The `browser` image has one inside and sets it by itself. |
 | `TRACKHOP_BROWSER_KEY` | made by itself | What the two containers know each other by; the same on both. Needed only when several Trackhops share a Docker network. |
 | `TRACKHOP_BROWSER` | on | `off`: no browser, also in the `browser` image. |
+| `TRACKHOP_WATCH_BASE` | none | The folder (inside the container) that holds the [watched folders](export-playlist-csv#watched-folder). On a server shared by several people each may watch only `<it>/<user name>`; without it only the admin watches one. With it, the API sets `watchedFolder` only in there; without it, an AI assistant cannot set it at all. |
 | `PUID`, `PGID` | the image's own user | The user and group that own the data folder and run Trackhop, for a folder that has to stay yours on a NAS (Unraid: `99` and `100`). Never `0`: Trackhop does not run as root. |
 | `SPOTIFY_CLIENT_ID`, `TIDAL_CLIENT_ID`, `DEEZER_APP_ID`, `GOOGLE_CLIENT_ID`, `LASTFM_API_KEY` | none | Your keys, if you'd rather pass them here than type them in the page. |
 | `TICKETMASTER_API_KEY` | none | A Ticketmaster Consumer Key (never its secret) for Tools › Concerts, for everyone on this server; each person can also save their own in Settings. Without one, MusicBrainz's dates only. |
@@ -957,7 +958,7 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
   (without `--user`, the admin's). The API's token is per person too (Tools › API), and says whose
   Trackhop answers.
 - **Backups to a folder**: each person picks a folder of their own, such as `/backups/anna`.
-- **A [watched folder](export-playlist-csv#watched-folder)**: only one named like the person's user name, such as `/playlists/anna`; whoever manages the server may choose any.
+- **A [watched folder](export-playlist-csv#watched-folder)**: only the one with the person's user name in the place you set with `TRACKHOP_WATCH_BASE`, such as `/playlists/anna` with `TRACKHOP_WATCH_BASE=/playlists`; without it, nobody but whoever manages the server can watch a folder. Whoever manages it may choose any on the page.
 - **Addresses the server calls for someone**: the people you add make the server call the addresses
   they give (their Jellyfin or Navidrome, a webhook, a radio stream), from your network. The server's
   own address (`localhost`, `127.0.0.1`) and link-local ones (`169.254.…`, a cloud's metadata) are

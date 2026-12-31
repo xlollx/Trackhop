@@ -6177,6 +6177,8 @@
     <string name="likes_date_make_desc">To have them all in order of date, Trackhop can make a playlist on %1$s with the likes of all your services and keep it up to date. Your Liked songs stay as they are.</string>
     <string name="likes_date_done">Trackhop is making “%1$s” from the Liked songs of your services (%2$d) and will keep it up to date (%3$s): change how often in its sync, and which services in Tools › %4$s.</string>
     <string name="whats_new_26_more_likes">Likes go in from the oldest to the newest, by the day you liked them; “All my likes in a playlist, by date” puts those of all your services together.</string>
+    <string name="fwatch_shorter">%1$s is shorter than “%2$s”, with only the end gone: the songs stay until the file is read the same again, some minutes later.</string>
+    <string name="fwatch_is_watched">Trackhop watches this folder for playlist files: choose another one, or stop watching it first.</string>
     <plurals name="undo_copy_holes">
         <item quantity="one">%1$d song of this playlist could not be read then, so nothing is taken out: you can put back what is missing, or make a copy.</item>
         <item quantity="other">%1$d songs of this playlist could not be read then, so nothing is taken out: you can put back what is missing, or make a copy.</item>

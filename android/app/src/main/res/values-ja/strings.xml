@@ -5965,6 +5965,8 @@
     <string name="likes_date_make_desc">すべてを日付順に並べたいときは、すべてのサービスのお気に入りを集めたプレイリストを %1$s に作成し、最新に保てます。お気に入りの曲はそのまま残ります。</string>
     <string name="likes_date_done">Trackhop がサービス（%2$d）のお気に入りの曲から「%1$s」を作成中で、今後も最新に保ちます（%3$s）。間隔はその同期で、元のサービスは「ツール › %4$s」で変更できます。</string>
     <string name="whats_new_26_more_likes">お気に入りは、追加した日の古い順に転送されます。「すべてのお気に入りを日付順のプレイリストに」で、すべてのサービスのお気に入りを 1 つにまとめられます。</string>
+    <string name="fwatch_shorter">%1$sは「%2$s」より短く、末尾だけがなくなっています。数分後にもう一度同じ内容で読めるまで、曲はそのまま残ります。</string>
+    <string name="fwatch_is_watched">Trackhopはこのフォルダのプレイリストファイルを監視しています。別のフォルダを選ぶか、先に監視をやめてください。</string>
     <plurals name="undo_copy_holes">
         <item quantity="other">そのとき、このプレイリストの %1$d 曲を読み取れなかったため、何も取り除きません。足りない曲を戻すか、コピーを作成できます。</item>
     </plurals>

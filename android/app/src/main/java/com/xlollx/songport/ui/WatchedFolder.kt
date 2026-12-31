@@ -61,9 +61,10 @@ internal fun WatchedFolderCard(open: Boolean, onOpen: (Boolean) -> Unit, snackba
     // Read again after each look and each answer.
     var looked by remember { mutableStateOf(0) }
     var seen by remember { mutableStateOf<FolderWatch.State?>(null) }
-    var lost by remember { mutableStateOf(false) }
+    var trouble by remember { mutableStateOf<String?>(null) }
+    val lost = trouble != null
     LaunchedEffect(folder, imports, looked) {
-        withContext(Dispatchers.IO) { FolderWatch.state(ctx.env) to (folder.isNotBlank() && ctx.env.watchedSource() == null) }.let { (s, l) -> seen = s; lost = l || s.lost > 0 }
+        withContext(Dispatchers.IO) { FolderWatch.state(ctx.env).let { it to FolderWatch.trouble(ctx.env, it, ctx.env.watchedSource() != null) } }.let { (s, t) -> seen = s; trouble = t }
     }
     suspend fun look(say: Boolean) {
         if (looking) return
@@ -111,7 +112,7 @@ internal fun WatchedFolderCard(open: Boolean, onOpen: (Boolean) -> Unit, snackba
                 stringResource(R.string.fwatch_desc) + if (folder.isBlank()) "" else " " + stringResource(R.string.fwatch_phone),
                 style = MaterialTheme.typography.bodySmall, color = quiet,
             )
-            if (lost) Text(stringResource(R.string.fwatch_lost), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            trouble?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             if (open && folder.isNotBlank()) {
                 val lines = listOfNotNull(
                     stringResource(R.string.fwatch_following, files.values.count { it.id.isNotEmpty() && it.why != Why.GONE && it.why != Why.DELETED }),
