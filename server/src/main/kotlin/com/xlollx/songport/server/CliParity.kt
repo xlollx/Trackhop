@@ -86,14 +86,15 @@ internal class CliParity(private val c: CliCommands) {
                 "timemachine",
                 "timemachine keep 0|30|90|365",
                 "timemachine show <service> <playlist> [<version> [--compare now|<version>]]",
-                "timemachine restore <service> <playlist> <version> missing|copy|exact [--pause] [--wait]",
-                "timemachine before <run> [--restore [--pause] [--wait]]",
+                "timemachine restore <service> <playlist> <version> missing|copy|exact [--seen <seen>] [--pause] [--wait]",
+                "timemachine before <run> [--restore [--nearest] [--pause] [--wait]]",
                 "timemachine forget <service> <playlist>",
             ), "how playlists were at earlier dates, and the way back",
                 "Versions are noted as syncs, copies and backups read the playlists; nothing is asked of the services for it. show without a\n" +
                     "version lists them; with one, its songs, or with --compare what left and came since. restore: missing adds the songs that left,\n" +
-                    "copy makes a new private playlist as it was, exact makes the playlist itself what it was. before: a playlist as it was just before a run (its id: trackhop runs --json), and what\n" +
-                    "--restore would add and remove. --pause turns off first the scheduled syncs that would undo it. keep: days (0: off, deletes them).",
+                    "copy makes a new private playlist as it was, exact makes the playlist itself what it was: it takes songs out,\n" +
+                    "so without --seen it only lists them and says what to add. before: a playlist as it was just before a run (its id: trackhop runs --json), and what\n" +
+                    "--restore would add and remove, listed first either way; --restore stops when only an older version is left, or one not read whole, unless --nearest. --pause turns off first the scheduled syncs that would undo it. keep: days (0: off, deletes them).",
                 listOf("keep", "show", "restore", "before", "forget")),
             Cli.Cmd("rules", "Services and playlists", listOf(
                 "rules",
@@ -525,7 +526,8 @@ internal class CliParity(private val c: CliCommands) {
             } ?: throw Cli.Failure(1, "no versions of \"${p[2]}\". See: trackhop timemachine")
             return "timemachine/${enc(s)}/${enc(one.s("playlist"))}"
         }
-        fun songs(title: String, list: List<JsonObject>) { if (list.isNotEmpty()) { out.println("$title:"); list.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") } } }
+        fun next(r: JsonObject) = r.list("nextRuns").forEach { c.err?.println("The sync \"${it.s("sync")}\" " + when (it.s("effect")) { "again" -> "would make the same changes again"; "both" -> "would bring back what is taken out, and give the others what is put back"; "given" -> "would add the songs put back to the playlist it copies to"; else -> "would take the same songs out of the playlist it copies to" } + if (it.b("scheduled")) " at its next run." else " when you start it.") }
+        fun songs(title: String, list: List<JsonObject>, out: java.io.PrintStream? = this.out) { if (list.isNotEmpty() && out != null) { out.println("$title:"); list.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") } } }
         when (p.firstOrNull()) {
             null, "keep" -> {
                 val r = (if (p.isEmpty()) api.get("timemachine") else api.send("PATCH", "timemachine", buildJsonObject { put("days", p.getOrNull(1)?.toIntOrNull() ?: usage()) })).jsonObject
@@ -561,27 +563,44 @@ internal class CliParity(private val c: CliCommands) {
             }
             "restore" -> {
                 if (p.size < 5) throw Cli.Failure(2, "usage: trackhop timemachine restore <service> <playlist> <version> missing|copy|exact")
-                val r = api.post("${path()}/${enc(p[3])}/restore", buildJsonObject { put("how", p[4]); if (o.has("pause")) put("pause", true) }).jsonObject
+                val seen = o.value("seen")
+                if (p[4] == "exact" && seen == null) {
+                    // It takes songs out: first which ones, and nothing done.
+                    val now = api.get("${path()}/${enc(p[3])}?with=now").jsonObject
+                    o.has("pause"); o.has("wait")
+                    if (c.asJson) return print(JsonObject(now + ("error" to JsonPrimitive("Nothing was changed: exact takes out the songs in cameSince. To go ahead, the same with seen: ${now.s("seen")}")))).let { 1 }
+                    (now["problem"] ?: now["incomplete"])?.str()?.let { throw Cli.Failure(1, it) }
+                    songs("Would be put back", now.list("leftSince")); songs("Would be taken out", now.list("cameSince"))
+                    next(now)
+                    out.println("Nothing was changed. To go ahead, the same command with --seen ${now.s("seen")}")
+                    return 1
+                }
+                val r = api.post("${path()}/${enc(p[3])}/restore", buildJsonObject { put("how", p[4]); if (seen != null) put("seen", seen); if (o.has("pause")) put("pause", true) }).jsonObject
                 if (o.has("wait")) return waitTask(r.s("task"), "Going back")
                 if (c.asJson) print(r) else out.println("Going back: trackhop task ${r.s("task")} shows how it went.")
             }
             "before" -> {
                 val run = api.get("runs/${enc(p.getOrNull(1) ?: usage())}").jsonObject
                 val b = run["before"] as? JsonObject ?: throw Cli.Failure(1, "nothing to go back to: that run changed no song, or no version from before it is kept")
-                if (b.n("unread") > 0) c.err?.println("That run did not see the whole playlist (${b.n("unread")} songs it could not read), so it kept no copy of it.")
+                if (b.n("unread") > 0) c.err?.println("That run did not see the whole playlist (${b.n("unread")} songs it could not read)" + if (b.b("own")) "." else ", so it kept no copy of it.")
                 val version = b["version"]?.str() ?: throw Cli.Failure(1, "no older version is kept either")
                 val at = "timemachine/${enc(b.s("service"))}/${enc(b.s("playlist"))}/${enc(version)}"
                 val r = api.get("$at?with=now").jsonObject
-                if (!o.has("restore")) {
-                    if (c.asJson) return print(JsonObject(r + ("before" to b))).let { 0 }
-                    out.println("${date(b.l("at"))}: ${b.n("tracks")} tracks" + if (b.b("exact")) ", just before that run" else ", the nearest version kept")
-                    r["problem"]?.str()?.let { out.println(it) }
-                    songs("Would be put back", r.list("leftSince")); songs("Would be taken out", r.list("cameSince"))
-                }
-                val next = r.list("nextRuns")
-                next.forEach { c.err?.println("The sync \"${it.s("sync")}\" " + when (it.s("effect")) { "again" -> "would make the same changes again"; "both" -> "would bring back what is taken out, and give the others what is put back"; else -> "would take the same songs out of the playlist it copies to" } + if (it.b("scheduled")) " at its next run." else " when you start it.") }
+                if (!o.has("restore") && c.asJson) return print(JsonObject(r + ("before" to b))).let { 0 }
+                // What comes and what goes is always said first, also when it is done at once (with --json beside the answer, not in it).
+                val said = if (c.asJson) c.err else out
+                said?.println("${date(b.l("at"))}: ${b.n("tracks")} tracks" + if (b.b("own") || b.b("exact")) ", just before that run" else ", the nearest version kept")
+                (r["problem"] ?: r["incomplete"])?.str()?.let { said?.println(it) }
+                songs("Would be put back", r.list("leftSince"), said); songs("Would be taken out", r.list("cameSince"), said)
+                next(r)
                 if (!o.has("restore")) return 0
-                val t = api.post("$at/restore", buildJsonObject { put("how", "exact"); put("seen", r.s("seen")); if (o.has("pause")) put("pause", true) }).jsonObject
+                if ((!b.b("exact") || b.n("unread") > 0) && !o.has("nearest"))
+                    throw Cli.Failure(1, "nothing was changed: " + (if (b.b("own")) "that copy does not have the whole playlist" else "there is no copy from just before that run, only the nearest version kept, from ${date(b.l("at"))}: songs added since then would go too") + ". To go back to it all the same: --nearest")
+                val ways = (r["ways"] as? JsonArray).orEmpty().map { it.str() }
+                // By a version not read whole nothing is taken out: what is missing is put back.
+                val how = if ("exact" !in ways && "missing" in ways) "missing" else "exact"
+                if (how == "missing") c.err?.println("Only what is missing is put back; nothing is taken out.")
+                val t = api.post("$at/restore", buildJsonObject { put("how", how); put("seen", r.s("seen")); if (o.has("pause")) put("pause", true) }).jsonObject
                 if (o.has("wait")) return waitTask(t.s("task"), "Going back")
                 if (c.asJson) print(t) else out.println("Going back: trackhop task ${t.s("task")} shows how it went.")
             }

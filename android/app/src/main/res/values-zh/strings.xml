@@ -5769,4 +5769,16 @@
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
     <string name="plugins26_list_unreachable">无法连接到插件列表。请检查网络，然后刷新。</string>
     <string name="plugins26_list_refused">收到的内容不是有效的 Trackhop 插件列表，因此不会使用。请稍后再试。</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="other">当时这个歌单有 %1$d 首歌曲没能读取，所以不会移除任何歌曲：可以放回缺少的歌曲，或创建副本。</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s 不提供歌单的歌曲数量，这份副本可能缺少最后几首，所以不会移除任何歌曲：可以放回缺少的歌曲，或创建副本。</string>
+    <string name="undo_next_given">“%1$s”把这个歌单复制到另一个歌单：下次运行时也会把这里放回的歌曲添加到那边。</string>
+    <string name="undo_other_devices">如果 Trackhop 在另一台设备上也同步这个歌单，请在那边也暂停：它可能会再次做同样的改动。</string>
+    <plurals name="undo_left_paused">
+        <item quantity="other">自从你恢复“%2$s”以来，有 %1$d 个同步处于暂停状态。</item>
+    </plurals>
+    <string name="undo_left_on">重新打开</string>
+    <string name="undo_left_off">保持暂停</string>
+    <string name="note_turned_off_waiting">等待时已被关闭：未运行。</string>
 </resources>

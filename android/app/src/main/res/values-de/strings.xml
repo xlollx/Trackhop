@@ -5955,4 +5955,18 @@
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">%1$d Song dieser Playlist konnte damals nicht gelesen werden, deshalb wird nichts entfernt: Du kannst Fehlendes zurückholen oder eine Kopie anlegen.</item>
+        <item quantity="other">%1$d Songs dieser Playlist konnten damals nicht gelesen werden, deshalb wird nichts entfernt: Du kannst Fehlendes zurückholen oder eine Kopie anlegen.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s sagt nicht, wie viele Songs eine Playlist hat, und dieser Kopie fehlen vielleicht die letzten, deshalb wird nichts entfernt: Du kannst Fehlendes zurückholen oder eine Kopie anlegen.</string>
+    <string name="undo_next_given">„%1$s“ kopiert diese Playlist in eine andere: beim nächsten Lauf kämen die hier zurückgeholten Songs auch dort dazu.</string>
+    <string name="undo_other_devices">Wenn Trackhop diese Playlist auch auf einem anderen Gerät synchronisiert, pausiere sie auch dort: sonst macht es dieselben Änderungen vielleicht noch einmal.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d Sync ist pausiert, seit du „%2$s“ zurückgesetzt hast.</item>
+        <item quantity="other">%1$d Syncs sind pausiert, seit du „%2$s“ zurückgesetzt hast.</item>
+    </plurals>
+    <string name="undo_left_on">Wieder einschalten</string>
+    <string name="undo_left_off">Pausiert lassen</string>
+    <string name="note_turned_off_waiting">Ausgeschaltet, während er wartete: nicht ausgeführt.</string>
 </resources>

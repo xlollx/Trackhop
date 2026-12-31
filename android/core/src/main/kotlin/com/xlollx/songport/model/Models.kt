@@ -459,6 +459,16 @@ data class SyncReport(
     /** The target playlist this run read and wrote, for the next run's size check (null in older reports). */
     val targetId: String? = null,
     /**
+     * Where this run read and wrote, as the sync was then (it may be turned to other playlists since): the two
+     * services' ids and the playlists' names. Empty in the reports of before 2.6.0.
+     */
+    val sourceService: String = "",
+    val sourceName: String = "",
+    val targetService: String = "",
+    val targetName: String = "",
+    /** For a target every account has under one id (the liked songs): whose it was, as [com.xlollx.songport.sync.RunMoment.accountMark] has it, never the name. */
+    val targetAccount: String = "",
+    /**
      * Stopped before writing: the target listed far fewer tracks than the last run left there (that
      * size). The preview, or "Sync anyway" on the web page, runs it once regardless.
      */
@@ -591,6 +601,9 @@ data class SyncReport(
         added == 0 && removed == 0 && unmatchedTracks.isEmpty() && reviewTracks.isEmpty() && unmatched.isEmpty()
     /** Stopped because there was no internet: what it did stays, and it runs again once the connection is back. */
     val offline: Boolean get() = netError == "OFFLINE"
+
+    /** With the playlists [job] has now: for a report made while it runs. */
+    fun of(job: SyncJob): SyncReport = copy(sourceService = job.source.provider, sourceName = job.source.playlistName, targetService = job.target.provider, targetName = job.target.playlistName)
 }
 
 /**
@@ -628,6 +641,8 @@ data class SyncPlan(
     /** What it listed, and how many songs more it counted: what a listing read after a failed addition is held against ([com.xlollx.songport.sync.WholeList.toAddTo]). Empty where that is not asked. */
     val targetTracks: List<Track> = emptyList(),
     val targetHides: Int = 0,
+    /** The service did not say how many songs the target has: whether the listing is all of it, nobody can tell. */
+    val targetUncounted: Boolean = false,
     /** A preview plan whose removals a normal run would hold back: they need the user's confirmation. */
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */

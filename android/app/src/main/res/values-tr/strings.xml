@@ -5953,4 +5953,18 @@
     <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">O sırada bu listenin %1$d şarkısı okunamadı, bu yüzden hiçbir şey çıkarılmaz: eksikleri geri koyabilir ya da bir kopya oluşturabilirsiniz.</item>
+        <item quantity="other">O sırada bu listenin %1$d şarkısı okunamadı, bu yüzden hiçbir şey çıkarılmaz: eksikleri geri koyabilir ya da bir kopya oluşturabilirsiniz.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s bir listede kaç şarkı olduğunu söylemiyor ve bu kopyada son şarkılar eksik olabilir, bu yüzden hiçbir şey çıkarılmaz: eksikleri geri koyabilir ya da bir kopya oluşturabilirsiniz.</string>
+    <string name="undo_next_given">“%1$s” bu listeyi başka bir listeye kopyalıyor: sonraki çalışmasında buraya geri konan şarkıları oraya da ekler.</string>
+    <string name="undo_other_devices">Trackhop bu listeyi başka bir cihazda da eşitliyorsa orada da duraklatın: aynı değişiklikleri yeniden yapabilir.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">“%2$s” geri getirildiğinden beri %1$d eşitleme duraklatılmış durumda.</item>
+        <item quantity="other">“%2$s” geri getirildiğinden beri %1$d eşitleme duraklatılmış durumda.</item>
+    </plurals>
+    <string name="undo_left_on">Yeniden aç</string>
+    <string name="undo_left_off">Duraklatılmış bırak</string>
+    <string name="note_turned_off_waiting">Sırasını beklerken kapatıldı: çalıştırılmadı.</string>
 </resources>

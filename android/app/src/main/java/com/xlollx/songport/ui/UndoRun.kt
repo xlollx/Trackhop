@@ -68,6 +68,7 @@ import kotlinx.coroutines.withContext
 internal const val UNDO_RUN_TAG = "undo-run"
 internal const val UNDO_RUN_GO_TAG = "undo-run-go"
 internal const val UNDO_RUN_PAUSE_TAG = "undo-run-pause"
+internal const val UNDO_LEFT_TAG = "undo-left-paused"
 
 /** What the playlist of [report]'s run was before it ([RunMoment]); null until read, and where there is nothing to go back to. */
 @Composable
@@ -164,7 +165,7 @@ private fun UndoRunPage(report: SyncReport, job: SyncJob, before: RunMoment.Befo
                                 Text(report.jobName + " · " + formatDate(report.startedEpoch), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
-                        RunMoment.words(ctx.env, before, ::formatDate).forEach { PageNote(it, tone = if (before.exact) Tone.Neutral else Tone.Warning) }
+                        RunMoment.words(ctx.env, before, ::formatDate).forEach { PageNote(it, tone = if (before.own) Tone.Neutral else Tone.Warning) }
                         if (running) ToolLoading(stringResource(R.string.loading))
                         else if (p == null) {
                             if (error != null) ToolError(error.orEmpty()) { changes++ } else ToolLoading(stringResource(R.string.dest_restore_reading, provider.label(ctx.env)))
@@ -191,6 +192,7 @@ private fun UndoRunPage(report: SyncReport, job: SyncJob, before: RunMoment.Befo
 private fun UndoPlan(p: TimeMachine.Plan, service: String, running: Boolean, onRetry: () -> Unit, onPick: (TimeMachine.How) -> Unit) {
     if (p.gone) ToolNote(stringResource(R.string.time_machine_gone, service))
     p.problem?.let { why -> ToolError(why) { onRetry() } }
+    if (p.problem == null) p.holes?.let { PageNote(it, tone = Tone.Warning) }
     val same = p.problem == null && !p.gone && p.missing.isEmpty() && p.extra.isEmpty()
     when {
         TimeMachine.How.EXACT in p.ways -> {
@@ -200,7 +202,7 @@ private fun UndoPlan(p: TimeMachine.Plan, service: String, running: Boolean, onR
             }
         }
         same -> ToolNote(stringResource(R.string.time_machine_same))
-        !p.gone && p.problem == null -> ToolNote(stringResource(R.string.time_machine_cannot))
+        !p.gone && p.problem == null && p.holes == null -> ToolNote(stringResource(R.string.time_machine_cannot))
     }
     if (p.problem == null && !p.gone) {
         SongList(stringResource(R.string.undo_added, p.missing.size), p.missing, JobColor.BLUE)
@@ -220,7 +222,7 @@ private fun UndoPlan(p: TimeMachine.Plan, service: String, running: Boolean, onR
 private fun UndoAsk(p: TimeMachine.Plan, how: TimeMachine.How, provider: String, onDismiss: () -> Unit, onYes: (Boolean) -> Unit) {
     val ctx = LocalContext.current
     val data by Store.get(ctx).state.collectAsState()
-    val syncs = remember(data.jobs, how) { if (how == TimeMachine.How.COPY) emptyList() else AfterPutBack.syncs(ctx.env, provider, p.playlistId) }
+    val syncs = remember(data.jobs, how) { if (how == TimeMachine.How.COPY) emptyList() else AfterPutBack.syncs(ctx.env, provider, p.playlistId, adds = p.missing.isNotEmpty()) }
     val byItself = syncs.any { it.byItself }
     var pause by rememberSaveable { mutableStateOf(true) }
     FitDialog(
@@ -248,9 +250,47 @@ private fun UndoAsk(p: TimeMachine.Plan, how: TimeMachine.How, provider: String,
                     Spacer(Modifier.width(12.dp))
                     Switch(checked = pause, onCheckedChange = null)
                 }
+                // What this phone cannot see: the same playlist synced by a server or another phone.
+                if (how != TimeMachine.How.COPY) Text(stringResource(R.string.undo_other_devices), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         confirmButton = { MainButton(onClick = { onDismiss(); onYes(pause && byItself) }) { Text(stringResource(R.string.dest_restore_action)) } },
         dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * On the Syncs page: the syncs still off since a playlist was put back, also when the app was closed half way.
+ * It stays until each is on again, or the person says to leave them so ([AfterPutBack.left]).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun PausedForUndo(data: com.xlollx.songport.data.StoreData) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val running by TimeMachineRun.run.running.collectAsState()
+    val left = remember(data, running) { AfterPutBack.left(data) }
+    fun answer(on: Boolean, at: Long) {
+        val app = ctx.applicationContext
+        scope.launch(Dispatchers.IO) {
+            val store = Store.get(app)
+            val was = store.data
+            AfterPutBack.answer(app.env, on, at)
+            if (on) Scheduler.applyChanges(app, was, store.data)
+        }
+    }
+    left.forEach { (p, n) ->
+        androidx.compose.material3.Card(
+            Modifier.fillMaxWidth().testTag(UNDO_LEFT_TAG),
+            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(AfterPutBack.words(ctx.env, p, n), style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    TextButton(onClick = { answer(false, p.at) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.undo_left_off)) }
+                    TextButton(onClick = { answer(true, p.at) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.undo_left_on)) }
+                }
+            }
+        }
+    }
 }

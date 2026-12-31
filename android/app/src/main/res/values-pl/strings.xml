@@ -6357,4 +6357,22 @@
     <string name="whats_new_26_more_ai_songs">Utwory stworzone przez AI: ile Twoich utworów jest od artystów z publicznej listy muzyki AI.</string>
     <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
     <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">Nie udało się wtedy odczytać %1$d utworu z tej playlisty, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</item>
+        <item quantity="few">Nie udało się wtedy odczytać %1$d utworów z tej playlisty, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</item>
+        <item quantity="many">Nie udało się wtedy odczytać %1$d utworów z tej playlisty, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</item>
+        <item quantity="other">Nie udało się wtedy odczytać %1$d utworu z tej playlisty, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s nie podaje, ile utworów ma playlista, a w tej kopii może brakować ostatnich, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</string>
+    <string name="undo_next_given">„%1$s” kopiuje tę playlistę do innej: przy następnym uruchomieniu doda także tam utwory przywrócone tutaj.</string>
+    <string name="undo_other_devices">Jeśli Trackhop synchronizuje tę playlistę także na innym urządzeniu, wstrzymaj ją i tam: może wprowadzić te same zmiany ponownie.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d synchronizacja jest wstrzymana, odkąd przywrócono „%2$s”.</item>
+        <item quantity="few">%1$d synchronizacje są wstrzymane, odkąd przywrócono „%2$s”.</item>
+        <item quantity="many">%1$d synchronizacji jest wstrzymanych, odkąd przywrócono „%2$s”.</item>
+        <item quantity="other">%1$d synchronizacji jest wstrzymane, odkąd przywrócono „%2$s”.</item>
+    </plurals>
+    <string name="undo_left_on">Włącz ponownie</string>
+    <string name="undo_left_off">Zostaw wstrzymane</string>
+    <string name="note_turned_off_waiting">Wyłączono, gdy czekała na swoją kolej: nie uruchomiono.</string>
 </resources>

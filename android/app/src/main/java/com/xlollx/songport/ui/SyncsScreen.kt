@@ -648,6 +648,7 @@ fun SyncsScreen(
                     val late = rememberLate()
                     var lateHidden by remember(late) { mutableStateOf(false) }
                     if (late != null && !lateHidden) LateRunsCard(late, data) { lateHidden = true }
+                    PausedForUndo(data)
                     if (single != null && n < IDEAS_STRIP_MAX_SYNCS && !stripHidden) {
                         ServiceIdeasStrip(single, onDismiss = { ServiceIdeas.dismissStrip(ctx); stripHidden = true }, onIdea = onIdea)
                     }

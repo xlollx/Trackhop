@@ -5972,4 +5972,18 @@
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">%1$d song of this playlist could not be read then, so nothing is taken out: you can put back what is missing, or make a copy.</item>
+        <item quantity="other">%1$d songs of this playlist could not be read then, so nothing is taken out: you can put back what is missing, or make a copy.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s does not say how many songs a playlist has, and this copy may lack the last ones, so nothing is taken out: you can put back what is missing, or make a copy.</string>
+    <string name="undo_next_given">“%1$s” copies this playlist to another one: at its next run it would add the songs put back here there as well.</string>
+    <string name="undo_other_devices">If Trackhop syncs this playlist on another device too, pause it there as well: it may make the same changes again.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d sync is paused since you put “%2$s” back.</item>
+        <item quantity="other">%1$d syncs are paused since you put “%2$s” back.</item>
+    </plurals>
+    <string name="undo_left_on">Turn on again</string>
+    <string name="undo_left_off">Leave off</string>
+    <string name="note_turned_off_waiting">Turned off while it waited for its turn: not run.</string>
 </resources>

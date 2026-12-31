@@ -5769,4 +5769,16 @@
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="other">そのとき、このプレイリストの %1$d 曲を読み取れなかったため、何も取り除きません。足りない曲を戻すか、コピーを作成できます。</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s はプレイリストの曲数を知らせないため、このコピーには最後の曲が欠けている可能性があります。そのため何も取り除きません。足りない曲を戻すか、コピーを作成できます。</string>
+    <string name="undo_next_given">「%1$s」はこのプレイリストを別のプレイリストにコピーします。次回の実行で、ここに戻した曲をそちらにも追加します。</string>
+    <string name="undo_other_devices">別のデバイスの Trackhop でもこのプレイリストを同期している場合は、そちらでも一時停止してください。同じ変更をもう一度行うことがあります。</string>
+    <plurals name="undo_left_paused">
+        <item quantity="other">「%2$s」を元に戻してから、%1$d 件の同期が一時停止中です。</item>
+    </plurals>
+    <string name="undo_left_on">もう一度オンにする</string>
+    <string name="undo_left_off">停止したままにする</string>
+    <string name="note_turned_off_waiting">順番を待つ間にオフになったため、実行しませんでした。</string>
 </resources>

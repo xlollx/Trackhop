@@ -283,7 +283,7 @@ class PutBackTest {
         val j = job(a, b)
         val hour = 3_600_000L
         val now = 1_800_000_000_000L
-        val report = SyncReport("old", j.id, j.name, now - 5 * hour, 60_000, targetCount = 1, targetId = "mix", added = 2)
+        val report = SyncReport("old", j.id, j.name, now - 5 * hour, 60_000, targetCount = 1, targetId = "mix", added = 2).of(j)
         assertNull("nothing kept at all", RunMoment.before(env, report, j, now))
         PlaylistHistory.record(env, b, "mix", "mix", listOf(song(b, 1)), now - 5 * hour + 2000)
         assertTrue("noted by the run itself", RunMoment.before(env, report, j, now)!!.exact)

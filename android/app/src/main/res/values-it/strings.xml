@@ -5958,4 +5958,18 @@
     <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">%1$d brano di questa playlist allora non si è potuto leggere, quindi non si toglie nulla: puoi rimettere quello che manca o crearne una copia.</item>
+        <item quantity="other">%1$d brani di questa playlist allora non si sono potuti leggere, quindi non si toglie nulla: puoi rimettere quello che manca o crearne una copia.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s non dice quanti brani ha una playlist e a questa copia potrebbero mancare gli ultimi, quindi non si toglie nulla: puoi rimettere quello che manca o crearne una copia.</string>
+    <string name="undo_next_given">“%1$s” copia questa playlist in un’altra: al prossimo giro aggiungerebbe anche lì i brani rimessi qui.</string>
+    <string name="undo_other_devices">Se Trackhop sincronizza questa playlist anche su un altro dispositivo, mettila in pausa anche lì: potrebbe rifare le stesse modifiche.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d sync è in pausa da quando hai riportato indietro “%2$s”.</item>
+        <item quantity="other">%1$d sync sono in pausa da quando hai riportato indietro “%2$s”.</item>
+    </plurals>
+    <string name="undo_left_on">Riattiva</string>
+    <string name="undo_left_off">Lascia in pausa</string>
+    <string name="note_turned_off_waiting">Disattivata mentre aspettava il suo turno: non eseguita.</string>
 </resources>

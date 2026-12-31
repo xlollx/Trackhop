@@ -32,6 +32,9 @@ class PutBackReviewTest {
         var counts = true
         /** What happens while a run gets its copy ready. */
         var onLeftOut: (() -> Unit)? = null
+        /** While songs are put back. */
+        var onAdd: (() -> Unit)? = null
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { onAdd?.invoke(); super.addTracks(ctx, playlistId, tracks) }
         override val supportsLikedSongs = true
         override val supportsLikedTarget = true
         override fun leftOut(playlistId: String): Int { onLeftOut?.invoke(); return hides }
@@ -83,9 +86,11 @@ class PutBackReviewTest {
         val m = before(r)!!
         assertFalse(m.exact)
         assertEquals(2, m.unread)
-        assertTrue("said", RunMoment.words(env, m) { "then" }.any { "2" in it && "then" !in it })
         b.hides = 0
-        assertEquals(setOf(TimeMachine.How.COPY), plan(b, r).ways)
+        val p = plan(b, r)
+        assertEquals(setOf(TimeMachine.How.COPY), p.ways)
+        assertTrue(p.holes, "2" in p.holes!!)
+        assertTrue("nor by the version the run noted with the same songs", TimeMachine.moments(env, b, "mix", "mix").all { it.holes })
     }
 
     /** No count, and the reading ended where a page ends: the rest of the playlist would look like songs that came since. */
@@ -146,6 +151,36 @@ class PutBackReviewTest {
         val syncs = AfterPutBack.syncs(env, "prb", "mix")
         assertEquals(listOf("sync k"), syncs.map { it.name })
         assertEquals(setOf("k"), AfterPutBack.pause(env, syncs))
+    }
+
+    /** The app is ended while it puts the songs back: opened again, it still knows which syncs it turned off, and why. */
+    @Test fun aProcessEndedHalfWayLeavesAWord() {
+        set(a, listOf(1, 2, 3)); set(b, listOf(3, 9))
+        job(a, b, mirror = true)
+        val r = run()
+        runBlocking {
+            val p = plan(b, r)
+            var there: StoreData? = null
+            b.onAdd = {
+                assertEquals("nothing to ask while it goes on", 0, AfterPutBack.left(env.store.data).size)
+                there = com.xlollx.songport.data.FileStore(env.dataDir).data
+            }
+            TimeMachine.restore(env, b, p, TimeMachine.How.EXACT, pause = true)
+            assertFalse(there!!.jobs.single().enabled)
+            assertEquals(listOf(setOf("j") to "mix"), there!!.undoPauses.map { it.ids to it.playlist })
+        }
+        assertEquals(listOf(1), AfterPutBack.left(env.store.data).map { it.second })
+        // Turned on by any way, it is not asked about; nor once the person said to leave it off.
+        env.store.update { d -> d.copy(jobs = d.jobs.map { it.copy(enabled = true) }) }
+        assertEquals(0, AfterPutBack.left(env.store.data).size)
+        AfterPutBack.pause(env, AfterPutBack.syncs(env, "prb", "mix"), "mix")
+        AfterPutBack.answer(env, on = false)
+        assertEquals(0, AfterPutBack.left(env.store.data).size)
+        assertFalse(env.store.job("j")!!.enabled)
+        AfterPutBack.resume(env, setOf("j"))
+        AfterPutBack.pause(env, AfterPutBack.syncs(env, "prb", "mix"), "mix")
+        AfterPutBack.answer(env, on = true)
+        assertTrue(env.store.job("j")!!.enabled)
     }
 
     // ------------------------------------------------------------------ which playlist

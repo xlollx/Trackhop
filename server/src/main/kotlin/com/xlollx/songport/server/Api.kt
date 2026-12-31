@@ -540,7 +540,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (apiRadio(ex, method, rest, query, ::json, ::error)) return
     if (apiSyncs(ex, method, rest, query, ::json, ::error)) return
     // The app's features brought here in 2.2 (ApiParity.kt).
-    if (apiParity(ex, method, rest, query, ::json, ::error)) return
+    if (apiParity(ex, method, rest, query, ::json, ::error, granted)) return
     if (apiMore(ex, method, rest, query, ::json, ::error)) return
     if (apiPlex(ex, method, rest, query, ::json, ::error)) return
     if (apiWanted(ex, method, rest, query, ::json, ::error)) return

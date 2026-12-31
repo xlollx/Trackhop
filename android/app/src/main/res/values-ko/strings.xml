@@ -5768,4 +5768,16 @@
     <string name="whats_new_26_more_ai_songs">AI로 만든 곡: 공개된 AI 음악 목록에 있는 아티스트의 곡이 얼마나 있는지.</string>
     <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
     <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="other">그때 이 플레이리스트의 %1$d곡을 읽지 못해서 아무 곡도 빼지 않아요. 빠진 곡을 되돌리거나 사본을 만들 수 있어요.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s은(는) 플레이리스트의 곡 수를 알려 주지 않아 이 복사본에 마지막 곡들이 없을 수 있어요. 그래서 아무 곡도 빼지 않아요. 빠진 곡을 되돌리거나 사본을 만들 수 있어요.</string>
+    <string name="undo_next_given">“%1$s”이(가) 이 플레이리스트를 다른 곳에 복사해요. 다음 실행 때 여기에 되돌린 곡을 거기에도 추가해요.</string>
+    <string name="undo_other_devices">다른 기기의 Trackhop에서도 이 플레이리스트를 동기화한다면 거기서도 일시 중지하세요. 같은 변경을 다시 할 수 있어요.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="other">“%2$s”을(를) 되돌린 뒤로 동기화 %1$d개가 일시 중지되어 있어요.</item>
+    </plurals>
+    <string name="undo_left_on">다시 켜기</string>
+    <string name="undo_left_off">중지된 채로 두기</string>
+    <string name="note_turned_off_waiting">차례를 기다리는 동안 꺼져서 실행하지 않았어요.</string>
 </resources>
