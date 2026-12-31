@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- File playlists, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<!-- File playlists, Playlists for NewPipe and for Grayjay: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
 <resources>
     <string name="newpipe_title">Playlists for NewPipe</string>
     <string name="newpipe_row">Added to a copy of your NewPipe backup</string>
@@ -23,7 +23,13 @@
     <string name="newpipe_error_large">This backup is too large for this device.</string>
     <string name="newpipe_error_version">Trackhop does not know this version of NewPipe’s backup yet, so it made no file.</string>
     <string name="newpipe_keep">Keep your own backup. If anything is not as you expected, import it again and NewPipe is as it was.</string>
-    <string name="newpipe_backups">Moving from another app? Its backup works here too: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic and NewPipe. You pick the playlists; the file is only read.</string>
+    <string name="newpipe_backups">Moving from another app? Its backup works here too: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, SimpMusic, LibreTube, Grayjay and NewPipe. You pick the playlists; the file is only read.</string>
     <string name="newpipe_other_apps">Other apps</string>
     <string name="newpipe_not_sync">Works with a file, not a sync</string>
+    <string name="grayjay_title">Playlists for Grayjay</string>
+    <string name="grayjay_row">Saved as a file Grayjay imports</string>
+    <string name="grayjay_intro">Grayjay takes playlists from a file like the ones it exports, and adds them to what it has. The file made here holds only the playlists you choose.</string>
+    <string name="grayjay_steps">1. Here: choose the playlists, then save the file.\n2. In Grayjay: Settings, Import Data, and choose that file. Its YouTube source must be on.\n3. When it asks whether to import stores, say yes: your playlists are there.\nGrayjay looks up every video while it imports, so leave it open with long playlists. The same file imported twice adds the playlists twice.</string>
+    <string name="grayjay_no_youtube">Grayjay plays these songs from YouTube, and no YouTube account is connected: only songs Trackhop already matched there go in. Connect one to look for the others.</string>
+    <string name="grayjay_saved">Saved. In Grayjay: Settings, Import Data, then this file.</string>
 </resources>

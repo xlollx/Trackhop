@@ -46,7 +46,7 @@ object NewPipeBackup {
     private const val MAX_OTHERS = 64L * 1024 * 1024
     private const val MAX_ENTRIES = 1_000
     private const val MAX_LISTS = 10_000
-    private val VIDEO = Regex("[A-Za-z0-9_-]{11}")
+    internal val VIDEO = Regex("[A-Za-z0-9_-]{11}")
     private val WRITTEN = setOf("uid", "name", "is_thumbnail_permanent", "thumbnail_stream_id", "display_index")
 
     /**
@@ -167,8 +167,7 @@ object NewPipeBackup {
                     firstStream + newStreams.size - 1
                 }
             }
-            val base = list.name.trim().ifEmpty { "Trackhop" }
-            val name = generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base ($it)" }.first { names.add(it) }
+            val name = free(list.name.trim(), names)
             val uid = firstList + newLists.size
             // As NewPipe makes one: its first song's picture and, where the lists have an order (version 9), -1: before the others.
             newLists += mapOf("name" to name, "is_thumbnail_permanent" to false, "thumbnail_stream_id" to ids.first(), "display_index" to -1L).filterKeys { it in playlists.columns }
@@ -185,7 +184,13 @@ object NewPipeBackup {
         return added
     }
 
-    private fun url(s: Song) = "https://www.youtube.com/watch?v=${s.id}"
+    /** [name], with a number when [taken] has it; it is in [taken] from now on. */
+    internal fun free(name: String, taken: MutableSet<String>): String {
+        val base = name.ifEmpty { "Trackhop" }
+        return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base ($it)" }.first { taken.add(it) }
+    }
+
+    internal fun url(s: Song) = "https://www.youtube.com/watch?v=${s.id}"
 
     // ------------------------------------------------------------------ songs on YouTube
 
@@ -236,6 +241,13 @@ object NewPipeBackup {
     ): Outcome {
         // The backup first: a file that is not one, or one there is no room to write again, costs no search.
         said { SqliteFile.room(2 * read(backup).bytes) }
+        return export(env, source, playlists, search, progress) { lists -> add(backup, lists, out).also { a -> env.log("newpipe", "${a.size} playlists, ${a.sumOf { it.songs }} songs added to a copy of the backup") } }
+    }
+
+    /** Reads [playlists] of [source] and finds their songs on YouTube; [write] puts them in a file, and is not asked to when no song was found. */
+    internal suspend fun export(
+        env: Env, source: MusicProvider, playlists: List<Playlist>, search: MusicProvider?, progress: (String, Int, Int) -> Unit, write: (List<Entry>) -> List<Added>,
+    ): Outcome {
         var stopped: String? = null
         val left = LinkedHashMap<String, List<Track>>()
         val lists = playlists.map { p ->
@@ -245,8 +257,6 @@ object NewPipeBackup {
             Entry(p.name, r.songs)
         }
         if (lists.all { it.songs.isEmpty() }) return Outcome(emptyList(), left, stopped)
-        val added = add(backup, lists, out)
-        env.log("newpipe", "${added.size} playlists, ${added.sumOf { it.songs }} songs added to a copy of the backup, ${left.values.sumOf { it.size }} left out")
-        return Outcome(added, left, stopped)
+        return Outcome(write(lists), left, stopped)
     }
 }

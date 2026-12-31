@@ -1164,6 +1164,10 @@ Everything else in it is as it was, and your backup is not changed: keep it, imp
 brings NewPipe back. A backup too large for the memory this server has is refused with a line that
 says so. Also `trackhop newpipe` and `POST /api/v1/tools/newpipe`.
 
+**Playlists for Grayjay** (since 2.6), beside it, needs no backup: the file has only the playlists you
+choose, and Grayjay adds them to its own ([how](export-playlist-csv#and-back-in)). Also
+`trackhop grayjay` and `POST /api/v1/tools/grayjay`.
+
 **Your own files in a Spotify playlist** (Spotify's *local files*) are left out of a sync unless it
 is told otherwise (since 2.6): with **Your own files too** in the sync's options
 (`trackhop edit <sync> --own-files`), Trackhop searches the other service for their title, artist
@@ -1602,6 +1606,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/files/chat` | The same, saved as a File playlist: `?name=My%20chat`, only the sure songs (`&all=true`: every one). |
 | `POST /api/v1/tools/newpipe` | Playlists for NewPipe: the body is your NewPipe backup (the `.zip`), `?service=ytm&playlist=<id or name>` the playlists to add (`playlist` once for each). The answer has `backup`, the new `.zip` in base64, or with `&keep=true` a `file` to fetch; `added` and `leftOut`. Not in the Microsoft Store's package. |
 | `GET /api/v1/tools/newpipe/{file}` | The `.zip` a call with `keep=true` made, for an hour; only the last one is kept. |
+| `POST /api/v1/tools/grayjay` | Playlists for Grayjay: `?service=ytm&playlist=<id or name>` (`playlist` once for each), no body. The same answer: `backup`, or with `&keep=true` a `file` for `GET /api/v1/tools/grayjay/{file}`; `added` and `leftOut`. Not in the Microsoft Store's package. |
 | `POST /api/v1/tools/overlap` | Two subscriptions: how much of your libraries on two connected services (liked songs and your own playlists, up to sixty each) is on both: `{"a": "<service>", "b": "<service>"}`. Answers `songsA`, `songsB`, `both`, `percent`, `coveredA`, `coveredB`, `verdict` (`same`, `a_in_b`, `b_in_a`, `partial`, `apart`), `summary`, `onlyA`, `onlyB`. |
 | `POST /api/v1/tools/compatibility` | Compatibility of two playlists, yours and a friend's (one of yours, or a public link): `{"a": {"service", "playlist"} \| {"link"}, "b": {...}}`. Answers `score` (0-100), `songsA`, `songsB`, `commonPercent`, `common`, `sharedArtists`, `forA` (what A would likely enjoy from B) and `forB`. |
 
@@ -1662,7 +1667,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | `POST /api/v1/files/text` | A playlist pasted as text saved as a File playlist: `{"name"?, "text": "Artist - Title\nArtist - Title"}` (numbers in front and your own name patterns are understood). Answers the file's `name` and its `tracks`. |
 | `POST /api/v1/files/songs` | The songs a text names, saved as a File playlist: `{"text", "name"?, "ai"?, "all"?}` (the sure ones; `all`: every one). |
 | `GET /api/v1/files/{file}` | A File playlist, in a format: csv, m3u, xspf, jspf, wpl, zpl, txt or json (Soundiiz). |
-| `PUT /api/v1/files/{file}` | Bring in a playlist file (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON, text) as the body, of any size: it is read a piece at a time. From an Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `?playlists=A,B` picks them by name, `?whole=true` adds the library as one file. The backup of InnerTune, OuterTune, Metrolist, ViMusic, RiMusic or NewPipe (`.zip`, `.backup` or `.db`) works the same way. |
+| `PUT /api/v1/files/{file}` | Bring in a playlist file (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON, text) as the body, of any size: it is read a piece at a time. From an Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `?playlists=A,B` picks them by name, `?whole=true` adds the library as one file. The backup of InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, SimpMusic, LibreTube, Grayjay or NewPipe (`.zip`, `.backup`, `.db` or `.json`) works the same way. |
 | `POST /api/v1/files/{file}` | The same as PUT, for tools that only POST. |
 | `PUT /api/v1/files/{file}?update=<playlist>` | Since 2.6.0: the file's songs take the place of those of a File playlist that is here, whose syncs, groups and matches go on. The answer says `added`, `removed` and `same`; `&preview=true` only says them. An empty, cut or unreadable file changes nothing (400); one with none of its songs, or that would take many out, is asked about (409) and goes with `&anyway=true`. `GET /status` lists `fileUpdate` under `features` where it is known: an older version leaves `update` out and imports a second playlist. |
 | `POST /api/v1/files/{file}/undo` | The songs it had before its last update from a file, back in one step; what a sync added since stays. |

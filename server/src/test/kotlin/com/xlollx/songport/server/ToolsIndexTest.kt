@@ -125,7 +125,7 @@ class ToolsIndexTest {
         assertTrue(page.contains("""<input type="search" id="tool-q" placeholder="Find a tool" autocomplete="off" aria-controls="tool-list">"""))
         assertTrue(page.contains("""<label for="tool-q" class="sr">Find a tool</label>"""))
         assertTrue(page.contains("""<p class="muted" id="tool-none" role="status" hidden>No tool matches.</p>"""))
-        assertEquals("no other tile is hidden in the markup", listOf("/tools/newpipe"), Regex("""<li[^>]* hidden><a class="card tool" href="([^"]+)"""").findAll(page).map { it.groupValues[1] }.toList())
+        assertEquals("no other tile is hidden in the markup", listOf("/tools/newpipe", "/tools/grayjay"), Regex("""<li[^>]* hidden><a class="card tool" href="([^"]+)"""").findAll(page).map { it.groupValues[1] }.toList())
     }
 
     /** Playlists for NewPipe opens from the File playlists: no tile of its own, not counted, but typed in the box it is there. */
@@ -144,7 +144,7 @@ class ToolsIndexTest {
         assertFalse("no logo on a row", Regex("""<span class="td">[^<]*</span><span""").containsMatchIn(page))
         assertTrue("what holds for every service comes after", page.indexOf("id=\"tgl-service\"") < page.indexOf("""<h2 class="tpart">All services</h2>""") && page.indexOf("""<h2 class="tpart">""") < page.indexOf("id=\"tgl-music\""))
         assertEquals(listOf("Where is this song?", "Trackhop in numbers", "Missing on my server", "Export the songs not found", "Mark as listened", "Statistics", "Lyrics"), names("music"))
-        assertEquals(listOf("Transfer many playlists", "Playlists by rules", "Telegram chat", "File playlists", "Songs from a text", "Playlists for NewPipe", "Saved matches", "Add a song from a link"), names("move"))
+        assertEquals(listOf("Transfer many playlists", "Playlists by rules", "Telegram chat", "File playlists", "Songs from a text", "Playlists for NewPipe", "Playlists for Grayjay", "Saved matches", "Add a song from a link"), names("move"))
         assertEquals(listOf("Playlist generator", "Shared playlists"), names("create"))
         assertEquals(listOf("Backup &amp; restore", "Playlist time machine", "News about your playlists"), names("safety"))
     }

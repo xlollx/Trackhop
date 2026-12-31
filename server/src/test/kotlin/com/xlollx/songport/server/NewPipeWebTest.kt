@@ -164,6 +164,39 @@ class NewPipeWebTest {
         assertArrayEquals(before, backup.readBytes())
     }
 
+    /** What Grayjay reads: a playlist is its name, then the address of each video, a line each. */
+    private fun checkGrayjay(zip: ByteArray) = ZipInputStream(zip.inputStream()).use { z ->
+        val kept = generateSequence { z.nextEntry }.associate { it.name to String(z.readBytes(), Charsets.UTF_8) }
+        assertEquals("""["In\nhttps://www.youtube.com/watch?v=abcdefghij1"]""", kept["stores/Playlists"])
+    }
+
+    @Test fun grayjayHasAFileOfItsOwnAndNeedsNoBackup() {
+        assertTrue(get("/connectors/csv").text().contains("""<a href="/tools/grayjay"><b>Playlist per Grayjay</b></a>"""))
+        val page = get("/tools/grayjay?service=csv").text()
+        assertTrue(page, page.contains("""<a class="back" href="/connectors/csv">""") && page.contains("""name="pl:In"""") && page.contains("Import Data") && !page.contains("""type="file"""") && !page.contains("Conserva il tuo backup"))
+        val sent = client.send(HttpRequest.newBuilder(URI("$base/tools/grayjay")).header("Authorization", auth).header("Origin", base).header("Content-Type", "application/x-www-form-urlencoded")
+            .POST(HttpRequest.BodyPublishers.ofString("service=csv&pl%3AIn=on")).build(), HttpResponse.BodyHandlers.ofString()).headers().firstValue("Location").orElse("")
+        assertTrue(sent, sent.startsWith("/tools/task/"))
+        var done = ""
+        for (i in 1..200) { done = get(sent).text(); if (done.contains("grayjay?get=")) break; Thread.sleep(50) }
+        assertTrue(done, done.contains("In, brani: 1") && done.contains("Basement loop"))
+        val file = get(Regex("""/tools/grayjay\?get=[0-9a-f-]+""").find(done)!!.value)
+        assertTrue(file.headers().firstValue("Content-Disposition").get().contains("Grayjay-Trackhop.zip"))
+        checkGrayjay(file.body())
+        // The API, with no body, and the command.
+        val r = client.send(HttpRequest.newBuilder(URI("$base/api/v1/tools/grayjay?service=csv&playlist=In")).header("Authorization", "Bearer $token").POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(r.body(), 200, r.statusCode())
+        checkGrayjay(Base64.getDecoder().decode(Json.parseToJsonElement(r.body()).jsonObject["backup"]!!.jsonPrimitive.content))
+        val to = File(tmp.root, "g.zip")
+        val (code, said) = cli("grayjay", "csv", "In", "--save-as", to.path)
+        assertEquals(said, 0, code)
+        assertTrue(said, said.contains("In: 1 songs") && said.contains("In Grayjay:") && !said.contains("Keep "))
+        checkGrayjay(to.readBytes())
+        assertEquals("already there", 2, cli("grayjay", "csv", "In", "--save-as", to.path).first)
+        val search = get("/connectors/add?q=grayj").text()
+        assertTrue(search, search.contains("""<a href="/tools/grayjay"><b>Grayjay</b></a>""") && !search.contains("<b>NewPipe</b>"))
+    }
+
     /** No sync can write in NewPipe: who looks for it among the services is told so, and sent to what can. */
     @Test fun theSearchOfAServiceLeadsToIt() {
         for (typed in listOf("newpipe", "New%20Pipe", "newp")) {
@@ -177,11 +210,13 @@ class NewPipeWebTest {
 
     @Test fun theStorePackageHasNoneOfIt() {
         ServerPlugins.storeRules = true
-        for (page in listOf("/tools", "/connectors/csv")) assertFalse(page, get(page).text().contains("NewPipe"))
+        for (page in listOf("/tools", "/connectors/csv")) get(page).text().let { assertFalse(page, it.contains("NewPipe") || it.contains("Grayjay", ignoreCase = true)) }
         assertFalse(get("/connectors/add?q=newpipe").text().contains("NewPipe"))
         assertEquals(404, get("/tools/newpipe").statusCode())
+        assertEquals(404, get("/tools/grayjay").statusCode())
+        assertFalse(get("/connectors/add?q=grayjay").text().contains("Grayjay"))
         assertEquals(404, api("service=csv&playlist=In", backup.readBytes()).first)
-        assertTrue(ApiDocs.CALLS.none { it.path.startsWith("/tools/newpipe") })
+        assertTrue(ApiDocs.CALLS.none { it.path.startsWith("/tools/newpipe") || it.path.startsWith("/tools/grayjay") })
     }
 
     /** The command line is a program of its own: it knows the store's package by where it is installed. */
@@ -191,7 +226,7 @@ class NewPipeWebTest {
         System.setProperty("jpackage.app-path", """C:\Program Files\WindowsApps\Trackhop_2.6.0.0_x64__abc\trackhop.exe""")
         try {
             for (words in listOf(listOf("help"), listOf("completion", "bash"), listOf("completion", "zsh"), listOf("completion", "fish"))) cli(*words.toTypedArray()).let { (code, said) ->
-                assertEquals(0, code); assertFalse("$words", said.contains("newpipe", ignoreCase = true)); assertTrue(said.contains("roast"))
+                assertEquals(0, code); assertFalse("$words", said.contains("newpipe", ignoreCase = true) || said.contains("grayjay", ignoreCase = true)); assertTrue(said.contains("roast"))
             }
             assertEquals(2, cli("help", "newpipe").first)
             val (code, said) = cli("newpipe", backup.path, "csv", "In")

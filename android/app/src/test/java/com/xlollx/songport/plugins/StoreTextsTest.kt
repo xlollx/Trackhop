@@ -85,7 +85,7 @@ class StoreTextsTest {
         val english = strings(File("src/full/res/values/newpipe.xml"))
         assertTrue(english.size > 15)
         for (language in languages) {
-            for ((name, text) in store(language)) assertFalse("$language $name", text.contains("NewPipe") || name.startsWith("newpipe_"))
+            for ((name, text) in store(language)) assertFalse("$language $name", text.contains("NewPipe") || text.contains("Grayjay") || name.startsWith("newpipe_") || name.startsWith("grayjay_"))
             val texts = strings(File("src/full/res/$language/newpipe.xml"))
             assertEquals(language, english.keys, texts.keys)
             for ((name, text) in texts) assertEquals("$language $name", place.findAll(english.getValue(name)).map { it.value }.toList(), place.findAll(text).map { it.value }.toList())

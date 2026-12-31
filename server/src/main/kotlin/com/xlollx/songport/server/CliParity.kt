@@ -199,6 +199,9 @@ internal class CliParity(private val c: CliCommands) {
                     "is marked with ?. --save-as keeps the others as a File playlist (--all: every one). --ask-ai: your own AI looks too: the text goes to its provider, other people's words included, up to 96,000 characters.\n" +
                     "No page is opened for its text: copy the words yourself. <file> can also be a chat's export: Telegram Desktop's result.json (format JSON) or WhatsApp's .txt or .zip.\n" +
                     "Then its audio files, links and names are listed in the order of the chat; people's names and other messages are neither kept nor shown, and no AI is asked."),
+            Cli.Cmd("grayjay", "Tools", listOf("grayjay <service> <playlist>... [--save-as FILE]"), "playlists saved as a file Grayjay imports",
+                "Written as Grayjay-Trackhop.zip here, or --save-as. In Grayjay: Settings, Import Data; it adds the playlists to those it has.\n" +
+                    "Songs are looked for on YouTube (a connected account); the ones not found are listed."),
             Cli.Cmd("newpipe", "Tools", listOf("newpipe <backup.zip> <service> <playlist>... [--save-as FILE]"), "playlists added to a copy of your NewPipe backup",
                 "The backup is the .zip of NewPipe's Export database: it is only read. The copy (<backup>-Trackhop.zip, or --save-as) goes back with Import database;\n" +
                     "what you do in NewPipe between the two is lost. Songs are looked for on YouTube (a connected account); the ones not found are listed."),
@@ -286,6 +289,7 @@ internal class CliParity(private val c: CliCommands) {
         "roast" -> roastCmd(p, o)
         "songs" -> songsInText(p, o)
         "newpipe" -> if (NewPipeWeb.here) newPipe(p, o) else null
+        "grayjay" -> if (NewPipeWeb.here) grayjay(p, o) else null
         "vanished" -> vanished()
         "link" -> shareLink(p, o)
         "overlap" -> overlap(p)
@@ -1182,19 +1186,32 @@ internal class CliParity(private val c: CliCommands) {
         val to = java.io.File(o.value("save-as") ?: "${from.path.removeSuffix(".zip")}-Trackhop.zip")
         // The user's own files are never written over, the backup least of all.
         if (to.exists()) throw Cli.Failure(2, "${to.path} is already there: choose another name with --save-as")
-        val s = c.service(p[1]).s("id")
-        val lists = p.drop(2).map { c.playlist(s, it).s("id") }
-        val answer = api.rawFile("POST", "tools/newpipe?service=${enc(s)}" + lists.joinToString("") { "&playlist=${enc(it)}" } + "&keep=true", from)
+        return otherApp("newpipe", p.drop(1), from, to, "In NewPipe: Import database, this file.", "Keep ${from.path}: if anything is not as you expected, import it again and NewPipe is as it was.")
+    }
+
+    private fun grayjay(p: List<String>, o: Cli.Opts): Int {
+        if (p.size < 2) throw Cli.Failure(2, "usage: trackhop grayjay <service> <playlist>... [--save-as FILE]")
+        val to = java.io.File(o.value("save-as") ?: NewPipeWeb.fileName(grayjay = true))
+        if (to.exists()) throw Cli.Failure(2, "${to.path} is already there: choose another name with --save-as")
+        return otherApp("grayjay", p, null, to, "In Grayjay: Settings, Import Data, this file; say yes when it asks about stores.")
+    }
+
+    /** [p]: a service and its playlists, put by [tool] in a file at [to]; [from]: the backup it is a copy of. */
+    private fun otherApp(tool: String, p: List<String>, from: java.io.File?, to: java.io.File, then: String, last: String? = null): Int {
+        val s = c.service(p[0]).s("id")
+        val lists = p.drop(1).map { c.playlist(s, it).s("id") }
+        val path = "tools/$tool?service=${enc(s)}" + lists.joinToString("") { "&playlist=${enc(it)}" } + "&keep=true"
+        val answer = if (from != null) api.rawFile("POST", path, from) else api.raw("POST", path, null)
         val r = Json.parseToJsonElement(answer).jsonObject
         // As a file of its own, not inside the answer: this program has little memory. From a server of before, inside.
-        val made = r["file"].str()?.let { api.bytes("GET", "tools/newpipe/$it") } ?: r["backup"].str()?.let { java.util.Base64.getDecoder().decode(it) }
+        val made = r["file"].str()?.let { api.bytes("GET", "tools/$tool/$it") } ?: r["backup"].str()?.let { java.util.Base64.getDecoder().decode(it) }
         if (made != null) CliFiles.save(to.path, made)
         if (c.asJson) return print(buildJsonObject { r.forEach { (k, v) -> if (k != "backup" && k != "file") put(k, v) }; if (made != null) put("saved", to.path) }).let { if (made == null) 1 else 0 }
         r.list("added").forEach { out.println("${it.s("name")}: ${it.n("songs")} songs") }
         r.list("leftOut").let { l -> if (l.isNotEmpty()) { out.println("Left out, not found on YouTube: ${l.size}"); l.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") } } }
         r["stopped"].str()?.let { out.println("YouTube stopped answering ($it): the songs not looked for yet are left out too.") }
-        out.println(if (made == null) "None of these songs was found on YouTube: no file was made." else "Saved ${to.path}. In NewPipe: Import database, this file.")
-        if (made != null) out.println("Keep ${from.path}: if anything is not as you expected, import it again and NewPipe is as it was.")
+        out.println(if (made == null) "None of these songs was found on YouTube: no file was made." else "Saved ${to.path}. $then")
+        if (made != null && last != null) out.println(last)
         return if (made == null) 1 else 0
     }
 

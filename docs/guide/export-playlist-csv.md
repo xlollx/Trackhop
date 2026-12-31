@@ -48,10 +48,18 @@ with its progress, and a library (or a rekordbox collection) then lists its play
 each becoming a list of its own. A file cut short is refused, never half read.
 
 **From another Android app** (since 2.6): the backup that InnerTune, OuterTune, Metrolist, ViMusic,
-RiMusic or NewPipe makes of itself opens in the same place. Make it in that app (*Settings › Backup and
+RiMusic, SimpMusic, LibreTube, Grayjay or NewPipe makes of itself opens in the same place. Make it in that app (*Settings › Backup and
 restore* or the like), choose the file as it is, and tick the playlists to take, the liked songs too.
 Each becomes a list of its own, and a sync to YouTube Music uses the very same videos. The backup is
-only read; what you listened to or searched for is not looked at.
+only read; what you listened to or searched for is not looked at. From Grayjay it is the file of
+*Export Data*; the songs of LibreTube and Grayjay are videos, so their title and channel stand for the
+song and the artist.
+
+**To Grayjay** (since 2.6): *File playlists › Other apps › Playlists for Grayjay* saves the playlists
+you choose, of any service, in a file Grayjay imports (*Settings › Import Data*, with its YouTube
+source on; say yes when it asks about stores). It adds them to what Grayjay has. Grayjay looks up every
+video while it imports, so leave it open with long playlists; the same file twice adds them twice. The
+file follows the format in Grayjay's public source: we have not tried it in every version of the app.
 
 **The playlist changed? Update it from the new file** (since 2.6): *Update from file*, in each list's ⋮
 menu (on Desktop and Docker, the link next to each file), puts the songs and the order of a newer file

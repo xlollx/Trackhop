@@ -102,6 +102,73 @@ class AppBackupTest {
         assertEquals(setOf("cccccccccc1", "cccccccccc2"), l.videos.values.toSet())
     }
 
+    /** SimpMusic's tables as its published schemas have them; [version] 5 kept a list's songs in the list. */
+    private fun simp(version: Int = 36) = db(
+        "CREATE TABLE `song` (`videoId` TEXT NOT NULL, `albumId` TEXT, `albumName` TEXT, `artistId` TEXT, `artistName` TEXT, `duration` TEXT NOT NULL, `durationSeconds` INTEGER NOT NULL, `isAvailable` INTEGER NOT NULL, `isExplicit` INTEGER NOT NULL, `likeStatus` TEXT NOT NULL, `thumbnails` TEXT, `title` TEXT NOT NULL, `videoType` TEXT NOT NULL, `category` TEXT, `resultType` TEXT, `liked` INTEGER NOT NULL, `totalPlayTime` INTEGER NOT NULL, `downloadState` INTEGER NOT NULL,${if (version >= 18) " `favoriteAt` INTEGER, `downloadedAt` INTEGER," else ""} `inLibrary` INTEGER NOT NULL, PRIMARY KEY(`videoId`))",
+        "CREATE TABLE `playlist` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `tracks` TEXT, PRIMARY KEY(`id`))",
+        "CREATE TABLE `local_playlist` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `thumbnail` TEXT, `inLibrary` INTEGER NOT NULL, `downloadState` INTEGER NOT NULL, `youtubePlaylistId` TEXT, `youtube_sync_state` INTEGER NOT NULL DEFAULT 0, `tracks` TEXT)",
+        "CREATE TABLE `search_history` (`query` TEXT NOT NULL, PRIMARY KEY(`query`))",
+        *listOf(
+            listOf("dddddddddd1", "Harbour", "[\"Harbour Lights Club\"]", 187, "Slow Ferry", "MUSIC_VIDEO_TYPE_ATV", 0), listOf("dddddddddd2", "", "[\"Paper Owls\",\"Mira Tolle\"]", 201, "Tall Grass", "MUSIC_VIDEO_TYPE_ATV", 1),
+            listOf("dddddddddd3", "", "[\"Mira Tolle\"]", 90, "Second Snow", "MUSIC_VIDEO_TYPE_OMV", 1), listOf("dddddddddd4", "", "[\"Nobody\"]", 90, "Only heard once", "MUSIC_VIDEO_TYPE_ATV", 0),
+            listOf("dddddddddd5", "", "[\"Somebody\"]", 3000, "An episode", "MUSIC_VIDEO_TYPE_PODCAST_EPISODE", 1),
+        ).mapIndexed { i, (id, album, artists, seconds, title, type, liked) -> "INSERT INTO song (videoId,albumName,artistName,duration,durationSeconds,isAvailable,isExplicit,likeStatus,title,videoType,liked,totalPlayTime,downloadState,inLibrary${if (version >= 18) ",favoriteAt" else ""}) VALUES ('$id','$album','$artists','',$seconds,1,0,'','$title','$type',$liked,0,0,1700000000000${if (version >= 18) ",${1700000000000 + i}" else ""})" }.toTypedArray(),
+        "INSERT INTO playlist VALUES ('PL1','A list of somebody else, only looked at','[]')",
+        "INSERT INTO local_playlist (title,inLibrary,downloadState,tracks) VALUES ('Road trip',0,0,'[\"dddddddddd2\",\"dddddddddd1\",\"gone\"]'),('Empty',0,0,NULL)",
+        *(if (version < 6) emptyArray() else arrayOf(
+            "CREATE TABLE `pair_song_local_playlist` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `playlistId` INTEGER NOT NULL, `songId` TEXT NOT NULL, `position` INTEGER NOT NULL, `inPlaylist` INTEGER NOT NULL)",
+            "CREATE TRIGGER on_delete_pair AFTER DELETE ON pair_song_local_playlist BEGIN UPDATE pair_song_local_playlist SET position = position - 1 WHERE position > OLD.position; END",
+            "INSERT INTO pair_song_local_playlist (playlistId,songId,position,inPlaylist) VALUES (1,'dddddddddd1',1,0),(1,'dddddddddd2',0,0)",
+        )),
+    )
+    private operator fun List<Any>.component6() = this[5]
+    private operator fun List<Any>.component7() = this[6]
+
+    @Test fun simpMusic() {
+        for (version in listOf(36, 12, 5)) {
+            val l = read(zip("settings.preferences_pb" to ByteArray(90), "Music Database" to simp(version), "exoplayer_internal.db" to db("CREATE TABLE ExoPlayerVersions (feature INTEGER)")))
+            val byDate = listOf("Mira Tolle - Second Snow", "Paper Owls, Mira Tolle - Tall Grass").let { if (version < 18) it.reversed() else it }
+            assertEquals("$version", listOf("Liked" to byDate, "Road trip" to listOf("Paper Owls, Mira Tolle - Tall Grass", "Harbour Lights Club - Slow Ferry")), shown(l))
+            val t = l.tracksOf(l.choices[1])[1]
+            assertEquals(187_000L, t.durationMs); assertEquals("Harbour", t.album)
+            assertEquals("nothing only heard", 3, l.trackCount); assertEquals(1, l.leftOutWhy.podcasts)
+            assertEquals(setOf("dddddddddd1", "dddddddddd2", "dddddddddd3"), l.videos.values.toSet())
+        }
+    }
+
+    private val libre = """{"watchHistory":[{"videoId":"eeeeeeeeee9","title":"Something only watched","uploader":"Somebody","duration":9}],"searchHistory":[{"query":"nobody should see this"}],
+        "preferences":[{"key":"a","value":true}],"localPlaylists":[{"playlist":{"id":3,"name":"Road trip","thumbnailUrl":"x"},"videos":[
+        {"id":1,"playlistId":3,"videoId":"eeeeeeeeee2","title":"Tall Grass","uploader":"Paper Owls - Topic","duration":201},{"id":2,"videoId":"eeeeeeeeee1","title":"Harbour Lights Club - Slow Ferry (Official Video)","uploader":"HarbourVEVO","duration":187,"later":{"a":[1]}},
+        {"id":3,"videoId":"eeeeeeeeee3","title":null}]},{"playlist":{"id":4,"name":"Empty"}}],"playlists":[{"name":"Road trip","type":"playlist","visibility":"private","videos":["https://www.youtube.com/watch?v=eeeeeeeeee2"]}]}"""
+
+    @Test fun libreTube() {
+        for (start in listOf("", "\uFEFF", "  \n")) {
+            val l = read((start + libre).toByteArray())
+            assertEquals(listOf("Road trip" to listOf("Paper Owls - Tall Grass", "Harbour Lights Club - Slow Ferry")), shown(l))
+            assertEquals(setOf("eeeeeeeeee1", "eeeeeeeeee2"), l.videos.values.toSet()); assertEquals("nothing of what was only watched", 2, l.trackCount)
+            assertEquals(201_000L, l.tracksOf(l.choices[0])[0].durationMs); assertTrue(l.worthPicking)
+        }
+        val none = """{"watchHistory":[{"videoId":"eeeeeeeeee9","title":"Only watched","uploader":"Somebody"}],"watchPositions":[{"videoId":"eeeeeeeeee9","position":1}]}""".toByteArray()
+        assertTrue("what was watched is not read as a list", AppBackup.isOne { none.inputStream() }); assertEquals(AppBackup.Reason.UNKNOWN, why(none))
+        assertEquals(AppBackup.Reason.DAMAGED, why(libre.dropLast(200).toByteArray()))
+        for (other in listOf("""{"playlist":{"title":"a","track":[{"title":"b"}]}}""", """{"localPlaylists":"no"}""", "{", "[]", "{not json at all}")) assertFalse(other, AppBackup.isOne { other.byteInputStream() })
+    }
+
+    @Test fun grayjay() {
+        val lists = """["Road trip:::0b7e\nhttps://www.youtube.com/watch?v=fffffffff_2\nhttps://www.youtube.com/watch?v=fffffffff-1\nhttps://odysee.example/v/3\nhttps://www.youtube.com/watch?v=unknown0000","@/Playlist\nWith a heading\nhttps://www.youtube.com/watch?v=fffffffff-1","Empty:::1"]"""
+        val cache = """[{"contentType":1,"id":{"platform":"YouTube","value":"fffffffff-1"},"name":"Slow Ferry","author":{"id":{"platform":"YouTube","value":"c"},"name":"Harbour Lights Club - Topic","url":"u"},"url":"https://www.youtube.com/watch?v=fffffffff-1","duration":187,"viewCount":5},
+            {"name":"Paper Owls - Tall Grass","author":{"name":"somebody"},"url":"https://www.youtube.com/watch?v=fffffffff_2","duration":201},{"name":"Elsewhere","author":{"name":"Mira Tolle"},"url":"https://odysee.example/v/3","duration":60},
+            {"name":"Only watched","author":{"name":"x"},"url":"https://www.youtube.com/watch?v=fffffffff_9","duration":1}]"""
+        val parts = listOf("exportInfo" to """{"version":"1"}""", "settings" to "{}", "stores/" to "", "stores/history" to """["https://www.youtube.com/watch?v=fffffffff_9|||1|||2|||Only watched"]""", "stores/Playlists" to lists, "cache_videos" to cache).map { (n, t) -> n to t.toByteArray() }
+        for (order in listOf(parts, parts.reversed())) {
+            val l = read(zip(*order.toTypedArray()))
+            assertEquals(listOf("Road trip" to listOf("Paper Owls - Tall Grass", "Harbour Lights Club - Slow Ferry", "Mira Tolle - Elsewhere"), "With a heading" to listOf("Harbour Lights Club - Slow Ferry")), shown(l))
+            assertEquals(setOf("fffffffff-1", "fffffffff_2"), l.videos.values.toSet())
+        }
+        assertEquals("no titles, no songs", AppBackup.Reason.UNKNOWN, why(zip(*parts.dropLast(1).toTypedArray())))
+        assertEquals(AppBackup.Reason.DAMAGED, why(zip("stores/Playlists" to lists.dropLast(30).toByteArray())))
+    }
+
     @Test fun whatIsNoneIsSaid() {
         for (b in listOf("title,artist\r\nTall Grass,Paper Owls".toByteArray(), ByteArray(0), zip("a.csv" to "x".toByteArray()))) assertFalse(AppBackup.isOne { b.inputStream() })
         assertEquals(AppBackup.Reason.UNKNOWN, why(db("CREATE TABLE notes (id INTEGER PRIMARY KEY, words TEXT)")))

@@ -43,6 +43,7 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.AppRun
+import com.xlollx.songport.sync.GrayjayBackup
 import com.xlollx.songport.sync.NewPipeBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,7 +53,7 @@ import java.io.File
 import java.io.IOException
 
 /** What the page holds while a rotation, another tab or a file picker passes: the songs may take minutes to find. */
-internal object NewPipeKept {
+internal class NewPipeKept(private val name: String) {
     var backup by mutableStateOf<Uri?>(null)
     var backupName by mutableStateOf("")
     /** How many playlists the backup has. */
@@ -64,31 +65,40 @@ internal object NewPipeKept {
     val run = AppRun<NewPipeBackup.Outcome>()
 
     /** The new file until it is saved where the person wants it: in the app's own cache, one at a time. */
-    fun file(ctx: Context) = File(ctx.cacheDir, "newpipe-new.zip")
+    fun file(ctx: Context) = File(ctx.cacheDir, name)
 
     fun reset(ctx: Context) { file(ctx).delete(); done = null }
+
+    companion object { val NEWPIPE = NewPipeKept("newpipe-new.zip"); val GRAYJAY = NewPipeKept("grayjay-new.zip") }
 }
 
 /**
  * File playlists › Playlists for NewPipe ([NewPipeBackup]): playlists of any service go into a copy of the
  * user's own NewPipe backup, saved as a new file. The backup chosen is opened for reading only.
+ * "Playlists for Grayjay" ([GrayjayBackup]) is the same page without a backup: Grayjay adds what a file has.
  */
 internal object NewPipeTool {
     const val here = true
     val title: Int get() = R.string.newpipe_title
     val row: Int get() = R.string.newpipe_row
+    val grayjayTitle: Int get() = R.string.grayjay_title
+    val grayjayRow: Int get() = R.string.grayjay_row
     /** In File: the apps whose backup its import takes ([com.xlollx.songport.sync.AppBackup]). */
     val backups: Int get() = R.string.newpipe_backups
 
     /** What is typed in a search of services names it ([NewPipeBackup.named]). */
-    fun named(query: String) = NewPipeBackup.named(query)
+    fun named(query: String) = NewPipeBackup.named(query) || GrayjayBackup.named(query)
 
-    /** Its row in the choice of a service: it says at once that no sync can use it. */
-    @Composable fun ChooserRow(onOpen: () -> Unit) = NotServiceRow("NewPipe", stringResource(R.string.newpipe_not_sync), Icons.Filled.Archive, onOpen)
+    /** Its row in the choice of a service, for what [query] names: it says at once that no sync can use it. [onOpen]: true for Grayjay. */
+    @Composable fun ChooserRow(query: String, onOpen: (Boolean) -> Unit) = Column {
+        if (NewPipeBackup.named(query)) NotServiceRow("NewPipe", stringResource(R.string.newpipe_not_sync), Icons.Filled.Archive) { onOpen(false) }
+        if (GrayjayBackup.named(query)) NotServiceRow("Grayjay", stringResource(R.string.newpipe_not_sync), Icons.Filled.Archive) { onOpen(true) }
+    }
 
-    /** On the page of the File playlists: the apps whose backup it reads, and the way to put playlists in NewPipe's. */
-    @Composable fun OtherApps(onOpen: () -> Unit) = PrefSection(stringResource(R.string.newpipe_other_apps), description = stringResource(backups)) {
-        PrefRow(Icons.Filled.Archive, stringResource(title), stringResource(row), onClick = onOpen)
+    /** On the page of the File playlists: the apps whose backup it reads, and the way to put playlists in NewPipe's and Grayjay's. [onOpen]: true for Grayjay. */
+    @Composable fun OtherApps(onOpen: (Boolean) -> Unit) = PrefSection(stringResource(R.string.newpipe_other_apps), description = stringResource(backups)) {
+        PrefRow(Icons.Filled.Archive, stringResource(title), stringResource(row), onClick = { onOpen(false) })
+        PrefRow(Icons.Filled.Archive, stringResource(grayjayTitle), stringResource(grayjayRow), onClick = { onOpen(true) })
     }
 
     private fun reason(ctx: Context, e: Throwable): String = when ((e as? NewPipeBackup.Refused)?.reason) {
@@ -101,10 +111,10 @@ internal object NewPipeTool {
 
     private fun open(ctx: Context, uri: Uri) = ctx.contentResolver.openInputStream(uri) ?: throw IOException("no stream")
 
-    @Composable fun Page(connected: List<MusicProvider>, snackbar: SnackbarHostState) {
+    @Composable fun Page(connected: List<MusicProvider>, snackbar: SnackbarHostState, grayjay: Boolean = false) {
         val ctx = LocalContext.current
         val scope = rememberCoroutineScope()
-        val k = NewPipeKept
+        val k = if (grayjay) NewPipeKept.GRAYJAY else NewPipeKept.NEWPIPE
         val busy by k.run.running.collectAsState()
         val finished by k.run.finished.collectAsState()
         val progress by k.progress.collectAsState()
@@ -138,15 +148,15 @@ internal object NewPipeTool {
                 try {
                     withContext(Dispatchers.IO) { DocumentWrite.to(ctx, uri) { out -> k.file(ctx).inputStream().use { it.copyTo(out) } } }
                     k.reset(ctx); k.ticked = emptySet(); k.backup = null
-                    snackbar.showSnackbar(ctx.getString(R.string.newpipe_saved), duration = SnackbarDuration.Long)
+                    snackbar.showSnackbar(ctx.getString(if (grayjay) R.string.grayjay_saved else R.string.newpipe_saved), duration = SnackbarDuration.Long)
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { snackbar.showSnackbar(e.userMessage(ctx)) }
             }
         }
 
         val muted = MaterialTheme.colorScheme.onSurfaceVariant
-        Text(stringResource(R.string.newpipe_intro), style = MaterialTheme.typography.bodyMedium, color = muted)
-        Text(stringResource(R.string.newpipe_steps), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.newpipe_keep), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(if (grayjay) R.string.grayjay_intro else R.string.newpipe_intro), style = MaterialTheme.typography.bodyMedium, color = muted)
+        Text(stringResource(if (grayjay) R.string.grayjay_steps else R.string.newpipe_steps), style = MaterialTheme.typography.bodyMedium)
+        if (!grayjay) Text(stringResource(R.string.newpipe_keep), style = MaterialTheme.typography.bodyMedium)
         // A file made and never saved (the app was closed): it says what a person watched, and does not stay.
         LaunchedEffect(Unit) { if (k.done == null && !k.run.running.value && k.run.finished.value == null) withContext(Dispatchers.IO) { k.file(ctx).delete() } }
 
@@ -166,12 +176,12 @@ internal object NewPipeTool {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = { k.reset(ctx) }) { Text(stringResource(R.string.nav_back)) }
-                if (d.added.isNotEmpty()) Button(onClick = { save.launch(k.backupName.removeSuffix(".zip").ifEmpty { "NewPipeData" } + "-Trackhop.zip") }) { Text(stringResource(R.string.newpipe_save)) }
+                if (d.added.isNotEmpty()) Button(onClick = { save.launch(if (grayjay) "Grayjay-Trackhop.zip" else k.backupName.removeSuffix(".zip").ifEmpty { "NewPipeData" } + "-Trackhop.zip") }) { Text(stringResource(R.string.newpipe_save)) }
             }
             return
         }
 
-        OutlinedButton(enabled = !busy, onClick = { pick.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed")) }) { Text(stringResource(R.string.newpipe_choose)) }
+        if (!grayjay) OutlinedButton(enabled = !busy, onClick = { pick.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed")) }) { Text(stringResource(R.string.newpipe_choose)) }
         if (k.backup != null) {
             Text(k.backupName, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.newpipe_has, k.has), style = MaterialTheme.typography.bodySmall, color = muted)
@@ -179,7 +189,7 @@ internal object NewPipeTool {
         Text(stringResource(R.string.newpipe_playlists), style = MaterialTheme.typography.titleMedium)
         ServicePicker(sources, source.id, { if (!busy) { k.service = it; k.ticked = emptySet() } })
         val searcher = remember(connected) { NewPipeBackup.searcher(ctx.env) }
-        if (searcher == null) Text(stringResource(R.string.newpipe_no_youtube), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        if (searcher == null) Text(stringResource(if (grayjay) R.string.grayjay_no_youtube else R.string.newpipe_no_youtube), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         val items = lists
         if (items == null) CircularProgressIndicator(Modifier.size(24.dp))
         else if (items.isNotEmpty()) PageCard {
@@ -200,12 +210,14 @@ internal object NewPipeTool {
                 progress?.let { (name, n, all) -> Text(stringResource(R.string.newpipe_progress, name, n, all), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)) }
             }
             val chosen = items.orEmpty().filter { it.id in k.ticked }
-            Button(enabled = !busy && k.backup != null && chosen.isNotEmpty(), onClick = {
-                val app = ctx.applicationContext; val uri = k.backup!!
+            Button(enabled = !busy && (grayjay || k.backup != null) && chosen.isNotEmpty(), onClick = {
+                val app = ctx.applicationContext; val uri = k.backup
+                val said = { name: String, n: Int, all: Int -> k.progress.value = Triple(name, n, all) }
                 k.progress.value = null
                 k.run.start {
                     k.file(app).outputStream().use { out ->
-                        NewPipeBackup.export(app.env, source, chosen, { open(app, uri) }, out) { name, n, all -> k.progress.value = Triple(name, n, all) }
+                        if (grayjay) GrayjayBackup.export(app.env, source, chosen, out, progress = said)
+                        else NewPipeBackup.export(app.env, source, chosen, { open(app, uri!!) }, out, progress = said)
                     }
                 }
             }) { Text(stringResource(R.string.newpipe_make)) }

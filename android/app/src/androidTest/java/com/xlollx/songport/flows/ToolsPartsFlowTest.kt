@@ -158,6 +158,13 @@ class ToolsPartsFlowTest : FlowTest() {
         waitNode("the list", hasScrollToNodeAction() and hasAnyAncestor(isDialog()))
         search("newpipe")
         waitText(np("newpipe_not_sync"))
+        // Grayjay the same, on its own page: no backup is asked for.
+        search("grayjay")
+        waitText("Grayjay")
+        openServiceRow("Grayjay")
+        waitText(np("grayjay_intro"))
+        assertFalse("no backup to choose", exists(np("newpipe_choose")))
+        picture("new-sync-grayjay-page")
     }
 
     /** The pictures for people to look at, on a phone's own look, light, dark and with the largest text. */

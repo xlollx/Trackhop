@@ -9,17 +9,19 @@ internal object NewPipeTool {
     const val here = false
     val title: Int get() = 0
     val row: Int get() = 0
+    val grayjayTitle: Int get() = 0
+    val grayjayRow: Int get() = 0
     val backups: Int get() = 0
 
     @Suppress("UNUSED_PARAMETER")
     fun named(query: String) = false
 
     @Suppress("UNUSED_PARAMETER")
-    @Composable fun ChooserRow(onOpen: () -> Unit) = Unit
+    @Composable fun ChooserRow(query: String, onOpen: (Boolean) -> Unit) = Unit
 
     @Suppress("UNUSED_PARAMETER")
-    @Composable fun OtherApps(onOpen: () -> Unit) = Unit
+    @Composable fun OtherApps(onOpen: (Boolean) -> Unit) = Unit
 
     @Suppress("UNUSED_PARAMETER")
-    @Composable fun Page(connected: List<MusicProvider>, snackbar: SnackbarHostState) = Unit
+    @Composable fun Page(connected: List<MusicProvider>, snackbar: SnackbarHostState, grayjay: Boolean = false) = Unit
 }

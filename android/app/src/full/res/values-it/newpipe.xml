@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- File playlists, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<!-- File playlists, Playlists for NewPipe and for Grayjay: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
 <resources>
     <string name="newpipe_title">Playlist per NewPipe</string>
     <string name="newpipe_row">Aggiunte a una copia del tuo backup di NewPipe</string>
@@ -23,7 +23,13 @@
     <string name="newpipe_error_large">Questo backup è troppo grande per questo dispositivo.</string>
     <string name="newpipe_error_version">Trackhop non conosce ancora questa versione del backup di NewPipe, quindi non ha creato nessun file.</string>
     <string name="newpipe_keep">Conserva il tuo backup. Se qualcosa non è come ti aspettavi, importalo di nuovo e NewPipe torna com’era.</string>
-    <string name="newpipe_backups">Arrivi da un\'altra app? Qui va bene anche il suo backup: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic e NewPipe. Scegli tu le playlist; il file viene solo letto.</string>
+    <string name="newpipe_backups">Arrivi da un\'altra app? Qui va bene anche il suo backup: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, SimpMusic, LibreTube, Grayjay e NewPipe. Scegli tu le playlist; il file viene solo letto.</string>
     <string name="newpipe_other_apps">Altre app</string>
     <string name="newpipe_not_sync">Funziona con un file, non con una sync</string>
+    <string name="grayjay_title">Playlist per Grayjay</string>
+    <string name="grayjay_row">Salvate in un file che Grayjay importa</string>
+    <string name="grayjay_intro">Grayjay prende le playlist da un file come quelli che esporta, e le aggiunge a quello che ha. Il file creato qui contiene solo le playlist che scegli.</string>
+    <string name="grayjay_steps">1. Qui: scegli le playlist, poi salva il file.\n2. In Grayjay: impostazioni, Import Data, e scegli quel file. La sua sorgente YouTube deve essere attiva.\n3. Quando chiede se importare gli “stores”, rispondi di sì: le tue playlist sono lì.\nGrayjay cerca ogni video mentre importa: con playlist lunghe lascialo aperto. Lo stesso file importato due volte aggiunge le playlist due volte.</string>
+    <string name="grayjay_no_youtube">Grayjay suona questi brani da YouTube e nessun account YouTube è collegato: entrano solo i brani che Trackhop ha già abbinato lì. Collegane uno per cercare gli altri.</string>
+    <string name="grayjay_saved">Salvato. In Grayjay: impostazioni, Import Data, poi questo file.</string>
 </resources>

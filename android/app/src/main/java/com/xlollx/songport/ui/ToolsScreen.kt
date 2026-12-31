@@ -149,7 +149,8 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     /** The songs a discussion or any text names ([com.xlollx.songport.sync.SongsInText]), as a File playlist. */
     TEXT(Icons.AutoMirrored.Filled.ManageSearch, R.string.songs_text_title, R.string.songs_text_row, false),
     /** Opened from [FILES], not a row of the list. Not in the store builds ([NewPipeTool.here]). */
-    NEWPIPE(Icons.Filled.Archive, NewPipeTool.title, NewPipeTool.row, false);
+    NEWPIPE(Icons.Filled.Archive, NewPipeTool.title, NewPipeTool.row, false),
+    GRAYJAY(Icons.Filled.Archive, NewPipeTool.grayjayTitle, NewPipeTool.grayjayRow, false);
 
     /** Works on the service chosen at the top of the list, in its part of it, in the order of these names (Transfer picks its own two). */
     val usesSelectedService: Boolean get() = needsService && this != TRANSFER
@@ -243,7 +244,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
     val listScroll = rememberScrollState()
 
     val current = open
-    fun close() { if (open == Tool.NEWPIPE) open = Tool.FILES else { open = null; onLeft() } }
+    fun close() { if (open == Tool.NEWPIPE || open == Tool.GRAYJAY) open = Tool.FILES else { open = null; onLeft() } }
     // "Export the songs not found" (#73), from its row in the list: composed even when closed, for the file pickers' answers.
     var exporting by rememberSaveable { mutableStateOf(false) }
     val notFound = remember(storeData.jobs, storeData.reports) { notFoundCount(storeData) }
@@ -301,7 +302,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                     when (current) {
                         Tool.FILES -> {
                             FilesCard(local, onManage = onManageFiles, onSendTo = onSendTo, start = openFiles, onStarted = onFilesOpened)
-                            NewPipeTool.OtherApps { open = Tool.NEWPIPE }
+                            NewPipeTool.OtherApps { grayjay -> open = if (grayjay) Tool.GRAYJAY else Tool.NEWPIPE }
                         }
                         Tool.AI -> AiPlaylistCard(local, onSyncStarted)
                         Tool.EXPORT -> provider?.let { ExportCard(it, local) }
@@ -323,6 +324,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
                         Tool.TEXT -> SongsInTextPage(local, onSendTo)
                         Tool.NEWPIPE -> NewPipeTool.Page(connected, local)
+                        Tool.GRAYJAY -> NewPipeTool.Page(connected, local, grayjay = true)
                         else -> {}
                     }
                 }

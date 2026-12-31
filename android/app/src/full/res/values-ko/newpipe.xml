@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- File playlists, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<!-- File playlists, Playlists for NewPipe and for Grayjay: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
 <resources>
     <string name="newpipe_title">NewPipe용 플레이리스트</string>
     <string name="newpipe_row">NewPipe 백업의 사본에 추가</string>
@@ -23,7 +23,13 @@
     <string name="newpipe_error_large">이 백업은 이 기기에서 처리하기에 너무 큽니다.</string>
     <string name="newpipe_error_version">Trackhop이 아직 모르는 버전의 NewPipe 백업이라 파일을 만들지 않았습니다.</string>
     <string name="newpipe_keep">원본 백업은 보관하세요. 예상과 다른 점이 있으면 다시 가져오세요. NewPipe가 이전 상태로 돌아갑니다.</string>
-    <string name="newpipe_backups">다른 앱에서 옮겨 오시나요? 그 앱의 백업도 여기서 쓸 수 있습니다: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe. 재생목록은 직접 고르며, 파일은 읽기만 합니다.</string>
+    <string name="newpipe_backups">다른 앱에서 옮겨 오시나요? 그 앱의 백업도 여기서 쓸 수 있습니다: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, SimpMusic, LibreTube, Grayjay, NewPipe. 재생목록은 직접 고르며, 파일은 읽기만 합니다.</string>
     <string name="newpipe_other_apps">다른 앱</string>
     <string name="newpipe_not_sync">동기화가 아니라 파일로 작동합니다</string>
+    <string name="grayjay_title">Grayjay용 플레이리스트</string>
+    <string name="grayjay_row">Grayjay가 가져올 수 있는 파일로 저장</string>
+    <string name="grayjay_intro">Grayjay는 직접 내보내는 것과 같은 형식의 파일에서 플레이리스트를 받아 기존 목록에 추가해요. 여기서 만드는 파일에는 고른 플레이리스트만 들어가요.</string>
+    <string name="grayjay_steps">1. 여기에서: 플레이리스트를 고르고 파일을 저장하세요.\n2. Grayjay에서: 설정의 Import Data에서 그 파일을 고르세요. YouTube 소스가 켜져 있어야 해요.\n3. ‘stores’를 가져올지 물으면 예를 고르세요. 플레이리스트가 거기에 있어요.\nGrayjay는 가져오는 동안 영상을 하나씩 찾으니, 긴 플레이리스트라면 열어 두세요. 같은 파일을 두 번 가져오면 플레이리스트도 두 번 추가돼요.</string>
+    <string name="grayjay_no_youtube">Grayjay는 이 노래들을 YouTube에서 재생하는데, 연결된 YouTube 계정이 없어요. Trackhop이 이미 그곳에서 매칭한 노래만 들어가요. 나머지를 찾으려면 계정을 연결하세요.</string>
+    <string name="grayjay_saved">저장했어요. Grayjay 설정의 Import Data에서 이 파일을 고르세요.</string>
 </resources>

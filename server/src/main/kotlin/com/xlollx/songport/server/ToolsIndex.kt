@@ -203,6 +203,7 @@ private fun Web.toolGroups(service: MusicProvider?): List<ToolGroup> {
             Tool("/connectors/csv", tx("files_title"), tx("tools_row_files"), tx("web_upload_a_playlist_file_to_sync"), "folder"),
             Tool("/tools/songs", tx("songs_text_title"), tx("songs_text_row"), tx("songs_text_intro"), "manage_search"),
             if (NewPipeWeb.here) Tool(NewPipeWeb.PAGE, tx("newpipe_title"), tx("newpipe_row"), tx("newpipe_intro"), "archive", findOnly = true) else null,
+            if (NewPipeWeb.here) Tool(NewPipeWeb.GRAYJAY, tx("grayjay_title"), tx("grayjay_row"), tx("grayjay_intro"), "archive", findOnly = true) else null,
             Tool("/tools/transfers", tx("recent_transfers_title"), tx("recent_transfers_row"), tx("web_the_playlists_sent_once_to_a"), "history").takeIf { env.store.data.jobs.any { it.oneOff } },
             if (Features.v2) Tool("/tools/matches", tx("saved_matches_title"), tx("tools_row_saved_matches"), tx("web_everything_trackhop_remembers"), "link") else null,
             Tool("/tools/addlink", tx("web_add_a_song_from_a_link"), tx("web_paste_any_music_link_into_one"), tx("web_a_songs_link_from_any_music"), "add_link"),

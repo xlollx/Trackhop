@@ -225,7 +225,7 @@ internal class ChooserModel private constructor(
  * without one, picks its service like its row. [onPick] gets the way in (the route) to add. With
  * [onAccount], a connected service's row in a list uses its account too (or lists them, with two or
  * more); adding another is the row's own second action. "Connected" means at hand, as on the strip.
- * NewPipe, typed in a search, has a row too ([NewPipeTool.ChooserRow]): no service, its page opens here, over the choice.
+ * NewPipe or Grayjay, typed in a search, has a row too ([NewPipeTool.ChooserRow]): no service, its page opens here, over the choice.
  * Back goes up a step; on the first step, and with ✕, the chooser closes. [startKind] opens it on
  * that kind's list, the kinds one Back away.
  */
@@ -257,8 +257,8 @@ internal fun ServiceChooserDialog(
     var accountsFor by rememberSaveable { mutableStateOf<String?>(null) }
     // The truck games' radio file is no service: a row in Games (when adding) that opens its export.
     var truckRadio by rememberSaveable { mutableStateOf(false) }
-    // Playlists for NewPipe, from its row in a search: a page of the chooser, so what the sync editor under it holds stays as it is.
-    var newPipe by rememberSaveable { mutableStateOf(false) }
+    // Playlists for NewPipe (n:) or Grayjay (g:), from its row in a search: a page of the chooser, so what the sync editor under it holds stays as it is.
+    var newPipe by rememberSaveable { mutableStateOf<String?>(null) }
     // The accounts at hand (signed in, or needing no sign-in), as on the strip: what "Connected" means in a kind's list.
     val connectedIds = remember(atHand) { atHand.mapTo(HashSet()) { it.serviceId } }
     // The strip's order: the ones last used in a sync first.
@@ -290,7 +290,7 @@ internal fun ServiceChooserDialog(
     }
     fun back() {
         when {
-            newPipe -> newPipe = false
+            newPipe != null -> newPipe = null
             familyName != null -> familyName = null
             accountsFor != null -> accountsFor = null
             step != null -> { step = null; stepQuery = "" }
@@ -328,7 +328,7 @@ internal fun ServiceChooserDialog(
         Surface(Modifier.fillMaxSize()) {
             ThemedScaffold { padding ->
                 Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
-                    val screen = if (newPipe) "n:" else familyName?.let { "f:$it" } ?: accountsFor?.let { "a:$it" } ?: step?.let { "c:$it" } ?: ""
+                    val screen = newPipe ?: familyName?.let { "f:$it" } ?: accountsFor?.let { "a:$it" } ?: step?.let { "c:$it" } ?: ""
                     AnimatedContent(
                         targetState = screen,
                         // A tablet or a landscape phone: a readable column in the middle.
@@ -345,7 +345,7 @@ internal fun ServiceChooserDialog(
                         when {
                             model == null -> ChooserOpening(role, onDismiss)
                             chosen != null -> RoutesStep(chosen, role, ::taken, { model?.reason(it) }, onBack = { familyName = null }, onClose = onDismiss, onPick = onPick)
-                            key == "n:" -> NewPipeStep(atHand.filter { it.requiresAuth }, onBack = { newPipe = false }, onClose = onDismiss)
+                            key == "n:" || key == "g:" -> NewPipeStep(key == "g:", atHand.filter { it.requiresAuth }, onBack = { newPipe = null }, onClose = onDismiss)
                             owner != null -> AccountsStep(
                                 owner, usableAccounts(owner), word, onBack = { accountsFor = null }, onClose = onDismiss,
                                 onAccount = { p -> onAccount?.invoke(p) }, onAddAnother = if (canAdd(owner)) ({ open(owner) }) else null,
@@ -354,14 +354,14 @@ internal fun ServiceChooserDialog(
                                 val cat = Category.of(key.removePrefix("c:"))
                                 CategoryStep(
                                     category = cat, families = families, connectedIds = connectedIds, country = country, language = language, order = order,
-                                    query = stepQuery, onQuery = { stepQuery = it }, onBack = { step = null; stepQuery = "" }, onClose = onDismiss, row = row, onNewPipe = { newPipe = true },
+                                    query = stepQuery, onQuery = { stepQuery = it }, onBack = { step = null; stepQuery = "" }, onClose = onDismiss, row = row, onNewPipe = { grayjay -> newPipe = if (grayjay) "g:" else "n:" },
                                     truckRadio = if (role == Role.ADD && cat == Category.GAMES) ({ truckRadio = true }) else null,
                                     // No Deezer at all (Play build without the connectors): why, in a line, where it would be.
                                     deezerWhy = (cat == null || cat == Category.STREAMING) && families.none { it.name == "Deezer" } && deezerOfficialWithheld(ctx),
                                 )
                             }
                             else -> KindsStep(
-                                role = role, families = families, query = query, onQuery = { query = it }, onClose = onDismiss, row = row, onNewPipe = { newPipe = true },
+                                role = role, families = families, query = query, onQuery = { query = it }, onClose = onDismiss, row = row, onNewPipe = { grayjay -> newPipe = if (grayjay) "g:" else "n:" },
                                 accounts = recent, word = word,
                                 accountEnabled = { p ->
                                     val family = familyOf(p)
@@ -387,7 +387,7 @@ internal fun ServiceChooserDialog(
 
 /** How deep a step is: the kinds, a kind's list, a service's routes. */
 private fun depth(screen: String) = when {
-    screen.startsWith("f:") || screen.startsWith("n:") -> 3
+    screen.startsWith("f:") || screen.startsWith("n:") || screen.startsWith("g:") -> 3
     screen.startsWith("a:") -> 2
     screen.startsWith("c:") -> 1
     else -> 0
@@ -429,7 +429,7 @@ private fun KindsStep(
     onQuery: (String) -> Unit,
     onClose: () -> Unit,
     row: @Composable (ServiceCatalog.Family, Boolean) -> Unit,
-    onNewPipe: () -> Unit,
+    onNewPipe: (Boolean) -> Unit,
     accounts: List<MusicProvider>,
     word: (MusicProvider) -> String?,
     accountEnabled: (MusicProvider) -> Boolean,
@@ -457,7 +457,7 @@ private fun KindsStep(
                 val newPipe = NewPipeTool.named(query)
                 if (hits.isEmpty() && !newPipe) item(key = "none") { NoResults(query) }
                 items(hits, key = { "hit:" + it.name }) { row(it, true) }
-                if (newPipe) item(key = "newpipe") { NewPipeTool.ChooserRow(onNewPipe) }
+                if (newPipe) item(key = "newpipe") { NewPipeTool.ChooserRow(query, onNewPipe) }
             } else {
                 if (accounts.isNotEmpty()) {
                     item(key = "recent-head") {
@@ -509,7 +509,7 @@ private fun CategoryStep(
     onBack: () -> Unit,
     onClose: () -> Unit,
     row: @Composable (ServiceCatalog.Family, Boolean) -> Unit,
-    onNewPipe: () -> Unit,
+    onNewPipe: (Boolean) -> Unit,
     truckRadio: (() -> Unit)?,
     deezerWhy: Boolean,
 ) {
@@ -537,7 +537,7 @@ private fun CategoryStep(
                 val newPipe = NewPipeTool.named(query)
                 if (hits.isEmpty() && !newPipe) item(key = "none") { NoResults(query) }
                 items(hits, key = { "hit:" + it.name }) { row(it, showCategory) }
-                if (newPipe) item(key = "newpipe") { NewPipeTool.ChooserRow(onNewPipe) }
+                if (newPipe) item(key = "newpipe") { NewPipeTool.ChooserRow(query, onNewPipe) }
             } else {
                 if (connected.isNotEmpty()) {
                     item(key = "connected-head") { SectionHeader(stringResource(R.string.connected), count = connected.size) }
@@ -654,22 +654,22 @@ private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicP
     }
 }
 
-/** Playlists for NewPipe ([NewPipeTool]), as from the File playlists. */
+/** Playlists for NewPipe or Grayjay ([NewPipeTool]), as from the File playlists. */
 @Composable
-private fun NewPipeStep(connected: List<MusicProvider>, onBack: () -> Unit, onClose: () -> Unit) {
+private fun NewPipeStep(grayjay: Boolean, connected: List<MusicProvider>, onBack: () -> Unit, onClose: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) }
-                Text(stringResource(NewPipeTool.title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
+                Text(stringResource(if (grayjay) NewPipeTool.grayjayTitle else NewPipeTool.title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() })
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
             }
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter).padding(top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) { NewPipeTool.Page(connected, snackbar) }
+            ) { NewPipeTool.Page(connected, snackbar, grayjay) }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
