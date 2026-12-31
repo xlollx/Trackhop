@@ -50,7 +50,8 @@ object LibraryTools {
             onProgress(Progress(Progress.Step.BACKUP, done, lists.size))
             try {
                 val items = provider.tracks(ctx, pl.id)
-                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), items.size)) PlaylistHistory.record(ctx, provider, pl.id, pl.name, items, now, own = pl.ownedByMe)
+                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), items.size)) PlaylistHistory.record(ctx, provider, pl.id, pl.name, items, now, own = pl.ownedByMe,
+                    unread = pl.trackCount - provider.unlisted(pl.id) - items.size)
                 // One dated version per run; a playlist that has not changed since the last backup
                 // is not written again, so the Files screen holds versions, not copies.
                 if (LocalFilesProvider.writeBackup(ctx, service, pl.name, items, inUse, now) != LocalFilesProvider.BackupOutcome.WRITTEN) unchanged++

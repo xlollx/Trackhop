@@ -6105,6 +6105,20 @@
     <string name="likes_date_make_desc">Per averli tutti in ordine di data, Trackhop può creare su %1$s una playlist con i Mi piace di tutti i tuoi servizi e tenerla aggiornata. I tuoi brani preferiti restano come sono.</string>
     <string name="likes_date_done">Trackhop sta creando “%1$s” dai brani preferiti dei tuoi servizi (%2$d) e la terrà aggiornata (%3$s): ogni quanto lo cambi nella sua sync, quali servizi in Strumenti › %4$s.</string>
     <string name="whats_new_26_more_likes">I Mi piace arrivano dal più vecchio al più nuovo, secondo il giorno in cui li hai messi; “Tutti i miei Mi piace in una playlist, per data” riunisce quelli di tutti i tuoi servizi.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">%1$d brano di questa playlist allora non si è potuto leggere, quindi non si toglie nulla: puoi rimettere quello che manca o crearne una copia.</item>
+        <item quantity="other">%1$d brani di questa playlist allora non si sono potuti leggere, quindi non si toglie nulla: puoi rimettere quello che manca o crearne una copia.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s non dice quanti brani ha una playlist e a questa copia potrebbero mancare gli ultimi, quindi non si toglie nulla: puoi rimettere quello che manca o crearne una copia.</string>
+    <string name="undo_next_given">“%1$s” copia questa playlist in un’altra: al prossimo giro aggiungerebbe anche lì i brani rimessi qui.</string>
+    <string name="undo_other_devices">Se Trackhop sincronizza questa playlist anche su un altro dispositivo, mettila in pausa anche lì: potrebbe rifare le stesse modifiche.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d sync è in pausa da quando hai riportato indietro “%2$s”.</item>
+        <item quantity="other">%1$d sync sono in pausa da quando hai riportato indietro “%2$s”.</item>
+    </plurals>
+    <string name="undo_left_on">Riattiva</string>
+    <string name="undo_left_off">Lascia in pausa</string>
+    <string name="note_turned_off_waiting">Disattivata mentre aspettava il suo turno: non eseguita.</string>
     <string name="ai_songs_not_read_back">Trackhop non è riuscito a rileggere “%1$s” per vedere se i brani ci sono, quindi non ne ha rimosso nessuno. Ora potrebbero essere in entrambe le playlist.</string>
     <string name="ai_songs_figures">Sicuri: %1$d. Da controllare: %2$d</string>
     <string name="ai_songs_why_same">Stesso nome di un artista in elenco, può essere qualcun altro</string>

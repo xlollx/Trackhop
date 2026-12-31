@@ -5907,6 +5907,18 @@
     <string name="likes_date_make_desc">如果想让全部歌曲按日期排列，Trackhop 可以在 %1$s 上创建一个包含你所有服务中喜欢歌曲的歌单，并保持更新。你喜欢的歌曲保持原样。</string>
     <string name="likes_date_done">Trackhop 正在用你各服务（%2$d）中喜欢的歌曲创建“%1$s”，并会保持更新（%3$s）：频率可在它的同步中更改，服务可在“工具 › %4$s”中更改。</string>
     <string name="whats_new_26_more_likes">喜欢的歌曲会按你标记的日期从最早到最新依次加入；“把所有喜欢的歌曲按日期放进一个歌单”会把你所有服务中的合在一起。</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="other">当时这个歌单有 %1$d 首歌曲没能读取，所以不会移除任何歌曲：可以放回缺少的歌曲，或创建副本。</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s 不提供歌单的歌曲数量，这份副本可能缺少最后几首，所以不会移除任何歌曲：可以放回缺少的歌曲，或创建副本。</string>
+    <string name="undo_next_given">“%1$s”把这个歌单复制到另一个歌单：下次运行时也会把这里放回的歌曲添加到那边。</string>
+    <string name="undo_other_devices">如果 Trackhop 在另一台设备上也同步这个歌单，请在那边也暂停：它可能会再次做同样的改动。</string>
+    <plurals name="undo_left_paused">
+        <item quantity="other">自从你恢复“%2$s”以来，有 %1$d 个同步处于暂停状态。</item>
+    </plurals>
+    <string name="undo_left_on">重新打开</string>
+    <string name="undo_left_off">保持暂停</string>
+    <string name="note_turned_off_waiting">等待时已被关闭：未运行。</string>
     <string name="ai_songs_not_read_back">Trackhop 无法重新读取“%1$s”来确认歌曲是否已在其中，因此没有移除任何歌曲。它们现在可能同时在两个播放列表中。</string>
     <string name="ai_songs_figures">确定：%1$d，待确认：%2$d</string>
     <string name="ai_songs_why_same">与名单中的艺术家同名，可能是另一个人</string>

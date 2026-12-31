@@ -102,6 +102,7 @@ class KeptDataTest {
         "ownFilesRemovals" to AGAIN, // never in the state itself: each file's own, beside its syncs (OwnFilesTest)
         "ownFilesTold" to AGAIN, // that a sync leaves the files out is said once more on the new device
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
+        "undoPauses" to DEVICE, // the syncs turned off to put a playlist back here, still to be answered about
     )
 
     private fun fullState() = StoreData(
@@ -121,7 +122,7 @@ class KeptDataTest {
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
         signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
-        dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
+        dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), undoPauses = listOf(com.xlollx.songport.sync.AfterPutBack.Paused(setOf("j"), "b", 1)), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
         ownFiles = mapOf("j" to setOf("x")), ownFilesTold = setOf("j"), ownFilesRemovals = mapOf("j" to com.xlollx.songport.sync.OwnFiles.Removes(mirror = true)),
     )
 

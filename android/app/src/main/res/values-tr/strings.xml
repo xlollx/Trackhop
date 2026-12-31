@@ -6100,6 +6100,20 @@
     <string name="likes_date_make_desc">Hepsini tarih sırasıyla görmek için Trackhop, %1$s üzerinde tüm servislerindeki beğenilerle bir liste oluşturup güncel tutabilir. Beğenilen şarkıların olduğu gibi kalır.</string>
     <string name="likes_date_done">Trackhop, servislerindeki (%2$d) beğenilen şarkılardan “%1$s” listesini oluşturuyor ve güncel tutacak (%3$s): sıklığını senkronizasyonundan, servisleri Araçlar › %4$s bölümünden değiştirebilirsin.</string>
     <string name="whats_new_26_more_likes">Beğeniler, beğendiğin güne göre en eskiden en yeniye doğru eklenir; “Tüm beğenilerim bir listede, tarihe göre” tüm servislerindekileri bir araya getirir.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">O sırada bu listenin %1$d şarkısı okunamadı, bu yüzden hiçbir şey çıkarılmaz: eksikleri geri koyabilir ya da bir kopya oluşturabilirsiniz.</item>
+        <item quantity="other">O sırada bu listenin %1$d şarkısı okunamadı, bu yüzden hiçbir şey çıkarılmaz: eksikleri geri koyabilir ya da bir kopya oluşturabilirsiniz.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s bir listede kaç şarkı olduğunu söylemiyor ve bu kopyada son şarkılar eksik olabilir, bu yüzden hiçbir şey çıkarılmaz: eksikleri geri koyabilir ya da bir kopya oluşturabilirsiniz.</string>
+    <string name="undo_next_given">“%1$s” bu listeyi başka bir listeye kopyalıyor: sonraki çalışmasında buraya geri konan şarkıları oraya da ekler.</string>
+    <string name="undo_other_devices">Trackhop bu listeyi başka bir cihazda da eşitliyorsa orada da duraklatın: aynı değişiklikleri yeniden yapabilir.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">“%2$s” geri getirildiğinden beri %1$d eşitleme duraklatılmış durumda.</item>
+        <item quantity="other">“%2$s” geri getirildiğinden beri %1$d eşitleme duraklatılmış durumda.</item>
+    </plurals>
+    <string name="undo_left_on">Yeniden aç</string>
+    <string name="undo_left_off">Duraklatılmış bırak</string>
+    <string name="note_turned_off_waiting">Sırasını beklerken kapatıldı: çalıştırılmadı.</string>
     <string name="ai_songs_not_read_back">Trackhop, şarkıların içinde olup olmadığını görmek için “%1$s” listesini yeniden okuyamadı; bu yüzden hiçbirini çıkarmadı. Şimdi iki listede de olabilirler.</string>
     <string name="ai_songs_figures">Kesin: %1$d. Kontrol edilecek: %2$d</string>
     <string name="ai_songs_why_same">Listedeki bir sanatçıyla aynı ad, başka biri olabilir</string>

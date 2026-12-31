@@ -6111,6 +6111,20 @@
     <string name="likes_date_make_desc">Para tenerlos todos por fecha, Trackhop puede crear en %1$s una playlist con los Me gusta de todos tus servicios y mantenerla al día. Tus canciones que te gustan se quedan como están.</string>
     <string name="likes_date_done">Trackhop está creando «%1$s» con las canciones que te gustan de tus servicios (%2$d) y la mantendrá al día (%3$s): cambia la frecuencia en su sincro, y los servicios en Herramientas › %4$s.</string>
     <string name="whats_new_26_more_likes">Los Me gusta entran del más antiguo al más reciente, según el día en que los marcaste; «Todos mis Me gusta en una playlist, por fecha» reúne los de todos tus servicios.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">Entonces no se pudo leer %1$d canción de esta playlist, así que no se quita nada: puedes devolver lo que falta o crear una copia.</item>
+        <item quantity="other">Entonces no se pudieron leer %1$d canciones de esta playlist, así que no se quita nada: puedes devolver lo que falta o crear una copia.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s no dice cuántas canciones tiene una playlist y a esta copia pueden faltarle las últimas, así que no se quita nada: puedes devolver lo que falta o crear una copia.</string>
+    <string name="undo_next_given">“%1$s” copia esta playlist en otra: en su próxima ejecución añadiría también allí las canciones devueltas aquí.</string>
+    <string name="undo_other_devices">Si Trackhop sincroniza esta playlist también en otro dispositivo, ponla en pausa allí también: podría volver a hacer los mismos cambios.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d sincronización está en pausa desde que devolviste “%2$s” a como estaba.</item>
+        <item quantity="other">%1$d sincronizaciones están en pausa desde que devolviste “%2$s” a como estaba.</item>
+    </plurals>
+    <string name="undo_left_on">Volver a activar</string>
+    <string name="undo_left_off">Dejar en pausa</string>
+    <string name="note_turned_off_waiting">Desactivada mientras esperaba su turno: no se ejecutó.</string>
     <string name="ai_songs_not_read_back">Trackhop no pudo volver a leer «%1$s» para ver si las canciones están en ella, así que no quitó ninguna. Puede que ahora estén en las dos listas.</string>
     <string name="ai_songs_figures">Seguras: %1$d. Por comprobar: %2$d</string>
     <string name="ai_songs_why_same">Mismo nombre que un artista de la lista, puede ser otra persona</string>
