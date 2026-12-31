@@ -123,6 +123,8 @@ class OrderWebTest {
         assertFalse("no tempo is known here", "by=tempo" in first)
         val shown = page("$here?by=title").body()
         assertTrue(shown, shown.indexOf("Amber") < shown.indexOf("Birch &lt;1&gt;") && shown.indexOf("Birch") < shown.indexOf("Cinder"))
+        val round = page("$here?by=title&back=on").body()
+        assertTrue("the box as a browser sends it", round.indexOf("Dune") < round.indexOf("Cinder") && "name=\"back\" checked" in round)
         assertEquals("looking changes nothing", "cadb", ids())
         val done = page(here, form(shown))
         assertEquals(303, done.statusCode())

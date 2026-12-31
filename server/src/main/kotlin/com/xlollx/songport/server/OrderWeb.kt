@@ -116,7 +116,7 @@ internal fun Web.orderPage(r: Web.Req, service: MusicProvider, playlist: Playlis
             val confirm = env.text("order_title") + "? " + env.text("order_confirm", name)
             body.append("""<form method="post" action="${h(here)}" class="card" onsubmit="return confirm('${h(Html.js(confirm))}')">${fields.entries.joinToString("") { (k, v) -> """<input type="hidden" name="$k" value="${h(v)}">""" }}<p>${h(env.text("order_confirm", name))}</p>$warnings$pause<p><button>${h(env.text("order_title"))}</button></p></form>""")
         } else body.append(warnings)
-    } else body.append(warnings)
+    }
     body.append("""<p><a href="${h(back)}">${h(playlist.name)}</a></p>""")
     send(r.ex, 200, page(env.text("order_title"), body.toString(), back = back))
 }
