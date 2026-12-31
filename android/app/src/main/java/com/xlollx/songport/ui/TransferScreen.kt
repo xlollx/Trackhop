@@ -82,13 +82,13 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
     val snackbar = remember { SnackbarHostState() }
     ScreenBackHandler(onClose)
 
+    var opened by remember(profile) { mutableStateOf<Pair<MusicProvider, PublicProfile>?>(null) }
     // Come nell'editor: i connettori collegati, piu' "File" (sempre disponibile) come destinazione.
     val connected = remember { Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx)) }
     val sources = connected.filter { it.requiresAuth }
-    val targets = (connected + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && it.canCreatePlaylists }
+    val targets = (connected + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && it.canCreatePlaylists }.filter { profile == null || opened?.first?.id != it.id }
     var srcId by remember { mutableStateOf(sources.firstOrNull()?.id ?: "") }
     var dstId by remember { mutableStateOf(targets.firstOrNull { it.id != srcId }?.id ?: "") }
-    var opened by remember(profile) { mutableStateOf<Pair<MusicProvider, PublicProfile>?>(null) }
     val src = if (profile != null) opened?.first else sources.firstOrNull { it.id == srcId }
     val dst = targets.firstOrNull { it.id == dstId }
 
@@ -146,7 +146,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
                 ServiceChips(sources, srcId) { srcId = it }
                 Spacer(Modifier.height(10.dp))
             } else opened?.let { (p, of) ->
-                PrefRow(null, of.name, p.label(ctx) + "\n" + stringResource(R.string.profile_lists, of.name), Modifier.testTag("profile_head"), leading = { ProviderBadge(p) }, chevron = false)
+                PrefRow(null, of.name, p.label(ctx) + " \u00b7 " + pluralStringResource(R.plurals.collection_playlists_n, of.playlists.size, of.playlists.size) + "\n" + stringResource(R.string.profile_lists, of.name), Modifier.testTag("profile_head"), leading = { ProviderBadge(p) }, chevron = false)
             }
             Text(stringResource(R.string.transfer_to), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(4.dp))
@@ -183,7 +183,8 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
                         TextButton(onClick = { checked = emptySet() }) { Text(stringResource(R.string.transfer_select_none)) }
                     }
                     LazyColumn(Modifier.weight(1f)) {
-                        for ((g, inside) in PlaylistFolders.shelves(seen)) {
+                        // A profile is no folder among others: its name is above.
+                        for ((g, inside) in if (profile != null) listOf(null to seen) else PlaylistFolders.shelves(seen)) {
                         // The folders around the one shown are not headings of their own.
                         if (g != null && (only == null || g.path.size >= only.path.size)) item(key = "folder:" + g.id) {
                             val inIt = g.playlists.filter(fits).map { it.id }
@@ -194,7 +195,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
                             val allowed = fits(pl)
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth().padding(start = (16 * pl.folders.size).dp).clickable(enabled = allowed) { checked = if (on) checked - pl.id else checked + pl.id },
+                                modifier = Modifier.fillMaxWidth().padding(start = if (profile != null) 0.dp else (16 * pl.folders.size).dp).clickable(enabled = allowed) { checked = if (on) checked - pl.id else checked + pl.id },
                             ) {
                                 Checkbox(checked = on && allowed, enabled = allowed, onCheckedChange = { checked = if (it) checked + pl.id else checked - pl.id })
                                 Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
