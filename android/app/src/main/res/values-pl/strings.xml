@@ -6382,7 +6382,7 @@
     <string name="folder_kept_desc">Raz dziennie wszystko tutaj jest sprawdzane. Nowa playlista też dostaje swoją synchronizację. Gdy któraś zniknie, nic nie jest usuwane.</string>
     <string name="folder_kind_new">Nowe playlisty, już synchronizowane</string>
     <string name="folder_kind_wait">Nowe playlisty, które na ciebie czekają</string>
-    <string name="folder_stop">Przestań synchronizować folder</string>
+    <string name="folder_stop">Przestań synchronizować</string>
     <string name="folder_stopped">„%1$s” nie jest już synchronizowany. Utworzone synchronizacje zostają.</string>
     <string name="folder_unread">%1$s dał niepełną odpowiedź. Nic nie zostało zmienione: następne sprawdzenie jutro.</string>
     <string name="folder_wait_desc">Pojawiło się naraz wiele playlist, więc żadna nie została uruchomiona. Czy każda ma dostać swoją synchronizację, do nowej playlisty?</string>
@@ -6415,4 +6415,55 @@
     <string name="profile_keep_desc">Playlista dodana później też zostanie skopiowana. Gdy któraś zniknie z profilu, nic nie jest usuwane.</string>
     <string name="profile_spotify">Spotify nie mówi Trackhopowi, jakie playlisty ma cudzy profil. Miej je na oku pojedynczo, z ich własnych linków.</string>
     <string name="profile_empty">„%1$s” nie pokazuje innym żadnych playlist albo nie ma takiego profilu.</string>
+    <string name="whole_title">Całe konto</string>
+    <string name="whole_desc">Wszystkie twoje playlisty w %1$s, także te utworzone później, oraz polubione utwory, albumy i wykonawcy, jeśli oba serwisy je mają.</string>
+    <string name="whole_see">Zobacz, co zostanie skopiowane</string>
+    <string name="whole_also">Ponadto: %1$s</string>
+    <string name="whole_nothing">Wszystko tutaj ma już swoją synchronizację. Playlisty utworzone później też ją dostaną.</string>
+    <string name="whole_time">Za pierwszym razem potrwa to %1$s. Potem kopiowane są tylko zmiany.</string>
+    <string name="whole_time_short">mniej niż godzinę</string>
+    <string name="whole_removals">Usuwaj tam to, co usuwam tutaj</string>
+    <string name="whole_removals_desc">Tylko w skopiowanych playlistach. Nigdy w twoich polubionych utworach, albumach i wykonawcach.</string>
+    <string name="whole_start">Kopiuj całe konto</string>
+    <string name="whole_started">Trwa kopiowanie całego konta. Aby przerwać lub cofnąć: Nowości o twoich playlistach.</string>
+    <string name="whole_take_back">Przerwij i cofnij</string>
+    <string name="whole_stop_desc">Jeśli tylko przerwiesz, synchronizacje zostaną, a playlisty utworzone później ich nie dostaną.</string>
+    <string name="whole_copies">Usuń też skopiowane playlisty</string>
+    <string name="whole_copies_desc">Każda zostanie najpierw zapisana w Plikach. To, co dodano do polubionych utworów, albumów i wykonawców, zostaje.</string>
+    <plurals name="whole_had">
+        <item quantity="one">%1$d ma już tam synchronizację i zostaje bez zmian</item>
+        <item quantity="few">%1$d mają już tam synchronizację i zostają bez zmian</item>
+        <item quantity="many">%1$d ma już tam synchronizację i zostaje bez zmian</item>
+        <item quantity="other">%1$d ma już tam synchronizację i zostaje bez zmian</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="one">około %1$d godziny</item>
+        <item quantity="few">około %1$d godzin</item>
+        <item quantity="many">około %1$d godzin</item>
+        <item quantity="other">około %1$d godziny</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="one">około %1$d dnia</item>
+        <item quantity="few">około %1$d dni</item>
+        <item quantity="many">około %1$d dni</item>
+        <item quantity="other">około %1$d dnia</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="one">Zostanie usunięta %1$d synchronizacja. Skopiowane już utwory zostają.</item>
+        <item quantity="few">Zostaną usunięte %1$d synchronizacje. Skopiowane już utwory zostają.</item>
+        <item quantity="many">Zostanie usuniętych %1$d synchronizacji. Skopiowane już utwory zostają.</item>
+        <item quantity="other">Zostanie usunięte %1$d synchronizacji. Skopiowane już utwory zostają.</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="one">Usunięto %1$d synchronizację</item>
+        <item quantity="few">Usunięto %1$d synchronizacje</item>
+        <item quantity="many">Usunięto %1$d synchronizacji</item>
+        <item quantity="other">Usunięto %1$d synchronizacji</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="one">Usunięto %1$d skopiowaną playlistę</item>
+        <item quantity="few">Usunięto %1$d skopiowane playlisty</item>
+        <item quantity="many">Usunięto %1$d skopiowanych playlist</item>
+        <item quantity="other">Usunięto %1$d skopiowanej playlisty</item>
+    </plurals>
 </resources>

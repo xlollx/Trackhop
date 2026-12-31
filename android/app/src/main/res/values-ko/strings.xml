@@ -5820,4 +5820,37 @@
     <string name="profile_keep_desc">나중에 추가되는 플레이리스트도 복사됩니다. 프로필에서 빠져도 아무것도 제거되지 않습니다.</string>
     <string name="profile_spotify">Spotify는 다른 사람의 프로필에 어떤 플레이리스트가 있는지 Trackhop에 알려 주지 않습니다. 각 플레이리스트의 링크로 하나씩 지켜보세요.</string>
     <string name="profile_empty">“%1$s”에 공개된 플레이리스트가 없거나 그런 프로필이 없습니다.</string>
+    <string name="whole_title">계정 전체</string>
+    <string name="whole_desc">%1$s에 있는 내 플레이리스트 전부(나중에 만드는 것 포함)와, 두 서비스에 모두 있으면 좋아요 표시한 곡, 앨범, 아티스트도 복사합니다.</string>
+    <string name="whole_see">복사될 내용 보기</string>
+    <string name="whole_also">추가: %1$s</string>
+    <string name="whole_nothing">여기 있는 것은 모두 이미 동기화가 있습니다. 나중에 만드는 플레이리스트에도 동기화가 생깁니다.</string>
+    <string name="whole_time">처음에는 %1$s 걸립니다. 그 뒤에는 바뀐 것만 복사합니다.</string>
+    <string name="whole_time_short">한 시간 미만</string>
+    <string name="whole_removals">여기서 삭제한 것을 그쪽에서도 삭제</string>
+    <string name="whole_removals_desc">복사한 플레이리스트에서만 삭제합니다. 그쪽의 좋아요 표시한 곡, 앨범, 아티스트에서는 삭제하지 않습니다.</string>
+    <string name="whole_start">계정 전체 복사</string>
+    <string name="whole_started">계정 전체를 복사하고 있습니다. 그만두거나 되돌리려면 플레이리스트 소식으로 가세요.</string>
+    <string name="whole_take_back">그만두고 되돌리기</string>
+    <string name="whole_stop_desc">그만두기만 하면 동기화는 남고, 나중에 만드는 플레이리스트에는 동기화가 생기지 않습니다.</string>
+    <string name="whole_copies">복사한 플레이리스트도 삭제</string>
+    <string name="whole_copies_desc">하나씩 먼저 파일에 저장합니다. 좋아요 표시한 곡, 앨범, 아티스트에 추가된 것은 남습니다.</string>
+    <plurals name="whole_had">
+        <item quantity="other">%1$d개는 그쪽으로 가는 동기화가 이미 있어 그대로 둡니다</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="other">약 %1$d시간</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="other">약 %1$d일</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="other">동기화 %1$d개를 삭제합니다. 이미 복사한 곡은 남습니다.</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="other">동기화 %1$d개 삭제됨</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="other">복사한 플레이리스트 %1$d개 삭제됨</item>
+    </plurals>
 </resources>

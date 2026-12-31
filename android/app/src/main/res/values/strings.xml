@@ -6026,4 +6026,43 @@
     <string name="profile_keep_desc">A playlist added to it later gets its copy too. Nothing is removed when one leaves the profile.</string>
     <string name="profile_spotify">Spotify does not tell Trackhop which playlists somebody else\'s profile has. Keep an eye on them one by one, from their own links.</string>
     <string name="profile_empty">“%1$s” shows no playlists to others, or there is no such profile.</string>
+    <string name="whole_title">The whole account</string>
+    <string name="whole_desc">Every playlist of your own on %1$s, the ones you make later too, and your liked songs, albums and artists where both services have them.</string>
+    <string name="whole_see">See what would be copied</string>
+    <string name="whole_also">Also: %1$s</string>
+    <string name="whole_nothing">Everything here has its sync already. The playlists you make later get theirs too.</string>
+    <string name="whole_time">The first time takes %1$s. After that, only what changes is copied.</string>
+    <string name="whole_time_short">less than an hour</string>
+    <string name="whole_removals">Remove there what I remove here</string>
+    <string name="whole_removals_desc">Only in the playlists copied. Never in your liked songs, albums and artists there.</string>
+    <string name="whole_start">Copy the whole account</string>
+    <string name="whole_started">The whole account is being copied. To stop or take it back: News about your playlists.</string>
+    <string name="whole_take_back">Stop and take it back</string>
+    <string name="whole_stop_desc">If you only stop, the syncs stay, and the playlists you make later get none.</string>
+    <string name="whole_copies">Delete the copied playlists too</string>
+    <string name="whole_copies_desc">Each is saved in Files first. The songs added to your liked songs, albums and artists stay.</string>
+    <plurals name="whole_had">
+        <item quantity="one">%1$d has a sync there already and stays as it is</item>
+        <item quantity="other">%1$d have a sync there already and stay as they are</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="one">about %1$d hour</item>
+        <item quantity="other">about %1$d hours</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="one">about %1$d day</item>
+        <item quantity="other">about %1$d days</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="one">%1$d sync is deleted. The songs already copied stay.</item>
+        <item quantity="other">%1$d syncs are deleted. The songs already copied stay.</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="one">%1$d sync deleted</item>
+        <item quantity="other">%1$d syncs deleted</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="one">%1$d copied playlist deleted</item>
+        <item quantity="other">%1$d copied playlists deleted</item>
+    </plurals>
 </resources>

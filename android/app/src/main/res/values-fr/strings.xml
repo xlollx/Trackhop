@@ -6018,4 +6018,43 @@
     <string name="profile_keep_desc">Une playlist ajoutée plus tard est copiée elle aussi. Rien n\'est retiré quand une playlist quitte le profil.</string>
     <string name="profile_spotify">Spotify ne dit pas à Trackhop quelles playlists a le profil de quelqu\'un d\'autre. Garde-les à l\'œil une par une, avec leurs propres liens.</string>
     <string name="profile_empty">« %1$s » ne montre aucune playlist aux autres, ou ce profil n\'existe pas.</string>
+    <string name="whole_title">Tout le compte</string>
+    <string name="whole_desc">Toutes tes playlists sur %1$s, y compris celles que tu créeras, et tes titres likés, albums et artistes si les deux services les ont.</string>
+    <string name="whole_see">Voir ce qui serait copié</string>
+    <string name="whole_also">Aussi : %1$s</string>
+    <string name="whole_nothing">Tout a déjà sa synchronisation ici. Les playlists que tu créeras auront aussi la leur.</string>
+    <string name="whole_time">La première fois prend %1$s. Ensuite, seul ce qui change est copié.</string>
+    <string name="whole_time_short">moins d\'une heure</string>
+    <string name="whole_removals">Retirer là-bas ce que je retire ici</string>
+    <string name="whole_removals_desc">Seulement dans les playlists copiées. Jamais dans tes titres likés, albums et artistes là-bas.</string>
+    <string name="whole_start">Copier tout le compte</string>
+    <string name="whole_started">Tout le compte est en cours de copie. Pour arrêter ou annuler : Du nouveau dans tes playlists.</string>
+    <string name="whole_take_back">Arrêter et annuler la copie</string>
+    <string name="whole_stop_desc">Si tu arrêtes seulement, les synchronisations restent et les playlists que tu créeras n\'en auront pas.</string>
+    <string name="whole_copies">Supprimer aussi les playlists copiées</string>
+    <string name="whole_copies_desc">Chacune est d\'abord enregistrée dans Fichiers. Ce qui a été ajouté à tes titres likés, albums et artistes reste.</string>
+    <plurals name="whole_had">
+        <item quantity="one">%1$d a déjà une synchronisation là-bas et reste telle quelle</item>
+        <item quantity="other">%1$d ont déjà une synchronisation là-bas et restent telles quelles</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="one">environ %1$d heure</item>
+        <item quantity="other">environ %1$d heures</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="one">environ %1$d jour</item>
+        <item quantity="other">environ %1$d jours</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="one">%1$d synchronisation est supprimée. Les titres déjà copiés restent.</item>
+        <item quantity="other">%1$d synchronisations sont supprimées. Les titres déjà copiés restent.</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="one">%1$d synchronisation supprimée</item>
+        <item quantity="other">%1$d synchronisations supprimées</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="one">%1$d playlist copiée supprimée</item>
+        <item quantity="other">%1$d playlists copiées supprimées</item>
+    </plurals>
 </resources>

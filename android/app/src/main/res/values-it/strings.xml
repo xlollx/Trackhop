@@ -6012,4 +6012,43 @@
     <string name="profile_keep_desc">Una playlist aggiunta più avanti viene copiata anche lei. Se una esce dal profilo non viene tolto niente.</string>
     <string name="profile_spotify">Spotify non dice a Trackhop quali playlist ha il profilo di un\'altra persona. Tienile d\'occhio una per una, dai loro link.</string>
     <string name="profile_empty">“%1$s” non mostra playlist agli altri, oppure il profilo non esiste.</string>
+    <string name="whole_title">Tutto l\'account</string>
+    <string name="whole_desc">Tutte le tue playlist su %1$s, anche quelle che creerai, e i tuoi brani preferiti, album e artisti se entrambi i servizi li hanno.</string>
+    <string name="whole_see">Vedi cosa verrebbe copiato</string>
+    <string name="whole_also">Inoltre: %1$s</string>
+    <string name="whole_nothing">Qui tutto ha già la sua sincronizzazione. Anche le playlist che creerai avranno la loro.</string>
+    <string name="whole_time">La prima volta richiede %1$s. Poi viene copiato solo ciò che cambia.</string>
+    <string name="whole_time_short">meno di un\'ora</string>
+    <string name="whole_removals">Togli là quello che tolgo qui</string>
+    <string name="whole_removals_desc">Solo nelle playlist copiate. Mai nei tuoi brani preferiti, album e artisti di là.</string>
+    <string name="whole_start">Copia tutto l\'account</string>
+    <string name="whole_started">È in corso la copia di tutto l\'account. Per fermarla o annullarla: Novità sulle tue playlist.</string>
+    <string name="whole_take_back">Ferma e annulla la copia</string>
+    <string name="whole_stop_desc">Se fermi soltanto, le sincronizzazioni restano e le playlist che creerai non ne avranno una.</string>
+    <string name="whole_copies">Elimina anche le playlist copiate</string>
+    <string name="whole_copies_desc">Ognuna viene prima salvata in File. Ciò che è stato aggiunto a brani preferiti, album e artisti resta.</string>
+    <plurals name="whole_had">
+        <item quantity="one">%1$d ha già una sincronizzazione di là e resta com\'è</item>
+        <item quantity="other">%1$d hanno già una sincronizzazione di là e restano come sono</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="one">circa %1$d ora</item>
+        <item quantity="other">circa %1$d ore</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="one">circa %1$d giorno</item>
+        <item quantity="other">circa %1$d giorni</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="one">Viene eliminata %1$d sincronizzazione. I brani già copiati restano.</item>
+        <item quantity="other">Vengono eliminate %1$d sincronizzazioni. I brani già copiati restano.</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="one">%1$d sincronizzazione eliminata</item>
+        <item quantity="other">%1$d sincronizzazioni eliminate</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="one">%1$d playlist copiata eliminata</item>
+        <item quantity="other">%1$d playlist copiate eliminate</item>
+    </plurals>
 </resources>

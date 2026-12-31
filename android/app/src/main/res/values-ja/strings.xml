@@ -5821,4 +5821,37 @@
     <string name="profile_keep_desc">あとから追加されたプレイリストもコピーされます。プロフィールからなくなっても、何も削除されません。</string>
     <string name="profile_spotify">Spotify は、ほかの人のプロフィールにあるプレイリストの一覧を Trackhop に教えません。それぞれのリンクからひとつずつ見守ってください。</string>
     <string name="profile_empty">「%1$s」には公開されているプレイリストがないか、プロフィールが存在しません。</string>
+    <string name="whole_title">アカウント全体</string>
+    <string name="whole_desc">%1$s にある自分のプレイリストすべて（あとで作るものも含む）と、両方のサービスにある場合はお気に入りの曲、アルバム、アーティスト。</string>
+    <string name="whole_see">コピーされる内容を見る</string>
+    <string name="whole_also">ほかに: %1$s</string>
+    <string name="whole_nothing">ここにあるものはすべて同期済みの設定です。あとで作るプレイリストも同期されます。</string>
+    <string name="whole_time">初回は%1$sかかります。その後は変わった分だけをコピーします。</string>
+    <string name="whole_time_short">1 時間未満</string>
+    <string name="whole_removals">ここで削除したものを向こうでも削除</string>
+    <string name="whole_removals_desc">コピーしたプレイリストだけです。向こうのお気に入りの曲、アルバム、アーティストからは削除しません。</string>
+    <string name="whole_start">アカウント全体をコピー</string>
+    <string name="whole_started">アカウント全体をコピーしています。やめる、元に戻す場合は「プレイリストのお知らせ」から。</string>
+    <string name="whole_take_back">やめて元に戻す</string>
+    <string name="whole_stop_desc">やめるだけなら同期は残り、あとで作るプレイリストは同期されません。</string>
+    <string name="whole_copies">コピーしたプレイリストも削除</string>
+    <string name="whole_copies_desc">先に 1 件ずつ「ファイル」に保存します。お気に入りの曲、アルバム、アーティストに追加した分は残ります。</string>
+    <plurals name="whole_had">
+        <item quantity="other">%1$d 件は向こうへの同期がすでにあり、そのままです</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="other">約 %1$d 時間</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="other">約 %1$d 日</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="other">同期 %1$d 件を削除します。コピー済みの曲は残ります。</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="other">同期 %1$d 件を削除しました</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="other">コピーしたプレイリスト %1$d 件を削除しました</item>
+    </plurals>
 </resources>

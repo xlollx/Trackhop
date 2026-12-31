@@ -6380,7 +6380,7 @@
     <string name="folder_kept_desc">Раз в день всё здесь проверяется. Новый плейлист тоже получает свою синхронизацию. Если плейлист исчезает, ничего не удаляется.</string>
     <string name="folder_kind_new">Новые плейлисты, уже синхронизируются</string>
     <string name="folder_kind_wait">Новые плейлисты ждут вашего ответа</string>
-    <string name="folder_stop">Больше не синхронизировать папку</string>
+    <string name="folder_stop">Больше не синхронизировать</string>
     <string name="folder_stopped">Папка «%1$s» больше не синхронизируется. Уже созданные синхронизации остаются.</string>
     <string name="folder_unread">%1$s дал неполный ответ. Ничего не изменено: следующая проверка завтра.</string>
     <string name="folder_wait_desc">Сразу появилось много плейлистов, поэтому ни один не запущен. Создать для каждого синхронизацию в новый плейлист?</string>
@@ -6413,4 +6413,55 @@
     <string name="profile_keep_desc">Плейлист, добавленный позже, тоже будет скопирован. Если плейлист исчезает из профиля, ничего не удаляется.</string>
     <string name="profile_spotify">Spotify не сообщает Trackhop, какие плейлисты есть в чужом профиле. Следите за ними по одному, по их собственным ссылкам.</string>
     <string name="profile_empty">«%1$s» не показывает другим плейлисты, или такого профиля нет.</string>
+    <string name="whole_title">Весь аккаунт</string>
+    <string name="whole_desc">Все ваши плейлисты в %1$s, включая те, что появятся позже, а также любимые треки, альбомы и исполнители, если они есть в обоих сервисах.</string>
+    <string name="whole_see">Посмотреть, что будет скопировано</string>
+    <string name="whole_also">Также: %1$s</string>
+    <string name="whole_nothing">Здесь у всего уже есть синхронизация. Плейлисты, созданные позже, тоже её получат.</string>
+    <string name="whole_time">В первый раз это займёт %1$s. Потом копируется только то, что изменилось.</string>
+    <string name="whole_time_short">меньше часа</string>
+    <string name="whole_removals">Удалять там то, что удаляю здесь</string>
+    <string name="whole_removals_desc">Только в скопированных плейлистах. Никогда из любимых треков, альбомов и исполнителей.</string>
+    <string name="whole_start">Скопировать весь аккаунт</string>
+    <string name="whole_started">Копируется весь аккаунт. Остановить или отменить: Новости ваших плейлистов.</string>
+    <string name="whole_take_back">Остановить и отменить</string>
+    <string name="whole_stop_desc">Если только остановить, синхронизации останутся, а плейлисты, созданные позже, их не получат.</string>
+    <string name="whole_copies">Удалить и скопированные плейлисты</string>
+    <string name="whole_copies_desc">Каждый сначала сохраняется в Файлах. Добавленное к любимым трекам, альбомам и исполнителям остаётся.</string>
+    <plurals name="whole_had">
+        <item quantity="one">%1$d уже синхронизируется туда и остаётся как есть</item>
+        <item quantity="few">%1$d уже синхронизируются туда и остаются как есть</item>
+        <item quantity="many">%1$d уже синхронизируются туда и остаются как есть</item>
+        <item quantity="other">%1$d уже синхронизируются туда и остаются как есть</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="one">около %1$d часа</item>
+        <item quantity="few">около %1$d часов</item>
+        <item quantity="many">около %1$d часов</item>
+        <item quantity="other">около %1$d часа</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="one">около %1$d дня</item>
+        <item quantity="few">около %1$d дней</item>
+        <item quantity="many">около %1$d дней</item>
+        <item quantity="other">около %1$d дня</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="one">Будет удалена %1$d синхронизация. Уже скопированные треки останутся.</item>
+        <item quantity="few">Будут удалены %1$d синхронизации. Уже скопированные треки останутся.</item>
+        <item quantity="many">Будет удалено %1$d синхронизаций. Уже скопированные треки останутся.</item>
+        <item quantity="other">Будет удалено %1$d синхронизации. Уже скопированные треки останутся.</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="one">Удалена %1$d синхронизация</item>
+        <item quantity="few">Удалены %1$d синхронизации</item>
+        <item quantity="many">Удалено %1$d синхронизаций</item>
+        <item quantity="other">Удалено %1$d синхронизации</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="one">Удалён %1$d скопированный плейлист</item>
+        <item quantity="few">Удалены %1$d скопированных плейлиста</item>
+        <item quantity="many">Удалено %1$d скопированных плейлистов</item>
+        <item quantity="other">Удалено %1$d скопированного плейлиста</item>
+    </plurals>
 </resources>

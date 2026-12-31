@@ -5821,4 +5821,37 @@
     <string name="profile_keep_desc">以后新增的歌单也会复制。歌单从主页消失时，不会删除任何内容。</string>
     <string name="profile_spotify">Spotify 不会告诉 Trackhop 他人主页上有哪些歌单。请用各歌单自己的链接逐个关注。</string>
     <string name="profile_empty">“%1$s”没有向他人公开歌单，或者没有这个主页。</string>
+    <string name="whole_title">整个账号</string>
+    <string name="whole_desc">你在 %1$s 上自己的所有歌单，包括以后新建的；如果两个服务都支持，还有喜欢的歌曲、专辑和艺人。</string>
+    <string name="whole_see">查看将复制的内容</string>
+    <string name="whole_also">还有：%1$s</string>
+    <string name="whole_nothing">这里的一切都已有同步任务。以后新建的歌单也会有。</string>
+    <string name="whole_time">首次需要%1$s。之后只复制有变化的内容。</string>
+    <string name="whole_time_short">不到一小时</string>
+    <string name="whole_removals">我在这里移除的，那边也移除</string>
+    <string name="whole_removals_desc">仅限复制的歌单。绝不会动那边喜欢的歌曲、专辑和艺人。</string>
+    <string name="whole_start">复制整个账号</string>
+    <string name="whole_started">正在复制整个账号。要停止或撤销，请前往“歌单动态”。</string>
+    <string name="whole_take_back">停止并撤销</string>
+    <string name="whole_stop_desc">如果只是停止，同步任务会保留，以后新建的歌单不会再有同步任务。</string>
+    <string name="whole_copies">同时删除复制的歌单</string>
+    <string name="whole_copies_desc">每个歌单会先保存到“文件”。已添加到喜欢的歌曲、专辑和艺人中的内容会保留。</string>
+    <plurals name="whole_had">
+        <item quantity="other">%1$d 个已有到那边的同步任务，保持不变</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="other">约 %1$d 小时</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="other">约 %1$d 天</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="other">将删除 %1$d 个同步任务。已复制的歌曲会保留。</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="other">已删除 %1$d 个同步任务</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="other">已删除 %1$d 个复制的歌单</item>
+    </plurals>
 </resources>

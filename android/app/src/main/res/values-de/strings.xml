@@ -6009,4 +6009,43 @@
     <string name="profile_keep_desc">Eine Playlist, die dort später dazukommt, wird auch kopiert. Verschwindet eine aus dem Profil, wird nichts entfernt.</string>
     <string name="profile_spotify">Spotify sagt Trackhop nicht, welche Playlists ein fremdes Profil hat. Behalte sie einzeln über ihre eigenen Links im Auge.</string>
     <string name="profile_empty">„%1$s“ zeigt anderen keine Playlists, oder das Profil gibt es nicht.</string>
+    <string name="whole_title">Das ganze Konto</string>
+    <string name="whole_desc">Alle deine eigenen Playlists auf %1$s, auch später erstellte, und deine Lieblingssongs, Alben und Künstler, sofern beide Dienste sie haben.</string>
+    <string name="whole_see">Zeigen, was kopiert würde</string>
+    <string name="whole_also">Außerdem: %1$s</string>
+    <string name="whole_nothing">Hier hat schon alles seine Synchronisierung. Später erstellte Playlists bekommen ihre auch.</string>
+    <string name="whole_time">Das erste Mal dauert %1$s. Danach wird nur kopiert, was sich ändert.</string>
+    <string name="whole_time_short">weniger als eine Stunde</string>
+    <string name="whole_removals">Dort entfernen, was ich hier entferne</string>
+    <string name="whole_removals_desc">Nur in den kopierten Playlists. Nie in deinen Lieblingssongs, Alben und Künstlern dort.</string>
+    <string name="whole_start">Ganzes Konto kopieren</string>
+    <string name="whole_started">Das ganze Konto wird kopiert. Beenden oder rückgängig machen: Neues zu deinen Playlists.</string>
+    <string name="whole_take_back">Beenden und rückgängig machen</string>
+    <string name="whole_stop_desc">Wenn du nur beendest, bleiben die Synchronisierungen, und später erstellte Playlists bekommen keine.</string>
+    <string name="whole_copies">Auch die kopierten Playlists löschen</string>
+    <string name="whole_copies_desc">Jede wird vorher unter Dateien gespeichert. Was zu deinen Lieblingssongs, Alben und Künstlern kam, bleibt.</string>
+    <plurals name="whole_had">
+        <item quantity="one">%1$d hat dort schon eine Synchronisierung und bleibt, wie sie ist</item>
+        <item quantity="other">%1$d haben dort schon eine Synchronisierung und bleiben, wie sie sind</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="one">etwa %1$d Stunde</item>
+        <item quantity="other">etwa %1$d Stunden</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="one">etwa %1$d Tag</item>
+        <item quantity="other">etwa %1$d Tage</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="one">%1$d Synchronisierung wird gelöscht. Bereits kopierte Songs bleiben.</item>
+        <item quantity="other">%1$d Synchronisierungen werden gelöscht. Bereits kopierte Songs bleiben.</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="one">%1$d Synchronisierung gelöscht</item>
+        <item quantity="other">%1$d Synchronisierungen gelöscht</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="one">%1$d kopierte Playlist gelöscht</item>
+        <item quantity="other">%1$d kopierte Playlists gelöscht</item>
+    </plurals>
 </resources>

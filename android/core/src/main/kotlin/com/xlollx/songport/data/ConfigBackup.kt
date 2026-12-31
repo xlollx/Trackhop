@@ -505,7 +505,7 @@ object ConfigBackup {
         // The watched playlists of both; past the most there can be, this device's are the ones left out.
         watched = (incoming.watched + current.watched).distinctBy { it.ref }.take(com.xlollx.songport.sync.WatchedPlaylists.MAX),
         // The folders kept in sync of both: one folder to one service once, this device's list of what it has done kept.
-        keptFolders = (current.keptFolders + incoming.keptFolders).groupBy { it.key }.values.map { l -> l[0].copy(known = l.flatMap { it.known }.distinct()) }.take(com.xlollx.songport.sync.FolderSyncs.MAX),
+        keptFolders = (current.keptFolders + incoming.keptFolders).groupBy { it.key }.values.map { l -> l[0].copy(known = l.flatMap { it.known }.distinct(), made = l.flatMap { it.made }.distinct()) }.take(com.xlollx.songport.sync.FolderSyncs.MAX),
         fileFolders = current.fileFolders + incoming.fileFolders,
         deviceId = current.deviceId,
     )

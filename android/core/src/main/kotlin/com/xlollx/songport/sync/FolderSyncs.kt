@@ -20,14 +20,16 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-/** What is kept: a folder of the account's playlists, or somebody's public profile ([PublicProfiles]). */
+/** What is kept: a folder of the account's playlists, somebody's public profile ([PublicProfiles]), or all the playlists of the account ([WholeAccount]). */
 @Serializable
-enum class KeptKind { FOLDER, PROFILE }
+enum class KeptKind { FOLDER, PROFILE, ACCOUNT }
 
 /**
  * A folder of [provider] kept in sync to [target]. [folder]: its path, itself last; it is known by its id, so a new
  * name or place is followed. A profile is one folder, of its id and its name. [known]: the playlists already seen to, which never get a sync from here again: a sync
  * the person deleted does not come back.
+ *
+ * Of a whole account: [removals], its playlists' syncs take out what is taken out here; [made], the syncs it made, for taking it all back.
  */
 @Serializable
 data class KeptFolder(
@@ -40,6 +42,8 @@ data class KeptFolder(
     val known: List<String> = emptyList(),
     val since: Long = 0,
     val kind: KeptKind = KeptKind.FOLDER,
+    val removals: Boolean = false,
+    val made: List<String> = emptyList(),
 ) {
     val folderId: String get() = folder.lastOrNull()?.id.orEmpty()
     val name: String get() = PlaylistFolders.path(folder)
@@ -48,7 +52,7 @@ data class KeptFolder(
 }
 
 /**
- * "Keep the folder in sync", and "Follow this profile": once a day each is read, and a playlist that came to it, or to a folder inside it,
+ * "Keep the folder in sync", "Follow this profile" and "The whole account": once a day each is read, and a playlist that came to it, or to a folder inside it,
  * gets a sync like the others', to a new playlist of its own; the person is told ([PlaylistNotices.Kind.FOLDER]).
  * More than [ASK_OVER] at once are not started: they wait for a yes. Nothing is ever removed from here, no playlist
  * and no sync, whatever leaves the folder or however it reads.
@@ -72,14 +76,14 @@ object FolderSyncs {
      * with the folder in front of them: only what comes later is new. One kept to [target] already stays the one it is, with these ways.
      * Null when there are [MAX] already.
      */
-    fun keep(env: Env, provider: String, folder: List<PlaylistFolder>, target: String, schedule: Schedule, placing: FolderPlacing, handled: Collection<String>, now: Long = System.currentTimeMillis(), kind: KeptKind = KeptKind.FOLDER): KeptFolder? {
+    fun keep(env: Env, provider: String, folder: List<PlaylistFolder>, target: String, schedule: Schedule, placing: FolderPlacing, handled: Collection<String>, now: Long = System.currentTimeMillis(), kind: KeptKind = KeptKind.FOLDER, removals: Boolean = false, made: List<String> = emptyList()): KeptFolder? {
         require(folder.isNotEmpty() && provider != target)
         var kept: KeptFolder? = null
         env.store.updateSettings { s ->
-            val new = KeptFolder(UUID.randomUUID().toString().take(13), provider, folder, target, schedule, placing, handled.distinct(), now, kind)
+            val new = KeptFolder(UUID.randomUUID().toString().take(13), provider, folder, target, schedule, placing, handled.distinct(), now, kind, removals, made)
             val old = s.keptFolders.firstOrNull { it.key == new.key }
             kept = when {
-                old != null -> new.copy(id = old.id, known = (old.known + handled).distinct(), since = old.since)
+                old != null -> new.copy(id = old.id, known = (old.known + handled).distinct(), since = old.since, made = (old.made + made).distinct())
                 s.keptFolders.size >= MAX -> null
                 else -> new
             }
@@ -188,7 +192,7 @@ object FolderSyncs {
         val (had, new) = named.partition { hasSync(env, k, it.id) }
         val ask = new.size > ASK_OVER
         val made = if (ask) emptyList() else make(env, k, new)
-        change(env, k.id) { it.copy(folder = path, known = it.known + (had + if (ask) emptyList() else new).map { l -> l.id }) }
+        change(env, k.id) { it.copy(folder = path, known = it.known + (had + if (ask) emptyList() else new).map { l -> l.id }).with(made) }
         state(env) { l -> l.filter { it.id != k.id } + Look(k.id, at = now, tried = now, size = size, waiting = if (ask) new.map { Waiting(it.id, it.name) } else emptyList()) }
         val kind = if (ask) PlaylistNotices.Kind.FOLDER_ASK else PlaylistNotices.Kind.FOLDER
         if (!ask && was.waiting.isNotEmpty()) PlaylistNotices.remove(env, PlaylistNotices.Kind.FOLDER_ASK, k.provider, k.folderId)
@@ -207,6 +211,9 @@ object FolderSyncs {
             val path = inside.values.firstOrNull()?.let { l -> l.take(l.indexOfFirst { it.id == k.folderId } + 1) } ?: k.folder
             Held(inside.keys, path, map?.whole == true) { reads.playlists(p).mapNotNull { l -> inside[l.id]?.let { l.copy(folders = it) } } }
         }
+        KeptKind.ACCOUNT -> WholeAccount.own(p, reads.playlists(p)).let { l ->
+            Held(l.mapTo(LinkedHashSet()) { it.id }, WholeAccount.shelf(env, p)) { reads.folders(p)?.of.orEmpty().let { of -> l.map { it.copy(folders = of[it.id].orEmpty()) } } }
+        }
         KeptKind.PROFILE -> reads.profile(p, k.folderId).let { f -> Held(f.playlists.mapTo(LinkedHashSet()) { it.id }, if (f.name == f.id) k.folder else f.shelf) { f.playlists } }
     }
 
@@ -218,10 +225,10 @@ object FolderSyncs {
         val k = of(env, id) ?: return@withLock emptyList()
         val waiting = look(env, k)?.waiting.orEmpty()
         val made = if (!yes || waiting.isEmpty()) emptyList() else {
-            val of = if (k.kind == KeptKind.FOLDER) Providers.byId(k.provider)?.playlistFolders(env)?.of.orEmpty() else emptyMap()
-            make(env, k, waiting.filter { !hasSync(env, k, it.id) }.map { w -> Playlist(w.id, w.name, folders = of[w.id] ?: k.folder) })
+            val of = if (k.kind != KeptKind.PROFILE) Providers.byId(k.provider)?.playlistFolders(env)?.of.orEmpty() else emptyMap()
+            make(env, k, waiting.filter { !hasSync(env, k, it.id) }.map { w -> Playlist(w.id, w.name, folders = of[w.id] ?: if (k.kind == KeptKind.ACCOUNT) emptyList() else k.folder) })
         }
-        change(env, id) { it.copy(known = (it.known + waiting.map { w -> w.id }).distinct()) }
+        change(env, id) { it.copy(known = (it.known + waiting.map { w -> w.id }).distinct()).with(made) }
         state(env) { l -> l.map { if (it.id == id) it.copy(waiting = emptyList()) else it } }
         PlaylistNotices.remove(env, PlaylistNotices.Kind.FOLDER_ASK, k.provider, k.folderId)
         made
@@ -231,15 +238,19 @@ object FolderSyncs {
     suspend fun leave(env: Env, provider: String, folderId: String) = list(env).filter { it.provider == provider && it.folderId == folderId }.forEach { answer(env, it.id, false) }
 
     /** The playlist goes to that service already, or a sync of ours writes it: a copy of a copy would never end. */
-    private fun hasSync(env: Env, k: KeptFolder, playlistId: String): Boolean = env.store.data.jobs.any { j ->
-        (j.source.provider == k.provider && j.source.playlistId == playlistId && j.target.provider == k.target) || (j.target.provider == k.provider && j.target.playlistId == playlistId)
+    private fun hasSync(env: Env, k: KeptFolder, playlistId: String): Boolean = hasSync(env, k.provider, k.target, playlistId)
+
+    internal fun hasSync(env: Env, from: String, to: String, playlistId: String): Boolean = env.store.data.jobs.any { j ->
+        (j.source.provider == from && j.source.playlistId == playlistId && j.target.provider == to) || (j.target.provider == from && j.target.playlistId == playlistId)
     }
+
+    private fun KeptFolder.with(jobs: List<SyncJob>) = if (kind == KeptKind.ACCOUNT) copy(made = made + jobs.map { it.id }) else this
 
     /** One sync each, always to a playlist still to be made: one of the same name that is there already is never written. */
     private fun make(env: Env, k: KeptFolder, playlists: List<Playlist>): List<SyncJob> {
         val to = Providers.byId(k.target) ?: return emptyList()
         return playlists.map { l ->
-            SyncJob(UUID.randomUUID().toString(), l.name, PlaylistRef(k.provider, l.id, l.name), PlaylistFolders.target(to, l, k.placing), schedule = k.schedule).also(env.store::upsertJob)
+            SyncJob(UUID.randomUUID().toString(), l.name, PlaylistRef(k.provider, l.id, l.name), PlaylistFolders.target(to, l, k.placing), schedule = k.schedule, mirrorRemovals = k.removals).also(env.store::upsertJob)
         }
     }
 

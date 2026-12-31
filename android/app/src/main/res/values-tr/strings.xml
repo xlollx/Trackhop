@@ -6007,4 +6007,43 @@
     <string name="profile_keep_desc">Sonradan eklenen çalma listesi de kopyalanır. Biri profilden çıkınca hiçbir şey kaldırılmaz.</string>
     <string name="profile_spotify">Spotify, başka birinin profilinde hangi çalma listelerinin olduğunu Trackhop\'a söylemiyor. Kendi bağlantılarıyla tek tek göz kulak ol.</string>
     <string name="profile_empty">“%1$s” başkalarına çalma listesi göstermiyor ya da böyle bir profil yok.</string>
+    <string name="whole_title">Hesabın tamamı</string>
+    <string name="whole_desc">%1$s üzerindeki tüm çalma listelerin, sonradan oluşturacakların da dahil; iki serviste de varsa beğenilen şarkıların, albümlerin ve sanatçıların.</string>
+    <string name="whole_see">Neyin kopyalanacağını gör</string>
+    <string name="whole_also">Ayrıca: %1$s</string>
+    <string name="whole_nothing">Buradaki her şeyin senkronizasyonu zaten var. Sonradan oluşturduğun çalma listelerinin de olacak.</string>
+    <string name="whole_time">İlk seferi %1$s sürer. Sonrasında yalnızca değişenler kopyalanır.</string>
+    <string name="whole_time_short">bir saatten az</string>
+    <string name="whole_removals">Burada kaldırdığımı orada da kaldır</string>
+    <string name="whole_removals_desc">Yalnızca kopyalanan çalma listelerinde. Oradaki beğenilen şarkılarında, albümlerinde ve sanatçılarında asla.</string>
+    <string name="whole_start">Hesabın tamamını kopyala</string>
+    <string name="whole_started">Hesabın tamamı kopyalanıyor. Durdurmak veya geri almak için: Çalma listelerinden haberler.</string>
+    <string name="whole_take_back">Durdur ve geri al</string>
+    <string name="whole_stop_desc">Yalnızca durdurursan senkronizasyonlar kalır, sonradan oluşturduğun çalma listelerinin olmaz.</string>
+    <string name="whole_copies">Kopyalanan çalma listelerini de sil</string>
+    <string name="whole_copies_desc">Her biri önce Dosyalar\'a kaydedilir. Beğenilen şarkılara, albümlere ve sanatçılara eklenenler kalır.</string>
+    <plurals name="whole_had">
+        <item quantity="one">%1$d tanesinin oraya senkronizasyonu zaten var, olduğu gibi kalır</item>
+        <item quantity="other">%1$d tanesinin oraya senkronizasyonu zaten var, olduğu gibi kalır</item>
+    </plurals>
+    <plurals name="whole_hours">
+        <item quantity="one">yaklaşık %1$d saat</item>
+        <item quantity="other">yaklaşık %1$d saat</item>
+    </plurals>
+    <plurals name="whole_days">
+        <item quantity="one">yaklaşık %1$d gün</item>
+        <item quantity="other">yaklaşık %1$d gün</item>
+    </plurals>
+    <plurals name="whole_take_back_desc">
+        <item quantity="one">%1$d senkronizasyon silinir. Kopyalanmış şarkılar kalır.</item>
+        <item quantity="other">%1$d senkronizasyon silinir. Kopyalanmış şarkılar kalır.</item>
+    </plurals>
+    <plurals name="whole_taken">
+        <item quantity="one">%1$d senkronizasyon silindi</item>
+        <item quantity="other">%1$d senkronizasyon silindi</item>
+    </plurals>
+    <plurals name="whole_gone">
+        <item quantity="one">Kopyalanan %1$d çalma listesi silindi</item>
+        <item quantity="other">Kopyalanan %1$d çalma listesi silindi</item>
+    </plurals>
 </resources>
