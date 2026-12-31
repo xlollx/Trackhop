@@ -174,4 +174,27 @@ class DescriptionFollowTest {
         save(follow = false)
         assertFalse("\"descriptions\"" in com.xlollx.songport.data.ConfigBackup.export(env, "test"))
     }
+
+    /** Brought to a new device, the sync goes on; from a file older than the last text it wrote, or without any, it says so and leaves the text. */
+    @Test fun afterARestoreItGoesOnOrStopsNeverOverAnotherText() {
+        fun restored(text: String) {
+            env = ContractEnv(); engine = SyncEngine(env)
+            com.xlollx.songport.data.ConfigBackup.import(env, com.xlollx.songport.data.ConfigBackup.read(text))
+        }
+        save(target = null); run()
+        val march = com.xlollx.songport.data.ConfigBackup.export(env, "test")
+        restored(march)
+        src.descriptions["p"] = "Songs for April"
+        assertEquals(0, said(run()))
+        assertEquals("Songs for April$signature", there())
+        restored(march)
+        src.descriptions["p"] = "Songs for May"
+        assertEquals("the file says March, the playlist April", 1, said(run()))
+        assertEquals("Songs for April$signature", there())
+        // As 2.5.0 would write the file: nothing of what was written.
+        dst.descriptions[env.store.job("j")!!.target.playlistId!!] = "Songs for March$signature"
+        restored(march.replace("\"descriptions\"", "\"unknownToIt\""))
+        assertEquals(1, said(run()))
+        assertEquals("Songs for March$signature", there())
+    }
 }

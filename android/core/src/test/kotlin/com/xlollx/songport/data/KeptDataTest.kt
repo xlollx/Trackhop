@@ -98,13 +98,16 @@ class KeptDataTest {
         "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
         // The songs a sync holds for the user's own files: without them the next device could take one off once its file is gone.
         "ownFiles" to JOINED,
+        // What each sync wrote as its target's description: without it Trackhop's own text would pass for a person's, and be followed no more.
+        // What is here stays before the file's: it is the later one. An older file's text no longer matches the target's, and the sync stops there: nothing of a person's is replaced.
+        "descriptions" to JOINED,
         "ownFilesRemovals" to AGAIN, // never in the state itself: each file's own, beside its syncs (OwnFilesTest)
         "ownFilesTold" to AGAIN, // that a sync leaves the files out is said once more on the new device
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
     )
 
     private fun fullState() = StoreData(
-        jobs = listOf(SyncJob("j", "A sync", PlaylistRef("csv", "a", "a"), PlaylistRef("csv", "b", "b"), scheduledOn = "x")),
+        jobs = listOf(SyncJob("j", "A sync", PlaylistRef("csv", "a", "a"), PlaylistRef("csv", "b", "b"), scheduledOn = "x", followDescription = true)),
         reports = listOf(SyncReport("r", "j", "A sync", 1, 1)), droppedAdded = 3,
         matchCache = mapOf("a:1>b" to "x"), autoMatches = mapOf("a:1>b" to "1|x"), matchUsed = mapOf("a:1>b" to 1),
         missCache = mapOf("a:2>b" to 1L), missRevision = 1, serverMissRevision = 1, presentUnlisted = mapOf("p" to 1L), keptOnRemoval = mapOf("k" to 1L),
@@ -120,6 +123,7 @@ class KeptDataTest {
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
         signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
         dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
+        descriptions = mapOf("j" to com.xlollx.songport.sync.DescriptionFollow.State("csv|b", "csv|a", "A text", "A text", "A text")),
         ownFiles = mapOf("j" to setOf("x")), ownFilesTold = setOf("j"), ownFilesRemovals = mapOf("j" to com.xlollx.songport.sync.OwnFiles.Removes(mirror = true)),
     )
 
@@ -156,6 +160,7 @@ class KeptDataTest {
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
         "playHistory" to FILE,
+        "edition" to FILE, "media" to FILE, // which of the tracks that are the same recording is taken, for the syncs that say nothing themselves
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
         "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
@@ -186,6 +191,7 @@ class KeptDataTest {
         "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
         "musicChats" to ("""[{"channel":"c1"}]""" to """[{"channel":"c2"}]"""),
         "watched" to ("""[{"provider":"deezer","playlistId":"1","name":"A"}]""" to """[{"provider":"deezer","playlistId":"2","name":"B"}]"""),
+        "edition" to ("\"deluxe\"" to "\"original\""), "media" to ("\"video\"" to "\"song\""),
         "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
         "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
