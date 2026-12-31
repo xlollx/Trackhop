@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The whole app (app-intera) on a fresh simulator, on a Mac, against the made-up TIDAL: intera.sh <folder for pictures and logs>
-# PART: "app" for the app's own tests, "ways" for the sign-ins, "real" for the sign-ins and a look at the real sites; none: the first two.
+# PART: "app" for the app's own tests, "ways" for the sign-ins, "real" for the sign-ins and a look at the real sites; "tour" for the newer pages alone; none: the first two.
 # Before: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
 set -euo pipefail
 OUT=${1:?folder}; mkdir -p "$OUT/shots"; OUT=$(cd "$OUT" && pwd)
@@ -53,7 +53,7 @@ END=0
 # A list in the folder the app has in Files, where a person would put it.
 xcrun simctl install "$PHONE" build/xcode-intera/Build/Products/Release-iphonesimulator/Trackhop.app && cp prove/songs.csv "$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Documents/From the phone.csv" || echo "no list in Files"
 case "${PART:-}" in ways|real) ways; exit $END;; esac
-TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -skip-testing:TrackhopUITests/PhoneUITests -resultBundlePath "$OUT/whole.xcresult" > "$OUT/whole.log" 2>&1 || END=1
+TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" $([ "${PART:-}" = tour ] && echo -only-testing:TrackhopUITests/WholeUITests/test1SignInToTidal || echo -skip-testing:TrackhopUITests/PhoneUITests) -resultBundlePath "$OUT/whole.xcresult" > "$OUT/whole.log" 2>&1 || END=1
 grep -E "error:|Test [Cc]ase|\*\* " "$OUT/whole.log" | sort -u | head -40 || true
 # A sync of minutes, on the same phone, signed in by the tests above: 900 songs of a list, on a service that takes its time.
 xcrun simctl terminate "$PHONE" com.xlollx.trackhop.whole 2>/dev/null || true
@@ -68,10 +68,12 @@ s.setdefault("settings", {})["appLock"] = False
 json.dump(s, open(d + "/store.json", "w"))
 print("sign-ins in the app's folder:", os.path.exists(d + "/tokens.json"))
 PY
-TEST_RUNNER_LONG=1 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WholeUITests/testLongSync > "$OUT/long.log" 2>&1 || END=1
-grep -E "error:|Test [Cc]ase|\*\* " "$OUT/long.log" | sort -u | head -20 || true
+[ "${PART:-}" = tour ] || TEST_RUNNER_LONG=1 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WholeUITests/testLongSync > "$OUT/long.log" 2>&1 || END=1
+[ "${PART:-}" = tour ] || grep -E "error:|Test [Cc]ase|\*\* " "$OUT/long.log" | sort -u | head -20 || true
 # The newer pages one after the other, on the same phone, with something to show on each (prove/giro.py).
 xcrun simctl terminate "$PHONE" com.xlollx.trackhop.whole 2>/dev/null || true
+# Xcode puts the app on the phone again for every run of tests, and its folder goes to another address with it: asked again.
+DATA="$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Library/Application Support/Trackhop"
 python3 prove/giro.py "$DATA" || END=1
 TEST_RUNNER_TOUR="$DATA" TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WholeUITests/testTour > "$OUT/tour.log" 2>&1 || END=1
 grep -E "error:|Test [Cc]ase|\*\* |^TOUR " "$OUT/tour.log" | awk '!s[$0]++' | cut -c1-300 | head -60 || true
@@ -80,6 +82,7 @@ import collections, re, sys
 n = collections.Counter(re.findall(r"slow(?:%20|\+|%2520)song(?:%20|\+|%2520)(\d+)", open(sys.argv[1]).read().lower()))
 print("%d songs searched, %d of them more than once" % (len(n), sum(1 for v in n.values() if v > 1)))
 PY
+[ "${PART:-}" != tour ] || exit $END
 [ "${PART:-}" = app ] || ways
 xcrun simctl spawn "$PHONE" log show --last 30m --style compact --predicate 'process == "Trackhop" AND eventMessage CONTAINS "Trackhop:"' > "$OUT/said.txt" 2>/dev/null || true
 grep -m3 "nothing to unlock" "$OUT/said.txt" || true

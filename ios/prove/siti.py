@@ -3,6 +3,7 @@ and just enough of each one's answers for the check that follows. Nobody's accou
 import base64, json, threading, time
 
 b64 = lambda s: base64.urlsafe_b64encode(s.encode()).decode().rstrip("=")
+def of(host, site): return host == site or host.endswith("." + site)
 def jwt(**claims): return "%s.%s.%s" % (b64('{"alg":"ES256","typ":"JWT"}'), b64(json.dumps(claims)), "made-up-signature")
 def hex3(s): return "".join("%03x" % ord(c) for c in s)
 def key(v): return hex3('function decodeFromHex(str) {var str    = "%s";var returnVal = "";return returnVal;}' % hex3(v))
@@ -98,8 +99,8 @@ def api(h, host, path, q, raw):
         return ok("<html><script>var v=\"1.2.75.312.g5c3ea2d9\";</script></html>", kind="text/html")
     if host == "clienttoken.spotify.com": return ok({"response_type": "RESPONSE_GRANTED_TOKEN_RESPONSE", "granted_token": {"token": "CT-1", "expires_after_seconds": 1209600, "refresh_after_seconds": 1209600}})
     if host == "www.spotify.com": return ok({"profile": {"username": "spuser", "name": "sp tester"}})
-    if host.endswith("spotify.com"): return ok({"data": {"me": {"profile": {"username": "spuser", "name": "sp tester"}, "libraryV3": {"__typename": "LibraryPage", "totalCount": 0, "items": []}}}})
-    if host.endswith("soundcloud.com"):
+    if of(host, "spotify.com"): return ok({"data": {"me": {"profile": {"username": "spuser", "name": "sp tester"}, "libraryV3": {"__typename": "LibraryPage", "totalCount": 0, "items": []}}}})
+    if of(host, "soundcloud.com"):
         if host == "soundcloud.com": return ok('<script crossorigin src="https://a-v2.sndcdn.com/assets/0-abc.js"></script>', kind="text/html")
         if path == "/me" and SC in auth: return ok({"id": 7, "username": "sc tester", "likes_count": 1})
         if "collection" in path or path.startswith("/users/"): return ok({"collection": []})
@@ -110,16 +111,16 @@ def api(h, host, path, q, raw):
     if host == "www.tunefind.com": return ok({"authenticated": "tf_session=madeup" in cookie, "userName": "tf tester"} if path == "/api-request/me" else {"tabs": {}})
     if host == "www.liveone.com": return ok('<script src="https://cdn.liveone.com/s=4.0.1426/js/concat.js"></script><a href="/x?av=8.4.0.1426">', kind="text/html")
     if host == "cdn.liveone.com": return ok('x={client:1,tokenClientId:45,K:"%s",z:2,OAUTH_K:"%s"};' % (key("sign-key"), key("oauth-key-123")), kind="text/javascript")
-    if host.endswith("liveone.com") or host.endswith("slacker.com"):
+    if of(host, "liveone.com") or of(host, "slacker.com"):
         if "<" not in raw and "refresh_token" in raw: return ok({"access_token": jwt(accountId=77), "refresh_token": LIVE, "accountId": "77"})
         return ok({"content": []}) if "/presets/" in path else ok("<Session><WSToken>ws-made-up</WSToken></Session>", kind="text/xml")
-    if host.endswith("gaana.com"):
+    if of(host, "gaana.com"):
         if q.get("token") != GAANA: return ok({"msg": "Login Needed!", "user_token_status": 0})
         return ok({"playlist": [], "user_token_status": 1, "username": "ga tester", "user_data": {"username": "ga tester"}})
     if host == "www.qobuz.com":
         if h.headers.get("X-User-Auth-Token") != QOBUZ: return ok({"status": "error", "code": 401, "message": "User authentication is required."}, 401)
         return ok({"user": {"id": 5, "login": "qo tester"}, "playlists": {"offset": 0, "limit": 50, "total": 0, "items": []}})
-    if host.endswith("anghami.com"): return ok({"status": "ok", "sections": [{"type": "playlist", "data": []}]} if SID in __import__("urllib.parse").parse.unquote(h.path) else {"error": {"code": "111", "message": "Please login again", "logoff": "true"}})
+    if of(host, "anghami.com"): return ok({"status": "ok", "sections": [{"type": "playlist", "data": []}]} if SID in __import__("urllib.parse").parse.unquote(h.path) else {"error": {"code": "111", "message": "Please login again", "logoff": "true"}})
     if host.startswith("music.amazon."): return ok('<script>amznMusic.appConfig = {"accessToken":"Atna|tok","customerId":"A1","customerName":"az tester","marketplaceId":"APJ6JRA9NG5V4","deviceId":"137","deviceType":"A16","csrf":{"token":"t=","ts":"1","rnd":"2"}};</script>', kind="text/html")
     if host.endswith(".music.amazon.it"): return ok({"data": {"user": {"playlists": {"edges": [], "pageInfo": {"hasNextPage": False}}}}})
     return None
