@@ -151,6 +151,41 @@ object PlaylistOps {
         return tracks.sortedWith(cmp)
     }
 
+    /** Whether [t] has what an order goes by. */
+    fun has(t: Track, by: PlaylistOrder.By): Boolean = when (by) {
+        PlaylistOrder.By.TITLE -> t.title.isNotBlank()
+        PlaylistOrder.By.ARTIST -> !t.artists.firstOrNull().isNullOrBlank()
+        PlaylistOrder.By.ALBUM -> t.album.isNotBlank()
+        PlaylistOrder.By.ADDED -> t.addedAt > 0
+        PlaylistOrder.By.YEAR -> t.year > 0
+        PlaylistOrder.By.TEMPO -> t.bpm > 0
+        PlaylistOrder.By.SHUFFLE -> true
+    }
+
+    /**
+     * [tracks] in the order the person picked for the playlist itself ([PlaylistOrder]). [backwards] turns the order
+     * round (Z first, the newest first), not what is inside it: an album keeps its songs as they were. The songs
+     * without a year, a date... go last either way; songs alike keep their order.
+     */
+    fun order(tracks: List<Track>, by: PlaylistOrder.By, backwards: Boolean, locale: Locale = Locale.getDefault()): List<Track> {
+        val c = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
+        val title = Comparator<Track> { a, b -> c.compare(a.title, b.title) }
+        val artist = Comparator<Track> { a, b -> c.compare(a.artists.firstOrNull().orEmpty(), b.artists.firstOrNull().orEmpty()) }
+        val album = Comparator<Track> { a, b -> c.compare(a.album, b.album) }
+        val (first, inside) = when (by) {
+            PlaylistOrder.By.TITLE -> title to artist
+            PlaylistOrder.By.ARTIST -> artist to album.then(title)
+            PlaylistOrder.By.ALBUM -> album to artist
+            PlaylistOrder.By.YEAR -> compareBy<Track> { it.year } to artist.then(album)
+            PlaylistOrder.By.ADDED -> compareBy<Track> { it.addedAt } to null
+            PlaylistOrder.By.TEMPO -> compareBy<Track> { it.bpm } to null
+            PlaylistOrder.By.SHUFFLE -> return tracks
+        }
+        val round = if (backwards) first.reversed() else first
+        val (known, unknown) = tracks.partition { has(it, by) }
+        return known.sortedWith(if (inside == null) round else round.then(inside)) + unknown
+    }
+
     fun sort(tracks: List<Track>, key: SortKey, locale: Locale = Locale.getDefault()): List<Track> {
         val c = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
         fun cmp(a: String, b: String) = c.compare(a, b)

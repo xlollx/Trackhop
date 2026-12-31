@@ -201,6 +201,12 @@ interface MusicProvider {
     val reorderWritesWhole: Boolean get() = false
     /** With [reorderWritesWhole]: whether that holds for a playlist listed as [current] (else each song is moved, or the connector itself keeps what the listing lacks). */
     fun orderDropsUnlisted(current: List<Track>): Boolean = reorderWritesWhole
+    /**
+     * With [reorderWritesWhole]: the one call carries the order alone (Deezer, iBroadcast), on a playlist that keeps
+     * the songs it has: the service is not asked to put songs in or take them out. Where this is false the call is the
+     * playlist written again, and a tool does not do that only to change its order (sync/PlaylistOrder).
+     */
+    val ordersAlone: Boolean get() = false
     /** True where every move takes a good part of a daily limit (YouTube, 50 units each): a tool then leaves its tracks at the end, and says so. */
     val movesCostQuota: Boolean get() = false
     /** [current] as the playlist lists it now, [ordered] the same tracks in the wanted order (ids and item ids as listed). */

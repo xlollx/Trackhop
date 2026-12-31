@@ -129,6 +129,8 @@ data class Track(
     @kotlinx.serialization.Transient val discNo: Int = 0,
     /** Whose album it is, where the service says ("" = not said): on a compilation another name than [artists]. As [trackNo]. */
     @kotlinx.serialization.Transient val albumArtist: String = "",
+    /** Beats per minute, where the service's own listing says (TIDAL); 0 = not said. Only to put a playlist in order ([com.xlollx.songport.sync.PlaylistOrder]): never saved. */
+    @kotlinx.serialization.Transient val bpm: Double = 0.0,
 ) {
     /** The artists as one line: the file's own [artistCredit] while it names [artists], otherwise their names joined with ", ". */
     val artistLine: String get() = artistCredit?.takeIf { lettersOf(it) == artists.joinToString("") { a -> lettersOf(a) } } ?: artists.joinToString(", ")

@@ -53,6 +53,16 @@ class ReorderTest {
         assertEquals(current.toSet(), result.toSet())
     }
 
+    /** Spotify lists a song that is in the playlist twice under one id: its copies are moved too, not left where they were. */
+    @Test fun copiesOfOneKeyMoveToo() {
+        for (desired in listOf(listOf("a", "a", "b", "c"), listOf("c", "b", "a", "a"), listOf("b", "a", "c", "a"))) {
+            val current = listOf("a", "c", "a", "b")
+            assertEquals(desired, applyMoves(current, Reorder.moves(current, desired)))
+        }
+        // One copy less in the wanted order: the second stays in the playlist.
+        assertEquals(listOf("a", "a", "b", "c"), applyMoves(listOf("a", "c", "a", "b"), Reorder.moves(listOf("a", "c", "a", "b"), listOf("a", "b", "c"))).sorted())
+    }
+
     @Test fun oneMoveForOneDisplacedItem() {
         val current = listOf("a", "b", "c", "d")
         val desired = listOf("a", "c", "d", "b")

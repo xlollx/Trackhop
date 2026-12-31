@@ -228,7 +228,7 @@ object LibraryTools {
      * [block], which writes to [playlistId], once nothing else of Trackhop does: neither this tool nor a sync, here or
      * on the devices that agree through the server.
      */
-    private suspend fun <T> writing(ctx: Env, provider: MusicProvider, playlistId: String, onProgress: (Progress) -> Unit, block: suspend () -> T): T {
+    internal suspend fun <T> writing(ctx: Env, provider: MusicProvider, playlistId: String, onProgress: (Progress) -> Unit, block: suspend () -> T): T {
         val lock = toolLock(ctx, provider, playlistId)
         val keys = listOfNotNull(TargetLocks.key(com.xlollx.songport.model.PlaylistRef(provider.id, playlistId)))
         if (lock.isLocked || TargetLocks.busyHere(keys)) onProgress(Progress(Progress.Step.HELD))

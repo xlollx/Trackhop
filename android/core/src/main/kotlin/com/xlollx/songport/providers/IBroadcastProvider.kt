@@ -49,6 +49,7 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
     override val beta = true
     override val canReorder: Boolean get() = true
     override val reorderWritesWhole: Boolean get() = true
+    override val ordersAlone: Boolean get() = true
     override val canSetVisibility: Boolean get() = true
 
     override val setupGuide = SetupGuide(

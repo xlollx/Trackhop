@@ -372,6 +372,7 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
     /** Deezer takes the whole order in one call. */
     override val canReorder: Boolean get() = true
     override val reorderWritesWhole: Boolean get() = true
+    override val ordersAlone: Boolean get() = true
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         dz(ctx, "POST", "/playlist/$playlistId/tracks", mapOf("order" to ordered.joinToString(",") { it.id }))
     }

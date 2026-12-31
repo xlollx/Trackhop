@@ -37,7 +37,12 @@ object RunCopies {
         val whole: Boolean = true,
         /** For the liked songs and the like: the account they were read from. */
         val account: String = "",
-    )
+    ) {
+        /** Not a sync's: made before the playlist was put in order ([PlaylistOrder]). */
+        val ofOrder: Boolean get() = run.startsWith(ORDER)
+    }
+
+    private const val ORDER = "order-"
 
     /** What a row asks for, kept beside the songs so that nothing has to read them. */
     @Serializable
@@ -75,14 +80,39 @@ object RunCopies {
         }
     }
 
-    private fun write(env: Env, head: Head, copy: Copy, tracks: List<Track>) {
+    /**
+     * Before the playlist is put in order ([PlaylistOrder]): written before it answers, and an error when it cannot be,
+     * since Undo goes by it. One is kept also with the copies before syncs turned off: the person asked for this change
+     * themselves. The files of the person's own in it stay named: they have a place too.
+     */
+    internal fun beforeOrder(env: Env, p: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis()): Copy {
+        PlaylistHistory.settle()
+        val copy = Copy(ORDER + java.util.UUID.randomUUID(), now, tracks.size)
+        return synchronized(PlaylistHistory.lock(env)) { write(env, Head(p.id, playlistId, name.ifBlank { playlistId }, p.label(env)), copy, tracks) { it.id.isNotBlank() } }
+    }
+
+    /** The copy of [run] is of no more use; the others stay. */
+    internal fun drop(env: Env, provider: String, playlistId: String, run: String) {
+        PlaylistHistory.settle()
+        synchronized(PlaylistHistory.lock(env)) {
+            val key = PlaylistHistory.key(provider, playlistId)
+            val head = read(headFile(env, key)) ?: return
+            val left = head.copies.filter { it.run != run }
+            if (left.size == head.copies.size) return
+            if (left.isEmpty()) { bodyFile(env, key).delete(); headFile(env, key).delete(); return }
+            // Its songs go with the next copy written: they are only read by the lines that name them.
+            AtomicFiles.write(headFile(env, key), json.encodeToString(Head.serializer(), head.copy(copies = left)))
+        }
+    }
+
+    private fun write(env: Env, head: Head, copy: Copy, tracks: List<Track>, which: (Track) -> Boolean = PlaylistHistory::listed): Copy {
         val key = PlaylistHistory.key(head.provider, head.playlistId)
         val old = read(headFile(env, key))?.copies.orEmpty()
         val lists = old.filter { it.whole }.associate { it.at to it }
         val kept = PlaylistHistory.readBody(bodyFile(env, key))?.let { runCatching { PlaylistHistory.decode(it) }.getOrNull() }.orEmpty().filter { it.first in lists }
         // Two runs in one instant, or a clock set back: the order is that of the runs.
         val now = copy.copy(at = maxOf(copy.at, (old.maxOfOrNull { it.at } ?: 0) + 1))
-        val songs = tracks.filter(PlaylistHistory::listed).map(PlaylistHistory::kept)
+        val songs = tracks.filter(which).map(PlaylistHistory::kept)
         val there = kept.mapTo(HashSet()) { it.first }
         val copies = (old.filter { !it.whole || it.at in there } + now).takeLast(keep(env).coerceAtLeast(1))
         val ats = copies.mapTo(HashSet()) { it.at }
@@ -92,6 +122,7 @@ object RunCopies {
         else AtomicFiles.write(bodyFile(env, key), PlaylistHistory.gzip(json.encodeToString(PlaylistHistory.Body.serializer(), PlaylistHistory.encode(body))))
         AtomicFiles.write(headFile(env, key), json.encodeToString(Head.serializer(), head.copy(copies = copies)))
         shrink(env, key)
+        return now
     }
 
     /** Past the room there is, the playlists whose last copy is the oldest lose theirs; [last], just written, stays. */

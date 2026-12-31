@@ -9,14 +9,16 @@ object Reorder {
      * Moves "take the item at [from], put it at [to]" (remove, then insert at that index), to apply
      * one after another, each on the list as the previous one left it. The longest run of items
      * already in the right relative order stays put; only the others move, each to just after its
-     * predecessor in [desired]. Keys missing on either side are left alone.
+     * predecessor in [desired]. Keys missing on either side are left alone; of a key that is there more than
+     * once (a song twice in a Spotify playlist) the first is the first, the second the second.
      */
     fun moves(current: List<String>, desired: List<String>): List<Pair<Int, Int>> {
+        val listed = numbered(current)
         val pos = HashMap<String, Int>()
-        current.forEachIndexed { i, k -> pos.putIfAbsent(k, i) }
-        val seq = desired.filter { it in pos }.distinct()
+        listed.forEachIndexed { i, k -> pos[k] = i }
+        val seq = numbered(desired).filter { it in pos }
         val fixed = longestIncreasing(seq.map { pos.getValue(it) }).map { seq[it] }.toHashSet()
-        val cur = current.toMutableList()
+        val cur = listed.toMutableList()
         val out = ArrayList<Pair<Int, Int>>()
         for ((k, key) in seq.withIndex()) {
             if (key in fixed) continue
@@ -27,6 +29,12 @@ object Reorder {
             if (from != to) out += from to to
         }
         return out
+    }
+
+    /** [keys] with every copy of one told apart: the first stays as it is, the others get their number. */
+    fun numbered(keys: List<String>): List<String> {
+        val seen = HashMap<String, Int>()
+        return keys.map { k -> val n = seen.merge(k, 1, Int::plus)!!; if (n == 1) k else "$k\u0000$n" }
     }
 
     /**

@@ -22,8 +22,8 @@ import kotlinx.coroutines.withContext
  * written ([WholeListing]): a playlist not read whole is not touched.
  */
 object TimeMachine {
-    /** Where a version comes from: seen by a sync, a copy before a big sync, a backup in Files, the copy made just before a sync changed the playlist. */
-    enum class From { SEEN, COPY, BACKUP, RUN }
+    /** Where a version comes from: seen by a sync, a copy before a big sync, a backup in Files, the copy made just before a sync changed the playlist, the one made before it was put in order. */
+    enum class From { SEEN, COPY, BACKUP, RUN, ORDER }
 
     /** The playlist at [at]; [came] and [went]: how many songs differ from the version before it. */
     class Moment internal constructor(
@@ -43,7 +43,7 @@ object TimeMachine {
         DestinationCopies.list(env).filter { it.provider == provider.id }.forEach { s ->
             DestinationCopies.load(env, s.id)?.parts?.firstOrNull { it.id == playlistId }?.let { all += Moment(s.takenAt, From.COPY, it.tracks.filterNot { t -> PlaylistHistory.ownFile(t.id) }) }
         }
-        RunCopies.lists(env, provider.id, playlistId).forEach { (c, songs) -> all += Moment(c.at, From.RUN, songs, account = c.account) }
+        RunCopies.lists(env, provider.id, playlistId).forEach { (c, songs) -> all += Moment(c.at, of(c), songs, account = c.account) }
         backups(env, provider, name).forEach { (at, songs) -> all += Moment(at, From.BACKUP, songs) }
         val out = ArrayList<Moment>()
         val names = SongSet.Names()
@@ -66,7 +66,9 @@ object TimeMachine {
     fun moment(env: Env, provider: MusicProvider, playlistId: String, name: String, id: String): Moment? =
         moments(env, provider, playlistId, name).firstOrNull { it.id == id }
             // The copy a run made: not among them where it is the same as the version before it.
-            ?: RunCopies.lists(env, provider.id, playlistId).firstOrNull { (c, _) -> "r${c.at}" == id }?.let { (c, songs) -> Moment(c.at, From.RUN, songs, account = c.account) }
+            ?: RunCopies.lists(env, provider.id, playlistId).map { (c, songs) -> Moment(c.at, of(c), songs, account = c.account) }.firstOrNull { it.id == id }
+
+    private fun of(c: RunCopies.Copy) = if (c.ofOrder) From.ORDER else From.RUN
 
     // ------------------------------------------------------------------ the way back
 

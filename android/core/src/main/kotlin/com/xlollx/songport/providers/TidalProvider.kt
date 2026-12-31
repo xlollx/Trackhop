@@ -158,6 +158,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
             isrc = a["isrc"].str,
             itemId = itemId,
             explicit = a["explicit"].bool,
+            bpm = a["bpm"].str?.toDoubleOrNull() ?: 0.0,
             // What the track allows (STREAM, DJ, STEM): without STREAM it is listed but does not play.
             // Its usage rules say it when they came ([listing]), the older availability otherwise. No word: it plays.
             available = streamable(a["usageRules"]) ?: a["availability"].takeUnless { it.isNullish }?.let { Unplayable.tidalStreamable(it.arr.mapNotNull { v -> v.str }) },

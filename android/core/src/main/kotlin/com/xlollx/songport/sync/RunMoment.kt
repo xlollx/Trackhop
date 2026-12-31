@@ -98,7 +98,7 @@ object AfterPutBack {
         }
     }
 
-    private fun whole(d: StoreData, j: SyncJob): List<SyncJob> =
+    internal fun whole(d: StoreData, j: SyncJob): List<SyncJob> =
         SharedGroups.sharedSide(j)?.let { Nway.jobsOf(d, it) } ?: d.jobs.filter { it.id == j.id || it.id == j.linkedJobId }
 
     /** Turns [syncs] off, those with a schedule: they start again when the person turns them on. Answers the ids turned off. */
