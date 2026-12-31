@@ -152,7 +152,7 @@ internal object Scopes {
         "POST /updates/check" to FULL, "POST /updates/now" to FULL, "PUT /updates/updater" to FULL, "DELETE /updates/updater" to FULL,
         "POST /groups" to FULL, "DELETE /groups/{}" to FULL, "POST /groups/{}/key" to FULL, "POST /groups/{}/items" to FULL,
         "POST /services/{}/playlists/{}/follow" to FULL, "DELETE /services/{}/playlists/{}/follow" to FULL,
-        "POST /shared" to FULL, "DELETE /shared/{}" to FULL, "POST /locks" to FULL, "PUT /locks/{}" to FULL, "DELETE /locks/{}" to FULL,
+        "POST /shared" to FULL, "GET /shared/{}" to FULL, "PUT /shared/{}/chat" to FULL, "DELETE /shared/{}" to FULL, "POST /locks" to FULL, "PUT /locks/{}" to FULL, "DELETE /locks/{}" to FULL,
         "POST /plugins/find" to FULL, "POST /plugins/address" to FULL, "POST /plugins/install" to FULL, "POST /plugins/refresh" to FULL, "POST /plugins/{}" to FULL, "DELETE /plugins/{}" to FULL,
         "POST /community/draft" to FULL, "POST /community/send" to FULL, "DELETE /community/{}" to FULL,
         "PATCH /token" to FULL, "PATCH /oauth/grants/{}" to FULL, "DELETE /oauth/grants/{}" to FULL, "DELETE /oauth/grants" to FULL,

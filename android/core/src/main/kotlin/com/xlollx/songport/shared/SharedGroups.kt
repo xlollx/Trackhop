@@ -420,7 +420,11 @@ object SharedGroups {
             env.log("shared", "${group.name}: the channel moved to ${moved.folderName}, as a curator said")
             return@synchronized runCatching { refresh(env, moved, write, moves - 1) }.getOrElse { state }
         }
-        if (write) state = publish(env, group, state, transport)
+        if (write) {
+            // What was read is kept first: sending may take a while (a server that asks to go slower), and its progress is saved as it goes.
+            save(env, group.id, state)
+            state = publish(env, group, state, transport)
+        }
         save(env, group.id, state)
         // One line per read: the channel, how much came in, the last event, and what was set aside
         // (events a member had no right to write, or dated ahead of this clock).
@@ -483,7 +487,11 @@ object SharedGroups {
         val card = state.members.firstOrNull { it.member == me.id }
         runCatching {
             NtfyTransport(env, group.id, group.folder, SharedTransports.groupKey(env, group)!!, oldTokens.extra[SharedTransports.NTFY_AUTH]).announce(card!!, move)
-        }.onFailure { env.log("shared", "${group.name}: the move not said on the old server: ${it.message?.take(120)}") }
+        }.onFailure {
+            env.log("shared", "${group.name}: the move not said on the old server: ${it.message?.take(120)}")
+            // Its day's messages used up: said by the next syncs. The sign-in to a protected one is gone with the move.
+            if (it is NtfyServer.LimitReached && SharedTransports.NTFY_AUTH !in oldTokens.extra) NtfyTransport.sayLater(env, group.id, group.folder, move)
+        }
         env.log("shared", "${group.name}: the channel moved to ${moved.folderName}")
         return moved
     }
@@ -756,7 +764,9 @@ object SharedGroups {
             else -> emptyMap()
         }
         try {
-            return start(env, group, me, GroupState(roster = roster), local, secret)
+            // A collection's playlist on an ntfy channel: its list has just gone through the same server, and its
+            // first sync brings its songs. A message for the empty playlist would only use up the day's allowance.
+            return start(env, group, me, GroupState(roster = roster), local, secret, quiet = collectionId.isNotEmpty() && transport == Invite.NTFY)
         } catch (e: Exception) {
             if (transport == Invite.SERVER) runCatching { ServerGroupTransport.deleteMailbox(env, folder, id) }
             throw e
@@ -792,12 +802,12 @@ object SharedGroups {
     }
 
     /** [local] null: a collection's list of playlists, a group with no playlist and no syncs, kept by its collection (see [Collections]). */
-    private fun start(env: Env, first: SharedGroup, me: Identity, state: GroupState, local: PlaylistRef?, extra: Map<String, String>): SharedGroup {
+    private fun start(env: Env, first: SharedGroup, me: Identity, state: GroupState, local: PlaylistRef?, extra: Map<String, String>, quiet: Boolean = false): SharedGroup {
         env.tokens.set(tokenKey(first.id), Tokens(accessToken = B64.encode(me.seed), userId = me.id, extra = extra))
         synchronized(lockOf(first.id)) { save(env, first.id, state) }
         joining.remove(first.id)
         try {
-            refresh(env, first)
+            if (!quiet) refresh(env, first)
         } catch (e: Exception) {
             joining.remove(first.id)
             forget(env, first)
@@ -978,12 +988,21 @@ object SharedGroups {
     /** What came and what left together, at [at]. [first]: the songs the playlist began with, as their number. */
     class Change(val at: Long, val came: List<Track>, val went: List<Track>, val first: Int = 0)
 
+    /** Moments this near are one change: a sync gives each song of a block its own (see [change]), and may take a while between blocks. */
+    private const val TOGETHER_MS = 60_000L
+
     /** [history] for a playlist one person changes and the others follow: nobody is named, and what a sync brought is one. */
     fun changes(s: GroupState): List<Change> {
         val start = s.events.minOfOrNull { it.at }
-        return history(s).groupBy { it.at }.map { (at, all) ->
+        val together = ArrayList<MutableList<SharedEvent>>()
+        for (e in history(s)) {
+            if (together.isNotEmpty() && together.last().last().at - e.at <= TOGETHER_MS) together.last() += e else together += mutableListOf(e)
+        }
+        return together.map { all ->
             val (came, went) = all.partition { it.adds }
-            if (at == start) Change(at, emptyList(), went.map { it.track() }, came.size) else Change(at, came.map { it.track() }, went.map { it.track() })
+            // The first of them comes first, as the list has them.
+            val songs = came.reversed().map { it.track() }
+            if (all.last().at == start) Change(all[0].at, emptyList(), went.map { it.track() }, came.size) else Change(all[0].at, songs, went.map { it.track() })
         }
     }
 }

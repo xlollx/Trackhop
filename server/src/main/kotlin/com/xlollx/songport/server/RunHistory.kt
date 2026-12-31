@@ -15,6 +15,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
+import java.lang.ref.WeakReference
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -200,10 +201,15 @@ class RunHistory internal constructor(
         private const val VERSION = 1
 
         private val open = ConcurrentHashMap<String, RunHistory>()
+        /** Whose folder it is now. Weak: a history kept here must not keep all a person has in memory once they are closed ([MultiUser]). */
+        private val asked = ConcurrentHashMap<String, WeakReference<ServerEnv>>()
 
         /** [env]'s history: one per data folder, so each person's on a shared server. */
-        fun of(env: ServerEnv): RunHistory = open.computeIfAbsent(env.dataDir.absolutePath) {
-            RunHistory(File(env.dataDir, FILE), seed = { env.store.data.reports }, log = { env.log("history", it) })
+        fun of(env: ServerEnv): RunHistory {
+            val folder = env.dataDir.absolutePath
+            if (asked[folder]?.get() !== env) asked[folder] = WeakReference(env)
+            fun now() = asked[folder]?.get()
+            return open.computeIfAbsent(folder) { RunHistory(File(env.dataDir, FILE), seed = { now()?.store?.data?.reports.orEmpty() }, log = { now()?.log("history", it) }) }
         }
 
         /**

@@ -247,9 +247,12 @@ internal class CliParity(private val c: CliCommands) {
             Cli.Cmd("venues", "Discover", listOf("venues [--nights]", "venues find <name> [--country IT]", "venues follow <id> <name>", "venues unfollow <id>"), "the venues you follow and their coming nights",
                 "find gives each venue's id; follow and unfollow take it.", listOf("find", "follow", "unfollow")),
             Cli.Cmd("diary", "Discover", listOf("diary [--setlistfm-user NAME] [--refresh]", "diary import <file.csv>"), "your concert diary: the concerts you went to, from setlist.fm and from a CSV file of yours (columns date and artist; venue, city, country, tour if there)", subs = listOf("import")),
-            Cli.Cmd("shared", "Shared playlists", listOf("shared", "shared join <link> <service> [--name NAME]", "shared leave <group>"), "shared playlists this Trackhop is in as a member",
-                "join takes the invite link a member sent (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's\n" +
-                    "needs the phone) and keeps the group in a new playlist on <service>.", listOf("join", "leave")),
+            Cli.Cmd("shared", "Shared playlists", listOf("shared", "shared create <name> <service> [--playlist ID] [--name NAME] [--folder PATH | --ntfy SERVER | --here]", "shared show <group>", "shared chat <group> <chat>", "shared join <link> <service> [--name NAME]", "shared leave <group>"), "shared playlists this Trackhop is in as a member",
+                "create makes one of a playlist of yours (none: a new, empty one) and prints its invite. It meets on an encrypted\n" +
+                    "ntfy.sh channel, with nothing to set up; --ntfy takes another ntfy server, --folder a folder the others see too,\n" +
+                    "--here this Trackhop server. show prints the invite again, chat lets a Telegram chat (trackhop chats) feed it.\n" +
+                    "join takes the invite link a member sent and keeps the group in a new playlist on <service>. --name is yours, as\n" +
+                    "the others see it.", listOf("create", "show", "chat", "join", "leave")),
             Cli.Cmd("edit-many", "Syncs", listOf("edit-many <sync>... [--use-schedule NAME | --every MINUTES] [--at HH:MM] [--label NAME|none] [--changes add|mirror] [--ratings off|own|all]\n                [--keep-order|--no-keep-order] [--follows|--no-follows] [--strictness loose|normal|strict] [--explicit either|explicit|clean]\n                [--same-album|--no-same-album] [--studio-only|--no-studio-only] [--artist-names-differ|--no-artist-names-differ] [--on|--off]"),
                 "change several syncs at once: their schedule, label, removals, star ratings, order and matching rules",
                 "Both halves of a two-way pair, and all of a multi sync, follow. --changes leaves two-way syncs and archives as they are.\n" +
@@ -261,8 +264,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("placing", "look", "seen", "song", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new") + CliProfiles.valued
-        val flags: Set<String> = setOf("updates", "removals", "copies", "no-updates", "sent", "rest", "by-name", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore", "nearest") + CliProfiles.flags
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "folder", "ntfy", "new", "placing", "look", "seen", "song") + CliProfiles.valued
+        val flags: Set<String> = setOf("rest", "removals", "copies", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "here", "again", "pause", "restore", "folders", "updates", "no-updates", "sent", "by-name", "nearest") + CliProfiles.flags
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -1538,13 +1541,34 @@ internal class CliParity(private val c: CliCommands) {
         val r: JsonElement = when (p.firstOrNull()) {
             null -> api.get("shared")
             "join" -> { if (p.size < 3) throw Cli.Failure(2, "usage: trackhop shared join <link> <service> [--name NAME]"); api.post("shared", buildJsonObject { put("link", p[1]); put("service", c.service(p[2]).s("id")); o.value("name")?.let { put("name", it) } }) }
+            "create" -> {
+                if (p.size < 3) throw Cli.Failure(2, "usage: trackhop shared create <name> <service> [--playlist ID] [--name NAME] [--folder PATH | --ntfy SERVER | --here]")
+                if (listOf(o.value("folder") != null, o.value("ntfy") != null, o.has("here")).count { it } > 1) throw Cli.Failure(2, "a group meets in one place: --folder, --ntfy or --here")
+                api.post("shared", buildJsonObject {
+                    put("group", p[1]); put("service", c.service(p[2]).s("id"))
+                    o.value("playlist")?.let { put("playlist", it) }; o.value("name")?.let { put("name", it) }
+                    o.value("folder")?.let { put("meets", "folder"); put("folder", it) }
+                    o.value("ntfy")?.let { put("meets", "ntfy"); put("server", it) }
+                    if (o.has("here")) put("meets", "server")
+                })
+            }
+            "show" -> { if (p.size < 2) throw Cli.Failure(2, "usage: trackhop shared show <group>"); api.get("shared/${enc(p[1])}") }
+            "chat" -> { if (p.size < 3) throw Cli.Failure(2, "usage: trackhop shared chat <group> <chat>"); api.send("PUT", "shared/${enc(p[1])}/chat", buildJsonObject { put("chat", p[2]) }) }
             "leave" -> { if (p.size < 2) throw Cli.Failure(2, "usage: trackhop shared leave <group>"); api.send("DELETE", "shared/${enc(p[1])}") }
-            else -> throw Cli.Failure(2, "usage: trackhop shared [join|leave]")
+            else -> throw Cli.Failure(2, "usage: trackhop shared [create|show|chat|join|leave]")
         }
         if (c.asJson) return print(r).let { 0 }
         when (p.firstOrNull()) {
             null -> { val all = (r as JsonArray).map { it.jsonObject }; if (all.isEmpty()) out.println("In no shared playlist: trackhop shared join <link> <service>"); all.forEach { g -> out.println("${g.s("name")}  (${g.s("id")})  ${g.list("members").joinToString(", ") { it.s("name") }}") } }
             "join" -> out.println("Joined ${r.jsonObject.s("name")}: its songs are coming.")
+            "create" -> out.println("Made ${r.jsonObject.s("name")} (${r.jsonObject.s("id")}). Send this invite only to the people you want in:\n${r.jsonObject.s("invite")}")
+            "show" -> r.jsonObject.let { g ->
+                out.println("${g.s("name")}  (${g.s("id")})  ${g.s("where")}")
+                g.list("members").forEach { m -> out.println("  ${m.s("name")}  ${m.s("service")}") }
+                (g["waitsUntil"] as? JsonPrimitive)?.longOrNull?.let { out.println("The ntfy server takes no more for now: your changes go out after ${date(it)}.") }
+                out.println("Code: ${g.s("code")}\nInvite: ${g.s("invite")}")
+            }
+            "chat" -> out.println("The songs written in that chat go into the group.")
             else -> out.println("Left. Your playlist stays as it is.")
         }
         return 0

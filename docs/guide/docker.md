@@ -363,6 +363,7 @@ for an empty one.
 | `TRACKHOP_BROWSER_HOST` | none | The name of the browser's container, to [sign in with the browser](#sign-in-with-the-browser). The `browser` image has one inside and sets it by itself. |
 | `TRACKHOP_BROWSER_KEY` | made by itself | What the two containers know each other by; the same on both. Needed only when several Trackhops share a Docker network. |
 | `TRACKHOP_BROWSER` | on | `off`: no browser, also in the `browser` image. |
+| `TRACKHOP_WATCH_BASE` | none | The folder (inside the container) that holds the [watched folders](export-playlist-csv#watched-folder). On a server shared by several people each may watch only `<it>/<user name>`; without it only the admin watches one. With it, the API sets `watchedFolder` only in there; without it, an AI assistant cannot set it at all. |
 | `PUID`, `PGID` | the image's own user | The user and group that own the data folder and run Trackhop, for a folder that has to stay yours on a NAS (Unraid: `99` and `100`). Never `0`: Trackhop does not run as root. |
 | `SPOTIFY_CLIENT_ID`, `TIDAL_CLIENT_ID`, `DEEZER_APP_ID`, `GOOGLE_CLIENT_ID`, `LASTFM_API_KEY` | none | Your keys, if you'd rather pass them here than type them in the page. |
 | `TICKETMASTER_API_KEY` | none | A Ticketmaster Consumer Key (never its secret) for Tools › Concerts, for everyone on this server; each person can also save their own in Settings. Without one, MusicBrainz's dates only. |
@@ -866,6 +867,11 @@ three at once and never two on one service, so a slow service does not hold the 
 run carries a change everywhere. Its schedule runs it the same way, as one run, never its services
 each at its own time. A playlist's songs not found are in its review, as for any sync.
 
+**See matches** (on its page and in its card's menu, in the app too) shows its songs one by one with the
+song matched to each, on one of its playlists at a time: choose it at the top. The songs are all there
+at once, no service is asked; **Read the playlist** only adds the names of those on that service. A
+match can be changed or forgotten there, as in any sync's matches.
+
 A card *multi sync with no playlist to start from* is one whose first sync was deleted by itself from
 the command line, the API or an assistant, which earlier versions allowed: it still runs on the
 others. **Delete multi sync** ends it (every playlist stays as it is); **Open** can choose the one it
@@ -957,7 +963,7 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
   (without `--user`, the admin's). The API's token is per person too (Tools › API), and says whose
   Trackhop answers.
 - **Backups to a folder**: each person picks a folder of their own, such as `/backups/anna`.
-- **A [watched folder](export-playlist-csv#watched-folder)**: only one named like the person's user name, such as `/playlists/anna`; whoever manages the server may choose any.
+- **A [watched folder](export-playlist-csv#watched-folder)**: only the one with the person's user name in the place you set with `TRACKHOP_WATCH_BASE`, such as `/playlists/anna` with `TRACKHOP_WATCH_BASE=/playlists`; without it, nobody but whoever manages the server can watch a folder. Whoever manages it may choose any on the page.
 - **Addresses the server calls for someone**: the people you add make the server call the addresses
   they give (their Jellyfin or Navidrome, a webhook, a radio stream), from your network. The server's
   own address (`localhost`, `127.0.0.1`) and link-local ones (`169.254.…`, a cloud's metadata) are
@@ -1795,7 +1801,9 @@ calls of its own group and nothing else here. [More](#shared-playlists-on-this-s
 |---|---|
 | `GET /api/v1/groups` | The mailboxes of shared playlists kept here: `id`, `name`, `items`, `bytes`, `cursor`, `created`, `lastWrite`. |
 | `GET /api/v1/shared` | The shared playlists this Trackhop is in as a member (**Tools › Shared playlists**): `id`, `name`, `transport`, `syncId` and the `members`. |
-| `POST /api/v1/shared` | Join a shared playlist from its invite link (an encrypted ntfy channel's or a Trackhop server's mailbox; a shared folder's needs the phone): `{"link", "service", "name"?, "playlist"?}`. |
+| `POST /api/v1/shared` | Join a shared playlist from its invite link: `{"link", "service", "name"?, "playlist"?}`. Or make one of a playlist of yours, and get its `invite`: `{"group": "<its name>", "service", "playlist"?, "name"?, "meets"?}`. `meets` is `ntfy` (the default: an encrypted channel on ntfy.sh, or on `server`), `folder` (with `folder`, one the others see too) or `server` (this server's mailbox). An ntfy server that needs a sign-in takes `token`, or `user` and `password`. |
+| `GET /api/v1/shared/{group}` | One of them, with its `invite` and `code`, `where` it meets, `waitsUntil` (its changes wait for the ntfy server's limit) and the `chats` that feed it. Needs a token with every scope: the invite holds the group's key. |
+| `PUT /api/v1/shared/{group}/chat` | Let one of your [Telegram chats](chat-to-playlist) feed the group: `{"chat"}`. |
 | `DELETE /api/v1/shared/{group}` | Leave it: the others are told, your playlist stays as it is. |
 | `POST /api/v1/groups` | Make a group's mailbox (the app does it): `{"group": "<16 hex>", "creator": "<the creator's public key>", "name"?}`. Answers the group's `key`, shown once; only its hash is kept. |
 | `GET /api/v1/groups/{group}` | One mailbox: its name, items, bytes, cursor, created, last write. |
@@ -2068,8 +2076,8 @@ computer. Any tool can use the same calls ([Locks](#api)): reserve, renew while 
 
 ### Shared playlists on this server
 
-With the address and token set, the app offers a third way for a [shared playlist](shared-playlists)'s
-members to meet: **My Trackhop server**. Creating the group makes a mailbox for it here
+With the address and token set, the app offers one more way for a [shared playlist](shared-playlists)'s
+members to meet: **My Trackhop server**. This server's own page (*Tools › Shared playlists*) offers it too. Creating the group makes a mailbox for it here
 (`POST /api/v1/groups`) and a key for that group alone, which goes in the invite. Members join with
 the invite only: they need no account here, and the key opens nothing else (no syncs, settings,
 services or other groups). Each member's Trackhop sends its signed changes and reads the others'

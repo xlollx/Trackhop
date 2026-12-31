@@ -1470,7 +1470,7 @@
     <string name="howto_discover_body">The Discover tab looks things up for the artists of one of your playlists, only when you ask: in the background only the artists you follow are checked. In Concerts, Setlists and Records &amp; merch, Choose artists picks the ones to look up.\n# New releases\nThe new albums, EPs and singles of the last 7, 30 or 90 days, and what is coming soon. Make a playlist on any service, Add to a playlist you already have, or choose Every week for a sync that adds what comes out.\n# Concerts\nUpcoming dates in a country or region, in the time range you pick under When, with the ticket links and Add to calendar. No dates for an artist? The buttons search the ticket sites.\n# Setlists\nWhat the artists played live, from setlist.fm. Pick a concert: make it a new playlist on any service, or add it to one of yours.\n# Records &amp; merch\nCDs, vinyl and cassettes on Discogs, the official sites and shops, and searches in other shops. Only links: you buy on their sites.\n# Followed artists\nTap the bell next to an artist to follow them, then pick in Followed artists what to hear about: new releases, concerts near you, new merch, records. Once a day (or a week) Trackhop checks them and sends one notification with what is new. The first check only takes note of what is already out.\n# Keys\nTicketmaster\'s concert dates and setlists need your own free key; a Discogs token adds the copies for sale and the lowest price. Add them in Settings › Advanced › Service keys: Get a key opens the first step. Without a Ticketmaster key, the dates come from MusicBrainz. Without a setlist.fm key, the setlists come from MusicBrainz, for fewer concerts.\n# The tab\nHold a card and drag it to change the order; Reset order puts it back. Settings › Appearance › Images in Discover turns the pictures off or keeps them to Wi‑Fi.</string>
     <string name="howto_shared_title">Shared playlists</string>
     <string name="howto_shared_summary">One playlist for a group, each on their own service.</string>
-    <string name="howto_shared_body">Tools › Shared playlists: one playlist for people who don\'t all use the same service. Each keeps their own copy on their own service, and Trackhop keeps the copies in step.\n# Create or join\nCreate a group: name it, pick your service and playlist, and how the group meets. Invite shows a QR code and a link to send. The others tap Join with a link and check that the Group code matches yours.\n# How the group meets\n• Shared folder: a Google Drive, Nextcloud, Dropbox or Syncthing folder the group already shares. Whoever can open the folder can read the group.\n• Encrypted ntfy channel: changes travel encrypted through ntfy.sh or your own ntfy server.\n• My Trackhop server: changes meet on your Trackhop server, set in Settings › Advanced › Coordinate with my server. Whoever runs it can see the group\'s songs.\nWith the ntfy channel or the server, anyone with the invite can read the group: send it only to the people you invite.\n# Roles\nA Curator\'s changes reach everyone; the group\'s creator chooses the curators. The others follow, as an Exact copy or with Keep my additions, so what they add stays in their own playlist.\n# Songs your service lacks\nA song your service can\'t find is never removed for the others: it waits in your sync\'s review.\n# The group\'s page\nMembers, who changed what, and the group code. Leave group stops the changes; your playlist stays as it is.</string>
+    <string name="howto_shared_body">Tools › Shared playlists: one playlist for people who don\'t all use the same service. Each keeps their own copy on their own service, and Trackhop keeps the copies in step.\n# Create or join\nCreate a group: name it, pick your service and playlist, and how the group meets. Invite shows a QR code and a link to send. The others tap Join with a link and check that the Group code matches yours.\n# How the group meets\n• Nothing to set up: changes travel encrypted through ntfy.sh, or your own ntfy server.\n• Shared folder: a folder the group already shares, for example on Nextcloud or with Syncthing. Whoever can open the folder can read the group.\n• My Trackhop server: changes meet on your Trackhop server, set in Settings › Advanced › Coordinate with my server. Whoever runs it can see the group\'s songs.\nWith the ntfy channel or the server, anyone with the invite can read the group: send it only to the people you invite.\n# Roles\nA Curator\'s changes reach everyone; the group\'s creator chooses the curators. The others follow, as an Exact copy or with Keep my additions, so what they add stays in their own playlist.\n# Songs your service lacks\nA song your service can\'t find is never removed for the others: it waits in your sync\'s review.\n# The group\'s page\nMembers, who changed what, and the group code. Leave group stops the changes; your playlist stays as it is.</string>
     <string name="howto_server_title">Your Trackhop server</string>
     <string name="howto_server_summary">Take turns, hand syncs over, review them there.</string>
     <string name="howto_server_body">For when you also run Trackhop on Docker. In Settings › Advanced › Coordinate with my server, enter its address and an API token made on its page, in Tools › API.\n# Taking turns\nBefore writing to a playlist, this phone and the server reserve it, so a sync that runs on both never adds a song twice. When the other one is writing, the run is skipped and tried again next time.\n# Hand a sync over\nIn a card\'s ⋮ menu, Hand over to the server: the server runs the sync on its schedule, with its own accounts. The card stays here, marked On server, with the server\'s last run. Bring back to this phone runs it here again. Radio, Shazam, File and two-way syncs stay on the phone.\n# Tools › My server\nThe syncs on your server: run them, see how they went and review their songs. For a sync that is on both, Share review choices keeps what you ignore or keep the same on both sides.</string>
@@ -2667,7 +2667,7 @@
     <!-- Shared playlists (1.19) -->
     <string name="shared_title">Shared playlists</string>
     <string name="shared_row_desc">One playlist for a group, each on their own service</string>
-    <string name="shared_intro">A shared playlist travels through a folder your group already shares (Google Drive, Nextcloud, Dropbox, Syncthing), an encrypted ntfy channel or your own Trackhop server. Everyone keeps their own copy on their own service, and Trackhop keeps the copies in step. No account.</string>
+    <string name="shared_intro">Everyone keeps their own copy of a shared playlist, on their own service, and Trackhop keeps the copies in step. A new group needs nothing set up: changes travel encrypted over the internet. A folder your group already shares, or your own Trackhop server, work too. No account.</string>
     <string name="shared_create">Create a group</string>
     <string name="shared_join">Join with a link</string>
     <string name="shared_name">Group name</string>
@@ -2763,7 +2763,7 @@
     <string name="discover_order_reset">Reset order</string>
     <string name="shared_empty_title">Share a playlist with your group</string>
     <string name="shared_empty_copy">Everyone keeps their own copy, on their own service.</string>
-    <string name="shared_empty_meet">Changes travel through a shared folder, an encrypted ntfy channel or your Trackhop server.</string>
+    <string name="shared_empty_meet">Nothing to set up: changes travel encrypted over the internet.</string>
     <string name="shared_empty_invite">An invite link is all it takes: no account.</string>
     <string name="shared_how">How it works</string>
     <string name="shared_via_folder_short">Google Drive, Nextcloud, Dropbox, Syncthing</string>
@@ -5791,6 +5791,22 @@
     <string name="again_switch_desc">Once a week Trackhop looks again for the songs that didn\'t play and that you kept or removed. Nothing is changed without your yes.</string>
     <string name="note_taken_out">%1$d not added again: you removed them because they didn\'t play.</string>
     <string name="again_version">The version that plays: %1$s</string>
+    <string name="shared_via_easy">Nothing to set up</string>
+    <string name="shared_via_easy_desc">Works right away: changes travel encrypted through %1$s. No account.</string>
+    <string name="shared_ntfy_other">Use another ntfy server</string>
+    <string name="shared_via_folder_picker">For example on Nextcloud or with Syncthing</string>
+    <string name="shared_error_ntfy_limit">%1$s takes no more from this internet connection for now. Nothing is lost: the next sync tries again.</string>
+    <string name="shared_waits_until">%1$s has taken all it takes in a day from this internet connection. Your latest changes are kept here and go out by themselves after %2$s.</string>
+    <string name="shared_waits_next">Your latest changes have not gone out yet: %1$s had taken all it takes in a day. They go with the next sync.</string>
+    <string name="chat_group_row">Songs from a Telegram chat</string>
+    <string name="chat_group_row_desc">A song written there reaches everyone in the group</string>
+    <string name="chat_group_about">Write a song in a Telegram chat, or send its link: it goes to your playlist of “%1$s”, and from there to everyone in the group, each on their own service.</string>
+    <string name="chat_group_warn">Whoever writes in this chat will add songs to “%1$s” for the whole group. The chat only adds songs, it never removes any.</string>
+    <string name="chat_group_on">Its songs go to this group</string>
+    <string name="chat_group_use">Use this chat</string>
+    <string name="chat_group_done">The songs written in “%1$s” now go to “%2$s”.</string>
+    <string name="chat_group_only_curator">Only a curator can add songs to this group.</string>
+    <string name="whats_new_26_more_groups">A new shared playlist needs nothing set up, and a Telegram chat can feed it.</string>
     <string name="rules_file_open">Open rules from a file</string>
     <string name="rules_file_save">Save the rules as a file</string>
     <string name="rules_file_note">To use on another phone or server, or to send to a friend: the rules and the names of the lists, never an account or a sign-in.</string>
@@ -6177,6 +6193,9 @@
     <string name="likes_date_make_desc">To have them all in order of date, Trackhop can make a playlist on %1$s with the likes of all your services and keep it up to date. Your Liked songs stay as they are.</string>
     <string name="likes_date_done">Trackhop is making “%1$s” from the Liked songs of your services (%2$d) and will keep it up to date (%3$s): change how often in its sync, and which services in Tools › %4$s.</string>
     <string name="whats_new_26_more_likes">Likes go in from the oldest to the newest, by the day you liked them; “All my likes in a playlist, by date” puts those of all your services together.</string>
+    <string name="match_view_names">Some songs on %1$s have no name here until its playlist is read.</string>
+    <string name="fwatch_shorter">%1$s is shorter than “%2$s”, with only the end gone: the songs stay until the file is read the same again, some minutes later.</string>
+    <string name="fwatch_is_watched">Trackhop watches this folder for playlist files: choose another one, or stop watching it first.</string>
     <plurals name="undo_copy_holes">
         <item quantity="one">%1$d song of this playlist could not be read then, so nothing is taken out: you can put back what is missing, or make a copy.</item>
         <item quantity="other">%1$d songs of this playlist could not be read then, so nothing is taken out: you can put back what is missing, or make a copy.</item>

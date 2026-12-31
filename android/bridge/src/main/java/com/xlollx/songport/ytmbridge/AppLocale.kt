@@ -35,7 +35,8 @@ object AppLocale {
         if (tag.isEmpty()) return base
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
-        return base.createConfigurationContext(Configuration(base.resources.configuration).apply { setLocale(locale) })
+        // The language and nothing else: the rest (dark theme, side, text size) goes on following the phone (0: its own size).
+        return base.createConfigurationContext(Configuration().apply { fontScale = 0f; setLocale(locale) })
     }
 
     fun label(ctx: Context, tag: String): String = when (tag) {
