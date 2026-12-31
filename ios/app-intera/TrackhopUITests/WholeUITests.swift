@@ -452,7 +452,9 @@ final class WholeUITests: XCTestCase {
         // A page behind one of the five places may have no bar: the app opens where it was.
         let there = web.links.matching(NSPredicate(format: "label IN {'Settings', 'Opzioni', '‹ Back', '‹ Indietro'}")).firstMatch
         let skip = web.buttons.matching(NSPredicate(format: "label IN {'Skip', 'Salta'}")).firstMatch
-        for _ in 0..<60 where !there.exists && !skip.exists { sleep(1) }
+        // The sheet of what is new hides the page under it from whoever cannot see it, and so from here.
+        let news = web.buttons["Got it"].firstMatch
+        for _ in 0..<60 where !there.exists && !skip.exists && !news.exists { sleep(1) }
         // The very first start: the welcome, page by page to its end.
         if skip.exists {
             sleep(2)
@@ -464,7 +466,7 @@ final class WholeUITests: XCTestCase {
             let start = web.buttons.matching(NSPredicate(format: "label IN {%@, 'Skip', 'Salta'}", "Let's start")).firstMatch
             XCTAssert(start.exists, "the welcome has no end"); if start.exists { middle(start) }
         }
-        XCTAssert(there.waitForExistence(timeout: 60), "the pages did not open")
+        XCTAssert(news.exists || there.waitForExistence(timeout: 60), "the pages did not open")
         sleep(2) // Known to iOS before it is drawn: a picture taken at once is white.
     }
     private func text(_ part: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
