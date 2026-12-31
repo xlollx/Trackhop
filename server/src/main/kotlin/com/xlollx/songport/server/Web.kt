@@ -557,6 +557,7 @@ class Web(
         body.append(sessionEndedCards())
         body.append(playlistCheckOffer())
         body.append(interruptedCards("/"))
+        body.append(pausedForUndoCards())
         body.append(find)
         // A multi sync is one card, standing on its source's sync; its other syncs are behind it (as the app's list).
         val anchors = com.xlollx.songport.shared.Nway.anchors(env.store.data)
@@ -1591,6 +1592,7 @@ if (location.hash.length > 1) {
                 redirect(r.ex, "/")
             }
             rest == listOf("stop-all") -> { if (r.method == "POST") runner.stopAll(); redirect(r.ex, "/") }
+            rest == listOf("paused-for-undo") -> if (r.method == "POST") pausedForUndoAnswer(r) else redirect(r.ex, "/")
             rest == listOf("pause-all") -> { if (r.method == "POST") runner.pauseAll(); redirect(r.ex, "/") }
             rest == listOf("resume-all") -> { if (r.method == "POST") runner.resumeAll(); redirect(r.ex, "/") }
             // The home page's Select: several syncs run, turned on or off, or deleted at once (BulkSyncs.kt).

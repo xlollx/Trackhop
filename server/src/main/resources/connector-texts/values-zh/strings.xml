@@ -1514,12 +1514,12 @@
     <string name="web_left_your_playlist_stays_as_it">已退出 %1$s。你的歌单保持不变。</string>
     <string name="web_syncing_2">正在同步 %1$s。</string>
     <string name="web_joined_its_songs_are_coming">已加入 %1$s：歌曲正在传来。</string>
-    <string name="web_a_playlist_shared_with_friends">与朋友共享的歌单：任何一方添加的歌都会到其他人那里。粘贴成员发给你的邀请链接（应用中的 共享 › 邀请），并选择保存位置。使用共享文件夹的群组需要手机。</string>
-    <string name="web_join_with_an_invite_link">通过邀请链接加入</string>
+    <string name="web_a_playlist_shared_with_friends">与朋友共享的歌单：任何一方添加的歌都会到其他人那里。粘贴成员发给你的邀请链接（应用中的 共享 › 邀请），并选择保存位置。使用共享文件夹的群组需要手机。允许你关注歌单的人也会发送这样的链接。</string>
+    <string name="web_join_with_an_invite_link">通过链接加入或关注</string>
     <string name="web_how_the_others_will_see_you">其他人看到的你的名称</string>
     <string name="web_keep_it_on">保存在</string>
-    <string name="web_a_new_playlist_there_named_as">在那里新建歌单，以群组命名。</string>
-    <string name="web_join">加入</string>
+    <string name="web_a_new_playlist_there_named_as">在那里新建同名歌单。</string>
+    <string name="web_join">加入或关注</string>
     <plurals name="web_members"><item quantity="other">%1$s 位成员：</item></plurals>
     <string name="web_kept_on">保存在 %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">退出 %1$s？你的歌单保持不变。</string>
@@ -2174,6 +2174,7 @@
     <string name="web_fwatch_minute">每分钟查看一次。</string>
     <string name="web_fwatch_own_folder">服务器是共享的：请使用你自己的文件夹，文件夹名要和你的用户名相同，例如 /lists/%1$s。</string>
     <string name="web_fwatch_flatpak">用 Flatpak 安装的 Trackhop 看不到 %1$s。如果文件夹存在，请用这条命令以只读方式向 Trackhop 开放它，然后重新启动 Trackhop：%2$s</string>
+    <string name="web_show_qr">显示二维码</string>
     <string name="web_event_signin_expired">登录已过期</string>
     <string name="web_event_removals_held">移除操作等待你确认</string>
     <string name="web_event_songs_notfound">首次出现找不到的歌曲</string>

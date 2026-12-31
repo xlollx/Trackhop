@@ -1514,12 +1514,12 @@
     <string name="web_left_your_playlist_stays_as_it">%1$s grubundan çıktınız. Listeniz olduğu gibi kalır.</string>
     <string name="web_syncing_2">%1$s senkronize ediliyor.</string>
     <string name="web_joined_its_songs_are_coming">%1$s grubuna katıldınız: şarkıları geliyor.</string>
-    <string name="web_a_playlist_shared_with_friends">Arkadaşlarla paylaşılan liste: birinin eklediği şarkılar diğerlerine ulaşır. Bir üyenin gönderdiği davet bağlantısını yapıştırın (uygulamada Paylaşılan › Davet et) ve burada nerede duracağını seçin. Paylaşılan klasördeki gruplar telefon ister.</string>
-    <string name="web_join_with_an_invite_link">Davet bağlantısıyla katıl</string>
+    <string name="web_a_playlist_shared_with_friends">Arkadaşlarla paylaşılan liste: birinin eklediği şarkılar diğerlerine ulaşır. Bir üyenin gönderdiği davet bağlantısını yapıştırın (uygulamada Paylaşılan › Davet et) ve burada nerede duracağını seçin. Paylaşılan klasördeki gruplar telefon ister. Listesini takip etmenize izin veren kişi de böyle bir bağlantı gönderir.</string>
+    <string name="web_join_with_an_invite_link">Bağlantıyla katıl veya takip et</string>
     <string name="web_how_the_others_will_see_you">Diğerleri sizi nasıl görecek</string>
     <string name="web_keep_it_on">Tutulacak yer</string>
-    <string name="web_a_new_playlist_there_named_as">Orada grubun adıyla yeni bir liste.</string>
-    <string name="web_join">Katıl</string>
+    <string name="web_a_new_playlist_there_named_as">Orada aynı adla yeni bir liste.</string>
+    <string name="web_join">Katıl veya takip et</string>
     <plurals name="web_members"><item quantity="one">%1$s üye:</item><item quantity="other">%1$s üye:</item></plurals>
     <string name="web_kept_on">tutulduğu yer: %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">%1$s grubundan çıkılsın mı? Listeniz olduğu gibi kalır.</string>
@@ -2174,6 +2174,7 @@
     <string name="web_fwatch_minute">Her dakika bakılır.</string>
     <string name="web_fwatch_own_folder">Sunucu paylaşılıyor: adı kullanıcı adınla aynı olan kendi klasörünü kullan, örneğin /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Flatpak ile kurulan Trackhop %1$s klasörünü görmüyor. Klasör varsa bu komutla Trackhop\'a salt okunur olarak aç, sonra Trackhop\'u yeniden başlat: %2$s</string>
+    <string name="web_show_qr">QR kodunu göster</string>
     <string name="web_event_signin_expired">Bir oturumun süresi doldu</string>
     <string name="web_event_removals_held">Kaldırmalar onayınızı bekliyor</string>
     <string name="web_event_songs_notfound">Parçalar ilk kez bulunamadı</string>

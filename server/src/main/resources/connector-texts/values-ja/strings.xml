@@ -1514,12 +1514,12 @@
     <string name="web_left_your_playlist_stays_as_it">%1$s から抜けました。プレイリストはそのままです。</string>
     <string name="web_syncing_2">%1$s を同期中です。</string>
     <string name="web_joined_its_songs_are_coming">%1$s に参加しました。曲が届きます。</string>
-    <string name="web_a_playlist_shared_with_friends">友だちと共有するプレイリストです。誰かが追加した曲はほかの人にも届きます。メンバーから届いた招待リンク（アプリの 共有 › 招待）を貼り付け、置き場所を選んでください。共有フォルダーを使うグループにはスマホが必要です。</string>
-    <string name="web_join_with_an_invite_link">招待リンクで参加</string>
+    <string name="web_a_playlist_shared_with_friends">友だちと共有するプレイリストです。誰かが追加した曲はほかの人にも届きます。メンバーから届いた招待リンク（アプリの 共有 › 招待）を貼り付け、置き場所を選んでください。共有フォルダーを使うグループにはスマホが必要です。プレイリストのフォロー用リンクもここに貼り付けられます。</string>
+    <string name="web_join_with_an_invite_link">リンクで参加またはフォロー</string>
     <string name="web_how_the_others_will_see_you">ほかの人に見える名前</string>
     <string name="web_keep_it_on">置き場所</string>
-    <string name="web_a_new_playlist_there_named_as">グループ名の新しいプレイリストを作ります。</string>
-    <string name="web_join">参加</string>
+    <string name="web_a_new_playlist_there_named_as">同じ名前の新しいプレイリストを作ります。</string>
+    <string name="web_join">参加またはフォロー</string>
     <plurals name="web_members"><item quantity="other">メンバー %1$s 人：</item></plurals>
     <string name="web_kept_on">置き場所：%1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">%1$s から抜けますか？プレイリストはそのままです。</string>
@@ -2174,6 +2174,7 @@
     <string name="web_fwatch_minute">1分ごとに確認します。</string>
     <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
     <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
+    <string name="web_show_qr">QR コードを表示</string>
     <string name="web_event_signin_expired">サインインの期限が切れた</string>
     <string name="web_event_removals_held">削除が確認を待っている</string>
     <string name="web_event_songs_notfound">初めて見つからない曲が出た</string>
