@@ -150,4 +150,32 @@ class FolderLimitsTest {
         val me = Person(tmp.newFolder("data"), null, null)
         for (p in pages) me.page(p).let { assertFalse(p, it.contains("server is shared")); assertTrue(p, it.contains("name=\"folder\"")) }
     }
+
+    /** An invite names where its group meets: the same addresses as for a group made here, whatever the invite is for. */
+    @Test fun anInviteFollowsTheRulesOfANewGroup() {
+        val root = tmp.newFolder("shared")
+        val ana = Person(File(root, "users/ana"), setOf(Permissions.API), root)
+        val key = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32) { 7 })
+        val maker = com.xlollx.songport.shared.Identity.create().id
+        fun invite(server: String, follow: Boolean) = com.xlollx.songport.shared.Invite("0123456789abcdef", "Sunday", maker, transport = com.xlollx.songport.shared.Invite.NTFY, server = server, key = key, follow = follow).link()
+        for (follow in listOf(false, true)) for (server in listOf("http://127.0.0.1:9", "http://169.254.1.1", "http://localhost:9")) {
+            val link = invite(server, follow)
+            assertTrue("a whole invite", com.xlollx.songport.shared.Invite.parse(link) != null)
+            ana.api("""{"link":"$link","service":"csv","name":"Ana"}""", "shared", "POST").let { assertEquals("$server $follow ${it.second}", 400, it.first); assertTrue(it.second, it.second.contains("only the admin can use it")) }
+            assertTrue(ana.env.store.data.groups.isEmpty())
+        }
+        // The home network stays open, as for a new group; whoever has the server for themselves uses any.
+        val me = Person(tmp.newFolder("data"), null, null)
+        for ((who, server) in listOf(ana to "http://192.168.1.50:8081", me to "http://127.0.0.1:9"))
+            who.api("""{"link":"${invite(server, false)}","service":"csv","name":"Ana"}""", "shared", "POST").let { assertFalse(it.second, it.second.contains("only the admin")) }
+    }
+
+    @Test fun theAddressOfLidarrIsForThePage() {
+        val me = Person(tmp.newFolder("data"), null, null)
+        fun set(value: String) = runCatching { me.assistant("lidarrUrl", value) }.exceptionOrNull()?.message.orEmpty()
+        for (v in listOf("http://192.168.1.50:8686", "")) assertTrue(set(v), set(v).contains("on the Trackhop page"))
+        assertEquals("", LidarrSettings.read(me.env).url)
+        // The user's own token, as before.
+        assertEquals(200, me.api("""{"lidarrUrl":"http://192.168.1.50:8686"}""").first)
+    }
 }
