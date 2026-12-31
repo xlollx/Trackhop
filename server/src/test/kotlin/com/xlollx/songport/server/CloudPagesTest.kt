@@ -1,7 +1,6 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
-import com.xlollx.songport.Features
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Track
