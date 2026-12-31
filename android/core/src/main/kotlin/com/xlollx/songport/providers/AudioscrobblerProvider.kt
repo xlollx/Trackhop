@@ -36,6 +36,7 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
     override val canCreatePlaylists = false
     override val canRemoveTracks = true
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     // Loved and unloved by the documented track.love and track.unlove, and listed whole ([tracks]): both ways.
     override val supportsLikedTarget = true
     override val likesComeWhole = true
@@ -180,7 +181,7 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
                 val title = t["name"].str?.takeIf { it.isNotBlank() }
                 val artist = t["artist"]["name"].str
                 if (title == null) skipped += Track(id = trackId(t, "", artist).takeIf { it != "|$artist" }.orEmpty(), title = "", artists = listOfNotNull(artist))
-                else out += Track(id = trackId(t, title, artist), title = title, artists = listOfNotNull(artist))
+                else out += Track(id = trackId(t, title, artist), title = title, artists = listOfNotNull(artist), addedAt = (t["date"]["uts"].str?.toLongOrNull() ?: 0) * 1000)
             }
             // Without the number of pages, a full page may have another after it.
             more = if (pages != null) page < pages else entries.size >= PAGE

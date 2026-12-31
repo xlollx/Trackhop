@@ -71,7 +71,7 @@ class PhoneLookTest {
     /** As in the app: the bar stays inside Tools and Discover, and leaves the screen to a sync, a form, a review. */
     @Test fun theBarStaysWhereTheAppKeepsIt() {
         for (path in listOf("", "connectors", "discover", "tools", "settings", "tools/rules/new", "tools/timemachine", "tools/hopback", "tofix", "playlists/news", "tools/matches")) assertTrue(path, PhoneLook.hasBar(path))
-        for (path in listOf("syncs/x", "syncs/new", "multi/new", "multi/x", "syncs/x/review/y", "syncs/x/matches", "log", "notifications", "settings/schedules", "tools/backup", "tools/stats", "tools/unplayable", "playlists", "files/x", "no-such-page")) assertFalse(path, PhoneLook.hasBar(path))
+        for (path in listOf("syncs/x", "syncs/new", "multi/new", "multi/x", "syncs/x/review/y", "syncs/x/matches", "log", "notifications", "settings/schedules", "settings/profiles", "tools/backup", "tools/stats", "tools/unplayable", "playlists", "files/x", "no-such-page")) assertFalse(path, PhoneLook.hasBar(path))
     }
 
     @Test fun eachPageKnowsItsPlace() {

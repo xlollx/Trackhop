@@ -361,7 +361,7 @@ class WebTest {
             env.store.addReport(com.xlollx.songport.model.SyncReport(id = "rp", jobId = "jp", jobName = "Mix", startedEpoch = 1, durationMs = 1, unmatched = listOf(wanted.toString()), unmatchedTracks = listOf(wanted)))
             for (typed in listOf("Everybody (Backstreet's Back)", "Everybody", "Backstreet's", "Everybody (Backstreet’s Back) (extended version)")) {
                 val body = get("/syncs/jp/review/rp/search?track=w&mode=resolve&q=" + java.net.URLEncoder.encode(typed, "UTF-8")).body()
-                val order = Regex("<div class=\"card\"><div class=\"row\"><div><b>([^<]*)</b>").findAll(body).map { it.groupValues[1] }.toList()
+                val order = Regex("<div class=\"card\"><div class=\"row\">(?:<label class=\"check\"[^>]*><input[^>]*></label>)?<div(?: style=\"flex:1\")?><b>([^<]*)</b>").findAll(body).map { it.groupValues[1] }.toList()
                 assertEquals(typed, "Everybody (Backstreet’s Back) (extended version)", order.first())
                 assertEquals(typed, 16, order.size)
                 assertTrue(typed, order.subList(1, 11).all { it.startsWith("Tune") } && order.subList(11, 16).all { it.startsWith("Everybody") })
@@ -879,7 +879,7 @@ class WebTest {
         val page = get("/tools/notfound").body()
         assertTrue(page, page.contains("All services (3)") && page.contains("Paranoid &lt;live&gt;") && page.contains("War Pigs"))
         val one = get("/tools/notfound?on=tidal").body()
-        assertTrue(one, one.contains("<b>2</b> tracks") && !one.contains("War Pigs") && one.contains("value=\"Not found on TIDAL\""))
+        assertTrue(one, one.contains("""id="wt-n">2</b>""") && !one.contains("War Pigs") && one.contains("value=\"Not found on TIDAL\""))
         val csv = get("/tools/notfound?on=tidal&format=csv")
         assertTrue(csv.headers().firstValue("Content-Disposition").get().contains("songs-not-found-on-tidal.csv"))
         assertTrue(csv.body().contains("Iron Man,Black Sabbath,Paranoid"))
@@ -914,7 +914,7 @@ class WebTest {
             var page = ""
             repeat(50) { if (!page.contains("MusicBrainz tags.")) { Thread.sleep(100); page = get(task).body() } }
             assertTrue(page, page.contains("<b>1</b> of 2 songs"))
-            assertTrue(page, page.contains("Band — Bare &lt;b&gt;"))
+            assertTrue(page, page.contains("<b>Bare &lt;b&gt;</b><small>Band · Demo</small>"))
             assertFalse(page, page.contains("Tagged"))
             assertTrue(page, page.contains("picard.musicbrainz.org"))
         } finally {

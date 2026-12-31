@@ -268,7 +268,6 @@
     <string name="web_last_run_2">son çalıştırma: %1$s</string>
     <string name="web_not_found_on">%1$s üzerinde bulunamadı.</string>
     <string name="web_unlike_these_songs">Bu %1$s şarkının beğenisini kaldır</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> parça</string>
     <string name="diy_server_start_over">Baştan başla</string>
     <string name="web_this_address_does_not_answer_like">Bu adres bir Trackhop eklentisi gibi yanıt vermiyor</string>
     <string name="web_this_plugin_answers_at_another">Bu eklenti başka bir adreste yanıt veriyor</string>
@@ -2161,6 +2160,7 @@
     <string name="web_wanted_not_set">Henüz ayarlanmadı: bu sunucuda bir klasör ya da Lidarr</string>
     <string name="web_wanted_written">yazıldı: %1$s</string>
     <string name="web_wanted_lidarr_too">Lidarr\'a da</string>
+    <string name="web_lidarr_short">Kendi Lidarr\'ınızdan bu şarkıların bulunduğu albümleri ister, başka bir şey istemez.</string>
     <string name="web_update_the_link">Bağlantıyı güncelle</string>
     <string name="web_fwatch_minute">Her dakika bakılır.</string>
     <string name="web_fwatch_own_folder">Sunucu paylaşılıyor: adı kullanıcı adınla aynı olan kendi klasörünü kullan, örneğin /lists/%1$s.</string>
@@ -2168,6 +2168,11 @@
     <string name="web_event_signin_expired">Bir oturumun süresi doldu</string>
     <string name="web_event_removals_held">Kaldırmalar onayınızı bekliyor</string>
     <string name="web_event_songs_notfound">Parçalar ilk kez bulunamadı</string>
+    <string name="web_prof_see">Neler değişeceğini gör</string>
+    <string name="web_prof_saved">“%1$s” profili kaydedildi. Hiçbir eşitleme değişmedi.</string>
+    <string name="web_prof_deleted">Profil silindi. Verildiği eşitlemeler seçeneklerini korur.</string>
+    <string name="web_prof_needs">Profile bir ad ve en az bir seçenek ver.</string>
+    <string name="web_prof_yes_first">Hiçbir şey değişmedi: bu profil yalnızca şarkı kaldırmaya izin verir ve bunun için işaretin gerekir.</string>
     <string name="web_lifetime_private">Senin Trackhop\'unda kalır. İstersen dinlemeleri ListenBrainz\'e de gönderebilirsin.</string>
     <string name="web_lifetime_reading">Dosya okunuyor…</string>
     <string name="web_lifetime_niche_ask">Müziğim ne kadar niş?</string>

@@ -35,33 +35,37 @@ internal fun Web.venuesPage(r: Web.Req) {
         return redirect(r.ex, back)
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_the_clubs_and_halls_you_follow", Venues.WEEKS, """<a href="/tools/diary">""")}</p>""")
+    // What the page is about goes at its end, after what it has (ToolLook).
+    fun done() = send(r.ex, 200, page(tx("venues_tab"), ToolLook.look(body.append(ToolLook.about(th("web_the_clubs_and_halls_you_follow", Venues.WEEKS, """<a href="/tools/diary">"""))).toString())))
     // Search a venue.
     val query = r.query["q"].orEmpty()
     val country = r.query["country"]?.let { Concerts.country(it) } ?: Concerts.savedCountry(env) ?: "IT"
-    body.append("""<form method="get" action="$back" class="card"><h3>${th("web_follow_a_venue")}</h3><div class="finder"><input type="search" name="q" value="${h(query)}" placeholder="${th("web_a_club_or_a_hall")}" aria-label="${th("web_find_a_venue")}"> <input type="text" name="country" value="${h(country)}" style="max-width:5em" aria-label="${th("web_country_code")}"> <button class="secondary">${th("sonic_find")}</button></div>""")
+    body.append("""<form method="get" action="$back" class="card wt-form"><h2 class="wt-t wt-lab">${th("web_follow_a_venue")}</h2><div class="finder"><input type="search" name="q" value="${h(query)}" placeholder="${th("web_a_club_or_a_hall")}" aria-label="${th("web_find_a_venue")}"> <input type="text" name="country" value="${h(country)}" style="max-width:5em" aria-label="${th("web_country_code")}"></div><p class="wt-do"><button>${th("sonic_find")}</button></p></form>""")
+    fun follow(v: Venues.Venue, label: String) = Html.postButton(back, label, "secondary", mapOf("action" to "follow", "id" to v.id, "name" to v.name, "city" to v.city, "country" to v.country))
+    fun line(v: Venues.Venue) = listOf(v.city, v.country).filter { it.isNotBlank() }.joinToString(", ")
     if (query.isNotBlank()) {
         val found = runCatching { runBlocking { Venues.search(env, query, country) } }.getOrElse { emptyList() }
-        if (found.isEmpty()) body.append("""<p class="muted">${th("web_nothing_found")}</p>""")
-        found.take(15).forEach { v ->
-            val on = Venues.isFollowed(s.followedVenues, v)
-            body.append("""<p>${h(v.name)} <span class="muted">${h(listOf(v.city, v.country).filter { it.isNotBlank() }.joinToString(", "))}</span> ${Html.postButton(back, if (on) tx("web_unfollow") else tx("alerts_add"), "secondary", mapOf("action" to "follow", "id" to v.id, "name" to v.name, "city" to v.city, "country" to v.country))}</p>""")
-        }
+        if (found.isEmpty()) body.append("""<p class="muted wt-all">${th("web_nothing_found")}</p>""")
+        else body.append(ToolLook.rows(found.take(15).map { v -> ToolLook.song(v.name, line(v), follow(v, if (Venues.isFollowed(s.followedVenues, v)) tx("web_unfollow") else tx("alerts_add"))) }))
     }
-    body.append("</form>")
-    body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="city"><label for="vcity">${th("web_your_city_for_the_concerts_near")}</label><input type="text" id="vcity" name="city" value="${h(s.concertCity)}" placeholder="${th("web_milan")}"><p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
-    if (s.followedVenues.isEmpty() && s.concertCity.isBlank()) return send(r.ex, 200, page(tx("venues_tab"), body.toString()))
-    body.append("""<div class="card"><h3>${th("web_venues_you_follow")}</h3>${s.followedVenues.joinToString("") { v -> """<p>${h(v.name)} <span class="muted">${h(v.city)}</span> ${Html.postButton(back, tx("web_unfollow"), "link", mapOf("action" to "follow", "id" to v.id, "name" to v.name))}</p>""" }.ifEmpty { """<p class="muted">${th("web_none_yet")}</p>""" }}</div>""")
+    body.append("""<form method="post" action="$back" class="card wt-form wt-gap"><input type="hidden" name="action" value="city"><label for="vcity">${th("web_your_city_for_the_concerts_near")}</label><input type="text" id="vcity" name="city" value="${h(s.concertCity)}" placeholder="${th("web_milan")}"><p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+    if (s.followedVenues.isEmpty() && s.concertCity.isBlank()) return done()
+    fun head(words: String) = body.append("""<div class="wt-h"><h2 class="wt-t">$words</h2></div>""")
+    head(th("web_venues_you_follow"))
+    if (s.followedVenues.isEmpty()) body.append("""<p class="muted wt-all">${th("web_none_yet")}</p>""")
+    else body.append(ToolLook.rows(s.followedVenues.map { v -> ToolLook.song(v.name, v.city, Html.postButton(back, tx("web_unfollow"), "link", mapOf("action" to "follow", "id" to v.id, "name" to v.name))) }))
     val up = runCatching { runBlocking { Venues.upcoming(env, s.followedVenues, s.concertCity, Concerts.savedCountry(env) ?: country) } }.getOrNull()
     if (up == null) body.append("""<div class="card err">${th("web_the_venues_could_not_be_read")}</div>""")
     else {
-        body.append("""<div class="card"><h3>${th("web_the_coming_nights")}</h3>""")
-        if (up.nights.isEmpty()) body.append("""<p class="muted">${th("web_no_date_in_the_next_weeks", Venues.WEEKS)}${if (!up.ticketmaster) " ${th("web_with_a_ticketmaster_key_settings")}" else ""}</p>""")
-        else body.append("<ul>" + up.nights.joinToString("") { n -> "<li><b>${h(n.event.date)}</b> ${h(n.event.artist)} <span class=\"muted\">· ${h(n.event.venue.ifBlank { n.venue?.name.orEmpty() })}, ${h(n.event.city)}</span>${if (n.event.url.isNotBlank()) """ <a href="${h(n.event.url)}" target="_blank" rel="noopener">${th("web_tickets")}</a>""" else ""}</li>" } + "</ul>")
-        if (up.unanswered > 0) body.append("""<p class="muted">${th("web_did_not_answer_try_again_later", up.unanswered)}</p>""")
-        body.append("</div>")
+        head(th("web_the_coming_nights"))
+        if (up.nights.isEmpty()) body.append("""<p class="muted wt-all">${th("web_no_date_in_the_next_weeks", Venues.WEEKS)}${if (!up.ticketmaster) " ${th("web_with_a_ticketmaster_key_settings")}" else ""}</p>""")
+        else body.append(ToolLook.rows(up.nights.map { n ->
+            val where = listOf(n.event.date, n.event.venue.ifBlank { n.venue?.name.orEmpty() }, n.event.city).filter { it.isNotBlank() }.joinToString(" · ")
+            ToolLook.song(n.event.artist, where, if (n.event.url.isNotBlank()) """<a href="${h(n.event.url)}" target="_blank" rel="noopener">${th("web_tickets")}</a>""" else "")
+        }))
+        if (up.unanswered > 0) body.append("""<p class="muted wt-foot">${th("web_did_not_answer_try_again_later", up.unanswered)}</p>""")
     }
-    send(r.ex, 200, page(tx("venues_tab"), body.toString()))
+    done()
 }
 
 internal fun Web.diaryPage(r: Web.Req) {
@@ -96,11 +100,10 @@ internal fun Web.diaryPage(r: Web.Req) {
         }
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_the_concerts_you_went_to_as_2", """<a href="/tools/venues">""")}</p>""")
     if (Setlists.key(env) == null) body.append("""<div class="card">${th("web_needs_a_setlist_fm_key_add", """<a href="/settings#setlistfm">""")}</div>""")
-    body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="user"><label for="duser">${th("diary_user_field")}</label><input type="text" id="duser" name="user" value="${h(ConcertDiary.user(env).orEmpty())}"><p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+    body.append("""<form method="post" action="$back" class="card wt-form"><input type="hidden" name="action" value="user"><label for="duser">${th("diary_user_field")}</label><input type="text" id="duser" name="user" value="${h(ConcertDiary.user(env).orEmpty())}"><p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
     val ownFile = ConcertDiary.imported(env).isNotEmpty()
-    body.append("""<form method="post" action="$back" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="file"><label for="dfile">${h(env.text("diary_file_button"))}</label><p class="muted">${h(env.text("diary_file_hint"))}</p><input type="file" id="dfile" name="file" accept=".csv,.tsv,.txt,text/csv"><p><button class="secondary">${h(env.text("diary_file_button"))}</button></p></form>""")
+    body.append("""<form method="post" action="$back" enctype="multipart/form-data" class="card wt-form"><input type="hidden" name="action" value="file"><label for="dfile">${h(env.text("diary_file_button"))}</label><input type="file" id="dfile" name="file" accept=".csv,.tsv,.txt,text/csv"><p class="wt-do"><button class="secondary">${h(env.text("diary_file_button"))}</button></p><p class="muted">${h(env.text("diary_file_hint"))}</p></form>""")
     if (ownFile) body.append("""<p>${Html.postButton(back, env.text("diary_file_remove"), "link", mapOf("action" to "forget-file"), confirm = env.text("diary_file_remove") + "?")}</p>""")
     val d = ConcertDiary.kept(env)
     if (ConcertDiary.user(env) != null) {
@@ -112,11 +115,15 @@ internal fun Web.diaryPage(r: Web.Req) {
         st.topArtist?.let { body.append("""<p class="muted">${th("web_seen_most_times", h(it), st.topTimes)}${st.firstYear?.let { y -> " · ${th("stats_card_since", y)}" } ?: ""}</p>""") }
         body.append("""<p>${Html.postButton(back, tx("web_every_song_i_heard_live_as"), "secondary", mapOf("action" to "heard"))}</p></div>""")
         for ((year, list) in ConcertDiary.byYear(d.concerts)) {
-            body.append("""<h3>$year</h3>""")
-            list.forEach { s -> body.append("""<div class="card"><b>${h(s.artist)}</b> <span class="muted">· ${h(listOf(s.venue, s.city).filter { it.isNotBlank() }.joinToString(", "))} · ${h(s.date)} · ${th("web_songs", Setlists.tracks(s).size)}</span> ${if (Setlists.tracks(s).isNotEmpty()) Html.postButton(back, tx("web_save_as_a_file_playlist"), "link", mapOf("action" to "playlist", "setlist" to s.id)) else ""}</div>""") }
+            body.append("""<div class="wt-h"><h2 class="wt-t">$year</h2></div>""")
+            body.append(ToolLook.rows(list.map { s ->
+                val n = Setlists.tracks(s).size
+                ToolLook.song(s.artist, listOf(s.venue, s.city).filter { it.isNotBlank() }.joinToString(", ") + " · ${s.date} · ${tx("web_songs", n)}",
+                    if (n > 0) Html.postButton(back, tx("web_save_as_a_file_playlist"), "link", mapOf("action" to "playlist", "setlist" to s.id)) else "")
+            }))
         }
     }
-    send(r.ex, 200, page(tx("web_concert_diary"), body.toString()))
+    send(r.ex, 200, page(tx("web_concert_diary"), ToolLook.look(body.append(ToolLook.about(th("web_the_concerts_you_went_to_as_2", """<a href="/tools/venues">"""))).toString())))
 }
 
 /** The concerts of a CSV file added to the diary; a file without the two columns it needs says so in words. */

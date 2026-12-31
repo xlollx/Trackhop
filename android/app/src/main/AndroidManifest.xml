@@ -208,6 +208,9 @@
         <receiver
             android:name=".sync.SyncControlReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".sync.PlaysAgainAnswer"
+            android:exported="false" />
 
         <!-- WorkManager in primo piano: dichiara il tipo di servizio richiesto da Android 14+. -->
         <service

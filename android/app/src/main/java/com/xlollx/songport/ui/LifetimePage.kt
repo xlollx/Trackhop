@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -116,12 +117,17 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
         listOfNotNull(fromYear?.let { stringResource(R.string.lifetime_since, it) }, stats.sources.joinToString(", ")).joinToString(" · "),
         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (stats.timed) ToolStat(grouped(stats.hours), stringResource(R.string.lifetime_hours), Modifier.weight(1f))
-        else ToolStat(compact(stats.plays.toLong()), stringResource(R.string.lifetime_plays), Modifier.weight(1f))
-        ToolStat(grouped(stats.artists.toLong()), stringResource(R.string.diary_stat_artists), Modifier.weight(1f))
-        ToolStat(compact(stats.tracks.toLong()), stringResource(R.string.lifetime_songs), Modifier.weight(1f))
-        if (stats.obscurity != null || k.scoring) ToolStat(stats.obscurity?.toString() ?: "…", stringResource(R.string.lifetime_niche), Modifier.weight(1f))
+    val figures = listOfNotNull(
+        if (stats.timed) grouped(stats.hours) to R.string.lifetime_hours else compact(stats.plays.toLong()) to R.string.lifetime_plays,
+        grouped(stats.artists.toLong()) to R.string.diary_stat_artists,
+        compact(stats.tracks.toLong()) to R.string.lifetime_songs,
+        if (stats.obscurity != null || k.scoring) (stats.obscurity?.toString() ?: "…") to R.string.lifetime_niche else null,
+    )
+    // Two on a row where the text is large: four would leave no room for a word.
+    figures.chunked(if (LocalDensity.current.fontScale < LARGE_NAMES) 4 else 2).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { (n, label) -> ToolStat(n, stringResource(label), Modifier.weight(1f)) }
+        }
     }
     if (leftOut.isNotEmpty()) Text(stringResource(R.string.lifetime_left_out_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (stats.obscurity != null) Text(stringResource(R.string.lifetime_niche_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -209,15 +215,31 @@ private fun ListeningClock(clock: List<Long>) {
     }
 }
 
+@Composable
+private fun ShareBar(share: Float, color: androidx.compose.ui.graphics.Color, modifier: Modifier) =
+    Box(modifier.height(10.dp).clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        Box(Modifier.fillMaxWidth(share.coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(color))
+    }
+
 /** A name, a bar of its share (when [bar]) and its amount. */
 @Composable
 private fun BarRow(name: String, share: Float, value: String, bar: Boolean = true, menu: @Composable () -> Unit = {}) {
     val id = LocalToolIdentity.current
+    // Large text: the name has the width of the row, its bar goes under it.
+    if (bar && LocalDensity.current.fontScale >= LARGE_NAMES) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(name, style = MaterialTheme.typography.bodyMedium)
+                ShareBar(share, id.accent, Modifier.fillMaxWidth())
+                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            menu()
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (bar) Modifier.width(120.dp) else Modifier.width(48.dp))
-        if (bar) Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-            Box(Modifier.fillMaxWidth(share.coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(id.accent))
-        }
+        if (bar) ShareBar(share, id.accent, Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = if (bar) Modifier else Modifier.weight(1f))
         menu()
     }

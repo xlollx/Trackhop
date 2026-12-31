@@ -71,36 +71,39 @@ internal fun Web.aiTool(r: Web.Req) {
             }
         }
     }
-    val body = StringBuilder(notice(r))
-    mixForm(r, body)
-    body.append("<h2>${h(env.text("lb_mode_ai"))}</h2>")
+    // The two ways to a playlist and the AI's own settings, each a row that opens; the app's chips do the same.
+    val body = StringBuilder(notice(r)).append(ToolLook.STYLE).append("""<div class="wt">""")
+    val mix = StringBuilder().also { mixForm(r, it) }
+    body.append(ToolLook.fold("mix", "people", env.text("lb_mode_keyless"), "MusicBrainz · ListenBrainz", mix.toString(), open = config?.complete != true || r.query["mixfrom"] != null))
     if (config?.complete == true) {
         val targets = aiTargets().joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append(
-            """<form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="generate">
+        body.append(ToolLook.fold("own", "discover", env.text("lb_mode_ai"), "${config.vendor.label} · ${config.model}",
+            """<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="generate">
 <label>${th("web_describe_the_playlist_2")}</label><textarea name="description" rows="3" required placeholder="${th("web_rainy_sunday_morning_acoustic")}"></textarea>
 <label>${th("web_how_many_tracks")}</label><input type="text" name="count" value="30" inputmode="numeric">
 <label>${th("sched_name")}</label><input type="text" name="name">
 <label>${th("web_create_it_on")}</label><select name="target">$targets</select>
-<p class="muted">${th("web_only_your_description_goes_to_its", h(config.vendor.label), h(config.host))}</p>
-<p><button>${th("web_write_the_playlist")}</button></p></form>""",
-        )
+<p class="wt-do"><button>${th("web_write_the_playlist")}</button></p><p class="muted">${th("web_only_your_description_goes_to_its", h(config.vendor.label), h(config.host))}</p></form>""",
+            open = r.query["mixfrom"] == null && r.query["extend"] == null,
+        ))
     }
     body.append(aiExtendCard(r, config))
     val vendors = AiClient.Vendor.entries.joinToString("") { v ->
         """<option value="${v.name}"${if (v == (config?.vendor ?: AiClient.Vendor.OPENROUTER)) " selected" else ""}>${h(v.label)}${if (v.freeTier) " ${th("web_free_tier")}" else ""}</option>"""
     }
-    body.append(
-        """<h2>${th("ai_setup_title")}</h2><form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="settings">
+    val forget = if (config == null) "" else Html.postButton("/tools/ai", tx("web_forget_my_ai_settings"), "danger", fields = mapOf("action" to "forget"))
+    body.append(ToolLook.fold("setup", "settings", tx("ai_setup_title"), config?.vendor?.label ?: tx("ai_setup"),
+        """<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="settings">
 <p class="muted">${th("web_trackhop_has_no_ai_of_its", """<a href="https://openrouter.ai/keys">""", """<a href="https://console.groq.com/keys">""", """<a href="https://aistudio.google.com/apikey">""", """<a href="https://trackhop.org/guide/docker#ai-playlists">""")}</p>
 <label>${th("editor_provider")}</label><select name="vendor">$vendors</select>
 <label>${th("web_key")}${if (config?.apiKey?.isNotBlank() == true) " ${th("web_saved_leave_empty_to_keep_it_2")}" else ""}</label><input type="password" name="key" autocomplete="off">
 <label>${th("ai_model")}</label><input type="text" name="model" value="${h(config?.model)}" placeholder="${th("web_for_example", "meta-llama/llama-3.3-70b-instruct:free, llama-3.3-70b-versatile, gemini-2.0-flash, llama3.2")}">
 <label>${th("web_address_only_for_openai_compatible")}</label><input type="text" name="base" value="${h(config?.baseUrl)}" placeholder="http://ollama:11434/v1">
-<p><button class="secondary">${th("web_save_and_test")}</button></p></form>""",
-    )
-    if (config != null) body.append("<p>" + Html.postButton("/tools/ai", tx("web_forget_my_ai_settings"), "danger", fields = mapOf("action" to "forget")) + "</p>")
-    send(r.ex, 200, page(tx("web_ai_playlist"), body.toString()))
+<p class="wt-do"><button class="secondary">${th("web_save_and_test")}</button></p></form>${if (forget.isEmpty()) "" else "<p>$forget</p>"}""",
+        // What went wrong with the settings is put right here.
+        open = config != null && !config.complete,
+    ))
+    send(r.ex, 200, page(tx("web_ai_playlist"), body.append(ToolLook.OPEN).append("</div>").toString()))
 }
 
 /** Playlists the keyless generator can start from: any service that lists playlists, File included. */
@@ -117,9 +120,7 @@ private fun Web.mixForm(r: Web.Req, body: StringBuilder) {
     val lengths = ArtistMix.LENGTHS.joinToString("") { """<option value="$it"${if (it == 25) " selected" else ""}>$it</option>""" }
     val leanings = listOf(ArtistMix.Leaning.FAMILIAR to "lb_familiar", ArtistMix.Leaning.BALANCED to "lb_balanced", ArtistMix.Leaning.DISCOVERY to "lb_discovery")
         .joinToString("") { (l, k) -> """<option value="${l.name}"${if (l == ArtistMix.Leaning.BALANCED) " selected" else ""}>${h(env.text(k))}</option>""" }
-    body.append("<h2>${h(env.text("lb_mode_keyless"))}</h2>")
-    body.append("""<form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="mix">
-<p class="muted">${h(env.text("lb_desc"))}</p>""")
+    body.append("""<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="mix">""")
     if (from != null) {
         val opts = playlists?.getOrNull().orEmpty().joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
         body.append("""<input type="hidden" name="service" value="${h(from.id)}">
@@ -134,11 +135,11 @@ private fun Web.mixForm(r: Web.Req, body: StringBuilder) {
 <p class="muted">${h(env.text("lb_leaning_hint"))}</p>
 <label>${th("sched_name")}</label><input type="text" name="name">
 <label>${th("web_create_it_on")}</label><select name="target">$targets</select>
-<p><button>${h(env.text("ai_generate"))}</button></p></form>""")
+<p class="wt-do"><button>${h(env.text("ai_generate"))}</button></p><p class="muted">${h(env.text("lb_desc"))}</p></form>""")
     if (from == null && sources.isNotEmpty()) {
         val opts = sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/ai" class="card"><label>${h(env.text("lb_seed_from_playlist"))}</label><select name="mixfrom">$opts</select>
-<p><button class="secondary">${h(env.text("lb_playlist_pick"))}</button></p></form>""")
+        body.append("""<form method="get" action="/tools/ai" class="card wt-form"><label>${h(env.text("lb_seed_from_playlist"))}</label><select name="mixfrom">$opts</select>
+<p class="wt-do"><button class="secondary">${h(env.text("lb_playlist_pick"))}</button></p></form>""")
     }
 }
 

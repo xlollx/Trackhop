@@ -60,22 +60,21 @@ internal fun Web.sharedPage(r: Web.Req) {
         return redirect(r.ex, "$back?" + res.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_a_playlist_shared_with_friends")}</p>""")
     val targets = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && !it.linkOnly && (!it.requiresAuth || it.isConnected(env)) }
-    body.append("""<form method="post" action="$back" class="card"><input type="hidden" name="action" value="join"><h3>${th("web_join_with_an_invite_link")}</h3>
+    body.append("""<form method="post" action="$back" class="card wt-form"><input type="hidden" name="action" value="join"><h2 class="wt-t">${th("web_join_with_an_invite_link")}</h2>
 <label for="slink">${th("shared_link")}</label><input type="url" id="slink" name="link" placeholder="https://trackhop.org/join#…" required>
 <label for="sname">${th("shared_your_name")}</label><input type="text" id="sname" name="name" maxlength="40" placeholder="${th("web_how_the_others_will_see_you")}">
 <label>${th("web_keep_it_on")}</label><select name="service">${targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select>
-<p class="muted">${th("web_a_new_playlist_there_named_as")}</p><p><button>${th("web_join")}</button></p></form>""")
+<p class="muted">${th("web_a_new_playlist_there_named_as")}</p><p class="wt-do"><button>${th("web_join")}</button></p></form>""")
     val groups = SharedServer.groups(env)
     for (g in groups) {
         val s = runCatching { SharedGroups.load(env, g.id) }.getOrNull()
         val members = s?.let { SharedGroups.members(g, it) }.orEmpty().filter { !it.left }
         val job = env.store.job(g.jobId)
-        body.append("""<div class="card"><h3>${h(g.name)}</h3><p class="muted">${thp("web_members", members.size, members.size)} ${h(members.joinToString(", ") { it.name + if (it.me) " (here)" else "" })}${job?.let { " · ${th("web_kept_on", h(label(it.target.provider)))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · ${th("web_last_run_2", h(Html.date(it)))}" } ?: ""}</p>
-<div class="actions">${Html.postButton(back, tx("run_now"), "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, tx("diy_leave"), "danger", mapOf("action" to "leave", "group" to g.id), confirm = tx("web_leave_your_playlist_stays_as_it", g.name))}</div></div>""")
+        body.append("""<div class="card wt-t1"><h2 class="wt-t">${h(g.name)}</h2><p class="muted">${thp("web_members", members.size, members.size)} ${h(members.joinToString(", ") { it.name + if (it.me) " (here)" else "" })}${job?.let { " · ${th("web_kept_on", h(label(it.target.provider)))}" } ?: ""}${job?.lastRunEpoch?.takeIf { it > 0 }?.let { " · ${th("web_last_run_2", h(Html.date(it)))}" } ?: ""}</p>
+<div class="wt-do">${Html.postButton(back, tx("run_now"), "secondary", mapOf("action" to "run", "group" to g.id))} ${Html.postButton(back, tx("diy_leave"), "danger", mapOf("action" to "leave", "group" to g.id), confirm = tx("web_leave_your_playlist_stays_as_it", g.name))}</div></div>""")
     }
-    send(r.ex, 200, page(tx("shared_title"), body.toString()))
+    send(r.ex, 200, page(tx("shared_title"), ToolLook.look(body.append(ToolLook.about(th("web_a_playlist_shared_with_friends"))).toString())))
 }
 
 /** GET /shared, POST /shared (join), DELETE /shared/{group} (leave). */

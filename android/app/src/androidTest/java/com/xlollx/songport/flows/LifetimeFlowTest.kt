@@ -91,6 +91,8 @@ class LifetimeFlowTest : FlowTest() {
         assertTrue("no row of it any more", compose.onAllNodes(hasContentDescription(s(R.string.more_actions) + ": White Noise Room")).fetchSemanticsNodes().isEmpty())
         title(R.string.lifetime_left_out_note)
         snapshot("lifetime-left-out-note")
+        // The line that says it, with its Undo, stands over the rows below for a while.
+        waitGone(s(R.string.unplayable_undo))
         // A year opened stays open with the activity made anew, and the figures are read back.
         title(R.string.diary_card_by_year)
         click(s(R.string.diary_card_by_year))
@@ -124,6 +126,7 @@ class LifetimeFlowTest : FlowTest() {
         snapshot("lifetime-200")
         title(R.string.lifetime_top_artists)
         snapshot("lifetime-200-artists")
+        waitText("Sleep Sounds of the Rain")
         title(R.string.lifetime_playlist)
         snapshot("lifetime-200-buttons")
     }

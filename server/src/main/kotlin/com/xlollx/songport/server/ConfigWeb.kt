@@ -185,11 +185,11 @@ private fun Web.missingCard(s: ConfigBackup.Snapshot): String =
 internal val NEEDS_PASSWORD get() = tx("web_set_songport_password_first_this")
 
 internal fun Web.configCards(): String =
-    """<h2>${th("backup_config_section")}</h2><div class="card"><p class="muted">${th("web_everything_trackhop_knows_in_one")} ${h(env.text("backup_play_counts"))}</p>${sharedStay()}
-<form method="get" action="/tools/config"><input type="hidden" name="download" value="1"><label class="check"><input type="checkbox" name="history"> ${th("backup_history")}</label><p><button>${th("backup_config_save")}</button></p></form></div>
-${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>${th("backup_full_save")}</b></p><p class="muted">${h(NEEDS_PASSWORD)}</p></div>""" else encryptedCard()}<form method="post" action="/tools/config" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="read">
+    """<h2>${th("backup_config_section")}</h2><form method="get" action="/tools/config" class="card wt-form"><input type="hidden" name="download" value="1"><label class="check"><input type="checkbox" name="history"> ${th("backup_history")}</label><p class="wt-do"><button>${th("backup_config_save")}</button></p>${sharedStay()}
+<p class="muted">${th("web_everything_trackhop_knows_in_one")} ${h(env.text("backup_play_counts"))}</p></form>
+${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>${th("backup_full_save")}</b></p><p class="muted">${h(NEEDS_PASSWORD)}</p></div>""" else encryptedCard()}<form method="post" action="/tools/config" enctype="multipart/form-data" class="card wt-form"><input type="hidden" name="action" value="read">
 <p class="muted">${th("web_restore_one_from_this_or_another")}</p>
-<input type="file" name="file" accept=".trackhop,application/json" required><p><button class="secondary">${th("backup_config_restore")}</button></p></form>"""
+<input type="file" name="file" accept=".trackhop,application/json" required><p class="wt-do"><button class="secondary">${th("backup_config_restore")}</button></p></form>"""
 
 /** The playlists shared with other people are in neither file: said before saving, when there are some. */
 private fun Web.sharedStay(): String = ConfigBackup.sharedLeft(env.store.data).takeIf { it > 0 }
@@ -201,12 +201,12 @@ private fun apiNote(s: Map<String, String>?): String =
 
 /** "Include sign-ins and schedules (encrypted)": the password twice, and what losing it means. */
 private fun Web.encryptedCard(): String =
-    """<form method="post" action="/tools/config" class="card"><input type="hidden" name="action" value="encrypted">
-<p><b>${th("backup_full_save")}</b></p>
+    """<form method="post" action="/tools/config" class="card wt-form"><input type="hidden" name="action" value="encrypted">
+<h3 class="wt-t">${th("backup_full_save")}</h3>
 <p class="muted">${th("web_the_same_file_plus_the_sign", EncryptedBackup.MIN_PASSWORD)}</p>
-<p><input type="password" name="password" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="${th("login_password")}" required> <input type="password" name="password2" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="${th("backup_full_password_again")}" required></p>
+<p class="wt-filter"><input type="password" name="password" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="${th("login_password")}" required> <input type="password" name="password2" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="${th("backup_full_password_again")}" required></p>
 <label class="check"><input type="checkbox" name="history" checked> ${th("backup_history")}</label>${if (!Api.enabled(env) || !env.may(Permissions.API)) "" else """<label class="check"><input type="checkbox" name="apiToken"> ${th("web_also_the_api_token")}</label>
-<p class="muted">${th("web_ticked_scripts_and_apps_that_use")}</p>"""}<p><button>${th("web_save_the_encrypted_set_up_to")}</button></p></form>
+<p class="muted">${th("web_ticked_scripts_and_apps_that_use")}</p>"""}<p class="wt-do"><button>${th("web_save_the_encrypted_set_up_to")}</button></p></form>
 """
 
 /** The password of an encrypted file being restored. */

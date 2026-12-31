@@ -37,6 +37,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
     /** A removal names the entry by its position, checked again against the playlist just before. */
     override val removesSingleEntry: Boolean get() = true
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsRecent = true
@@ -226,6 +227,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
                         artists = listOfNotNull(md["artist_name"].str),
                         album = md["release_name"].str ?: "",
                         durationMs = md["additional_info"]["duration_ms"].long ?: 0,
+                        addedAt = (f["created"].long ?: 0) * 1000,
                     )
                 }
                 offset += items.size
