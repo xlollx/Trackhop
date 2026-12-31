@@ -39,6 +39,9 @@ object OpenOn {
 
     fun choice(id: String?): Choice? = CHOICES.firstOrNull { it.id == id }
 
+    /** The colour of the service [id] of [CHOICES], from its connector; null when this build has none for it. */
+    fun color(id: String): Long? = Providers.all().firstOrNull { isOf(id, it.serviceId) }?.brandColor
+
     /** Whether the connector [serviceId] is a route to the service [id] of [CHOICES]. */
     private fun isOf(id: String, serviceId: String) = FileStore.service(serviceId).removeSuffix("_web") == FileStore.service(id)
 

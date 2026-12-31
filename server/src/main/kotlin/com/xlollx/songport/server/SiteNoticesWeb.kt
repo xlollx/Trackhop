@@ -17,11 +17,12 @@ internal object ServerNotices {
     @Volatile internal var version: String = serverVersion()
     @Volatile private var lookedAt = 0L
 
-    fun on(env: ServerEnv): Boolean = SiteNotices.ready && !Updates.lockedOff && (env.store.data.settings.siteNotices ?: Updates.wanted)
+    fun on(env: ServerEnv): Boolean = !Updates.lockedOff && (env.store.data.settings.siteNotices ?: Updates.wanted)
 
     /** From the scheduler, every minute; [asked]: now, the switch was touched. */
     suspend fun tick(env: ServerEnv, now: Long = System.currentTimeMillis(), asked: Boolean = false) {
-        if (!SiteNotices.ready) return
+        // Not set up (a test): nothing is asked of the real address.
+        if (!Updates.configured && SiteNotices.testing == null) return
         if (env.may(Permissions.ADMIN) && (asked || now - lookedAt !in 0 until LOOK_EVERY_MS)) {
             lookedAt = now
             SiteNotices.look(on(env), File(Updates.dataDir ?: env.dataDir, "site-notices"), version, if (ServerPlugins.storeRules) SiteNotices.Place.STORE else SiteNotices.Place.SERVER, now)
@@ -41,9 +42,9 @@ internal object ServerNotices {
             """<p class="note site-notice">${h(n.words(Language.locale.toLanguageTag()))}${n.link?.let { """ <a href="${h(it)}" target="_blank" rel="noopener noreferrer">${th("site_notice_more")}</a>""" }.orEmpty()}</p>"""
         }
 
-    /** Settings › About: the switch; nothing where the environment keeps it off, or in a build without the notices' key. */
+    /** Settings › About: the switch; nothing where the environment keeps it off. */
     fun row(env: ServerEnv): String =
-        if (!SiteNotices.ready || Updates.lockedOff) "" else SettingsRows.switch("site-notices", "campaign", tx("settings_site_notices"), tx("settings_site_notices_summary"), "site-notices", "siteNotices", on(env))
+        if (Updates.lockedOff) "" else SettingsRows.switch("site-notices", "campaign", tx("settings_site_notices"), tx("settings_site_notices_summary"), "site-notices", "siteNotices", on(env))
 }
 
 /** The switch, from the page and from the API: saved, and what is shown follows at once (a read, if one is due, in the background). */

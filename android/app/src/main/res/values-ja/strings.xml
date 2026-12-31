@@ -5768,7 +5768,7 @@
     <string name="ai_songs_not_moved">他のプレイリストに追加できた曲がないため、何も削除していません。</string>
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
     <string name="settings_site_notices">Trackhop からのお知らせ</string>
-    <string name="settings_site_notices_summary">サービスに変更があり修正を準備しているとき、アプリ内でお知らせします。trackhop.org の小さなファイルを 1 日 1 回まで読み込みます。あなたに関する情報は送信されません。</string>
+    <string name="settings_site_notices_summary">サービスに変更があり修正を準備しているとき、アプリ内でお知らせします。GitHub の小さなファイルを 1 日 1 回まで読み込みます。あなたに関する情報は送信されません。</string>
     <string name="site_notice_title">Trackhop からのお知らせ</string>
     <string name="site_notice_more">詳しく見る</string>
     <string name="open_on_title">音楽リンクを開くサービス…</string>

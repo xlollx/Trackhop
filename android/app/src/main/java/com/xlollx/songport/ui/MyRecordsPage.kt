@@ -535,7 +535,8 @@ internal fun ShareWishlistDialog(items: List<Discogs.Item>, onDismiss: () -> Uni
                 }
             }
         },
-        confirmButton = { MainButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+        // Sharing is what this sheet is for: the way out is the quiet one.
+        confirmButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.ai_done_close)) } },
     )
 }
 

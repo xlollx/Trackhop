@@ -17,7 +17,7 @@ object PluginRegistry {
     const val BASE = "https://xlollx.github.io/trackhop-plugins"
 
     /**
-     * The registry's Ed25519 public keys, base64 of the raw 32 bytes (`openssl pkey -pubout -outform
+     * The registry's Ed25519 public keys (its list, and our notices: notify/SiteNotices), base64 of the raw 32 bytes (`openssl pkey -pubout -outform
      * DER | tail -c 32 | base64`). More than one during a key change (plugins-registry/docs/publishing.md). The
      * private half is only in the registry's publishing workflow.
      */
@@ -93,6 +93,11 @@ internal class SignedFile(
     private val generatedOf: (String) -> Long?,
     /** Why a signed file cannot be read by this Trackhop (a newer format...): it then never replaces the copy. */
     private val unreadable: (String) -> RegistryProblem? = { null },
+    /**
+     * What stands before the file's bytes in what is signed, for a file that is not a list of plugins (notify/SiteNotices):
+     * one key signs both, and neither can pass for the other whatever it is named.
+     */
+    private val signedAs: String = "",
 ) {
     class Loaded(val text: String, val checkedAt: Long)
 
@@ -110,7 +115,7 @@ internal class SignedFile(
 
     private fun verified(text: ByteArray, signature: String): Boolean {
         val s = runCatching { Base64.getDecoder().decode(signature.trim()) }.getOrNull() ?: return false
-        return s.size == 64 && keys.any { k -> runCatching { Ed25519.verify(k, text, s) }.getOrDefault(false) }
+        return s.size == 64 && keys.any { k -> runCatching { Ed25519.verify(k, signedAs.toByteArray() + text, s) }.getOrDefault(false) }
     }
 
     /** The cached copy, checked again (never used unsigned), or null. */

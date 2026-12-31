@@ -13,14 +13,20 @@ import kotlinx.serialization.json.put
  * page a music link is given to (pasted, or by a Shortcut of an iPhone's share sheet), which goes on to that service.
  * The address it goes to is always made here or one of that service's own ([OpenOn]), never whatever the link says.
  */
-private fun options(selected: String, off: Boolean) = (if (off) """<option value="">${th("open_on_none_choice")}</option>""" else "") +
-    OpenOn.CHOICES.joinToString("") { """<option value="${h(it.id)}"${if (it.id == selected) " selected" else ""}>${h(it.name)}</option>""" }
+private fun options(field: String, selected: String, off: Boolean): String {
+    fun row(id: String, name: String, mark: String) = """<label class="check"><input type="radio" name="$field" value="${h(id)}"${if (id == selected) " checked" else ""}> $mark ${h(name)}</label>"""
+    return """<div role="radiogroup" aria-label="${th("open_on_title")}">${if (off) row("", tx("open_on_none_choice"), "") else ""}""" +
+        OpenOn.CHOICES.joinToString("") { 
+            // The words beside it are its name already.
+            row(it.id, it.name, Html.logo(it.id, OpenOn.color(it.id), it.name, 28).replaceFirst("<span ", "<span aria-hidden=\"true\" "))
+        } + "</div>"
+}
 
 /** Settings: the row, with its choice inside. */
 internal fun Web.openOnRow(): String {
     val now = env.store.data.settings.openOn
     return SettingsRows.fold("open-on", "open_in_new", tx("open_on_title"), OpenOn.choice(now)?.let { tx("open_on_summary", it.name) } ?: tx("open_on_off"),
-        """<form method="post" action="/settings" class="set-f"><input type="hidden" name="action" value="open-on"><select name="openOn" aria-label="${th("open_on_title")}">${options(now, off = true)}</select>""" +
+        """<form method="post" action="/settings" class="set-f"><input type="hidden" name="action" value="open-on">${options("openOn", now, off = true)}""" +
             """<p class="muted">${th("open_on_about")}</p><p><button>${th("web_lidarr_save")}</button></p></form><p><a href="/tools/openlink">${th("card_source_link")}</a></p>""")
 }
 
@@ -35,8 +41,8 @@ internal fun Web.openLinkPage(r: Web.Req) {
     val body = StringBuilder(notice(r))
     if (link.isNotEmpty() && on != null) body.append("""<div class="card err">${th("open_on_not_there", on.name)} <a href="/tools/addlink?link=${q(link)}">${th("web_add_a_song_from_a_link")}</a></div>""")
     body.append("""<p class="muted">${th("open_on_about")}</p><form method="get" action="/tools/openlink" class="card"><label for="ol">${th("card_source_link")}</label>""")
-    body.append("""<input type="url" id="ol" name="link" value="${h(link)}" placeholder="https://open.spotify.com/track/…" required><label for="oo">${th("open_on_title")}</label>""")
-    body.append("""<select id="oo" name="on">${options(on?.id.orEmpty(), off = false)}</select><p><button>${th("web_open_it")}</button></p></form>""")
+    body.append("""<input type="url" id="ol" name="link" value="${h(link)}" placeholder="https://open.spotify.com/track/…" required><h2>${th("open_on_title")}</h2>""")
+    body.append("""${options("on", on?.id.orEmpty(), off = false)}<p><button>${th("web_open_it")}</button></p></form>""")
     send(r.ex, 200, page(tx("open_on_title"), body.toString()))
 }
 

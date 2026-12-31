@@ -5767,7 +5767,7 @@
     <string name="ai_songs_not_moved">다른 플레이리스트에 추가된 곡이 없어 아무것도 삭제하지 않았습니다.</string>
     <string name="whats_new_26_more_ai_songs">AI로 만든 곡: 공개된 AI 음악 목록에 있는 아티스트의 곡이 얼마나 있는지.</string>
     <string name="settings_site_notices">Trackhop의 공지</string>
-    <string name="settings_site_notices_summary">서비스가 무언가를 바꿔 수정이 준비 중일 때 앱에서 알려 줘요. 하루에 최대 한 번 trackhop.org의 작은 파일을 읽으며, 나에 관한 정보는 보내지 않아요.</string>
+    <string name="settings_site_notices_summary">서비스가 무언가를 바꿔 수정이 준비 중일 때 앱에서 알려 줘요. 하루에 최대 한 번 GitHub의 작은 파일을 읽으며, 나에 관한 정보는 보내지 않아요.</string>
     <string name="site_notice_title">Trackhop의 공지</string>
     <string name="site_notice_more">자세히 보기</string>
     <string name="open_on_title">음악 링크를 열 서비스…</string>

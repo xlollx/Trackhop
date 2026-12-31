@@ -66,7 +66,7 @@ class NoticesLinksWishlistFlowTest : FlowTest() {
             "text":{"en":"Deezer changed something: some songs are not found. A fix is on its way."},"link":"https://trackhop.org/whats-new"}]}"""
         kept.deleteRecursively(); kept.mkdirs()
         File(kept, SiteNotices.FILE).writeText(file)
-        File(kept, SiteNotices.FILE + ".sig").writeText(Base64.getEncoder().encodeToString(Ed25519.sign(seed, file.toByteArray())))
+        File(kept, SiteNotices.FILE + ".sig").writeText(Base64.getEncoder().encodeToString(Ed25519.sign(seed, (SiteNotices.SIGNED_AS + file).toByteArray())))
         File(kept, SiteNotices.FILE + ".next").writeText((System.currentTimeMillis() + 3_600_000).toString())
         SiteNotices.testing = SiteNotices.Source("https://trackhop.invalid", listOf(Ed25519.publicKey(seed)))
         store.updateSettings { it.copy(siteNotices = true) }

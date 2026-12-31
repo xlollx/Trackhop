@@ -5963,7 +5963,7 @@
     <string name="ai_songs_not_moved">Aucun titre n\'a pu être ajouté à l\'autre playlist, donc aucun n\'a été retiré.</string>
     <string name="whats_new_26_more_ai_songs">Titres faits par IA : combien de tes titres sont d\'artistes d\'une liste publique de musique IA.</string>
     <string name="settings_site_notices">Avis de Trackhop</string>
-    <string name="settings_site_notices_summary">Quand un service change quelque chose et qu\'un correctif arrive, l\'appli te le dit ici. Une fois par jour au plus, elle lit un petit fichier sur trackhop.org ; rien sur toi n\'est envoyé.</string>
+    <string name="settings_site_notices_summary">Quand un service change quelque chose et qu\'un correctif arrive, l\'appli te le dit ici. Une fois par jour au plus, elle lit un petit fichier sur GitHub ; rien sur toi n\'est envoyé.</string>
     <string name="site_notice_title">Un avis de Trackhop</string>
     <string name="site_notice_more">En savoir plus</string>
     <string name="open_on_title">Ouvrir les liens musicaux sur…</string>

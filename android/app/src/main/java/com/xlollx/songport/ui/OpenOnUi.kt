@@ -8,14 +8,17 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.xlollx.songport.R
@@ -144,7 +148,15 @@ private fun OpenOnRow(service: String, onClick: () -> Unit) {
 private fun OpenOnChoice(selected: String, onDismiss: () -> Unit, onSelect: (String) -> Unit) = ChoiceDialog(
     title = stringResource(R.string.open_on_title),
     options = listOf("" to stringResource(R.string.open_on_none_choice)) + OpenOn.CHOICES.map { it.id to it.name },
-    selected = selected, onDismiss = onDismiss, note = stringResource(R.string.open_on_about), onSelect = onSelect,
+    selected = selected, onDismiss = onDismiss, note = stringResource(R.string.open_on_about),
+    leading = { id ->
+        // The row says the name: the mark is only to be seen.
+        Box(Modifier.size(32.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+            if (id.isEmpty()) Icon(Icons.Filled.Block, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            else ServiceLogo(id, OpenOn.color(id), OpenOn.choice(id)?.name.orEmpty(), 32.dp)
+        }
+    },
+    onSelect = onSelect,
 )
 
 /** Settings: the service music links open on, and under it, while Trackhop is offered for tapped links, Android's own page for them. */

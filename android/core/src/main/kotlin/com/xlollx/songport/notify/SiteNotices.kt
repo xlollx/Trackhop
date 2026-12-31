@@ -20,21 +20,21 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Notices from us ("Amazon Music changed something, a fix is on its way"): a small file on trackhop.org, read once a
+ * Notices from us ("Amazon Music changed something, a fix is on its way"): a small file on GitHub Pages, read once a
  * day at most beside the update check, with nothing about the person or the device in the request. Shown once in the
  * bell, and on the card of the service it is about for as long as it lasts. How to write one: docs-dev/notices.md.
  *
- * What it says is a sentence and at most one link, to trackhop.org or our GitHub ([ours]): never code, HTML or an
- * address in the words. The file is signed ([SignedFile], as the plugin list is) with a key that is not on GitHub:
- * whoever could write on the site still could not speak inside every Trackhop. Without a key in the build ([KEYS])
- * nothing is asked and nothing is shown.
+ * What it says is a sentence and at most one link, to trackhop.org ([ours]): never code, HTML or an address in the
+ * words. The file is published and signed by the plugin list's repository, with its key ([PluginRegistry.KEYS]) but as
+ * another thing ([SIGNED_AS]): a signed list is not a notice, nor the other way round. An older file served again is
+ * refused ([SignedFile]: "generated" only grows), and every notice has its last day.
  */
 object SiteNotices {
-    const val BASE = "https://trackhop.org/data"
+    const val BASE = PluginRegistry.BASE
     const val FILE = "notices.json"
 
-    /** The public halves of the key the file is signed with, as [PluginRegistry.KEYS]; empty: the notices are not there at all. */
-    val KEYS: List<String> = listOf()
+    /** What is signed is this and then the file's bytes. The same words are in the repository's publish.yml. */
+    const val SIGNED_AS = "trackhop-notices-v1\n"
 
     /** Where a notice is meant to be read ("in"): the app from GitHub and F-Droid, the stores' builds, Docker and Desktop. */
     enum class Place { APP, STORE, SERVER }
@@ -76,12 +76,10 @@ object SiteNotices {
 
     private fun doc(json: String): Doc? = runCatching { JSON.decodeFromString(Doc.serializer(), json) }.getOrNull()
 
-    /** Our own pages: trackhop.org, and Trackhop's repositories on GitHub (not from a store's build: a release's page offers an APK). */
-    fun ours(link: String, place: Place): Boolean {
+    /** A page of trackhop.org, the only place a notice can lead to. */
+    fun ours(link: String): Boolean {
         val u = link.toHttpUrlOrNull() ?: return false
-        if (!u.isHttps || u.port != 443 || u.username.isNotEmpty() || u.password.isNotEmpty()) return false
-        val path = u.pathSegments
-        return u.host == "trackhop.org" || place != Place.STORE && u.host == "github.com" && path.size >= 2 && path[0] == "xlollx" && path[1].lowercase().startsWith("trackhop")
+        return u.isHttps && u.port == 443 && u.username.isEmpty() && u.password.isEmpty() && u.host == "trackhop.org"
     }
 
     /** The notices of [json] for Trackhop [version] read in [place] at [now]; one that is not written as it must be is left out. */
@@ -94,7 +92,7 @@ object SiteNotices {
             val from = PluginVersions.parse(n.from) ?: return@mapNotNull null
             val to = PluginVersions.parse(n.to) ?: return@mapNotNull null
             if (today > until || mine < from || mine > to || place.name.lowercase() !in n.`in`) return@mapNotNull null
-            if (!ID.matches(n.id) || n.link != null && !ours(n.link, place)) return@mapNotNull null
+            if (!ID.matches(n.id) || n.link != null && !ours(n.link)) return@mapNotNull null
             val text = n.text.mapValues { plain(it.value) ?: return@mapNotNull null }
             if ("en" !in text) return@mapNotNull null
             Notice(n.id, n.services.toSet(), n.link, text)
@@ -117,18 +115,16 @@ object SiteNotices {
     @Volatile var testing: Source? = null
     class Source(val base: String, val keys: List<ByteArray>, val net: PluginNet = PluginNet.forTests())
 
-    /** False in a build without the key: no read, no switch in Settings. */
-    val ready: Boolean get() = testing != null || keys.isNotEmpty()
-    private val keys by lazy { PluginRegistry.keys(KEYS) }
+    private val keys by lazy { PluginRegistry.keys() }
 
     /**
      * Brings [current] and the bell ([history]) up to date: the copy kept in [dir], and a new read when the last one is
      * a day old (an hour, when there was no connection). Not [on]: nothing is asked, and nothing of it stays shown.
      */
     suspend fun look(on: Boolean, dir: File, version: String, place: Place, now: Long = System.currentTimeMillis()) = looking.withLock {
-        if (!on || !ready) { shown.value = emptyList(); return@withLock }
+        if (!on) { shown.value = emptyList(); return@withLock }
         val src = testing ?: Source(BASE, keys, PluginNet.shared)
-        val file = SignedFile(dir, FILE, src.base, src.keys, src.net, { now }, MAX_BYTES, { t -> doc(t)?.let { d -> runCatching { Instant.parse(d.generated).toEpochMilli() }.getOrNull() } })
+        val file = SignedFile(dir, FILE, src.base, src.keys, src.net, { now }, MAX_BYTES, { t -> doc(t)?.let { d -> runCatching { Instant.parse(d.generated).toEpochMilli() }.getOrNull() } }, signedAs = SIGNED_AS)
         val next = File(dir, "$FILE.next")
         val due = runCatching { next.readText().trim().toLong() }.getOrNull() ?: 0L
         // More than a day ahead: the clock was put back since.

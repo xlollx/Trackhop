@@ -5971,7 +5971,7 @@
     <string name="ai_songs_not_moved">No song could be added to the other playlist, so none was removed.</string>
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
     <string name="settings_site_notices">Notices from Trackhop</string>
-    <string name="settings_site_notices_summary">When a service changes something and a fix is on its way, says so here in the app. Once a day at most it reads a small file on trackhop.org; nothing about you is sent.</string>
+    <string name="settings_site_notices_summary">When a service changes something and a fix is on its way, says so here in the app. Once a day at most it reads a small file on GitHub; nothing about you is sent.</string>
     <string name="site_notice_title">A notice from Trackhop</string>
     <string name="site_notice_more">Read more</string>
     <string name="open_on_title">Open music links on…</string>

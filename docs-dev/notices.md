@@ -1,95 +1,42 @@
 # Notices to the people who use Trackhop
 
-"Amazon Music changed something, a fix is on its way." A sentence in twelve languages and at most one link,
-shown once in the bell and on the card of the service it is about, only in the versions it names, until the day
-it ends. It is not news, not a tip and never an advertisement: only something that stopped working, or that the
-person has to do.
+"Amazon Music changed something, a fix is on its way." A plain sentence, shown once in the bell and on the card of the
+service it is about, only in the versions it names, until its last day. It is not news, not a tip and never an
+advertisement: only something that stopped working, or that the person has to do.
+
+**How to write one, from a phone too, and how to take it back:** `docs/notices.md` in
+[xlollx/trackhop-plugins](https://github.com/xlollx/trackhop-plugins) (a copy is in `plugins-registry/docs/notices.md`).
 
 ## How it travels
 
-- The file is `docs/data/notices.json`, served as `https://trackhop.org/data/notices.json`, with its signature
-  beside it (`notices.json.sig`). Code: `notify/SiteNotices.kt` in core, `ui/SiteNoticesUi.kt` in the app,
-  `SiteNoticesWeb.kt` on the server.
-- It is read once a day at most: by the app when it is opened, beside the look for updates (which asks GitHub,
-  not our site, so this is a request of its own), by Docker and Desktop from the scheduler. When the file has not
-  changed that is one empty answer (`If-None-Match`); when it has, the file and its signature. The request says
-  "Trackhop" and nothing else: no version, no build, no id, no cookie. The version is compared on the device.
-- The switch is **Settings › About › Notices from Trackhop**. Until somebody touches it, it follows the switch of
-  the update check. It starts **off** in the F-Droid build and where F-Droid, IzzyOnDroid, Obtainium and the like
-  installed Trackhop: [F-Droid](https://f-droid.org/docs/Anti-Features/#tracking) counts a look at the developer's
-  site that nobody asked for as *Tracking*. On a server `SONGPORT_UPDATE_CHECK=false` keeps it off too.
+- It is written in `notices.json` of `xlollx/trackhop-plugins`, checked and signed there by the workflow that signs the plugin
+  list, and read at `https://xlollx.github.io/trackhop-plugins/notices.json`. Code: `notify/SiteNotices.kt` in core,
+  `ui/SiteNoticesUi.kt` in the app, `SiteNoticesWeb.kt` on the server. It has nothing to do with the plugins: it is read
+  whether they are on or off, in the stores' builds too. Until the first publishing the address answers 404, and
+  nothing is shown.
+- It is read once a day at most: by the app when it is opened, beside the look for updates (which asks GitHub's API, so
+  this is a request of its own), by Docker and Desktop from the scheduler. When the file has not changed that is one empty
+  answer (`If-None-Match`); when it has, the file and its signature. The request says "Trackhop (plugin API 1)" as every
+  request to that site, and nothing else: no version, no build, no id, no cookie. The version is compared on the device.
+  Without a connection it is tried again after an hour.
+- The switch is **Settings › About › Notices from Trackhop**. Until somebody touches it, it is on where **Automatic
+  update check** is on. It is off in the F-Droid build and where F-Droid, IzzyOnDroid, Obtainium and the like installed
+  Trackhop: [F-Droid](https://f-droid.org/docs/Anti-Features/#tracking) counts a look at the developer's site that nobody
+  asked for as *Tracking*. On a server `SONGPORT_UPDATE_CHECK=false` keeps it off, whatever the switch. The privacy page says it.
 
-## Why it is signed
+## If somebody else could write that file
 
-Whoever can write on the site (a stolen GitHub account, a merged pull request nobody read well, the domain) could
-otherwise put a sentence of theirs inside every Trackhop, with our name on it: "your session ended, sign in here".
-No code could come with it, but a person would believe it. So:
+A sentence of theirs would stand inside every Trackhop with our name on it: "your session ended, sign in here". No code could
+come with it, but a person would believe it. So:
 
-- the file counts only if signed with a key that is **not on GitHub**: not in the repository, not in a secret;
-- an older file served again is refused, and every notice ends by itself;
-- the words cannot hold an address; the link can only be a page of trackhop.org or of Trackhop's repositories on
-  GitHub, and in a store's build only of trackhop.org;
-- words are shown as words, never as HTML.
+- the file counts only with a signature of the plugin list's key (`PluginRegistry.KEYS`). What is signed is
+  `trackhop-notices-v1`, a new line, and the file's bytes: a signed plugin list can never pass for a notice, nor the other way
+  round;
+- `generated`, the time it was signed, only grows: a file older than the copy here is refused. Every notice has a last
+  day, 90 days from its writing at most, after which nobody sees it;
+- the words cannot hold an address, and are shown as words, never as HTML. The one link a notice may have is a page of
+  trackhop.org, opened in the browser. No button does anything;
+- each of these is checked here again, signed or not.
 
-What is left: with the site in their hands, somebody could change the page a true notice leads to, or take the
-file away (then nothing is shown).
-
-Until the key's public half is in `SiteNotices.KEYS`, Trackhop asks nothing and the switch is not there.
-
-## The key, once
-
-On a computer of the owner's, never in a workflow or in a cloud session:
-
-```sh
-python3 scripts/site_notices.py key ~/trackhop-notices.pem
-```
-
-1. Keep a copy offline. Put the line it prints in `KEYS`.
-2. `python3 scripts/site_notices.py sign ~/trackhop-notices.pem`, so that the empty file is signed as well.
-3. The privacy page says what is read, in the same change.
-4. Release. Versions without the key never read the file.
-
-To change the key: add the new public half beside the old one, release, sign with the new one when the versions
-that only know the old one have faded, then take the old one out. If it leaked: a new version at once, without it.
-
-## Writing a notice
-
-```json
-{
-  "format": 1,
-  "generated": "2027-01-10T08:00:00Z",
-  "notices": [
-    {
-      "id": "example-2027-01",
-      "services": ["example"],
-      "from": "2.6.0",
-      "to": "2.6.1",
-      "until": "2027-01-31",
-      "in": ["app", "server"],
-      "text": { "en": "Example Music changed something: syncs to it fail. A fix is on its way.", "it": "…" },
-      "link": "https://trackhop.org/whats-new"
-    }
-  ]
-}
-```
-
-| Field | |
-|---|---|
-| `id` | Never used before: small letters, digits, hyphens. A person sees an id once in the bell, for good. New words that everybody should read need a new id. |
-| `services` | Service ids as in `GET /api/v1/services` (without what follows `@`): the cards it is on. Empty: the bell only. |
-| `from`, `to` | The first and the last version that show it. `to` is the last one **without** the fix. The app and the servers have different numbers sometimes: then write two notices. |
-| `until` | The last day (UTC), 90 days from now at most. |
-| `in` | `app` (GitHub and F-Droid), `store` (Google Play, AppGallery, the Microsoft Store), `server` (Docker, Desktop and the iPhone app). |
-| `text` | English always, 300 characters at most; the other eleven languages of the app when there is time. No address in it. |
-| `link` | Optional: one page of ours. |
-
-A notice with `store` never speaks of the Bridge, of plugins or of a service those builds don't have, and never
-sends anyone to a download. The script stops the first two; the service is for whoever writes to check.
-
-```sh
-python3 scripts/site_notices.py check
-python3 scripts/site_notices.py sign ~/trackhop-notices.pem
-```
-
-Commit `notices.json` and `notices.json.sig` together (a pull request, as any change to the site). People see it
-within a day of opening Trackhop. To take a notice back, remove it, sign and commit: it leaves the bell too.
+What is left: who can merge into `main` of that repository (the owner's account) can write one; an old file served to a Trackhop
+that has no copy yet can show a notice that was taken back, until its last day; and a file taken away shows nothing.

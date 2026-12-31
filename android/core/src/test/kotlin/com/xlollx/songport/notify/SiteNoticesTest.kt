@@ -2,6 +2,9 @@ package com.xlollx.songport.notify
 
 import com.xlollx.songport.plugins.FakeRegistry
 import com.xlollx.songport.plugins.PluginNet
+import com.xlollx.songport.plugins.RegistryFiles
+import com.xlollx.songport.plugins.RegistryProblem
+import com.xlollx.songport.plugins.SignedFile
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -40,6 +43,8 @@ class SiteNoticesTest {
 
     private fun file(vararg notices: String, generated: String = "2027-01-10T08:00:00Z") = """{"format":1,"generated":"$generated","notices":[${notices.joinToString(",")}]}"""
 
+    private fun publish(text: String, signature: String = site.sign(SiteNotices.SIGNED_AS + text)) = site.publish(SiteNotices.FILE, text, signature)
+
     private fun read(json: String, version: String = "2.6.0", place: SiteNotices.Place = SiteNotices.Place.APP, now: Long = start) = SiteNotices.parse(json, version, place, now)
 
     private fun look(now: Long = start, on: Boolean = true) = runBlocking { SiteNotices.look(on, dir, "2.6.0", SiteNotices.Place.APP, now); SiteNotices.current.value }
@@ -66,9 +71,6 @@ class SiteNoticesTest {
         assertEquals(0, read(file(notice()), place = SiteNotices.Place.STORE).size)
         assertEquals(1, read(file(notice(places = "\"store\"")), place = SiteNotices.Place.STORE).size)
         assertEquals(0, read(file(notice(places = "\"store\""))).size)
-        val release = ""","link":"https://github.com/xlollx/Trackhop/releases""""
-        assertEquals(1, read(file(notice(more = release))).size)
-        assertEquals("no page with an APK in a store's build", 0, read(file(notice(places = "\"store\"", more = release)), place = SiteNotices.Place.STORE).size)
     }
 
     @Test fun theWordsAreInTheReadersLanguageElseInEnglish() {
@@ -87,14 +89,13 @@ class SiteNoticesTest {
         assertEquals("ab c", read(file(notice(text = """{"en":"a\u202eb\nc\u0000"}"""))).single().words("en"))
         // HTML is words like any other: whoever shows it escapes it.
         assertEquals("<b>x</b>", read(file(notice(text = """{"en":"<b>x</b>"}"""))).single().words("en"))
-        for (ok in listOf("https://trackhop.org/whats-new", "https://github.com/xlollx/Trackhop/issues/1", "https://github.com/xlollx/trackhop-plugins"))
-            assertTrue(ok, SiteNotices.ours(ok, SiteNotices.Place.APP))
+        for (ok in listOf("https://trackhop.org/whats-new", "https://trackhop.org/")) assertTrue(ok, SiteNotices.ours(ok))
         for (bad in listOf(
             "http://trackhop.org/", "https://trackhop.org.example.org/", "https://example.org/trackhop.org", "https://trackhop.org@example.org/", "https://user:pw@trackhop.org/",
-            "https://trackhop.org:8443/", "https://github.com/example/Trackhop", "https://github.com/xlollx", "https://github.com/xlollx/other", "https://gist.github.com/xlollx/Trackhop",
+            "https://trackhop.org:8443/", "https://github.com/xlollx/Trackhop", "https://trackhop.org.",
             "javascript:alert(1)", "intent://trackhop.org#Intent;end", "https://sub.trackhop.org/",
         )) {
-            assertFalse(bad, SiteNotices.ours(bad, SiteNotices.Place.APP))
+            assertFalse(bad, SiteNotices.ours(bad))
             assertEquals(bad, 0, read(file(notice(more = ""","link":"$bad""""))).size)
         }
     }
@@ -109,7 +110,7 @@ class SiteNoticesTest {
     // ---------------------------------------------------------------- the read
 
     @Test fun oneReadADayAtMostWithNothingAboutThePerson() {
-        site.publish(SiteNotices.FILE, file(notice()))
+        publish(file(notice()))
         assertEquals(1, look().size)
         val asked = site.requests.size
         for (h in 1..23) look(start + h * 60 * 60 * 1000L)
@@ -126,39 +127,62 @@ class SiteNoticesTest {
     }
 
     @Test fun offNothingIsAskedAndNothingStays() {
-        site.publish(SiteNotices.FILE, file(notice()))
+        publish(file(notice()))
         assertEquals(0, look(on = false).size)
         assertEquals(0, site.requests.size)
         assertEquals(1, look().size)
         assertEquals(0, look(on = false).size)
     }
 
-    @Test fun withoutTheKeyInTheBuildNothingIsAsked() {
-        // SiteNotices.KEYS is empty until the owner makes the key (docs-dev/notices.md); a build with one reads the real file, so this test is for the empty one.
-        SiteNotices.testing = null
-        org.junit.Assume.assumeTrue(SiteNotices.KEYS.isEmpty())
-        assertFalse(SiteNotices.ready)
+    @Test fun withoutAKeyNothingIsAsked() {
+        SiteNotices.testing = SiteNotices.Source(site.base, emptyList(), PluginNet.forTests())
+        publish(file(notice()))
         assertEquals(0, look().size)
         assertEquals(0, site.requests.size)
     }
 
+    /** One key signs the plugin list and the notices: neither may pass for the other, under any name. */
+    @Test fun aSignedListIsNotANoticeNorTheOtherWayRound() {
+        val text = file(notice())
+        publish(text, signature = site.sign(text))
+        assertEquals("signed as a list is", 0, look().size)
+        publish(text)
+        assertEquals(1, look(start + day).size)
+        fun asList(signature: String) = runBlocking {
+            site.publish("index.json", text, signature)
+            SignedFile(File(tmp.root, "list"), "index.json", site.base, listOf(site.publicKey), PluginNet.forTests(), { start }, 50_000, { 1L }).refresh(force = true, maxAgeMs = 0).problem
+        }
+        assertEquals(RegistryProblem.BAD_SIGNATURE, asList(site.sign(SiteNotices.SIGNED_AS + text)))
+        assertNull(asList(site.sign(text)))
+    }
+
+    /** The real address and the key of the build, and a file signed as the list's repository signs it (its make_signed_fixture.sh). */
+    @Test fun whatTheRepositorySignsIsRead() {
+        assertEquals("https://xlollx.github.io/trackhop-plugins", SiteNotices.BASE)
+        val signed = File(RegistryFiles.root ?: return, "tests/fixtures/signed")
+        val key = java.util.Base64.getDecoder().decode(File(signed, "key.pub").readText().trim())
+        SiteNotices.testing = SiteNotices.Source(site.base, listOf(key), PluginNet.forTests())
+        publish(File(signed, "notices.json").readText(), File(signed, "notices.json.sig").readText())
+        assertEquals("example", look(at("2027-01-05T09:00:00Z")).single().services.single())
+    }
+
     @Test fun aFileThatSomebodyElseWroteSaysNothing() {
-        site.publish(SiteNotices.FILE, file(notice()))
+        publish(file(notice()))
         assertEquals("one", look().single().id)
         // Whoever has the site but not the key: other words under the old signature, or no signature.
-        site.publish(SiteNotices.FILE, file(notice(id = "theirs"), generated = "2027-01-11T08:00:00Z"), signature = site.sign("else"))
+        publish(file(notice(id = "theirs"), generated = "2027-01-11T08:00:00Z"), signature = site.sign("else"))
         assertEquals("one", look(start + day).single().id)
         site.sigs.clear()
         assertEquals("one", look(start + 2 * day).single().id)
         // An older file of ours, served again.
-        site.publish(SiteNotices.FILE, file(notice(id = "older"), generated = "2027-01-01T08:00:00Z"))
+        publish(file(notice(id = "older"), generated = "2027-01-01T08:00:00Z"))
         assertEquals("one", look(start + 3 * day).single().id)
-        site.publish(SiteNotices.FILE, file(generated = "2027-01-14T08:00:00Z"))
+        publish(file(generated = "2027-01-14T08:00:00Z"))
         assertEquals("taken back by us", 0, look(start + 4 * day).size)
     }
 
     @Test fun withoutAConnectionTheLastOneStaysAndItIsTriedAgainInAnHour() {
-        site.publish(SiteNotices.FILE, file(notice(until = "2027-01-11")))
+        publish(file(notice(until = "2027-01-11")))
         assertEquals(1, look().size)
         site.close()
         assertEquals("still there", 1, look(start + day).size)
@@ -172,7 +196,7 @@ class SiteNoticesTest {
         val history = NotifyHistory(File(tmp.root, NotifyHistory.FILE)) { start }
         fun entries() = history.run { settle(); entries.value }
         history.add("sync", "A sync")
-        site.publish(SiteNotices.FILE, file(notice(more = ""","link":"https://trackhop.org/whats-new"""")))
+        publish(file(notice(more = ""","link":"https://trackhop.org/whats-new"""")))
         look()
         repeat(2) { SiteNotices.post(history, "From Trackhop", "it") }
         val e = entries().single { it.kind == SiteNotices.KIND }
@@ -183,7 +207,7 @@ class SiteNoticesTest {
         SiteNotices.post(history, "From Trackhop", "it")
         assertEquals(0, entries().size)
         history.add("sync", "Another sync")
-        site.publish(SiteNotices.FILE, file(notice(id = "two"), generated = "2027-01-11T08:00:00Z"))
+        publish(file(notice(id = "two"), generated = "2027-01-11T08:00:00Z"))
         look(start + day)
         SiteNotices.post(history, "From Trackhop", "en")
         assertEquals(2, entries().size)

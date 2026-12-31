@@ -74,7 +74,8 @@ prefix and the log file its name `songport.log`, so nothing else needs to change
 
 The page says when a new version is out (**Settings › Updates**): twice a day at most it asks
 GitHub's public API which version is the latest, nothing else. Turn it off there, or for everyone with
-`SONGPORT_UPDATE_CHECK=false`.
+`SONGPORT_UPDATE_CHECK=false`, which also turns off *Notices from Trackhop* (one small file read on GitHub
+once a day: is there a service with a known problem?).
 
 The image is `ghcr.io/xlollx/trackhop:latest`, or a version (`:1.3.0`): Docker and Trackhop Desktop
 have their own version, separate from the app's, listed in the

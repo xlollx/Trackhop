@@ -19,7 +19,7 @@ import org.junit.rules.TemporaryFolder
 import java.time.LocalDate
 import java.util.Base64
 
-/** A small trackhop.org with a signed notices.json, about the service "deezer" of [PhoneFixture]. */
+/** A small site with a signed notices.json, about the service "deezer" of [PhoneFixture]. */
 internal class NoticesSite(words: String = "Deezer changed something: some songs are not found. A fix is on its way.") : AutoCloseable {
     private val seed = ByteArray(32) { (it * 5 + 1).toByte() }
     private val file = """{"format":1,"generated":"${java.time.Instant.now()}","notices":[{"id":"one","services":["deezer"],"from":"2.0.0","to":"2.9.0","until":"${LocalDate.now().plusDays(5)}",
@@ -28,7 +28,7 @@ internal class NoticesSite(words: String = "Deezer changed something: some songs
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest) = when (request.path) {
                 "/notices.json" -> MockResponse().setBody(file)
-                "/notices.json.sig" -> MockResponse().setBody(Base64.getEncoder().encodeToString(Ed25519.sign(seed, file.toByteArray())))
+                "/notices.json.sig" -> MockResponse().setBody(Base64.getEncoder().encodeToString(Ed25519.sign(seed, (SiteNotices.SIGNED_AS + file).toByteArray())))
                 else -> MockResponse().setResponseCode(404)
             }
         }
@@ -109,9 +109,14 @@ class SiteNoticesWebTest {
         }
     }
 
-    @Test fun withoutTheNoticesKeyThereIsNoSwitch() {
-        SiteNotices.testing = null
-        org.junit.Assume.assumeTrue(SiteNotices.KEYS.isEmpty())
-        assertFalse("name=\"siteNotices\"" in page("/settings"))
+    /** A server that is not set up (a test) asks nothing of the real address. */
+    @Test fun nothingIsAskedOfTheRealAddressHere() {
+        site.close()
+        val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+        val old = com.xlollx.songport.net.Http.onRequest
+        com.xlollx.songport.net.Http.onRequest = { host -> asked += host; throw java.io.IOException("closed") }
+        try { tick() } finally { com.xlollx.songport.net.Http.onRequest = old }
+        assertEquals(emptyList<String>(), asked)
+        site = NoticesSite()
     }
 }

@@ -5952,7 +5952,7 @@
     <string name="ai_songs_not_moved">Diğer listeye hiçbir şarkı eklenemedi, bu yüzden hiçbiri kaldırılmadı.</string>
     <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
     <string name="settings_site_notices">Trackhop\'tan duyurular</string>
-    <string name="settings_site_notices_summary">Bir hizmet bir şeyi değiştirdiğinde ve düzeltme yoldayken bunu burada, uygulamada söyler. Günde en fazla bir kez trackhop.org\'daki küçük bir dosyayı okur; hakkında hiçbir şey gönderilmez.</string>
+    <string name="settings_site_notices_summary">Bir hizmet bir şeyi değiştirdiğinde ve düzeltme yoldayken bunu burada, uygulamada söyler. Günde en fazla bir kez GitHub\'daki küçük bir dosyayı okur; hakkında hiçbir şey gönderilmez.</string>
     <string name="site_notice_title">Trackhop\'tan bir duyuru</string>
     <string name="site_notice_more">Devamını oku</string>
     <string name="open_on_title">Müzik bağlantılarını şurada aç…</string>

@@ -5954,7 +5954,7 @@
     <string name="ai_songs_not_moved">Kein Song kam in die andere Playlist, also wurde keiner entfernt.</string>
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
     <string name="settings_site_notices">Hinweise von Trackhop</string>
-    <string name="settings_site_notices_summary">Wenn ein Dienst etwas ändert und eine Korrektur unterwegs ist, steht es hier in der App. Höchstens einmal am Tag liest sie eine kleine Datei auf trackhop.org; über dich wird nichts gesendet.</string>
+    <string name="settings_site_notices_summary">Wenn ein Dienst etwas ändert und eine Korrektur unterwegs ist, steht es hier in der App. Höchstens einmal am Tag liest sie eine kleine Datei auf GitHub; über dich wird nichts gesendet.</string>
     <string name="site_notice_title">Ein Hinweis von Trackhop</string>
     <string name="site_notice_more">Mehr lesen</string>
     <string name="open_on_title">Musiklinks öffnen in …</string>

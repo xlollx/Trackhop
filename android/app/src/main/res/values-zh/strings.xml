@@ -5768,7 +5768,7 @@
     <string name="ai_songs_not_moved">没有歌曲能添加到另一个播放列表，因此未移除任何歌曲。</string>
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
     <string name="settings_site_notices">来自 Trackhop 的通知</string>
-    <string name="settings_site_notices_summary">当某个服务有变动、修复即将到来时，会在应用内告诉你。每天最多读取一次 trackhop.org 上的一个小文件；不会发送任何关于你的信息。</string>
+    <string name="settings_site_notices_summary">当某个服务有变动、修复即将到来时，会在应用内告诉你。每天最多读取一次 GitHub 上的一个小文件；不会发送任何关于你的信息。</string>
     <string name="site_notice_title">来自 Trackhop 的一条通知</string>
     <string name="site_notice_more">了解详情</string>
     <string name="open_on_title">音乐链接打开于…</string>

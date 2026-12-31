@@ -34,7 +34,7 @@ import java.io.File
  * Obtainium and the like installed Trackhop (F-Droid counts a look at the developer's site nobody asked for as tracking).
  */
 internal object AppSiteNotices {
-    fun on(ctx: Context, s: Settings): Boolean = SiteNotices.ready && (s.siteNotices ?: byDefault(AppUpdates.enabled(ctx), AppUpdates.updateElsewhere(ctx)))
+    fun on(ctx: Context, s: Settings): Boolean = s.siteNotices ?: byDefault(AppUpdates.enabled(ctx), AppUpdates.updateElsewhere(ctx))
 
     fun byDefault(updateCheck: Boolean, updatedBy: String?): Boolean = updateCheck && updatedBy == null
 
@@ -49,7 +49,6 @@ internal object AppSiteNotices {
 /** On a page that shows notices: looked up again each time the app comes to the front. */
 @Composable
 internal fun LookForSiteNotices() {
-    if (!SiteNotices.ready) return
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
@@ -74,10 +73,9 @@ private fun SiteNoticeLine(n: SiteNotices.Notice) {
     PageNote(words, icon = Icons.Filled.Campaign, trailing = n.link?.let { link -> { TextButton(onClick = { openUrl(ctx, link) }) { Text(stringResource(R.string.site_notice_more)) } } })
 }
 
-/** Settings › About: the switch. Not there in a build that has no key to check the notices with. */
+/** Settings › About: the switch. */
 @Composable
 internal fun SiteNoticesSwitch(store: Store, settings: Settings) {
-    if (!SiteNotices.ready) return
     val ctx = LocalContext.current
     LaunchedEffect(settings.siteNotices) { if (settings.siteNotices != null) AppSiteNotices.look(ctx) }
     PrefSwitch(Icons.Filled.Campaign, stringResource(R.string.settings_site_notices), stringResource(R.string.settings_site_notices_summary), AppSiteNotices.on(ctx, settings)) { v ->
