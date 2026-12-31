@@ -95,40 +95,25 @@ internal fun Web.scanPage(r: Web.Req) {
         }
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_a_look_at_a_services_whole")}</p>""")
     if (services.isEmpty()) body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
     else {
-        val opts = services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == r.query["service"]) " selected" else ""}>${h(it.label(env))}</option>""" }
-        body.append("""<form method="post" action="/tools/scan" class="card"><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("web_scan_2")}</button></p></form>""")
+        body.append("""<form method="post" action="/tools/scan" class="card wt-form">${serviceRadios("service", tx("editor_provider"), services, r.query["service"])}<p class="wt-do"><button>${th("web_scan_2")}</button></p></form>""")
     }
-    send(r.ex, 200, page(title, body.toString()))
+    body.append(ToolLook.about(th("web_a_look_at_a_services_whole")))
+    send(r.ex, 200, page(title, ToolLook.look(body.toString())))
 }
 
-private fun Web.scanHtml(p: MusicProvider, res: LibraryScanServer.Result): String = buildString {
+private fun Web.scanHtml(p: MusicProvider, res: LibraryScanServer.Result): String {
     fun save(list: String) = Html.postButton("/tools/scan", tx("web_save_as_a_file_playlist"), "secondary", mapOf("action" to "save", "service" to p.id, "list" to list, "scan" to res.scanId))
-    append("""<p class="muted">${th("web_playlists_read_2", h(p.label(env)), res.playlists)}</p>""")
-    if (res.failed.isNotEmpty()) append("""<div class="card err">${th("finder_failed", h(res.failed.joinToString(", ")))}</div>""")
-    append("""<div class="card"><h3>${th("web_in_several_playlists_2", res.repeats.size)}</h3>""")
-    if (res.repeats.isEmpty()) append("""<p class="muted">${th("web_no_song_is_in_more_than")}</p>""")
-    else {
-        append("<ul>")
-        res.repeats.take(300).forEach { append("""<li>${h(it.track.artistLine)} – ${h(it.track.title)} <span class="muted">· ${h(it.playlists.joinToString(", "))}</span></li>""") }
-        if (res.repeats.size > 300) append("""<li class="muted">…${th("web_and_more", res.repeats.size - 300)}</li>""")
-        append("</ul>").append(save("repeats"))
-    }
-    append("</div>")
+    val b = StringBuilder("""<p class="muted">${th("web_playlists_read_2", h(p.label(env)), res.playlists)}</p>""")
+    if (res.failed.isNotEmpty()) b.append("""<div class="card err">${th("finder_failed", h(res.failed.joinToString(", ")))}</div>""")
+    b.append(ToolLook.head(tx("web_in_several_playlists_2", res.repeats.size), action = if (res.repeats.isEmpty()) "" else save("repeats")))
+    b.append(if (res.repeats.isEmpty()) ToolLook.allGood(tx("web_no_song_is_in_more_than")) else ToolLook.rows(res.repeats.take(300).map { ToolLook.song(it.track.title, listOf(it.track.artistLine, it.playlists.joinToString(", ")).filter(String::isNotBlank).joinToString(" · ")) }, res.repeats.size - 300))
     if (p.supportsLikedSongs) {
-        append("""<div class="card"><h3>${th("web_liked_in_no_playlist_2", res.orphanLiked.size)}</h3>""")
-        if (res.orphanLiked.isEmpty()) append("""<p class="muted">${th("web_every_liked_song_is_in_a")}</p>""")
-        else {
-            append("<ul>")
-            res.orphanLiked.take(300).forEach { append("""<li>${h(it.artistLine)} – ${h(it.title)}</li>""") }
-            if (res.orphanLiked.size > 300) append("""<li class="muted">…${th("web_and_more", res.orphanLiked.size - 300)}</li>""")
-            append("</ul>")
-            if (!res.playlistsUnread) append(save("liked"))
-        }
-        append("</div>")
+        b.append(ToolLook.head(tx("web_liked_in_no_playlist_2", res.orphanLiked.size), action = if (res.orphanLiked.isEmpty() || res.playlistsUnread) "" else save("liked")))
+        b.append(if (res.orphanLiked.isEmpty()) ToolLook.allGood(tx("web_every_liked_song_is_in_a")) else ToolLook.rows(res.orphanLiked.take(300).map { ToolLook.song(it.title, it.artistLine) }, res.orphanLiked.size - 300))
     }
+    return ToolLook.look(b.toString())
 }
 
 /** GET /services/{service}/scan: the scan, read now (a large library takes a while). */
