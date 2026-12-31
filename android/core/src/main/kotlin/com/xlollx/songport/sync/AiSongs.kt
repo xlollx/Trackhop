@@ -24,7 +24,7 @@ import java.util.Locale
  *
  * The look only reads. It is kept on the disk as it goes, a service at a time, so one stopped half way goes on where
  * it was. What is done to the songs found (out of a playlist, to another one) is asked for by the person, song by
- * song, and the last of it can be undone.
+ * song, and the last few changes can be undone.
  */
 object AiSongs {
     /** Why a song is shown. Only the first says it surely ([sure]); one known by a name alone is for the person to check ([toCheck]). */
