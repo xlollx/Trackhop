@@ -5940,7 +5940,7 @@
     <string name="credits_search_none">この言葉では MusicBrainz に何も見つかりませんでした。</string>
     <string name="credits_yours">あなたのプレイリストの中</string>
     <string name="credits_yours_none">今のところ、%1$s が関わったと分かっている曲はありません。</string>
-    <string name="credits_check_note">Trackhop が1秒に1曲ずつ MusicBrainz に問い合わせます。</string>
+    <string name="credits_check_note">Trackhop が MusicBrainz に問い合わせます。1 秒に 1 曲です。</string>
     <string name="credits_checking">確認中: %1$d / %2$d</string>
     <string name="whats_new_26_more_credits">「この曲を作ったのは？」を「発見」と曲のメニューに追加：作詞・作曲した人、プロデュースした人、その人が関わったあなたの他の曲。</string>
     <plurals name="credits_looked">

@@ -6152,7 +6152,7 @@
     <string name="credits_search_none">MusicBrainz found nothing with these words.</string>
     <string name="credits_yours">In your playlists</string>
     <string name="credits_yours_none">No song known to be with %1$s so far.</string>
-    <string name="credits_check_note">Trackhop asks MusicBrainz about them, one a second.</string>
+    <string name="credits_check_note">Trackhop asks MusicBrainz, one song a second.</string>
     <string name="credits_checking">Checking: %1$d of %2$d</string>
     <string name="whats_new_26_more_credits">“Who made this song?”, in Discover and in a song\'s menu: who wrote it, who produced it, and your other songs with them.</string>
     <plurals name="credits_looked">

@@ -6555,7 +6555,7 @@
     <string name="credits_search_none">MusicBrainz ничего не нашёл по этим словам.</string>
     <string name="credits_yours">В ваших плейлистах</string>
     <string name="credits_yours_none">Пока не известно ни одной песни с участием: %1$s.</string>
-    <string name="credits_check_note">Trackhop спросит о них MusicBrainz, по одной в секунду.</string>
+    <string name="credits_check_note">Trackhop спрашивает MusicBrainz, по одной песне в секунду.</string>
     <string name="credits_checking">Проверка: %1$d из %2$d</string>
     <string name="whats_new_26_more_credits">«Кто создал эту песню?», в «Открытиях» и в меню песни: кто её написал, кто спродюсировал и другие ваши песни с этими именами.</string>
     <plurals name="credits_looked">

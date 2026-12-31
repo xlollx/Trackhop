@@ -5940,7 +5940,7 @@
     <string name="credits_search_none">MusicBrainz 没有找到包含这些词的内容。</string>
     <string name="credits_yours">在你的歌单里</string>
     <string name="credits_yours_none">目前还没有确认与%1$s有关的歌曲。</string>
-    <string name="credits_check_note">Trackhop 会每秒一首地向 MusicBrainz 查询。</string>
+    <string name="credits_check_note">Trackhop 会向 MusicBrainz 查询，每秒一首。</string>
     <string name="credits_checking">正在检查：%1$d / %2$d</string>
     <string name="whats_new_26_more_credits">“这首歌是谁做的？”，在“发现”和歌曲菜单里：谁写的、谁制作的，以及你歌单里他们参与的其他歌曲。</string>
     <plurals name="credits_looked">

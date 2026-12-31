@@ -6144,7 +6144,7 @@
     <string name="credits_search_none">MusicBrainz n\'a rien trouvé avec ces mots.</string>
     <string name="credits_yours">Dans vos playlists</string>
     <string name="credits_yours_none">Aucun titre connu avec %1$s pour l\'instant.</string>
-    <string name="credits_check_note">Trackhop interroge MusicBrainz à leur sujet, un par seconde.</string>
+    <string name="credits_check_note">Trackhop interroge MusicBrainz, un titre par seconde.</string>
     <string name="credits_checking">Vérification : %1$d sur %2$d</string>
     <string name="whats_new_26_more_credits">« Qui a fait ce titre ? », dans Découvrir et dans le menu d\'un titre : qui l\'a écrit, qui l\'a produit, et vos autres titres avec ces noms.</string>
     <plurals name="credits_looked">

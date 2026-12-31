@@ -6135,7 +6135,7 @@
     <string name="credits_search_none">MusicBrainz hat mit diesen Wörtern nichts gefunden.</string>
     <string name="credits_yours">In deinen Playlists</string>
     <string name="credits_yours_none">Bisher ist kein Song mit %1$s bekannt.</string>
-    <string name="credits_check_note">Trackhop fragt MusicBrainz danach, einen pro Sekunde.</string>
+    <string name="credits_check_note">Trackhop fragt MusicBrainz, einen Song pro Sekunde.</string>
     <string name="credits_checking">Prüfe: %1$d von %2$d</string>
     <string name="whats_new_26_more_credits">„Wer hat diesen Song gemacht?“, in Entdecken und im Menü eines Songs: wer ihn geschrieben und produziert hat, und deine anderen Songs mit diesen Namen.</string>
     <plurals name="credits_looked">

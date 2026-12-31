@@ -5939,7 +5939,7 @@
     <string name="credits_search_none">이 단어로는 MusicBrainz에서 아무것도 찾지 못했습니다.</string>
     <string name="credits_yours">내 플레이리스트에서</string>
     <string name="credits_yours_none">아직 %1$s 참여가 확인된 노래가 없습니다.</string>
-    <string name="credits_check_note">Trackhop이 1초에 한 곡씩 MusicBrainz에 물어봅니다.</string>
+    <string name="credits_check_note">Trackhop이 MusicBrainz에 물어봅니다. 1초에 한 곡씩입니다.</string>
     <string name="credits_checking">확인 중: %1$d / %2$d</string>
     <string name="whats_new_26_more_credits">발견 탭과 노래 메뉴의 “이 노래는 누가 만들었나요?”: 누가 쓰고 누가 프로듀싱했는지, 그리고 그 사람들이 참여한 내 다른 노래.</string>
     <plurals name="credits_looked">

@@ -6133,7 +6133,7 @@
     <string name="credits_search_none">MusicBrainz bu sözcüklerle bir şey bulamadı.</string>
     <string name="credits_yours">Çalma listelerinde</string>
     <string name="credits_yours_none">Şimdilik %1$s ile bilinen bir şarkı yok.</string>
-    <string name="credits_check_note">Trackhop bunları MusicBrainz\'e saniyede bir sorar.</string>
+    <string name="credits_check_note">Trackhop MusicBrainz\'e sorar, saniyede bir şarkı.</string>
     <string name="credits_checking">Denetleniyor: %1$d / %2$d</string>
     <string name="whats_new_26_more_credits">Keşfet\'te ve şarkının menüsünde “Bu şarkıyı kim yaptı?”: kim yazdı, yapımcısı kim ve bu isimlerin yer aldığı diğer şarkıların.</string>
     <plurals name="credits_looked">

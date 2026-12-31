@@ -79,7 +79,7 @@ internal object CreditsServer {
 }
 
 private const val CREDITS_STYLE = """<style>.wt a.wt-s{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}.wt a.wt-s>span{flex:1;min-width:0}.wt a.wt-s::after{content:"";flex:none;width:9px;height:9px;margin:0 4px;border:solid var(--ink-3);border-width:2px 2px 0 0;transform:rotate(45deg)}
-[dir=rtl] .wt a.wt-s::after{transform:rotate(-135deg)}.wt a.wt-s:focus-visible{outline:3px solid var(--link);outline-offset:-3px}.wt-do{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}.wt-do form{margin:0}.wt-by{margin:0 4px 14px;overflow-wrap:anywhere}.wt-by h2{margin:0}.wt-by p{margin:4px 0 0}</style>"""
+[dir=rtl] .wt a.wt-s::after{transform:rotate(-135deg)}.wt a.wt-s:focus-visible{outline:3px solid var(--link);outline-offset:-3px}.wt-do{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}.wt-do form{margin:0}.wt-s.wt-e{flex-wrap:wrap}.wt-s.wt-e>span{flex:1 1 9rem}.wt-by{margin:0 4px 14px;overflow-wrap:anywhere}.wt-by h2{margin:0}.wt-by p{margin:4px 0 0}</style>"""
 
 /** GET/POST /tools/credits: the search, a song's page, a person's page. */
 internal fun Web.creditsPage(r: Web.Req) {

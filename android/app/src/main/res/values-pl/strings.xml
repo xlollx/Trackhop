@@ -6557,7 +6557,7 @@
     <string name="credits_search_none">MusicBrainz nic nie znalazł dla tych słów.</string>
     <string name="credits_yours">W Twoich playlistach</string>
     <string name="credits_yours_none">Na razie nie wiadomo o żadnym utworze z udziałem: %1$s.</string>
-    <string name="credits_check_note">Trackhop pyta o nie MusicBrainz, jeden na sekundę.</string>
+    <string name="credits_check_note">Trackhop pyta MusicBrainz, jeden utwór na sekundę.</string>
     <string name="credits_checking">Sprawdzanie: %1$d z %2$d</string>
     <string name="whats_new_26_more_credits">„Kto stworzył ten utwór?”, w Odkrywaj i w menu utworu: kto go napisał, kto wyprodukował, i Twoje inne utwory z tymi osobami.</string>
     <plurals name="credits_looked">
