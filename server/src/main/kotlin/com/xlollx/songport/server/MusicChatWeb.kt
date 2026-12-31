@@ -4,6 +4,7 @@ import com.xlollx.songport.chat.ChatDiary
 import com.xlollx.songport.chat.ChatSong
 import com.xlollx.songport.chat.MusicChat
 import com.xlollx.songport.chat.MusicChats
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.notify.Notify
@@ -13,7 +14,8 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.RadioConnectors
-import com.xlollx.songport.sync.TargetLocks
+import com.xlollx.songport.sync.RuleInput
+import com.xlollx.songport.sync.RuleList
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -70,6 +72,8 @@ internal object ChatServer {
     /** The services whose playlists the diary can read. */
     fun services(web: Web): List<MusicProvider> =
         (Providers.connectors().filter(web::usable).filter { !it.linkOnly && !RadioConnectors.isRadio(it.id) && it.id != RadioConnectors.SHAZAM } + LocalFilesProvider).distinctBy { it.id }
+
+    fun fits(service: String, p: Playlist): Boolean = RuleList("x", "x", listOf(RuleInput(service, p.id))).problem() == null
 
     /** A playlist of [service] by its id or name, for the diary. */
     fun playlist(web: Web, service: String, playlist: String): PlaylistRef {
@@ -150,7 +154,6 @@ internal fun Web.chatPage(r: Web.Req, rest: List<String>) {
     val id = rest.firstOrNull() ?: return chatHome(r, home)
     val c = ChatServer.find(env, id) ?: return send(r.ex, 404, errorPage(404))
     val here = "$home/${q(c.channel)}"
-    var service = ""
     if (r.method == "POST") {
         val step = r.form["do"].orEmpty()
         val done = runCatching {
@@ -159,67 +162,66 @@ internal fun Web.chatPage(r: Web.Req, rest: List<String>) {
                 step == "stop" -> { MusicChats.remove(env, c.channel); return redirect(r.ex, home) }
                 step.startsWith("song:") -> MusicChats.drop(env, c.channel, step.removePrefix("song:"))
                 step.startsWith("diary:") -> MusicChats.save(env, c.copy(diary = c.diary.filterIndexed { i, _ -> i != step.removePrefix("diary:").toIntOrNull() }))
-                step == "service" -> { service = r.form["service"].orEmpty(); return@runCatching }
                 step == "add" -> MusicChats.save(env, c.copy(diary = c.diary + ChatServer.playlist(this, r.form["service"].orEmpty(), r.form["playlist"].orEmpty())))
                 step == "look" -> MusicChats.channel(env, c)?.let { ch -> runBlocking { MusicChats.look(env, ch) } }
             }
             runner.chats.tick()
         }
-        if (service.isEmpty()) return redirect(r.ex, here + done.fold({ "" }, { "?err=${q(it.message ?: tx("web_error"))}" }))
+        return redirect(r.ex, here + done.fold({ "" }, { "?err=${q(it.message ?: tx("web_error"))}" }))
     }
-    send(r.ex, 200, page(MusicChats.name(env, c), chatBody(r, c, home, here, service)))
+    if (ToolPick.answered(this, r, chatPick(c, here))) return
+    send(r.ex, 200, page(MusicChats.name(env, c), chatBody(r, c, home, here), back = home))
 }
 
-private fun Web.chatState(c: MusicChat): String {
-    val s = MusicChats.state(env, c)
-    return s.problem?.let { """<p class="warn">${h(MusicChats.words(env, it))}</p>""" } ?: if (!c.listen) "" else
-        """<p class="muted">${h(if (s.readAt > 0) env.text("chat_read_at", ChatServer.when_(s.readAt)) else env.text("chat_read_never"))}</p>"""
-}
+/** When a chat was read last, in words; empty when it is not read. */
+private fun Web.chatRead(c: MusicChat): String = if (!c.listen) "" else
+    MusicChats.state(env, c).let { s -> if (s.readAt > 0) env.text("chat_read_at", ChatServer.when_(s.readAt)) else env.text("chat_read_never") }
 
-private fun Web.chatBody(r: Web.Req, c: MusicChat, home: String, here: String, service: String): String {
+/** A playlist for the diary, chosen as in every tool and added at once. */
+private fun Web.chatPick(c: MusicChat, here: String): ToolPick =
+    ToolPick(here, ChatServer.services(this), label = env.text("tools_make_add_playlist"), fits = { s, p -> ChatServer.fits(s, p) && c.diary.none { it.provider == s && it.playlistId == p.id } }, post = mapOf("do" to "add"))
+
+private fun Web.chatBody(r: Web.Req, c: MusicChat, home: String, here: String): String {
     fun t(k: String, vararg a: Any) = h(env.text(k, *a))
     val body = StringBuilder(notice(r))
     val state = MusicChats.state(env, c)
-    body.append("""<div class="card">${chatState(c)}""")
-    if (state.username.isNotEmpty()) body.append("""<p class="muted"><a href="https://t.me/${h(state.username)}" target="_blank" rel="noopener">@${h(state.username)}</a></p>""")
-    if (state.problem != null) body.append(Html.postButton(here, env.text("net_try_again"), "secondary", mapOf("do" to "look")))
-    body.append("""<form method="post" action="$here"><label class="check"><input type="checkbox" name="listen"${if (c.listen) " checked" else ""}> ${t("chat_listen")}</label>
-<label class="check"><input type="checkbox" name="commands"${if (c.commands) " checked" else ""}> <span>${t("chat_commands")}<br><span class="muted">${t("chat_commands_desc")}</span></span></label>
-<p><button name="do" value="save">${t("save")}</button></p></form></div>""")
+    state.problem?.let { body.append("""<div class="card err wt-t1"><p>${h(MusicChats.words(env, it))}</p><div class="wt-do">${Html.postButton(here, env.text("net_try_again"), "secondary", mapOf("do" to "look"))}</div></div>""") }
 
     // From the chat: where its songs go, and the songs.
     val songs = MusicChats.songs(env, c.channel)
     val syncs = MusicChats.syncs(env, c.channel)
-    val send = """<a class="button${if (syncs.isEmpty()) "" else " secondary"}" href="/syncs/new?src=${ChatProvider.SERVICE}&amp;srcPlaylist=${q(c.channel)}">${t("chat_add_sync")}</a>"""
-    body.append("""<div class="card"><h2>${t("chat_from")}</h2>""")
-    if (syncs.isEmpty()) body.append("""<p>${t("chat_no_sync")}</p>""")
-    else body.append("<ul>" + syncs.joinToString("") { j -> """<li><a href="/syncs/${q(j.id)}">${h(j.name)}</a> <span class="muted">· ${h(j.target.playlistName)} · ${h(label(j.target.provider))}</span></li>""" } + "</ul>")
-    body.append("<p>$send</p>")
+    body.append(ToolLook.head(env.text("chat_from")))
+    val add = """<div class="wt-r"><a class="wt-c" href="/syncs/new?src=${ChatProvider.SERVICE}&amp;srcPlaylist=${q(c.channel)}">${PhoneLook.icon("add")}<span><b>${t("chat_add_sync")}</b></span></a></div>"""
+    body.append(ToolLook.rows(
+        (if (syncs.isEmpty()) listOf("""<div class="wt-s">${t("chat_no_sync")}</div>""") else syncs.map { j ->
+            """<div class="wt-r"><a class="wt-c" href="/syncs/${q(j.id)}">${logo(j.target.provider, 32)}<span><b>${h(j.name)}</b><small>${h(j.target.playlistName)} · ${h(label(j.target.provider))}</small></span></a></div>"""
+        }) + add,
+    ))
     if (songs.isNotEmpty()) {
-        body.append("""<details><summary>${t("time_machine_songs", songs.size)}</summary><form method="post" action="$here"><ol reversed>""")
+        body.append("""<div class="card wt-l wt-gap"><details><summary class="wt-s wt-e"><span><b>${t("time_machine_songs", songs.size)}</b></span></summary><form method="post" action="$here">""")
         songs.asReversed().take(200).forEach { s ->
             val name = h(listOf(s.track.artistLine, s.track.title).filter { it.isNotBlank() }.joinToString(" – "))
-            body.append("""<li>${if (s.link != null) """<a href="${h(s.link!!)}" target="_blank" rel="noopener noreferrer">$name</a>""" else name} <button class="link" name="do" value="song:${h(s.key)}" aria-label="${h(env.text("delete") + ": " + s.track.title)}">✕</button></li>""")
+            body.append("""<div class="wt-s wt-e"><span>${if (s.link != null) """<a href="${h(s.link!!)}" target="_blank" rel="noopener noreferrer">$name</a>""" else name}</span><button class="link wt-x" name="do" value="song:${h(s.key)}" aria-label="${h(env.text("delete") + ": " + s.track.title)}">✕</button></div>""")
         }
-        body.append("""</ol></form>${if (songs.size > 200) """<p class="muted">+${songs.size - 200}</p>""" else ""}</details>""")
+        body.append("""</form>${if (songs.size > 200) """<p class="wt-s muted">+${songs.size - 200}</p>""" else ""}</details></div>""")
     }
-    body.append("""<p class="muted">${t("chat_history_note", env.text("songs_text_title"))}</p></div>""")
 
     // To the chat: the diary.
-    body.append("""<div class="card"><h2>${t("chat_diary")}</h2><p class="muted">${t("chat_diary_desc")}</p><form method="post" action="$here">""")
-    if (c.diary.isNotEmpty()) body.append("<ul>" + c.diary.withIndex().joinToString("") { (i, d) ->
-        """<li>${h(d.playlistName)} <span class="muted">· ${h(label(d.provider))}</span> <button class="link" name="do" value="diary:$i" formnovalidate aria-label="${h(env.text("delete") + ": " + d.playlistName)}">✕</button>${ChatDiary.error(env, c, d)?.let { """<br><span class="err">${h(it)}</span>""" }.orEmpty()}</li>"""
-    } + "</ul>")
-    // Two steps without a script: the service, then its playlists.
-    body.append("""<label for="service">${t("tools_make_add_playlist")}</label><select id="service" name="service">${ChatServer.services(this).joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">${th("diy_next")}</button>""")
-    if (service.isNotEmpty()) runCatching { RulesServer.lists(this, service) }.fold({ l ->
-        val left = l.filter { p -> c.diary.none { TargetLocks.key(it) == TargetLocks.key(PlaylistRef(service, p.id)) } }
-        body.append("""<p><select name="playlist" data-find aria-label="${t("tools_make_add_playlist")}">${left.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select> <button name="do" value="add">${t("unmatched_add")}</button></p>""")
-    }, { body.append("""<p class="err">${h(it.message)}</p>""") })
-    body.append("</form></div>")
-    body.append(Html.postButton(here, env.text("chat_stop"), "danger", mapOf("do" to "stop"), confirm = env.text("chat_stop_ask")))
-    body.append("""<p><a href="$home">${t("chat_label")}</a></p>""")
-    return body.toString()
+    body.append(ToolLook.head(env.text("chat_diary"))).append("""<p class="muted wt-lab">${t("chat_diary_desc")}</p>""")
+    if (c.diary.isNotEmpty()) body.append("""<form method="post" action="$here">""" + ToolLook.rows(c.diary.withIndex().map { (i, d) ->
+        """<div class="wt-s wt-e">${logo(d.provider, 32)}<span><b>${h(d.playlistName)}</b><small>${h(label(d.provider))}</small>${ChatDiary.error(env, c, d)?.let { """<small class="err">${h(it)}</small>""" }.orEmpty()}</span><button class="link wt-x" name="do" value="diary:$i" aria-label="${h(env.text("delete") + ": " + d.playlistName)}">✕</button></div>"""
+    }) + "</form>")
+    body.append("""<form method="get" action="$here" class="wt-gap">${toolField(chatPick(c, here), null, null)}</form>""")
+
+    body.append(ToolLook.head(env.text("editor_step_options"))).append("""<form method="post" action="$here" class="card wt-form"><label class="check"><input type="checkbox" name="listen"${if (c.listen) " checked" else ""}> ${t("chat_listen")}</label>
+<label class="check"><input type="checkbox" name="commands"${if (c.commands) " checked" else ""}> <span>${t("chat_commands")}<br><small class="muted">${t("chat_commands_desc")}</small></span></label>
+<p class="wt-do"><button name="do" value="save">${t("save")}</button></p></form>""")
+    body.append(ToolLook.about(
+        listOfNotNull(h(chatRead(c)).takeIf { it.isNotEmpty() && state.problem == null }, state.username.takeIf { it.isNotEmpty() }?.let { """<a href="https://t.me/${h(it)}" target="_blank" rel="noopener">@${h(it)}</a>""" }).joinToString(" · "),
+        t("chat_history_note", env.text("songs_text_title")),
+    ))
+    body.append("""<div class="wt-gap">${Html.postButton(here, env.text("chat_stop"), "danger", mapOf("do" to "stop"), confirm = env.text("chat_stop_ask"))}</div>""")
+    return ToolLook.look(body.toString())
 }
 
 /** The chats there are, and a new one set up in two steps: the bot, then its chat. */
@@ -244,21 +246,29 @@ private fun Web.chatHome(r: Web.Req, home: String) {
         ChatServer.drop(env, r.form["draft"])
         runBlocking { MusicChats.find(env, typed) }.fold({ found = it; if (it.isEmpty()) note = """<p class="warn">${t("notify_tg_find_none")}</p>""" }, { note = """<p class="err">${t("notify_tg_find_failed", it.message.orEmpty())}</p>""" })
     }
-    body.append("""<p class="muted">${t("chat_about")}</p>""")
-    MusicChats.all(env).forEach { c -> body.append("""<div class="card"><a href="$home/${q(c.channel)}"><b>${h(MusicChats.name(env, c))}</b></a> <span class="muted">· ${t("time_machine_songs", MusicChats.songs(env, c.channel).size)}</span>${chatState(c)}</div>""") }
-    val bots = ChatServer.bots(env)
-    body.append("""<form method="post" action="$home" class="card"><h2>${t("chat_new")}</h2><h3>1. ${t("chat_step_bot")}</h3>""")
-    if (draft.isNotEmpty()) body.append("""<input type="hidden" name="draft" value="${h(draft)}"><p class="muted">${t("notify_field_telegram_token")}: ✓</p>""")
-    else {
-        body.append("""<p>${t("chat_step_bot_text")}</p>""")
-        bots.forEachIndexed { i, b -> body.append("""<label class="check"><input type="radio" name="bot" value="${h(b.id)}"${if (i == 0) " checked" else ""}> ${t("chat_use_bot", b.name)}</label>""") }
-        body.append("""<label for="token">${t("notify_field_telegram_token")}</label><input type="password" id="token" name="token" autocomplete="off" spellcheck="false"${if (bots.isEmpty()) " required" else ""}>""")
+    val chats = MusicChats.all(env)
+    chats.forEach { c ->
+        val problem = MusicChats.state(env, c).problem
+        val said = listOf(env.text("time_machine_songs", MusicChats.songs(env, c.channel).size), problem?.let { MusicChats.words(env, it) } ?: chatRead(c)).filter { it.isNotEmpty() }
+        body.append(ToolLook.chosen("$home/${q(c.channel)}", MusicChats.name(env, c), said.joinToString(" · "), "chat", wrong = problem != null))
     }
-    body.append("""<h3 style="margin-top:22px">2. ${t("chat_step_chat")}</h3><p>${t("chat_step_chat_text")}</p>$note""")
+    val bots = ChatServer.bots(env)
+    val form = StringBuilder("""<form method="post" action="$home" class="card wt-form"><h2 class="wt-t">1. ${t("chat_step_bot")}</h2>""")
+    if (draft.isNotEmpty()) form.append("""<input type="hidden" name="draft" value="${h(draft)}"><p class="muted">${t("notify_field_telegram_token")}: ✓</p>""")
+    else {
+        form.append("""<p>${t("chat_step_bot_text")}</p>""")
+        bots.forEachIndexed { i, b -> form.append("""<label class="check"><input type="radio" name="bot" value="${h(b.id)}"${if (i == 0) " checked" else ""}> ${t("chat_use_bot", b.name)}</label>""") }
+        form.append("""<label for="token">${t("notify_field_telegram_token")}</label><input type="password" id="token" name="token" autocomplete="off" spellcheck="false"${if (bots.isEmpty()) " required" else ""}>""")
+    }
+    form.append("""<div class="wt-then"></div><h2 class="wt-t wt-gap">2. ${t("chat_step_chat")}</h2><p>${t("chat_step_chat_text")}</p>$note""")
     found?.takeIf { it.isNotEmpty() }?.let { l ->
-        l.forEachIndexed { i, f -> body.append("""<label class="check"><input type="radio" name="chat" value="${h(f.id + "|" + f.topic)}"${if (i == 0) " checked" else ""}> ${h(f.name)}</label>""") }
-        body.append("""<p><button name="do" value="use">${t("chat_new")}</button> <button class="secondary" name="do" value="find">${t("chat_find")}</button></p>""")
-    } ?: body.append("""<p><button name="do" value="find">${t("chat_find")}</button></p>""")
-    body.append("</form>")
-    send(r.ex, 200, page(env.text("chat_label"), body.toString()))
+        l.forEachIndexed { i, f -> form.append("""<label class="check"><input type="radio" name="chat" value="${h(f.id + "|" + f.topic)}"${if (i == 0) " checked" else ""}> ${h(f.name)}</label>""") }
+        form.append("""<p class="wt-do"><button name="do" value="use">${t("chat_new")}</button> <button class="secondary" name="do" value="find">${t("chat_find")}</button></p>""")
+    } ?: form.append("""<p class="wt-do"><button name="do" value="find">${t("chat_find")}</button></p>""")
+    form.append("</form>")
+    // The first chat is what the page is for; with one there already, another is a row that opens.
+    if (chats.isEmpty()) body.append(ToolLook.head(env.text("chat_new"))).append(form)
+    else body.append(ToolLook.fold("new", "add", env.text("chat_new"), "", form.toString(), open = r.method == "POST"))
+    body.append(ToolLook.about(t("chat_about")))
+    send(r.ex, 200, page(env.text("chat_label"), ToolLook.look(body.toString())))
 }
