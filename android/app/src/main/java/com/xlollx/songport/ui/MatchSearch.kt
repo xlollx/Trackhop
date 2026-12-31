@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.ai.AiClient
+import com.xlollx.songport.ai.AskAi
 import com.xlollx.songport.model.TargetSearch
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.sync.Durations
@@ -190,23 +191,10 @@ fun MatchSearch(
             busy = true; aiNote = null
             scope.launch {
                 try {
-                    val seen = candidates?.hits?.map { it.track } ?: emptyList()
-                    val s = askAi(seen)
-                    aiNote = s.note.ifBlank { null }
-                    val current = candidates ?: TargetSearch(emptyList())
-                    val picked = s.match?.let { seen.getOrNull(it - 1) }
                     // Its choice goes first, tagged; its alternative searches run and their new hits join the list.
-                    val extra = ArrayList<TargetSearch.Hit>()
-                    for (q in s.queries) {
-                        val r = try { search(q) } catch (e: CancellationException) { throw e } catch (e: Exception) { continue }
-                        extra += r.hits
-                    }
-                    val known = HashSet<String>()
-                    val merged = (listOfNotNull(picked?.let { p -> current.hits.first { it.track.id == p.id } }) + current.hits + extra)
-                        .filter { known.add(it.track.id) }
-                    aiPick = picked?.id
-                    candidates = current.copy(hits = merged)
-                    if (picked == null && s.queries.isEmpty() && aiNote == null) aiNote = ctx.getString(R.string.search_ai_nothing)
+                    val a = AskAi.over(candidates ?: TargetSearch(emptyList()), askAi, search)
+                    aiPick = a.pick; candidates = a.found
+                    aiNote = if (a.nothing) ctx.getString(R.string.search_ai_nothing) else a.note.ifBlank { null }
                 } catch (e: CancellationException) { throw e } catch (e: Exception) { onError(e.message ?: "") }
                 busy = false
             }

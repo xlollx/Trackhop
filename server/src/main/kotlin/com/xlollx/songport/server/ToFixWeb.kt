@@ -6,6 +6,8 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.json
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.server.AskAiWeb.askAi
+import com.xlollx.songport.server.AskAiWeb.askAiButton
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.MatchExplain
 import com.xlollx.songport.sync.SongParts
@@ -163,6 +165,7 @@ private fun Web.toFixAddress(from: Map<String, String>, vararg more: Pair<String
 internal fun Web.toFixPage(r: Web.Req) {
     if (r.method == "POST") {
         val action = r.form["action"].orEmpty()
+        if (action == "ask-ai") return toFixSearch(r, r.form["find"].orEmpty(), r.form)
         val keys = r.rawForm.filter { it.first == "key" }.map { it.second }.toSet()
         val back = toFixAddress(r.form)
         val sep = if ('?' in back) "&" else "?"
@@ -271,31 +274,36 @@ private fun Web.toFixRow(i: ToFix.Item, by: String, state: Map<String, String>, 
 }
 
 /** The song [key] looked for on the service it is missing on, as the app's To fix does: one result is it, or several ticked in their order. */
-private fun Web.toFixSearch(r: Web.Req, key: String) {
-    val back = toFixAddress(r.query)
+private fun Web.toFixSearch(r: Web.Req, key: String, /** What the form sent when the AI is asked about the results; null: the search alone. */ asked: Map<String, String>? = null) {
+    val given = asked ?: r.query
+    val back = toFixAddress(given)
     val item = ToFix.items(env.store.data).firstOrNull { it.key == key }
     val job = item?.places?.firstNotNullOfOrNull { env.store.job(it.jobId) }
         ?: return redirect(r.ex, "$back${if ('?' in back) "&" else "?"}err=${q(tx("web_that_track_is_no_longer_in"))}")
     val s = item.track
-    val query = r.query["song"]?.takeIf { it.isNotBlank() } ?: listOf(s.artistLine, s.title).filter { it.isNotBlank() }.joinToString(" - ")
-    val state = TOFIX_STATE.mapNotNull { k -> r.query[k]?.takeIf { it.isNotBlank() }?.let { k to it } }.toMap()
+    val query = given["song"]?.takeIf { it.isNotBlank() } ?: listOf(s.artistLine, s.title).filter { it.isNotBlank() }.joinToString(" - ")
+    val state = TOFIX_STATE.mapNotNull { k -> given[k]?.takeIf { it.isNotBlank() }?.let { k to it } }.toMap()
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><p><b>${h(s.title)}</b>${if (s.artistLine.isBlank()) "" else " · " + h(s.artistLine)}${openLink(sourcePage(job, s))}</p>
 <form method="get" action="/tofix"><input type="hidden" name="find" value="${h(key)}">${state.entries.joinToString("") { (k, v) -> """<input type="hidden" name="$k" value="${h(v)}">""" }}
-<label for="song">${th("web_search_artist_title_the_title_alone")}</label><input type="text" id="song" name="song" value="${h(query)}"><p><button>${th("files_search")}</button> <a class="button secondary" href="${h(back)}">${th("cancel")}</a></p></form></div>""")
+<label for="song">${th("web_search_artist_title_the_title_alone")}</label><input type="text" id="song" name="song" value="${h(query)}"><p><button>${th("files_search")}</button>${askAiButton("/tofix")} <a class="button secondary" href="${h(back)}">${th("cancel")}</a></p></form></div>""")
     val fields = state + mapOf("action" to "pick", "key" to key)
     runCatching { runBlocking { SyncEngine(env).searchOnTarget(job, query, s) } }
         .onFailure { body.append("""<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div>""") }
         .onSuccess { found ->
-            val hits = found.hits.take(25)
+            val ai = if (asked == null) null else runCatching { runBlocking { askAi(found, s, label(job.target.provider)) { q -> SyncEngine(env).searchOnTarget(job, q, s) } } }
+                .onFailure { body.append("""<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div>""") }.getOrNull()
+            ai?.let { body.append(AskAiWeb.note(it)) }
+            val hits = ai?.found?.hits ?: found.hits.take(25)
             if (hits.isEmpty()) body.append("""<div class="card muted">${th("web_no_results_try_the_title_alone")}</div>""")
             val several = SongParts.offered(job)
             if (several && hits.isNotEmpty()) body.append(PartsWeb.bar("/tofix", fields, key, s.durationMs))
             for (hit in hits) {
                 val t = hit.track
+                val picked = t.id == ai?.pick
                 val why = reasons(hit.why?.label.orEmpty())
-                body.append("""<div class="card"><div class="row">${if (several) PartsWeb.tick(t) else ""}<div style="flex:1"><b>${h(t.title)}</b><br><span class="muted">${h(listOf(t.artistLine, t.album, com.xlollx.songport.sync.Durations.format(t.durationMs)).filter { it.isNotBlank() }.joinToString(" · "))}</span> <span class="badge">${(hit.score * 100).toInt()}%</span>${openLink(targetPage(job, t))}${if (why.isEmpty()) "" else """<br><span class="muted">${h(why)}</span>"""}</div><div class="actions">""" +
-                    Html.postButton("/tofix", tx("review_use_this"), if (hit.why?.likely == false) "secondary" else "", fields + ("part" to json.encodeToString(Track.serializer(), t))) + "</div></div></div>")
+                body.append("""<div class="card"><div class="row">${if (several) PartsWeb.tick(t) else ""}<div style="flex:1"><b>${h(t.title)}</b><br><span class="muted">${h(listOf(t.artistLine, t.album, com.xlollx.songport.sync.Durations.format(t.durationMs)).filter { it.isNotBlank() }.joinToString(" · "))}</span> ${if (picked) """<span class="badge">${th("search_tag_ai")}</span> """ else ""}<span class="badge">${(hit.score * 100).toInt()}%</span>${openLink(targetPage(job, t))}${if (why.isEmpty()) "" else """<br><span class="muted">${h(why)}</span>"""}</div><div class="actions">""" +
+                    Html.postButton("/tofix", tx("review_use_this"), if (hit.why?.likely == false && !picked) "secondary" else "", fields + ("part" to json.encodeToString(Track.serializer(), t))) + "</div></div></div>")
             }
             if (several) body.append(PartsWeb.SCRIPT)
         }

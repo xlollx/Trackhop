@@ -9,6 +9,8 @@ import com.xlollx.songport.sync.MatchExplain
 import com.xlollx.songport.sync.PartsOffers
 import com.xlollx.songport.sync.SongPages
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.server.AskAiWeb.askAi
+import com.xlollx.songport.server.AskAiWeb.askAiButton
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.SongParts
 import com.xlollx.songport.sync.SyncEngine
@@ -72,6 +74,8 @@ internal fun Web.review(r: Web.Req, job: SyncJob, rest: List<String>) {
             else -> send(r.ex, 404, errorPage(404))
         }
     }
+    // It answers with the same page of results, and changes nothing.
+    if (action == "ask-ai") return searchPage(r, job, report, base, r.form)
     val engine = SyncEngine(env)
     val srcId = r.form["track"].orEmpty()
     // The chosen track comes from this server's own search page; only its source track is looked up here.
@@ -298,22 +302,28 @@ internal suspend fun Web.whyRows(job: SyncJob, source: Track): List<MatchExplain
 
 private fun pct(v: Double) = Math.round(v.coerceIn(0.0, 1.0) * 100)
 
-private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: String) {
-    val srcId = r.query["track"].orEmpty()
-    val replace = r.query["mode"] == "replace"
+/** [asked]: what the form sent when the AI is asked about the results; null: the search alone. */
+private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: String, asked: Map<String, String>? = null) {
+    val given = asked ?: r.query
+    val srcId = given["track"].orEmpty()
+    val replace = given["mode"] == "replace"
     val source: Track = (if (replace) report.reviewTracks.firstOrNull { it.source.id == srcId }?.source else report.unmatchedTracks.firstOrNull { it.id == srcId })
         ?: return redirect(r.ex, "$base?err=${q(tx("web_that_track_is_no_longer_in"))}")
-    val query = r.query["q"]?.takeIf { it.isNotBlank() } ?: listOf(source.artistLine, source.title).filter { it.isNotBlank() }.joinToString(" - ")
+    val query = given["q"]?.takeIf { it.isNotBlank() } ?: listOf(source.artistLine, source.title).filter { it.isNotBlank() }.joinToString(" - ")
     val body = StringBuilder()
     body.append("""<p class="muted">${th("web_looking_for", h(source.title))}${openLink(sourcePage(job, source))} · ${th("web_on_back_to_the_review", h(source.artistLine), if (source.album.isNotBlank()) " · " + h(source.album) else "", h(label(job.target.provider)), """<a href="$base">""")}</p>""")
     body.append(
         """<form method="get" action="$base/search" class="card"><input type="hidden" name="track" value="${h(srcId)}"><input type="hidden" name="mode" value="${if (replace) "replace" else "resolve"}">
-<label>${th("web_search_artist_title_the_title_alone")}</label><input type="text" name="q" value="${h(query)}"><p><button>${th("files_search")}</button></p></form>""",
+<label>${th("web_search_artist_title_the_title_alone")}</label><input type="text" name="q" value="${h(query)}"><p><button>${th("files_search")}</button>${askAiButton("$base/ask-ai")}</p></form>""",
     )
     // From the review's list: an album's link pasted adds every song to fix that the album holds.
     val result = runCatching { runBlocking { SyncEngine(env).searchOnTarget(job, query, source, report.id.takeIf { !replace }) } }
     result.exceptionOrNull()?.let { body.append("""<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div>""") }
-    result.getOrNull()?.let { found ->
+    result.getOrNull()?.let { first ->
+        val ai = if (asked == null) null else runCatching { runBlocking { askAi(first, source, label(job.target.provider)) { q -> SyncEngine(env).searchOnTarget(job, q, source) } } }
+            .onFailure { body.append("""<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div>""") }.getOrNull()
+        val found = ai?.found ?: first
+        ai?.let { body.append(AskAiWeb.note(it)) }
         if (found.added.isNotEmpty()) body.append("""<div class="card">${h(env.text("search_album_added", label(job.target.provider), found.added.joinToString(", ")))}</div>""")
         // The album took this very song too: it is no longer in the list, nothing to pick for it.
         if (!replace && found.added.isNotEmpty() && env.store.report(report.id)?.unmatchedTracks?.none { it.id == srcId } != false) {
@@ -324,7 +334,8 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
         if (found.albumFound == false) body.append("""<p class="muted">${th("web_the_album_is_not_on", h(found.album), h(label(job.target.provider)))}</p>""")
         val several = SongParts.offered(job)
         if (several && found.hits.isNotEmpty()) body.append(PartsWeb.bar("$base/${if (replace) "replace" else "resolve"}-parts", mapOf("track" to srcId), "${job.id}:$srcId", source.durationMs))
-        for (hit in found.hits.take(25)) {
+        for (hit in if (ai == null) found.hits.take(25) else found.hits) {
+            val picked = hit.track.id == ai?.pick
             val where = when (hit.kind) {
                 TargetSearch.Kind.ALBUM -> th("web_from_the_album")
                 TargetSearch.Kind.VIDEO -> th("search_tag_video")
@@ -332,8 +343,8 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
             }
             body.append(
                 """<div class="card"><div class="row">${if (several) PartsWeb.tick(hit.track) else ""}<div${if (several) " style=\"flex:1\"" else ""}><b>${h(hit.track.title)}</b><br><span class="muted">${h(hit.track.artistLine)}${if (hit.track.album.isNotBlank()) " · " + h(hit.track.album) else ""}${duration(hit.track.durationMs)}</span>${openLink(targetPage(job, hit.track))}
-${where?.let { """<span class="badge">$it</span> """ } ?: ""}<span class="badge">${(hit.score * 100).toInt()}%</span>${reasonLine(reasons(hit.why?.label.orEmpty()))}</div><div class="actions">""" +
-                    Html.postButton("$base/${if (replace) "replace" else "resolve"}", tx("collection_pick"), if (hit.why?.likely == false) "secondary" else "", fields = mapOf("track" to srcId, "chosen" to encode(hit.track))) +
+${if (picked) """<span class="badge">${th("search_tag_ai")}</span> """ else ""}${where?.let { """<span class="badge">$it</span> """ } ?: ""}<span class="badge">${(hit.score * 100).toInt()}%</span>${reasonLine(reasons(hit.why?.label.orEmpty()))}</div><div class="actions">""" +
+                    Html.postButton("$base/${if (replace) "replace" else "resolve"}", tx("collection_pick"), if (hit.why?.likely == false && !picked) "secondary" else "", fields = mapOf("track" to srcId, "chosen" to encode(hit.track))) +
                     "</div></div></div>",
             )
         }

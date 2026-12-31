@@ -32,6 +32,7 @@ internal object Help {
         "transfer" to (null to listOf(Topic("tools_transfer_title", "tools_transfer_desc", extra = "help_transfer_body", example = "help_transfer_example"))),
         "dedupe" to (null to listOf(Topic("tools_dedupe_title", "help_dedupe_body"))),
         "unplayable" to (null to listOf(Topic("tools_unplayable_title", "help_unplayable_body"))),
+        "ask-ai" to (null to listOf(Topic("search_ask_ai", "help_ask_ai_body"))),
         "isrc" to (null to listOf(Topic("settings_isrc", "settings_isrc_desc"))),
     )
 
