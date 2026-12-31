@@ -2,7 +2,7 @@
 # THE SWITCH: `show`. On false nothing of it is on the site. Turn it with `python3 scripts/iphone_alpha.py on` (or `off`), never by
 # hand: the download page (/ios/), the two guides, the README's banner and the issue form, which cannot read this file, go on and
 # off with it.
-show: false
+show: true
 # SideStore's own sign-in answers -20970 (its issue 1861): the guides and the download page then say to take way A. On false they do not.
 sidestore_broken: true
 guide:

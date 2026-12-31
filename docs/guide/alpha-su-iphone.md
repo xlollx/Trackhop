@@ -1,5 +1,4 @@
 ---
-published: false
 title: Prova l'alpha di Trackhop su iPhone
 description: Due vie per installare la prima alpha di Trackhop per iPhone con un account Apple gratuito, cosa funziona e cosa no, il rinnovo ogni 7 giorni e cosa mandarci quando qualcosa non va.
 lang: it
