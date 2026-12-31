@@ -115,7 +115,7 @@ object Schedules {
         val clean = s.copy(name = s.name.trim().take(MAX_NAME), everyMinutes = t.everyMinutes, at = t.at, days = t.days)
         val list = d.settings.savedSchedules
         val next = if (list.any { it.id == clean.id }) list.map { if (it.id == clean.id) clean else it } else list + clean
-        return normalized(d, d.copy(settings = d.settings.copy(savedSchedules = next)))
+        return normalized(d, d.copy(settings = d.settings.copy(savedSchedules = next, syncProfiles = SyncProfiles.following(d.settings.syncProfiles, clean))))
     }
 
     /** Deletes the schedule [id]: the syncs that used it keep running at the same times, as their own timing. */

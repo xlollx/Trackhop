@@ -268,7 +268,6 @@
     <string name="web_last_run_2">última ejecución: %1$s</string>
     <string name="web_not_found_on">No encontrada en %1$s.</string>
     <string name="web_unlike_these_songs">Quitar el «me gusta» a estas %1$s canciones</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> canciones</string>
     <string name="diy_server_start_over">Empezar de cero</string>
     <string name="web_this_address_does_not_answer_like">Esta dirección no responde como un plugin de Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Este plugin responde en otra dirección</string>
@@ -2170,6 +2169,7 @@
     <string name="web_wanted_not_set">Aún sin configurar: una carpeta de este servidor o Lidarr</string>
     <string name="web_wanted_written">escrita: %1$s</string>
     <string name="web_wanted_lidarr_too">también a Lidarr</string>
+    <string name="web_lidarr_short">Pide a tu propio Lidarr los álbumes que contienen estas canciones, y nada más.</string>
     <string name="web_update_the_link">Actualizar el enlace</string>
     <string name="web_fwatch_minute">Se mira cada minuto.</string>
     <string name="web_fwatch_own_folder">El servidor es compartido: usa una carpeta tuya, que se llame como tu nombre de usuario, por ejemplo /lists/%1$s.</string>
@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Un inicio de sesión ha caducado</string>
     <string name="web_event_removals_held">Hay eliminaciones que esperan tu confirmación</string>
     <string name="web_event_songs_notfound">No se encuentran canciones por primera vez</string>
+    <string name="web_prof_see">Ver qué cambia</string>
+    <string name="web_prof_saved">Perfil «%1$s» guardado. No cambió ninguna sincronización.</string>
+    <string name="web_prof_deleted">Perfil eliminado. Las sincronizaciones que lo recibieron conservan sus opciones.</string>
+    <string name="web_prof_needs">Ponle al perfil un nombre y al menos una opción.</string>
+    <string name="web_prof_yes_first">No cambió nada: este perfil solo permite que las sincronizaciones quiten canciones, y para eso hace falta tu casilla.</string>
 </resources>

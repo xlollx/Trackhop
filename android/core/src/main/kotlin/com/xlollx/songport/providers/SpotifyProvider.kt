@@ -46,6 +46,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     override val brandColor = 0xFF1DB954
     override val noteName = "provider_note_spotify"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val searchesByIsrc: Boolean get() = true
     override val supportsLikedTarget = true
     override val likesComeWhole = true
@@ -654,11 +655,49 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /**
+     * Spotify orders likes with a day to the minute (its reference, PUT /me/tracks). Only the Business tier has
+     * that call; the Personal one, where nearly every key is, has /me/library, which takes no day (December 2026).
+     */
+    override fun likeDateStep(ctx: Env): Long = if (LikeDates.refused(ctx, dateBook(ctx))) 0 else 60_000
+    override fun takesLikeDates(ctx: Env): Boolean = LikeDates.taken(ctx, dateBook(ctx))
+    private fun dateBook(ctx: Env) = "$serviceId:${clientId(ctx)}"
+    override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {
+        super.completeAuth(ctx, params, verifier)
+        LikeDates.forget(ctx, dateBook(ctx))
+    }
+
+    /** Likes [tracks]: those with a day ([Track.addedAt]) at that day where the app may, the others as saved now, in the order given. */
+    private suspend fun like(ctx: Env, tracks: List<Track>) {
+        suspend fun plain(some: List<Track>) = some.map { it.id }.let { ids ->
+            if (ids.isNotEmpty()) library(ctx, "PUT", "track", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/tracks", jsonObj("ids" to it)) } }
+        }
+        val dated = tracks.filter { it.addedAt > 0 }
+        if (dated.isEmpty() || likeDateStep(ctx) == 0L) return plain(tracks)
+        val done = HashSet<String>()
+        try {
+            for (chunk in dated.chunked(50)) {
+                api(ctx, "PUT", "$API/me/tracks", jsonObj("timestamped_ids" to chunk.map { mapOf("id" to it.id, "added_at" to java.time.Instant.ofEpochMilli(it.addedAt).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString()) }))
+                chunk.mapTo(done) { it.id }
+                LikeDates.note(ctx, dateBook(ctx), taken = true)
+                LikeDates.wrote(ctx, id)
+            }
+        } catch (e: ProviderException) {
+            if (!LikeDates.refuses(e)) throw e
+            plain(tracks.filter { it.id !in done })
+            // They went in without a day: the day was the reason.
+            LikeDates.note(ctx, dateBook(ctx), taken = false)
+            ctx.log("spotify", "the days of the likes were refused (${e.code}): liked without them, and not sent again until the next sign-in")
+            return
+        }
+        plain(tracks.filter { it.id !in done })
+    }
+
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         OwnFiles.refuse(tracks, displayName)
         val ids = tracks.map { it.id }
         when (playlistId) {
-            MusicProvider.LIKED_ID -> return library(ctx, "PUT", "track", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/tracks", jsonObj("ids" to it)) } }
+            MusicProvider.LIKED_ID -> return like(ctx, tracks)
             MusicProvider.ALBUMS_ID -> return library(ctx, "PUT", "album", ids) { ids.chunked(20).forEach { api(ctx, "PUT", "$API/me/albums", jsonObj("ids" to it)) } }
             MusicProvider.ARTISTS_ID -> return library(ctx, "PUT", "artist", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/following?type=artist", jsonObj("ids" to it)) } }
             MusicProvider.PODCASTS_ID -> return library(ctx, "PUT", "show", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/shows?ids=${it.joinToString(",")}") } }

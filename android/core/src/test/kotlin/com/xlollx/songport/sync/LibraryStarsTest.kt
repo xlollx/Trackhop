@@ -34,9 +34,9 @@ class LibraryStarsTest {
         override suspend fun search(ctx: Env, track: Track): List<Track> { searches++; searched += track.title.lowercase(); return super.search(ctx, track) }
         override suspend fun song(ctx: Env, songId: String): Track? { songReads++; return catalogue.firstOrNull { it.id == songId } }
         override suspend fun librarySongs(ctx: Env, onProgress: (Int) -> Unit): List<Track> { libraryReads++; return catalogue.toList() }
-        override suspend fun setSongRating(ctx: Env, songId: String, stars: Int) { songSets += songId to stars }
+        override suspend fun setSongRating(ctx: Env, songId: String, stars: Int): Boolean { songSets += songId to stars; return true }
         override suspend fun albumRating(ctx: Env, albumId: String): Int = albumRatings[albumId] ?: 0
-        override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int) { albumSets += albumId to stars }
+        override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int): Boolean { albumSets += albumId to stars; return true }
     }
 
     private lateinit var env: ContractEnv

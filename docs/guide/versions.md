@@ -86,6 +86,8 @@ Trackhop is free software: anyone may build it, change it and share it, a change
 - **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
 - **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.
 - **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).
+- **Sync profiles**: a schedule, the matching rules and the other options under one name, to give to many syncs at once or to start a new one from ([guide](organise-syncs#profiles-the-same-options-for-many-syncs)).
+- **The stars of your iTunes library on Plex too**: those you gave on Plex stay, unless you say otherwise ([guide](self-hosted-playlist-sync#the-stars-of-your-itunes-library)).
 - **Lighter backups that keep more**. On Desktop and Docker, old copies in the backup folder can be deleted by themselves, if you choose for how long to keep them.
 - **Smaller things**: a search and filters in *To fix*, star ratings on Koel, a File playlist updated from a newer file, long titles read whole, the song to match opened on its own service, and nothing asked for a sync that is off.
 

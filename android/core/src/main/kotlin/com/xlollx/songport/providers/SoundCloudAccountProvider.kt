@@ -34,6 +34,7 @@ abstract class SoundCloudAccountProvider(override val slot: String = "") : Music
     override val brandColor = 0xFFFF5500
     override val noteName = "provider_note_soundcloud_account"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsMultipleAccounts = false
