@@ -4432,14 +4432,14 @@ class SyncEngine(
         val songs = HashSet<String>()
         for ((s, d) in rated) {
             if (s.rating <= 0 || !songs.add(d.id) || s.rating == d.rating) continue
-            if (attempt { writer.setSongRating(env, d.id, s.rating) }) set++
+            var changed = false; if (attempt { changed = writer.setSongRating(env, d.id, s.rating) } && changed) set++
         }
         val albums = LinkedHashMap<String, Int>()
         for ((s, d) in rated) if (s.albumRating > 0) d.albumId?.let { albums.putIfAbsent(it, s.albumRating) }
         for ((albumId, stars) in albums) {
             var current = 0
             if (!attempt { current = writer.albumRating(env, albumId) } || current == stars) continue
-            if (attempt { writer.setAlbumRating(env, albumId, stars) }) set++
+            var changed = false; if (attempt { changed = writer.setAlbumRating(env, albumId, stars) } && changed) set++
         }
         if (set > 0) env.log("engine", "${job.name}: $set star ${if (set == 1) "rating" else "ratings"} set on ${dst.displayName}")
         if (failures > 0) {

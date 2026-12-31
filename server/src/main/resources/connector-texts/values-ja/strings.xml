@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">サインインの期限が切れた</string>
     <string name="web_event_removals_held">削除が確認を待っている</string>
     <string name="web_event_songs_notfound">初めて見つからない曲が出た</string>
+    <string name="web_prof_see">変わる内容を見る</string>
+    <string name="web_prof_saved">プロファイル「%1$s」を保存しました。同期は変わっていません。</string>
+    <string name="web_prof_deleted">プロファイルを削除しました。適用済みの同期のオプションはそのままです。</string>
+    <string name="web_prof_needs">プロファイルに名前と、少なくとも 1 つのオプションを設定してください。</string>
+    <string name="web_prof_yes_first">変更はありません。このプロファイルの内容は曲の削除を許可することだけで、チェックが必要です。</string>
 </resources>

@@ -64,8 +64,9 @@ class PlexContractTest : ContractTest() {
 
     /** Liking rates five stars and is registered; unliking clears only what Trackhop rated. */
     @Test fun unlikingClearsOnlyTheStarsTrackhopGave() = runBlocking {
-        json("{}")
+        json("""{"MediaContainer":{"size":1,"Metadata":[${track(7)}]}}"""); json("{}")
         plex.addTracks(env, MusicProvider.LIKED_ID, listOf(Track("7", "Song 7")))
+        assertCall(next(), "GET", host, "/library/metadata/7")
         val rate = next()
         assertCall(rate, "PUT", host, "/:/rate")
         assertEquals("7", rate.query("key")); assertEquals("10", rate.query("rating"))
