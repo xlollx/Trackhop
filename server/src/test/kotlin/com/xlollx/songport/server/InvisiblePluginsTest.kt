@@ -151,7 +151,7 @@ class InvisiblePluginsTest {
         assertTrue(err.toString(), err.toString().contains("unknown command \"plugins\""))
     }
 
-    /** The day plugins are on: the page opens without its list too, and says why it is empty. The Microsoft Store's package still has none of it. */
+    /** The day plugins are on: the page opens without its list too, and says why it is empty. The Microsoft Store's package has it too, with the stores' list. */
     @Test fun withPluginsOnAndNoConnectionThePageSaysSo() {
         showPlugins(true)
         val before = Http.onRequest
@@ -164,7 +164,7 @@ class InvisiblePluginsTest {
         showPlugins(null)
         installServerConnectors(officialOnly = true)
         assertTrue(PluginsSwitch.storeBuild)
-        assertFalse(PluginsSwitch.shown)
+        assertEquals(PluginsSwitch.ON, PluginsSwitch.shown)
         installServerConnectors()
         assertFalse(PluginsSwitch.storeBuild)
     }

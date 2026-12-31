@@ -148,6 +148,11 @@ class ShareLinkWebTest {
         assertEquals(listOf("spotify"), inLink(all.toString()))
         assertEquals(400, call("$at?with=navidrome").statusCode())
         assertEquals(emptyList<String>(), opened)
+        assertTrue("the page's and the API's QR code", "<svg" in old)
+        val asked = Json.parseToJsonElement("""{"service":"spotify","playlist":"$mix"}""").jsonObject
+        val (ok, said) = Mcp.run(Cli.Client(base, key.removePrefix("Bearer ")), Mcp.callFor("playlist_link", asked))
+        assertTrue(said, ok && "trackhop.org/open#" in said)
+        assertFalse("no drawing for who only reads", "<svg" in said)
     }
 
     /** An ntfy server of this test: keeps what is sent and gives it back. */

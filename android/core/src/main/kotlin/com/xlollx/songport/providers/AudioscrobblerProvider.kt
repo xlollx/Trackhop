@@ -25,7 +25,7 @@ import kotlinx.serialization.json.JsonElement
  * The service itself (its name, address, key, how the session is asked for) is the subclass's:
  * [LastFmProvider], [LibreFmProvider].
  */
-abstract class AudioscrobblerProvider(override val slot: String = "") : CredentialsProvider() {
+abstract class AudioscrobblerProvider(override val slot: String = "") : CredentialsProvider(), NowPlaying {
     /** The API's address (ends with a slash). */
     protected abstract val base: String
     /** The start of the names of the strings that say the service's own name (lastfm_loved_desc, librefm_loved_desc…). */
@@ -147,20 +147,29 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
     /** Nothing to list: the loved and recent tracks are library entries. */
     override suspend fun playlists(ctx: Env): List<Playlist> = emptyList()
 
+    /** The entry of the latest plays marked `nowplaying`: not a play yet, and it has no date. */
+    private fun isPlaying(t: JsonElement) = t["@attr"]["nowplaying"].str == "true"
+
+    private fun heard(t: JsonElement): Track? {
+        val title = t["name"].str ?: return null
+        val artist = t["artist"]["#text"].str ?: t["artist"]["name"].str
+        return Track(
+            id = t["mbid"].str?.takeIf { it.isNotBlank() } ?: t["url"].str ?: "$title|$artist",
+            title = title, artists = listOfNotNull(artist), album = t["album"]["#text"].str ?: "",
+            addedAt = (t["date"]["uts"].str?.toLongOrNull() ?: 0) * 1000,
+        )
+    }
+
+    override suspend fun nowPlaying(ctx: Env): List<Playing> {
+        val j = call(ctx, mapOf("method" to "user.getrecenttracks", "user" to creds(ctx).userName, "limit" to "1"))
+        return list(j["recenttracks"]["track"]).filter(::isPlaying).mapNotNull { t -> heard(t)?.let { Playing(it) } }
+    }
+
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         val user = creds(ctx).userName
         if (playlistId == MusicProvider.RECENT_ID) {
             val j = call(ctx, mapOf("method" to "user.getrecenttracks", "user" to user, "limit" to "200"))
-            return list(j["recenttracks"]["track"]).mapNotNull { t ->
-                if (t["@attr"]["nowplaying"].str == "true") return@mapNotNull null
-                val title = t["name"].str ?: return@mapNotNull null
-                val artist = t["artist"]["#text"].str ?: t["artist"]["name"].str
-                Track(
-                    id = t["mbid"].str?.takeIf { it.isNotBlank() } ?: t["url"].str ?: "$title|$artist",
-                    title = title, artists = listOfNotNull(artist), album = t["album"]["#text"].str ?: "",
-                    addedAt = (t["date"]["uts"].str?.toLongOrNull() ?: 0) * 1000,
-                )
-            }.distinctBy { it.id }
+            return list(j["recenttracks"]["track"]).mapNotNull { t -> if (isPlaying(t)) null else heard(t) }.distinctBy { it.id }
         }
         if (playlistId != MusicProvider.LIKED_ID) return emptyList()
         val out = LinkedHashSet<Track>()

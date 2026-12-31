@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import androidx.lifecycle.withResumed
 import com.xlollx.songport.providers.*
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.ManageSearch
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Archive
@@ -34,6 +36,7 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Cloud
@@ -52,6 +55,7 @@ import androidx.compose.material.icons.filled.FilterNone
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -136,9 +140,14 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     RULES(Icons.Filled.FilterList, R.string.rules_label, R.string.rules_line, false),
     CHAT(Icons.AutoMirrored.Filled.Chat, R.string.chat_label, R.string.chat_line, false),
     FINDER(Icons.Filled.Search, R.string.finder_label, R.string.finder_line, false),
+    /** What the connected accounts say is playing ([com.xlollx.songport.sync.PlayingNow]); the quick settings tile opens it too. */
+    PLAYING(Icons.AutoMirrored.Filled.QueueMusic, R.string.play_title, R.string.play_row, false),
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
     AISONGS(Icons.Filled.SmartToy, R.string.ai_songs_title, R.string.ai_songs_row, true),
+    COVERAGE(Icons.Filled.TravelExplore, R.string.cover_title, R.string.cover_row, true),
+    /** Only on a personal server: its songs change when their files move ([com.xlollx.songport.sync.MovedFiles]). */
+    MOVED(Icons.Filled.DriveFileMove, R.string.moved_title, R.string.moved_row, true),
     MBTAGS(Icons.Filled.Sell, R.string.tools_mbtags_title, R.string.tools_row_mbtags, true),
     LYRICS(Icons.Filled.Lyrics, R.string.tools_lyrics_title, R.string.tools_row_lyrics, true),
     WANTED(Icons.Filled.Checklist, R.string.tools_wanted_title, R.string.tools_row_wanted, false),
@@ -162,6 +171,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
         MAKE -> p.canCreatePlaylists
         DEDUPE -> p.canRemoveTracks
         UNPLAYABLE -> p.detectsUnplayable
+        MOVED -> com.xlollx.songport.sync.MovedFiles.offered(p)
         MBTAGS -> p.matchesByMbid
         LYRICS -> p.lyricsSupport != LyricsSupport.NONE
         else -> true
@@ -234,6 +244,15 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
         SongsInTextKept.request.value = false
         open = Tool.TEXT
     }
+    // "Add this song", from its quick settings tile. Taken by the screen that is on top: one being closed for the new one left it with nothing.
+    val playingAsked by PlayingKept.request.collectAsState()
+    val screen = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(playingAsked) {
+        if (playingAsked) screen.withResumed {
+            PlayingKept.request.value = false
+            open = Tool.PLAYING
+        }
+    }
     val hasOneOffs = storeData.jobs.any { it.oneOff }
     val hasServerSync = storeData.syncs.any { com.xlollx.songport.sync.Wanted.isServer(it.target.provider) }
     val serverOn = remember { com.xlollx.songport.sync.ServerLink.isOn(ctx) }
@@ -302,8 +321,11 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (current.needsService && provider != null && connected.size > 1) {
-                        ServicePicker(connected, provider.id, { selectedId = it })
+                    // After tidying your files: only the servers with the person's own files, and one of them also when another service is chosen for the tools.
+                    val forTool = if (current == Tool.MOVED) connected.filter { current.availableOn(it) } else connected
+                    val on = provider?.takeIf { it in forTool } ?: forTool.firstOrNull()
+                    if (current.needsService && on != null && forTool.size > 1) {
+                        ServicePicker(forTool, on.id, { selectedId = it })
                     }
                     when (current) {
                         Tool.FILES -> {
@@ -324,9 +346,12 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.NEWS -> PlaylistNoticesPage(local) { e -> Providers.byId(e.provider)?.let { onReplaceGone(it, e.playlistId) } }
                         Tool.RULES -> RulesPage(local, onNewSync, openRecipe?.ifEmpty { null }, onRecipeOpened)
                         Tool.FINDER -> SongFinderPage(local, openFinder, onFinderOpened)
+                        Tool.PLAYING -> PlayingPage(local, onGoToAccounts)
                         Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.AISONGS -> provider?.let { AiSongsPage(it, local) }
+                        Tool.COVERAGE -> provider?.let { CoveragePage(it, local) }
+                        Tool.MOVED -> on?.let { MovedFilesPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
                         Tool.TEXT -> SongsInTextPage(local, onSendTo)
                         Tool.NEWPIPE -> NewPipeTool.Page(connected, local)
@@ -350,6 +375,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
             t.usesSelectedService && when (t) {
                 Tool.TWINS -> v2
                 // Only for who has a personal server: nobody else has files to tag, or songs without lyrics to fill.
+                Tool.MOVED -> connected.any { com.xlollx.songport.sync.MovedFiles.offered(it) }
                 Tool.MBTAGS -> connected.any { it.matchesByMbid }
                 Tool.LYRICS -> v2 && connected.any { it.lyricsSupport != LyricsSupport.NONE }
                 else -> true
@@ -395,6 +421,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
         PartTitle(stringResource(R.string.saved_matches_all_services))
         PrefSection(stringResource(R.string.tools_section_music), accent = JobColor.BLUE, description = stringResource(R.string.tools_section_music_desc)) {
             ToolRow(Tool.FINDER, provider) { open = Tool.FINDER }
+            ToolRow(Tool.PLAYING, provider) { open = Tool.PLAYING }
             ToolRow(Tool.STATS, provider) { onStats() }
             // Only for who syncs to a server of their own (Navidrome, Jellyfin, Plex…): the songs it still lacks.
             if (hasServerSync) ToolRow(Tool.WANTED, provider) { wantedSync = null; wantedWhere = false; open = Tool.WANTED }

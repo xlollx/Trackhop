@@ -480,12 +480,12 @@ class PluginsWebTest {
         }
     }
 
-    @Test fun theMicrosoftStorePackageAddsPluginsOfItsListOnly() {
+    /** Its list is the stores', but the person may add any other plugin by its address, as everywhere. */
+    @Test fun theMicrosoftStorePackageAddsAnyPluginByItsAddress() {
         ServerPlugins.storeRules = true
-        assertEquals("false", api("GET", "plugins").second.s("addAnyAddress"))
-        val refused = api("POST", "plugins/find", """{"address": "$pluginBase"}""").second
-        assertEquals("refused", refused.s("found"))
-        assertEquals("not_listed", refused.s("reason"))
+        assertEquals("true", api("GET", "plugins").second.s("addAnyAddress"))
+        assertFalse(api("POST", "plugins/find", """{"address": "$pluginBase"}""").second.s("found") == "refused")
+        assertEquals("not_listed", api("POST", "plugins/find", """{"address": "org.example.unknown"}""").second.s("reason"))
     }
 
     @Test fun thePageAsksBeforeAnything() {

@@ -80,9 +80,9 @@ import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.R
 import kotlinx.coroutines.launch
 
-/** The welcome's page about plugins: GitHub and F-Droid builds only, and only once plugins are on ([PluginsSwitch]). */
+/** The welcome's page about plugins: only once plugins are on in this build ([PluginsSwitch]). */
 internal object PluginsOnboarding {
-    val shown: Boolean get() = !BuildConfig.STORE_BUILD && com.xlollx.songport.plugins.PluginsSwitch.shown
+    val shown: Boolean get() = com.xlollx.songport.plugins.PluginsSwitch.shown
 }
 
 private val PAGES: Int get() = if (PluginsOnboarding.shown) 5 else 4

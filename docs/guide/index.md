@@ -42,6 +42,9 @@ description (architecture, matching, services and their limits) stays in the
 - [How to undo a sync](undo-a-sync): put back the songs it removed, or the whole playlist as it was.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
 - [AI-made songs](ai-made-songs): how many of your songs are by artists on a public list of AI-made music, and what you can do with them.
+- [How much of my music is there?](how-much-of-my-music): before you change service, how many of your songs the other one has and which are missing.
+- [Add the song that is playing](add-playing-song): from a quick settings tile, the page or a script, into a playlist of any service.
+- [After tidying your files](moved-files): your own server's playlists and favourites lost songs because you renamed, moved or converted the files? Put them back.
 - [Songs swapped or gone](swapped-songs): Trackhop tells you when a service puts another version in the place of your song, and can put yours back.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
 - [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.

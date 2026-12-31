@@ -12,8 +12,8 @@ source like any other: read them, or keep one in sync on the service you use.
 It is an address on the web that answers with lists of songs. Trackhop reads those answers and never runs a
 plugin's code. Each one asks before it does anything, and you can take it away whenever you like.
 
-**Where:** the Android app from GitHub or F-Droid, Desktop and Docker, from version 2.6.0. The versions from Google
-Play, AppGallery and the Microsoft Store do not have them.
+**Where:** Android, Desktop and Docker, from version 2.6.0. The versions from Google Play, AppGallery and the Microsoft
+Store list the official ones; any other is added there by its address.
 
 ## The first ones
 

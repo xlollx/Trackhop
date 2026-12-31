@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.LibraryAddCheck
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -44,16 +46,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,8 +76,11 @@ import com.xlollx.songport.providers.DiscoverSource
 import com.xlollx.songport.sync.Discogs
 import com.xlollx.songport.sync.Records
 import com.xlollx.songport.sync.Scheduler
+import com.xlollx.songport.sync.WishlistLink
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The collection and the wantlist being read and last read, kept while the app runs. */
 internal object MyRecordsKept {
@@ -92,6 +101,7 @@ const val RECORD_RESULTS_CLOSE_TAG = "recordResultsClose"
 const val RECORD_RESULTS_MORE_TAG = "recordResultsMore"
 const val RECORD_REMOVE_TAG = "recordRemove"
 const val RECORD_REMOVE_CONFIRM_TAG = "recordRemoveConfirm"
+const val WISHLIST_SHARE_TAG = "wishlistShare"
 
 /**
  * A change to the user's Discogs lists, run outside the page (it goes on when the screen turns): [work]
@@ -313,12 +323,14 @@ private fun RemoveDialog(items: List<Discogs.Item>, fromCollection: Boolean, onD
 
 /** "Select" and, once some are picked, the button that asks to remove them. */
 @Composable
-private fun SelectBar(selecting: Boolean, picked: Int, onSelecting: (Boolean) -> Unit, onRemove: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun SelectBar(selecting: Boolean, picked: Int, onSelecting: (Boolean) -> Unit, onShare: (() -> Unit)? = null, onRemove: () -> Unit) {
+    FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = { onSelecting(!selecting) }) { Text(stringResource(if (selecting) R.string.myrecords_select_done else R.string.myrecords_select)) }
         if (selecting && picked > 0) OutlinedButton(enabled = !MyRecordsKept.writing, onClick = onRemove, modifier = Modifier.testTag(RECORD_REMOVE_TAG)) {
             Text(pluralStringResource(R.plurals.myrecords_remove_n, picked, picked))
         }
+        // The whole list, or the records ticked.
+        if (onShare != null && (!selecting || picked > 0)) TextButton(onClick = onShare, modifier = Modifier.testTag(WISHLIST_SHARE_TAG)) { Text(stringResource(R.string.wishlist_share)) }
     }
 }
 
@@ -354,7 +366,7 @@ private fun CollectionTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
     var picked by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var asking by rememberSaveable { mutableStateOf(false) }
     val chosen = c.items.filter { it.instance in picked }
-    SelectBar(selecting, chosen.size, { selecting = it; if (!it) picked = emptyList() }, { asking = true })
+    SelectBar(selecting, chosen.size, { selecting = it; if (!it) picked = emptyList() }) { asking = true }
     if (asking && chosen.isNotEmpty()) RemoveDialog(chosen, fromCollection = true, onDismiss = { asking = false }) {
         asking = false; picked = emptyList()
         writeDiscogs(ctx, snackbar) { Discogs.removeFromCollection(env, chosen).let { ctx.resources.getQuantityString(R.plurals.myrecords_removed, it.size, it.size) } }
@@ -424,7 +436,9 @@ private fun WantlistTab(snackbar: SnackbarHostState) {
     var picked by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var asking by rememberSaveable { mutableStateOf(false) }
     val chosen = w.items.filter { it.id in picked }
-    SelectBar(selecting, chosen.size, { selecting = it; if (!it) picked = emptyList() }, { asking = true })
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    SelectBar(selecting, chosen.size, { selecting = it; if (!it) picked = emptyList() }, onShare = { sharing = true }) { asking = true }
+    if (sharing) ShareWishlistDialog(if (selecting) chosen else w.items, onDismiss = { sharing = false }) { snackbar.showSnackbar(it) }
     if (asking && chosen.isNotEmpty()) RemoveDialog(chosen, fromCollection = false, onDismiss = { asking = false; if (!selecting) picked = emptyList() }) {
         asking = false; picked = emptyList()
         writeDiscogs(ctx, snackbar) {
@@ -488,6 +502,42 @@ private fun WantlistTab(snackbar: SnackbarHostState) {
             editing = null
         }
     }
+}
+
+/** Wanted records as a link to trackhop.org/wishlist, to send to whoever asks what to give ([WishlistLink]). */
+@Composable
+internal fun ShareWishlistDialog(items: List<Discogs.Item>, onDismiss: () -> Unit, onMessage: suspend (String) -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
+    val own = stringResource(R.string.wishlist_name)
+    var name by rememberSaveable { mutableStateOf("") }
+    val label = name.trim().ifEmpty { own }
+    val links by produceState(emptyList<WishlistLink.Built>(), items, label) { value = withContext(Dispatchers.Default) { WishlistLink.build(label, items.map(WishlistLink::of)) } }
+    SheetDialog(
+        onDismissRequest = onDismiss, modifier = Modifier.testTag("share_wishlist"),
+        title = { Text(stringResource(R.string.wishlist_title)) },
+        intro = stringResource(R.string.wishlist_desc),
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(name, { name = it.take(WishlistLink.MAX_FIELD) }, singleLine = true, label = { Text(stringResource(R.string.wishlist_name_label)) }, placeholder = { Text(own) }, modifier = Modifier.fillMaxWidth())
+                if (links.isNotEmpty()) Text(
+                    if (links.size > 1) stringResource(R.string.wishlist_parts, links.size) else stringResource(R.string.wishlist_ready, links[0].included),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                links.forEach { b ->
+                    if (b.parts > 1) Text(stringResource(R.string.wishlist_part, b.part, b.parts, b.first, b.last), style = MaterialTheme.typography.titleSmall)
+                    val called = if (b.parts > 1) stringResource(R.string.discover_link_part_name, label, b.part, b.parts) else label
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { shareText(ctx, ctx.getString(R.string.discover_link_message, called, b.url)) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.discover_link_share)) }
+                        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(b.url)); scope.launch { onMessage(ctx.getString(R.string.discover_link_copied)) } }) { Text(stringResource(R.string.discover_link_copy)) }
+                    }
+                }
+            }
+        },
+        // Sharing is what this sheet is for: the way out is the quiet one.
+        confirmButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.ai_done_close)) } },
+    )
 }
 
 /** A wanted record's alert: a new copy for sale, a price below an amount. Saved with none of the two, the alert is off. */

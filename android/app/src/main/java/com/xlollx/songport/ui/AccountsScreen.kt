@@ -120,6 +120,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         refresh++
         onPauseOrDispose { }
     }
+    LookForSiteNotices()
     // Il login loopback (Google) finisce fuori da ogni Activity: ci avvisa da qui.
     val authVersion by AuthEvents.version.collectAsState()
     LaunchedEffect(authVersion) { refresh++ }
@@ -633,6 +634,7 @@ private fun ProviderCard(
                 }
                 if (!tight) { Spacer(Modifier.width(8.dp)); state() }
             }
+            SiteNoticesOf(p.serviceId)
             // YouTube Music: the profile the account acts as (its own channel, or a brand account), where the connectors offer it.
             // Right after sign-in the choice is offered once, when the account has more than one profile.
             var choosingChannel by remember { mutableStateOf(false) }

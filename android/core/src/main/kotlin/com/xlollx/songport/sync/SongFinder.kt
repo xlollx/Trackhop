@@ -162,7 +162,7 @@ object SongFinder {
     }
 
     /** A song whatever its version: its first artist and its title without what says live, remix, remastered. */
-    private fun songKey(t: Track): String {
+    internal fun songKey(t: Track): String {
         val first = t.artists.firstOrNull().orEmpty()
         return Matcher.normalizeArtist(Matcher.primaryArtist(first) ?: first) + "|" + Matcher.normalizeTitle(t.title).ifBlank { t.title.trim().lowercase() }
     }

@@ -4,7 +4,7 @@ description: "How Trackhop handles your data: service tokens and server password
 ---
 # Trackhop – Privacy Policy / Informativa sulla privacy
 
-_Last updated / Ultimo aggiornamento: 2026-12-23_
+_Last updated / Ultimo aggiornamento: 2026-12-31_
 
 ## English
 
@@ -60,6 +60,13 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   exists. It is an anonymous request: no account, token, playlist or device identifier is sent. It is not
   made when F-Droid or Obtainium installed the app, and it can be turned off in Settings › About. The
   Google Play version asks Google Play instead, through Google Play's own update service.
+- **Notices from Trackhop**: at most once a day while you use it, Trackhop reads a small file on GitHub Pages
+  (xlollx.github.io) that says whether a service has a known problem, and shows it to you in a sentence. It is an
+  anonymous download: no account, token, playlist or device identifier is sent; as with any web request, GitHub sees
+  your internet address. It is on where the automatic update check is on, and in the
+  store versions. It is off, until you turn it on, in the F-Droid
+  version, when F-Droid, Obtainium or a similar app installed Trackhop, and where you turned the update check off. You can
+  turn it off in Settings › About.
 - **Playlist generator (optional)**: if you connect your own AI account (OpenAI, Anthropic, Google Gemini
   or a compatible server you choose), the description you type, the optional reference tracks and the
   number of tracks are sent to that provider, under its own policy; your API key is stored encrypted on
@@ -185,12 +192,12 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   data (for example which feature ran and whether it worked, not your playlists), under Google's terms:
   https://developers.google.com/ml-kit/terms.
 
-- **Web plugins (optional, not in the store versions)**: the list of plugins is a file on GitHub Pages, asked for when you open
+- **Web plugins (optional)**: the list of plugins is a file on GitHub Pages, asked for when you open
   *Settings › Web plugins* and once a day while you have one; GitHub sees your internet address. A plugin you add is asked at its own address for its
   playlists; if you allow it, it also gets the links you paste for it or the title and artists of a song you look for, and a key
   you gave for it. It never gets your accounts or your other playlists. Trackhop's own plugins are files on GitHub Pages too.
 
-- **"Report a problem" (Trackhop Community; optional, not in the store versions)**: you add it on the page of the web plugins. A report leaves only when
+- **"Report a problem" (Trackhop Community; optional)**: you add it on the page of the web plugins. A report leaves only when
   you have read its text and approved it, one at a time. What is sent: that text (version, system, connected services, syncs and their last runs and, if you leave it on, the
   log of the last 24 hours), your note if you write one, and the fingerprint of a random key that serves to delete the report and to read its
   answer. Trackhop takes out what it recognizes as passwords, sign-ins, e-mails and addresses of your servers; titles and names can
@@ -277,6 +284,13 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   token, playlist o identificativi del dispositivo. Non avviene se l'app è stata installata da F-Droid o
   Obtainium e si può spegnere in Impostazioni › Informazioni. La versione Google Play lo chiede invece a
   Google Play, tramite il servizio di aggiornamento di Google Play.
+- **Avvisi da Trackhop**: al massimo una volta al giorno, mentre lo usi, Trackhop legge un piccolo file su GitHub Pages
+  (xlollx.github.io) che dice se un servizio ha un problema noto, e te lo mostra in una frase. È un download
+  anonimo: non vengono inviati account, token, playlist né identificativi del dispositivo; come per ogni richiesta web,
+  GitHub vede il tuo indirizzo internet. È attivo dove è attivo il controllo automatico degli aggiornamenti, e
+  nelle versioni degli store. È spento,
+  finché non lo accendi tu, nella versione di F-Droid, quando Trackhop è stato installato da F-Droid, Obtainium o app simili, e
+  dove hai spento il controllo degli aggiornamenti. Puoi spegnerlo in Opzioni › Informazioni.
 - **Generatore di playlist (facoltativo)**: se colleghi il tuo account AI (OpenAI, Anthropic, Google Gemini
   o un server compatibile a tua scelta), la descrizione che scrivi, gli eventuali brani di riferimento e il
   numero di brani vengono inviati a quel fornitore, secondo la sua informativa; la chiave API resta cifrata
@@ -408,12 +422,12 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   inviare a Google dati tecnici d'uso (per esempio quale funzione è stata usata e se ha funzionato, non le tue
   playlist), secondo i termini di Google: https://developers.google.com/ml-kit/terms.
 
-- **Plugin web (facoltativi, non nelle versioni degli store)**: l'elenco dei plugin è un file su GitHub Pages, chiesto quando apri
+- **Plugin web (facoltativi)**: l'elenco dei plugin è un file su GitHub Pages, chiesto quando apri
   *Opzioni › Plugin web* e una volta al giorno finché ne hai uno; GitHub vede il tuo indirizzo internet. A un plugin che aggiungi si chiedono le sue
   playlist, al suo indirizzo; se lo permetti riceve anche i link che incolli per lui o il titolo e gli artisti di un brano che cerchi, e la chiave
   che gli hai dato. Non riceve mai i tuoi account né le tue altre playlist. Anche i plugin di Trackhop sono file su GitHub Pages.
 
-- **"Segnala un problema" (Trackhop Community; facoltativo, non nelle versioni degli store)**: lo aggiungi tu nella pagina dei plugin web. Una segnalazione parte solo
+- **"Segnala un problema" (Trackhop Community; facoltativo)**: lo aggiungi tu nella pagina dei plugin web. Una segnalazione parte solo
   quando ne hai letto il testo e l'hai approvata, una alla volta. Cosa parte: quel testo (versione, sistema, servizi collegati, sync e ultime esecuzioni e, se lo lasci
   acceso, il log delle ultime 24 ore), la tua nota se la scrivi, e l'impronta di una chiave casuale che serve a cancellare la segnalazione e a
   leggerne la risposta. Trackhop toglie quello che riconosce come password, accessi, email e indirizzi dei tuoi server; possono restare titoli e nomi,

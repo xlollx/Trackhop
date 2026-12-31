@@ -336,7 +336,7 @@ object Mcp {
                 SYNC.copy(required = false, description = "Only this sync (its name or id)."),
             ), readOnly = true) { a -> Call("statistics", values = a.values("days", "sync")) },
         Tool("get_settings", "Read the settings", "The settings Trackhop's page offers.", emptyList(), readOnly = true) { Call("settings") },
-        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), hopbackNotice (true: a notice once a month that last month's Hopback can be made; off by default), backupSchedule (manual, daily, weekly), backupFolder, backupKeepDays (days the copies there are kept; 0 for ever), wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), watchedFolder (a folder of the server whose playlist files become File playlists and update them when they change; only read), updatesCheck (true, false), edition (any, original, deluxe: which edition of an album a sync takes among tracks that are the same recording), media (any, song, video: the same on YouTube), replaceStars (service ids of Plex accounts, split by commas, whose own star ratings a sync that copies stars may change; empty: none; ask the user first), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key, which the user saves on the page). backupFolder, wantedFolder, gamesFolder and watchedFolder: only inside foldersBase of get_settings, and not at all without one (the user chooses them on the page); empty always stops.",
+        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), hopbackNotice (true: a notice once a month that last month's Hopback can be made; off by default), backupSchedule (manual, daily, weekly), backupFolder, backupKeepDays (days the copies there are kept; 0 for ever), wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), watchedFolder (a folder of the server whose playlist files become File playlists and update them when they change; only read), updatesCheck (true, false), edition (any, original, deluxe: which edition of an album a sync takes among tracks that are the same recording), media (any, song, video: the same on YouTube), openOn (the service music links open on: spotify, tidal…; off for none), siteNotices (true, false: notices from Trackhop about a service that changed, from a small file on GitHub), replaceStars (service ids of Plex accounts, split by commas, whose own star ratings a sync that copies stars may change; empty: none; ask the user first), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key, which the user saves on the page). backupFolder, wantedFolder, gamesFolder and watchedFolder: only inside foldersBase of get_settings, and not at all without one (the user chooses them on the page); empty always stops.",
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->
             // Lidarr's API key is a secret the user types on the page (or the command line): it never goes through an assistant.
             if (a.text("key").equals("lidarrApiKey", ignoreCase = true)) throw Cli.Failure(2, "The Lidarr API key is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr) or with \"trackhop settings set lidarrApiKey ...\".")
@@ -441,11 +441,21 @@ object Mcp {
         return try {
             folder(api, call)?.let { return it }
             val code = CliCommands(api, out, asJson = true).run(call.command, call.params, call.opts)
-            val text = buffer.toString(Charsets.UTF_8).trim().ifEmpty { "{}" }
+            val text = buffer.toString(Charsets.UTF_8).trim().ifEmpty { "{}" }.let { if ("<svg" in it) withoutDrawings(it) else it }
             (code == 0) to text
         } catch (f: Cli.Failure) {
             false to (f.message ?: "failed")
         }
+    }
+
+    /** A link's QR code is a picture for eyes: thousands of characters that say nothing to an assistant. */
+    private fun withoutDrawings(json: String): String {
+        fun of(e: JsonElement): JsonElement = when (e) {
+            is JsonObject -> JsonObject(e.filterKeys { it != "qr" }.mapValues { of(it.value) })
+            is JsonArray -> JsonArray(e.map(::of))
+            else -> e
+        }
+        return runCatching { of(Json.parseToJsonElement(json)).toString() }.getOrDefault(json)
     }
 
     private fun result(ok: Boolean, text: String) = buildJsonObject {

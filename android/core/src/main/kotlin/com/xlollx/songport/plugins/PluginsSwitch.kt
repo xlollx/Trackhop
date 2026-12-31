@@ -14,9 +14,9 @@ object PluginsSwitch {
 
     /**
      * The store builds too (Google Play, AppGallery, the Microsoft Store's package)? They read a list of their own
-     * (`index-play.json`), and no plugin is in it yet: they would show a page with nothing to add.
+     * (`index-play.json`: official plugins listed with `play: true`), and add any other by its address.
      */
-    const val STORES = false
+    const val STORES = true
 
     /** Whether this is one of those builds: said once, at the start (SongportApp, installServerConnectors). */
     @Volatile var storeBuild = false

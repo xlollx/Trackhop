@@ -39,7 +39,7 @@ import java.security.SecureRandom
  * In alternativa, sui server OpenSubsonic che la offrono, una chiave API (estensione
  * apiKeyAuthentication: parametro `apiKey`, senza `u`, `t`, `s`).
  */
-open class SubsonicProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter {
+open class SubsonicProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter, NowPlaying {
     override val serviceId = SERVICE
     override val displayName = "Subsonic / Navidrome"
     override val routeNoteName: String? get() = "route_note_server"
@@ -200,6 +200,22 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
 
     /** Its session renewed the way "Reconnect" and the keep-alive ask: one signed-in call, a refusal being a session gone. */
     override suspend fun keepAlive(ctx: Env): KeepAlive = KeepAlive.probe(ctx, this) { call(ctx, "ping", emptyList()) }
+
+    /**
+     * The server lists everybody's songs: only the user's own, or, with a key whose account it did not name, all of them
+     * with their names. An entry stays for a while after the last word of its player (`minutesAgo`): no longer
+     * than the song lasts.
+     */
+    override suspend fun nowPlaying(ctx: Env): List<Playing> {
+        val me = creds(ctx).userName
+        return call(ctx, "getNowPlaying", emptyList())["nowPlaying"]["entry"].arr.mapNotNull { e ->
+            val user = e["username"].str.orEmpty()
+            val t = toTrack(e) ?: return@mapNotNull null
+            if (me.isNotBlank() && !user.equals(me, ignoreCase = true) || e["state"].str == "stopped") return@mapNotNull null
+            if ((e["minutesAgo"].long ?: 0) * 60_000 > maxOf(t.durationMs, 10 * 60_000L)) return@mapNotNull null
+            Playing(t, if (me.isBlank()) user else "")
+        }
+    }
 
     internal fun toTrack(s: JsonElement?, index: Int? = null): Track? {
         val id = s["id"].str ?: return null

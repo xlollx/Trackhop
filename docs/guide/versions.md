@@ -79,6 +79,9 @@ Trackhop is free software: anyone may build it, change it and share it, a change
 - **Playlists that make themselves**: several in one, your likes of the last 90 days, without some artists or without explicit songs ([guide](playlists-that-make-themselves)). You can write the rules yourself too ([guide](playlists-by-rules)), and a merge can be kept up to date ([guide](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself)).
 - **Where is this song?** In which of your playlists it is, on every service, and where it is missing ([guide](where-is-this-song)).
 - **AI-made songs**: how many of your songs are by artists on a public list of AI-made music, and which ([guide](ai-made-songs)).
+- **How much of my music is there?**: before you change service, the share of your songs the other one has, and the missing ones ([guide](how-much-of-my-music)).
+- **Add the song that is playing**: what Last.fm, ListenBrainz or your own server says is playing, into a playlist of any service; with a quick settings tile ([guide](add-playing-song)).
+- **After tidying your files**: a personal server's playlists and favourites get back the songs they lost when you renamed, moved or converted the files ([guide](moved-files)).
 - **Keep an eye on a playlist**: once a day, what came and what went ([guide](watch-a-playlist)).
 - **Playlist folders**: shown where a service lets them be read, ticked whole, copied and kept in sync ([guide](sync-playlists#playlists-in-folders)).
 - **Follow a public profile**: from its link, the playlists somebody lets anyone see, and those they make later, as copies kept in sync ([guide](sync-playlists#follow-a-public-profile)).

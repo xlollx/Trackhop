@@ -164,5 +164,4 @@
     <string name="whats_new_26_browser_title">Desktop 和 Docker：用浏览器登录</string>
     <string name="whats_new_26_browser_body">无需密钥的 Apple Music、使用你账号的 SoundCloud，以及 Amazon Music，现在也可以在那里通过真正的浏览器使用。这些是非官方的预览功能，我们只在虚构的页面上试过。在 Docker 和 Linux 上，Amazon Music 会先显示一份提示，只有你接受后才能使用。那里的页面现在支持你的语言，在手机上看起来就像应用一样。</string>
     <string name="whats_new_26_more_anghami">Anghami：分批返回的喜欢歌曲会重新读取，如果仍有缺少，会告诉你。</string>
-    <string name="whats_new_26_more_plugins">设置中的网页插件：按年份或国家/地区分类的歌曲、电影音乐、歌唱比赛和翻唱，都是可以同步的歌单。</string>
 </resources>

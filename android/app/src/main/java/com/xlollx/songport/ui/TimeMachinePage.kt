@@ -133,7 +133,7 @@ internal fun TimeMachinePage(snackbar: SnackbarHostState) {
 
 /** Asked before anything is written or deleted: what will happen, and the button that does it. */
 @Composable
-private fun AskDialog(title: String, text: String, action: String, onDismiss: () -> Unit, onYes: () -> Unit) = FitDialog(
+internal fun AskDialog(title: String, text: String, action: String, onDismiss: () -> Unit, onYes: () -> Unit) = FitDialog(
     onDismissRequest = onDismiss,
     title = { Text(title) },
     text = { Text(text) },

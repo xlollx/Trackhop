@@ -77,6 +77,9 @@ object Updates {
     /** False when the setting, the environment or a store says no. */
     val enabled: Boolean get() = configured && !turnedOffByEnv && updatedBy == null && props().getProperty("enabled") != "false"
 
+    /** The person's own answer about the look for updates, wherever Trackhop comes from: true unless it was turned off. */
+    val wanted: Boolean get() = !turnedOffByEnv && props().getProperty("enabled") != "false"
+
     /** Set by the environment: the setting cannot turn it back on. */
     val lockedOff: Boolean get() = turnedOffByEnv
 

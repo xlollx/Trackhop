@@ -146,6 +146,12 @@ object RunCopies {
         return read(headFile(env, PlaylistHistory.key(provider, playlistId)))
     }
 
+    /** Every playlist that has some. */
+    fun heads(env: Env): List<Head> {
+        PlaylistHistory.settle()
+        return dir(env).listFiles { f -> f.name.endsWith(".json") && !f.name.startsWith(".") }.orEmpty().mapNotNull(::read)
+    }
+
     /** The copies of [playlistId], the oldest first, without their songs. */
     fun of(env: Env, provider: String, playlistId: String): List<Copy> = head(env, provider, playlistId)?.copies.orEmpty()
 

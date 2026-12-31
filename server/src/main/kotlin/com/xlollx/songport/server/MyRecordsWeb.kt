@@ -101,7 +101,7 @@ internal fun Web.myRecordsPage(r: Web.Req) {
             val market = w.markets[i.id.toString()]?.let { m -> " · ${th("web_for_sale", m.forSale)}" + (m.lowest?.let { p -> " ${th("web_from_3", "%.2f".format(p), h(m.currency.orEmpty()))}" } ?: "") } ?: ""
             """<li><label><input type="checkbox" name="pick" value="${i.id}"> <a href="${h(i.url)}" target="_blank" rel="noopener">${h(i.title)}</a></label> <span class="muted">· ${h(i.artist)}${i.year?.let { " · $it" } ?: ""}$market</span></li>"""
         }}</ul><p><button class="secondary">${th("web_remove_the_ticked_from_my_wantlist")}</button> <span class="muted">${th("web_you_are_asked_first")}</span></p></form>
-<p class="muted">${th("web_bought_one")} ${w.items.take(500).joinToString(" ") { i -> Html.postButton(back, tx("web_bought", i.title), "link", mapOf("action" to "bought", "kind" to "wantlist", "release" to i.id.toString())) }}</p></div>""")
+<p class="muted">${th("web_bought_one")} ${w.items.take(500).joinToString(" ") { i -> Html.postButton(back, tx("web_bought", i.title), "link", mapOf("action" to "bought", "kind" to "wantlist", "release" to i.id.toString())) }}</p></div>""" + wishlistCard(r, w.items, back))
     }
     send(r.ex, 200, page(tx("discover_myrecords_title"), body.toString()))
 }

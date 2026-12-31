@@ -17,6 +17,6 @@ internal fun ownWhatsNew(version: String): List<WhatsNew.Item> = when (version) 
 
 /** The lines of [version]'s "Smaller things" that only these builds have. */
 internal fun ownMore(version: String): List<Int> = when (version) {
-    "2.6" -> listOfNotNull(R.string.whats_new_26_more_anghami, R.string.whats_new_26_more_plugins.takeIf { com.xlollx.songport.plugins.PluginsSwitch.shown })
+    "2.6" -> listOf(R.string.whats_new_26_more_anghami)
     else -> emptyList()
 }

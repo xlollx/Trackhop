@@ -28,7 +28,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * documenta come trovarlo). A new playlist is made empty, pointed at the server's library
  * (checked on Plex 1.43): the engine then adds the tracks as on any other target.
  */
-class PlexProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter {
+class PlexProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter, NowPlaying {
     override val serviceId = SERVICE
     override val displayName = "Plex"
     override val routeNoteName: String? get() = "route_note_server"
@@ -85,6 +85,19 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
 
     /** Its session renewed the way "Reconnect" and the keep-alive ask: one signed-in call, a 401 being a session gone. */
     override suspend fun keepAlive(ctx: Env): KeepAlive = KeepAlive.probe(ctx, this) { playlists(ctx) }
+
+    /**
+     * The server says who listens and not which of them is the account that asks, so each song has its listener's name.
+     * Only its owner is told (Plex's documentation: an admin's token).
+     */
+    override suspend fun nowPlaying(ctx: Env): List<Playing> {
+        val t = creds(ctx)
+        val resp = Http.send("GET", "${t.extra["url"]}/status/sessions", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
+        // Refused as a page, as Plex answers: the account's other calls work, so it is not a proxy in front of it, and its session is not gone.
+        if (resp.code == 401 || resp.code == 403) throw ProviderException(ctx.text("play_plex_owner"), code = resp.code)
+        if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}")
+        return parseJson(resp.body)["MediaContainer"]["Metadata"].arr.filter { it["type"].str == "track" }.mapNotNull { m -> toTrack(m)?.let { Playing(it, m["User"]["title"].str.orEmpty()) } }
+    }
 
     private fun toTrack(m: JsonElement?): Track? {
         val id = m["ratingKey"].str ?: return null
