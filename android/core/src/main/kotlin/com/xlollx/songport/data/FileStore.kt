@@ -199,6 +199,8 @@ data class Settings(
     val hopbackLibraries: List<com.xlollx.songport.sync.Wrapped.LibraryPick> = emptyList(),
     /** The period last chosen for a Wrapped of listening ([com.xlollx.songport.sync.Listening.Period.key]); "" = a month. */
     val wrappedPeriod: String = "",
+    /** The songs and artists left out of Hopback and of the lifetime stats' lists ([com.xlollx.songport.sync.HopbackLeftOut]). */
+    val hopbackLeftOut: List<com.xlollx.songport.sync.HopbackLeftOut.Entry> = emptyList(),
     /** Hopback's label (the picture shared) on a dark ground, not the paper. */
     val hopbackLabelDark: Boolean = false,
     /** The colour of Hopback's label, by its key (the app's HopbackLabel.INKS); "" = the press's crimson. */

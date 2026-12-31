@@ -145,6 +145,7 @@ private fun fromLabel(f: TimeMachine.From): Int = when (f) {
     TimeMachine.From.SEEN -> R.string.time_machine_from_seen
     TimeMachine.From.COPY -> R.string.time_machine_from_copy
     TimeMachine.From.BACKUP -> R.string.time_machine_from_backup
+    TimeMachine.From.RUN -> R.string.time_machine_from_run
 }
 
 @Composable

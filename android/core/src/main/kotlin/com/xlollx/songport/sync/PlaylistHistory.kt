@@ -93,9 +93,9 @@ object PlaylistHistory {
      * one's songs, the newest first, as [encode] writes them against the version after it.
      */
     @Serializable
-    private data class Body(val songs: List<Track> = emptyList(), val times: List<Long> = emptyList(), val lists: List<List<Int>> = emptyList())
+    internal data class Body(val songs: List<Track> = emptyList(), val times: List<Long> = emptyList(), val lists: List<List<Int>> = emptyList())
 
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     /** One lock for all the files of a folder: a write may have to thin out other playlists' files too. */
     private val locks = ConcurrentHashMap<String, Any>()
 
@@ -107,11 +107,11 @@ object PlaylistHistory {
     private fun bodyFile(env: Env, key: String) = File(dir(env), "$key.json.gz")
     /** What [SongSwaps] keeps beside them, in a file of its own: a version of Trackhop that does not know it reads the others as they are. */
     private fun marksFile(env: Env, key: String) = File(dir(env), "$key.marks")
-    private fun lock(env: Env): Any = locks.computeIfAbsent(env.dataDir.path) { Any() }
+    internal fun lock(env: Env): Any = locks.computeIfAbsent(env.dataDir.path) { Any() }
 
     /** The user's own files in a Spotify playlist: no catalogue has them and no service takes them back. */
     fun ownFile(trackId: String): Boolean = OwnFiles.isOwn(trackId)
-    private fun listed(t: Track): Boolean = t.id.isNotBlank() && !ownFile(t.id)
+    internal fun listed(t: Track): Boolean = t.id.isNotBlank() && !ownFile(t.id)
 
     fun days(env: Env): Int = env.store.data.settings.historyDays.coerceAtLeast(0)
 
@@ -149,24 +149,29 @@ object PlaylistHistory {
             val service = provider.label(env)
             val account = if (MusicProvider.isLibrary(playlistId)) runCatching { provider.accountName(env) }.getOrNull().orEmpty() else ""
             val reading = SongSwaps.reading(env, provider, playlistId, name, songs.filter(::listed), own, now)
-            if (!places.tryAcquire(5, TimeUnit.SECONDS)) return failed(IllegalStateException("too many to write"))
-            waiting.incrementAndGet()
-            try {
-                writer.execute {
-                    try {
-                        synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now, reading, own) }
-                    } catch (e: Exception) {
-                        failed(e)
-                    } finally {
-                        waiting.decrementAndGet(); places.release()
-                    }
-                }
-            } catch (e: Exception) {
-                waiting.decrementAndGet(); places.release()
-                throw e
-            }
+            later(::failed) { synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now, reading, own) } }
         } catch (e: Exception) {
             failed(e)
+        }
+    }
+
+    /** [write] by the thread of its own, in the order it is handed over; what goes wrong there is for [failed]. Thrown: it could not be handed over. [RunCopies] writes here too. */
+    internal fun later(failed: (Exception) -> Unit, write: () -> Unit) {
+        if (!places.tryAcquire(5, TimeUnit.SECONDS)) return failed(IllegalStateException("too many to write"))
+        waiting.incrementAndGet()
+        try {
+            writer.execute {
+                try {
+                    write()
+                } catch (e: Exception) {
+                    failed(e)
+                } finally {
+                    waiting.decrementAndGet(); places.release()
+                }
+            }
+        } catch (e: Exception) {
+            waiting.decrementAndGet(); places.release()
+            throw e
         }
     }
 
@@ -223,7 +228,7 @@ object PlaylistHistory {
     private fun save(env: Env, key: String, h: Head) = AtomicFiles.write(headFile(env, key), json.encodeToString(Head.serializer(), h))
 
     /** What is kept of a song: what names it and puts it back. Not where it stood, nor when it was added. */
-    private fun kept(t: Track) = Track(
+    internal fun kept(t: Track) = Track(
         id = t.id, title = t.title, artists = t.artists, album = t.album, durationMs = t.durationMs, isrc = t.isrc, uri = t.uri,
         kind = t.kind, explicit = t.explicit, year = t.year, feedUrl = t.feedUrl, itunesId = t.itunesId, isrcDerived = t.isrcDerived, genre = t.genre,
     )
@@ -362,7 +367,7 @@ object PlaylistHistory {
      * the place below zero, "this many songs from song -place-1 of the list of songs". The newest is
      * written against the list of songs itself, so an ordinary change is a handful of numbers.
      */
-    private fun encode(versions: List<Pair<Long, List<Track>>>): Body {
+    internal fun encode(versions: List<Pair<Long, List<Track>>>): Body {
         val songs = ArrayList<Track>()
         val number = HashMap<String, Int>()
         fun of(t: Track) = number.getOrPut(t.kind + "|" + t.id) { songs += t; songs.size - 1 }
@@ -388,7 +393,7 @@ object PlaylistHistory {
         return out
     }
 
-    private fun decode(b: Body): List<Pair<Long, List<Track>>> {
+    internal fun decode(b: Body): List<Pair<Long, List<Track>>> {
         var after = IntArray(0)
         val lists = b.lists.map { runs ->
             val l = ArrayList<Int>()
@@ -399,11 +404,11 @@ object PlaylistHistory {
         return b.times.zip(lists.asReversed()) { at, l -> at to l.map { b.songs[it] }.filterNot { ownFile(it.id) } }
     }
 
-    private fun gzip(text: String): ByteArray = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(text.toByteArray(Charsets.UTF_8)) } }.toByteArray()
+    internal fun gzip(text: String): ByteArray = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(text.toByteArray(Charsets.UTF_8)) } }.toByteArray()
 
     private fun readHead(f: File): Head? = f.takeIf { it.isFile }?.let { runCatching { json.decodeFromString(Head.serializer(), it.readText()) }.getOrNull() }
 
-    private fun readBody(f: File): Body? = f.takeIf { it.isFile }?.let {
+    internal fun readBody(f: File): Body? = f.takeIf { it.isFile }?.let {
         runCatching { GZIPInputStream(it.inputStream()).use { g -> json.decodeFromString(Body.serializer(), g.readBytes().toString(Charsets.UTF_8)) } }.getOrNull()
     }
 
@@ -426,7 +431,8 @@ object PlaylistHistory {
 
     fun delete(env: Env, provider: String, playlistId: String): Boolean {
         settle()
-        return synchronized(lock(env)) { delete(env, key(provider, playlistId)) }
+        val runs = RunCopies.delete(env, provider, playlistId)
+        return synchronized(lock(env)) { delete(env, key(provider, playlistId)) } || runs
     }
 
     private fun delete(env: Env, key: String): Boolean {
