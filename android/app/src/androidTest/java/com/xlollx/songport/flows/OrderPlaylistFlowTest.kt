@@ -17,6 +17,7 @@ import com.xlollx.songport.ui.ORDER_GO_TAG
 import com.xlollx.songport.ui.ORDER_OPEN_TAG
 import com.xlollx.songport.ui.ORDER_PAUSE_TAG
 import com.xlollx.songport.ui.ORDER_UNDO_TAG
+import com.xlollx.songport.ui.ORDER_YES_TAG
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,7 +83,7 @@ class OrderPlaylistFlowTest : FlowTest() {
         // Made anew by Android, what was chosen and the question are still there.
         remade()
         waitFor("the question after the activity is made anew", 30_000) { shown(ORDER_PAUSE_TAG) }
-        clickInDialog(s(R.string.order_title))
+        press(ORDER_YES_TAG)
         waitFor("in order", 30_000) { road.tracks.map { it.id } != before }
         assertEquals(before.toSet(), road.tracks.map { it.id }.toSet())
         assertEquals(road.tracks.map { it.title.lowercase() }.sorted(), road.tracks.map { it.title.lowercase() })
@@ -91,7 +92,7 @@ class OrderPlaylistFlowTest : FlowTest() {
         snapshot("order-5-done-light")
         press(ORDER_UNDO_TAG)
         waitText(s(R.string.order_undo_desc))
-        clickInDialog(s(R.string.dest_restore_action))
+        press(ORDER_YES_TAG)
         waitFor("the order of before", 30_000) { road.tracks.map { it.id } == before }
         waitText(s(R.string.order_undone, "Road Trip"), ms = 30_000)
         assertFalse("used up", shown(ORDER_UNDO_TAG))
@@ -101,7 +102,7 @@ class OrderPlaylistFlowTest : FlowTest() {
         store.update { it.copy(settings = it.settings.copy(themeMode = "DARK")) }
         page("dark")
         press(ORDER_PAUSE_TAG)
-        clickInDialog(s(R.string.order_title))
+        press(ORDER_YES_TAG)
         waitFor("in order", 30_000) { road.tracks.map { it.id } != before }
         assertTrue(store.job("morning")!!.enabled)
     }

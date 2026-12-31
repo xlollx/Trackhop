@@ -65,12 +65,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** For the UI tests: the way in, an order's chip (its name after it), the page's button, the way back, the switch that pauses the syncs. */
+/** For the UI tests: the way in, an order's chip (its name after it), the page's button, the way back, the switch that pauses the syncs, the yes of the question. */
 internal const val ORDER_OPEN_TAG = "order-open"
 internal const val ORDER_BY_TAG = "order-by-"
 internal const val ORDER_GO_TAG = "order-go"
 internal const val ORDER_UNDO_TAG = "order-undo"
 internal const val ORDER_PAUSE_TAG = "order-pause"
+internal const val ORDER_YES_TAG = "order-yes"
 
 /** A playlist being put in order, in the app's own scope: leaving the page neither stops it nor loses how it went. */
 internal object OrderRun {
@@ -266,7 +267,7 @@ private fun OrderAsk(l: PlaylistOrder.Look, service: String, undo: Boolean, onDi
                 }
             }
         },
-        confirmButton = { MainButton(onClick = { onDismiss(); onYes(pause && canPause) }) { Text(stringResource(if (undo) R.string.dest_restore_action else R.string.order_title)) } },
+        confirmButton = { MainButton(onClick = { onDismiss(); onYes(pause && canPause) }, modifier = Modifier.testTag(ORDER_YES_TAG)) { Text(stringResource(if (undo) R.string.dest_restore_action else R.string.order_title)) } },
         dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
