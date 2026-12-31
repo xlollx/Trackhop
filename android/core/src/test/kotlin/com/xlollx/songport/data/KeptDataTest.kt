@@ -401,6 +401,7 @@ class KeptDataTest {
         "browser" to DEVICE, "browser.key" to DEVICE, // the profiles the web connectors sign in with; what the browser container knows this server by
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
         "ai-songs" to AGAIN, // the last look for AI-made songs on each service, and the undo of what was done to them
+        "moved-files" to AGAIN, // what the last look after tidying the files found on each server
         "song-finder" to AGAIN, "watched" to AGAIN, // the copies Where is this song? looks in, and the last look at each playlist kept an eye on: read again here, the first look tells nothing
         "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
     )

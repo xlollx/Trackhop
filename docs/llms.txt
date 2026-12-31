@@ -57,6 +57,7 @@ How it works, in short:
 - [Songs a service swapped](https://trackhop.org/guide/swapped-songs): the two versions side by side, and one's own put back
 - [Playlists by rules](https://trackhop.org/guide/playlists-by-rules) and [five ready-made ones](https://trackhop.org/guide/playlists-that-make-themselves)
 - [AI-made songs](https://trackhop.org/guide/ai-made-songs): how many of your songs are by artists on a public list of AI-made music
+- [After tidying your files](https://trackhop.org/guide/moved-files): put back the songs a personal server's playlists and favourites lost when its files were renamed, moved or converted
 - [Playlist time machine](https://trackhop.org/guide/playlist-time-machine): how a playlist was at earlier dates
 - [Where is this song?](https://trackhop.org/guide/where-is-this-song): in which playlists it is, on every service
 - [A chat into a playlist](https://trackhop.org/guide/chat-to-playlist): the songs of an exported Telegram or WhatsApp chat

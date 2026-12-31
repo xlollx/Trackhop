@@ -2191,6 +2191,7 @@
     <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
     <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
     <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
+    <string name="web_moved_put_ticked">Die angehakten zurücksetzen</string>
     <string name="web_welcome_bring">Nutzt du Trackhop schon woanders? Übernimm deine Einrichtung</string>
     <string name="web_howto_connect">Füge unter %1$s den Dienst hinzu, auf dem deine Musik liegt, und melde dich an. Jeder sagt dort, was er braucht; hat ein Dienst eine eigene Anmeldeseite, nutzt du diese.</string>
     <string name="web_howto_target">• Ziel: ein Dienst und dort eine neue oder vorhandene Playlist. File behält die Liste in Trackhop.</string>

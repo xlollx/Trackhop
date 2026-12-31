@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Cloud
@@ -139,6 +140,8 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
     AISONGS(Icons.Filled.SmartToy, R.string.ai_songs_title, R.string.ai_songs_row, true),
+    /** Only on a personal server: its songs change when their files move ([com.xlollx.songport.sync.MovedFiles]). */
+    MOVED(Icons.Filled.DriveFileMove, R.string.moved_title, R.string.moved_row, true),
     MBTAGS(Icons.Filled.Sell, R.string.tools_mbtags_title, R.string.tools_row_mbtags, true),
     LYRICS(Icons.Filled.Lyrics, R.string.tools_lyrics_title, R.string.tools_row_lyrics, true),
     WANTED(Icons.Filled.Checklist, R.string.tools_wanted_title, R.string.tools_row_wanted, false),
@@ -162,6 +165,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
         MAKE -> p.canCreatePlaylists
         DEDUPE -> p.canRemoveTracks
         UNPLAYABLE -> p.detectsUnplayable
+        MOVED -> com.xlollx.songport.sync.MovedFiles.offered(p)
         MBTAGS -> p.matchesByMbid
         LYRICS -> p.lyricsSupport != LyricsSupport.NONE
         else -> true
@@ -302,8 +306,11 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (current.needsService && provider != null && connected.size > 1) {
-                        ServicePicker(connected, provider.id, { selectedId = it })
+                    // After tidying your files: only the servers with the person's own files, and one of them also when another service is chosen for the tools.
+                    val forTool = if (current == Tool.MOVED) connected.filter { current.availableOn(it) } else connected
+                    val on = provider?.takeIf { it in forTool } ?: forTool.firstOrNull()
+                    if (current.needsService && on != null && forTool.size > 1) {
+                        ServicePicker(forTool, on.id, { selectedId = it })
                     }
                     when (current) {
                         Tool.FILES -> {
@@ -327,6 +334,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.AISONGS -> provider?.let { AiSongsPage(it, local) }
+                        Tool.MOVED -> on?.let { MovedFilesPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
                         Tool.TEXT -> SongsInTextPage(local, onSendTo)
                         Tool.NEWPIPE -> NewPipeTool.Page(connected, local)
@@ -350,6 +358,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
             t.usesSelectedService && when (t) {
                 Tool.TWINS -> v2
                 // Only for who has a personal server: nobody else has files to tag, or songs without lyrics to fill.
+                Tool.MOVED -> connected.any { com.xlollx.songport.sync.MovedFiles.offered(it) }
                 Tool.MBTAGS -> connected.any { it.matchesByMbid }
                 Tool.LYRICS -> v2 && connected.any { it.lyricsSupport != LyricsSupport.NONE }
                 else -> true

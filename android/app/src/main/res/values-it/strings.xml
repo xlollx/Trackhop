@@ -6171,6 +6171,42 @@
     </plurals>
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
+    <string name="moved_title">Dopo aver riordinato i file</string>
+    <string name="moved_row">Rimetti i brani persi in playlist e preferiti</string>
+    <string name="moved_note">Se rinomini, sposti o converti i file, per %1$s sono brani nuovi: playlist e preferiti perdono quelli vecchi. Trackhop li ritrova da quello che sapeva e li rimette al loro posto.</string>
+    <string name="moved_before">Prima di cominciare</string>
+    <string name="moved_copy">Copia ora playlist e preferiti</string>
+    <string name="moved_copy_last">Ultima copia: %1$s</string>
+    <string name="moved_copy_none">Ancora nessuna copia. Senza, si possono sistemare solo le liste lette dalle tue sync.</string>
+    <string name="moved_copied">Copiato. Liste: %1$d, brani: %2$d</string>
+    <string name="moved_after">Quando il server ha riletto i file</string>
+    <string name="moved_look">Cerca i brani persi</string>
+    <string name="moved_as_of">Liste com’erano</string>
+    <string name="moved_as_of_last">Appena prima dello spostamento</string>
+    <string name="moved_step">%1$s: %2$d di %3$d</string>
+    <string name="moved_not_here">%1$s conserva i suoi brani quando i file si spostano: qui non c’è niente da rimettere.</string>
+    <string name="moved_scanning">%1$s sta ancora leggendo i file. Riprova quando ha finito.</string>
+    <string name="moved_look_again">Qualcosa è cambiato da allora. Cerca di nuovo.</string>
+    <plurals name="moved_found">
+        <item quantity="one">%1$d brano può tornare</item>
+        <item quantity="other">%1$d brani possono tornare</item>
+    </plurals>
+    <string name="moved_none">Nessun brano perso con i file.</string>
+    <string name="moved_known">Liste con una versione precedente da confrontare: %1$d di %2$d</string>
+    <string name="moved_was">Com’era il %1$s</string>
+    <string name="moved_now">Ora: %1$s</string>
+    <string name="moved_maybe">Forse: %1$s</string>
+    <string name="moved_missing">Non trovati sul server: %1$d</string>
+    <string name="moved_taken">Lasciati fuori perché qualcuno li ha tolti: %1$d</string>
+    <string name="moved_gone">Questa playlist non è più sul server. Spunta i suoi brani per ricrearla.</string>
+    <string name="moved_put">Rimetti</string>
+    <string name="moved_put_note">Non viene tolto niente. Le liste come sono ora restano nella Macchina del tempo delle playlist.</string>
+    <plurals name="moved_done">
+        <item quantity="one">%1$d brano rimesso</item>
+        <item quantity="other">%1$d brani rimessi</item>
+    </plurals>
+    <string name="moved_working">Rimetto i brani…</string>
+    <string name="whats_new_26_more_moved">Hai rinominato, spostato o convertito i file del tuo server? I brani persi da playlist e preferiti vengono ritrovati e rimessi.</string>
     <string name="recipe_all_likes_title">Tutti i miei Mi piace in una playlist, per data</string>
     <string name="recipe_all_likes_desc">I brani preferiti di tutti i tuoi servizi in una playlist, gli ultimi in alto, sempre aggiornata.</string>
     <string name="recipe_all_likes_name">I miei Mi piace per data</string>
@@ -6179,6 +6215,7 @@
     <string name="likes_date_make_desc">Per averli tutti in ordine di data, Trackhop può creare su %1$s una playlist con i Mi piace di tutti i tuoi servizi e tenerla aggiornata. I tuoi brani preferiti restano come sono.</string>
     <string name="likes_date_done">Trackhop sta creando “%1$s” dai brani preferiti dei tuoi servizi (%2$d) e la terrà aggiornata (%3$s): ogni quanto lo cambi nella sua sync, quali servizi in Strumenti › %4$s.</string>
     <string name="whats_new_26_more_likes">I Mi piace arrivano dal più vecchio al più nuovo, secondo il giorno in cui li hai messi; “Tutti i miei Mi piace in una playlist, per data” riunisce quelli di tutti i tuoi servizi.</string>
+    <string name="moved_many">File possibili: %1$d. Il più vicino: %2$s</string>
     <string name="match_view_names">Alcuni brani su %1$s restano senza nome finché non si legge la sua playlist.</string>
     <string name="fwatch_shorter">%1$s è più corto di “%2$s” e manca solo la fine: i brani restano finché il file non viene riletto uguale, qualche minuto dopo.</string>
     <string name="fwatch_is_watched">Trackhop segue questa cartella per i file di playlist: scegline un\'altra, o prima smetti di seguirla.</string>

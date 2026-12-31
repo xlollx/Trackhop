@@ -161,6 +161,9 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop rules likes <service> [--name <name>]` | The Liked songs of all your services in a new playlist on that one, by the day you liked them, made now and kept up to date. |
 | `trackhop ai-songs <service> [--playlist <playlist>] [--again]` | How many of your songs are by artists on the public list of AI-made music, and which ([more](ai-made-songs)). It only reads; one that was stopped goes on where it was, unless `--again`. `ai-songs show <service>` prints the last look, `ai-songs stop <service>` stops one |
 | `trackhop ai-songs remove <service> <number>… --look <mark>\|all [--by-name] [--to <playlist>\|--new <name>] [--yes]` | Takes the numbered songs out of their playlists, or moves them; `--look` is the mark printed under the numbers, which belong to that look only. `all`: those that are sure, with `--by-name` those to check too. Without `--yes` it only says which, and what your syncs would make of it. `ai-songs undo <service>` puts them back, one change at a time; `ai-songs not-ai <artist>`: the list is wrong about this artist |
+| `trackhop moved copy <server>` | Before you rename, move or convert the files of your own server: a dated copy of its playlists and favourites, kept here ([more](moved-files)). |
+| `trackhop moved <server> [--as-of <copy>]` | After it: the songs its lists lost with the files, numbered, each with the same song on the server now. It only reads. `moved show <server>` prints the last look, `moved stop <server>` stops one |
+| `trackhop moved put <server> <number>…\|all [--yes]` | Puts them back; `all`: those found for sure. Without `--yes` it only says which. |
 | `trackhop where <title, artist>` | Where is this song: in which of your playlists, on every service, with its place in each, other versions told apart, and the playlists that lack it. It looks in what Trackhop has read already and says when. |
 | `trackhop where <title, artist> --take-from\|--add-to <service>:<playlist> [--yes]` | Takes it out of that playlist, or adds it: the playlist is read as it is now and what would happen is said; with `--yes` it is done. |
 | `trackhop where --read-again [<service>]` | Reads your playlists again for these searches (`--wait` to wait for the end). On YouTube at most a fifth of the day's quota. |
@@ -344,6 +347,8 @@ tools allow:
 | `rescan_my_server` | For the songs ticked as got: your own server reads its files again, then the syncs that missed them run |
 | `find_setlists` | The latest setlists of a playlist's artists from setlist.fm, with the songs ready to make one a playlist ("make me a playlist of what Muse played last week") |
 | `find_ai_made_songs` | How many songs of your playlists are by artists on the public list of AI-made music, and which ("is there AI music in my playlists?"); it only reads |
+| `find_songs_lost_with_files` | The songs the playlists and favourites of your own server lost because their files were renamed, moved or converted; it only reads |
+| `put_back_songs_lost_with_files` | Puts back the ones you say |
 | `find_records` | The records and official shops of a playlist's artists, with shop searches ("where can I buy vinyl of the bands in my running playlist?") |
 | `find_concerts` | The upcoming concerts of a playlist's artists in a country, with ticket links ("is anyone from my road-trip playlist playing in Italy?") |
 | `save_hopback_playlist` | The songs of a Hopback made from plays, as a new playlist on a service (or a File playlist): "put my last month in a playlist on Deezer". |

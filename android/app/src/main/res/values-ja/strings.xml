@@ -5973,6 +5973,40 @@
     </plurals>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <string name="moved_title">ファイル整理のあとに</string>
+    <string name="moved_row">消えた曲をプレイリストとお気に入りに戻す</string>
+    <string name="moved_note">ファイルの名前変更・移動・変換をすると、%1$sには新しい曲に見えます。プレイリストとお気に入りから元の曲が消えます。Trackhopは覚えていた内容から曲を見つけて元に戻します。</string>
+    <string name="moved_before">始める前に</string>
+    <string name="moved_copy">プレイリストとお気に入りを今すぐコピー</string>
+    <string name="moved_copy_last">前回のコピー: %1$s</string>
+    <string name="moved_copy_none">まだコピーがありません。ない場合、直せるのは同期が読み取ったリストだけです。</string>
+    <string name="moved_copied">コピーしました。リスト: %1$d、曲: %2$d</string>
+    <string name="moved_after">サーバーがファイルを読み直したら</string>
+    <string name="moved_look">消えた曲を探す</string>
+    <string name="moved_as_of">リストの状態</string>
+    <string name="moved_as_of_last">ファイルを動かす直前</string>
+    <string name="moved_step">%1$s: %2$d / %3$d</string>
+    <string name="moved_not_here">%1$sではファイルが動いても曲は変わりません。戻すものはありません。</string>
+    <string name="moved_scanning">%1$sはまだファイルを読み取り中です。終わってからもう一度お試しください。</string>
+    <string name="moved_look_again">その後に変更がありました。もう一度探してください。</string>
+    <plurals name="moved_found">
+        <item quantity="other">%1$d曲を戻せます</item>
+    </plurals>
+    <string name="moved_none">ファイルの変更で消えた曲はありません。</string>
+    <string name="moved_known">比較できる以前の版があるリスト: %1$d / %2$d</string>
+    <string name="moved_was">%1$sの状態</string>
+    <string name="moved_now">現在: %1$s</string>
+    <string name="moved_maybe">たぶん: %1$s</string>
+    <string name="moved_missing">サーバーに見つからない曲: %1$d</string>
+    <string name="moved_taken">だれかが外したため対象外: %1$d</string>
+    <string name="moved_gone">このプレイリストはサーバーにありません。曲にチェックを入れると作り直します。</string>
+    <string name="moved_put">元に戻す</string>
+    <string name="moved_put_note">何も削除しません。今のリストはプレイリストのタイムマシンに残ります。</string>
+    <plurals name="moved_done">
+        <item quantity="other">%1$d曲を戻しました</item>
+    </plurals>
+    <string name="moved_working">曲を戻しています…</string>
+    <string name="whats_new_26_more_moved">自分のサーバーのファイルを名前変更・移動・変換しましたか？プレイリストとお気に入りから消えた曲を見つけて戻します。</string>
     <string name="recipe_all_likes_title">すべてのお気に入りを日付順のプレイリストに</string>
     <string name="recipe_all_likes_desc">すべてのサービスのお気に入りの曲を 1 つのプレイリストに。新しいものが上で、常に最新です。</string>
     <string name="recipe_all_likes_name">日付順のお気に入り</string>
@@ -5981,6 +6015,7 @@
     <string name="likes_date_make_desc">すべてを日付順に並べたいときは、すべてのサービスのお気に入りを集めたプレイリストを %1$s に作成し、最新に保てます。お気に入りの曲はそのまま残ります。</string>
     <string name="likes_date_done">Trackhop がサービス（%2$d）のお気に入りの曲から「%1$s」を作成中で、今後も最新に保ちます（%3$s）。間隔はその同期で、元のサービスは「ツール › %4$s」で変更できます。</string>
     <string name="whats_new_26_more_likes">お気に入りは、追加した日の古い順に転送されます。「すべてのお気に入りを日付順のプレイリストに」で、すべてのサービスのお気に入りを 1 つにまとめられます。</string>
+    <string name="moved_many">候補のファイル: %1$d。最も近いもの: %2$s</string>
     <string name="match_view_names">%1$s の一部の曲は、プレイリストを読み込むまで曲名が表示されません。</string>
     <string name="fwatch_shorter">%1$sは「%2$s」より短く、末尾だけがなくなっています。数分後にもう一度同じ内容で読めるまで、曲はそのまま残ります。</string>
     <string name="fwatch_is_watched">Trackhopはこのフォルダのプレイリストファイルを監視しています。別のフォルダを選ぶか、先に監視をやめてください。</string>

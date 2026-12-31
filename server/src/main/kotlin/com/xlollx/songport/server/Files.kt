@@ -313,6 +313,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "telegram" -> chatPage(r, rest.drop(1))
         "where" -> songFinderPage(r)
         "scan" -> scanPage(r)
+        "moved" -> movedFilesPage(r)
         "aisongs" -> if (rest.getOrNull(1) == "report") aiSongsReportTo(r) else aiSongsPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)

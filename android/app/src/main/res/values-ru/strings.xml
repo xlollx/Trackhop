@@ -6588,6 +6588,46 @@
     </plurals>
     <string name="plugins26_list_unreachable">Список плагинов недоступен. Проверь подключение и обнови.</string>
     <string name="plugins26_list_refused">Полученный файл не является действительным списком плагинов Trackhop, поэтому он не используется. Попробуй позже.</string>
+    <string name="moved_title">После наведения порядка в файлах</string>
+    <string name="moved_row">Вернуть пропавшие песни в плейлисты и избранное</string>
+    <string name="moved_note">Если переименовать, переместить или конвертировать файлы, для %1$s это новые песни: плейлисты и избранное теряют старые. Trackhop находит их по тому, что знал, и возвращает на место.</string>
+    <string name="moved_before">Перед началом</string>
+    <string name="moved_copy">Скопировать плейлисты и избранное</string>
+    <string name="moved_copy_last">Последняя копия: %1$s</string>
+    <string name="moved_copy_none">Копии ещё нет. Без неё можно исправить только списки, которые читали синхронизации.</string>
+    <string name="moved_copied">Скопировано. Списков: %1$d, песен: %2$d</string>
+    <string name="moved_after">Когда сервер заново прочитает файлы</string>
+    <string name="moved_look">Искать пропавшие песни</string>
+    <string name="moved_as_of">Списки, какими были</string>
+    <string name="moved_as_of_last">Прямо перед переносом файлов</string>
+    <string name="moved_step">%1$s: %2$d из %3$d</string>
+    <string name="moved_not_here">%1$s сохраняет песни при переносе файлов: возвращать здесь нечего.</string>
+    <string name="moved_scanning">%1$s ещё читает файлы. Попробуйте снова, когда закончит.</string>
+    <string name="moved_look_again">С тех пор что-то изменилось. Поищите снова.</string>
+    <plurals name="moved_found">
+        <item quantity="one">%1$d песню можно вернуть</item>
+        <item quantity="few">%1$d песни можно вернуть</item>
+        <item quantity="many">%1$d песен можно вернуть</item>
+        <item quantity="other">%1$d песни можно вернуть</item>
+    </plurals>
+    <string name="moved_none">С файлами не пропало ни одной песни.</string>
+    <string name="moved_known">Списки с прежней версией для сравнения: %1$d из %2$d</string>
+    <string name="moved_was">Какой была %1$s</string>
+    <string name="moved_now">Сейчас: %1$s</string>
+    <string name="moved_maybe">Возможно: %1$s</string>
+    <string name="moved_missing">Не найдено на сервере: %1$d</string>
+    <string name="moved_taken">Пропущены, потому что их кто-то убрал: %1$d</string>
+    <string name="moved_gone">Этого плейлиста больше нет на сервере. Отметьте песни, чтобы создать его заново.</string>
+    <string name="moved_put">Вернуть</string>
+    <string name="moved_put_note">Ничего не удаляется. Нынешние списки остаются в машине времени плейлистов.</string>
+    <plurals name="moved_done">
+        <item quantity="one">Возвращена %1$d песня</item>
+        <item quantity="few">Возвращено %1$d песни</item>
+        <item quantity="many">Возвращено %1$d песен</item>
+        <item quantity="other">Возвращено %1$d песни</item>
+    </plurals>
+    <string name="moved_working">Возвращаем песни…</string>
+    <string name="whats_new_26_more_moved">Переименовали, переместили или конвертировали файлы своего сервера? Песни, пропавшие из плейлистов и избранного, находятся и возвращаются.</string>
     <string name="recipe_all_likes_title">Все мои лайки в одном плейлисте, по дате</string>
     <string name="recipe_all_likes_desc">Любимые треки со всех ваших сервисов в одном плейлисте, новые сверху, всегда актуально.</string>
     <string name="recipe_all_likes_name">Мои лайки по дате</string>
@@ -6596,6 +6636,7 @@
     <string name="likes_date_make_desc">Чтобы видеть все по дате, Trackhop может создать в %1$s плейлист с лайками со всех ваших сервисов и обновлять его. Ваши любимые треки останутся как есть.</string>
     <string name="likes_date_done">Trackhop создаёт «%1$s» из любимых треков ваших сервисов (%2$d) и будет его обновлять (%3$s): частоту можно изменить в его синхронизации, а сервисы — в разделе Инструменты › %4$s.</string>
     <string name="whats_new_26_more_likes">Лайки переносятся от старых к новым, по дню, когда вы их поставили; «Все мои лайки в одном плейлисте, по дате» собирает лайки со всех ваших сервисов.</string>
+    <string name="moved_many">Возможные файлы: %1$d. Ближайший: %2$s</string>
     <string name="match_view_names">Некоторые песни в %1$s показаны без названия, пока плейлист не прочитан.</string>
     <string name="fwatch_shorter">%1$s короче, чем «%2$s», не хватает только конца: песни остаются, пока через несколько минут файл не прочитается так же.</string>
     <string name="fwatch_is_watched">Trackhop отслеживает эту папку ради файлов плейлистов: выбери другую или сначала перестань её отслеживать.</string>

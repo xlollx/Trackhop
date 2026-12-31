@@ -6177,6 +6177,42 @@
     </plurals>
     <string name="plugins26_list_unreachable">La liste des plugins est injoignable. Vérifie la connexion et actualise.</string>
     <string name="plugins26_list_refused">Ce qui a été reçu n’est pas une liste valide des plugins de Trackhop : elle n’est pas utilisée. Réessaie plus tard.</string>
+    <string name="moved_title">Après le rangement de vos fichiers</string>
+    <string name="moved_row">Remettre les titres perdus dans les playlists et favoris</string>
+    <string name="moved_note">Renommez, déplacez ou convertissez vos fichiers et %1$s voit de nouveaux titres : ses playlists et favoris perdent les anciens. Trackhop les retrouve grâce à ce qu’il savait et les remet en place.</string>
+    <string name="moved_before">Avant de commencer</string>
+    <string name="moved_copy">Copier maintenant playlists et favoris</string>
+    <string name="moved_copy_last">Dernière copie : %1$s</string>
+    <string name="moved_copy_none">Pas encore de copie. Sans elle, seules les listes lues par vos syncs peuvent être réparées.</string>
+    <string name="moved_copied">Copié. Listes : %1$d, titres : %2$d</string>
+    <string name="moved_after">Quand le serveur a relu les fichiers</string>
+    <string name="moved_look">Chercher les titres perdus</string>
+    <string name="moved_as_of">Listes telles qu’elles étaient</string>
+    <string name="moved_as_of_last">Juste avant le déplacement</string>
+    <string name="moved_step">%1$s : %2$d sur %3$d</string>
+    <string name="moved_not_here">%1$s garde ses titres quand les fichiers bougent : il n’y a rien à remettre ici.</string>
+    <string name="moved_scanning">%1$s lit encore ses fichiers. Réessayez quand il aura fini.</string>
+    <string name="moved_look_again">Quelque chose a changé depuis. Relancez la recherche.</string>
+    <plurals name="moved_found">
+        <item quantity="one">%1$d titre peut revenir</item>
+        <item quantity="other">%1$d titres peuvent revenir</item>
+    </plurals>
+    <string name="moved_none">Aucun titre perdu avec les fichiers.</string>
+    <string name="moved_known">Listes avec une version antérieure à comparer : %1$d sur %2$d</string>
+    <string name="moved_was">Telle qu’elle était le %1$s</string>
+    <string name="moved_now">Maintenant : %1$s</string>
+    <string name="moved_maybe">Peut-être : %1$s</string>
+    <string name="moved_missing">Introuvables sur le serveur : %1$d</string>
+    <string name="moved_taken">Laissés de côté car quelqu’un les a retirés : %1$d</string>
+    <string name="moved_gone">Cette playlist n’est plus sur le serveur. Cochez ses titres pour la recréer.</string>
+    <string name="moved_put">Remettre</string>
+    <string name="moved_put_note">Rien n’est retiré. Les listes telles qu’elles sont restent dans la machine à remonter le temps.</string>
+    <plurals name="moved_done">
+        <item quantity="one">%1$d titre remis</item>
+        <item quantity="other">%1$d titres remis</item>
+    </plurals>
+    <string name="moved_working">Remise en place des titres…</string>
+    <string name="whats_new_26_more_moved">Fichiers de votre serveur renommés, déplacés ou convertis ? Les titres perdus par ses playlists et favoris sont retrouvés et remis en place.</string>
     <string name="recipe_all_likes_title">Tous mes likes dans une playlist, par date</string>
     <string name="recipe_all_likes_desc">Les titres likés de tous tes services dans une playlist, les derniers en haut, toujours à jour.</string>
     <string name="recipe_all_likes_name">Mes likes par date</string>
@@ -6185,6 +6221,7 @@
     <string name="likes_date_make_desc">Pour les avoir tous par date, Trackhop peut créer sur %1$s une playlist avec les likes de tous tes services et la garder à jour. Tes titres likés restent comme ils sont.</string>
     <string name="likes_date_done">Trackhop crée « %1$s » à partir des titres likés de tes services (%2$d) et la gardera à jour (%3$s) : change la fréquence dans sa synchro, et les services dans Outils › %4$s.</string>
     <string name="whats_new_26_more_likes">Les likes arrivent du plus ancien au plus récent, selon le jour où tu les as likés ; « Tous mes likes dans une playlist, par date » réunit ceux de tous tes services.</string>
+    <string name="moved_many">Fichiers possibles : %1$d. Le plus proche : %2$s</string>
     <string name="match_view_names">Certains titres sur %1$s restent sans nom tant que sa playlist n\'est pas lue.</string>
     <string name="fwatch_shorter">%1$s est plus court que « %2$s », seule la fin manque : les titres restent jusqu\'à ce que le fichier soit relu à l\'identique, quelques minutes plus tard.</string>
     <string name="fwatch_is_watched">Trackhop surveille ce dossier pour ses fichiers de playlist : choisis-en un autre, ou arrête d\'abord de le surveiller.</string>

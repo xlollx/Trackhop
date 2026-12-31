@@ -60,6 +60,16 @@ object FakeWorld {
     /** Jellyfin can be asked to read its files again ("Complete" on Missing on my server); this account is no administrator there, so it answers at once. */
     @Volatile var scans = false
 
+    /** The files of the personal server (Jellyfin), as its songs: one that is moved gets a new id and its lists lose it ([moveFile]). Null: it does not say, as in the seed. */
+    @Volatile var files: MutableList<Track>? = null
+
+    fun moveFile(id: String, how: (Track) -> Track = { it }) {
+        val all = files!!
+        val i = all.indexOfFirst { it.id == id }
+        all[i] = how(all[i]).copy(id = "new-$id")
+        playlists["jellyfin"].orEmpty().forEach { l -> l.tracks.removeAll { it.id == id } }
+    }
+
     /** Spotify's and YouTube Music's Liked songs, read and written; YouTube Music's, as the real one, does not list every like. */
     fun useLikes() {
         likes = true
@@ -112,7 +122,7 @@ object FakeWorld {
         plays = emptyList(); extra.clear(); library = null; visible.clear(); offers = emptyMap()
         folders.clear(); madeIn.clear(); com.xlollx.songport.ui.FolderShelf.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false
+        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false; files = null
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -205,7 +215,9 @@ class FakeProvider(
     override fun isLikes(playlistId: String?): Boolean =
         super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList
     override val supportsAlbums: Boolean get() = FakeWorld.savedAlbums && serviceId == "spotify"
-    override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm")
+    override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm") || movesFiles
+    private val movesFiles: Boolean get() = serviceId == "jellyfin" && FakeWorld.files != null
+    override val losesIds: Boolean get() = movesFiles
     override val supportsLikedTarget: Boolean get() = supportsLikedSongs
     override val listsEveryLike: Boolean get() = serviceId != "ytm"
     /** As the real ones: Spotify counts its likes. */
@@ -220,7 +232,7 @@ class FakeProvider(
     override suspend fun setPlaylistCover(ctx: Env, playlistId: String, jpeg: ByteArray) { FakeWorld.coversSet += id to playlistId }
     private val library get() = FakeWorld.library.takeIf { serviceId == "jellyfin" }
     override val matchesByMbid: Boolean get() = library != null
-    override suspend fun librarySongs(ctx: Env, onProgress: (Int) -> Unit): List<Track> = library.orEmpty().map { it.track }
+    override suspend fun librarySongs(ctx: Env, onProgress: (Int) -> Unit): List<Track> = if (movesFiles) FakeWorld.files!!.toList() else library.orEmpty().map { it.track }
     override suspend fun lyricsSongs(ctx: Env, onProgress: (Int) -> Unit) = library.orEmpty()
     /** Jellyfin takes lyrics through its API (Tools › Synced lyrics, from 1.18). */
     override val lyricsSupport: com.xlollx.songport.providers.LyricsSupport
@@ -283,6 +295,7 @@ class FakeProvider(
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? { FakeWorld.holdStart?.await(); return null }
 
     private fun catalogue(): List<Track> {
+        if (movesFiles) return FakeWorld.files!!.toList()
         val gone = FakeWorld.missing[serviceId].orEmpty()
         return Demo.SONGS.indices.map { FakeWorld.song(id, it) }.filter { it.title !in gone } + FakeWorld.extra[serviceId].orEmpty()
     }

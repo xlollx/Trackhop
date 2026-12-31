@@ -6177,6 +6177,42 @@
     </plurals>
     <string name="plugins26_list_unreachable">Não foi possível acessar a lista de plugins. Verifique a conexão e atualize.</string>
     <string name="plugins26_list_refused">O que chegou não é uma lista válida de plugins do Trackhop, então não é usado. Tente mais tarde.</string>
+    <string name="moved_title">Depois de organizar os arquivos</string>
+    <string name="moved_row">Recoloque músicas perdidas em playlists e favoritos</string>
+    <string name="moved_note">Renomeie, mova ou converta seus arquivos e o %1$s vê músicas novas: as playlists e os favoritos perdem as antigas. O Trackhop as encontra de novo pelo que sabia e as recoloca.</string>
+    <string name="moved_before">Antes de começar</string>
+    <string name="moved_copy">Copiar playlists e favoritos agora</string>
+    <string name="moved_copy_last">Última cópia: %1$s</string>
+    <string name="moved_copy_none">Ainda sem cópia. Sem ela, só dá para arrumar as listas que suas syncs leram.</string>
+    <string name="moved_copied">Copiado. Listas: %1$d, músicas: %2$d</string>
+    <string name="moved_after">Quando o servidor reler os arquivos</string>
+    <string name="moved_look">Procurar músicas perdidas</string>
+    <string name="moved_as_of">Listas como estavam</string>
+    <string name="moved_as_of_last">Logo antes de mover os arquivos</string>
+    <string name="moved_step">%1$s: %2$d de %3$d</string>
+    <string name="moved_not_here">O %1$s mantém as músicas quando os arquivos mudam: não há nada a recolocar aqui.</string>
+    <string name="moved_scanning">O %1$s ainda está lendo os arquivos. Tente de novo quando terminar.</string>
+    <string name="moved_look_again">Algo mudou desde então. Procure de novo.</string>
+    <plurals name="moved_found">
+        <item quantity="one">%1$d música pode voltar</item>
+        <item quantity="other">%1$d músicas podem voltar</item>
+    </plurals>
+    <string name="moved_none">Nenhuma música se perdeu com os arquivos.</string>
+    <string name="moved_known">Listas com uma versão anterior para comparar: %1$d de %2$d</string>
+    <string name="moved_was">Como estava em %1$s</string>
+    <string name="moved_now">Agora: %1$s</string>
+    <string name="moved_maybe">Talvez: %1$s</string>
+    <string name="moved_missing">Não encontradas no servidor: %1$d</string>
+    <string name="moved_taken">Deixadas de fora porque alguém as tirou: %1$d</string>
+    <string name="moved_gone">Esta playlist não está mais no servidor. Marque as músicas para criá-la de novo.</string>
+    <string name="moved_put">Recolocar</string>
+    <string name="moved_put_note">Nada é removido. As listas como estão agora ficam na máquina do tempo das playlists.</string>
+    <plurals name="moved_done">
+        <item quantity="one">%1$d música recolocada</item>
+        <item quantity="other">%1$d músicas recolocadas</item>
+    </plurals>
+    <string name="moved_working">Recolocando músicas…</string>
+    <string name="whats_new_26_more_moved">Renomeou, moveu ou converteu os arquivos do seu servidor? As músicas que as playlists e os favoritos perderam são encontradas e recolocadas.</string>
     <string name="recipe_all_likes_title">Todas as minhas curtidas em uma playlist, por data</string>
     <string name="recipe_all_likes_desc">As músicas curtidas de todos os seus serviços em uma playlist, as últimas no topo, sempre atualizada.</string>
     <string name="recipe_all_likes_name">Minhas curtidas por data</string>
@@ -6185,6 +6221,7 @@
     <string name="likes_date_make_desc">Para ter todas por data, o Trackhop pode criar em %1$s uma playlist com as curtidas de todos os seus serviços e mantê-la atualizada. Suas músicas curtidas ficam como estão.</string>
     <string name="likes_date_done">O Trackhop está criando “%1$s” a partir das músicas curtidas dos seus serviços (%2$d) e vai mantê-la atualizada (%3$s): mude a frequência na sincronização dela, e os serviços em Ferramentas › %4$s.</string>
     <string name="whats_new_26_more_likes">As curtidas entram da mais antiga para a mais nova, conforme o dia em que você curtiu; “Todas as minhas curtidas em uma playlist, por data” junta as de todos os seus serviços.</string>
+    <string name="moved_many">Arquivos possíveis: %1$d. O mais próximo: %2$s</string>
     <string name="match_view_names">Algumas músicas no %1$s ficam sem nome aqui até que a playlist seja lida.</string>
     <string name="fwatch_shorter">%1$s está mais curto que “%2$s” e só falta o fim: as músicas ficam até o arquivo ser lido igual de novo, alguns minutos depois.</string>
     <string name="fwatch_is_watched">O Trackhop acompanha esta pasta em busca de arquivos de playlist: escolha outra ou pare antes de acompanhá-la.</string>

@@ -6166,6 +6166,42 @@
     </plurals>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="moved_title">Dosyaları düzenledikten sonra</string>
+    <string name="moved_row">Kaybolan şarkıları listelere ve favorilere geri koy</string>
+    <string name="moved_note">Dosyaların adını değiştirir, taşır ya da dönüştürürsen %1$s bunları yeni şarkı sayar: listeler ve favoriler eskileri kaybeder. Trackhop bildiklerinden onları yeniden bulur ve geri koyar.</string>
+    <string name="moved_before">Başlamadan önce</string>
+    <string name="moved_copy">Listeleri ve favorileri şimdi kopyala</string>
+    <string name="moved_copy_last">Son kopya: %1$s</string>
+    <string name="moved_copy_none">Henüz kopya yok. Kopya olmadan yalnızca eşitlemelerin okuduğu listeler düzeltilebilir.</string>
+    <string name="moved_copied">Kopyalandı. Liste: %1$d, şarkı: %2$d</string>
+    <string name="moved_after">Sunucu dosyaları yeniden okuyunca</string>
+    <string name="moved_look">Kaybolan şarkıları ara</string>
+    <string name="moved_as_of">Listelerin önceki hâli</string>
+    <string name="moved_as_of_last">Dosyalar taşınmadan hemen önce</string>
+    <string name="moved_step">%1$s: %2$d / %3$d</string>
+    <string name="moved_not_here">%1$s dosyalar taşınınca şarkılarını korur: burada geri konacak bir şey yok.</string>
+    <string name="moved_scanning">%1$s dosyalarını hâlâ okuyor. Bitince yeniden dene.</string>
+    <string name="moved_look_again">O zamandan beri bir şey değişti. Yeniden ara.</string>
+    <plurals name="moved_found">
+        <item quantity="one">%1$d şarkı geri konabilir</item>
+        <item quantity="other">%1$d şarkı geri konabilir</item>
+    </plurals>
+    <string name="moved_none">Dosyalarla birlikte kaybolan şarkı yok.</string>
+    <string name="moved_known">Karşılaştırılacak eski sürümü olan listeler: %1$d / %2$d</string>
+    <string name="moved_was">%1$s tarihindeki hâli</string>
+    <string name="moved_now">Şimdi: %1$s</string>
+    <string name="moved_maybe">Belki: %1$s</string>
+    <string name="moved_missing">Sunucuda bulunamadı: %1$d</string>
+    <string name="moved_taken">Biri çıkardığı için dışarıda bırakıldı: %1$d</string>
+    <string name="moved_gone">Bu liste artık sunucuda yok. Yeniden oluşturmak için şarkılarını işaretle.</string>
+    <string name="moved_put">Geri koy</string>
+    <string name="moved_put_note">Hiçbir şey silinmez. Listelerin şimdiki hâli Çalma listesi zaman makinesinde kalır.</string>
+    <plurals name="moved_done">
+        <item quantity="one">%1$d şarkı geri kondu</item>
+        <item quantity="other">%1$d şarkı geri kondu</item>
+    </plurals>
+    <string name="moved_working">Şarkılar geri konuyor…</string>
+    <string name="whats_new_26_more_moved">Kendi sunucundaki dosyaları yeniden adlandırdın, taşıdın ya da dönüştürdün mü? Listelerin ve favorilerin kaybettiği şarkılar bulunup geri konur.</string>
     <string name="recipe_all_likes_title">Tüm beğenilerim bir listede, tarihe göre</string>
     <string name="recipe_all_likes_desc">Tüm servislerindeki beğenilen şarkılar tek listede, en yeniler üstte, hep güncel.</string>
     <string name="recipe_all_likes_name">Tarihe göre beğenilerim</string>
@@ -6174,6 +6210,7 @@
     <string name="likes_date_make_desc">Hepsini tarih sırasıyla görmek için Trackhop, %1$s üzerinde tüm servislerindeki beğenilerle bir liste oluşturup güncel tutabilir. Beğenilen şarkıların olduğu gibi kalır.</string>
     <string name="likes_date_done">Trackhop, servislerindeki (%2$d) beğenilen şarkılardan “%1$s” listesini oluşturuyor ve güncel tutacak (%3$s): sıklığını senkronizasyonundan, servisleri Araçlar › %4$s bölümünden değiştirebilirsin.</string>
     <string name="whats_new_26_more_likes">Beğeniler, beğendiğin güne göre en eskiden en yeniye doğru eklenir; “Tüm beğenilerim bir listede, tarihe göre” tüm servislerindekileri bir araya getirir.</string>
+    <string name="moved_many">Olası dosyalar: %1$d. En yakını: %2$s</string>
     <string name="match_view_names">%1$s üzerindeki bazı şarkıların adı, çalma listesi okunana kadar burada görünmez.</string>
     <string name="fwatch_shorter">%1$s, “%2$s” listesinden daha kısa ve yalnızca sonu eksik: dosya birkaç dakika sonra yine aynı okunana kadar şarkılar kalır.</string>
     <string name="fwatch_is_watched">Trackhop bu klasörü çalma listesi dosyaları için izliyor: başka bir klasör seç ya da önce izlemeyi bırak.</string>

@@ -46,6 +46,15 @@ internal object McpParity {
             listOf(SERVICE, PLAYLIST.copy(required = false), Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
             Mcp.Call("ai-songs", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
         },
+        Mcp.Tool("find_songs_lost_with_files", "Find what the lists lost when files moved", "On the user's own server (Navidrome and the like, Jellyfin, Emby, Plex): the songs its playlists and favourites lost because their files were renamed, moved or converted, each with the same song as it is on the server now. Read only. Songs somebody took out are left alone. Before the files are touched, tell the user to make a copy first (Tools, After tidying your files).",
+            listOf(SERVICE, Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
+            Mcp.Call("moved", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")))
+        },
+        Mcp.Tool("put_back_songs_lost_with_files", "Put back what the lists lost when files moved", "Puts back songs find_songs_lost_with_files found, by their numbers there, or [\"all\"] for those found for sure. Nothing is removed. Ask the user first.",
+            listOf(SERVICE, Mcp.Param("songs", "array", "The numbers find_songs_lost_with_files shows, or [\"all\"].")), readOnly = false) { a ->
+            val songs = (a["songs"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.ifEmpty { null } ?: a.need("songs").split(' ', ',').filter { it.isNotBlank() }
+            Mcp.Call("moved", listOf("put", a.need("service")) + songs, flags = setOf("yes"))
+        },
         Mcp.Tool("vanished_songs", "List vanished songs", "The songs that left the user's playlists, from the backups' dated copies and what mirror syncs removed.",
             emptyList(), readOnly = true) { Mcp.Call("vanished") },
         Mcp.Tool("list_playlist_news", "List the news about the playlists", "What changed in the user's playlists without them: songs that came or went in the ones they keep an eye on, songs a service put another version in the place of (was: the user's, now: the one there today; why \"unsure\": perhaps the user changed it), songs that no longer play, and songs the user kept or removed as they did not play and that play again (again). Each notice has its id, each song its id.",

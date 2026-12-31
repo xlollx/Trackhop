@@ -2191,6 +2191,7 @@
     <string name="web_prof_deleted">Perfil eliminado. Las sincronizaciones que lo recibieron conservan sus opciones.</string>
     <string name="web_prof_needs">Ponle al perfil un nombre y al menos una opción.</string>
     <string name="web_prof_yes_first">No cambió nada: este perfil solo permite que las sincronizaciones quiten canciones, y para eso hace falta tu casilla.</string>
+    <string name="web_moved_put_ticked">Devolver las marcadas</string>
     <string name="web_welcome_bring">¿Ya usas Trackhop en otro sitio? Trae tu configuración</string>
     <string name="web_howto_connect">En %1$s, añade el servicio donde está tu música e inicia sesión. Cada uno dice allí lo que necesita; si un servicio tiene su propia página de inicio de sesión, usas esa.</string>
     <string name="web_howto_target">• Destino: un servicio, y allí una playlist nueva o existente. File guarda la lista dentro de Trackhop.</string>

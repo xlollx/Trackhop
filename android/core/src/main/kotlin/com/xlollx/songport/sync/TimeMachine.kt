@@ -119,8 +119,11 @@ object TimeMachine {
 
     suspend fun plan(env: Env, provider: MusicProvider, playlistId: String, name: String, moment: Moment): Plan = plan(env, provider, playlistId, name, moment, writing = false)
 
-    /** [writing]: the playlist is written next, so a service that gives no count is asked until two answers agree. */
-    private suspend fun plan(env: Env, provider: MusicProvider, playlistId: String, name: String, moment: Moment, writing: Boolean): Plan {
+    /**
+     * [writing]: the playlist is written next, so a service that gives no count is asked until two answers agree.
+     * [empty]: no songs, twice, is believed even where nobody can tell.
+     */
+    private suspend fun plan(env: Env, provider: MusicProvider, playlistId: String, name: String, moment: Moment, writing: Boolean, empty: Boolean = false): Plan {
         val library = MusicProvider.isLibrary(playlistId)
         // The same songs are left out of both sides: the user's own files, and entries without an id (all of them in a backup in Files, which has names only).
         fun side(l: List<Track>) = if (moment.from == From.BACKUP) l.filterNot { PlaylistHistory.ownFile(it.id) } else l.filter(PlaylistHistory::listed)
@@ -130,7 +133,7 @@ object TimeMachine {
         val now = side(read.tracks)
         val account = if (library) runCatching { provider.accountName(env) }.getOrNull().orEmpty() else ""
         // Empty for a day already as the syncs read it: then it is so.
-        val whole = read.whole || (read.unsure && PlaylistHistory.head(env, provider.id, playlistId)?.newest?.count == 0)
+        val whole = read.whole || (read.unsure && (empty || PlaylistHistory.head(env, provider.id, playlistId)?.newest?.count == 0))
         val problem = when {
             read.gone || whole && (moment.account.isEmpty() || account.isEmpty() || moment.account == account) -> null
             whole -> env.text("time_machine_account", moment.account)
@@ -152,16 +155,22 @@ object TimeMachine {
             // An empty version has nothing to give back: never a way to empty a playlist.
             if (then.isNotEmpty() && !at.holes && writable && provider.canRemoveTracks && (!d.none || (moved && !library && reorders(provider)))) add(How.EXACT)
         }
+        val (undoes, others) = writers(env, provider, playlistId)
+        return Plan(
+            playlistId, name, at, now, d.went, extra, ways, undoes, others, read.gone, problem,
+            PlaylistHistory.days(env) > 0 && PlaylistHistory.followed(provider, playlistId),
+            if (at.unread > 0) env.plural("undo_copy_holes", at.unread, at.unread) else if (at.unsure) env.text("undo_copy_unsure", provider.label(env)) else null,
+        )
+    }
+
+    /** By name: the syncs that would take songs put back into [playlistId] away again, and the others that write it or read it for more playlists. */
+    internal fun writers(env: Env, provider: MusicProvider, playlistId: String): Pair<List<String>, List<String>> {
         val key = TargetLocks.key(PlaylistRef(provider.id, playlistId))
         fun here(r: PlaylistRef) = TargetLocks.key(r) == key
         val syncs = env.store.data.syncs.filter { it.enabled }
         val undoes = syncs.filter { here(it.target) && it.mirrorRemovals && !it.archive && !it.twoWayRemovals && it.source.provider != SharedProvider.ID }
         val others = (syncs - undoes.toSet()).filter { here(it.target) || (here(it.source) && !it.archive && (it.mirrorRemovals || it.twoWayRemovals || it.linkedJobId != null || it.target.provider == SharedProvider.ID)) }
-        return Plan(
-            playlistId, name, at, now, d.went, extra, ways, undoes.map { it.name }.distinct(), others.map { it.name }.distinct(), read.gone, problem,
-            PlaylistHistory.days(env) > 0 && PlaylistHistory.followed(provider, playlistId),
-            if (at.unread > 0) env.plural("undo_copy_holes", at.unread, at.unread) else if (at.unsure) env.text("undo_copy_unsure", provider.label(env)) else null,
-        )
+        return undoes.map { it.name }.distinct() to others.map { it.name }.distinct()
     }
 
     /** Not where every move takes a part of the day's quota (YouTube): a long playlist would take all of it. */
@@ -204,24 +213,67 @@ object TimeMachine {
             env.log("history", "${plan.name}: made again as it was on ${plan.moment.at}: ${made.added} songs")
             return Result(made.playlist.id, title, made.added, 0, made.failed + lost)
         }
-        // As a sync does: one writer at a time, here and on the devices that agree through the server.
-        val keys = listOfNotNull(TargetLocks.key(PlaylistRef(provider.id, plan.playlistId)))
-        TargetLocks.lockRun(keys)?.let { throw ProviderException(env.text("note_running_elsewhere", it.holder)) }
-        suspend fun go(): Result {
+        return alone(env, provider, plan.playlistId) {
             val fresh = plan(env, provider, plan.playlistId, plan.name, plan.moment, writing = true)
             fresh.problem?.let { throw ProviderException(it) }
             if (fresh.gone) throw ProviderException(env.text("time_machine_cannot"))
             // It is back already.
-            if (how !in fresh.ways) return Result(plan.playlistId, plan.name, 0, 0, emptyList())
+            if (how !in fresh.ways) return@alone Result(plan.playlistId, plan.name, 0, 0, emptyList())
             // What it was is on the disk before a song goes.
             if (how == How.EXACT) PlaylistHistory.settle()
-            return back(env, provider, fresh, how, plan.extra.mapTo(HashSet()) { it.id }, onProgress)
+            back(env, provider, fresh, how, plan.extra.mapTo(HashSet()) { it.id }, onProgress)
         }
+    }
+
+    /** As a sync does: one writer at a time, here and on the devices that agree through the server. */
+    private suspend fun <T> alone(env: Env, provider: MusicProvider, playlistId: String, go: suspend () -> T): T {
+        val keys = listOfNotNull(TargetLocks.key(PlaylistRef(provider.id, playlistId)))
+        TargetLocks.lockRun(keys)?.let { throw ProviderException(env.text("note_running_elsewhere", it.holder)) }
         try {
             val coordinator = env.targetCoordinator
             return if (coordinator == null) go() else coordinator.holding(keys) { go() }
         } finally {
             TargetLocks.unlockRun(keys)
+        }
+    }
+
+    /**
+     * For [MovedFiles]: the songs of [moment] whose files moved go back into the playlist under the ids the server
+     * gives them now ([found], by the old id). Nothing else is added and nothing is removed. They take their old
+     * places where the songs that stayed are still in the order they had; otherwise they are the last ones.
+     * A playlist no longer on the server is made again, private, with those of its songs that are there.
+     */
+    internal suspend fun putMoved(
+        env: Env, provider: MusicProvider, playlistId: String, name: String, moment: Moment, found: Map<String, Track>, alive: (Track) -> Boolean, onProgress: (Progress) -> Unit,
+    ): Result {
+        val new = found.values.mapTo(HashSet()) { it.id }
+        val then = Moment(moment.at, moment.from, moment.tracks.map { found[it.id] ?: it }, account = moment.account)
+        return alone(env, provider, playlistId) {
+            // The favourites may have lost every song they had; a song of theirs added twice is there once.
+            val p = plan(env, provider, playlistId, name, then, writing = true, empty = MusicProvider.isLibrary(playlistId))
+            p.problem?.let { throw ProviderException(it) }
+            if (p.gone) {
+                val made = withContext(MusicProvider.OrderedAdds) {
+                    LibraryTools.createWith(env, provider, name, "", then.tracks.filter { it.id in new || alive(it) }.map { provider.rehydrate(it) }, onProgress)
+                }
+                if (provider.canSetVisibility) runCatching { provider.setPlaylistVisibility(env, made.playlist.id, public = false) }
+                env.log("history", "$name: made again after the files moved: ${made.added} songs")
+                return@alone Result(made.playlist.id, name, made.added, 0, made.failed)
+            }
+            val again = p.missing.filter { it.id in new }.distinctBy { it.id }
+            if (again.isEmpty()) return@alone Result(playlistId, name, 0, 0, emptyList())
+            if (How.MISSING !in p.ways) throw ProviderException(env.text("time_machine_cannot"))
+            // Known before it changes: the way back from here.
+            PlaylistHistory.settle()
+            val r = back(env, provider, Plan(p.playlistId, p.name, p.moment, p.now, again, emptyList(), p.ways, p.undoneBy, p.others, false, null, p.kept), How.MISSING, emptySet(), onProgress)
+            if (MusicProvider.isLibrary(playlistId)) return@alone r
+            val place = HashMap<String, Int>().also { m -> then.tracks.forEachIndexed { i, t -> m.putIfAbsent(t.id, i) } }
+            // One added since counts as last: put in among the others by hand, the order is the person's own now.
+            val stayed = p.now.map { place[it.id] ?: Int.MAX_VALUE }
+            if (stayed != stayed.sorted()) return@alone r
+            val inside = (p.now + again.filter { s -> r.failed.none { it.startsWith("$s (") } }).mapTo(HashSet()) { it.id }
+            val there = withContext(MusicProvider.FreshRead) { provider.tracks(env, playlistId) }
+            r.copy(failed = r.failed + listOfNotNull(order(env, provider, p, there, inside, emptySet())))
         }
     }
 

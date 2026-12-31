@@ -6185,6 +6185,42 @@
     </plurals>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <string name="moved_title">After tidying your files</string>
+    <string name="moved_row">Put lost songs back in playlists and favourites</string>
+    <string name="moved_note">Rename, move or convert your files and %1$s sees new songs: its playlists and favourites lose the old ones. Trackhop finds them again from what it knew and puts them back.</string>
+    <string name="moved_before">Before you start</string>
+    <string name="moved_copy">Copy playlists and favourites now</string>
+    <string name="moved_copy_last">Last copy: %1$s</string>
+    <string name="moved_copy_none">No copy yet. Without one, only the lists your syncs have read can be put right.</string>
+    <string name="moved_copied">Copied. Lists: %1$d, songs: %2$d</string>
+    <string name="moved_after">When the server has read the files again</string>
+    <string name="moved_look">Look for lost songs</string>
+    <string name="moved_as_of">Lists as they were</string>
+    <string name="moved_as_of_last">Just before the files moved</string>
+    <string name="moved_step">%1$s: %2$d of %3$d</string>
+    <string name="moved_not_here">%1$s keeps its songs as they are when files move: there is nothing to put back here.</string>
+    <string name="moved_scanning">%1$s is still reading its files. Try again when it has finished.</string>
+    <string name="moved_look_again">Something changed since this was found. Look again.</string>
+    <plurals name="moved_found">
+        <item quantity="one">%1$d song can go back</item>
+        <item quantity="other">%1$d songs can go back</item>
+    </plurals>
+    <string name="moved_none">No song was lost with the files.</string>
+    <string name="moved_known">Lists with an earlier version to compare: %1$d of %2$d</string>
+    <string name="moved_was">As it was on %1$s</string>
+    <string name="moved_now">Now: %1$s</string>
+    <string name="moved_maybe">Perhaps: %1$s</string>
+    <string name="moved_missing">Not found on the server: %1$d</string>
+    <string name="moved_taken">Left out because somebody took them off: %1$d</string>
+    <string name="moved_gone">This playlist is no longer on the server. Tick its songs to make it again.</string>
+    <string name="moved_put">Put back</string>
+    <string name="moved_put_note">Nothing is removed. The lists as they are now stay in the Playlist time machine.</string>
+    <plurals name="moved_done">
+        <item quantity="one">%1$d song put back</item>
+        <item quantity="other">%1$d songs put back</item>
+    </plurals>
+    <string name="moved_working">Putting songs back…</string>
+    <string name="whats_new_26_more_moved">Renamed, moved or converted the files of your own server? The songs its playlists and favourites lost are found again and put back.</string>
     <string name="recipe_all_likes_title">All my likes in a playlist, by date</string>
     <string name="recipe_all_likes_desc">The Liked songs of all your services in one playlist, the latest on top, always up to date.</string>
     <string name="recipe_all_likes_name">My likes by date</string>
@@ -6193,6 +6229,7 @@
     <string name="likes_date_make_desc">To have them all in order of date, Trackhop can make a playlist on %1$s with the likes of all your services and keep it up to date. Your Liked songs stay as they are.</string>
     <string name="likes_date_done">Trackhop is making “%1$s” from the Liked songs of your services (%2$d) and will keep it up to date (%3$s): change how often in its sync, and which services in Tools › %4$s.</string>
     <string name="whats_new_26_more_likes">Likes go in from the oldest to the newest, by the day you liked them; “All my likes in a playlist, by date” puts those of all your services together.</string>
+    <string name="moved_many">Possible files: %1$d. The closest: %2$s</string>
     <string name="match_view_names">Some songs on %1$s have no name here until its playlist is read.</string>
     <string name="fwatch_shorter">%1$s is shorter than “%2$s”, with only the end gone: the songs stay until the file is read the same again, some minutes later.</string>
     <string name="fwatch_is_watched">Trackhop watches this folder for playlist files: choose another one, or stop watching it first.</string>

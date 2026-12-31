@@ -2191,6 +2191,7 @@
     <string name="web_prof_deleted">配置已删除。已应用过它的同步会保留各自的选项。</string>
     <string name="web_prof_needs">请为配置填写名称并至少设置一个选项。</string>
     <string name="web_prof_yes_first">没有更改：此配置只是允许同步移除歌曲，需要你勾选同意。</string>
+    <string name="web_moved_put_ticked">放回勾选的歌曲</string>
     <string name="web_welcome_bring">已经在别处使用 Trackhop？把你的设置带过来</string>
     <string name="web_howto_connect">在“%1$s”中添加你的音乐所在的服务并登录。每个服务都会在那里说明需要什么；如果服务有自己的登录页面，就用那个页面登录。</string>
     <string name="web_howto_target">• 目标：一个服务，以及其中的新歌单或已有歌单。File 把列表保存在 Trackhop 内。</string>

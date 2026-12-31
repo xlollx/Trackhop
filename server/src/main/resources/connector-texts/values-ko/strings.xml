@@ -2191,6 +2191,7 @@
     <string name="web_prof_deleted">프로필을 삭제했습니다. 이미 적용한 동기화의 옵션은 그대로입니다.</string>
     <string name="web_prof_needs">프로필에 이름과 옵션을 하나 이상 지정하세요.</string>
     <string name="web_prof_yes_first">바뀐 것이 없습니다. 이 프로필은 곡 삭제 허용뿐이며, 체크가 필요합니다.</string>
+    <string name="web_moved_put_ticked">선택한 곡 되돌리기</string>
     <string name="web_welcome_bring">이미 다른 곳에서 Trackhop을 쓰고 있나요? 설정을 가져오세요</string>
     <string name="web_howto_connect">%1$s에서 음악이 있는 서비스를 추가하고 로그인하세요. 필요한 것은 각 서비스에 안내되어 있어요. 서비스 자체 로그인 페이지가 있으면 그 페이지에서 로그인해요.</string>
     <string name="web_howto_target">• 대상: 서비스와 그 안의 새 플레이리스트 또는 기존 플레이리스트. File은 목록을 Trackhop 안에 보관해요.</string>

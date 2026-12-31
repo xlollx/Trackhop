@@ -2191,6 +2191,7 @@
     <string name="web_prof_deleted">Profile deleted. The syncs that were given it keep their options.</string>
     <string name="web_prof_needs">Give the profile a name and at least one option.</string>
     <string name="web_prof_yes_first">Nothing changed: this profile only lets the syncs remove songs, and that needs your tick.</string>
+    <string name="web_moved_put_ticked">Put back the ticked ones</string>
     <string name="web_welcome_bring">Already use Trackhop somewhere else? Bring your set-up</string>
     <string name="web_howto_connect">In %1$s, add the service your music is on and sign in. Each one says there what it needs; wherever a service has a sign-in page of its own, you use that.</string>
     <string name="web_howto_target">• Target: a service, and a new or existing playlist there. File keeps the list inside Trackhop.</string>

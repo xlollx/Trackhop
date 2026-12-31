@@ -5973,6 +5973,40 @@
     </plurals>
     <string name="plugins26_list_unreachable">无法连接到插件列表。请检查网络，然后刷新。</string>
     <string name="plugins26_list_refused">收到的内容不是有效的 Trackhop 插件列表，因此不会使用。请稍后再试。</string>
+    <string name="moved_title">整理文件之后</string>
+    <string name="moved_row">把丢失的歌曲放回歌单和收藏</string>
+    <string name="moved_note">重命名、移动或转换文件后，%1$s 会把它们当成新歌曲：歌单和收藏会丢失原来的歌曲。Trackhop 根据它记得的内容重新找到它们并放回去。</string>
+    <string name="moved_before">开始之前</string>
+    <string name="moved_copy">立即复制歌单和收藏</string>
+    <string name="moved_copy_last">上次复制：%1$s</string>
+    <string name="moved_copy_none">还没有副本。没有副本时，只能修复同步读取过的列表。</string>
+    <string name="moved_copied">已复制。列表：%1$d，歌曲：%2$d</string>
+    <string name="moved_after">服务器重新读取文件之后</string>
+    <string name="moved_look">查找丢失的歌曲</string>
+    <string name="moved_as_of">列表恢复到</string>
+    <string name="moved_as_of_last">移动文件之前</string>
+    <string name="moved_step">%1$s：%2$d / %3$d</string>
+    <string name="moved_not_here">%1$s 在文件移动后仍保留歌曲：这里没有需要放回的内容。</string>
+    <string name="moved_scanning">%1$s 仍在读取文件。请等它完成后再试。</string>
+    <string name="moved_look_again">此后有所变化。请重新查找。</string>
+    <plurals name="moved_found">
+        <item quantity="other">可放回 %1$d 首歌曲</item>
+    </plurals>
+    <string name="moved_none">没有歌曲因文件变动而丢失。</string>
+    <string name="moved_known">有早期版本可比较的列表：%1$d / %2$d</string>
+    <string name="moved_was">%1$s 时的状态</string>
+    <string name="moved_now">现在：%1$s</string>
+    <string name="moved_maybe">可能是：%1$s</string>
+    <string name="moved_missing">服务器上未找到：%1$d</string>
+    <string name="moved_taken">因有人移除而略过：%1$d</string>
+    <string name="moved_gone">此歌单已不在服务器上。勾选歌曲即可重新创建。</string>
+    <string name="moved_put">放回</string>
+    <string name="moved_put_note">不会删除任何内容。列表当前的状态会保留在歌单时光机中。</string>
+    <plurals name="moved_done">
+        <item quantity="other">已放回 %1$d 首歌曲</item>
+    </plurals>
+    <string name="moved_working">正在放回歌曲…</string>
+    <string name="whats_new_26_more_moved">重命名、移动或转换了自己服务器上的文件？歌单和收藏丢失的歌曲会被找回并放回去。</string>
     <string name="recipe_all_likes_title">把所有喜欢的歌曲按日期放进一个歌单</string>
     <string name="recipe_all_likes_desc">把你所有服务中喜欢的歌曲放进一个歌单，最新的在最上面，始终保持更新。</string>
     <string name="recipe_all_likes_name">按日期排列的喜欢歌曲</string>
@@ -5981,6 +6015,7 @@
     <string name="likes_date_make_desc">如果想让全部歌曲按日期排列，Trackhop 可以在 %1$s 上创建一个包含你所有服务中喜欢歌曲的歌单，并保持更新。你喜欢的歌曲保持原样。</string>
     <string name="likes_date_done">Trackhop 正在用你各服务（%2$d）中喜欢的歌曲创建“%1$s”，并会保持更新（%3$s）：频率可在它的同步中更改，服务可在“工具 › %4$s”中更改。</string>
     <string name="whats_new_26_more_likes">喜欢的歌曲会按你标记的日期从最早到最新依次加入；“把所有喜欢的歌曲按日期放进一个歌单”会把你所有服务中的合在一起。</string>
+    <string name="moved_many">可能的文件：%1$d。最接近的：%2$s</string>
     <string name="match_view_names">%1$s 上的部分歌曲在读取其播放列表之前不会显示名称。</string>
     <string name="fwatch_shorter">%1$s 比“%2$s”短，只少了结尾：几分钟后再次读到相同内容之前，歌曲都会保留。</string>
     <string name="fwatch_is_watched">Trackhop 正在监视这个文件夹里的歌单文件：请选择别的文件夹，或先停止监视。</string>
