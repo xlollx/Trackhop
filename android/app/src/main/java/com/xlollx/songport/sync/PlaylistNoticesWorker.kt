@@ -18,13 +18,13 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Once a day, at [PlaylistNotices.HOUR]: the one notice for what happened to the user's playlists
- * ([PlaylistNotices]), whoever found it. With nothing to tell and no playlist kept an eye on ([WatchedPlaylists]) the work does not exist.
+ * ([PlaylistNotices]), whoever found it. With nothing to tell and no playlist kept an eye on ([WatchedPlaylists]) nor folder kept in sync ([FolderSyncs]) the work does not exist.
  */
 class PlaylistNoticesWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val ctx = applicationContext
-        // The playlists kept an eye on are looked at first: what they have new is in the same notice.
-        withContext(Dispatchers.IO) { WatchedPlaylists.look(ctx.env); tell(ctx) }
+        // The playlists kept an eye on and the folders kept in sync are looked at first: what they have new is in the same notice.
+        withContext(Dispatchers.IO) { Scheduler.startMade(ctx, DailyLook.run(ctx.env), scheduled = true); tell(ctx) }
         apply(ctx)
         return Result.success()
     }
@@ -47,7 +47,7 @@ class PlaylistNoticesWorker(ctx: Context, params: WorkerParameters) : CoroutineW
         }
 
         /** There is something to do every day. */
-        private fun needed(ctx: Context): Boolean = PlaylistNotices.untold(ctx.env).isNotEmpty() || WatchedPlaylists.list(ctx.env).isNotEmpty()
+        private fun needed(ctx: Context): Boolean = PlaylistNotices.untold(ctx.env).isNotEmpty() || DailyLook.has(ctx.env)
 
         /** The daily work on or off, in line with what there is to tell. Called again it changes nothing. Reads a file: not on the main thread. */
         fun apply(ctx: Context) {

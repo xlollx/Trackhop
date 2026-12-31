@@ -98,6 +98,23 @@ object LocalFilesProvider : MusicProvider {
             Playlist(id = f.nameWithoutExtension, name = f.nameWithoutExtension, trackCount = CsvCodec.parse(read(f)).size)
         }
 
+    // ---- folders: a playlist of a library file (iTunes, rekordbox) keeps the ones it was in, by name
+
+    override val readsFolders: Boolean get() = true
+    override val makesFolders: Boolean get() = true
+
+    override suspend fun playlistFolders(ctx: Env): MusicProvider.FolderMap = MusicProvider.FolderMap(
+        ctx.store.data.settings.fileFolders.filterKeys { file(ctx, it).exists() }.mapValues { (_, names) ->
+            names.mapIndexed { i, n -> com.xlollx.songport.model.PlaylistFolder(names.take(i + 1).joinToString("/") { it.replace("/", "//") }, n) }
+        },
+    )
+
+    /** Says which folders the playlist [id] is in ([names], the outermost first; empty: none). */
+    fun putInFolder(ctx: Env, id: String, names: List<String>) {
+        if (ctx.store.data.settings.fileFolders[id].orEmpty() == names) return
+        ctx.store.updateSettings { s -> s.copy(fileFolders = if (names.isEmpty()) s.fileFolders - id else s.fileFolders + (id to names)) }
+    }
+
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         if (playlistId == ALL_ID) return allTracks(ctx)
         val f = file(ctx, playlistId)
@@ -144,6 +161,7 @@ object LocalFilesProvider : MusicProvider {
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val candidate = freeName(ctx, CsvCodec.safeName(name))
         write(file(ctx, candidate), CsvCodec.encode(emptyList()))
+        putInFolder(ctx, candidate, MusicProvider.folderToMakeIn())
         return Playlist(candidate, candidate, 0)
     }
 
@@ -170,6 +188,7 @@ object LocalFilesProvider : MusicProvider {
         forgetUpdate(ctx, candidate)
         if (updatedAt(ctx, playlistId) != null) { beforeFile(ctx, playlistId).renameTo(beforeFile(ctx, candidate)); wroteFile(ctx, playlistId).renameTo(wroteFile(ctx, candidate)) }
         com.xlollx.songport.sync.FolderWatch.renamed(ctx, playlistId, candidate)
+        ctx.store.data.settings.fileFolders[playlistId]?.let { putInFolder(ctx, candidate, it); putInFolder(ctx, playlistId, emptyList()) }
         // Syncs point at the file by name: follow it.
         val store = ctx.store
         store.data.jobs.filter { j -> (j.source.provider == id && j.source.playlistId == playlistId) || (j.target.provider == id && j.target.playlistId == playlistId) }
@@ -201,6 +220,8 @@ object LocalFilesProvider : MusicProvider {
         var n = 2
         while (file(ctx, candidate).exists()) { candidate = "$base ($n)"; n++ }
         forgetUpdate(ctx, candidate)
+        // The folders of an earlier one of the name, whose file went without us.
+        putInFolder(ctx, candidate, emptyList())
         return candidate
     }
 
@@ -308,6 +329,10 @@ object LocalFilesProvider : MusicProvider {
     /** The same for [tracks] of [library], whose songs may come with their video on YouTube: kept as a sync keeps what it found. */
     fun importTracks(ctx: Env, name: String, library: com.xlollx.songport.sync.ItunesLibrary, tracks: List<Track>): String = importTracks(ctx, name, tracks, library.videos)
 
+    /** The same for the playlist [of] of [library], which stays in the folders it has there. */
+    fun importTracks(ctx: Env, of: com.xlollx.songport.sync.ItunesLibrary.Playlist, library: com.xlollx.songport.sync.ItunesLibrary, tracks: List<Track>): String =
+        importTracks(ctx, of.name, library, tracks).also { putInFolder(ctx, it, of.folders) }
+
     /** The same with the videos ([known], by the songs' ids) of an [FileUpdate.Read]. */
     fun importTracks(ctx: Env, name: String, tracks: List<Track>, known: Map<String, String>): String {
         val file = importTracks(ctx, name, tracks)
@@ -380,7 +405,7 @@ object LocalFilesProvider : MusicProvider {
         return format.encode(playlistId, tracks)
     }
 
-    fun delete(ctx: Env, playlistId: String) { file(ctx, playlistId).delete(); forgetUpdate(ctx, playlistId) }
+    fun delete(ctx: Env, playlistId: String) { file(ctx, playlistId).delete(); forgetUpdate(ctx, playlistId); putInFolder(ctx, playlistId, emptyList()) }
 
     // --- backups: one version per run, dated, with retention ---
 
