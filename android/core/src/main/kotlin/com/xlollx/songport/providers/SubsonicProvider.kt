@@ -48,6 +48,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     // Out of beta (01/11/2026): used against real servers and accounts, and passing LiveServersIT.
     override val beta = false
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsAlbums = true
@@ -250,7 +251,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
         if (playlistId == MusicProvider.LIKED_ID) {
-            call(ctx, "getStarred2", emptyList())["starred2"]["song"].arr.mapNotNull { toTrack(it) }
+            // The day of the star, not `created`, the day the file came to the server; none where the server does not say.
+            call(ctx, "getStarred2", emptyList())["starred2"]["song"].arr.mapNotNull { s -> toTrack(s)?.copy(addedAt = com.xlollx.songport.sync.Durations.parseInstant(s["starred"].str)) }
         } else if (playlistId == MusicProvider.ALBUMS_ID) {
             call(ctx, "getStarred2", emptyList())["starred2"]["album"].arr.mapNotNull { toAlbum(it) }
         } else if (playlistId == MusicProvider.ARTISTS_ID) {
@@ -452,15 +454,17 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     }
 
     /** `setRating` takes a song's id and an album's alike (rating 0 = none, 1..5). */
-    override suspend fun setSongRating(ctx: Env, songId: String, stars: Int) {
+    override suspend fun setSongRating(ctx: Env, songId: String, stars: Int): Boolean {
         call(ctx, "setRating", listOf("id" to songId, "rating" to "${stars.coerceIn(0, 5)}"))
+        return true
     }
 
     override suspend fun albumRating(ctx: Env, albumId: String): Int =
         (call(ctx, "getAlbum", listOf("id" to albumId))["album"]["userRating"].int ?: 0).coerceIn(0, 5)
 
-    override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int) {
+    override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int): Boolean {
         call(ctx, "setRating", listOf("id" to albumId, "rating" to "${stars.coerceIn(0, 5)}"))
+        return true
     }
 
     override suspend fun song(ctx: Env, songId: String): Track? =

@@ -49,6 +49,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     override val supportsArtists = true
     // My Collection › Tracks (userCollectionTracks), with the scopes the albums already need (collection.read, collection.write).
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     /** Liked tracks, moves and covers came with Trackhop 1.18: offered then ([com.xlollx.songport.Features]). */
@@ -508,34 +509,60 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /** [offer] of twenty tracks a request (the most `filter[id]` takes): one TIDAL leaves out of its answer it does not have. */
+    override suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer> {
+        val out = HashMap<String, Offer>()
+        ids.distinct().chunked(20).forEach { chunk ->
+            val found = try {
+                listing(ctx, "$API/tracks?countryCode=${cc(ctx)}&filter[id]=${chunk.joinToString(",")}")["data"].arr
+            } catch (e: ProviderException) {
+                if (e.code == 404 || e.code == 410 || e.code == 451) emptyList() else throw e
+            }.associateBy { it["id"].str }
+            chunk.forEach { id ->
+                val t = found[id]
+                out[id] = when (if (t == null) false else trackFrom(t, emptyMap())?.available) { true -> Offer.PLAYABLE; false -> Offer.UNAVAILABLE; null -> Offer.UNKNOWN }
+            }
+        }
+        return out
+    }
+
     /** How many tracks are liked and when the list last changed: GET /userCollectionTracks/me. Null when it cannot be told. */
     private suspend fun likedVersion(ctx: Env): String? = try {
         val a = api(ctx, "GET", "$API/userCollectionTracks/me")["data"]["attributes"]
         a["lastModifiedAt"].str?.let { "${a["numberOfItems"].int ?: -1}|$it" }
     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
 
+    /** TIDAL dates a like to the second. */
+    override fun likeDateStep(ctx: Env): Long = if (LikeDates.refused(ctx, dateBook(ctx))) 0 else 1_000
+    private fun dateBook(ctx: Env) = "$serviceId:${clientId(ctx)}"
+    override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {
+        super.completeAuth(ctx, params, verifier)
+        LikeDates.forget(ctx, dateBook(ctx))
+    }
+
     /**
      * Likes [tracks], twenty a request, each with the moment it was liked on the source
      * ([Track.addedAt], `meta.addedAt`) so TIDAL lists them in the same order and with the same
-     * dates. Should TIDAL refuse a request with dates (400), that request goes again without them,
-     * once logged: liked today, as any other add. Answers the ids TIDAL skipped as already liked.
+     * dates. Should TIDAL refuse a request with dates, that request goes again without them: liked
+     * today, as any other add. When it goes through so, the dates were the reason: not sent again until
+     * the next sign-in ([LikeDates]). Answers the ids TIDAL skipped as already liked.
      */
     private suspend fun like(ctx: Env, tracks: List<Track>): Set<String> {
         val present = HashSet<String>()
-        var dated = true
         for (chunk in tracks.chunked(20)) {
             fun body(withDates: Boolean) = jsonObj("data" to jsonArr(chunk.map { t ->
                 val at = t.addedAt.takeIf { withDates && it > 0 }?.let { java.time.Instant.ofEpochMilli(it).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString() }
                 if (at == null) mapOf("type" to "tracks", "id" to t.id) else mapOf("type" to "tracks", "id" to t.id, "meta" to mapOf("addedAt" to at))
             }))
-            val withDates = dated && chunk.any { it.addedAt > 0 }
+            val withDates = likeDateStep(ctx) > 0 && chunk.any { it.addedAt > 0 }
             val j = try {
-                api(ctx, "POST", likedItems, body(withDates))
+                api(ctx, "POST", likedItems, body(withDates)).also { if (withDates) LikeDates.wrote(ctx, id) }
             } catch (e: ProviderException) {
-                if (!withDates || e.code != 400) throw e
-                dated = false
-                ctx.log(id, "TIDAL refused the like dates (${e.message?.take(120)}): liking without them")
-                api(ctx, "POST", likedItems, body(false))
+                if (!withDates || !LikeDates.refuses(e)) throw e
+                api(ctx, "POST", likedItems, body(false)).also {
+                    LikeDates.note(ctx, dateBook(ctx), taken = false)
+                    ctx.log(id, "TIDAL refused the like dates (${e.message?.take(120)}): liked without them, and not sent again until the next sign-in")
+                }
             }
             j["meta"]["skipped"].arr.filter { it["reason"].str == "ALREADY_PRESENT" }.mapNotNullTo(present) { it["id"].str }
         }

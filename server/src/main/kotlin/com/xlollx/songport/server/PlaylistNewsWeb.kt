@@ -12,6 +12,7 @@ import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.PlaylistNotices.Entry
 import com.xlollx.songport.sync.PlaylistNotices.Kind
+import com.xlollx.songport.sync.PlaysAgain
 import com.xlollx.songport.sync.SongSwaps
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -24,7 +25,7 @@ import java.time.ZoneId
 /**
  * News about the playlists (the app's Tools › News about your playlists, [PlaylistNotices]): the page,
  * the day's one message to the notification channels, and /api/v1/playlist-notices. What a card shows
- * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt.
+ * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt, NewsAgainWeb.kt.
  */
 internal object PlaylistNews {
     const val PATH = "/playlists/news"
@@ -70,9 +71,11 @@ internal object PlaylistNews {
     fun json(env: ServerEnv, e: Entry): JsonObject = buildJsonObject {
         put("id", e.id); put("kind", e.kind.key); put("service", e.provider); put("playlist", e.playlistId); put("name", e.name)
         put("at", e.at); put("seen", e.seen); put("summary", PlaylistNotices.words(env, e.kind, e.counts).joinToString(", "))
-        put("counts", buildJsonObject { put("came", e.counts.came); put("went", e.counts.went); put("swapped", e.counts.pairs) })
+        put("counts", buildJsonObject { put("came", e.counts.came); put("went", e.counts.went); put("swapped", if (e.kind == Kind.AGAIN) 0 else e.counts.pairs); if (e.kind == Kind.AGAIN) put("again", e.counts.pairs) })
         put("came", JsonArray(e.came.map { trackRef(it) })); put("went", JsonArray(e.went.map { trackRef(it) }))
-        put("swapped", JsonArray(e.pairs.map { p -> buildJsonObject { put("was", trackRef(p.was)); put("now", trackRef(p.now)); if (p.index >= 0) put("position", p.index + 1); if (p.why.isNotEmpty()) put("why", p.why) } }))
+        val pairs = JsonArray(e.pairs.map { p -> buildJsonObject { put("was", trackRef(p.was)); put("now", trackRef(p.now)); if (p.index >= 0) put("position", p.index + 1); if (p.why.isNotEmpty()) put("why", p.why) } })
+        put("swapped", if (e.kind == Kind.AGAIN) JsonArray(emptyList()) else pairs)
+        if (e.kind == Kind.AGAIN) put("again", pairs)
     }
 
     fun title(kind: Kind): String = when (kind) {
@@ -81,6 +84,7 @@ internal object PlaylistNews {
         Kind.GONE -> "notices_kind_gone"
         Kind.FOLDER -> "folder_kind_new"
         Kind.FOLDER_ASK -> "folder_kind_wait"
+        Kind.AGAIN -> "notices_kind_again"
     }
 
     /** Songs of a card, and how many more there are. [then]: what follows a song on its line. */
@@ -103,6 +107,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
                 return playlistCheckAction(r, from ?: PlaylistNews.PATH)
             }
             "offer" -> return playlistCheckOfferAction(r)
+            "ask_again" -> { PlaysAgain.askAgain(env); return redirect(r.ex, PlaylistNews.PATH) }
         }
         val e = r.form["id"]?.let { id -> all.firstOrNull { it.id == id } } ?: return redirect(r.ex, PlaylistNews.PATH)
         if (r.form["action"] == "remove") { PlaylistNews.remove(env, e); return redirect(r.ex, PlaylistNews.PATH) }
@@ -111,6 +116,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
             Kind.SWAPPED -> swappedAction(r, e)
             Kind.GONE -> goneAction(r, e)
             Kind.FOLDER, Kind.FOLDER_ASK -> redirect(r.ex, PlaylistNews.PATH)
+            Kind.AGAIN -> againAction(r, e)
         }
     }
     val body = StringBuilder(notice(r))
@@ -130,6 +136,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
                 Kind.SWAPPED -> swappedRows(e)
                 Kind.GONE -> goneRows(e)
                 Kind.FOLDER, Kind.FOLDER_ASK -> folderRows(e)
+                Kind.AGAIN -> againRows(e)
             }
             body.append("""<div class="card" id="n-${h(e.id)}"><div class="who">${logo(e.provider, 40)}<div><b>${h(e.name)}</b>${if (e.seen) "" else " <span class=\"badge\">•</span>"}<br><span class="muted">${h(service)} · ${h(Html.date(e.at))} · ${h(what)}</span></div></div>$rows""")
             if (kind == Kind.FOLDER_ASK) body.append("</div>")
@@ -145,6 +152,8 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
     PlaylistNotices.markSeen(env, all.map { it.id })
     send(r.ex, 200, page(env.text("notices_title"), body.toString()))
 }
+
+private const val AGAIN_HOW = "Send JSON: {\"answer\": \"yes\" | \"no\", \"song\"?: \"<the id of the song that was>\"}; without a song, all of them."
 
 /** GET /playlist-notices, POST /playlist-notices/seen, POST /playlist-notices/{notice}/answer, DELETE /playlist-notices/{notice}. False for any other call. */
 internal fun Web.apiPlaylistNotices(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
@@ -162,10 +171,30 @@ internal fun Web.apiPlaylistNotices(method: String, rest: List<String>, body: ()
             json(200, buildJsonObject { put("deleted", rest[1]) })
         }
         rest.size == 3 && rest[2] == "answer" && method == "POST" -> {
-            val e = PlaylistNotices.entry(env, rest[1])?.takeIf { it.kind == Kind.SWAPPED || it.kind == Kind.GONE } ?: return true.also { error(404, "No such notice of songs swapped or gone: see GET /api/v1/playlist-notices.") }
+            val e = PlaylistNotices.entry(env, rest[1])?.takeIf { it.kind == Kind.SWAPPED || it.kind == Kind.GONE || it.kind == Kind.AGAIN } ?: return true.also { error(404, "No such notice of songs swapped, gone or playing again: see GET /api/v1/playlist-notices.") }
             val how = "Send JSON: {\"answer\": \"fine\" | \"mine\", \"song\": \"<the id of the song that was>\"}; \"mine\" is for songs that were swapped."
-            val b = body() ?: return true.also { error(400, how) }
+            val b = body() ?: return true.also { error(400, if (e.kind == Kind.AGAIN) AGAIN_HOW else how) }
             val song = b.text("song")
+            if (e.kind == Kind.AGAIN) {
+                val songs = againAsked(e, song)
+                when (b.text("answer")) {
+                    "yes" -> {
+                        if (songs.isEmpty()) return true.also { error(404, "No such song asked about in this notice.") }
+                        val r = runCatching { runBlocking { againYes(e, songs) } }.getOrElse { x -> return true.also { error(502, x.message ?: tx("web_error")) } }
+                        json(200, buildJsonObject {
+                            put("outcome", if (r.songs.values.any { it == PlaysAgain.Outcome.DONE }) "done" else if (r.songs.values.any { it == PlaysAgain.Outcome.NOT_NOW }) "not_now" else "nothing")
+                            put("summary", againWords(e, r)); put("songs", buildJsonObject { r.songs.forEach { (id, o) -> put(id, o.name.lowercase()) } })
+                        })
+                    }
+                    "no" -> {
+                        if (songs.isEmpty()) return true.also { error(404, "No such song asked about in this notice.") }
+                        PlaysAgain.no(env, e.provider, e.playlistId, songs)
+                        json(200, buildJsonObject { put("outcome", "no") })
+                    }
+                    else -> error(400, AGAIN_HOW)
+                }
+                return true
+            }
             val pair = e.pairs.firstOrNull { it.was.id == song }
             if (pair == null && e.went.none { it.id == song }) return true.also { error(if (song == null) 400 else 404, if (song == null) how else "No such song in this notice.") }
             val said = when (b.text("answer")) {

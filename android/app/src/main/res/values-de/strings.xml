@@ -5456,7 +5456,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Neues zu deinen Playlists</string>
     <string name="notices_row">Was ohne dich dazukam, verschwand oder getauscht wurde</string>
-    <string name="notices_about">Höchstens eine Mitteilung am Tag für alles, was hier steht. Ein Eintrag bleibt %1$d Tage.</string>
+    <string name="notices_about">Du bekommst höchstens einmal am Tag Bescheid über das, was hier steht. Ein Eintrag bleibt %1$d Tage.</string>
     <string name="notices_none">Nichts Neues. Wenn sich in einer Playlist ohne dich etwas ändert, findest du es hier.</string>
     <string name="notices_kind_watched">Playlists, die du im Auge behältst</string>
     <string name="notices_kind_swapped">Vom Dienst getauschte Titel</string>
@@ -5466,7 +5466,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">und %1$d mehr</string>
     <string name="notices_remove">Aus dieser Liste entfernen</string>
-    <string name="notices_channel_desc">Höchstens eine Mitteilung am Tag für alle deine Playlists.</string>
+    <string name="notices_channel_desc">Höchstens einmal am Tag, für alle deine Playlists.</string>
     <string name="notify_event_playlists">Neues zu deinen Playlists (verschwundene, getauschte, neue Titel)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d neu</item>
@@ -5748,11 +5748,32 @@
     <string name="whats_new_26_changed_body">Behalte eine Playlist im Auge, deine, die eines Freundes oder eine per Link: Höchstens eine Nachricht am Tag sagt, was kam und was ging. Mit deinem eigenen Spotify-Schlüssel lassen sich nur deine eigenen Playlists lesen: So will es Spotify. Die Zeitmaschine zeigt, wie eine Playlist früher war, und holt weggefallene Songs zurück; sie beginnt jetzt. Beides unter Werkzeuge.</string>
     <string name="whats_new_26_small_title">Kleinere Dinge</string>
     <string name="whats_new_26_small_body">Ein Text, ein exportierter Chat oder dein eigener Telegram-Chat wird zur Playlist: unter Werkzeuge.\n„Zu klären“ hat eine Suche und Filter.\nEine Suche findet Playlists auch ohne Akzente.\nKoel nimmt Sternebewertungen an.\nEine Sicherung behält mehr als bisher, und eine große Einrichtung braucht weniger Speicher.</string>
-    <string name="whats_new_26_more_replaced">Nicht abspielbare Titel: Ein schon ersetzter Song wird nicht noch einmal vorgeschlagen.</string>
+    <string name="whats_new_26_more_replaced">Nicht abspielbare Titel: Ein schon ersetzter Song wird nicht noch einmal vorgeschlagen. Ist ein behaltener oder entfernter wieder abspielbar, fragt Trackhop dich.</string>
     <string name="whats_new_26_more_titles">Ein langer Titel lässt sich ganz lesen, und der Song, den du zuordnest, öffnet sich bei seinem eigenen Dienst.</string>
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Titel, die wieder abspielbar sind</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d Titel ist wieder abspielbar</item>
+        <item quantity="other">%1$d Titel sind wieder abspielbar</item>
+    </plurals>
+    <string name="again_song">„%1$s“ von %2$s</string>
+    <string name="again_put_back">%1$s ist auf %2$s wieder abspielbar. Wieder in „%3$s“ aufnehmen?</string>
+    <string name="again_replace">%1$s ist auf %2$s wieder abspielbar, in einer anderen Version. Soll sie in „%3$s“ die Version ersetzen, die nicht abspielbar ist?</string>
+    <string name="again_plays">%1$s ist auf %2$s wieder abspielbar. Der Titel ist schon in „%3$s“: Es gibt nichts zu tun.</string>
+    <string name="again_many">Diese Titel aus „%1$s“ sind auf %2$s wieder abspielbar: %3$s. Die Playlist damit aktualisieren?</string>
+    <string name="again_plays_many">Diese Titel aus „%1$s“ sind auf %2$s wieder abspielbar: %3$s. Sie sind schon in der Playlist: Es gibt nichts zu tun.</string>
+    <string name="again_done">Wieder aufgenommene Titel: %1$d.</string>
+    <string name="again_not_now">%1$s spielt den Titel nicht mehr ab. Nichts wurde geändert, und Trackhop sucht weiter.</string>
+    <string name="again_yes_all">Ja zu allen</string>
+    <string name="again_no_all">Nein zu allen</string>
+    <string name="again_refused">Titel, zu denen du Nein gesagt hast: %1$d</string>
+    <string name="again_switch">Sag mir, wenn ein behaltener oder entfernter Titel wieder abspielbar ist</string>
+    <string name="again_switch_desc">Einmal pro Woche sucht Trackhop wieder nach den Titeln, die nicht abspielbar waren und die du behalten oder entfernt hast. Ohne dein Ja wird nichts geändert.</string>
+    <string name="note_taken_out">%1$d nicht wieder hinzugefügt: Du hast sie entfernt, weil sie nicht abspielbar waren.</string>
+    <string name="again_version">Die abspielbare Version: %1$s</string>
     <string name="rules_file_open">Regeln aus einer Datei öffnen</string>
     <string name="rules_file_save">Regeln als Datei speichern</string>
     <string name="rules_file_note">Für ein anderes Handy oder einen anderen Server, oder für Freunde: die Regeln und die Namen der Listen, nie ein Konto oder eine Anmeldung.</string>
@@ -5889,6 +5910,77 @@
     <string name="hopback_left_whole">alle Songs</string>
     <string name="whats_new_26_more_leftout">In Hopback und den Statistiken aller Zeiten ist ein Song eine Zeile, die Wiedergaben von Single und Album sind zusammengezählt. Songs und Künstler, die du dort nicht willst (Kinderlieder, Schlafgeräusche), lassen sich im Menü der Zeile weglassen.</string>
     <string name="lifetime_left_out_note">Die Gesamtzahlen der ganzen Datei zählen weiterhin mit, was du ausgelassen hast.</string>
+    <string name="prof_title">Sync-Profile</string>
+    <string name="prof_settings_desc">Einmal gespeicherte Optionen für jeden Sync</string>
+    <string name="prof_intro">Ein Profil ist ein Satz Sync-Optionen mit einem Namen. Ein Sync, dem du es gibst, bekommt eine Kopie: Änderst oder löschst du das Profil später, ändert sich kein Sync.</string>
+    <string name="prof_empty">Noch keine Profile. Lege hier eines an oder wähle einen Sync aus und speichere seine Optionen.</string>
+    <string name="prof_new">Neues Profil</string>
+    <string name="prof_edit">Profil bearbeiten</string>
+    <string name="prof_name">Name des Profils</string>
+    <string name="prof_name_taken">Ein anderes Profil heißt schon so.</string>
+    <string name="prof_editor_intro">Was auf „So lassen“ steht, gehört nicht zum Profil: Jeder Sync behält seine eigene Einstellung. Ein Profil enthält nie Playlists, Dienste oder Konten.</string>
+    <string name="prof_set">Festlegen</string>
+    <string name="prof_renews">Die Quelle erneuert sich selbst</string>
+    <string name="prof_removes_later">Bevor ein Sync das bekommt, wirst du noch einmal gefragt.</string>
+    <string name="prof_where_taken">Nur wo das Ziel es annimmt</string>
+    <string name="prof_delete">Profil löschen</string>
+    <string name="prof_delete_keep">Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
+    <string name="prof_more">und %1$d weitere</string>
+    <string name="prof_can_remove">Kann Titel entfernen</string>
+    <string name="prof_apply">Profil anwenden</string>
+    <string name="prof_from_sync">Optionen dieses Syncs als Profil speichern</string>
+    <string name="prof_what_changes">Was sich ändert</string>
+    <plurals name="prof_row_waits">
+        <item quantity="one">%d Sync, nach deinem Ja unten</item>
+        <item quantity="other">%d Syncs, nach deinem Ja unten</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="one">%d Sync hat es schon</item>
+        <item quantity="other">%d Syncs haben es schon</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="one">%1$d Sync behält das Eigene: %2$s</item>
+        <item quantity="other">%1$d Syncs behalten das Eigene: %2$s</item>
+    </plurals>
+    <string name="prof_why_multi">Teil eines Multi-Syncs oder einer geteilten Playlist</string>
+    <string name="prof_why_radio">Radio-Syncs haben eigene Regeln</string>
+    <string name="prof_why_two_way">Zwei-Wege-Sync, wird im eigenen Editor eingestellt</string>
+    <string name="prof_why_archive">ein Archiv entfernt und sortiert nie</string>
+    <string name="prof_why_no_mirror">gilt nur mit „Entfernungen spiegeln“</string>
+    <string name="prof_why_order">das Ziel lässt sich nicht sortieren</string>
+    <string name="prof_why_cover">das Ziel nimmt kein Cover an</string>
+    <string name="prof_why_stars">keine Playlist-Datei zu einem Server, der Sterne annimmt</string>
+    <string name="prof_n_set">%1$d festgelegt</string>
+    <string name="prof_removals_yes">Ja, sie dürfen Titel entfernen</string>
+    <string name="prof_without_yes">Ohne diesen Haken bleibt das Entfernen, wie es ist, und der Rest wird angewendet.</string>
+    <string name="prof_nothing">Nichts zu ändern: Diese Syncs haben diese Optionen schon oder behalten ihre eigenen.</string>
+    <string name="prof_nothing_else">Ohne dein Ja gibt es sonst nichts zu ändern.</string>
+    <string name="prof_copy_note">Die Syncs bekommen eine Kopie. Änderst du das Profil später, bleiben sie, wie sie sind.</string>
+    <string name="prof_start_from">Mit einem Profil beginnen</string>
+    <string name="prof_used">Seine Optionen sind unten eingetragen. Du kannst jede noch ändern.</string>
+    <string name="prof_new_removes">Dieses Profil entfernt auch Titel: Was die Quelle verlässt, verlässt auch das Ziel.</string>
+    <string name="prof_new_removes_freely">Auch große Entfernungen geschehen, ohne dich zu fragen.</string>
+    <plurals name="prof_row_changes">
+        <item quantity="one">%d Sync ändert sich</item>
+        <item quantity="other">%d Syncs ändern sich</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="one">%1$d Sync würde anfangen, Titel zu entfernen (%2$s): Was seine Quelle verlässt, verlässt auch sein Ziel.</item>
+        <item quantity="other">%1$d Syncs würden anfangen, Titel zu entfernen (%2$s): Was ihre Quelle verlässt, verlässt auch ihr Ziel.</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="one">%1$d Sync würde auch viele Titel auf einmal entfernen, ohne dich zu fragen (%2$s).</item>
+        <item quantity="other">%1$d Syncs würden auch viele Titel auf einmal entfernen, ohne dich zu fragen (%2$s).</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">Sync-Profile (Einstellungen › Sync-Profile): Optionen mit einem Namen, für viele Syncs auf einmal.</string>
+    <string name="stars_loved_note">Auf %1$s heißen fünf Sterne auch „Lieblingssong“: Ein Titel, der sie bekommt, steht dort bei deinen Lieblingssongs.</string>
+    <string name="stars_replace">Meine Sterne auf %1$s ersetzen</string>
+    <string name="stars_replace_desc">Aus: Was du dort bewertet hast, behält deine Sterne, nur der Rest bekommt die aus der Datei. Gilt für jeden Sync zu %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">Das gilt auch für %1$d anderen Sync zu %2$s: %3$s.</item>
+        <item quantity="other">Das gilt auch für %1$d andere Syncs zu %2$s: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">Die Sterne einer iTunes-Mediathek lassen sich auch auf Plex übernehmen; die auf Plex vergebenen bleiben, wenn du nichts anderes sagst.</string>
     <string name="ai_songs_title">KI-Songs</string>
     <string name="ai_songs_row">Wie viele deiner Songs von Künstlern stammen, die als KI gelistet sind.</string>
     <string name="ai_songs_note">Trackhop sucht nach Künstlern auf einer öffentlichen Community-Liste und beurteilt keinen Song nach dem Klang. Die Zahl ist also ein Mindestwert, und die Liste kann falsch liegen.</string>
@@ -6003,6 +6095,14 @@
     </plurals>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
+    <string name="recipe_all_likes_title">Alle meine Likes in einer Playlist, nach Datum</string>
+    <string name="recipe_all_likes_desc">Die Lieblingssongs all deiner Dienste in einer Playlist, die neuesten oben, immer aktuell.</string>
+    <string name="recipe_all_likes_name">Meine Likes nach Datum</string>
+    <string name="likes_date_taken">%1$s übernimmt den Tag eines Likes: Die Titel kommen dorthin, wo sie hingehören, nach dem Tag, an dem du sie geliked hast.</string>
+    <string name="likes_date_not_taken">Bei %1$s können Apps nicht angeben, wann ein Titel geliked wurde: Neue Likes kommen über die vorhandenen, in der Reihenfolge, in der du sie geliked hast. Was dir dort schon gefällt, wird nie verschoben.</string>
+    <string name="likes_date_make_desc">Damit alle nach Datum geordnet sind, kann Trackhop auf %1$s eine Playlist mit den Likes all deiner Dienste erstellen und aktuell halten. Deine Lieblingssongs bleiben, wie sie sind.</string>
+    <string name="likes_date_done">Trackhop erstellt „%1$s“ aus den Lieblingssongs deiner Dienste (%2$d) und hält sie aktuell (%3$s): Wie oft, änderst du in ihrem Sync, und welche Dienste unter Werkzeuge › %4$s.</string>
+    <string name="whats_new_26_more_likes">Likes werden vom ältesten zum neuesten übertragen, nach dem Tag, an dem du sie geliked hast; „Alle meine Likes in einer Playlist, nach Datum“ vereint die all deiner Dienste.</string>
     <string name="order_title">Ordnen</string>
     <string name="order_about">Die Titel werden in dieser Playlist selbst verschoben, bei %1$s. Keiner wird entfernt, und die jetzige Reihenfolge wird vorher gesichert, damit du zurückkannst.</string>
     <string name="order_sort_tempo">Nach Tempo</string>

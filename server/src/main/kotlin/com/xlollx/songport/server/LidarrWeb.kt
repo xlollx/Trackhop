@@ -289,25 +289,34 @@ internal fun Web.lidarrCard(sync: String): String {
     if (!env.may(Permissions.API)) return ""
     val c = LidarrSettings.read(env)
     return buildString {
-        append("""<div class="card" id="lidarr"><h3>${th("web_lidarr_title")} <span class="badge">${th("web_lidarr_badge")}</span></h3>""")
-        append("""<p>${th("web_lidarr_new", """<a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener noreferrer">${th("web_lidarr_report")}</a>""")}</p>""")
-        append("""<p class="muted">${th("web_lidarr_intro")}</p>""")
+        fun field(id: String, name: String, value: String, label: String, hint: String) =
+            """<label for="wt-$id">${th(label)}</label><input type="text" id="wt-$id" name="$name" value="${h(value)}" aria-describedby="wt-$id-h"><small class="muted" id="wt-$id-h">${th(hint)}</small>"""
+        append("""<div class="card wt-form" id="lidarr"><h3>${th("web_lidarr_title")} <span class="badge">${th("web_lidarr_badge")}</span></h3>""")
+        append("""<p>${th("web_lidarr_short")}</p>""")
         append("""<form method="post" action="/tools/wanted">""")
-        append("""<label>${th("web_lidarr_address")}</label><input type="text" name="url" value="${h(c.url)}" placeholder="http://lidarr:8686" autocomplete="off">""")
-        append("""<label>${th("web_lidarr_key")}</label><input type="password" name="key" autocomplete="new-password" placeholder="${th(if (c.apiKey.isNotEmpty()) "web_lidarr_key_saved" else "web_lidarr_key_hint")}">""")
+        append("""<label for="wt-url">${th("web_lidarr_address")}</label><input type="text" id="wt-url" name="url" value="${h(c.url)}" placeholder="http://lidarr:8686" autocomplete="off">""")
+        append("""<label for="wt-key">${th("web_lidarr_key")}</label><input type="password" id="wt-key" name="key" autocomplete="new-password" placeholder="${th(if (c.apiKey.isNotEmpty()) "web_lidarr_key_saved" else "web_lidarr_key_hint")}">""")
         if (c.apiKey.isNotEmpty()) append("""<label class="check inline"><input type="checkbox" name="clearkey"> ${th("web_lidarr_key_remove")}</label>""")
-        append("""<p class="muted">${th("web_lidarr_key_note")}</p>""")
-        append("""<label>${th("web_lidarr_quality")} <span class="muted">${th("web_lidarr_profile_hint")}</span></label><input type="text" name="quality" value="${h(c.qualityProfile)}">""")
-        append("""<label>${th("web_lidarr_metadata")} <span class="muted">${th("web_lidarr_profile_hint")}</span></label><input type="text" name="metadata" value="${h(c.metadataProfile)}">""")
-        append("""<p class="muted">${th("web_lidarr_metadata_note")}</p>""")
-        append("""<label>${th("web_lidarr_root")} <span class="muted">${th("web_lidarr_root_hint")}</span></label><input type="text" name="root" value="${h(c.rootFolder)}">""")
         append("""<label class="check"><input type="checkbox" name="auto"${if (c.auto) " checked" else ""}> <span>${th("web_lidarr_auto")}<br><span class="muted">${th("web_lidarr_auto_hint")}</span></span></label>""")
-        append("""<p><button name="action" value="lidarr-save">${th("web_lidarr_save")}</button> <button class="secondary" name="action" value="lidarr-test">${th("web_lidarr_save_test")}</button></p></form>""")
-        append("""<form method="post" action="/tools/wanted">""")
+        append("""<details class="wt-how"><summary>${th("editor_step_options")}</summary>""")
+        append(field("quality", "quality", c.qualityProfile, "web_lidarr_quality", "web_lidarr_profile_hint"))
+        append(field("metadata", "metadata", c.metadataProfile, "web_lidarr_metadata", "web_lidarr_profile_hint"))
+        append("""<p class="muted">${th("web_lidarr_metadata_note")}</p>""")
+        append(field("root", "root", c.rootFolder, "web_lidarr_root", "web_lidarr_root_hint"))
+        append("</details>")
+        append("""<p class="wt-do"><button name="action" value="lidarr-save">${th("web_lidarr_save")}</button><button class="secondary" name="action" value="lidarr-test">${th("web_lidarr_save_test")}</button></p></form>""")
+        append("""<form method="post" action="/tools/wanted" class="wt-then">""")
         if (sync.isNotEmpty()) append("""<input type="hidden" name="sync" value="${h(sync)}">""")
         append("""<p>${th(if (sync.isNotEmpty()) "web_lidarr_help_sync" else "web_lidarr_help_list", "<b>${th("web_lidarr_preview")}</b>", "<b>${th("web_lidarr_send")}</b>")}</p>""")
-        append("""<label class="check"><input type="checkbox" name="research"> ${th("web_lidarr_research")}</label>""")
-        append("""<p><button class="secondary" name="action" value="lidarr-preview">${th("web_lidarr_preview")}</button> <button name="action" value="lidarr-send"${if (c.configured) "" else " disabled title=\"${th("web_lidarr_send_disabled")}\""}>${th("web_lidarr_send")}</button></p></form></div>""")
+        append("""<label class="check"><input type="checkbox" name="research"> <span>${th("web_lidarr_research")}</span></label>""")
+        append("""<p class="wt-do"><button class="secondary" name="action" value="lidarr-preview">${th("web_lidarr_preview")}</button><button name="action" value="lidarr-send"${if (c.configured) "" else " disabled title=\"${th("web_lidarr_send_disabled")}\""}>${th("web_lidarr_send")}</button></p></form>""")
+        // The other way, without a key of Lidarr's: it reads the list by itself, at an address of its own.
+        Api.listKey(env)?.let { key -> append(ToolLook.more(th("web_lidarr_settings_import_lists_custom", h(env.baseUrl.trimEnd('/')), key), title = tx("tools_wanted_lidarr"))) }
+        append(ToolLook.more(
+            th("web_lidarr_intro"), th("web_lidarr_key_note"),
+            th("web_lidarr_new", """<a href="https://github.com/xlollx/Trackhop/issues/new/choose" target="_blank" rel="noopener noreferrer">${th("web_lidarr_report")}</a>"""),
+        ))
+        append("</div>")
     }
 }
 

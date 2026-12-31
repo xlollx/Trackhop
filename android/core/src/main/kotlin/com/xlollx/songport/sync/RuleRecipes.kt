@@ -22,7 +22,9 @@ object RuleRecipes {
         /** A playlist without the songs of some artists; the blocked ones are filled in. */
         NOT_ARTISTS,
         /** A playlist without explicit songs. */
-        CLEAN;
+        CLEAN,
+        /** The likes of every service connected, each song once, the latest liked first. */
+        ALL_LIKES;
 
         val key: String get() = name.lowercase()
         companion object { fun of(key: String?): Kind? = entries.firstOrNull { it.key == key?.lowercase() } }
@@ -42,7 +44,7 @@ object RuleRecipes {
         /** What the user chooses is what to leave out, not what to take from. */
         val leavesOut: Boolean get() = kind == Kind.WEEKLY_NEW
         /** Nothing to choose: the rules are ready. */
-        val ready: Boolean get() = kind == Kind.LAST_DAYS
+        val ready: Boolean get() = kind == Kind.LAST_DAYS || kind == Kind.ALL_LIKES
     }
 
     /**
@@ -57,8 +59,20 @@ object RuleRecipes {
         val weekly = services.mapNotNull { p -> ChangingPlaylists.weekly(p.serviceId)?.let { Recipe(Kind.WEEKLY_NEW, p.id, it) } }
         val refused = if (weekly.any { it.weekly == SPOTIFYS }) null else services.firstOrNull { it.serviceId == "spotify" }?.let { Recipe(Kind.WEEKLY_NEW, it.id, SPOTIFYS, env.text("spotify_own_playlists_note")) }
         return weekly + Recipe(Kind.TOGETHER) + services.filter { it.supportsLikedSongs && !MusicProvider.hidesLikes(it, MusicProvider.LIKED_ID) }.map { Recipe(Kind.LAST_DAYS, it.id) } +
-            Recipe(Kind.NOT_ARTISTS) + Recipe(Kind.CLEAN) + listOfNotNull(refused)
+            listOfNotNull(Recipe(Kind.ALL_LIKES).takeIf { only == null && likedServices(env).isNotEmpty() }) + Recipe(Kind.NOT_ARTISTS) + Recipe(Kind.CLEAN) + listOfNotNull(refused)
     }
+
+    /**
+     * The connected services whose Liked songs can be read, one connection for each account of a service: what [Kind.ALL_LIKES]
+     * is made from. YouTube Music too, which leaves a liked video out of its list: that one is only not there.
+     */
+    fun likedServices(env: Env): List<MusicProvider> =
+        Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && !it.linkOnly && !RadioConnectors.isRadio(it.id) && it.supportsLikedSongs }
+            .distinctBy { com.xlollx.songport.data.FileStore.family(it.id) to it.accountName(env) }.take(RuleList.MAX_LISTS)
+
+    /** The rules of [Kind.ALL_LIKES]. */
+    fun allLikes(env: Env, id: String, name: String = env.text("recipe_all_likes_name"), order: RuleList.Order = RuleList.Order.ADDED_NEW): RuleList =
+        RuleList(id, name, from = likedServices(env).map { liked(env, it) }, order = order)
 
     private const val SPOTIFYS = "Discover Weekly"
 
@@ -107,6 +121,7 @@ object RuleRecipes {
                 RuleList(id, env.text("recipe_days_title", DAYS), from = listOf(liked(env, p)), addedDays = DAYS, order = RuleList.Order.ADDED_NEW)
             }
             Kind.NOT_ARTISTS -> RuleList(id, env.text("recipe_not_artists_name", first), from = chosen, notArtists = env.store.data.settings.blocklist.filter { it.isArtist }.map { it.artist })
+            Kind.ALL_LIKES -> allLikes(env, id)
             Kind.CLEAN -> RuleList(id, env.text("recipe_clean_name", first), from = chosen, explicit = false)
         }
         return list.clean()

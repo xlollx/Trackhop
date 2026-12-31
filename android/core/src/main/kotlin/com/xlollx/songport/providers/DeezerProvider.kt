@@ -36,6 +36,7 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
     override val noteName = "provider_note_deezer"
     override val beta = true
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsAlbums = true

@@ -113,7 +113,7 @@ internal fun Web.syncedLyricsPage(r: Web.Req) {
     if (service == null) {
         if (candidates.isEmpty()) return send(r.ex, 200, page(Tasks.shown(title), notice(r) + """<div class="card"><p>$NOTE</p><p>${th("web_connect_your_navidrome_jellyfin", """<a href="/connectors">""")}</p></div>"""))
         val opts = candidates.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        return send(r.ex, 200, page(Tasks.shown(title), notice(r) + """<form method="get" action="/tools/nolyrics" class="card"><p class="muted">$NOTE</p><label>${th("notify_field_ntfy_server")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>"""))
+        return send(r.ex, 200, page(Tasks.shown(title), notice(r) + ToolLook.look("""<form method="get" action="/tools/nolyrics" class="card wt-form"><label>${th("notify_field_ntfy_server")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>${ToolLook.about(NOTE)}""")))
     }
     val back = "/tools/nolyrics?service=${q(service.id)}"
     val name = h(service.label(env))
@@ -165,19 +165,16 @@ internal fun Web.syncedLyricsPage(r: Web.Req) {
             }
         }
     }
-    val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p>$NOTE</p>""")
-    when (service.lyricsSupport) {
-        LyricsSupport.SERVER_API -> body.append("""<p class="muted">${th("web_takes_lyrics_through_its_api", name)}</p>""")
-        LyricsSupport.REPORT_ONLY -> body.append("""<p class="muted">${th("tools_lyrics_report_only", name)}</p>""")
-        LyricsSupport.SIDECAR -> body.append("""<p class="muted">${th("web_reads_lyrics_from_files_next_to", name)}</p>""")
-        else -> Unit
+    val how = when (service.lyricsSupport) {
+        LyricsSupport.SERVER_API -> th("web_takes_lyrics_through_its_api", name)
+        LyricsSupport.REPORT_ONLY -> th("tools_lyrics_report_only", name)
+        LyricsSupport.SIDECAR -> th("web_reads_lyrics_from_files_next_to", name)
+        else -> ""
     }
-    body.append("""<p class="muted">${th("web_each_songs_artist_title_album_and")}</p>""")
-    body.append(Html.postButton("/tools/nolyrics", tx("web_check", service.label(env)), fields = mapOf("service" to service.id, "action" to "check")))
-    body.append("</div>")
-    if (service.lyricsSupport == LyricsSupport.SIDECAR) body.append(folderCard(service))
-    send(r.ex, 200, page(Tasks.shown(title), body.toString()))
+    val check = Html.postButton("/tools/nolyrics", tx("web_check", service.label(env)), fields = mapOf("service" to service.id, "action" to "check"))
+    val body = """<div class="card wt-form"><div class="wt-do">$check</div>${if (how.isEmpty()) "" else "<p>$how</p>"}<p class="muted">${th("web_each_songs_artist_title_album_and")}</p></div>""" +
+        (if (service.lyricsSupport == LyricsSupport.SIDECAR) folderCard(service) else "") + ToolLook.about(NOTE)
+    send(r.ex, 200, page(Tasks.shown(title), notice(r) + ToolLook.look(body)))
 }
 
 /** The music folder of a server whose lyrics are files: as the server names it, and here. */
@@ -186,57 +183,45 @@ private fun Web.folderCard(service: MusicProvider): String {
     val (prefix, local) = ServerLyrics.folder(env, service) ?: ("" to (Lyrics.musicDir?.path ?: ""))
     val state = ServerLyrics.folder(env, service)?.let { (_, l) -> ServerLyrics.folderProblem(l)?.let { """<p class="err">${h(it)}</p>""" } ?: """<p class="ok">${th("web_lyrics_will_be_saved_into", h(l))}</p>""" }
         ?: """<p class="muted">${th("web_not_set_the_songs_are_listed")}</p>"""
-    val hint = if (service.serviceId == com.xlollx.songport.providers.SubsonicProvider.SERVICE) "<p class=\"muted\">${th("web_navidrome_reports_the_files_real")}</p>" else ""
-    return """<form method="post" action="/tools/nolyrics" class="card"><h3>${th("web_music_folder")}</h3>$state
+    val hint = if (service.serviceId == com.xlollx.songport.providers.SubsonicProvider.SERVICE) th("web_navidrome_reports_the_files_real") else ""
+    return """<form method="post" action="/tools/nolyrics" class="card wt-form"><h2 class="wt-t">${th("web_music_folder")}</h2>$state
 <input type="hidden" name="service" value="${h(service.id)}"><input type="hidden" name="action" value="folder">
 <label>${th("web_path_of_the_music_folder_on", h(service.label(env)))}</label><input type="text" name="server" value="${h(prefix)}" placeholder="/music">
 <label>${th("web_the_same_folder_here_on_docker")}</label><input type="text" name="local" value="${h(local)}" placeholder="/music">
-$hint<p class="muted">${th("web_only_new_files_are_made_a")}</p>
-<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>"""
+<p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p>${ToolLook.more(hint, th("web_only_new_files_are_made_a"))}</form>"""
 }
 
 private fun Web.reportHtml(service: MusicProvider, report: SyncedLyrics.Report): String {
     val name = h(service.label(env))
     if (report.total == 0) return """<div class="card err">${th("web_did_not_list_its_songs", name)}</div>"""
-    if (report.missing.isEmpty()) return """<div class="card ok">${th("web_all_songs_on_have_lyrics", report.total, name)}</div>"""
-    val sb = StringBuilder("""<div class="card"><p>${th("web_of_songs_on_have_no_lyrics", report.missing.size, report.total, name)}</p>""")
+    if (report.missing.isEmpty()) return ToolLook.look(ToolLook.allGood(tx("web_all_songs_on_have_lyrics", report.total, service.label(env))))
+    val sb = StringBuilder(ToolLook.top(report.missing.size, "", html = th("web_of_songs_on_have_no_lyrics", report.missing.size, report.total, name)))
     if (ServerLyrics.canFill(env, service) || service.lyricsSupport == LyricsSupport.SIDECAR) {
         val minutes = (report.missing.size * 2 + 59) / 60
-        sb.append("""<p class="muted">${th("web_looking_them_up_asks_lrclib_about", minutes)}</p>""")
-        sb.append(Html.postButton("/tools/nolyrics", tx("web_look_up_songs_on_lrclib", report.missing.size), fields = mapOf("service" to service.id, "action" to "lookup")))
+        sb.append("""<div class="card wt-form"><div class="wt-do">${Html.postButton("/tools/nolyrics", tx("web_look_up_songs_on_lrclib", report.missing.size), fields = mapOf("service" to service.id, "action" to "lookup"))}</div><p class="muted">${th("web_looking_them_up_asks_lrclib_about", minutes)}</p></div>""")
     }
-    sb.append("<ul>")
-    report.missing.take(SHOWN).forEach { s -> sb.append("<li>${h(s.track.artistLine)} — ${h(s.track.title)}${if (s.track.album.isNotBlank()) """ <span class="muted">${h(s.track.album)}</span>""" else ""}</li>") }
-    sb.append("</ul>")
-    if (report.missing.size > SHOWN) sb.append("""<p class="muted">…${th("web_and_more_3", report.missing.size - SHOWN)}</p>""")
-    return sb.append("</div>").toString()
+    sb.append(ToolLook.rows(report.missing.take(SHOWN).map { s -> ToolLook.song(s.track.title, listOf(s.track.artistLine, s.track.album).filter { it.isNotBlank() }.joinToString(" · ")) }, report.missing.size - SHOWN))
+    return ToolLook.look(sb.toString())
 }
 
 private fun Web.previewHtml(service: MusicProvider, found: List<SyncedLyrics.Proposal>): String {
     val synced = found.count { it.kind == SyncedLyrics.Kind.SYNCED }
     val plain = found.count { it.kind == SyncedLyrics.Kind.PLAIN }
-    val sb = StringBuilder("""<div class="card"><p>${th("web_found_synced_and_plain_lyrics_not", synced, plain, found.size - synced - plain)}</p>""")
-    if (synced + plain > 0) {
-        if (ServerLyrics.canFill(env, service)) {
-            sb.append(Html.postButton("/tools/nolyrics", tx("web_add_lyrics_to", synced + plain, service.label(env)), fields = mapOf("service" to service.id, "action" to "save"),
-                confirm = tx("web_add_lyrics_songs_that_have_lyrics", synced + plain)))
-        } else {
-            sb.append("""<p class="muted">${th("web_nothing_can_be_written_yet_set", """<a href="/tools/nolyrics?service=${q(service.id)}">""")}</p>""")
-        }
-    }
-    sb.append("<ul>")
-    found.take(SHOWN).forEach { p ->
+    val fill = synced + plain > 0 && ServerLyrics.canFill(env, service)
+    val add = if (!fill) "" else Html.postButton("/tools/nolyrics", tx("web_add_lyrics_to", synced + plain, service.label(env)), fields = mapOf("service" to service.id, "action" to "save"),
+        confirm = tx("web_add_lyrics_songs_that_have_lyrics", synced + plain))
+    val sb = StringBuilder(ToolLook.top(synced + plain, "", add, html = th("web_found_synced_and_plain_lyrics_not", synced, plain, found.size - synced - plain)))
+    if (synced + plain > 0 && !fill) sb.append("""<div class="card">${th("web_nothing_can_be_written_yet_set", """<a href="/tools/nolyrics?service=${q(service.id)}">""")}</div>""")
+    sb.append(ToolLook.rows(found.take(SHOWN).map { p ->
         val kind = when (p.kind) {
-            SyncedLyrics.Kind.SYNCED -> th("tools_lyrics_kind_synced")
-            SyncedLyrics.Kind.PLAIN -> th("tools_lyrics_kind_plain")
-            SyncedLyrics.Kind.NONE -> """<span class="muted">${th("stat_not_found")}</span>"""
-            SyncedLyrics.Kind.ERROR -> """<span class="muted">${th("tools_lyrics_kind_error")}</span>"""
+            SyncedLyrics.Kind.SYNCED -> "tools_lyrics_kind_synced"
+            SyncedLyrics.Kind.PLAIN -> "tools_lyrics_kind_plain"
+            SyncedLyrics.Kind.NONE -> "stat_not_found"
+            SyncedLyrics.Kind.ERROR -> "tools_lyrics_kind_error"
         }
-        sb.append("<li>${h(p.song.track.artistLine)} — ${h(p.song.track.title)}: $kind</li>")
-    }
-    sb.append("</ul>")
-    if (found.size > SHOWN) sb.append("""<p class="muted">…${th("web_and_more_3", found.size - SHOWN)}</p>""")
-    return sb.append("</div>").toString()
+        ToolLook.song(p.song.track.title, "${p.song.track.artistLine} · ${tx(kind)}")
+    }, found.size - SHOWN))
+    return ToolLook.look(sb.toString())
 }
 
 // ------------------------------------------------------------------ the API
