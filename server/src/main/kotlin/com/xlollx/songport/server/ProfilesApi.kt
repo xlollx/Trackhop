@@ -50,12 +50,12 @@ internal fun Web.profileJson(p: SyncProfile, d: StoreData = env.store.data): Jso
     put("canRemove", p.removes)
 }
 
-private val OPTIONS = setOf("every", "at", "days", "savedSchedule", "changes", "follows", "keepOrder", "strictness", "explicit", "explicitOnly", "sameAlbum", "studioOnly", "artistsDiffer", "blocklist", "aiFilter", "copyCover", "ratings")
-private val WORDS = OPTIONS + setOf("name", "sync", "id", "canRemove", "wifiOnly")
+internal val PROFILE_OPTIONS = setOf("every", "at", "days", "savedSchedule", "changes", "follows", "keepOrder", "strictness", "explicit", "explicitOnly", "sameAlbum", "studioOnly", "artistsDiffer", "blocklist", "aiFilter", "copyCover", "ratings")
+private val WORDS = PROFILE_OPTIONS + setOf("name", "sync", "id", "canRemove", "wifiOnly")
 
 /** [old] with what [b] says; throws IllegalArgumentException for what is no option of a profile, so that a typing mistake is not saved as "leave as is". */
-private fun Web.profileFrom(old: SyncProfile, b: JsonObject): SyncProfile {
-    (b.keys - WORDS).firstOrNull()?.let { throw IllegalArgumentException("A profile has no option \"$it\". It holds: ${OPTIONS.joinToString(", ")}. Never a playlist, a service or an account.") }
+internal fun Web.profileFrom(old: SyncProfile, b: JsonObject, d: StoreData = env.store.data): SyncProfile {
+    (b.keys - WORDS).firstOrNull()?.let { throw IllegalArgumentException("A profile has no option \"$it\". It holds: ${PROFILE_OPTIONS.joinToString(", ")}. Never a playlist, a service or an account.") }
     fun out(k: String) = b[k] is JsonNull
     fun flag(k: String, now: Boolean?): Boolean? = if (out(k)) null else if (k !in b) now else b.flag(k) ?: throw IllegalArgumentException("\"$k\" is true or false (null: not in the profile).")
     fun word(k: String, words: List<String>): String? = b.text(k)?.lowercase()?.also { if (it !in words) throw IllegalArgumentException("\"$k\" is ${words.joinToString(", ")} (null: not in the profile).") }
@@ -65,9 +65,9 @@ private fun Web.profileFrom(old: SyncProfile, b: JsonObject): SyncProfile {
     b.text("name")?.let { p = p.copy(name = it) }
     if (listOf("every", "at", "days", "savedSchedule").any { it in b }) p = if (out("every")) p.copy(everyMinutes = null, at = null, days = emptyList(), scheduleId = null) else {
         b.text("every")?.let { e -> if (e.toIntOrNull().let { it == null || it != 0 && it !in 60..10080 }) throw IllegalArgumentException(TIMING) }
-        val base = SyncJob("", "", PlaylistRef(""), PlaylistRef("")).let { j -> SyncProfiles.timing(env.store.data, old)?.let { t -> com.xlollx.songport.sync.Timing.apply(j, t.everyMinutes, t.at, t.days) } ?: j }
+        val base = SyncJob("", "", PlaylistRef(""), PlaylistRef("")).let { j -> SyncProfiles.timing(d, old)?.let { t -> com.xlollx.songport.sync.Timing.apply(j, t.everyMinutes, t.at, t.days) } ?: j }
         if (old.everyMinutes == null && "every" !in b && b.text("savedSchedule") == null) throw IllegalArgumentException(TIMING)
-        val job = linked(timed(base, b), b)
+        val job = linked(timed(base, b), b, d)
         val t = Schedules.specOf(job)
         p.copy(everyMinutes = t.everyMinutes, at = t.at, days = t.days, scheduleId = job.scheduleId)
     }
@@ -85,12 +85,18 @@ private fun Web.profileFrom(old: SyncProfile, b: JsonObject): SyncProfile {
 
 /** [p] saved, or why not. */
 private fun Web.keepProfile(p: SyncProfile): SyncProfile {
-    val c = SyncProfiles.clean(p)
-    require(c.name.isNotBlank()) { "\"name\" is needed." }
-    require(SyncProfiles.parts(c).isNotEmpty()) { "A profile needs at least one option: ${OPTIONS.joinToString(", ")}." }
-    require(!SyncProfiles.taken(env.store.data, c)) { "There is already a profile called \"${c.name}\"." }
+    val c = checkedProfile(p)
     env.store.update { SyncProfiles.save(it, c) }
     return SyncProfiles.find(env.store.data, c.id)!!
+}
+
+/** [p] as it is saved, or why it cannot be. */
+internal fun Web.checkedProfile(p: SyncProfile, d: StoreData = env.store.data): SyncProfile {
+    val c = SyncProfiles.clean(p)
+    require(c.name.isNotBlank()) { "\"name\" is needed." }
+    require(SyncProfiles.parts(c).isNotEmpty()) { "A profile needs at least one option: ${PROFILE_OPTIONS.joinToString(", ")}." }
+    require(!SyncProfiles.taken(d, c)) { "There is already a profile called \"${c.name}\"." }
+    return c
 }
 
 private fun ids(jobs: List<SyncJob>) = JsonArray(jobs.map { j -> buildJsonObject { put("id", j.id); put("name", j.name) } })

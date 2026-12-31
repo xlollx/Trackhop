@@ -139,9 +139,26 @@ internal fun Web.multiRun(group: SharedGroup, members: List<Nway.Member>): NwayR
  */
 internal fun Web.createMulti(spec: MultiSpec): SharedGroup {
     spec.id?.let { id -> multiGroup(id)?.let { return it } }
+    var draft = checkedMulti(spec)
+    val name = draft.name
+    // The new playlists first, each kept in the draft as soon as it exists, as the app does.
+    for ((i, t) in draft.targets.withIndex()) if (t.playlistId == null) {
+        val p = Providers.byId(t.provider)!!
+        val description = Signature.forNew(env)
+        val made = runBlocking { p.createPlaylist(env, name, description) }.also { Signature.noteCreated(env, p, it.id, description) }
+        draft = draft.copy(targets = draft.targets.toMutableList().also { it[i] = t.made(made) })
+    }
+    val timed: (SyncJob) -> SyncJob = { j -> (spec.schedule?.let { Schedules.link(j, it) } ?: Timing.apply(j, spec.every, spec.at, spec.days)).copy(enabled = spec.enabled) }
+    val group = NwayEdit.create(env, draft, timed, spec.styled, id = spec.id, removed = spec.removed)
+    env.log("web", "multi sync group=${group.id} created with ${draft.targets.size} targets")
+    return group
+}
+
+/** [spec] as a draft held to every rule a new multi sync has; nothing is made or saved. Throws as [createMulti]. */
+internal fun Web.checkedMulti(spec: MultiSpec): NwayEdit.Draft {
     require(spec.id == null || Regex("[0-9a-f]{16}").matches(spec.id)) { tx("web_id_is_a_multi_syncs_id") }
     val name = spec.name.trim().ifEmpty { spec.source.name }.take(com.xlollx.songport.shared.Invite.MAX_NAME)
-    var draft = NwayEdit.Draft(name, spec.source, spec.targets)
+    val draft = NwayEdit.Draft(name, spec.source, spec.targets)
     when (NwayEdit.missing(draft)) {
         NwayEdit.Missing.SOURCE, NwayEdit.Missing.NEW_SOURCE -> throw IllegalArgumentException(tx("web_choose_the_source_playlist"))
         NwayEdit.Missing.TARGET -> throw IllegalArgumentException(tx("web_add_at_least_one_target"))
@@ -155,18 +172,7 @@ internal fun Web.createMulti(spec: MultiSpec): SharedGroup {
         require(item.playlistId != null || p.canCreatePlaylists) { tx("web_cannot_create_playlists_pick_one_of", p.label(env)) }
     }
     // What each playlist can do there (the app's rule too): refused with the reason before anything is made.
-    draft = runBlocking { NwayEdit.checked(env, draft) }
-    // The new playlists first, each kept in the draft as soon as it exists, as the app does.
-    for ((i, t) in draft.targets.withIndex()) if (t.playlistId == null) {
-        val p = Providers.byId(t.provider)!!
-        val description = Signature.forNew(env)
-        val made = runBlocking { p.createPlaylist(env, name, description) }.also { Signature.noteCreated(env, p, it.id, description) }
-        draft = draft.copy(targets = draft.targets.toMutableList().also { it[i] = t.made(made) })
-    }
-    val timed: (SyncJob) -> SyncJob = { j -> (spec.schedule?.let { Schedules.link(j, it) } ?: Timing.apply(j, spec.every, spec.at, spec.days)).copy(enabled = spec.enabled) }
-    val group = NwayEdit.create(env, draft, timed, spec.styled, id = spec.id, removed = spec.removed)
-    env.log("web", "multi sync group=${group.id} created with ${draft.targets.size} targets")
-    return group
+    return runBlocking { NwayEdit.checked(env, draft) }
 }
 
 /** [group] saved as [draft] says ([NwayEdit.applied]), as one change; refused while it runs. Throws for what the caller must change. */

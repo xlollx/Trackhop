@@ -66,7 +66,7 @@ internal object Scopes {
         "get_file_patterns" to READ, "try_file_patterns" to READ, "get_stats" to READ, "get_sync_statistics" to READ, "get_settings" to READ,
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "list_left_out_of_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
-        "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "list_sync_profiles" to READ, "test_service" to READ, "scan_library" to READ, "find_ai_made_songs" to READ,
+        "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "export_setup" to READ, "list_sync_profiles" to READ, "test_service" to READ, "scan_library" to READ, "find_ai_made_songs" to READ,
         "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ, "list_kept_folders" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
@@ -82,6 +82,8 @@ internal object Scopes {
         // Settings and the rest.
         "change_setting" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
         "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "rescan_my_server" to SYNCS_RUN, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS, "leave_out_of_hopback" to SETTINGS, "put_back_in_hopback" to SETTINGS, "save_hopback_playlist" to PLAYLISTS,
+        // Everything at once: only with every scope, as POST /apply.
+        "apply_setup" to FULL,
     )
 
     /** True when [granted] (null: everything) may call [tool]. */
@@ -147,7 +149,7 @@ internal object Scopes {
         "PUT /services/{}/headers" to FULL, "POST /plex/{}/signin" to FULL, "POST /plex/{}/signin/{}" to FULL, "PUT /services/{}/profile" to FULL, "DELETE /matches" to FULL,
         "PUT /diy/draft" to FULL, "POST /diy/draft" to FULL, "DELETE /diy/draft" to FULL, "POST /diy/{}/allow" to FULL, "PUT /diy/{}/sign-in" to FULL,
         "DELETE /diy/{}/sign-in" to FULL, "DELETE /diy/{}" to FULL,
-        "POST /config" to FULL, "POST /config/encrypted" to FULL, "POST /reset" to FULL,
+        "POST /config" to FULL, "POST /apply" to FULL, "POST /config/encrypted" to FULL, "POST /reset" to FULL,
         "POST /updates/check" to FULL, "POST /updates/now" to FULL, "PUT /updates/updater" to FULL, "DELETE /updates/updater" to FULL,
         "POST /groups" to FULL, "DELETE /groups/{}" to FULL, "POST /groups/{}/key" to FULL, "POST /groups/{}/items" to FULL,
         "POST /shared" to FULL, "DELETE /shared/{}" to FULL, "POST /locks" to FULL, "PUT /locks/{}" to FULL, "DELETE /locks/{}" to FULL,

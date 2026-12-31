@@ -102,6 +102,8 @@ data class Settings(
     val historyDays: Int = com.xlollx.songport.sync.PlaylistHistory.DEFAULT_DAYS,
     /** The playlists by rules (sync/RuleList), the sources of syncs that keep themselves up to date. */
     val ruleLists: List<com.xlollx.songport.sync.RuleList> = emptyList(),
+    /** What `trackhop apply` made on a server, as "sync:<id>": the only things its --prune may delete. */
+    val madeByFile: Set<String> = emptySet(),
     /** The Telegram chats used for music (chat/MusicChats), each by its notification channel: no token, chat id or name. */
     val musicChats: List<com.xlollx.songport.chat.MusicChat> = emptyList(),
     /** Ogni quanto copiare i backup nella cartella; MANUAL = solo a richiesta. */

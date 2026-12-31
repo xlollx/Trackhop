@@ -1,6 +1,8 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpExchange
+import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.RadioSource
 import com.xlollx.songport.model.RadioStation
@@ -124,70 +126,76 @@ internal fun Web.apiRadio(ex: HttpExchange, method: String, rest: List<String>, 
 /**
  * POST /syncs from a radio connector: the station's sync, its songs kept in a File playlist of
  * their own, its window from "radio" (every day, 08:00 to 10:00 when not given), as the page makes it.
+ * Checked and not saved ([keepListening] does); throws [ApiRefusal].
  */
-internal fun Web.createRadioSyncFromApi(b: JsonObject, src: MusicProvider, t: JsonObject, givenId: String?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
-    if (!env.may(Permissions.RADIO)) return error(403, "Radio is not allowed for you on this server: ask its admin.")
-    val dst = t.text("service")?.let { Providers.byId(it) } ?: return error(404, "No target service with that id: see GET /api/v1/services.")
-    if (!usable(dst)) return error(409, "${dst.label(env)} is not connected.")
-    if (dst.linkOnly || !dst.canWrite) return error(400, "${dst.label(env)} cannot be a destination.")
-    val station = (src as? RadioProvider)?.station(env) ?: return error(409, "${src.label(env)} has no station: add it again.")
+internal fun Web.radioSyncFrom(b: JsonObject, src: MusicProvider, t: JsonObject, givenId: String?, d: StoreData, lists: (MusicProvider, Boolean) -> List<Playlist>): SyncJob {
+    if (!env.may(Permissions.RADIO)) throw ApiRefusal(403, "Radio is not allowed for you on this server: ask its admin.")
+    val (dst, dstId) = destination(t)
+    val station = (src as? RadioProvider)?.station(env) ?: throw ApiRefusal(409, "${src.label(env)} has no station: add it again.")
     val window = runCatching { radioWindowOf(RadioSource(station.station, station.stream, station.homepage, RadioConnectors.DEFAULT_DAYS, RadioConnectors.DEFAULT_START, RadioConnectors.DEFAULT_END), b["radio"] as? JsonObject) }
-        .getOrElse { return error(400, it.message ?: "Wrong request.") }
-    val dstId = t.text("playlist")
-    if (dstId == null && !dst.canCreatePlaylists) return error(400, "${dst.label(env)} cannot create playlists: give \"target.playlist\".")
-    val dstName = dstId?.let { id ->
-        runCatching { runBlocking { (dst.libraryEntries(env, true) + dst.playlists(env).filter { it.ownedByMe }).firstOrNull { it.id == id }?.name } }
-            .getOrElse { return error(502, it.message ?: it.javaClass.simpleName) }
-            ?: return error(400, "${dst.label(env)} has no playlist of yours with the id $id.")
-    } ?: "${station.station} radio"
+        .getOrElse { throw ApiRefusal(400, it.message ?: "Wrong request.") }
+    val dstName = destinationName(dst, dstId, lists) ?: "${station.station} radio"
     val made = runBlocking {
         RadioConnectors.newSync(env, src.id, PlaylistRef(dst.id, dstId, dstName), givenId ?: UUID.randomUUID().toString(), b.text("name"), window.days, window.startMinute, window.endMinute)
-    } ?: return error(409, "${src.label(env)} has no station: add it again.")
-    val job = runCatching { grouped(coloured(made, b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j } }
-        .getOrElse { return error(400, it.message ?: "Wrong request.") }
+    } ?: throw ApiRefusal(409, "${src.label(env)} has no station: add it again.")
+    return runCatching { grouped(coloured(made, b), b, d.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j } }
+        .getOrElse { throw ApiRefusal(400, it.message ?: "Wrong request.") }
+}
+
+/** The target of a radio's or Shazam's new sync: a service that takes songs, and the playlist asked for (null: a new one). */
+private fun Web.destination(t: JsonObject): Pair<MusicProvider, String?> {
+    val dst = t.text("service")?.let { Providers.byId(it) } ?: throw ApiRefusal(404, "No target service with that id: see GET /api/v1/services.")
+    if (!usable(dst)) throw ApiRefusal(409, "${dst.label(env)} is not connected.")
+    if (dst.linkOnly || !dst.canWrite) throw ApiRefusal(400, "${dst.label(env)} cannot be a destination.")
+    return dst to t.text("playlist")
+}
+
+private fun Web.destinationName(dst: MusicProvider, id: String?, lists: (MusicProvider, Boolean) -> List<Playlist>): String? {
+    if (id == null) return if (dst.canCreatePlaylists) null else throw ApiRefusal(400, "${dst.label(env)} cannot create playlists: give \"target.playlist\".")
+    val all = runCatching { lists(dst, true) }.getOrElse { throw ApiRefusal(502, it.message ?: it.javaClass.simpleName) }
+    return all.firstOrNull { it.id == id }?.name ?: throw ApiRefusal(400, "${dst.label(env)} has no playlist of yours with the id $id.")
+}
+
+/** Saves a new radio or Shazam sync ([radioSyncFrom], [shazamSyncFrom]) and starts to listen. */
+internal fun Web.keepListening(job: SyncJob) {
     env.store.upsertJob(job)
-    runner.radio.tick(java.time.LocalDateTime.now())
-    env.log("api", "created radio sync ${job.name}: ${station.station} → ${dst.label(env)}: $dstName (${RadioTitles.describe(job.radio!!)})")
-    json(201, Api.job(env, env.store.job(job.id) ?: job, false))
+    val to = "${Providers.byId(job.target.provider)?.label(env) ?: job.target.provider}: ${job.target.playlistName}"
+    val radio = job.radio
+    if (radio != null) {
+        runner.radio.tick(java.time.LocalDateTime.now())
+        env.log("api", "created radio sync ${job.name}: ${radio.station} → $to (${RadioTitles.describe(radio)})")
+    } else {
+        env.store.updateSettings { RadioConnectors.addShazam(it) }
+        env.log("api", "created Shazam sync ${job.name}: ${Providers.byId(job.source.provider)?.label(env) ?: job.source.provider} → $to")
+    }
 }
 
 /**
  * POST /syncs from Shazam: the playlist the Shazam app fills, found on a connected Spotify (or
  * Apple Music) account, to the target; every hour unless "schedule" or "every" says otherwise.
+ * Checked and not saved ([keepListening] does); throws [ApiRefusal].
  */
-internal fun Web.createShazamSyncFromApi(b: JsonObject, t: JsonObject, givenId: String?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
-    val dst = t.text("service")?.let { Providers.byId(it) } ?: return error(404, "No target service with that id: see GET /api/v1/services.")
-    if (!usable(dst)) return error(409, "${dst.label(env)} is not connected.")
-    if (dst.linkOnly || !dst.canWrite) return error(400, "${dst.label(env)} cannot be a destination.")
+internal fun Web.shazamSyncFrom(b: JsonObject, t: JsonObject, givenId: String?, d: StoreData, lists: (MusicProvider, Boolean) -> List<Playlist>): SyncJob {
+    val (dst, dstId) = destination(t)
     val hosts = ShazamProvider.hosts(env)
     var host: MusicProvider? = null
-    var found: com.xlollx.songport.model.Playlist? = null
+    var found: Playlist? = null
     for (h in hosts) {
-        val lists = runCatching { runBlocking { h.playlists(env) } }.getOrNull() ?: continue
-        ShazamLibrary.find(lists)?.let { host = h; found = it }
+        val all = runCatching { runBlocking { h.playlists(env) } }.getOrNull() ?: continue
+        ShazamLibrary.find(all)?.let { host = h; found = it }
         if (found != null) break
     }
     val src = host
     val shazam = found
-    if (src == null || shazam == null) return error(409, if (hosts.isEmpty()) "Connect the Spotify account Shazam fills first (Shazam › Settings › Connect to Spotify)." else "\"${ShazamLibrary.NAME}\" is not on ${hosts.joinToString(" or ") { it.label(env) }}: in the Shazam app, Settings › Connect to Spotify, then Shazam a song.")
-    val dstId = t.text("playlist")
-    if (dstId == null && !dst.canCreatePlaylists) return error(400, "${dst.label(env)} cannot create playlists: give \"target.playlist\".")
-    if (dstId == shazam.id && dst.id == src.id) return error(400, env.text("error_same_playlist"))
-    val dstName = dstId?.let { id ->
-        runCatching { runBlocking { (dst.libraryEntries(env, true) + dst.playlists(env).filter { it.ownedByMe }).firstOrNull { it.id == id }?.name } }
-            .getOrElse { return error(502, it.message ?: it.javaClass.simpleName) }
-            ?: return error(400, "${dst.label(env)} has no playlist of yours with the id $id.")
-    } ?: shazam.name
+    if (src == null || shazam == null) throw ApiRefusal(409, if (hosts.isEmpty()) "Connect the Spotify account Shazam fills first (Shazam › Settings › Connect to Spotify)." else "\"${ShazamLibrary.NAME}\" is not on ${hosts.joinToString(" or ") { it.label(env) }}: in the Shazam app, Settings › Connect to Spotify, then Shazam a song.")
+    if (dstId == shazam.id && dst.id == src.id) throw ApiRefusal(400, env.text("error_same_playlist"))
+    val dstName = destinationName(dst, dstId, lists) ?: shazam.name
     val base = SyncJob(
         id = givenId ?: UUID.randomUUID().toString(), name = b.text("name") ?: shazam.name,
         source = PlaylistRef(src.id, shazam.id, shazam.name), target = PlaylistRef(dst.id, dstId, dstName),
         schedule = Schedule.HOURLY, shazam = true, via = RadioConnectors.SHAZAM,
     )
-    val job = runCatching {
-        grouped(coloured(matched(matching(changed(timed(base, b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
-    }.getOrElse { return error(400, it.message ?: "Wrong request.") }
-    env.store.upsertJob(job)
-    env.store.updateSettings { RadioConnectors.addShazam(it) }
-    env.log("api", "created Shazam sync ${job.name}: ${src.label(env)} → ${dst.label(env)}: $dstName")
-    json(201, Api.job(env, env.store.job(job.id) ?: job, false))
+    return runCatching {
+        grouped(coloured(matched(matching(changed(timed(base, b), b), b), b), b), b, d.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
+    }.getOrElse { throw ApiRefusal(400, it.message ?: "Wrong request.") }
 }

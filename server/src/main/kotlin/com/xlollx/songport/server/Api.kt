@@ -144,6 +144,7 @@ object Api {
     private fun held(env: ServerEnv, keys: List<String>) = !env.keyValues(KV)[keys[0]].isNullOrEmpty()
     private fun parts(s: Map<String, String>?) = listOf(WEBHOOK to tx("web_webhook"), TOKEN to tx("server_locks_token")).filter { (keys, _) -> !s?.get(keys[0]).isNullOrEmpty() }
 
+    fun secretIs(env: ServerEnv, word: String) = env.keyValues(KV)["secret"].orEmpty() == word
     fun hasSecret(env: ServerEnv) = !env.keyValues(KV)["secret"].isNullOrEmpty()
 
     /** What the webhook is told about: every event a receiver can ask for, and the two it gets unless it asks otherwise. */

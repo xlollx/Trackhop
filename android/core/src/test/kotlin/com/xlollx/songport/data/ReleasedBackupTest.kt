@@ -118,6 +118,8 @@ class ReleasedBackupTest {
         // For how long the time machine keeps a playlist's versions, and the playlists by rules (2.6.0): 2.4.6 has neither. A sync from
         // a playlist by rules has a source it does not know: its runs end with an error before anything is written, and remove nothing.
         "data.Settings.historyDays", "data.Settings.ruleLists",
+        // What a set-up file made on a server (2.6.0), the only things its --prune deletes: 2.4.6 reads no such file.
+        "data.Settings.madeByFile",
         // The Telegram chats used for music (2.6.0): the same for a sync from one of them.
         "data.Settings.musicChats",
         // Whether the news about the playlists are told, and the playlists kept an eye on (2.6.0): 2.4.6 tells none.

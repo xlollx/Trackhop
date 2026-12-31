@@ -161,6 +161,7 @@ class KeptDataTest {
         "syncProfiles" to JOINED, // the options kept under a name
         "starsReplace" to FILE, // the Plex accounts whose own stars a sync may change
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
+        "madeByFile" to JOINED, // what a server's set-up file made
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
         "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
         "keptFolders" to JOINED, "fileFolders" to JOINED, // the folders kept in sync, and those the File playlists came from
@@ -192,6 +193,7 @@ class KeptDataTest {
         "hopbackLeftOut" to ("""[{"artist":"A"}]""" to """[{"artist":"B","title":"C"}]"""),
         "hopbackLibraries" to ("""[{"connector":"spotify"}]""" to """[{"connector":"tidal"}]"""),
         "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
+        "madeByFile" to ("""["sync:a"]""" to """["sync:b"]"""),
         "musicChats" to ("""[{"channel":"c1"}]""" to """[{"channel":"c2"}]"""),
         "watched" to ("""[{"provider":"deezer","playlistId":"1","name":"A"}]""" to """[{"provider":"deezer","playlistId":"2","name":"B"}]"""),
         "keptFolders" to ("""[{"id":"1","provider":"deezer","folder":[{"id":"f","name":"A"}],"target":"tidal"}]""" to """[{"id":"2","provider":"deezer","folder":[{"id":"g","name":"B"}],"target":"tidal"}]"""),

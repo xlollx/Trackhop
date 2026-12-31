@@ -93,7 +93,7 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
  * A side of POST /multi: {"service", "playlist"?, "way"?, "confirm"?}, its playlist checked against what the
  * service lists (null: a new one). [confirmed]: the exact copies among them were agreed to already.
  */
-private fun Web.itemOf(o: JsonObject, asSource: Boolean, confirmed: Boolean = false): NwayEdit.Item {
+internal fun Web.itemOf(o: JsonObject, asSource: Boolean, confirmed: Boolean = false): NwayEdit.Item {
     val p = o.text("service")?.let { Providers.byId(it) } ?: throw IllegalArgumentException("No service with that id: see GET /api/v1/services.")
     if (!usable(p)) throw IllegalStateException("${p.label(env)} is not connected.")
     val id = o.text("playlist")

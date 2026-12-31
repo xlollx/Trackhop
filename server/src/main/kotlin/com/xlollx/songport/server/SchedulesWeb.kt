@@ -39,7 +39,7 @@ internal fun Web.scheduleJson(s: SavedSchedule, d: StoreData = env.store.data) =
 }
 
 /** The schedule [ask] names: its id, or its name (case ignored). */
-internal fun Web.findSchedule(ask: String): SavedSchedule? = env.store.data.settings.savedSchedules.let { all ->
+internal fun Web.findSchedule(ask: String, d: com.xlollx.songport.data.StoreData = env.store.data): SavedSchedule? = d.settings.savedSchedules.let { all ->
     all.firstOrNull { it.id == ask } ?: all.firstOrNull { it.name.equals(ask.trim(), ignoreCase = true) }
 }
 
@@ -56,13 +56,18 @@ private fun timing(every: Int, at: String?, days: List<Int>): Triple<Int, String
 
 /** Makes a schedule, or changes [old]; throws IllegalArgumentException for a timing that would be "manual only". */
 internal fun Web.saveSchedule(old: SavedSchedule?, name: String?, every: Int?, at: String?, days: List<Int>?): SavedSchedule {
+    val s = checkedSchedule(old, name, every, at, days)
+    env.store.update { Schedules.save(it, s) }
+    return env.store.data.settings.savedSchedules.first { it.id == s.id }
+}
+
+/** [saveSchedule] up to the saving. */
+internal fun checkedSchedule(old: SavedSchedule?, name: String?, every: Int?, at: String?, days: List<Int>?): SavedSchedule {
     val base = old ?: SavedSchedule("")
     val (e, a, d) = timing(every ?: base.everyMinutes.takeIf { it > 0 } ?: 1440, at ?: base.at ?: "09:00", days ?: base.days)
     val n = (name ?: base.name).trim().take(Schedules.MAX_NAME)
     val made = Schedules.make(n, e, a, d) ?: throw IllegalArgumentException(tx("web_a_schedule_runs_by_itself_manual"))
-    val s = if (old != null) made.copy(id = old.id) else made
-    env.store.update { Schedules.save(it, s) }
-    return env.store.data.settings.savedSchedules.first { it.id == s.id }
+    return if (old != null) made.copy(id = old.id) else made
 }
 
 internal fun Web.schedulesPage(r: Web.Req) {

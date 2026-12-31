@@ -394,7 +394,7 @@ object Cli {
                 return 0
             }
             val api = connect(url, token, dir)
-            CliCommands(api, out, opts.has("json"), backupPassword(env), err).run(command, params, opts)
+            CliCommands(api, out, opts.has("json"), backupPassword(env), err, env::get).run(command, params, opts)
         } catch (f: Failure) {
             err.println("trackhop: ${f.message}")
             f.code

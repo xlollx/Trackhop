@@ -37,6 +37,8 @@ internal class CliCommands(
     private val password: (prompt: String, twice: Boolean) -> CharArray? = { _, _ -> null },
     /** Where a remark about a command goes, never among what it answers; null for the MCP tools. */
     val err: PrintStream? = null,
+    /** The environment of whoever typed the command; none for the MCP tools, which run inside the server. */
+    val environment: (String) -> String? = { null },
 ) {
     fun run(command: String, p: List<String>, o: Cli.Opts = Cli.Opts()): Int = when (command) {
         "status" -> status()

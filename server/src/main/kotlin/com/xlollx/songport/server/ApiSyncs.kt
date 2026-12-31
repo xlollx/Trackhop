@@ -1,6 +1,7 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpExchange
+import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
@@ -144,10 +145,10 @@ internal fun matching(job: SyncJob, b: JsonObject): SyncJob {
 }
 
 /** [job] linked to the saved schedule "savedSchedule" names (its id or name), or set free of it with null. */
-internal fun Web.linked(job: SyncJob, b: JsonObject): SyncJob {
+internal fun Web.linked(job: SyncJob, b: JsonObject, d: StoreData = env.store.data): SyncJob {
     if (!b.containsKey("savedSchedule")) return job
     val ask = b.text("savedSchedule") ?: return com.xlollx.songport.sync.Schedules.detach(job)
-    val s = findSchedule(ask) ?: throw IllegalArgumentException("No saved schedule called \"$ask\": see GET /api/v1/schedules.")
+    val s = findSchedule(ask, d) ?: throw IllegalArgumentException("No saved schedule called \"$ask\": see GET /api/v1/schedules.")
     return com.xlollx.songport.sync.Schedules.link(job, s)
 }
 
@@ -265,13 +266,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
             }
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON.") }
             val edited = runCatching {
-                var j = job
-                b.text("name")?.let { j = j.copy(name = it) }
-                b.flag("enabled")?.let { j = j.copy(enabled = it) }
-                // A radio sync's source only grows and is timed by its window: its schedule and changes stay; its window may change.
-                if (j.radio == null) j = matched(matching(withOwnFiles(ratings(changed(linked(timed(j, b), b), b), b), b), b), b)
-                else (b["radio"] as? JsonObject)?.let { w -> j = j.copy(radio = radioWindowOf(j.radio!!, w)) }
-                j = grouped(coloured(j, b), b, env.store.data.settings.labels)
+                val j = editedSync(job, b)
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
                 pairing(job, j, b.flag("twoWay"), b.flag("twoWayRemovals")).let { if (b.flag("confirm") == true) it.copy(unconfirmedExact = false) else it }
             }.getOrElse { e -> return true.also { if (e is MultiSyncPart) error(409, e.message!!) else bad(e) } }
@@ -374,7 +369,10 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
 private const val MAX_HELD = 20_000
 
 /** An id the caller may give a new sync: plain, so it can go in an address. */
-private val GIVEN_ID = Regex("[A-Za-z0-9_-]{1,100}")
+internal val GIVEN_ID = Regex("[A-Za-z0-9_-]{1,100}")
+
+/** A call refused before anything was saved: the HTTP code and why. */
+internal class ApiRefusal(val code: Int, message: String) : IllegalArgumentException(message)
 
 private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
     // The caller's own id (the app's hand-over): sent again after an answer lost on the way, it gets
@@ -384,46 +382,11 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
         if (!GIVEN_ID.matches(givenId)) return error(400, "\"id\" is letters, digits, - and _ (at most 100).")
         env.store.job(givenId)?.let { return json(200, Api.job(env, it, runner.isRunning(it.id))) }
     }
-    val s = b["source"] as? JsonObject ?: return error(400, "\"source\" is needed: {\"service\": \"spotify\", \"playlist\": \"<id>\"} (or \"link\" for a public playlist).")
-    val t = b["target"] as? JsonObject ?: return error(400, "\"target\" is needed: {\"service\": \"…\", \"playlist\": \"<id>\"}, or without playlist for a new one.")
-    val src = s.text("service")?.let { Providers.byId(it) } ?: return error(404, "No source service with that id: see GET /api/v1/services.")
-    // A radio connector or Shazam: the station's or Shazam's own sync (ApiRadio.kt).
-    if (b.text("profile") != null && (RadioConnectors.isRadio(src.id) || src.id == RadioConnectors.SHAZAM)) return error(400, "A radio or Shazam sync takes no profile.")
-    if (RadioConnectors.isRadio(src.id)) return createRadioSyncFromApi(b, src, t, givenId, json, error)
-    if (src.id == RadioConnectors.SHAZAM) return createShazamSyncFromApi(b, t, givenId, json, error)
-    val dst = t.text("service")?.let { Providers.byId(it) } ?: return error(404, "No target service with that id: see GET /api/v1/services.")
-    if (!src.opensPublicLinks && !usable(src)) return error(409, "${src.label(env)} is not connected.")
-    if (!usable(dst)) return error(409, "${dst.label(env)} is not connected.")
-    if (dst.linkOnly || !dst.canWrite) return error(400, "${dst.label(env)} cannot be a destination.")
-    // As the page: only playlists the services list (an id is a path or a URL part for some), and a
-    // link-only source (SoundCloud, NetEase, QQ Music) from a link, read now to say whether it is public.
-    val chosen = runCatching {
-        runBlocking {
-            val linked = if (src.linkOnly || src.opensPublicLinks && !usable(src) || s.text("link") != null) {
-                val text = s.text("link") ?: s.text("playlist").orEmpty()
-                val path = linkedPlaylist(src, text) ?: throw IllegalArgumentException(wrongSourceHint(src, text) ?: "Not a link to a public playlist on ${src.label(env)}.")
-                src.playlistInfo(env, path)
-            } else null
-            val srcId = linked?.id ?: s.text("playlist") ?: throw IllegalArgumentException("\"source.playlist\" is needed: an id from GET /api/v1/services/${src.id}/playlists.")
-            // A "New releases" source names its window and playlist in its id (GET /api/v1/releases gives it).
-            val srcName = linked?.name ?: src.takeIf { it === NewReleasesProvider && NewReleasesProvider.parse(srcId) != null }?.playlistInfo(env, srcId)?.name
-                ?: (src.libraryEntries(env, false) + src.playlists(env)).firstOrNull { it.id == srcId }?.name
-                ?: throw IllegalArgumentException("${src.label(env)} has no playlist with the id $srcId.")
-            val dstId = t.text("playlist")
-            if (dstId == null && !dst.canCreatePlaylists) throw IllegalArgumentException("${dst.label(env)} cannot create playlists: give \"target.playlist\".")
-            if (src.id == dst.id && dstId == srcId) throw IllegalArgumentException(env.text("error_same_playlist"))
-            val dstName = dstId?.let { id ->
-                (dst.libraryEntries(env, true) + dst.playlists(env).filter { it.ownedByMe }).firstOrNull { it.id == id }?.name
-                    ?: throw IllegalArgumentException("${dst.label(env)} has no playlist of yours with the id $id.")
-            } ?: srcName
-            Triple(PlaylistRef(src.id, srcId, srcName), PlaylistRef(dst.id, dstId, dstName), srcName)
-        }
-    }.getOrElse { return if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) }
-    val job = runCatching {
-        val base = SyncJob(id = givenId ?: UUID.randomUUID().toString(), name = b.text("name") ?: chosen.third, source = chosen.first, target = chosen.second)
-        grouped(coloured(matched(matching(withOwnFiles(ratings(changed(linked(timed(startedFrom(base, b), b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(env, j) else j }, b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
-            .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }
-    }.getOrElse { return error(400, it.message ?: "Wrong request.") }
+    val job = try { newSyncFrom(b, givenId) } catch (e: ApiRefusal) { return error(e.code, e.message ?: "Wrong request.") }
+    if (job.radio != null || job.shazam) {
+        keepListening(job)
+        return json(201, Api.job(env, env.store.job(job.id) ?: job, false))
+    }
     val held = (b["ownFilesHeld"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content.orEmpty() }
     if (held.size > MAX_HELD || held.any { it.isBlank() || it.length > 500 }) return error(400, "\"ownFilesHeld\" is a list of the target's songs, by id (at most $MAX_HELD).")
     val warning = conflictWarning(job)
@@ -436,6 +399,75 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
         warning?.let { put("warning", it) }
         withheld(job, b)?.let { put("profileNote", it) }
     })
+}
+
+/** A service's playlists as a side of a sync may name them: all of them for a source, those that can be written to for a target. */
+internal fun Web.sideLists(p: MusicProvider, target: Boolean): List<com.xlollx.songport.model.Playlist> =
+    runBlocking { p.libraryEntries(env, target) + p.playlists(env).filter { !target || it.ownedByMe } }
+
+/**
+ * The sync [b] asks for (the body of POST /syncs), checked and not saved; throws [ApiRefusal] with why
+ * not. [d]: where the names in it (a saved schedule, a label, a list by rules) are looked up; [lists]:
+ * who reads the services' playlists, so that several syncs asked for at once read them once ([Apply]).
+ */
+internal fun Web.newSyncFrom(b: JsonObject, givenId: String?, d: StoreData = env.store.data, lists: (MusicProvider, Boolean) -> List<com.xlollx.songport.model.Playlist> = ::sideLists): SyncJob {
+    fun no(code: Int, why: String): Nothing = throw ApiRefusal(code, why)
+    val s = b["source"] as? JsonObject ?: no(400, "\"source\" is needed: {\"service\": \"spotify\", \"playlist\": \"<id>\"} (or \"link\" for a public playlist).")
+    val t = b["target"] as? JsonObject ?: no(400, "\"target\" is needed: {\"service\": \"…\", \"playlist\": \"<id>\"}, or without playlist for a new one.")
+    val src = s.text("service")?.let { Providers.byId(it) } ?: no(404, "No source service with that id: see GET /api/v1/services.")
+    // A radio connector or Shazam: the station's or Shazam's own sync (ApiRadio.kt).
+    if (b.text("profile") != null && (RadioConnectors.isRadio(src.id) || src.id == RadioConnectors.SHAZAM)) no(400, "A radio or Shazam sync takes no profile.")
+    if (RadioConnectors.isRadio(src.id)) return radioSyncFrom(b, src, t, givenId, d, lists)
+    if (src.id == RadioConnectors.SHAZAM) return shazamSyncFrom(b, t, givenId, d, lists)
+    val dst = t.text("service")?.let { Providers.byId(it) } ?: no(404, "No target service with that id: see GET /api/v1/services.")
+    if (!src.opensPublicLinks && !usable(src)) no(409, "${src.label(env)} is not connected.")
+    if (!usable(dst)) no(409, "${dst.label(env)} is not connected.")
+    if (dst.linkOnly || !dst.canWrite) no(400, "${dst.label(env)} cannot be a destination.")
+    // As the page: only playlists the services list (an id is a path or a URL part for some), and a
+    // link-only source (SoundCloud, NetEase, QQ Music) from a link, read now to say whether it is public.
+    val chosen = runCatching {
+        val linked = if (src.linkOnly || src.opensPublicLinks && !usable(src) || s.text("link") != null) {
+            val text = s.text("link") ?: s.text("playlist").orEmpty()
+            runBlocking {
+                val path = linkedPlaylist(src, text) ?: throw IllegalArgumentException(wrongSourceHint(src, text) ?: "Not a link to a public playlist on ${src.label(env)}.")
+                src.playlistInfo(env, path)
+            }
+        } else null
+        val srcId = linked?.id ?: s.text("playlist") ?: throw IllegalArgumentException("\"source.playlist\" is needed: an id from GET /api/v1/services/${src.id}/playlists.")
+        // A "New releases" source names its window and playlist in its id (GET /api/v1/releases gives it).
+        val srcName = linked?.name ?: src.takeIf { it === NewReleasesProvider && NewReleasesProvider.parse(srcId) != null }?.let { runBlocking { it.playlistInfo(env, srcId) } }?.name
+            ?: lists(src, false).firstOrNull { it.id == srcId }?.name
+            ?: throw IllegalArgumentException("${src.label(env)} has no playlist with the id $srcId.")
+        val dstId = t.text("playlist")
+        if (dstId == null && !dst.canCreatePlaylists) throw IllegalArgumentException("${dst.label(env)} cannot create playlists: give \"target.playlist\".")
+        if (src.id == dst.id && dstId == srcId) throw IllegalArgumentException(env.text("error_same_playlist"))
+        val dstName = dstId?.let { id ->
+            lists(dst, true).firstOrNull { it.id == id }?.name ?: throw IllegalArgumentException("${dst.label(env)} has no playlist of yours with the id $id.")
+        } ?: srcName
+        Triple(PlaylistRef(src.id, srcId, srcName), PlaylistRef(dst.id, dstId, dstName), srcName)
+    }.getOrElse { if (it is IllegalArgumentException) no(400, it.message ?: "Wrong request.") else no(502, it.message ?: it.javaClass.simpleName) }
+    return runCatching {
+        val base = SyncJob(id = givenId ?: UUID.randomUUID().toString(), name = b.text("name") ?: chosen.third, source = chosen.first, target = chosen.second)
+        withChoices(startedFrom(base, b), b, d).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(env, j) else j }
+            .let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
+            .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }
+    }.getOrElse { no(400, it.message ?: "Wrong request.") }
+}
+
+/** [job] with the options in [b] that a sync between two playlists has: its timing, what it does with removals, its matching, its look. */
+internal fun Web.withChoices(job: SyncJob, b: JsonObject, d: StoreData = env.store.data): SyncJob =
+    grouped(coloured(matched(matching(withOwnFiles(ratings(changed(linked(timed(job, b), b, d), b), b), b), b), b), b), b, d.settings.labels)
+
+/** What PATCH /syncs/{id} makes of [job], its pair apart ([pairing]). A radio sync's source only grows and is timed by its window: its schedule and changes stay; its window may change. */
+internal fun Web.editedSync(job: SyncJob, b: JsonObject, d: StoreData = env.store.data): SyncJob {
+    var j = job
+    b.text("name")?.let { j = j.copy(name = it) }
+    b.flag("enabled")?.let { j = j.copy(enabled = it) }
+    j.radio?.let { was ->
+        (b["radio"] as? JsonObject)?.let { w -> j = j.copy(radio = radioWindowOf(was, w)) }
+        return grouped(coloured(j, b), b, d.settings.labels)
+    }
+    return withChoices(j, b, d)
 }
 
 /** What a run would do now, without changing anything (the app's preview): a target not made yet is not made. */

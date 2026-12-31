@@ -45,14 +45,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         rest == listOf("files", "settings") && method == "GET" -> json(200, fileSettings())
         rest == listOf("files", "settings") && (method == "PUT" || method == "PATCH") -> {
             val b = body() ?: return true.also { badJson() }
-            val patterns = (b["patterns"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { s -> s.isNotEmpty() } }
-                ?: b.text("patterns")?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }
-            patterns?.forEachIndexed { i, l -> NamePatterns.compile(l).exceptionOrNull()?.let { return true.also { _ -> error(400, "Pattern ${i + 1}: ${it.message}") } } }
-            val layout = b.text("layout")?.uppercase()?.let { l ->
-                PlaylistFiles.NameLayout.entries.firstOrNull { it.name == l } ?: return true.also { error(400, "\"layout\" is one of ${PlaylistFiles.NameLayout.entries.joinToString(", ") { it.name }}.") }
-            }
-            if (layout == PlaylistFiles.NameLayout.CUSTOM && (patterns ?: env.store.data.settings.fileNamePatterns).isEmpty()) return true.also { error(400, "CUSTOM needs at least one pattern.") }
-            env.store.updateSettings { s -> s.copy(fileNameLayout = layout?.name ?: s.fileNameLayout, fileNamePatterns = patterns ?: s.fileNamePatterns) }
+            changeFileNames(b, false, error) ?: return true
             json(200, fileSettings())
         }
         rest == listOf("files", "try") && method == "POST" -> {
@@ -135,11 +128,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         rest == listOf("webhook") && (method == "PUT" || method == "PATCH") -> {
             val b = body() ?: return true.also { badJson() }
             val url = b.text("url") ?: if (method == "PATCH") Api.webhook(env) else ""
-            if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return true.also { error(400, "The address starts with http:// or https://.") }
-            internalAddressProblem(url)?.let { return true.also { _ -> error(403, it) } }
-            val events = (b["events"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.toSet()
-            events?.firstOrNull { it !in Api.EVENTS }?.let { return true.also { _ -> error(400, "Unknown event $it: ${Api.EVENTS.joinToString(", ")}.") } }
-            Api.setWebhook(env, url, b.text("secret"), events)
+            changeWebhook(url, b, false, error) ?: return true
             json(200, webhookJson())
         }
         rest == listOf("webhook") && method == "DELETE" -> {
@@ -187,65 +176,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         rest == listOf("settings") && method == "GET" -> json(200, settingsJson())
         rest == listOf("settings") && (method == "PATCH" || method == "PUT") -> {
             val b = body() ?: return true.also { badJson() }
-            b.text("theme")?.let { t -> if (Theme.ALL.none { it.first == t }) return true.also { error(400, "\"theme\" is one of ${Theme.ALL.joinToString(", ") { it.first }}.") } }
-            b.text("style")?.let { t -> if (!Look.accepts(t)) return true.also { error(400, "\"style\" is one of ${Look.STYLES.joinToString(", ") { it.first }}.") } }
-            val schedule = b.text("backupSchedule")?.uppercase()?.let { s ->
-                Schedule.entries.firstOrNull { it.name == s && it in listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY) }
-                    ?: return true.also { error(400, "\"backupSchedule\" is manual, daily or weekly.") }
-            }
-            val folder = if (b.containsKey("backupFolder")) b.text("backupFolder").orEmpty() else null
-            folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
-            val keepDays = if (b.containsKey("backupKeepDays")) b.text("backupKeepDays")?.toIntOrNull()?.takeIf { it in 0..BACKUP_KEEP_MOST } ?: return true.also { error(400, "\"backupKeepDays\" is a number of days, up to $BACKUP_KEEP_MOST; 0 keeps every copy.") } else null
-            // "Also save to a folder" (Tools › Missing on my server): the folder, its formats, one file per sync.
-            val wFolder = if (b.containsKey("wantedFolder")) b.text("wantedFolder").orEmpty().trim() else null
-            val touchesWanted = wFolder != null || b.containsKey("wantedFolderFormats") || b.containsKey("wantedFolderPerSync")
-            if (touchesWanted && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
-            val wFormats = if (b.containsKey("wantedFolderFormats")) {
-                val given = (b["wantedFolderFormats"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("wantedFolderFormats").orEmpty().split(',')
-                val names = given.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-                if (names.any { n -> WantedFolder.parseFormats(n).isEmpty() }) return true.also { error(400, "\"wantedFolderFormats\" is some of csv, simple_csv, m3u, text, json, lidarr.") }
-                WantedFolder.formatsString(WantedFolder.parseFormats(names.joinToString(",")))
-            } else null
-            val wPerSync = b.flag("wantedFolderPerSync")
-            // The games folder (osu! and Beat Saber as targets): where their files go.
-            val gFolder = if (b.containsKey("gamesFolder")) b.text("gamesFolder").orEmpty().trim() else null
-            if (gFolder != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
-            // The File playlists' watched folder (#267), only read.
-            val watch = if (b.containsKey("watchedFolder")) b.text("watchedFolder").orEmpty().trim() else null
-            if (watch != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            watch?.takeIf { it.isNotEmpty() }?.let { f -> WatchedFolderServer.problem(env, f)?.let { return true.also { _ -> error(400, it) } } }
-            val updates = b.flag("updatesCheck")
-            if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
-            // "Send to Lidarr" (LidarrWeb.kt): the address is checked like the webhook's; the key is only ever written here, never shown.
-            val lidarr = LidarrSettings.change(LidarrSettings.read(env), b)
-            lidarr.problem?.let { return true.also { _ -> error(lidarr.status, it) } }
-            if (b.containsKey("lidarrUrl")) internalAddressProblem(lidarr.config?.url)?.let { return true.also { _ -> error(403, it) } }
-            b.text("theme")?.let { Theme.set(env, it) }
-            if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
-                Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
-            val isrc = b.flag("isrcLookup")
-            val signature = b.flag("descriptionSignature")
-            val counts = b.flag("playHistory")
-            // The Plex accounts whose own star ratings a sync may change (StarsWeb.kt).
-            if (b.containsKey("replaceStars")) {
-                val ids = (b["replaceStars"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("replaceStars").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
-                try { env.store.update { replaceStars(it, ids) } } catch (e: IllegalArgumentException) { return true.also { error(400, e.message.orEmpty()) } }
-            }
-            env.store.updateSettings { s ->
-                s.copy(
-                    backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
-                    wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
-                    isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
-                    playHistory = counts ?: s.playHistory,
-                )
-            }
-            if (touchesWanted) WantedFolderServer.run(env)
-            watch?.let { setWatchedFolder(it) }
-            updates?.let { Updates.setEnabled(it) }
-            lidarr.config?.let { LidarrSettings.save(env, it) }
-            json(200, settingsJson())
+            changeSettings(b, false, json, error)
         }
         // "Remove the sentence from my playlists" (Settings): "Synced with Trackhop" taken off the end of the descriptions it was added to, as a task; the setting is turned off too.
         rest == listOf("settings", "descriptionSignature", "remove") && method == "POST" -> {
@@ -532,7 +463,7 @@ private fun Web.fileSettings() = buildJsonObject {
     put("patterns", buildJsonArray { env.store.data.settings.fileNamePatterns.forEach { add(it) } })
 }
 
-private fun Web.webhookJson() = buildJsonObject {
+internal fun Web.webhookJson() = buildJsonObject {
     put("url", Api.webhook(env))
     // Whether one is set, never the secret itself.
     put("secret", Api.hasSecret(env))
@@ -540,7 +471,7 @@ private fun Web.webhookJson() = buildJsonObject {
     put("available", buildJsonArray { Api.EVENTS.forEach { add(it) } })
 }
 
-private fun Web.settingsJson() = buildJsonObject {
+internal fun Web.settingsJson() = buildJsonObject {
     val s = env.store.data.settings
     put("theme", Theme.of(env))
     put("style", Look.style(env)); put("texture", Look.texture(env)); put("fillCards", Look.fill(env))
@@ -712,4 +643,92 @@ internal fun interruptedTask(m: RunMarks.Mark): JsonObject = buildJsonObject {
     put("error", "${RunMarks.TEXT} of Trackhop: it did not finish and is not started again by itself. Start it again when you want.")
     put("interrupted", true)
     put("finished", JsonNull)
+}
+
+/** PATCH /settings: what [b] says, everything checked before anything is saved; [onlyCheck]: nothing is ([Apply]). */
+internal fun Web.changeSettings(b: JsonObject, onlyCheck: Boolean, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
+    b.text("theme")?.let { t -> if (Theme.ALL.none { it.first == t }) return error(400, "\"theme\" is one of ${Theme.ALL.joinToString(", ") { it.first }}.") }
+    b.text("style")?.let { t -> if (!Look.accepts(t)) return error(400, "\"style\" is one of ${Look.STYLES.joinToString(", ") { it.first }}.") }
+    val schedule = b.text("backupSchedule")?.uppercase()?.let { s ->
+        Schedule.entries.firstOrNull { it.name == s && it in listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY) }
+            ?: return error(400, "\"backupSchedule\" is manual, daily or weekly.")
+    }
+    val folder = if (b.containsKey("backupFolder")) b.text("backupFolder").orEmpty() else null
+    folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f)?.let { return error(400, it) } }
+    val keepDays = if (b.containsKey("backupKeepDays")) b.text("backupKeepDays")?.toIntOrNull()?.takeIf { it in 0..BACKUP_KEEP_MOST } ?: return error(400, "\"backupKeepDays\" is a number of days, up to $BACKUP_KEEP_MOST; 0 keeps every copy.") else null
+    // "Also save to a folder" (Tools › Missing on my server): the folder, its formats, one file per sync.
+    val wFolder = if (b.containsKey("wantedFolder")) b.text("wantedFolder").orEmpty().trim() else null
+    val touchesWanted = wFolder != null || b.containsKey("wantedFolderFormats") || b.containsKey("wantedFolderPerSync")
+    if (touchesWanted && !env.may(Permissions.FOLDERS)) return error(403, "Folders on the server are not turned on for you: ask the admin.")
+    wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return error(400, it) } }
+    val wFormats = if (b.containsKey("wantedFolderFormats")) {
+        val given = (b["wantedFolderFormats"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("wantedFolderFormats").orEmpty().split(',')
+        val names = given.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+        if (names.any { n -> WantedFolder.parseFormats(n).isEmpty() }) return error(400, "\"wantedFolderFormats\" is some of csv, simple_csv, m3u, text, json, lidarr.")
+        WantedFolder.formatsString(WantedFolder.parseFormats(names.joinToString(",")))
+    } else null
+    val wPerSync = b.flag("wantedFolderPerSync")
+    // The games folder (osu! and Beat Saber as targets): where their files go.
+    val gFolder = if (b.containsKey("gamesFolder")) b.text("gamesFolder").orEmpty().trim() else null
+    if (gFolder != null && !env.may(Permissions.FOLDERS)) return error(403, "Folders on the server are not turned on for you: ask the admin.")
+    gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return error(400, it) } }
+    // The File playlists' watched folder (#267), only read.
+    val watch = if (b.containsKey("watchedFolder")) b.text("watchedFolder").orEmpty().trim() else null
+    if (watch != null && !env.may(Permissions.FOLDERS)) return error(403, "Folders on the server are not turned on for you: ask the admin.")
+    watch?.takeIf { it.isNotEmpty() }?.let { f -> WatchedFolderServer.problem(env, f)?.let { return error(400, it) } }
+    val updates = b.flag("updatesCheck")
+    if (updates != null && !seesUpdates()) return error(403, "The update check is the admin's.")
+    // "Send to Lidarr" (LidarrWeb.kt): the address is checked like the webhook's; the key is only ever written here, never shown.
+    val lidarr = LidarrSettings.change(LidarrSettings.read(env), b)
+    lidarr.problem?.let { return error(lidarr.status, it) }
+    if (b.containsKey("lidarrUrl")) internalAddressProblem(lidarr.config?.url)?.let { return error(403, it) }
+    // The Plex accounts whose own star ratings a sync may change (StarsWeb.kt).
+    val stars = if (b.containsKey("replaceStars")) (b["replaceStars"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("replaceStars").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() } else null
+    if (stars != null) try { replaceStars(env.store.data, stars) } catch (e: IllegalArgumentException) { return error(400, e.message.orEmpty()) }
+    if (onlyCheck) return json(200, settingsJson())
+    b.text("theme")?.let { Theme.set(env, it) }
+    if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
+        Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
+    val isrc = b.flag("isrcLookup")
+    val signature = b.flag("descriptionSignature")
+    val counts = b.flag("playHistory")
+    stars?.let { ids -> env.store.update { replaceStars(it, ids) } }
+    env.store.updateSettings { s ->
+        s.copy(
+            backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
+            wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
+            isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
+            playHistory = counts ?: s.playHistory,
+        )
+    }
+    if (touchesWanted) WantedFolderServer.run(env)
+    watch?.let { setWatchedFolder(it) }
+    updates?.let { Updates.setEnabled(it) }
+    lidarr.config?.let { LidarrSettings.save(env, it) }
+    json(200, settingsJson())
+}
+
+/** PUT /files/settings: how playlist files name their songs. Null when it was refused, said through [error]. */
+internal fun Web.changeFileNames(b: JsonObject, onlyCheck: Boolean, error: (Int, String) -> Unit): Unit? {
+    fun no(code: Int, why: String): Unit? { error(code, why); return null }
+    val patterns = (b["patterns"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { s -> s.isNotEmpty() } }
+        ?: b.text("patterns")?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }
+    patterns?.forEachIndexed { i, l -> NamePatterns.compile(l).exceptionOrNull()?.let { return no(400, "Pattern ${i + 1}: ${it.message}") } }
+    val layout = b.text("layout")?.uppercase()?.let { l ->
+        PlaylistFiles.NameLayout.entries.firstOrNull { it.name == l } ?: return no(400, "\"layout\" is one of ${PlaylistFiles.NameLayout.entries.joinToString(", ") { it.name }}.")
+    }
+    if (layout == PlaylistFiles.NameLayout.CUSTOM && (patterns ?: env.store.data.settings.fileNamePatterns).isEmpty()) return no(400, "CUSTOM needs at least one pattern.")
+    if (!onlyCheck) env.store.updateSettings { s -> s.copy(fileNameLayout = layout?.name ?: s.fileNameLayout, fileNamePatterns = patterns ?: s.fileNamePatterns) }
+    return Unit
+}
+
+/** PUT and PATCH /webhook, its address [url]. Null when it was refused, said through [error]. */
+internal fun Web.changeWebhook(url: String, b: JsonObject, onlyCheck: Boolean, error: (Int, String) -> Unit): Unit? {
+    fun no(code: Int, why: String): Unit? { error(code, why); return null }
+    if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return no(400, "The address starts with http:// or https://.")
+    internalAddressProblem(url)?.let { return no(403, it) }
+    val events = (b["events"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.toSet()
+    events?.firstOrNull { it !in Api.EVENTS }?.let { return no(400, "Unknown event $it: ${Api.EVENTS.joinToString(", ")}.") }
+    if (!onlyCheck) Api.setWebhook(env, url, b.text("secret"), events)
+    return Unit
 }

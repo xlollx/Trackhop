@@ -493,6 +493,7 @@ object ConfigBackup {
         discogsWantAlerts = current.discogsWantAlerts + incoming.discogsWantAlerts,
         vanishedHiddenSyncs = current.vanishedHiddenSyncs + incoming.vanishedHiddenSyncs,
         aiNotAi = (incoming.aiNotAi + current.aiNotAi).distinct(),
+        madeByFile = current.madeByFile + incoming.madeByFile,
         fileNamePatterns = (incoming.fileNamePatterns + current.fileNamePatterns).distinct(),
         hopbackLeftOut = (current.hopbackLeftOut + incoming.hopbackLeftOut).distinctBy { it.key },
         hopbackLibraries = (incoming.hopbackLibraries + current.hopbackLibraries).distinctBy { it.connector },

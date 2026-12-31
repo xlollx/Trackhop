@@ -39,6 +39,8 @@ dependencies {
     runtimeOnly project(':yandex')
     // Lyrics (Docker): the tags of the library's audio files (LGPL-2.1).
     implementation 'net.jthink:jaudiotagger:3.0.1'
+    // The set-up file of `trackhop apply` (YamlDoc.kt): YAML read with the line of every part (Apache-2.0).
+    implementation 'org.snakeyaml:snakeyaml-engine:2.10'
     // TikTok "original sound" recognition: MP3 decoding in plain Java (LGPL-2.1).
     implementation 'javazoom:jlayer:1.0.1'
     compileOnly("org.eclipse.platform:org.eclipse.swt.gtk.linux.x86_64:$swtVersion") { transitive = false }
