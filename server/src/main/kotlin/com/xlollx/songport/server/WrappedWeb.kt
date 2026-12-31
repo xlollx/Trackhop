@@ -501,7 +501,7 @@ internal object ServerWrapped {
 .hb-sec{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 6px}.hb-sec h3{margin:0;font-size:1em;color:var(--accent)}.hb-sec span{font-size:.85em;opacity:.7}
 .hb-periods{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 6px}
 .hb-periods label{flex:1;text-align:center;cursor:pointer}.hb-periods input{position:absolute;opacity:0;pointer-events:none}
-.hb-periods span{display:block;padding:9px 6px}.hb-periods input:checked+span{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.hb-periods span{display:block;padding:9px 6px;border-radius:999px}.hb-periods input:checked+span{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .hb-periods input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-3px}
 .hb-make.hb-libs .hb-periods{opacity:.5}
 .hb-row{display:flex;align-items:center;gap:14px;padding:8px 2px;cursor:pointer;font-weight:400}.hb-txt{flex:1;display:flex;flex-direction:column;min-width:0}
