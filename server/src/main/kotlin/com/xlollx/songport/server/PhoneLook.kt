@@ -115,7 +115,7 @@ internal object PhoneLook {
 
     /** What the <body> says of the page: one of the five places ("tab"), a page behind one ("in"), or one with nowhere to go yet ("bare"). */
     fun bodyClass(path: String, showNav: Boolean): String = when {
-        !showNav -> "bare"
+        !showNav -> if (path in DoorCss.PATHS) "bare door" else "bare"
         PLACES.any { it.href == "/$path" } -> "tab" + if (path == "settings") " about" else if (path.isEmpty() || path == "connectors") " adds" else ""
         else -> if (hasBar(path)) "in bar" else "in"
     }
@@ -271,7 +271,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .back:hover{background:none;color:inherit}
 §§ .back::before{content:"";position:absolute;left:12px;top:12px;width:24px;height:24px;background:currentColor;-webkit-mask:$ARROW center/24px no-repeat;mask:$ARROW center/24px no-repeat}
 §§ .back::after{display:none}
-§§ .mi{flex:none;width:24px;height:24px;display:block}
+§§ .mi{flex:none;width:24px;height:24px;display:block}§§ .fold .fi .mi{display:inline-block;width:20px;height:20px}
 §§ .acts{display:flex;align-items:center;flex:none;gap:8px;margin-inline-start:8px}
 §§ .acts form{margin:0;display:block}
 §§ .rb,§§ .acts .support>summary{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--disc);color:var(--disc-ink);box-shadow:none}
@@ -295,6 +295,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .pin>.secondary:not(.save){order:-1;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ring)}
 §§ .pin>.save{background:var(--btn-tex);color:var(--accent-ink);box-shadow:var(--btn-sh)}
 §§.typing .pin{position:static}
+@supports selector(:has(*)){§§ .ticking:has(li input:checked)>.actions{position:sticky;z-index:20;bottom:0;margin:0 -16px;padding:10px 16px calc(92px + env(safe-area-inset-bottom));background:var(--bg)}}
 §§ .bar .pin{position:static;padding-bottom:10px}
 §§ .link-note{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content}
 §§ .dash{grid-template-columns:minmax(0,1fr)}
@@ -426,6 +427,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .tabs a{flex:0 0 auto;flex-direction:column;height:48px;margin:0 6px;border-radius:16px}
 §§ .tabs a.on{min-width:0}§§ .tabs a>span,§§ .tabs a.on>span{max-width:100%;font-size:11px;line-height:14px}§§ .tabs a>span.long{font-size:8px}
 §§ .fab{left:calc(12px + env(safe-area-inset-left));top:8px;z-index:31;gap:0;width:56px;padding:0 16px;font-size:0;border-radius:16px}
+§§ .ticking>.actions{padding-bottom:10px!important}
 §§ body.in.bar{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 §§ .link-note{bottom:16px}
 §§.typing .tabs{visibility:visible}

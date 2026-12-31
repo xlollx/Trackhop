@@ -26,7 +26,7 @@ internal object FileUpdates {
     class Item(val playlistId: String, val read: FileUpdate.Read)
 
     /** [exists]: an import that found its name taken, so that a second playlist can be made of it instead. */
-    class Pending(val owner: String, val fileName: String, val items: List<Item>, val exists: Boolean, val at: Long = System.currentTimeMillis())
+    class Pending(val owner: String, val fileName: String, val items: List<Item>, val exists: Boolean, /** Of the watched folder: the file as it was read ([com.xlollx.songport.sync.FolderWatch.Question.mark]). */ val watched: String? = null, val at: Long = System.currentTimeMillis())
 
     private val pending = ConcurrentHashMap<String, Pending>()
     private val random = SecureRandom()
@@ -49,7 +49,7 @@ internal object FileUpdates {
 private const val PAGE = "/files/update"
 
 /** Why nothing was taken from [fileName] for [id], in the page's language. */
-private fun refusal(e: FileUpdate.Refused, fileName: String, id: String): String = when (e.why) {
+internal fun refusal(e: FileUpdate.Refused, fileName: String, id: String): String = when (e.why) {
     FileUpdate.Why.EMPTY -> tx("fileup_empty", fileName, id)
     FileUpdate.Why.CUT_SHORT -> tx("fileup_cut", fileName, id)
     FileUpdate.Why.UNREADABLE -> tx("fileup_unreadable", fileName, id)
@@ -63,7 +63,7 @@ private fun Web.updatable(ask: String): String? =
 
 /** The links of one row of the File playlists. */
 internal fun Web.fileUpdateLinks(id: String): String = if (LocalFilesProvider.isBackup(id)) "" else
-    """ · <a href="$PAGE?f=${q(id)}">${th("fileup_from")}</a>"""
+    """<a href="$PAGE?f=${q(id)}">${th("fileup_from")}</a>"""
 
 /** The one tap that takes the last update back; nothing where there is none. */
 internal fun Web.undoButton(id: String): String =
@@ -186,8 +186,9 @@ internal fun Web.fileUpdateGo(r: Web.Req) {
     if (r.form["action"] == "new") {
         if (!p.exists || !FileUpdates.drop(token)) return redirect(r.ex, gone)
         val made = p.items.map { LocalFilesProvider.importTracks(env, it.playlistId, it.read.tracks, it.read.videos) to it.read.tracks.size }
+        p.watched?.let { com.xlollx.songport.sync.FolderWatch.answered(env, p.fileName, it, made.single().first) }
         env.log("files", "imported ${p.fileName}: ${made.joinToString { "${it.first} (${it.second} tracks)" }}")
-        return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_added_tracks_2", made.joinToString(", ") { it.first }, made.sumOf { it.second }))}")
+        return redirect(r.ex, "/connectors/csv?ok=${q(made.sumOf { it.second }.let { n -> tp("web_added_tracks_2", n, made.joinToString(", ") { it.first }, n) })}")
     }
     val back = "$PAGE?t=${q(token)}"
     val ticked = p.items.withIndex().filter { r.form["u:${it.index}"] == "1" }
@@ -199,6 +200,7 @@ internal fun Web.fileUpdateGo(r: Web.Req) {
             val plan = LocalFilesProvider.planUpdate(env, item.playlistId, p.fileName, item.read)
             if (plan.version != r.form["v:$i"]) throw FileUpdate.Changed()
             LocalFilesProvider.update(env, plan)
+            p.watched?.let { com.xlollx.songport.sync.FolderWatch.answered(env, p.fileName, it, plan.playlistId) }
             if (!plan.nothingNew) done += plan
             env.log("files", "updated ${plan.playlistId} from ${p.fileName}: +${plan.added.size} -${plan.removed.size} =${plan.same}")
         } catch (e: FileUpdate.Changed) { problems += tx("fileup_changed", item.playlistId) } catch (e: FileUpdate.Refused) { problems += refusal(e, p.fileName, item.playlistId) } catch (e: java.io.IOException) {

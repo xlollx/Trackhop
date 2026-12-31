@@ -100,7 +100,7 @@ jobs:
         env:
           REGISTRY_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
           # The public half, as Trackhop has it (PluginRegistry.KEYS). A list signed with another key would be refused by every Trackhop.
-          REGISTRY_PUBLIC_KEY: oa+cvRqAV0bToaNAhpnTjxnErga1DcXZXoH3yBBi2EQ=
+          REGISTRY_PUBLIC_KEY: tuIh7hMExOiL9cw6TRBpCBp0IYZqDWRCYsIjJGfe/Ss=
         run: |
           set -euo pipefail
           umask 077

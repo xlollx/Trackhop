@@ -88,6 +88,8 @@ object PlaylistCheck {
     }
 
     private val locks = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+    /** The news this look finds, and takes back. */
+    private val SONGS = setOf(PlaylistNotices.Kind.SWAPPED, PlaylistNotices.Kind.GONE)
 
     private suspend fun looked(env: Env, services: List<MusicProvider>, all: Boolean, now: Long, onProgress: (MusicProvider, String) -> Unit): Result {
         val looked = services.map { p -> look(env, p, all, now) { onProgress(p, it) } }
@@ -120,7 +122,7 @@ object PlaylistCheck {
         }
         // A playlist that is there no more has nothing left to say.
         val there = targets.mapTo(HashSet()) { it.id }
-        PlaylistNotices.entries(env).filter { it.provider == p.id && it.kind != PlaylistNotices.Kind.WATCHED && it.playlistId !in there }.forEach { PlaylistNotices.remove(env, it.id) }
+        PlaylistNotices.entries(env).filter { it.provider == p.id && it.kind in SONGS && it.playlistId !in there }.forEach { PlaylistNotices.remove(env, it.id) }
 
         val due = targets.filter { it.trackCount != 0 && (if (all) lookedAt(env, p.id, it.id) < now else now - lookedAt(env, p.id, it.id) >= RECENT_MS) }.sortedBy { lookedAt(env, p.id, it.id) }
         var songs = 0

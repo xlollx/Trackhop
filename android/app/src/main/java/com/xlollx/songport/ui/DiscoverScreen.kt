@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -283,7 +284,7 @@ fun DiscoverScreen(
                 val wide = current in setOf(DiscoverCard.RELEASES, DiscoverCard.CONCERTS, DiscoverCard.SETLISTS, DiscoverCard.RECORDS, DiscoverCard.FOLLOWED)
                 DiscoverToolScaffold(current.identity, stringResource(current.descRes), maxWidth = if (wide) WindowLayout.WIDE_CONTENT else 840.dp) {
                     when (current) {
-                        DiscoverCard.WRAPPED -> WrappedPage(local, onGoToAccounts, newRequests = wrappedNew)
+                        DiscoverCard.WRAPPED -> WrappedPage(local, onGoToAccounts, newRequests = wrappedNew, onReview = onReview, onLifetime = { open = DiscoverCard.LIFETIME })
                         DiscoverCard.RELEASES -> ReleasesPage(local, onNewSync)
                         DiscoverCard.LINK -> UniversalLinkPage(local)
                         DiscoverCard.COMPAT -> CompatibilityCard(local, compareLinks) { name, tracks ->
@@ -299,7 +300,7 @@ fun DiscoverScreen(
                         DiscoverCard.SETLISTS -> SetlistsPage(local, onReview)
                         DiscoverCard.RECORDS -> RecordsPage(local)
                         DiscoverCard.FOLLOWED -> FollowedArtistsPage(local, followedSettings) { followedSettings = false }
-                        DiscoverCard.LIFETIME -> LifetimePage(local, onNewSync)
+                        DiscoverCard.LIFETIME -> { LifetimePage(local, onNewSync); ToolLink(DiscoverCard.WRAPPED, stringResource(R.string.lifetime_to_hopback)) { open = DiscoverCard.WRAPPED } }
                         DiscoverCard.MYRECORDS -> MyRecordsPage(local, onNewSync)
                         DiscoverCard.SONIC -> SonicPage(local, onNewSyncFromFile)
                     }
@@ -339,11 +340,13 @@ fun DiscoverScreen(
     // The height of each card's content: the two cards of a row are as tall as the taller one.
     val heights = remember { mutableStateMapOf<DiscoverCard, Int>() }
     val density = LocalDensity.current
+    // Two by two, one by one where large text leaves half a phone no room for a word.
+    val across = if (density.fontScale > 1.5f && LocalConfiguration.current.screenWidthDp < 600) 1 else 2
     val wholeRow: (LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
     val earlier = stringResource(R.string.discover_move_earlier)
     val later = stringResource(R.string.discover_move_later)
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2), state = listState, modifier = Modifier.fillMaxSize(),
+        columns = GridCells.Fixed(across), state = listState, modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 24.dp + LocalBottomBarInset.current),
         verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -359,7 +362,7 @@ fun DiscoverScreen(
                 // No AI at all: the card still opens, on Oli's verdict and the way to an AI (OliRoast).
                 val noAi = card.ai && ai == null
                 val disabledWhy = if (noAi) stringResource(R.string.discover_roast_no_ai_tap) else null
-                val partner = shown.getOrNull(if (i % 2 == 0) i + 1 else i - 1)
+                val partner = if (across == 1) null else shown.getOrNull(if (i % 2 == 0) i + 1 else i - 1)
                 val rowHeight = maxOf(heights[card] ?: 0, partner?.let { heights[it] } ?: 0)
                 val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "lift")
                 DiscoverTile(
@@ -452,9 +455,9 @@ private fun DiscoverTile(card: DiscoverCard, disabledWhy: String?, modifier: Mod
                 }
                 Spacer(Modifier.height(8.dp))
                 val alpha = if (enabled) 1f else 0.6f
-                Text(stringResource(card.titleRes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+                WholeWords(stringResource(card.titleRes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
                 Spacer(Modifier.height(3.dp))
-                Text(disabledWhy ?: stringResource(card.descRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
+                WholeWords(disabledWhy ?: stringResource(card.descRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
             }
             if (card.ai) StatusPill(stringResource(R.string.discover_ai_tag), Tone.Accent, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp))
         }

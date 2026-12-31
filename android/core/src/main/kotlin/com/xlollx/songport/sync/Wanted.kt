@@ -22,6 +22,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
@@ -248,10 +249,14 @@ object Wanted {
                 keys = allKeys + id,
                 isrcDerived = isrcFrom?.isrcDerived == true,
             )
-        }.sortedWith(compareBy({ sortKey(it.artistLine) }, { sortKey(it.title) }))
+        }.sortedByKeys { listOf(sortKey(it.artistLine), sortKey(it.title)) }
     }
 
     private fun sortKey(s: String) = Matcher.stripDiacritics(s).lowercase().removePrefix("the ")
+
+    /** Sorted by what [keys] says of each, asked once: a list of thousands compares tens of thousands of times, and each key is made with regexes. */
+    private fun <T> List<T>.sortedByKeys(keys: (T) -> List<String>): List<T> =
+        map { it to keys(it) }.sortedWith { a, b -> a.second.indices.firstNotNullOfOrNull { i -> a.second[i].compareTo(b.second[i]).takeIf { it != 0 } } ?: 0 }.map { it.first }
 
     /** The keys a track answers to: its ISRC, and its first artist with its title (versions kept apart: a live is not the studio take). */
     internal fun keysOf(t: Track): Set<String> {
@@ -273,7 +278,36 @@ object Wanted {
     fun albums(wants: List<Want>): List<Album> =
         wants.groupBy { Matcher.normalizeArtist(it.artists.firstOrNull().orEmpty()) to Matcher.normalizeTitle(it.album) }
             .map { (_, ws) -> Album(ws.first().artistLine, ws.firstOrNull { it.album.isNotBlank() }?.album.orEmpty(), ws) }
-            .sortedWith(compareBy({ sortKey(it.artist) }, { it.album.isEmpty() }, { sortKey(it.album) }))
+            .sortedByKeys { listOf(sortKey(it.artist), if (it.album.isEmpty()) "1" else "0", sortKey(it.album)) }
+
+    /** A song on the page: [syncs] are those its heading does not say; [since] is null where it is the heading's. */
+    data class Row(val want: Want, val syncs: List<From>, val since: LocalDate?)
+
+    /** A heading of the page and its songs: [sync], or in the view by album [album]. [since] is the day most of them were first missed. */
+    data class Section(val key: String, val sync: From?, val album: Album?, val since: LocalDate, val rows: List<Row>)
+
+    /**
+     * [wants] as the page shows them: each song once, under the first of the syncs that miss it (their order is
+     * [data]'s, what other devices sent last), or under [only] (a sync's id or name) when the page was opened from
+     * it; or by album, where a song names its syncs if the list has more than one.
+     */
+    fun sections(wants: List<Want>, data: StoreData, byAlbum: Boolean = false, only: String? = null, zone: ZoneId = ZoneId.systemDefault()): List<Section> {
+        fun day(w: Want) = Instant.ofEpochMilli(w.firstSeen).atZone(zone).toLocalDate()
+        fun section(key: String, sync: From?, album: Album?, ws: List<Want>, others: (Want) -> List<From>): Section {
+            val days = ws.map { day(it) }
+            val since = days.groupingBy { it }.eachCount().entries.sortedWith(compareBy({ -it.value }, { it.key })).first().key
+            return Section(key, sync, album, since, ws.mapIndexed { i, w -> Row(w, others(w), days[i].takeIf { it != since }) })
+        }
+        if (byAlbum) {
+            val several = wants.asSequence().flatMap { it.syncs }.map { it.syncId }.distinct().take(2).count() > 1
+            return albums(wants).map { a -> section("album:" + a.wants.first().id, null, a, a.wants) { if (several) it.syncs else emptyList() } }
+        }
+        val asked = only?.trim()?.takeIf { it.isNotEmpty() }?.let { s -> data.syncs.filter { it.id == s || it.name.equals(s, ignoreCase = true) }.map { it.id }.toSet() }.orEmpty()
+        fun home(w: Want) = w.syncs.firstOrNull { it.syncId in asked } ?: w.syncs.first()
+        val order = data.syncs.withIndex().associate { (i, j) -> j.id to i }
+        return wants.groupBy { home(it).syncId }.entries.sortedBy { order[it.key] ?: Int.MAX_VALUE }
+            .map { (id, ws) -> section("sync:$id", home(ws.first()), null, ws) { w -> w.syncs.filter { it.syncId != id } } }
+    }
 
     /**
      * "Save as File playlist" (issue #73): a new playlist of the File service named [name] (a name
@@ -327,7 +361,7 @@ object Wanted {
             val wanted = ids.toSet()
             val marks = d.wanted.toMutableMap()
             changed = 0
-            for (w in collect(d, { null })) {
+            for (w in collect(d, { null }, offToo = true)) {
                 if (w.id !in wanted || w.got == got) continue
                 w.keys.forEach { marks.remove(it) }
                 marks[w.id] = WantedMark(w.firstSeen, got)

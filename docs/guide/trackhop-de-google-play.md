@@ -14,7 +14,7 @@ Trackhop de Google Play usa solo las interfaces oficiales de los servicios. Algu
 
 ## Antes de empezar
 
-El acceso rápido usa las mismas interfaces web que los reproductores de los servicios, no sus API oficiales. Eso va contra las condiciones de uso de esos servicios, puede dejar de funcionar cuando un servicio cambie algo y, en el peor de los casos, un servicio podría limitar la cuenta con la que entras. La contraseña solo la escribes en la página del servicio y nunca se guarda. Más detalles: [Connector plugins](/plugins) (en inglés).
+El acceso rápido usa las mismas interfaces web que los reproductores de los servicios, no sus API oficiales. Eso va contra las condiciones de uso de esos servicios, puede dejar de funcionar cuando un servicio cambie algo y, en el peor de los casos, un servicio podría limitar la cuenta con la que entras. La contraseña solo la escribes en la página del servicio y nunca se guarda. Más detalles: [Connector plugins](/plugin-interface) (en inglés).
 
 ## 1. Descarga
 

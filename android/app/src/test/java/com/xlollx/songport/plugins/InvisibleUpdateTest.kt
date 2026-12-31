@@ -309,25 +309,35 @@ class InvisibleUpdateTest {
     }
 
     @Test fun startingWritesAndAsksNothingForPlugins() {
-        assertEquals("the registry's key is in this build, and nothing uses it", 1, PluginRegistry.keys().size)
-        assertFalse(PluginsSwitch.shown)
+        assertTrue("the registry's key is in this build, and nothing uses it", PluginRegistry.keys().isNotEmpty())
         install(Age.CURRENT)
         val asked = java.util.Collections.synchronizedList(ArrayList<String>())
         val before = com.xlollx.songport.net.Http.onRequest
         com.xlollx.songport.net.Http.onRequest = { asked += it; throw java.io.IOException("no network in this test") }
         try {
             assertNothingChanged(start())
-            com.xlollx.songport.sync.Scheduler.applyPluginList(ctx) // Without a WorkManager here: asking it for anything would throw.
+            // Without a WorkManager here: asking it for anything would throw. With plugins on and none added there is no work to start either.
+            if (PluginsSwitch.shown) assertEquals(false, com.xlollx.songport.sync.Scheduler.pluginListWanted(ctx))
+            else com.xlollx.songport.sync.Scheduler.applyPluginList(ctx)
         } finally { com.xlollx.songport.net.Http.onRequest = before }
         assertEquals("asked over the network", emptyList<String>(), asked.toList())
         assertFalse(File(ctx.filesDir, "plugin-registry").exists())
         assertFalse(File(ctx.filesDir, "plugins").exists())
         assertTrue("no source from a plugin", Providers.pluginSourcesOffered().isEmpty())
-        assertNull(Providers.byId("plugin.org.example.music"))
+        // Off, no id is a plugin's; on, one that is not here is still named to a sync that has it, and gives nothing.
+        if (!PluginsSwitch.shown) assertNull(Providers.byId("plugin.org.example.music"))
+        else assertTrue(AppPlugins.store(ctx).all().isEmpty())
     }
 
-    /** "Report a problem" is not there today, whatever a file says is installed: no button, no question to anybody, nothing written. */
+    /** While plugins are off (the store builds: always) "Report a problem" is not there, whatever a file says is installed: no button, no question to anybody, nothing written. */
     @Test fun reportAProblemIsNowhere() {
+        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
+        force.set(null, false)
+        try { nowhere() } finally { force.set(null, null) }
+        assertTrue(ctx.filesDir.walk().none { it.name.contains("community") })
+    }
+
+    private fun nowhere() {
         val installed = File(ctx.filesDir, "plugins/installed.json").also { it.parentFile!!.mkdirs() }
         installed.writeText("""{"plugins":[{"id":"org.trackhop.community","enabled":true}]}""")
         start()
@@ -338,12 +348,6 @@ class InvisibleUpdateTest {
         runBlocking { community.refreshStatus() }
         assertFalse(community.open)
         assertTrue(community.sent().isEmpty())
-        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
-        try {
-            force.set(null, true)
-            assertFalse("even with plugins on: there is no database to send to", Community.offered)
-        } finally { force.set(null, null) }
-        assertTrue(ctx.filesDir.walk().none { it.name.contains("community") })
     }
 
     /** A backup with web plugins, brought in once they are on: they wait for their sheet, and the Bridge's accounts and syncs are as they were. */

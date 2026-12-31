@@ -31,6 +31,8 @@ class SongportApp : Application() {
         com.xlollx.songport.Features.build = BuildConfig.V2
         // Apple Music removals by writing the whole list (undocumented): GitHub and F-Droid only, not the stores' builds.
         com.xlollx.songport.providers.AppleMusicProvider.fullListWrites = !BuildConfig.STORE_BUILD
+        // Web plugins: not in the stores' builds, whose list has none yet.
+        com.xlollx.songport.plugins.PluginsSwitch.storeBuild = BuildConfig.STORE_BUILD
         com.xlollx.songport.Features.preview = { com.xlollx.songport.data.Store.get(this).data.settings.preview2 }
         // The engine's platform: build-time credentials, resource names, and the connectors this build offers.
         com.xlollx.songport.platform.BuildDefaults.values = com.xlollx.songport.platform.AndroidEnv.buildDefaults()
@@ -47,6 +49,8 @@ class SongportApp : Application() {
         com.xlollx.songport.notify.Notify.secretsInVault = true
         // News about the user's playlists, whoever finds it: the day's notice sees to it (from the thread that found it).
         com.xlollx.songport.sync.PlaylistNotices.onPut = { com.xlollx.songport.sync.PlaylistNoticesWorker.apply(this) }
+        // Songs that do not play, kept or taken out: the weekly look is there for them too.
+        com.xlollx.songport.sync.PlaysAgain.onKept = { runCatching { com.xlollx.songport.sync.Scheduler.applyUnplayable(this) } }
         // Gemini Nano, where the phone has it: an AI without a key for the Roast and the generator.
         com.xlollx.songport.ai.NanoAi.init()
         // TikTok's pages: read here by the full build; on Google Play only through a connector plugin (BuiltIn.onAppStart).
@@ -99,6 +103,8 @@ class SongportApp : Application() {
                 "collections" to { com.xlollx.songport.ui.CollectionUi.recover(this) },
                 // Riallinea i lavori periodici alla configurazione salvata (idempotente).
                 "schedules" to { Scheduler.applyAll(this, atStart = true) },
+                // Scheduled runs that Android starts long after their time: the Syncs page says it (LateRunsCard).
+                "late syncs" to { com.xlollx.songport.sync.LateWatch.start(this) },
                 // "Missing on my server" saved or sent elsewhere follows the syncs turned off and on.
                 "missing list" to {
                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {

@@ -146,6 +146,10 @@ data class Track(
     }
 }
 
+/** A folder of playlists on a service (a folder of a DJ library file, too): its own id there, and its name. */
+@Serializable
+data class PlaylistFolder(val id: String, val name: String)
+
 @Serializable
 data class Playlist(
     val id: String,
@@ -157,6 +161,14 @@ data class Playlist(
     val imageUrl: String? = null,
     /** Public (on the profile, findable) or private; null when the service does not say in its listing. */
     val isPublic: Boolean? = null,
+    /** Not public, but whoever has its address opens it ("unlisted"), where the service says so. */
+    val byLink: Boolean = false,
+    /**
+     * The folders it sits in, the outermost first; empty at the top of the library, and wherever nobody asked:
+     * a listing never fills it, [com.xlollx.songport.sync.PlaylistFolders.inFolders] does for the pages that show folders.
+     */
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val folders: List<PlaylistFolder> = emptyList(),
 )
 
 @Serializable
@@ -172,6 +184,12 @@ data class PlaylistRef(
     val playlistName: String = "",
     /** The pasted link this source came from: the editor then shows "From link" rather than the service. */
     val link: String? = null,
+    /**
+     * Of a target still to be made: the names of the folders to make it in, the outermost first, where the
+     * service can ([com.xlollx.songport.providers.MusicProvider.makesFolders]). Only read when it is made.
+     */
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val folders: List<String> = emptyList(),
 )
 
 /** A sync's own choice for a filter that Settings also holds (the blocklist, "Skip known AI artists"): follow Settings, or always, or never. */
@@ -435,7 +453,11 @@ data class MatchPolicy(
 
 /** Un abbinamento trovato con punteggio basso: giusto probabilmente, ma da far confermare. */
 @Serializable
-data class MatchReview(val source: Track, val chosen: Track, val score: Double)
+data class MatchReview(
+    val source: Track, val chosen: Track, val score: Double,
+    /** The song is several tracks there ([com.xlollx.songport.sync.SongParts]): all of them, in order, with a blank id for one its server no longer has. Empty for one track. */
+    val parts: List<Track> = emptyList(),
+)
 
 /**
  * A song a run left out because the person had ignored it ([SyncReport.ignored]): its name, and the [service] whose
@@ -674,7 +696,12 @@ data class SyncPlan(
     val keptOut: List<KeptOutSong> = emptyList(),
     /** The search stopped on a quota of the day ([SyncReport.dailyStop]). */
     val dailyStop: DailyStop? = null,
+    /** The songs of which this run adds several tracks that are one song together ([com.xlollx.songport.sync.SongParts]): all of them go in, or none stays. */
+    val whole: List<WholeSong> = emptyList(),
 )
+
+/** A song of the [source] and the target's [tracks] that together are it, the ones this run adds. */
+data class WholeSong(val source: Track, val tracks: List<String>)
 
 /**
  * What one run of a half of a two-way pair with removals hands to its end, where the pair's common
@@ -705,6 +732,10 @@ data class TwoWayPlan(
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
     /** For the state ([com.xlollx.songport.data.PairState.lost]). */
     val lost: Map<String, Map<String, Boolean>> = emptyMap(),
+    /** The links that [present] and [adding] have no room for: the further tracks of a song that is several there ([com.xlollx.songport.sync.SongParts]). */
+    val parts: List<Pair<String, String>> = emptyList(),
+    /** For the state ([com.xlollx.songport.data.PairState.partsTold]). */
+    val partsTold: Set<String> = emptySet(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

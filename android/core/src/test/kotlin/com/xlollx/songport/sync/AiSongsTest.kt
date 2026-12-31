@@ -1,0 +1,331 @@
+package com.xlollx.songport.sync
+
+import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.sync.AiSongs.Why
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import java.util.Locale
+
+/** The tool "AI-made songs": whose song it is, what the numbers count, the look that goes on where it was, and what is done to the songs. */
+class AiSongsTest {
+    private val env = ContractEnv()
+    private val list = AiArtists.parse(
+        """{"updated":"2026-12-01","sources":[],"artists":[
+          {"spotify":"id1","name":"Velvet Echoes","src":["cennoxx"]},
+          {"spotify":"id2","name":"Nox","src":["cennoxx"]},
+          {"spotify":"id3","name":"Twin Name","src":["cennoxx"]},
+          {"spotify":"id4","name":"twin name!","src":["loved"]},
+          {"spotify":"id5","name":"Northlight","src":["cennoxx"]}]}""",
+    )!!
+
+    @Before fun noPause() { shrinkRereadMs = 0 }
+    @After fun pause() { shrinkRereadMs = 3_000 }
+
+    private fun t(id: String, vararg artists: String, ids: List<String> = emptyList(), title: String = "Song $id") = Track(id, title, artists.toList(), artistIds = ids)
+    private fun why(vararg artists: String, ids: List<String> = emptyList(), title: String = "Song") = AiSongs.judge(t("1", *artists, ids = ids, title = title), list)?.why
+
+    // ---------------------------------------------------------------- whose song is it
+
+    @Test fun theIdOfTheMainArtistDecides() {
+        assertEquals(Why.ID, why("Velvet Echoes", ids = listOf("id1")))
+        // Listed under a name it no longer has, or one too short to go by.
+        assertEquals(Why.ID, why("New Name", ids = listOf("id1")))
+        assertEquals(Why.ID, why("Nox", ids = listOf("id2")))
+    }
+
+    @Test fun anotherArtistOfTheSameNameIsNotTheOneListed() {
+        assertNull(why("Velvet Echoes", ids = listOf("somebody")))
+        assertNull(why("Northlight", ids = listOf("somebody")))
+    }
+
+    @Test fun withoutAnIdTheExactNameDecides() {
+        assertEquals(Why.NAME, why("Velvet Echoes"))
+        assertEquals(Why.NAME, why("the velvet  ECHOES"))
+        for (other in listOf("Velvet Echo", "Velvet Echoes Tribute", "Velvet", "Echoes", "Velvet Echoes Orchestra")) assertNull(other, why(other))
+    }
+
+    @Test fun aNameThatCouldBeAnybodysIsNotCounted() {
+        assertNull("too short", why("Nox"))
+        assertNull("two artists of the list have it", why("Twin Name"))
+        assertEquals("one word", Why.SAME_NAME, why("Northlight"))
+        assertFalse(Why.SAME_NAME.counted)
+    }
+
+    @Test fun aGuestDoesNotMakeTheSongTheirs() {
+        assertEquals(Why.GUEST, why("Real Singer", "Velvet Echoes"))
+        assertEquals(Why.GUEST, why("Real Singer", "Velvet Echoes", ids = listOf("r", "id1")))
+        assertEquals(Why.GUEST, why("Real Singer", title = "Song (feat. Velvet Echoes)"))
+        assertEquals(Why.GUEST, why("Real Singer feat. Velvet Echoes"))
+        assertNull("a guest by a name of one word says nothing", why("Real Singer", "Northlight"))
+        // The main one listed, with real guests: theirs.
+        assertEquals(Why.NAME, why("Velvet Echoes", "Real Singer"))
+        assertEquals(Why.NAME, why("Velvet Echoes, Real Singer"))
+        assertEquals(Why.ID, why("Velvet Echoes", "Real Singer", ids = listOf("id1", "r")))
+        assertFalse(Why.GUEST.counted)
+    }
+
+    @Test fun fewerIdsThanArtistsAreToldByTheName() {
+        assertEquals(Why.GUEST, why("Real Singer", "Velvet Echoes", ids = listOf("id1")))
+        assertEquals(Why.ID, why("Velvet Echoes", "Real Singer", ids = listOf("id1")))
+    }
+
+    @Test fun aSongWithNoArtistIsNobodys() {
+        assertNull(why())
+        assertNull(why(""))
+        assertNull(AiSongs.judge(t("1", "Real Singer", title = "Velvet Echoes"), list))
+    }
+
+    // ---------------------------------------------------------------- the numbers
+
+    @Test fun thePercentageIsNeverMoreThanItIs() {
+        fun p(a: Int, b: Int, l: Locale = Locale.ENGLISH) = AiSongs.percent(a, b, l)
+        assertEquals("2%", p(14, 700))
+        assertEquals("0%", p(0, 700))
+        assertEquals("0%", p(0, 0))
+        assertEquals("66%", p(2, 3))
+        assertEquals("100%", p(3, 3))
+        assertEquals("99%", p(999, 1000))
+        assertEquals("1.4%", p(149, 10_000))
+        assertEquals("0.02%", p(1, 5000))
+        assertEquals("0.002%", p(1, 50_000))
+        assertEquals("1,4\u00a0%", p(149, 10_000, Locale.GERMANY))
+    }
+
+    private open class Service : MemoryService("mem") {
+        val reads = ArrayList<String>()
+        var broken = emptySet<String>()
+        var onRead: (String) -> Unit = {}
+        override val canReorder: Boolean get() = true
+        override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) { lists[playlistId] = ordered.toMutableList() }
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+            reads += playlistId; onRead(playlistId)
+            if (playlistId in broken) throw ProviderException("not now")
+            return super.tracks(ctx, playlistId)
+        }
+    }
+
+    private fun service() = Service().apply {
+        lists["A"] = mutableListOf(t("a1", "Real Singer"), t("ai1", "Velvet Echoes"), t("a2", "Someone"), t("ai1", "Velvet Echoes"), t("g1", "Someone", "Velvet Echoes"))
+        lists["B"] = mutableListOf(t("ai1", "Velvet Echoes"), t("ai2", "Velvet Echoes"), t("n1", "Northlight"), t("b1", "Someone"))
+        lists["C"] = mutableListOf(t("c1", "Someone"))
+    }
+
+    private fun MusicProvider.look(playlist: String? = null, anew: Boolean = false) = runBlocking { AiSongs.look(env, this@look, playlist, anew, list) }
+    private fun Service.ids(id: String) = lists[id]!!.map { it.id }
+
+    @Test fun aSongIsCountedOnceInHoweverManyPlaylists() {
+        val r = service().look()
+        assertEquals(8, r.songs)
+        assertEquals("the two by the artist listed; not the guest, not the one with the same name", 2, r.counted(emptySet()))
+        assertEquals(listOf("A", "B"), r.found(emptySet()).map { it.id })
+        assertEquals(listOf("ai1", "g1"), r.found(emptySet())[0].found.map { it.track.id })
+        assertEquals("3 songs of C are none", 3, r.parts.size)
+        assertTrue(r.ended > 0)
+        assertEquals("2026-12-01", r.list)
+    }
+
+    @Test fun onePlaylistOnly() {
+        val s = service()
+        val r = s.look("B")
+        assertEquals(listOf("B"), s.reads)
+        assertEquals(1, r.lists)
+        assertEquals(4, r.songs)
+        try { s.look("nope"); fail() } catch (e: ProviderException) { assertEquals("ai_songs_no_playlist", e.message) }
+    }
+
+    @Test fun notAiIsForGoodAndCanBeTakenBack() {
+        val s = service(); val r = s.look()
+        AiSongs.notAi(env.store, listOf("Velvet Echoes"))
+        val notAi = env.store.data.settings.aiNotAi.toSet()
+        assertEquals(0, r.counted(notAi))
+        assertEquals(listOf("n1"), r.found(notAi).flatMap { p -> p.found.map { it.track.id } })
+        assertEquals("a new look too", 0, s.look(anew = true).counted(notAi))
+        AiSongs.aiAfterAll(env.store, listOf("Velvet Echoes"))
+        assertEquals(2, r.counted(env.store.data.settings.aiNotAi.toSet()))
+    }
+
+    // ---------------------------------------------------------------- goes on where it was
+
+    @Test fun stoppedItGoesOnWhereItWas() {
+        val s = service()
+        s.onRead = { if (it == "C") throw CancellationException("stop") }
+        try { s.look(); fail() } catch (e: CancellationException) { }
+        val half = AiSongs.last(env, s)!!
+        assertEquals(0L, half.ended)
+        assertEquals("what was read is shown", 2, half.counted(emptySet()))
+        s.reads.clear(); s.onRead = {}
+        val r = s.look()
+        assertEquals("only what was left", listOf("C"), s.reads)
+        assertEquals(8, r.songs)
+        assertTrue(r.ended > 0)
+        s.reads.clear(); s.look()
+        assertEquals("ended, it begins anew", listOf("A", "B", "C"), s.reads)
+    }
+
+    @Test fun anotherChoiceOrStartAgainBeginsAnew() {
+        val s = service()
+        s.onRead = { if (it == "B") throw CancellationException("stop") }
+        fun half() = try { s.look(); fail() } catch (e: CancellationException) { }
+        half(); s.reads.clear(); s.onRead = {}
+        s.look(anew = true)
+        assertEquals(listOf("A", "B", "C"), s.reads)
+        s.onRead = { if (it == "B") throw CancellationException("stop") }
+        half(); s.onRead = {}
+        assertEquals(1, s.look("A").lists)
+        assertEquals(1, AiSongs.last(env, s)!!.parts.size)
+    }
+
+    @Test fun aPlaylistNotReadIsSaidAndTheOthersGoOn() {
+        val s = service().apply { broken = setOf("A") }
+        val r = s.look()
+        assertEquals(listOf("A"), r.notRead.map { it.name })
+        assertEquals(listOf("B", "C"), r.parts.map { it.id })
+        assertTrue(r.ended > 0)
+    }
+
+    @Test fun aServiceOutOfReachIsNotAskedForEveryPlaylist() {
+        val s = Service().apply { for (i in 1..9) lists["P$i"] = mutableListOf(t("x$i", "Velvet Echoes")); broken = (3..9).map { "P$it" }.toSet() }
+        val r = s.look()
+        assertEquals(listOf("P1", "P2", "P3", "P4", "P5"), s.reads)
+        assertEquals("not now", r.stopped)
+        assertEquals(0L, r.ended)
+        s.broken = emptySet(); s.reads.clear()
+        val whole = s.look()
+        assertEquals("goes on from the first not read", (3..9).map { "P$it" }, s.reads)
+        assertEquals((1..9).map { "P$it" }, whole.parts.map { it.id })
+        assertEquals(emptyList<AiSongs.NotRead>(), whole.notRead)
+    }
+
+    @Test fun theLookWritesNothing() {
+        val s = service(); val before = s.lists.mapValues { it.value.toList() }
+        s.look()
+        assertEquals(before, s.lists.mapValues { it.value.toList() })
+        assertTrue(env.store.data.settings.blocklist.isEmpty())
+    }
+
+    // ---------------------------------------------------------------- what is done to the songs
+
+    private fun Service.out(picks: Map<String, Set<String>>, to: AiSongs.Target? = null) = runBlocking { AiSongs.takeOut(env, this@out, picks, to) }
+    private fun Service.undo() = runBlocking { AiSongs.undo(env, this@undo) }
+
+    @Test fun removedEveryCopyGoesAndTheUndoPutsThemWhereTheyWere() {
+        val s = service(); s.look()
+        val r = s.out(mapOf("A" to setOf("ai1"), "B" to setOf("ai2")))
+        assertEquals(2, r.done); assertEquals(0, r.left)
+        assertEquals(listOf("a1", "a2", "g1"), s.ids("A"))
+        assertEquals(listOf("ai1", "n1", "b1"), s.ids("B"))
+        val now = AiSongs.last(env, s)!!
+        assertEquals("still one, in B", 1, now.counted(emptySet()))
+        assertEquals(7, now.songs)
+        assertEquals(2, now.change!!.songs)
+        assertEquals(2, s.undo())
+        assertEquals(listOf("a1", "ai1", "a2", "ai1", "g1"), s.ids("A"))
+        assertEquals(listOf("ai1", "ai2", "n1", "b1"), s.ids("B"))
+        assertEquals(2, AiSongs.last(env, s)!!.counted(emptySet()))
+        assertNull(AiSongs.last(env, s)!!.change)
+        assertEquals("once", 0, s.undo())
+        assertEquals(5, s.ids("A").size)
+    }
+
+    @Test fun onlyWhatWasFoundCanBeTakenOut() {
+        val s = service(); s.look()
+        assertEquals(0, s.out(mapOf("A" to setOf("a1", "a2"), "nope" to setOf("ai1"))).done)
+        assertEquals(5, s.ids("A").size)
+    }
+
+    @Test fun theOtherToolsUndoIsLeftAlone() {
+        val s = service(); s.look()
+        runBlocking { LibraryTools.applyUnplayable(env, s, Playlist("A", "A"), emptyList(), listOf(com.xlollx.songport.model.UnplayableEntry(s.lists["A"]!![0], 0))) }
+        val fix = LibraryTools.lastUnplayableFix(env, s, "A")
+        s.out(mapOf("A" to setOf("ai1")))
+        assertEquals(fix, LibraryTools.lastUnplayableFix(env, s, "A"))
+        s.undo()
+        assertEquals(fix, LibraryTools.lastUnplayableFix(env, s, "A"))
+    }
+
+    @Test fun aSongTakenOutHereIsNotOneThatStoppedPlaying() {
+        val s = service(); s.look()
+        s.out(mapOf("A" to setOf("ai1")))
+        assertEquals("nothing to ask about later", emptyList<PlaysAgain.Song>(), PlaysAgain.songs(env))
+        assertNull("nor for a sync to hold back", PlaysAgain.takenOut(env, s.id, "A"))
+        s.undo()
+        assertEquals(emptyList<PlaysAgain.Song>(), PlaysAgain.songs(env))
+    }
+
+    @Test fun movedToANewPlaylistAndBack() {
+        val s = service(); s.look()
+        val r = s.out(mapOf("A" to setOf("ai1"), "B" to setOf("ai1", "ai2")), AiSongs.Target.New("To hear again"))
+        assertEquals(3, r.done); assertEquals(2, r.added)
+        val to = r.to!!.id
+        assertEquals("each once", listOf("ai1", "ai2"), s.ids(to))
+        assertEquals(listOf("a1", "a2", "g1"), s.ids("A"))
+        assertEquals(listOf("n1", "b1"), s.ids("B"))
+        assertEquals(3, s.undo())
+        assertEquals(listOf("a1", "ai1", "a2", "ai1", "g1"), s.ids("A"))
+        assertEquals(listOf("ai1", "ai2", "n1", "b1"), s.ids("B"))
+        assertEquals("made for them: empty, and still there", emptyList<String>(), s.ids(to))
+    }
+
+    @Test fun movedToOneThatHasItAlreadyTheUndoLeavesItThere() {
+        val s = service(); s.look()
+        val r = s.out(mapOf("A" to setOf("ai1"), "B" to setOf("ai1", "ai2")), AiSongs.Target.Existing(Playlist("B", "B")))
+        assertEquals("those of B itself stay", 1, r.done)
+        assertEquals(0, r.added)
+        assertEquals(listOf("ai1", "ai2", "n1", "b1"), s.ids("B"))
+        assertEquals(listOf("a1", "a2", "g1"), s.ids("A"))
+        s.undo()
+        assertEquals(listOf("ai1", "ai2", "n1", "b1"), s.ids("B"))
+        assertEquals(5, s.ids("A").size)
+    }
+
+    @Test fun aSongThatDidNotGetThereStaysWhereItWas() {
+        val s = object : Service() {
+            override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+                if (tracks.any { it.id == "ai2" }) throw com.xlollx.songport.model.TracksRefused(mapOf("ai2" to "no such song")).also { super.addTracks(ctx, playlistId, tracks.filter { it.id != "ai2" }) }
+                super.addTracks(ctx, playlistId, tracks)
+            }
+        }.apply { lists.putAll(service().lists) }
+        s.look()
+        val r = s.out(mapOf("B" to setOf("ai1", "ai2")), AiSongs.Target.Existing(Playlist("C", "C")))
+        assertEquals(1, r.done); assertEquals(1, r.left)
+        assertEquals(listOf("ai2", "n1", "b1"), s.ids("B"))
+        assertEquals(listOf("c1", "ai1"), s.ids("C"))
+    }
+
+    @Test fun goneAlreadyIsNotPutBack() {
+        val s = service(); s.look()
+        s.lists["A"]!!.removeAll { it.id == "ai1" }
+        val r = s.out(mapOf("A" to setOf("ai1")))
+        assertEquals(0, r.done); assertEquals(0, r.left)
+        assertEquals(listOf("g1"), AiSongs.last(env, s)!!.parts[0].found.map { it.track.id })
+        assertEquals(0, s.undo())
+        assertEquals(3, s.ids("A").size)
+    }
+
+    @Test fun blockingAnArtistIsOnceAndUndoable() {
+        val s = service(); val r = s.look()
+        val songs = r.found(emptySet()).flatMap { it.found }.filter { it.why.counted }
+        val new = AiSongs.block(env.store, songs.map(AiSongs::artist))
+        assertEquals(listOf("Velvet Echoes"), new.map { it.toString() })
+        assertTrue(Blocklist.checker(env.store.data.settings).blocks(t("x", "Velvet Echoes")))
+        assertEquals(emptyList<Blocklist.Entry>(), AiSongs.block(env.store, songs.map(AiSongs::artist)))
+    }
+
+    @Test fun theArtistIsNamedAsThePersonKnowsThem() {
+        assertEquals("New Name", AiSongs.artist(AiSongs.judge(t("1", "New Name", ids = listOf("id1")), list)!!))
+        assertEquals("Velvet Echoes", AiSongs.artist(AiSongs.judge(t("1", "Real Singer", "Velvet Echoes"), list)!!))
+    }
+}

@@ -40,6 +40,7 @@ object SharedProvider : MusicProvider {
     override suspend fun playlists(ctx: Env): List<Playlist> = ctx.store.data.groups.map { Playlist(it.id, it.name) }
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, group(ctx, playlistId).name)
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = SharedGroups.listing(ctx, group(ctx, playlistId))
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>): Map<String, Long> = SharedGroups.likeDates(ctx, playlistId)
 
     /** Only the group a sync writes to knows which one is meant: the track is answered as a group track of each. */
     override suspend fun search(ctx: Env, track: Track): List<Track> {

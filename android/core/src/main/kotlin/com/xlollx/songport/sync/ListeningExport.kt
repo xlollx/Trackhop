@@ -375,6 +375,8 @@ object ListeningExport {
 
         private val artists = HashMap<String, A>()
         private val tracks = HashMap<String, T>()
+        /** A title's name as compared, worked out once: an export repeats its songs hundreds of times. */
+        private val names = HashMap<String, String>()
         private val years = java.util.TreeMap<Int, Y>()
         private val sources = LinkedHashSet<Source>()
         private val clockMs = LongArray(24)
@@ -388,7 +390,10 @@ object ListeningExport {
         fun add(p: Play) {
             if (p.ms in 1 until MIN_MS) return
             val ak = Matcher.normalizeArtist(p.artist).ifEmpty { p.artist.lowercase() }
-            val tk = ak + "|" + Matcher.normalizeTitle(p.title).ifEmpty { p.title.lowercase() }
+            // The same song on its single and its album is one row; a live take, a remix or an acoustic one its own.
+            val tk = ak + "|" + names.getOrPut(p.title + "\n" + p.album) {
+                Matcher.normalizeTitle(p.title).ifEmpty { p.title.lowercase() } + "|" + OneSong.version(p.title, p.album).sorted().joinToString(",")
+            }
             plays++; ms += p.ms; if (p.ms == 0L) untimed++
             sources += p.source
             if (ak.isNotEmpty()) artists.getOrPut(ak) { A(p.artist) }.let { it.ms += p.ms; it.plays++ }

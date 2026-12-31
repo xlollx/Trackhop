@@ -8,7 +8,9 @@ description: Open these songs on your own music service.
 ---
 <!-- The universal link's page. The playlist or track travels in the address's fragment (after "#"),
      which the browser never sends to any server: this page only decodes it, here, and lists it with
-     links that search each song on the visitor's service. The format's reader is assets/tools/open.js
+     links that search each song on the visitor's service. When the link also says where the same playlist
+     is on other services (a service and an id: the address is made in open.js, from its own list), those
+     come first. The format's reader is assets/tools/open.js
      (tested with assets/tools/open.test.mjs), its writer android/core/.../UniversalLink.kt.
      No external scripts, no cookies, nothing stored but the visitor's chosen service and theme (localStorage). -->
 <style>
@@ -17,7 +19,7 @@ description: Open these songs on your own music service.
 .pick:hover,.cell:hover{border-color:var(--ink-3)}
 .pick .lab{flex:1;min-width:0;display:block}
 .pick .lab small{display:block;color:var(--ink-2);font-size:12px;line-height:16px}
-.pick .lab b{display:block;font-size:17px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .lab b{display:block;font-size:17px;line-height:24px;font-weight:600;overflow-wrap:anywhere}
 .pick svg{flex:none;color:var(--ink-2);transition:transform .15s}
 .pick[aria-expanded=true] svg{transform:rotate(180deg)}
 .mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-ctl);color:#fff;font-weight:700;font-size:14px;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
@@ -41,8 +43,19 @@ description: Open these songs on your own music service.
 .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t span{display:block;color:var(--ink-2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .single .t span{white-space:normal;font-size:16px}
+/* The button goes under the name where there is no room beside it (large text); the names then take the lines they need. */
+.songs .row{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.songs .t{flex:1 1 8em}
 a.go{flex:none;text-decoration:none;background:var(--surface-2);color:var(--ink);border-radius:var(--r-ctl);padding:8px 14px;font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
 a.go:hover{background:var(--line)}
+@media(max-width:18em){.songs .t b,.songs .t span{white-space:normal;overflow-wrap:anywhere}.songs li{align-items:flex-start}}
+.shared h2{margin:20px 2px 8px;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.twins{display:grid;gap:8px}
+.twin{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--ink);font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+.twin:hover{border-color:var(--ink-3)}
+@media(min-width:600px){.twins{grid-template-columns:1fr 1fr}}
+.mk svg,.pick .mk svg{width:22px;height:22px;fill:currentColor;color:#fff;transform:none}
+@media(max-width:18em){.pick,.twin{gap:8px;padding:8px}.pick svg{width:16px}.songs li{gap:8px}.songs .n{min-width:0}}
 </style>
 <div class="hero"><div class="wrap"><p class="kicker" id="kicker">Trackhop</p><h1 id="title">…</h1><p class="sub" id="sub"></p></div></div>
 <div class="wrap" id="app">
@@ -85,74 +98,86 @@ a.go:hover{background:var(--line)}
     ["jamendo", "Jamendo", "https://www.jamendo.com/search?q={q}", "#4a4f58", "J"],
     ["lastfm", "Last.fm", "https://www.last.fm/search?q={q}", "#b5182a", "fm"]
   ];
+  // The services' marks (Simple Icons, CC0; the ones the app and the server draw, ServiceMarks.kt). The others keep their letters.
+  var MARKS = {
+    spotify: "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z",
+    apple: "M23.994 6.124a9.23 9.23 0 0 0 -.24 -2.19c-.317 -1.31 -1.062 -2.31 -2.18 -3.043a5.022 5.022 0 0 0 -1.877 -.726 10.496 10.496 0 0 0 -1.564 -.15c-.04 -.003 -.083 -.01 -.124 -.013H5.986c-.152 .01 -.303 .017 -.455 .026 -.747 .043 -1.49 .123 -2.193 .4 -1.336 .53 -2.3 1.452 -2.865 2.78 -.192 .448 -.292 .925 -.363 1.408 -.056 .392 -.088 .785 -.1 1.18 0 .032 -.007 .062 -.01 .093v12.223c.01 .14 .017 .283 .027 .424 .05 .815 .154 1.624 .497 2.373 .65 1.42 1.738 2.353 3.234 2.801 .42 .127 .856 .187 1.293 .228 .555 .053 1.11 .06 1.667 .06h11.03a12.5 12.5 0 0 0 1.57 -.1c.822 -.106 1.596 -.35 2.295 -.81a5.046 5.046 0 0 0 1.88 -2.207c.186 -.42 .293 -.87 .37 -1.324 .113 -.675 .138 -1.358 .137 -2.04 -.002 -3.8 0 -7.595 -.003 -11.393zm-6.423 3.99v5.712c0 .417 -.058 .827 -.244 1.206 -.29 .59 -.76 .962 -1.388 1.14 -.35 .1 -.706 .157 -1.07 .173 -.95 .045 -1.773 -.6 -1.943 -1.536a1.88 1.88 0 0 1 1.038 -2.022c.323 -.16 .67 -.25 1.018 -.324 .378 -.082 .758 -.153 1.134 -.24 .274 -.063 .457 -.23 .51 -.516a.904 .904 0 0 0 .02 -.193c0 -1.815 0 -3.63 -.002 -5.443a.725 .725 0 0 0 -.026 -.185c-.04 -.15 -.15 -.243 -.304 -.234 -.16 .01 -.318 .035 -.475 .066 -.76 .15 -1.52 .303 -2.28 .456l-2.325 .47 -1.374 .278c-.016 .003 -.032 .01 -.048 .013 -.277 .077 -.377 .203 -.39 .49 -.002 .042 0 .086 0 .13 -.002 2.602 0 5.204 -.003 7.805 0 .42 -.047 .836 -.215 1.227 -.278 .64 -.77 1.04 -1.434 1.233 -.35 .1 -.71 .16 -1.075 .172 -.96 .036 -1.755 -.6 -1.92 -1.544 -.14 -.812 .23 -1.685 1.154 -2.075 .357 -.15 .73 -.232 1.108 -.31 .287 -.06 .575 -.116 .86 -.177 .383 -.083 .583 -.323 .6 -.714v-.15c0 -2.96 0 -5.922 .002 -8.882 0 -.123 .013 -.25 .042 -.37 .07 -.285 .273 -.448 .546 -.518 .255 -.066 .515 -.112 .774 -.165 .733 -.15 1.466 -.296 2.2 -.444l2.27 -.46c.67 -.134 1.34 -.27 2.01 -.403 .22 -.043 .442 -.088 .663 -.106 .31 -.025 .523 .17 .554 .482 .008 .073 .012 .148 .012 .223 .002 1.91 .002 3.822 0 5.732z",
+    ytm: "M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z",
+    youtube: "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
+    deezer: "M.693 10.024c.381 0 .693-1.256.693-2.807 0-1.55-.312-2.807-.693-2.807C.312 4.41 0 5.666 0 7.217s.312 2.808.693 2.808ZM21.038 1.56c-.364 0-.684.805-.91 2.096C19.765 1.446 19.184 0 18.526 0c-.78 0-1.464 2.036-1.784 5-.312-2.158-.788-3.536-1.325-3.536-.745 0-1.386 2.704-1.62 6.472-.442-1.932-1.083-3.145-1.793-3.145s-1.35 1.213-1.793 3.145c-.242-3.76-.874-6.463-1.628-6.463-.537 0-1.013 1.378-1.325 3.535C6.938 2.036 6.262 0 5.474 0c-.658 0-1.247 1.447-1.602 3.665-.217-1.291-.546-2.105-.91-2.105-.675 0-1.221 2.807-1.221 6.272 0 3.466.546 6.273 1.221 6.273.277 0 .537-.476.736-1.273.32 2.928.996 4.938 1.776 4.938.606 0 1.143-1.204 1.507-3.11.251 3.622.875 6.195 1.602 6.195.46 0 .875-1.023 1.187-2.677C10.142 21.6 11 24 12.004 24c1.005 0 1.863-2.4 2.235-5.822.312 1.654.727 2.677 1.186 2.677.728 0 1.352-2.573 1.603-6.195.364 1.906.9 3.11 1.507 3.11.78 0 1.455-2.01 1.775-4.938.208.797.46 1.273.737 1.273.675 0 1.22-2.807 1.22-6.273-.008-3.457-.553-6.272-1.23-6.272ZM23.307 10.024c.381 0 .693-1.256.693-2.807 0-1.55-.312-2.807-.693-2.807-.381 0-.693 1.256-.693 2.807s.312 2.808.693 2.808Z",
+    tidal: "M12.012 3.992L8.008 7.996 4.004 3.992 0 7.996 4.004 12l4.004-4.004L12.012 12l-4.004 4.004 4.004 4.004 4.004-4.004L12.012 12l4.004-4.004-4.004-4.004zM16.042 7.996l3.979-3.979L24 7.996l-3.979 3.979z",
+    soundcloud: "M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z",
+    netease: "M13.046 9.388a3.919 3.919 0 0 0-.66.19c-.809.312-1.447.991-1.666 1.775a2.269 2.269 0 0 0-.074.81c.048.546.333 1.05.764 1.35a1.483 1.483 0 0 0 2.01-.286c.406-.531.355-1.183.24-1.636-.098-.387-.22-.816-.345-1.249a64.76 64.76 0 0 1-.269-.954zm-.82 10.07c-3.984 0-7.224-3.24-7.224-7.223 0-.98.226-3.02 1.884-4.822A7.188 7.188 0 0 1 9.502 5.6a.792.792 0 1 1 .587 1.472 5.619 5.619 0 0 0-2.795 2.462 5.538 5.538 0 0 0-.707 2.7 5.645 5.645 0 0 0 5.638 5.638c1.844 0 3.627-.953 4.542-2.428 1.042-1.68.772-3.931-.627-5.238a3.299 3.299 0 0 0-1.437-.777c.172.589.334 1.18.494 1.772.284 1.12.1 2.181-.519 2.989-.39.51-.956.888-1.592 1.064a3.038 3.038 0 0 1-2.58-.44 3.45 3.45 0 0 1-1.44-2.514c-.04-.467.002-.93.128-1.376.35-1.256 1.356-2.339 2.622-2.826a5.5 5.5 0 0 1 .823-.246l-.134-.505c-.37-1.371.25-2.579 1.547-3.007.329-.109.68-.145 1.025-.105.792.09 1.476.592 1.709 1.023.258.507-.096 1.153-.706 1.153a.788.788 0 0 1-.54-.213c-.088-.08-.163-.174-.259-.247a.825.825 0 0 0-.632-.166.807.807 0 0 0-.634.551c-.056.191-.031.406.02.595.07.256.159.597.217.82 1.11.098 2.162.54 2.97 1.296 1.974 1.844 2.35 4.886.892 7.233-1.197 1.93-3.509 3.177-5.889 3.177zM0 12c0 6.627 5.373 12 12 12s12-5.373 12-12S18.627 0 12 0 0 5.373 0 12Z",
+    lastfm: "M10.584 17.21l-.88-2.392s-1.43 1.594-3.573 1.594c-1.897 0-3.244-1.649-3.244-4.288 0-3.382 1.704-4.591 3.381-4.591 2.42 0 3.189 1.567 3.849 3.574l.88 2.749c.88 2.666 2.529 4.81 7.285 4.81 3.409 0 5.718-1.044 5.718-3.793 0-2.227-1.265-3.381-3.63-3.931l-1.758-.385c-1.21-.275-1.567-.77-1.567-1.595 0-.934.742-1.484 1.952-1.484 1.32 0 2.034.495 2.144 1.677l2.749-.33c-.22-2.474-1.924-3.492-4.729-3.492-2.474 0-4.893.935-4.893 3.932 0 1.87.907 3.051 3.189 3.601l1.87.44c1.402.33 1.869.907 1.869 1.704 0 1.017-.99 1.43-2.86 1.43-2.776 0-3.93-1.457-4.59-3.464l-.907-2.75c-1.155-3.573-2.997-4.893-6.653-4.893C2.144 5.333 0 7.89 0 12.233c0 4.18 2.144 6.434 5.993 6.434 3.106 0 4.591-1.457 4.591-1.457z"
+  };
   // The big six are shown at once; the others behind "More services" (or when one of them is the chosen one).
   var MAIN = 6;
   var T = {
-    en: { main: "Most used", choose: "Choose a service", close: "Close", more: "More services", kicker: "Shared with Trackhop", track: "A song for you", tracks: "{n} songs", first: "The first {k} of {n} songs (a link holds that many)", part: "Link {p} of {q} · songs {a}–{b} of {n}",
+    en: { whole: "The whole playlist", openOn: "Open on {s}", bySong: "Or one song at a time", main: "Most used", choose: "Choose a service", close: "Close", more: "More services", kicker: "Shared with Trackhop", track: "A song for you", tracks: "{n} songs", first: "The first {k} of {n} songs (a link holds that many)", part: "Link {p} of {q} · songs {a}–{b} of {n}",
           pick: "Opening on", open: "Open", copyList: "Copy the list", copied: "Copied", get: "Copy it with Trackhop",
           privacy: "The songs came in this page's address and go nowhere else: no account, no tracking.",
           bad: "This link is incomplete or damaged: ask for it again.", old: "This browser is too old to read the link. Try another one." },
-    it: { main: "I più usati", choose: "Scegli un servizio", close: "Chiudi", more: "Altri servizi", kicker: "Condiviso con Trackhop", track: "Una canzone per te", tracks: "{n} brani", first: "I primi {k} di {n} brani (un link ne contiene tanti così)", part: "Link {p} di {q} · brani {a}–{b} di {n}",
+    it: { whole: "La playlist intera", openOn: "Apri su {s}", bySong: "Oppure un brano alla volta", main: "I più usati", choose: "Scegli un servizio", close: "Chiudi", more: "Altri servizi", kicker: "Condiviso con Trackhop", track: "Una canzone per te", tracks: "{n} brani", first: "I primi {k} di {n} brani (un link ne contiene tanti così)", part: "Link {p} di {q} · brani {a}–{b} di {n}",
           pick: "Apri su", open: "Apri", copyList: "Copia l'elenco", copied: "Copiato", get: "Copiala con Trackhop",
           privacy: "I brani sono arrivati nell'indirizzo di questa pagina e non vanno da nessun'altra parte: niente account, niente tracciamento.",
           bad: "Questo link è incompleto o danneggiato: chiedilo di nuovo.", old: "Questo browser è troppo vecchio per leggere il link. Provane un altro." },
-    es: { main: "Los más usados", choose: "Elige un servicio", close: "Cerrar", more: "Más servicios", kicker: "Compartido con Trackhop", track: "Una canción para ti", tracks: "{n} canciones", first: "Las primeras {k} de {n} canciones (un enlace no admite más)", part: "Enlace {p} de {q} · canciones {a}–{b} de {n}",
+    es: { whole: "La playlist completa", openOn: "Abrir en {s}", bySong: "O canción por canción", main: "Los más usados", choose: "Elige un servicio", close: "Cerrar", more: "Más servicios", kicker: "Compartido con Trackhop", track: "Una canción para ti", tracks: "{n} canciones", first: "Las primeras {k} de {n} canciones (un enlace no admite más)", part: "Enlace {p} de {q} · canciones {a}–{b} de {n}",
           pick: "Abrir en", open: "Abrir", copyList: "Copiar la lista", copied: "Copiado", get: "Cópiala con Trackhop",
           privacy: "Las canciones llegaron en la dirección de esta página y no van a ningún otro sitio: sin cuenta, sin rastreo.",
           bad: "Este enlace está incompleto o dañado: pídelo de nuevo.", old: "Este navegador es demasiado antiguo para leer el enlace. Prueba con otro." },
-    pt: { main: "Mais usados", choose: "Escolha um serviço", close: "Fechar", more: "Mais serviços", kicker: "Compartilhado com o Trackhop", track: "Uma música para você", tracks: "{n} músicas", first: "As primeiras {k} de {n} músicas (um link não comporta mais)", part: "Link {p} de {q} · músicas {a}–{b} de {n}",
+    pt: { whole: "A playlist inteira", openOn: "Abrir no {s}", bySong: "Ou uma música de cada vez", main: "Mais usados", choose: "Escolha um serviço", close: "Fechar", more: "Mais serviços", kicker: "Compartilhado com o Trackhop", track: "Uma música para você", tracks: "{n} músicas", first: "As primeiras {k} de {n} músicas (um link não comporta mais)", part: "Link {p} de {q} · músicas {a}–{b} de {n}",
           pick: "Abrir no", open: "Abrir", copyList: "Copiar a lista", copied: "Copiado", get: "Copie com o Trackhop",
           privacy: "As músicas vieram no endereço desta página e não vão para nenhum outro lugar: sem conta, sem rastreamento.",
           bad: "Este link está incompleto ou danificado: peça de novo.", old: "Este navegador é antigo demais para ler o link. Tente outro." },
-    fr: { main: "Les plus utilisés", choose: "Choisissez un service", close: "Fermer", more: "Autres services", kicker: "Partagé avec Trackhop", track: "Une chanson pour toi", tracks: "{n} titres", first: "Les {k} premiers titres sur {n} (un lien n'en contient pas plus)", part: "Lien {p} sur {q} · titres {a} à {b} sur {n}",
+    fr: { whole: "La playlist entière", openOn: "Ouvrir sur {s}", bySong: "Ou titre par titre", main: "Les plus utilisés", choose: "Choisissez un service", close: "Fermer", more: "Autres services", kicker: "Partagé avec Trackhop", track: "Une chanson pour toi", tracks: "{n} titres", first: "Les {k} premiers titres sur {n} (un lien n'en contient pas plus)", part: "Lien {p} sur {q} · titres {a} à {b} sur {n}",
           pick: "Ouvrir sur", open: "Ouvrir", copyList: "Copier la liste", copied: "Copié", get: "Copiez-la avec Trackhop",
           privacy: "Les titres sont arrivés dans l'adresse de cette page et ne vont nulle part ailleurs : ni compte, ni pistage.",
           bad: "Ce lien est incomplet ou abîmé : redemandez-le.", old: "Ce navigateur est trop ancien pour lire le lien. Essayez-en un autre." },
-    de: { main: "Am häufigsten", choose: "Dienst wählen", close: "Schließen", more: "Weitere Dienste", kicker: "Geteilt mit Trackhop", track: "Ein Song für dich", tracks: "{n} Titel", first: "Die ersten {k} von {n} Titeln (mehr passt nicht in einen Link)", part: "Link {p} von {q} · Titel {a}–{b} von {n}",
+    de: { whole: "Die ganze Playlist", openOn: "In {s} öffnen", bySong: "Oder Titel für Titel", main: "Am häufigsten", choose: "Dienst wählen", close: "Schließen", more: "Weitere Dienste", kicker: "Geteilt mit Trackhop", track: "Ein Song für dich", tracks: "{n} Titel", first: "Die ersten {k} von {n} Titeln (mehr passt nicht in einen Link)", part: "Link {p} von {q} · Titel {a}–{b} von {n}",
           pick: "Öffnen in", open: "Öffnen", copyList: "Liste kopieren", copied: "Kopiert", get: "Mit Trackhop übernehmen",
           privacy: "Die Titel kamen in der Adresse dieser Seite und gehen nirgendwo sonst hin: kein Konto, kein Tracking.",
           bad: "Dieser Link ist unvollständig oder beschädigt: bitte erneut anfordern.", old: "Dieser Browser ist zu alt, um den Link zu lesen. Versuche einen anderen." },
-    pl: { main: "Najpopularniejsze", choose: "Wybierz serwis", close: "Zamknij", more: "Inne serwisy", kicker: "Udostępniono z Trackhop", track: "Utwór dla ciebie", tracks: "Liczba utworów: {n}", first: "Pierwsze {k} z {n} utworów (tyle mieści jeden link)", part: "Link {p} z {q} · utwory {a}–{b} z {n}",
+    pl: { whole: "Cała playlista", openOn: "Otwórz w {s}", bySong: "Albo po jednym utworze", main: "Najpopularniejsze", choose: "Wybierz serwis", close: "Zamknij", more: "Inne serwisy", kicker: "Udostępniono z Trackhop", track: "Utwór dla ciebie", tracks: "Liczba utworów: {n}", first: "Pierwsze {k} z {n} utworów (tyle mieści jeden link)", part: "Link {p} z {q} · utwory {a}–{b} z {n}",
           pick: "Otwieraj w", open: "Otwórz", copyList: "Kopiuj listę", copied: "Skopiowano", get: "Skopiuj ją z Trackhop",
           privacy: "Utwory przyszły w adresie tej strony i nie trafiają nigdzie indziej: bez konta, bez śledzenia.",
           bad: "Ten link jest niepełny lub uszkodzony: poproś o niego jeszcze raz.", old: "Ta przeglądarka jest zbyt stara, by odczytać link. Spróbuj w innej." },
-    ru: { main: "Самые популярные", choose: "Выберите сервис", close: "Закрыть", more: "Другие сервисы", kicker: "Отправлено из Trackhop", track: "Песня для вас", tracks: "Песен: {n}", first: "Первые {k} из {n} песен (больше в ссылку не помещается)", part: "Ссылка {p} из {q} · песни {a}–{b} из {n}",
+    ru: { whole: "Плейлист целиком", openOn: "Открыть в {s}", bySong: "Или по одной песне", main: "Самые популярные", choose: "Выберите сервис", close: "Закрыть", more: "Другие сервисы", kicker: "Отправлено из Trackhop", track: "Песня для вас", tracks: "Песен: {n}", first: "Первые {k} из {n} песен (больше в ссылку не помещается)", part: "Ссылка {p} из {q} · песни {a}–{b} из {n}",
           pick: "Открывать в", open: "Открыть", copyList: "Скопировать список", copied: "Скопировано", get: "Скопировать с Trackhop",
           privacy: "Песни пришли в адресе этой страницы и больше никуда не отправляются: без аккаунта и слежки.",
           bad: "Ссылка неполная или повреждена: попросите прислать её ещё раз.", old: "Этот браузер слишком старый и не может прочитать ссылку. Попробуйте другой." },
-    uk: { main: "Найпопулярніші", choose: "Виберіть сервіс", close: "Закрити", more: "Інші сервіси", kicker: "Надіслано з Trackhop", track: "Пісня для вас", tracks: "Пісень: {n}", first: "Перші {k} з {n} пісень (більше в посилання не вміщується)", part: "Посилання {p} з {q} · пісні {a}–{b} з {n}",
+    uk: { whole: "Плейлист цілком", openOn: "Відкрити в {s}", bySong: "Або по одній пісні", main: "Найпопулярніші", choose: "Виберіть сервіс", close: "Закрити", more: "Інші сервіси", kicker: "Надіслано з Trackhop", track: "Пісня для вас", tracks: "Пісень: {n}", first: "Перші {k} з {n} пісень (більше в посилання не вміщується)", part: "Посилання {p} з {q} · пісні {a}–{b} з {n}",
           pick: "Відкривати в", open: "Відкрити", copyList: "Скопіювати список", copied: "Скопійовано", get: "Скопіювати з Trackhop",
           privacy: "Пісні надійшли в адресі цієї сторінки й більше нікуди не передаються: без облікового запису й стеження.",
           bad: "Посилання неповне або пошкоджене: попросіть надіслати його ще раз.", old: "Цей браузер застарий, щоб прочитати посилання. Спробуйте інший." },
-    tr: { main: "En çok kullanılanlar", choose: "Bir servis seçin", close: "Kapat", more: "Diğer servisler", kicker: "Trackhop ile paylaşıldı", track: "Sizin için bir şarkı", tracks: "{n} şarkı", first: "{n} şarkının ilk {k} tanesi (bir bağlantıya bu kadarı sığar)", part: "Bağlantı {p}/{q} · {n} şarkıdan {a}–{b}",
+    tr: { whole: "Çalma listesinin tamamı", openOn: "Şurada aç: {s}", bySong: "Ya da şarkı şarkı", main: "En çok kullanılanlar", choose: "Bir servis seçin", close: "Kapat", more: "Diğer servisler", kicker: "Trackhop ile paylaşıldı", track: "Sizin için bir şarkı", tracks: "{n} şarkı", first: "{n} şarkının ilk {k} tanesi (bir bağlantıya bu kadarı sığar)", part: "Bağlantı {p}/{q} · {n} şarkıdan {a}–{b}",
           pick: "Şurada aç", open: "Aç", copyList: "Listeyi kopyala", copied: "Kopyalandı", get: "Trackhop ile kopyala",
           privacy: "Şarkılar bu sayfanın adresiyle geldi ve başka hiçbir yere gitmez: hesap yok, izleme yok.",
           bad: "Bu bağlantı eksik veya bozuk: yeniden isteyin.", old: "Bu tarayıcı bağlantıyı okumak için çok eski. Başka birini deneyin." },
-    ja: { main: "よく使われるサービス", choose: "サービスを選択", close: "閉じる", more: "その他のサービス", kicker: "Trackhop で共有", track: "あなたへの1曲", tracks: "{n} 曲", first: "全 {n} 曲のうち最初の {k} 曲（1つのリンクに入る上限）", part: "リンク {p}/{q} · 全 {n} 曲中 {a}～{b} 曲目",
+    ja: { whole: "プレイリスト全体", openOn: "{s} で開く", bySong: "または1曲ずつ", main: "よく使われるサービス", choose: "サービスを選択", close: "閉じる", more: "その他のサービス", kicker: "Trackhop で共有", track: "あなたへの1曲", tracks: "{n} 曲", first: "全 {n} 曲のうち最初の {k} 曲（1つのリンクに入る上限）", part: "リンク {p}/{q} · 全 {n} 曲中 {a}～{b} 曲目",
           pick: "開くサービス", open: "開く", copyList: "リストをコピー", copied: "コピーしました", get: "Trackhop でコピー",
           privacy: "曲の情報はこのページのアドレスに含まれており、ほかのどこにも送られません。アカウントも追跡もありません。",
           bad: "このリンクは不完全か壊れています。もう一度送ってもらってください。", old: "このブラウザーは古いためリンクを読み取れません。別のブラウザーをお試しください。" },
-    ko: { main: "많이 쓰는 서비스", choose: "서비스 선택", close: "닫기", more: "다른 서비스", kicker: "Trackhop으로 공유됨", track: "당신을 위한 노래", tracks: "{n}곡", first: "{n}곡 중 처음 {k}곡 (링크 하나에 담을 수 있는 만큼)", part: "링크 {p}/{q} · {n}곡 중 {a}–{b}번째",
+    ko: { whole: "플레이리스트 전체", openOn: "{s}에서 열기", bySong: "또는 한 곡씩", main: "많이 쓰는 서비스", choose: "서비스 선택", close: "닫기", more: "다른 서비스", kicker: "Trackhop으로 공유됨", track: "당신을 위한 노래", tracks: "{n}곡", first: "{n}곡 중 처음 {k}곡 (링크 하나에 담을 수 있는 만큼)", part: "링크 {p}/{q} · {n}곡 중 {a}–{b}번째",
           pick: "열 서비스", open: "열기", copyList: "목록 복사", copied: "복사됨", get: "Trackhop으로 복사",
           privacy: "노래 정보는 이 페이지의 주소에 담겨 왔으며 다른 곳으로 전송되지 않아요. 계정도 추적도 없어요.",
           bad: "링크가 불완전하거나 손상됐어요. 다시 보내 달라고 하세요.", old: "이 브라우저는 너무 오래되어 링크를 읽을 수 없어요. 다른 브라우저를 사용해 보세요." },
-    zh: { main: "最常用", choose: "选择服务", close: "关闭", more: "更多服务", kicker: "通过 Trackhop 分享", track: "送你一首歌", tracks: "{n} 首歌曲", first: "{n} 首歌曲中的前 {k} 首（一个链接最多容纳这么多）", part: "链接 {p}/{q} · 共 {n} 首，第 {a}–{b} 首",
+    zh: { whole: "整个播放列表", openOn: "在 {s} 中打开", bySong: "或者逐首打开", main: "最常用", choose: "选择服务", close: "关闭", more: "更多服务", kicker: "通过 Trackhop 分享", track: "送你一首歌", tracks: "{n} 首歌曲", first: "{n} 首歌曲中的前 {k} 首（一个链接最多容纳这么多）", part: "链接 {p}/{q} · 共 {n} 首，第 {a}–{b} 首",
           pick: "打开方式", open: "打开", copyList: "复制列表", copied: "已复制", get: "用 Trackhop 复制",
           privacy: "歌曲信息就在本页的网址里，不会发送到任何其他地方：无需账号，没有跟踪。",
           bad: "此链接不完整或已损坏：请让对方重新发送。", old: "此浏览器版本过旧，无法读取链接。请换一个浏览器。" },
-    id: { main: "Paling sering dipakai", choose: "Pilih layanan", close: "Tutup", more: "Layanan lain", kicker: "Dibagikan dengan Trackhop", track: "Sebuah lagu untuk Anda", tracks: "{n} lagu", first: "{k} lagu pertama dari {n} (sebanyak itu yang muat dalam satu tautan)", part: "Tautan {p} dari {q} · lagu {a}–{b} dari {n}",
+    id: { whole: "Seluruh playlist", openOn: "Buka di {s}", bySong: "Atau satu per satu", main: "Paling sering dipakai", choose: "Pilih layanan", close: "Tutup", more: "Layanan lain", kicker: "Dibagikan dengan Trackhop", track: "Sebuah lagu untuk Anda", tracks: "{n} lagu", first: "{k} lagu pertama dari {n} (sebanyak itu yang muat dalam satu tautan)", part: "Tautan {p} dari {q} · lagu {a}–{b} dari {n}",
           pick: "Buka di", open: "Buka", copyList: "Salin daftar", copied: "Disalin", get: "Salin dengan Trackhop",
           privacy: "Lagu-lagu ini datang lewat alamat halaman ini dan tidak dikirim ke mana pun: tanpa akun, tanpa pelacakan.",
           bad: "Tautan ini tidak lengkap atau rusak: minta lagi.", old: "Browser ini terlalu lama untuk membaca tautan. Coba browser lain." },
-    vi: { main: "Dùng nhiều nhất", choose: "Chọn dịch vụ", close: "Đóng", more: "Dịch vụ khác", kicker: "Chia sẻ bằng Trackhop", track: "Một bài hát dành cho bạn", tracks: "{n} bài hát", first: "{k} bài đầu tiên trong {n} bài hát (một liên kết chỉ chứa được chừng đó)", part: "Liên kết {p}/{q} · bài {a}–{b} trong {n} bài",
+    vi: { whole: "Toàn bộ danh sách phát", openOn: "Mở trên {s}", bySong: "Hoặc từng bài một", main: "Dùng nhiều nhất", choose: "Chọn dịch vụ", close: "Đóng", more: "Dịch vụ khác", kicker: "Chia sẻ bằng Trackhop", track: "Một bài hát dành cho bạn", tracks: "{n} bài hát", first: "{k} bài đầu tiên trong {n} bài hát (một liên kết chỉ chứa được chừng đó)", part: "Liên kết {p}/{q} · bài {a}–{b} trong {n} bài",
           pick: "Mở trên", open: "Mở", copyList: "Sao chép danh sách", copied: "Đã sao chép", get: "Sao chép bằng Trackhop",
           privacy: "Các bài hát nằm trong địa chỉ của trang này và không được gửi đi đâu khác: không tài khoản, không theo dõi.",
           bad: "Liên kết này không đầy đủ hoặc bị hỏng: hãy xin lại.", old: "Trình duyệt này quá cũ để đọc liên kết. Hãy thử trình duyệt khác." },
-    hi: { main: "सबसे ज़्यादा इस्तेमाल होने वाली", choose: "कोई सेवा चुनें", close: "बंद करें", more: "अन्य सेवाएँ", kicker: "Trackhop से शेयर किया गया", track: "आपके लिए एक गाना", tracks: "{n} गाने", first: "{n} में से पहले {k} गाने (एक लिंक में इतने ही आते हैं)", part: "लिंक {p}/{q} · {n} में से गाने {a}–{b}",
+    hi: { whole: "पूरी प्लेलिस्ट", openOn: "{s} में खोलें", bySong: "या एक-एक गाना", main: "सबसे ज़्यादा इस्तेमाल होने वाली", choose: "कोई सेवा चुनें", close: "बंद करें", more: "अन्य सेवाएँ", kicker: "Trackhop से शेयर किया गया", track: "आपके लिए एक गाना", tracks: "{n} गाने", first: "{n} में से पहले {k} गाने (एक लिंक में इतने ही आते हैं)", part: "लिंक {p}/{q} · {n} में से गाने {a}–{b}",
           pick: "इसमें खोलें", open: "खोलें", copyList: "सूची कॉपी करें", copied: "कॉपी हो गई", get: "Trackhop से कॉपी करें",
           privacy: "गाने इस पेज के पते में आए हैं और कहीं और नहीं जाते: न कोई खाता, न कोई ट्रैकिंग।",
           bad: "यह लिंक अधूरा या ख़राब है: इसे दोबारा माँगें।", old: "यह ब्राउज़र इतना पुराना है कि लिंक नहीं पढ़ सकता। कोई दूसरा आज़माएँ।" },
-    th: { main: "ใช้บ่อยที่สุด", choose: "เลือกบริการ", close: "ปิด", more: "บริการอื่น", kicker: "แชร์ด้วย Trackhop", track: "เพลงสำหรับคุณ", tracks: "{n} เพลง", first: "{k} เพลงแรกจาก {n} เพลง (หนึ่งลิงก์ใส่ได้เท่านี้)", part: "ลิงก์ {p}/{q} · เพลงที่ {a}–{b} จาก {n}",
+    th: { whole: "เพลย์ลิสต์ทั้งหมด", openOn: "เปิดใน {s}", bySong: "หรือทีละเพลง", main: "ใช้บ่อยที่สุด", choose: "เลือกบริการ", close: "ปิด", more: "บริการอื่น", kicker: "แชร์ด้วย Trackhop", track: "เพลงสำหรับคุณ", tracks: "{n} เพลง", first: "{k} เพลงแรกจาก {n} เพลง (หนึ่งลิงก์ใส่ได้เท่านี้)", part: "ลิงก์ {p}/{q} · เพลงที่ {a}–{b} จาก {n}",
           pick: "เปิดใน", open: "เปิด", copyList: "คัดลอกรายการ", copied: "คัดลอกแล้ว", get: "คัดลอกด้วย Trackhop",
           privacy: "เพลงมากับที่อยู่ของหน้านี้และไม่ถูกส่งไปที่อื่น: ไม่มีบัญชี ไม่มีการติดตาม",
           bad: "ลิงก์นี้ไม่ครบหรือเสียหาย: ขอใหม่อีกครั้ง", old: "เบราว์เซอร์นี้เก่าเกินไปที่จะอ่านลิงก์ ลองใช้เบราว์เซอร์อื่น" }
@@ -194,7 +219,15 @@ a.go:hover{background:var(--line)}
     else if (data.parts > 1) sub.textContent = fmt(L.part, { p: data.part, q: data.parts, a: data.first, b: data.first + data.items.length - 1, n: data.total });
     else sub.textContent = data.items.length < data.total ? fmt(L.first, { k: data.items.length, n: data.total }) : fmt(L.tracks, { n: data.total });
 
-    function mark(site, cls) { var m = el("span", { "class": "mk" + (cls ? " " + cls : ""), "aria-hidden": "true" }, site[4]); m.style.background = site[3]; return m; }
+    function mark(site) {
+      var m = el("span", { "class": "mk", "aria-hidden": "true" }, MARKS[site[0]] ? null : site[4]);
+      m.style.background = site[3];
+      if (MARKS[site[0]]) {
+        var g = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        g.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", MARKS[site[0]]); g.appendChild(p); m.appendChild(g);
+      }
+      return m;
+    }
     // A titled group; [inList], one of the listbox's (options may only sit in the listbox or in a group of it).
     function group(parent, title, from, to, make, inList) {
       var id = "g" + from;
@@ -230,8 +263,10 @@ a.go:hover{background:var(--line)}
           var t = el("div", { "class": "t" });
           t.appendChild(el("b", null, item.title));
           t.appendChild(el("span", null, item.artist));
-          li.appendChild(t);
-          li.appendChild(el("a", { "class": "go", href: search(site, item), rel: "noopener noreferrer", target: "_blank", "aria-label": L.open + ": " + item.title + " \u2013 " + site[1] }, L.open));
+          var row = el("div", { "class": "row" });
+          row.appendChild(t);
+          row.appendChild(el("a", { "class": "go", href: search(site, item), rel: "noopener noreferrer", target: "_blank", "aria-label": L.open + ": " + item.title + " \u2013 " + site[1] }, L.open));
+          li.appendChild(row);
           list.appendChild(li);
         });
       }
@@ -312,6 +347,18 @@ a.go:hover{background:var(--line)}
         sel.scrollIntoView({ block: "nearest" });
       }
       btn.addEventListener("click", function () { sheet ? closeSheet(false) : openSheet(); });
+      if (data.twins.length) {
+        app.appendChild(el("h2", null, L.whole));
+        var twins = el("div", { "class": "twins" });
+        data.twins.forEach(function (t) {
+          var a = el("a", { "class": "twin", href: t.url, rel: "noopener noreferrer", target: "_blank" });
+          a.appendChild(mark(SITES.filter(function (s) { return s[0] === t.service; })[0] || [t.service, t.name, "", "#c4302b", "YT"]));
+          a.appendChild(el("span", null, fmt(L.openOn, { s: t.name })));
+          twins.appendChild(a);
+        });
+        app.appendChild(twins);
+        app.appendChild(el("h2", null, L.bySong));
+      }
       app.appendChild(picker);
       fill();
       app.appendChild(list);

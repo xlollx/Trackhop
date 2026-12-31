@@ -341,6 +341,7 @@ class Web(
             path == listOf("files", "text") && method == "POST" -> pasteText(r)
             path == listOf("files", "stars") && method == "POST" -> libraryStars(r)
             path == listOf("files", "library") && method == "GET" -> libraryPage(r)
+            path == listOf("files", "watched") -> if (method == "POST") watchedFolderGo(r) else watchedFilePage(r)
             path == listOf("files", "update") -> if (method == "POST") fileUpdateGo(r) else fileUpdatePage(r)
             path == listOf("files", "library") && method == "POST" -> libraryAdd(r)
             path == listOf("files", "library", "filter") && method == "POST" -> libraryFilter(r)
@@ -1587,6 +1588,7 @@ if (location.hash.length > 1) {
             rest == listOf("pause-all") -> { if (r.method == "POST") runner.pauseAll(); redirect(r.ex, "/") }
             rest == listOf("resume-all") -> { if (r.method == "POST") runner.resumeAll(); redirect(r.ex, "/") }
             // The home page's Select: several syncs run, turned on or off, or deleted at once (BulkSyncs.kt).
+            rest == listOf("likes-by-date") -> if (r.method == "POST") likesByDatePost(r) else redirect(r.ex, "/syncs/new")
             rest == listOf("bulk") -> if (r.method == "POST") bulkSyncs(r) else redirect(r.ex, "/?select=1")
             rest.isEmpty() && r.method == "POST" -> createSync(r)
             rest.isEmpty() -> redirect(r.ex, "/")
@@ -1839,7 +1841,7 @@ if (location.hash.length > 1) {
             else if (src != null && !onlyLinks(src) && !alsoLinks(src)) hidden("srcLink", source.link) else ""
         val options = """<label><span class="wd">${th("web_name_of_the_sync_optional")}</span><span class="ph">${th("editor_name")}</span></label><input type="text" name="name" value="${h(sent["name"].orEmpty())}" placeholder="${h(source.name.orEmpty())}">
 ${lookFields(if ("tagged" in sent) typedLook(typed, null) else null)}${scheduleFields(was ?: typedTiming(typed), every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
-${optionFields(was, src, dst, new = true, pair = sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") }, first = if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${matchingFields(was, order = false)}"""
+${optionFields(was, src, dst, new = true, pair = sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") }, first = if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add", likes = if (step1) bothLikes(typed) else null)}${matchingFields(was, order = false)}"""
         // The one card of a wide window; its three parts are a phone's three cards.
         return """<div class="steps"><form method="post" action="/syncs">${NewSyncForm.ENTER}${newSyncKinds("classic")}<div class="card">${typed.hidden { !NewSyncForm.ofMulti(it) }}
 $ends${sourceStep(source, pick, from)}${targetStep(targetEnd(dst, typed), none, pick, typed["newName"], source.name, into)}${synologyField(dst, acked = sent["synologyAck"] == "on")}
@@ -1910,6 +1912,7 @@ ${colourFields(job)}
             body.append("""<div class="card"><div class="row"><b>${h(Html.date(rep.startedEpoch))}</b><span class="muted">${rep.durationMs / 1000} s · ${th("web_source", rep.sourceCount)} · ${th("web_destination", rep.targetCount)}</span></div>""")
             body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else if (rep.stopped) """<p class="muted">${th("web_stopped_before_it_started")}</p>""" else """<p class="ok">+${th("web_added", rep.added)} · ${th("web_removed", rep.removed)}${if (rep.ratingsSet > 0) " · ★ ${thp("web_ratings_set", rep.ratingsSet, rep.ratingsSet)}" else ""}</p>""")
             rep.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
+            body.append(undoRunLink(rep, job))
             // Found and refused by the target's service when added (#95): said apart from the not found.
             val refused = rep.unmatchedTracks.filter { it.id in rep.rejected }
             if (rep.hasReview()) {
@@ -1944,7 +1947,7 @@ ${colourFields(job)}
 
     private fun log(r: Req) {
         val lines = Log.recent().takeLast(500).reversed()
-        send(r.ex, 200, page(tx("tab_log"), """<div class="card row"><div><b>${th("web_something_wrong")}</b><br><span class="muted">${th("web_opens_a_report_on_github_with")}</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">${th("web_report_an_issue_on_github", communityButton())}</div>
+        send(r.ex, 200, page(tx("tab_log"), """<div class="card row"><span class="muted">${th("runs_csv_desc")}</span><a class="button secondary" href="/tools/statistics?export=csv">${th("runs_csv")}</a></div><div class="card row"><div><b>${th("web_something_wrong")}</b><br><span class="muted">${th("web_opens_a_report_on_github_with")}</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">${th("web_report_an_issue_on_github", communityButton())}</div>
 <p class="muted">${th("web_newest_first_the_full_log_is")}${if (edition == Html.Edition.SERVER) ", ${th("web_and_docker_logs_shows_it_too")}" else ""}.</p><pre>${h(lines.joinToString("\n"))}</pre>"""))
     }
 

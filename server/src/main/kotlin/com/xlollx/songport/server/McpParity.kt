@@ -42,13 +42,17 @@ internal object McpParity {
             listOf(SERVICE), readOnly = true) { a -> Mcp.Call("test", listOf(a.need("service"))) },
         Mcp.Tool("scan_library", "Scan a service's library", "The songs in more than one of the user's playlists on a service, and the liked songs in none. Read only; it reads every playlist once.",
             listOf(SERVICE), readOnly = true) { a -> Mcp.Call("scan", listOf(a.need("service"))) },
+        Mcp.Tool("find_ai_made_songs", "Find AI-made songs", "How many of the user's songs on a service are by artists on a public list of AI-made music, kept by volunteers, and which. It recognises artists, never a song by its sound: the percentage is a minimum and the list can be wrong, so say \"listed as AI-made\", never that somebody is. Read only; it reads every playlist once, which takes minutes on a big library, unless last is true: then what the last look found.",
+            listOf(SERVICE, PLAYLIST.copy(required = false), Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
+            Mcp.Call("ai-songs", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
+        },
         Mcp.Tool("vanished_songs", "List vanished songs", "The songs that left the user's playlists, from the backups' dated copies and what mirror syncs removed.",
             emptyList(), readOnly = true) { Mcp.Call("vanished") },
-        Mcp.Tool("list_playlist_news", "List the news about the playlists", "What changed in the user's playlists without them: songs that came or went in the ones they keep an eye on, songs a service put another version in the place of (was: the user's, now: the one there today; why \"unsure\": perhaps the user changed it), songs that no longer play. Each notice has its id, each song its id.",
+        Mcp.Tool("list_playlist_news", "List the news about the playlists", "What changed in the user's playlists without them: songs that came or went in the ones they keep an eye on, songs a service put another version in the place of (was: the user's, now: the one there today; why \"unsure\": perhaps the user changed it), songs that no longer play, and songs the user kept or removed as they did not play and that play again (again). Each notice has its id, each song its id.",
             emptyList(), readOnly = true) { Mcp.Call("news") },
-        Mcp.Tool("answer_playlist_news", "Answer about a song swapped or gone", "Ask the user first. mine: the version the user had goes back in the place of the one the service put there, if the service still has it. fine: the song stays as it is today and is not brought up again; it changes nothing in the playlist.",
-            listOf(Mcp.Param("answer", "string", "mine or fine."), Mcp.Param("notice", "string", "The notice's id, as list_playlist_news shows it."), Mcp.Param("song", "string", "The id of the song that was: swapped[].was.id, or went[].id.")), readOnly = false) { a ->
-            Mcp.Call("news", listOf(a.need("answer").also { if (it != "mine" && it != "fine") throw Cli.Failure(2, "\"answer\" is mine or fine") }, a.need("notice"), a.need("song")))
+        Mcp.Tool("answer_playlist_news", "Answer about a song swapped, gone or playing again", "Ask the user first. mine: the version the user had goes back in the place of the one the service put there, if the service still has it. fine: the song stays as it is today and is not brought up again; it changes nothing in the playlist. For a song that plays again (kind again): yes puts one the user removed back in its place, or the version that plays in the place of one they kept; no changes nothing and it is never asked again.",
+            listOf(Mcp.Param("answer", "string", "mine or fine; yes or no for a song that plays again."), Mcp.Param("notice", "string", "The notice's id, as list_playlist_news shows it."), Mcp.Param("song", "string", "The id of the song that was: swapped[].was.id, went[].id or again[].was.id.")), readOnly = false) { a ->
+            Mcp.Call("news", listOf(a.need("answer").also { if (it !in setOf("mine", "fine", "yes", "no")) throw Cli.Failure(2, "\"answer\" is mine, fine, yes or no") }, a.need("notice"), a.need("song")))
         },
         Mcp.Tool("list_playlist_versions", "List a playlist's versions", "How playlists were at earlier dates (the playlist time machine): without arguments, the playlists that have versions; with service and playlist, that one's versions with their ids, newest first.",
             listOf(SERVICE.copy(required = false), PLAYLIST.copy(required = false)), readOnly = true) { a -> if (a.opt("playlist") == null) Mcp.Call("timemachine") else Mcp.Call("timemachine", listOf("show", a.need("service"), a.need("playlist"))) },
@@ -57,8 +61,8 @@ internal object McpParity {
             Mcp.Call("timemachine", listOf("show", a.need("service"), a.need("playlist"), a.need("version")), values = mapOf("compare" to (a.opt("with") ?: "now")))
         },
         Mcp.Tool("restore_playlist_version", "Go back to an earlier version of a playlist", "missing: adds again the songs that left, removes nothing; copy: a new private playlist as it was; exact: the playlist itself as it was, removing the songs that came since. Ask the user first, and before exact show what compare_playlist_version says.",
-            listOf(SERVICE, PLAYLIST, VERSION, Mcp.Param("how", "string", "missing, copy or exact.")), readOnly = false) { a ->
-            Mcp.Call("timemachine", listOf("restore", a.need("service"), a.need("playlist"), a.need("version"), a.need("how")))
+            listOf(SERVICE, PLAYLIST, VERSION, Mcp.Param("how", "string", "missing, copy or exact."), Mcp.Param("pause", "boolean", "true turns off first the scheduled syncs that would undo it (nextRuns of compare_playlist_version). Ask the user.", required = false)), readOnly = false) { a ->
+            Mcp.Call("timemachine", listOf("restore", a.need("service"), a.need("playlist"), a.need("version"), a.need("how")), flags = if (a.opt("pause") == "true") setOf("pause") else emptySet())
         },
         Mcp.Tool("list_playlist_rules", "List the playlists by rules", "The playlists made by rules from the user's own lists (put together, less others, by artist, year, genre, date added). Each is the source of a sync, on the service \"rules\".",
             emptyList(), readOnly = true) { Mcp.Call("rules") },
@@ -98,7 +102,7 @@ internal object McpParity {
             Mcp.Call("chats", listOf("set", a.need("chat")), values = listOf("listen", "commands").mapNotNull { k -> a.opt(k)?.let { k to it } }.toMap(),
                 flags = setOfNotNull("no-diary".takeIf { diary != null && diary.isEmpty() }), multi = if (diary.isNullOrEmpty()) emptyMap() else mapOf("diary" to diary))
         },
-        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
+        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, all the likes of every service by date (all_likes), a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
             emptyList(), readOnly = true) { Mcp.Call("rules", listOf("recipes")) },
         Mcp.Tool("make_playlist_from_recipe", "Make a ready-made playlist by rules", "Fills in one of list_playlist_recipes with the user's playlists and saves the rules. It writes nothing on a service: preview_playlist_rules shows what it gives, create_sync with the source service \"rules\" keeps a playlist filled with it.",
             listOf(
@@ -126,6 +130,22 @@ internal object McpParity {
         },
         Mcp.Tool("stop_watching_playlist", "Stop keeping an eye on a playlist", "Its changes are not told any more.",
             listOf(Mcp.Param("playlist", "string", "Its name or id, as list_watched_playlists shows it.")), readOnly = false) { a -> Mcp.Call("watch", listOf("rm", a.need("playlist"))) },
+        Mcp.Tool("list_kept_folders", "List the folders kept in sync", "The folders of playlists whose new playlists get a sync by themselves: to which service, the last look at each, why one cannot be read, and the new playlists that wait for the user's answer.",
+            emptyList(), readOnly = true) { Mcp.Call("folders") },
+        Mcp.Tool("keep_folder_in_sync", "Keep a folder of playlists in sync", "Makes and starts a sync to another service for each playlist of the folder that has none there, and from then on, once a day, for the playlists added to it or to a folder inside it. Each goes to a new playlist. Nothing is removed when a playlist leaves the folder.",
+            listOf(
+                SERVICE, Mcp.Param("folder", "string", "Its name (\"Rock / 90s\" for one inside another) or id, as list_playlists with folders shows it."), Mcp.Param("to", "string", "The service to copy to."),
+                Mcp.Param("schedule", "string", "manual, hourly, every_6h, daily (default) or weekly.", required = false),
+                Mcp.Param("placing", "string", "folder: in folders of the same names, where the service can make them (the default there); prefix: the folder is written before the name; none.", required = false),
+            ), readOnly = false) { a ->
+            Mcp.Call("folders", listOf("add", a.need("service"), a.need("folder")), values = listOfNotNull("to" to a.need("to"), a.opt("schedule")?.let { "schedule" to it }, a.opt("placing")?.let { "placing" to it }).toMap())
+        },
+        Mcp.Tool("answer_folder_playlists", "Answer for a folder's new playlists", "Many playlists came at once to a folder kept in sync, so none was started. yes gives each its sync, no leaves them alone for good: ask the user first.",
+            listOf(Mcp.Param("folder", "string", "Its name or id, as list_kept_folders shows it."), Mcp.Param("answer", "string", "yes or no.")), readOnly = false) { a ->
+            Mcp.Call("folders", listOf(a.need("answer").lowercase().takeIf { it == "yes" || it == "no" } ?: throw Cli.Failure(2, "\"answer\" is yes or no"), a.need("folder")))
+        },
+        Mcp.Tool("stop_keeping_folder", "Stop keeping a folder in sync", "Playlists added to it later get no sync any more; the syncs it has made stay.",
+            listOf(Mcp.Param("folder", "string", "Its name or id, as list_kept_folders shows it.")), readOnly = false) { a -> Mcp.Call("folders", listOf("rm", a.need("folder"))) },
         Mcp.Tool("merge_playlists", "Merge playlists and keep the result up to date", "Merges two or more playlists of one service into a new one there, and makes it again by itself, every day unless told otherwise: for lists that change by themselves (Release Radar, Discover Weekly, daily mixes). The playlists merged are not touched. Makes a playlist by rules and a sync, changed later with save_playlist_rules and edit_sync.",
             listOf(
                 SERVICE, Mcp.Param("playlists", "array", "The playlists to merge, as list_playlists shows them: two or more, in the order their songs go."),
@@ -141,8 +161,9 @@ internal object McpParity {
                 values = mapOf("keep" to (a.opt("songs") ?: "now")) + listOf("name", "schedule", "at", "days").mapNotNull { k -> a.opt(k)?.let { k to it } },
                 multi = mapOf("with" to lists.drop(1)))
         },
-        Mcp.Tool("playlist_link", "A playlist as a universal link", "The playlist as links (trackhop.org/open) that open it on any service; the songs travel in the link itself.",
-            listOf(SERVICE, PLAYLIST), readOnly = true) { a -> Mcp.Call("link", listOf(a.need("service"), a.need("playlist"))) },
+        Mcp.Tool("playlist_link", "A playlist as a universal link", "The playlist as links (trackhop.org/open) that open it on any service; the songs travel in the link itself. With \"with\" it also opens the whole playlist on the services where the user's syncs keep the same one.",
+            listOf(SERVICE, PLAYLIST, Mcp.Param("with", "string", "all, or services (spotify,tidal). A private playlist is left out and said.", required = false)), readOnly = true) { a ->
+            Mcp.Call("link", listOf(a.need("service"), a.need("playlist")), values = a.opt("with")?.let { mapOf("with" to it) } ?: emptyMap()) },
         Mcp.Tool("add_song_from_link", "Add a song from a link", "A song's link from any music app, found on one of the user's services and added to one of their playlists there (without playlist: only what was found).",
             listOf(Mcp.Param("link", "string", "The song's link."), SERVICE, Mcp.Param("playlist", "string", "The playlist to add it to, as list_playlists shows it.", required = false)), readOnly = false) { a ->
             Mcp.Call("add-link", listOfNotNull(a.need("link"), a.need("service"), a.opt("playlist")))

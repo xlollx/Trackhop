@@ -39,6 +39,17 @@ class SpotifyBridgeListingTest {
     private fun song(n: Int) = """[{"id":"s$n","title":"Song $n","artists":["Band"],"album":"Album","durationMs":200000}]"""
     private fun file(title: String) = """[{"uri":"spotify:local:Band:Album:$title:200","title":"$title","artists":["Band"],"album":"Album","durationMs":200000,"before":0}]"""
 
+    @Test fun theFoldersOfThePlaylistsAndABridgeThatDoesNotKnowThem() = runBlocking {
+        val spotify = SpotifyBridgeProvider()
+        spotify.foldersAnswer = { """{"of":{"p1":[{"id":"f1","name":"Rock"},{"id":"f2","name":"90s"}]},"whole":false}""" }
+        val map = spotify.playlistFolders(NoEnv)!!
+        assertEquals(mapOf("p1" to listOf("f1" to "Rock", "f2" to "90s")), map.of.mapValues { (_, l) -> l.map { it.id to it.name } })
+        assertEquals("said to be only a part", false, map.whole)
+        // One from before 2.6 has no such call: no folders, and no error.
+        spotify.foldersAnswer = { null }
+        assertEquals(null, spotify.playlistFolders(NoEnv))
+    }
+
     @Test fun aListingThatStartsOverForgetsItsFiles() = runBlocking {
         val asked = ArrayList<Int>()
         // The second page is of another fetch (2): from there on every page is of that one.

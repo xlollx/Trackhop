@@ -127,6 +127,7 @@ class JsonKeyValues(private val file: File) : KeyValues {
     }
 
     override val size: Int get() = synchronized(lock) { map.size }
+    override val keys: Set<String> get() = synchronized(lock) { map.keys }
 
     override fun clear() {
         synchronized(lock) {

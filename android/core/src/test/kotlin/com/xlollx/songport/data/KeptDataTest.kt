@@ -28,6 +28,7 @@ import com.xlollx.songport.sync.DecisionKind
 import com.xlollx.songport.sync.HandedOver
 import com.xlollx.songport.sync.ReviewDecision
 import com.xlollx.songport.sync.ServerKeys
+import com.xlollx.songport.sync.SongPart
 import com.xlollx.songport.sync.Wrapped
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -81,7 +82,7 @@ class KeptDataTest {
 
     private val state = mapOf(
         "jobs" to JOINED, "reports" to HISTORY, "matchCache" to JOINED, "autoMatches" to JOINED, "ignoredTracks" to JOINED,
-        "reviewDecisions" to JOINED, "twoSongs" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
+        "reviewDecisions" to JOINED, "twoSongs" to JOINED, "partsOffers" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
         // The user's own multi syncs; a playlist shared with other people stays with this device's key.
         "groups" to JOINED, "collections" to MISSED,
         "droppedAdded" to JOINED, // the songs counted by runs no longer in the history: the larger of the two totals
@@ -115,6 +116,7 @@ class KeptDataTest {
         targetSongs = mapOf("j" to com.xlollx.songport.sync.TargetSongs("csv|b", setOf("x"))),
         wanted = mapOf("w" to WantedMark(1, got = true)), wantedSince = 1, wantedImports = listOf(WantedImport("app", "A song")),
         twoSongs = mapOf("a:4 | b:5" to 1L),
+        partsOffers = mapOf("a:6>b" to com.xlollx.songport.sync.PartsOffer(SongPart("6", "A / B"), listOf(SongPart("7", "A"), SongPart("8", "B")), at = 1, refused = true)),
         reviewDecisions = mapOf("a:3>b" to ReviewDecision(DecisionKind.IGNORE, null, 1)), handedOver = mapOf("j" to HandedOver("s", 1, true)), serverPairs = mapOf("j" to "s"),
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
@@ -154,15 +156,17 @@ class KeptDataTest {
         "connectorsInit" to FILE, "onboardingDone" to FILE, "tourDone" to FILE, "tipsPillDismissed" to FILE,
         "connectors" to JOINED, "connectorNames" to JOINED, "connectorColors" to JOINED, "radioStations" to JOINED, "extraAccounts" to JOINED, "clientIds" to JOINED,
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
-        "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
+        "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED, "hopbackLeftOut" to JOINED,
         "playHistory" to FILE,
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
         "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
+        "keptFolders" to JOINED, "fileFolders" to JOINED, // the folders kept in sync, and those the File playlists came from
+        "playsAgain" to FILE,
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
         "backupFolder" to DEVICE, "backupKeepDays" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
-        "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "kodiFolder" to DEVICE,
+        "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "kodiFolder" to DEVICE, "watchedFolder" to DEVICE,
         // Only with this phone linked to the user's server (its address and token are sign-ins).
         "wantedSendToServer" to DEVICE, "logsToServer" to DEVICE,
         "appLock" to DEVICE, "deviceId" to DEVICE, "whatsNewSeen" to DEVICE, "preview2" to DEVICE, "supportPromptReport" to DEVICE, "supportPromptDone" to DEVICE,
@@ -182,10 +186,13 @@ class KeptDataTest {
         "followedVenues" to ("""[{"id":"tm:1","name":"A"}]""" to """[{"id":"tm:2","name":"B"}]"""),
         "discogsWantAlerts" to ("""{"1":{"newCopy":true}}""" to """{"2":{"newCopy":true}}"""),
         "vanishedHiddenSyncs" to ("""["a"]""" to """["b"]"""), "aiNotAi" to ("""["a"]""" to """["b"]"""), "fileNamePatterns" to ("""["%a"]""" to """["%t"]"""),
+        "hopbackLeftOut" to ("""[{"artist":"A"}]""" to """[{"artist":"B","title":"C"}]"""),
         "hopbackLibraries" to ("""[{"connector":"spotify"}]""" to """[{"connector":"tidal"}]"""),
         "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
         "musicChats" to ("""[{"channel":"c1"}]""" to """[{"channel":"c2"}]"""),
         "watched" to ("""[{"provider":"deezer","playlistId":"1","name":"A"}]""" to """[{"provider":"deezer","playlistId":"2","name":"B"}]"""),
+        "keptFolders" to ("""[{"id":"1","provider":"deezer","folder":[{"id":"f","name":"A"}],"target":"tidal"}]""" to """[{"id":"2","provider":"deezer","folder":[{"id":"g","name":"B"}],"target":"tidal"}]"""),
+        "fileFolders" to ("""{"a":["A"]}""" to """{"b":["B"]}"""),
         "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
         "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
@@ -327,17 +334,19 @@ class KeptDataTest {
         "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
         "concerts_state" to MISSED, "spotify_charts" to MISSED, // the country and the range chosen
         "unplayable_fixes" to MISSED, // the way back from the last replacement in each playlist
-        "unplayable_put_in" to MISSED, // the versions put in for songs that do not play: one that does not play either is offered once more
+        "unplayable_put_in" to JOINED, // the versions put in for songs that do not play: one that does not play either is not offered again
+        "hopbacksongs" to MISSED, // the songs behind each Hopback: a new one keeps its own
         "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // what was typed or picked on a page
 
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again
         "automation" to DEVICE, "ytm_profiles" to DEVICE, "amazon_region" to DEVICE, "bridge_consent" to DEVICE, "ytm_verification" to DEVICE,
-        "backup_state" to DEVICE, "wanted_folder" to DEVICE, "wanted_folder_state" to DEVICE, "games_\$service" to DEVICE, // what was written in this device's folders
+        "backup_state" to DEVICE, "wanted_folder" to DEVICE, "wanted_folder_state" to DEVICE, "folder_watch" to DEVICE, "wanted_sent" to DEVICE, "wanted_server" to DEVICE, "games_\$service" to DEVICE, // what was written in this device's folders, or sent to its server
         "destination_copy_ok" to DEVICE, "subsonic_rewrites" to DEVICE, "running" to DEVICE, "offline_queue" to DEVICE, "auth_pending" to DEVICE, "key_steps" to DEVICE, "plex_signin" to DEVICE, // under way
-        "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "playlist_news" to DEVICE, "radio" to DEVICE, "opened" to DEVICE, // when, and what was told
+        "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "playlist_news" to DEVICE, "webhooknews" to DEVICE, "radio" to DEVICE, "opened" to DEVICE, // when, and what was told
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
         "play_history" to DEVICE, // the day a server was last asked in vain for its play counts
         "crash_log" to DEVICE, "host_log" to DEVICE,
+        "late_runs" to DEVICE, // how late this phone started the scheduled syncs, and "Not now"
         "phone" to DEVICE, // the iPhone app's own: what a long sync does with the screen
         "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more
         "playlist_looks" to DEVICE, // when each playlist was last looked at for them
@@ -350,6 +359,7 @@ class KeptDataTest {
         "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
         "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,
         "rule_list_sizes" to AGAIN, // how many songs each list behind the rules had: counted by the first run here
+        "like_dates" to AGAIN, // which services take the day of a like: asked again after the new sign-in
         "chat_bots" to AGAIN, "chat_problems" to AGAIN, "chat_alone" to AGAIN, "chat_seen" to AGAIN, "chat_tried" to AGAIN, // what is known of the music chats' bots: asked of Telegram again
         "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
         "<ServerWebHost.kvName>" to AGAIN, // each web connector's own
@@ -373,13 +383,17 @@ class KeptDataTest {
         "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
         "csv-before" to DEVICE, // what a File playlist held before its last update from a file, for one Undo; the playlist itself is in csv
         "playlist-history" to MISSED, // the time machine's versions
+        "run-copies" to MISSED, // each playlist as it was just before its last syncs, for "Before this sync…": as the two above, they stay on this device
         "chats" to MISSED, // the songs taken from the music chats, and what their diaries wrote: the playlists have them
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
         "playlist-notices.json" to DEVICE, // what this device found in the playlists, and what it told
+        "kept-folders.json" to DEVICE, // how the last look at each folder kept in sync went: read again here, and what was done is in the setting
+        "plays-again.json" to JOINED, // the songs that did not play, kept or taken out: looked for again there too
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
         "browser" to DEVICE, "browser.key" to DEVICE, // the profiles the web connectors sign in with; what the browser container knows this server by
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
+        "ai-songs" to AGAIN, // the last look for AI-made songs on each service, and the undo of what was done to them
         "song-finder" to AGAIN, "watched" to AGAIN, // the copies Where is this song? looks in, and the last look at each playlist kept an eye on: read again here, the first look tells nothing
         "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
     )
