@@ -1,6 +1,9 @@
 package com.xlollx.songport.ui
 
 import android.content.Context
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -26,6 +29,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -43,6 +49,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.xlollx.songport.Notifications
 import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.Playlist
@@ -51,6 +58,7 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.PlaylistCheck
 import com.xlollx.songport.sync.PlaylistNotices
+import com.xlollx.songport.sync.PlaysAgain
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.SwapBack
 import com.xlollx.songport.sync.UnplayableWorker
@@ -106,6 +114,10 @@ internal fun ColumnScope.PlaylistNoticeSettings() {
             }
         }
     }
+    AgainSettings(data.settings.playsAgain) { v ->
+        store.updateSettings { it.copy(playsAgain = v) }
+        Scheduler.applyUnplayable(ctx, ask = v)
+    }
     PrefSwitch(null, stringResource(R.string.notices_watch_switch), null, data.settings.watchNotices) { v -> store.updateSettings { it.copy(watchNotices = v) } }
 }
 
@@ -144,7 +156,11 @@ internal fun ColumnScope.PlaylistOwnNotices(provider: MusicProvider, playlist: P
     PlaylistCheckSwitch()
     for (e in all) {
         PrefBlock(indent = false) { Text(PlaylistNotices.words(ctx.env, e.kind, e.counts).joinToString(", "), style = MaterialTheme.typography.titleSmall) }
-        if (e.kind == PlaylistNotices.Kind.SWAPPED) SwappedRows(e, snackbar) else GoneRows(e, snackbar, onReplace = null)
+        when (e.kind) {
+            PlaylistNotices.Kind.SWAPPED -> SwappedRows(e, snackbar)
+            PlaylistNotices.Kind.AGAIN -> AgainRows(e)
+            else -> GoneRows(e, snackbar, onReplace = null)
+        }
     }
 }
 
@@ -153,7 +169,11 @@ internal fun ColumnScope.PlaylistOwnNotices(provider: MusicProvider, playlist: P
  * of it is said on whichever of these pages is open then.
  */
 internal object PutBacks {
-    class Done(val text: String, val fix: UnplayableFix?) { @Volatile var shown = false }
+    /** [fixes]: what its "Undo" undoes, a playlist each; none, no such button. */
+    class Done(val text: String, val fixes: List<UnplayableFix> = emptyList()) {
+        constructor(text: String, fix: UnplayableFix?) : this(text, listOfNotNull(fix))
+        @Volatile var shown = false
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     /** The songs being put back, as [key]s. */
@@ -163,36 +183,63 @@ internal object PutBacks {
     fun key(e: PlaylistNotices.Entry, p: PlaylistNotices.Pair) = e.provider + "|" + e.playlistId + "|" + p.was.id
 
     fun start(app: Context, provider: MusicProvider, e: PlaylistNotices.Entry, pair: PlaylistNotices.Pair) {
-        val key = key(e, pair)
-        if (key in running.value) return
-        running.update { it + key }
+        work(app, setOf(key(e, pair))) {
+            val r = SwapBack.run(app.env, provider, e.playlistId, e.name, pair)
+            Done(r.words(app.env, pair, provider.label(app.env)) { it.userMessage(app) }, r.fix)
+        }
+    }
+
+    /** The "Yes" to songs that play again ([PlaysAgain]). */
+    fun again(app: Context, provider: MusicProvider, e: PlaylistNotices.Entry, pairs: List<PlaylistNotices.Pair>) {
+        Notifications.againAnswered(app, e.provider, e.playlistId)
+        work(app, pairs.mapTo(HashSet()) { key(e, it) }) {
+            val r = PlaysAgain.yes(app.env, provider, e.playlistId, pairs.map { it.was.id })
+            Done(r.words(app.env, provider.label(app.env)) { it.userMessage(app) }, r.fix)
+        }
+    }
+
+    private fun work(app: Context, keys: Set<String>, block: suspend () -> Done) {
+        if (keys.any { it in running.value }) return
+        running.update { it + keys }
         scope.launch {
-            val said = try {
-                val r = SwapBack.run(app.env, provider, e.playlistId, e.name, pair)
-                Done(r.words(app.env, pair, provider.label(app.env)) { it.userMessage(app) }, r.fix)
-            } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) { Done(x.userMessage(app), null) } finally { running.update { it - key } }
+            val said = try { block() } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) { Done(x.userMessage(app), null) } finally { running.update { it - keys } }
             done.update { it + said }
         }
     }
 
-    fun undo(app: Context, fix: UnplayableFix) {
-        UnplayableWork.undo(app, fix)
+    fun undo(app: Context, fixes: List<UnplayableFix>) {
+        UnplayableWork.undo(app, fixes)
     }
 
     fun say(done: Done) = this.done.update { it + done }
 }
 
-/** What came of the songs put back or replaced, one after the other, each with its way back ([onUndo]). [onChanged]: the playlist is no longer as it was read. */
+/**
+ * What came of the songs put back or replaced, one after the other, each with its way back ([onUndo]). [onChanged]: the playlist is no longer as it was read.
+ * Once shown it goes with the page it was shown on, or with a tap on something else ([overOnTap]); turned or drawn anew, the page keeps it.
+ */
 @Composable
-internal fun PutBackResults(snackbar: SnackbarHostState, onUndo: ((UnplayableFix) -> Unit)? = null, onChanged: () -> Unit = {}) {
+internal fun PutBackResults(snackbar: SnackbarHostState, onUndo: ((List<UnplayableFix>) -> Unit)? = null, onChanged: () -> Unit = {}) {
     val ctx = LocalContext.current
     val undo by rememberUpdatedState(onUndo ?: { PutBacks.undo(ctx.applicationContext, it) })
     val first = PutBacks.done.collectAsState().value.firstOrNull()
     LaunchedEffect(first) {
         if (first == null) return@LaunchedEffect
         if (!first.shown) { first.shown = true; onChanged() }
-        val shown = snackbar.showSnackbar(first.text, actionLabel = first.fix?.let { ctx.getString(R.string.unplayable_undo) }, duration = SnackbarDuration.Long)
-        if (shown == SnackbarResult.ActionPerformed) first.fix?.let { undo(it) }
+        val shown = snackbar.showSnackbar(first.text, actionLabel = if (first.fixes.isEmpty()) null else ctx.getString(R.string.unplayable_undo), duration = SnackbarDuration.Long)
+        if (shown == SnackbarResult.ActionPerformed) undo(first.fixes)
         PutBacks.done.update { it - first }
+    }
+    DisposableEffect(Unit) {
+        onDispose { if ((ctx as? android.app.Activity)?.isChangingConfigurations != true) PutBacks.done.update { l -> l.filterNot { it.shown } } }
+    }
+}
+
+/** A tap on the page puts away the line [snackbar] shows, and does what it does; a finger that scrolls leaves it. */
+internal fun Modifier.overOnTap(snackbar: SnackbarHostState): Modifier = pointerInput(snackbar) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val line = snackbar.currentSnackbarData ?: return@awaitEachGesture
+        if (waitForUpOrCancellation(PointerEventPass.Initial) != null) line.dismiss()
     }
 }

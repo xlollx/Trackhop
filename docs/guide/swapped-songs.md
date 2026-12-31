@@ -32,7 +32,8 @@ whether it is the explicit or the clean one. What differs is in bold. Two answer
   unless the service changes it once more.
 
 For a song that no longer plays: **It's fine like this**, or **Replace**, which looks for a version
-that plays ([Unplayable tracks](unplayable-tracks)).
+that plays ([Unplayable tracks](unplayable-tracks)). One you leave as it is is looked for again: when it plays
+once more, [you are asked](unplayable-tracks#when-a-song-plays-again).
 
 ## What does not count as a swap
 

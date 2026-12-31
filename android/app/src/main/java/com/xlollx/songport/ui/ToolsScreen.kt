@@ -292,7 +292,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                     WantedPage(local, wantedSync, { wantedSync = null }, onGoToSyncs = onGoToSyncs, where = wantedWhere, onWhere = { wantedWhere = it }, barHeight = { barHeight = it })
                 } else Column(
                     // Each page from its top: one tool can open another (File playlists, Playlists for NewPipe).
-                    Modifier.padding(padding).verticalScroll(androidx.compose.runtime.key(current) { rememberScrollState() })
+                    Modifier.padding(padding).then(if (current == Tool.NEWS) Modifier.overOnTap(local) else Modifier).verticalScroll(androidx.compose.runtime.key(current) { rememberScrollState() })
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {

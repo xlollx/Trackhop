@@ -5798,7 +5798,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Новости ваших плейлистов</string>
     <string name="notices_row">Что добавилось, пропало или подменено без вас</string>
-    <string name="notices_about">Не больше одного уведомления в день обо всём, что здесь есть. Запись хранится %1$d дн.</string>
+    <string name="notices_about">О том, что здесь есть, сообщаем не чаще раза в день. Запись хранится %1$d дн.</string>
     <string name="notices_none">Новостей нет. Когда в плейлисте что-то изменится без вас, это появится здесь.</string>
     <string name="notices_kind_watched">Плейлисты, за которыми вы следите</string>
     <string name="notices_kind_swapped">Треки, подменённые сервисом</string>
@@ -5808,7 +5808,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">и ещё %1$d</string>
     <string name="notices_remove">Убрать из этого списка</string>
-    <string name="notices_channel_desc">Не больше одного уведомления в день обо всех плейлистах.</string>
+    <string name="notices_channel_desc">Не чаще раза в день, обо всех плейлистах.</string>
     <string name="notify_event_playlists">Новости плейлистов (пропавшие, подменённые, новые треки)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d новый</item>
@@ -6122,11 +6122,34 @@
     <string name="whats_new_26_changed_body">Следите за плейлистом, своим, друга или по ссылке: не больше одного уведомления в день о том, что добавилось и что исчезло. Со своим ключом Spotify можно читать только свои плейлисты: таково правило Spotify. Машина времени показывает, каким плейлист был раньше, и возвращает исчезнувшие треки; отсчёт идёт с этого момента. Всё это в «Инструментах».</string>
     <string name="whats_new_26_small_title">Мелочи</string>
     <string name="whats_new_26_small_body">Текст, экспортированный чат или ваш чат Telegram становится плейлистом: в «Инструментах».\nВ «Исправить» есть поиск и фильтры.\nПоиск находит плейлист и без диакритики.\nKoel принимает оценки звёздами.\nРезервная копия хранит больше, чем раньше, а большой набор настроек требует меньше памяти.</string>
-    <string name="whats_new_26_more_replaced">Недоступные треки: уже заменённая песня больше не предлагается.</string>
+    <string name="whats_new_26_more_replaced">Недоступные треки: уже заменённая песня больше не предлагается. Когда оставленная или удалённая снова играет, Trackhop спросит вас.</string>
     <string name="whats_new_26_more_titles">Длинное название можно прочитать целиком, а песня, для которой ищется пара, открывается на своём сервисе.</string>
     <string name="whats_new_26_more_file">Плейлист из файла можно обновить более новым файлом, и он остаётся в своих синхронизациях.</string>
     <string name="whats_new_26_more_off">Выключенная синхронизация ни о чём не просит.</string>
     <string name="note_source_in_part">%1$s в этот раз передал треков: %2$d из %3$d. Из-за остальных ничего не удалено: их поиск повторится при следующей синхронизации.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Треки, которые снова играют</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d трек снова играет</item>
+        <item quantity="few">%1$d трека снова играют</item>
+        <item quantity="many">%1$d треков снова играют</item>
+        <item quantity="other">%1$d треков снова играют</item>
+    </plurals>
+    <string name="again_song">«%1$s» (%2$s)</string>
+    <string name="again_put_back">%1$s: трек снова доступен в %2$s. Вернуть его в «%3$s»?</string>
+    <string name="again_replace">%1$s: трек снова доступен в %2$s, но в другой версии. Поставить её в «%3$s» вместо той, что не играет?</string>
+    <string name="again_plays">%1$s: трек снова доступен в %2$s. Он уже есть в «%3$s»: делать ничего не нужно.</string>
+    <string name="again_many">Эти треки из «%1$s» снова доступны в %2$s: %3$s. Обновить плейлист?</string>
+    <string name="again_plays_many">Эти треки из «%1$s» снова доступны в %2$s: %3$s. Они уже в плейлисте: делать ничего не нужно.</string>
+    <string name="again_done">Возвращено треков: %1$d.</string>
+    <string name="again_not_now">%1$s больше не воспроизводит этот трек. Ничего не изменено, Trackhop продолжит искать.</string>
+    <string name="again_yes_all">Да для всех</string>
+    <string name="again_no_all">Нет для всех</string>
+    <string name="again_refused">Треки, на которые вы ответили «Нет»: %1$d</string>
+    <string name="again_switch">Сообщать, когда оставленный или удалённый трек снова играет</string>
+    <string name="again_switch_desc">Раз в неделю Trackhop снова ищет треки, которые не играли и которые вы оставили или удалили. Без вашего «Да» ничего не меняется.</string>
+    <string name="note_taken_out">Не добавлено снова: %1$d. Вы удалили эти треки, потому что они не играли.</string>
+    <string name="again_version">Версия, которая играет: %1$s</string>
     <string name="rules_file_open">Открыть правила из файла</string>
     <string name="rules_file_save">Сохранить правила в файл</string>
     <string name="rules_file_note">Для другого телефона или сервера или для друга: правила и названия списков, но никогда не аккаунт и не вход.</string>
