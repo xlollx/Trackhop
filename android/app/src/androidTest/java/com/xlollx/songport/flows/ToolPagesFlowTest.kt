@@ -62,6 +62,7 @@ class ToolPagesFlowTest : FlowTest() {
         shell("wm density reset"); shell("settings put system font_scale 1.0")
         instr.runOnMainSync { clear() }
         ServerLocks.clear(env)
+        assertEquals("", broken.joinToString("\n"))
     }
 
     private fun clear() {
@@ -93,6 +94,9 @@ class ToolPagesFlowTest : FlowTest() {
         compose.waitForIdle()
     }
 
+    /** Words the largest text broke over two lines, on any page a test opened. */
+    private val broken = ArrayList<String>()
+
     /** The page [reach] comes to, as pictures: light, dark, and light at 200% text. [long]: its lower part too. */
     private fun pictures(name: String, long: Boolean = false, reach: () -> Unit) {
         narrow(); mode("LIGHT"); reach(); snapshot("tools-$name")
@@ -100,7 +104,7 @@ class ToolPagesFlowTest : FlowTest() {
         mode("LIGHT")
         if (long) { down(); Thread.sleep(600); snapshot("tools-$name-end") }
         shell("settings put system font_scale 2.0")
-        reach(); Thread.sleep(300); snapshot("tools-$name-big")
+        reach(); Thread.sleep(300); snapshot("tools-$name-big"); broken += brokenWords(name)
         shell("settings put system font_scale 1.0")
     }
 

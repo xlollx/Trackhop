@@ -179,7 +179,7 @@ internal fun CountryPicker(country: String, onPick: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.concerts_country) + ": " + Locale("", country).getDisplayCountry(here), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.concerts_country) + ": " + Locale("", country).getDisplayCountry(here), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Icon(Icons.Filled.ArrowDropDown, null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

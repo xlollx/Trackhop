@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -144,11 +145,12 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
         if (list.isEmpty()) ToolEmpty(stringResource(R.string.diary_empty))
         else {
             val stats = remember(diary) { ConcertDiary.stats(list) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ToolStat(stats.concerts.toString(), stringResource(R.string.diary_stat_concerts), Modifier.weight(1f))
-                ToolStat(stats.artists.toString(), stringResource(R.string.diary_stat_artists), Modifier.weight(1f))
-                ToolStat(stats.venues.toString(), stringResource(R.string.diary_stat_venues), Modifier.weight(1f))
-                stats.firstYear?.let { ToolStat(it.toString(), stringResource(R.string.diary_stat_first), Modifier.weight(1f)) }
+            val figures = listOfNotNull(stats.concerts to R.string.diary_stat_concerts, stats.artists to R.string.diary_stat_artists, stats.venues to R.string.diary_stat_venues, stats.firstYear?.let { it to R.string.diary_stat_first })
+            // Two on a row where the text is large: four would leave no room for a word.
+            figures.chunked(if (LocalDensity.current.fontScale < LARGE_NAMES) 4 else 2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (n, label) -> ToolStat(n.toString(), stringResource(label), Modifier.weight(1f)) }
+                }
             }
             stats.topArtist?.let { Text(stringResource(R.string.diary_top_artist, it, stats.topTimes), style = MaterialTheme.typography.bodyMedium) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
