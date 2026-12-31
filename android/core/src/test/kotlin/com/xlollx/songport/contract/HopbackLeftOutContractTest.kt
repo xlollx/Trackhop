@@ -128,6 +128,20 @@ class HopbackLeftOutContractTest : ContractTest() {
         assertEquals(w, kept(w.id))
     }
 
+    @Test fun theChristmasSongsAreLeftOutAsAWholeAndComeBack() {
+        val r = Listening.fromCounts(listOf(Play(song("x", "White Christmas", "A"), 9), Play(song("s", "Song", "A"), 5), Play(song("y", "Bells", "B", album = "A Christmas Album"), 4)))
+        val w = made(r = r)
+        assertTrue(HopbackLeftOut.offersChristmas(env, w.topTracks.map { it.title }))
+        assertFalse("none there: not offered", HopbackLeftOut.offersChristmas(env, listOf("Song")))
+        assertTrue(HopbackLeftOut.leaveOut(env, Entry("", group = HopbackLeftOut.CHRISTMAS)))
+        assertFalse("already out", HopbackLeftOut.leaveOut(env, Entry("", group = HopbackLeftOut.CHRISTMAS)))
+        assertFalse(HopbackLeftOut.offersChristmas(env, w.topTracks.map { it.title }))
+        assertEquals(listOf("Song" to 5), kept(w.id).topTracks.map { it.title to it.plays })
+        assertFalse("a group there is not", HopbackLeftOut.leaveOut(env, Entry("", group = "summer")))
+        HopbackLeftOut.putBack(env, HopbackLeftOut.list(env).single().id)
+        assertEquals(w, kept(w.id))
+    }
+
     @Test fun theLifetimeListsFollowAndTheirSumsStay() {
         val s = ListeningExport.Stats(
             sources = listOf("Spotify"), from = 0, to = 0, plays = 9, ms = 9, timed = false, artists = 2, tracks = 2, clock = emptyList(), years = emptyList(), topArtists = listOf(ListeningExport.Top("Kids Band", 5, 5), ListeningExport.Top("A", 4, 4)),

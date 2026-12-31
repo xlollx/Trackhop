@@ -62,6 +62,8 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.
 - **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).
 - **Lighter backups that keep more**. On Desktop and Docker, old copies in the backup folder can be deleted by themselves, if you choose for how long to keep them.
+- **StepMania and ITGmania**: your songs, packs and courses as playlists ([guide](games#stepmania-and-itgmania-songs-preview)).
+- **Small options you asked for**: two names that are one artist, a new playlist every week with its date, Christmas songs in or out of your playlists by rules and your Hopback, order by tempo for your own files, and `owner:me` to find your own playlists ([guide](sync-playlists#a-new-playlist-every-week)).
 - **Smaller things**: a search and filters in *To fix*, star ratings on Koel, a File playlist updated from a newer file, long titles read whole, the song to match opened on its own service, and nothing asked for a sync that is off.
 
 ## What's new in 2.5

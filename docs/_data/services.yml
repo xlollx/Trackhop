@@ -1626,6 +1626,49 @@ rows:
     uk: "Ваша папка з піснями: кожен song.ini стає піснею, один плейліст на папку сетлиста; у папку нічого не записується"
     th: "โฟลเดอร์เพลงของคุณ: ไฟล์ song.ini แต่ละไฟล์จะกลายเป็นหนึ่งเพลง และโฟลเดอร์เซตลิสต์แต่ละโฟลเดอร์จะเป็นหนึ่งเพลย์ลิสต์; ระบบจะไม่เขียนข้อมูลลงในโฟลเดอร์นั้น"
   where: all
+- name: 'StepMania, ITGmania'
+  group: more
+  guide: games
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: 'Your Songs folder: each .ssc, .sm or .dwi file becomes a song, one playlist per pack and per course; the folder is never written to'
+    it: 'La tua cartella Songs: ogni file .ssc, .sm o .dwi diventa un brano, una playlist per ogni pack e per ogni corso; la cartella non viene mai modificata'
+    es: 'Tu carpeta Songs: cada archivo .ssc, .sm o .dwi es una canción, una lista por pack y por curso; la carpeta nunca se modifica'
+    pt: 'Sua pasta Songs: cada arquivo .ssc, .sm ou .dwi vira uma música, uma playlist por pack e por curso; a pasta nunca é alterada'
+    fr: 'Votre dossier Songs : chaque fichier .ssc, .sm ou .dwi devient un titre, une playlist par pack et par parcours ; le dossier n''est jamais modifié'
+    de: 'Dein Songs-Ordner: jede .ssc-, .sm- oder .dwi-Datei wird ein Song, eine Playlist je Pack und je Kurs; der Ordner wird nie verändert'
+    pl: 'Twój folder Songs: każdy plik .ssc, .sm lub .dwi staje się utworem, jedna playlista na paczkę i na kurs; folder nigdy nie jest zmieniany'
+    ru: 'Ваша папка Songs: каждый файл .ssc, .sm или .dwi становится песней, по плейлисту на каждый пак и курс; папка никогда не изменяется'
+    tr: 'Songs klasörünüz: her .ssc, .sm veya .dwi dosyası bir şarkı olur, her paket ve kurs için bir çalma listesi; klasöre asla yazılmaz'
+    ja: 'Songs フォルダー：各 .ssc、.sm、.dwi ファイルが1曲になり、パックとコースごとに1つのプレイリスト。フォルダーは変更されません'
+    ko: 'Songs 폴더: 각 .ssc, .sm, .dwi 파일이 한 곡이 되고 팩과 코스마다 플레이리스트 하나. 폴더는 절대 수정하지 않음'
+    zh: '你的 Songs 文件夹：每个 .ssc、.sm 或 .dwi 文件是一首歌，每个曲包和课程对应一个播放列表；绝不写入该文件夹'
+    id: 'Folder Songs Anda: setiap file .ssc, .sm, atau .dwi menjadi satu lagu, satu playlist untuk setiap pack dan course; Trackhop tidak pernah menulis ke folder tersebut'
+    hi: 'आपका Songs फ़ोल्डर: हर .ssc, .sm या .dwi फ़ाइल से एक गाना बनता है, हर पैक और कोर्स के लिए एक प्लेलिस्ट; फ़ोल्डर में कभी कुछ नहीं लिखा जाता'
+    vi: 'Thư mục Songs của bạn: mỗi tệp .ssc, .sm hoặc .dwi trở thành một bài hát, mỗi pack và course tạo thành một danh sách phát; Trackhop không bao giờ ghi vào thư mục này'
+    uk: 'Ваша папка Songs: кожен файл .ssc, .sm або .dwi стає піснею, один плейліст на пак і на курс; у папку нічого не записується'
+    th: 'โฟลเดอร์ Songs ของคุณ: ไฟล์ .ssc, .sm หรือ .dwi แต่ละไฟล์จะกลายเป็นหนึ่งเพลง แต่ละแพ็กและคอร์สจะเป็นหนึ่งเพลย์ลิสต์; ระบบจะไม่เขียนข้อมูลลงในโฟลเดอร์นั้น'
+  where: all
 - name: TikTok
   group: more
   read: 'yes'

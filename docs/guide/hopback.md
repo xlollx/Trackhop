@@ -135,6 +135,8 @@ Children's songs or sleep sounds at the top? Open the menu of the row, in a Hopb
 this song out of my Hopback* or *Leave this artist out of my Hopback*. They go from the figures, the pictures and the playlists
 made from them, also in the Hopbacks you already have. Nothing changes on any service.
 
+- **Christmas songs**, all at once: when a list shows one, *Leave Christmas songs out of my Hopback* is under it. A song is one of them by its
+  title, its album or its genre.
 - *Left out of my Hopback*, under the story, lists them, with *Put back* for each.
 - With something left out, a month is not compared with the one before: nobody says how many of those plays were theirs.
 - The list is part of the backup of your settings.

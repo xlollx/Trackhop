@@ -19,6 +19,8 @@ import java.net.URLEncoder
  */
 internal const val ARTISTS_PAGE = "/settings/artists"
 
+private fun JsonObject.need(key: String): String = text(key)?.trim()?.takeIf { it.isNotEmpty() } ?: throw Cli.Failure(2, "missing \"$key\"")
+
 private fun Web.pairs(): List<ArtistPairs.Entry> = env.store.data.settings.artistPairs
 
 private fun Web.pairsJson() = buildJsonObject {

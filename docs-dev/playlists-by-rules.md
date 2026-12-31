@@ -16,7 +16,7 @@ source may work its list out of others (`worksOutItsList`, `readsFrom`, `undecid
 The rules (`sync/RuleList`) are in the settings: they travel in the configuration file, merged by id.
 
 Songs of `from` (any, or all of them) less those of `minus`, then the filters (artists, not artists,
-genres, years, added in the last N days, explicit), the order, the limit. The same song from two
+genres, years, added in the last N days, explicit, Christmas), the order, the limit. The same song from two
 services is one (ISRC, else artist, title and length).
 
 ## What is not known is never hidden

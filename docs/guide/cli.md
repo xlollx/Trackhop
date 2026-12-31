@@ -94,7 +94,8 @@ you add on either side reaches the other, and `--two-way-removals` lets removals
 `--copy-ratings` copies the stars of an iTunes library's playlist file to a server that takes them
 (`--no-copy-ratings`), and `--copy-computed-ratings` also the stars iTunes derived from the album for
 songs you never rated (shown hollow there; `--no-copy-computed-ratings`);
-`--blocklist follow|always|never` and `--ai-filter follow|always|never`, this sync's own choice instead of the settings'.
+`--blocklist follow|always|never` and `--ai-filter follow|always|never`, this sync's own choice instead of the settings';
+`--weekly-copies` makes a new playlist at the first run of each week, with the date in its name, and leaves the ones of before (`--no-weekly-copies`, the default).
 `trackhop help new` has the matching rules and the rest.
 
 ```
@@ -185,7 +186,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop hopback new [--source lastfm] [--playlists spotify:liked,…] [--period month\|half_year\|year]` | Makes a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify, Deezer, TIDAL or YouTube Music (the best one connected without `--source`), or from the playlists and liked songs of one or more music services (`--source qobuz`, or several split by commas, `--source library:spotify,ytmusic`: the same song on two counts once; `--playlists spotify:liked,spotify:<playlist id>,ytmusic` picks what each library reads: the whole library, `:all` playlists, `:liked` songs or your own playlists by id); kept in your history. |
 | `trackhop hopback card <file.png> [<hopback>]` | Saves a Hopback's card (the latest without `<hopback>`) as a PNG image. |
 | `trackhop hopback songs [<hopback>]` | The songs kept with a Hopback made from plays, the most played first. |
-| `trackhop hopback left-out`, `hopback leave-out <artist> [<song title>]`, `hopback put-back <entry>` | The songs and artists left out of your Hopback and all-time stats; one more (without a title, the artist with every song); one back, by the id in the list. Nothing changes on any service. |
+| `trackhop hopback left-out`, `hopback leave-out <artist> [<song title>]` (or `--group christmas`: every Christmas song), `hopback put-back <entry>` | The songs and artists left out of your Hopback and all-time stats; one more (without a title, the artist with every song); one back, by the id in the list. Nothing changes on any service. |
 | `trackhop hopback playlist [<hopback>] [--to <service>] [--name NAME]` | Makes a new playlist of those songs on a service (`trackhop transfers` says how it went), or a File playlist without `--to`. |
 | `trackhop poster <service> <playlist> [--layout classic\|minimal\|bold]` | What a poster of the playlist shows: the songs you play most first (marked `*`), its lineup and its colours; `--json` for everything needed to draw it. The page draws it: **Tools › Playlist poster**. |
 | `trackhop followed` | The artists you follow, what each is checked for, the schedule and the latest news. `followed check [--wait]` looks them up now; `followed mute <artist>`, `unmute`; `followed on`, `off`, `daily`, `weekly` set the scheduled look. |

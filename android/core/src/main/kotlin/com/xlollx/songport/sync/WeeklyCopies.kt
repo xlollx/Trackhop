@@ -41,7 +41,7 @@ object WeeklyCopies {
         fun next(j: SyncJob): SyncJob {
             // The name the user gave the target, else the source's; what the sync is called where neither says one.
             val base = j.target.playlistName.ifBlank { j.source.playlistName.ifBlank { j.name } }
-            return j.copy(target = j.target.copy(playlistId = null, playlistName = name(base, today)), weeklyCopyAt = now, weeklyCopyId = null, targetVersion = null)
+            return j.copy(target = j.target.copy(playlistId = null, playlistName = name(base, today)), weeklyCopyAt = now, weeklyCopyId = null, sourceVersion = null, targetVersion = null)
         }
         store.changeJob(job.id, ::next)
         return next(job)

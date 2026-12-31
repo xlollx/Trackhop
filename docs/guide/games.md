@@ -90,6 +90,15 @@ and makes the playlist **Clone Hero songs**, plus one per folder of the first le
 sync to a streaming service. Charts and audio are never touched, and the folder is never written to.
 A song with no `name` is skipped; rich-text tags such as `<color=...>` are dropped.
 
+## StepMania and ITGmania songs (preview)
+
+A **source** only. Add **StepMania** under *Games* and pick your `Songs` folder, as for Clone Hero; Project OutFox and
+other games that use the same files work the same way. Trackhop reads the start of each `.ssc`, `.sm` or `.dwi` file
+(title, subtitle, artist, genre and tempo) and makes the playlist **StepMania songs**, plus one per pack. Pick the
+game's main folder instead, the one that has `Songs` and `Courses` in it, and each course that names its songs is a
+playlist too; the ones the game picks at random are left out. Steps and audio are never touched, and the folder is never
+written to. These files do not say how long a song is, so matching goes by title and artist.
+
 ## Radio for Euro Truck Simulator 2 and American Truck Simulator
 
 These games read internet radio from `live_streams.sii`. On the page of a **Radio** connector
@@ -102,6 +111,8 @@ never overwritten: the new one is `live_streams (2).sii`. The games play **http*
 
 ## Not (yet) done
 
+- **StepMania courses** as a destination: not written.
+- **Fortnite Festival**: Epic publishes no list of its songs for other programs to read, and none of the songs you own.
 - **Clone Hero and YARG setlist files** (`.setlist`, a binary file of chart hashes): not written.
 - A link to the map on **BeatSaver** for a song read from ScoreSaber: it only gives the map's hash.
 - osu!'s own `.osdb` (Collection Manager's format) and writing straight into your `collection.db`.

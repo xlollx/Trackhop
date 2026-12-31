@@ -1399,7 +1399,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | Call | What it does |
 |---|---|
 | `GET /api/v1/syncs` | Every sync with its source, target, timing, label, tags and last result; `?tag=genre:metal`, `?label=` and `?favorite=true` narrow the list. |
-| `POST /api/v1/syncs` | Make a sync; `"twoWay": true` also makes the reverse sync (marked ↔). An `"id"` of your own makes it safe to repeat: a sync with that id already there is answered as it is. `"ownFilesHeld"` (the app's hand-over): the target's songs, by id, that came from your own files and stay whatever becomes of them. |
+| `POST /api/v1/syncs` | Make a sync; `"twoWay": true` also makes the reverse sync (marked ↔). An `"id"` of your own makes it safe to repeat: a sync with that id already there is answered as it is. `"ownFilesHeld"` (the app's hand-over): the target's songs, by id, that came from your own files and stay whatever becomes of them. `"weeklyCopies": true`: the first run of each week makes a new playlist with the date in its name. |
 | `POST /api/v1/syncs/run-all` | Start every sync that is turned on. |
 | `POST /api/v1/syncs/stop-all` | Stop every sync: the ones at work (what is written stays) and the ones that wait for their place, which do not start and are "stopped" in the history, not failed. Answers how many, `{"stopped": 3}` (0 when nothing runs). The next run goes on as usual. |
 | `POST /api/v1/syncs/pause-all` | Pause every sync under way: the ones at work wait at their next step, the ones that wait for their place start paused. Answers how many (`paused`). A sync its schedule starts later is not held. |
@@ -1432,6 +1432,9 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/schedules/{schedule}` | One saved schedule, by its id or name. |
 | `PATCH /api/v1/schedules/{schedule}` | Change it: every sync that follows it takes the new timing at once. |
 | `DELETE /api/v1/schedules/{schedule}` | Delete it: its syncs keep running at the same times, as their own timing. |
+| `GET /api/v1/same-artists` | The names you say are one artist (**Settings › Artists with two names**): `count` and `artists`, each with `n`, `artist`, `other`, `added`. |
+| `POST /api/v1/same-artists` | Say that two names are one artist: `{"artist", "other"}`. Their songs not found are searched again on the next run. Answers the list. |
+| `DELETE /api/v1/same-artists/{n}` | Take a pair off, by its number. What was matched stays. |
 | `GET /api/v1/blocklist` | The blocklist (**Settings › Blocklist**): artists and songs never added anywhere, by a sync, a Discover playlist, a radio or a generated playlist. `count` and `entries`: `n`, `kind` (`artist` or `song`), `artist`, `title`, `line`, `added`. Songs already on a playlist stay; a run's `blocked` says how many it left out. |
 | `POST /api/v1/blocklist` | Block an artist (all their songs, as a guest too) or one song: `{"artist", "title"?}` or `{"lines": ["Artist", "Artist - Title"]}`. Answers `added` and the list. |
 | `DELETE /api/v1/blocklist/{entry}` | Take an entry off: its number (`n`) or its line (`Artist` or `Artist - Title`). |
@@ -1647,7 +1650,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/services/{service}/playlists` | A service's playlists and library entries. `folders=1` adds the folders each is in, where they can be read. |
+| `GET /api/v1/services/{service}/playlists` | A service's playlists and library entries. `folders=1` adds the folders each is in, where they can be read. `search=` narrows the list by words of the name, `owner:me` or `owner:others`. |
 | `POST /api/v1/services/{service}/playlists` | Make a playlist. |
 | `PATCH /api/v1/services/{service}/playlists/{playlist}` | Rename a playlist. |
 | `DELETE /api/v1/services/{service}/playlists/{playlist}` | Delete a playlist. |

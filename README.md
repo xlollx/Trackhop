@@ -188,6 +188,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 | [**osu!**](https://trackhop.org/guide/games) (preview) | ✓ | ✓ | ✓ | Your own free osu! app (client ID and secret) and your username; as a destination it writes a collection file for osu!stable | All builds |
 | [**Beat Saber**](https://trackhop.org/guide/games) (preview) | ✓ | ✓ | ✓ | Your ScoreSaber or BeatLeader profile link, no account or key; as a destination it writes a .bplist playlist | All builds |
 | [**Clone Hero, YARG**](https://trackhop.org/guide/games) (preview) | ✓ | — | — | Your songs folder: each song.ini becomes a song, one playlist per setlist folder; the folder is never written to | All builds |
+| [**StepMania, ITGmania**](https://trackhop.org/guide/games) (preview) | ✓ | — | — | Your Songs folder: each .ssc, .sm or .dwi file becomes a song, one playlist per pack and per course; the folder is never written to | All builds |
 | **TikTok** | ✓ | — | — | Share a video: Trackhop reads the song it uses, or recognises it from the audio | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Internet radio, Shazam** | ✓ | — | — | What a station plays, or every song you Shazam | All builds |
 | [**Discogs**](https://trackhop.org/guide/records) | ✓ | — | — | Your own free Discogs token: the songs of your record collection as a playlist (Discover › My records) | All builds |

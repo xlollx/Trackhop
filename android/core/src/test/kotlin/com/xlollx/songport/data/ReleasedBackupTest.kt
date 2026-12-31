@@ -140,6 +140,12 @@ class ReleasedBackupTest {
         // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
         // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
         "data.Settings.watchedFolder",
+        // The folder of the StepMania songs (2.6.0): the same ("stepmania" in folders); its connector is not known there, as a new plugin's.
+        "data.Settings.stepManiaFolder",
+        // The names the user says are one artist (2.6.0): 2.4.6 does not know them and may not find a song again, or adds it twice, as it did without.
+        "data.Settings.artistPairs",
+        // A new playlist every week (2.6.0), off unless asked for: 2.4.6 goes on filling the last one made.
+        "model.SyncJob.weeklyCopies", "model.SyncJob.weeklyCopyAt", "model.SyncJob.weeklyCopyId",
         // The folders of playlists kept in sync, the ones File playlists are in, and the one a sync's new playlist goes in (2.6.0): 2.4.6 has no folders.
         // It looks at none, and makes the playlist outside of them. The last is left out of the file when there is none.
         "data.Settings.keptFolders", "data.Settings.fileFolders", "model.PlaylistRef.folders",
@@ -147,7 +153,7 @@ class ReleasedBackupTest {
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry", "sync.SongPart", "sync.PartsOffer",
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry", "sync.ArtistPairs.Entry", "sync.SongPart", "sync.PartsOffer",
         "sync.PlaysAgain.Song", "sync.PlaysAgain.State")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */

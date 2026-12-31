@@ -31,7 +31,8 @@ In a hurry? Five come ready: [Playlists that make themselves](playlists-that-mak
 | Year, from and to | The year of the album, as the service gives it: a remaster has its own |
 | Added in the last days | Where a service gives no date, Trackhop goes by the day it first saw the song in the list |
 | Only explicit, or no explicit | As the service marks the song |
-| Order, and at most so many songs | By date added, year, artist or title, or as in the lists |
+| Only Christmas songs, or none | Told by the title, the album or the genre, in many languages. A song that says it in none of them is not found |
+| Order, and at most so many songs | By date added, year, artist, title or tempo, or as in the lists. Only your own files and servers say the tempo (an iTunes library, a rekordbox collection, a CSV with a *bpm* column, Navidrome and other OpenSubsonic servers, StepMania); songs without it go last |
 
 ## When a service does not say
 

@@ -183,6 +183,21 @@ class HopbackMonthWebTest {
         assertFalse("id=\"hb-left\"" in page("/tools/hopback/$id"))
     }
 
+    @Test fun theChristmasSongsAreLeftOutAsAGroup() {
+        assertFalse("none there: not offered", "id=\"hb-christmas\"" in page("/tools/hopback/${make()}"))
+        assertEquals(400, api("POST", "hopback/left-out", """{"group":"summer"}""").first)
+        val said = cli("hopback", "leave-out", "--group", "christmas").second
+        assertTrue(said, "Christmas songs" in said)
+        assertEquals("christmas", api("GET", "hopback/left-out").second["leftOut"]!!.jsonArray.single().jsonObject.s("group"))
+        com.xlollx.songport.sync.HopbackLeftOut.list(env).forEach { post("/tools/hopback/left-out", "from" to "lifetime", "back" to it.id) }
+        ListeningExport.keep(env, ListeningExport.Builder().apply { add(ListeningExport.Play(1_700_000_000_000, 60_000, "White Christmas", "Band", source = ListeningExport.Source.SPOTIFY)); add(ListeningExport.Play(1_700_000_100_000, 60_000, "Song", "Band", source = ListeningExport.Source.SPOTIFY)) }.build())
+        assertTrue("id=\"hb-christmas\"" in page("/tools/lifetime"))
+        post("/tools/hopback/left-out", "from" to "lifetime", "group" to "christmas")
+        val html = page("/tools/lifetime")
+        assertFalse(html, "White Christmas" in html)
+        assertFalse("id=\"hb-christmas\"" in html)
+    }
+
     @Test fun theAllTimeStatsHaveACardAndTheirRowsLeaveOutToo() {
         assertEquals(404, client.send(HttpRequest.newBuilder(URI("$base/tools/lifetime/card.png")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofByteArray()).statusCode())
         val b = ListeningExport.Builder()

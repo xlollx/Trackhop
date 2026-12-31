@@ -39,7 +39,7 @@ class SettingsRowsTest {
         val page = page()
         for (action in listOf("theme", "style", "cards", "home", "language", "isrc", "signature", "signature-remove", "play-history", "ticketmaster", "setlistfm", "discogs"))
             assertTrue(action, "name=\"action\" value=\"$action\"" in page)
-        for (href in listOf("/settings/schedules", "/settings/blocklist", "/settings/notifications", "/log")) assertTrue(href, "href=\"$href\"" in page)
+        for (href in listOf("/settings/schedules", "/settings/blocklist", "/settings/artists", "/settings/notifications", "/log")) assertTrue(href, "href=\"$href\"" in page)
     }
 
     /** The look's three values are one form: a switch, or another style, changes its own and leaves the other two. */

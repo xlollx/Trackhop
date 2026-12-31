@@ -275,13 +275,60 @@ class CloneHeroAndTruckTest : ContractTest() {
             val ch = com.xlollx.songport.providers.CloneHeroProvider()
             assertEquals(ServiceCatalog.Category.GAMES, ch.category)
             try { ch.playlists(env); fail() } catch (e: ProviderException) { assertEquals("clonehero_folder_missing", e.message) }
-            (env as ContractEnv).songs = com.xlollx.songport.providers.CloneHeroProvider.fromDir(root)
+            (env as ContractEnv).songs = ch.fromDir(root)
             val lists = ch.playlists(env)
             assertEquals(listOf("Clone Hero songs" to 3, "Rock Pack" to 2), lists.map { it.name to it.trackCount })
             val all = ch.tracks(env, "all")
             val one = all.first { it.title == "One" }
             assertEquals(listOf("Band A"), one.artists); assertEquals("First", one.album); assertEquals(180500L, one.durationMs)
             assertEquals(setOf("One", "Two"), ch.tracks(env, "set:Rock Pack").map { it.title }.toSet())
+        } finally { root.deleteRecursively() }
+    }
+
+    private fun file(root: java.io.File, path: String, text: String, charset: java.nio.charset.Charset = Charsets.UTF_8) =
+        java.io.File(root, path).apply { parentFile.mkdirs() }.writeText(text, charset)
+
+    @Test fun stepManiaPacksAndCoursesBecomePlaylists() = runBlocking {
+        val root = java.nio.file.Files.createTempDirectory("sm").toFile()
+        try {
+            // Both formats of one song: the newer one counts, once. Its steps are not read.
+            file(root, "Songs/First Pack/One/one.ssc", "#VERSION:0.83;\n#TITLE:One \\#1;\n#SUBTITLE:(TV Size);\n#ARTIST:Band A feat. Singer; // who\n#GENRE:Pop;\n#BPMS:0.000=128.000,\n16.000=128.000;\n#NOTEDATA:;\n#TITLE:Not this;\n")
+            file(root, "Songs/First Pack/One/one.sm", "#TITLE:Older;#ARTIST:Band A;")
+            // A ; forgotten, two tempos, and the older encoding.
+            file(root, "Songs/First Pack/Two/two.sm", "#TITLE:Café\n#ARTIST:Band B;\n#DISPLAYBPM:90:180;\n#BPMS:0=90,8=180;\n#NOTES:\n dance-single:\n", charset("windows-1252"))
+            file(root, "AdditionalSongs/Second Pack/Three/three.dwi", "#TITLE:Three;\n#ARTIST:C;\n#BPM:140.4;\n#SINGLE:BASIC:1:0000;\n")
+            file(root, "Songs/Second Pack/Broken/b.sm", "nothing here")
+            file(root, "Cache/Songs/x/y.ssc", "#TITLE:A copy the game made;")
+            file(root, "Courses/Mine/best.crs", "#COURSE:My course;\n#SONG:Second Pack/Three:Medium;\n#SONG:*:Hard;\n#SONG:First Pack/One:Hard;\n#SONG:First Pack/Gone:Hard;\n")
+            file(root, "Courses/Mine/random.crs", "#COURSE:Random;\n#SONG:First Pack/*:Hard;\n")
+            val sm = com.xlollx.songport.providers.StepManiaProvider()
+            assertEquals(ServiceCatalog.Category.GAMES, sm.category)
+            try { sm.playlists(env); fail() } catch (e: ProviderException) { assertEquals("stepmania_folder_missing", e.message) }
+            (env as ContractEnv).songs = sm.fromDir(root)
+            assertEquals(listOf("StepMania songs" to 3, "First Pack" to 2, "Second Pack" to 1, "My course" to 2), sm.playlists(env).map { it.name to it.trackCount })
+            val all = sm.tracks(env, "all").associateBy { it.title }
+            val one = all.getValue("One #1")
+            assertEquals(listOf("Band A", "Singer"), one.artists); assertEquals("Pop", one.genre); assertEquals(128, one.bpm)
+            assertEquals("no single tempo", 0, all.getValue("Café").bpm); assertEquals(listOf("Band B"), all.getValue("Café").artists)
+            assertEquals(140, all.getValue("Three").bpm)
+            assertEquals("in the course's order", listOf("Three", "One #1"), sm.tracks(env, sm.playlists(env).last().id).map { it.title })
+            // The Songs folder alone: the same packs, no courses.
+            env.songs = sm.fromDir(java.io.File(root, "Songs"))
+            assertEquals(listOf("StepMania songs" to 2, "First Pack" to 2), sm.playlists(env).map { it.name to it.trackCount })
+        } finally { root.deleteRecursively() }
+    }
+
+    /** A file of a stranger: only its start is read, and nothing in it stops the others. */
+    @Test fun aHugeOrBrokenStepFileIsNoTrouble() = runBlocking {
+        val root = java.nio.file.Files.createTempDirectory("sm").toFile()
+        try {
+            file(root, "P/Big/big.sm", "#TITLE:Big;\n#NOTES:" + "0000\n".repeat(400_000))
+            file(root, "P/Odd/odd.sm", "#TITLE:Odd\\")
+            file(root, "P/Marks/m.sm", "#".repeat(200_000)); file(root, "P/Empty/e.ssc", "")
+            val sm = com.xlollx.songport.providers.StepManiaProvider()
+            (env as ContractEnv).songs = sm.fromDir(root)
+            assertTrue(env.songs!!.songs().all { it.text.length <= 128 * 1024 })
+            assertEquals(setOf("Big", "Odd\\"), sm.tracks(env, "all").mapTo(HashSet()) { it.title })
         } finally { root.deleteRecursively() }
     }
 

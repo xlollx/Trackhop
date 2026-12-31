@@ -57,6 +57,27 @@ what is in it, or tick it to tick all of its playlists, the folders inside it in
   empty, or with less than half of what it had, counts as not read. To stop, open **News about your
   playlists**; the syncs already made stay.
 
+## A new playlist every week
+
+For a playlist whose songs change every week, turn on **A new playlist every week** in the sync's options. The first
+run of each week (from Monday) makes a new playlist with the date in its name, "Discover Weekly 2026-12-28", and the
+runs of that week fill it. The ones of before, and the playlist the sync wrote to until then, stay as they are. It is
+off until you turn it on, and is there for a one-way sync into a playlist, on a service where Trackhop can make them.
+On your server: `trackhop edit <sync> --weekly-copies`, or `"weeklyCopies": true` in the API.
+
+## Artists with two names
+
+An artist who changed name, or whom two services write in two ways, may not be recognised as one. Trackhop knows many
+other names from MusicBrainz; for the rest, open **Settings › Artists with two names** and write both. From then on the
+two count as one artist in your syncs, and their songs that were not found are looked for again at the next run. The
+title, the length and the version are compared as always, and nobody else's songs change. Each pair can be taken off;
+what was matched stays.
+
+## Find your own playlists
+
+Where you search a list of playlists, `owner:me` shows only the ones you made and `owner:others` only the ones you
+follow; you can add words (`owner:me road`).
+
 ## Popular pairs
 
 - [Spotify and YouTube Music](spotify-to-youtube-music) · [YouTube Music and Spotify](youtube-music-to-spotify)
