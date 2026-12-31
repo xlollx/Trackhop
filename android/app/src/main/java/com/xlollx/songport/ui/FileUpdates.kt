@@ -41,6 +41,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.sync.FileUpdate
+import com.xlollx.songport.sync.FolderWatch
 import com.xlollx.songport.sync.ItunesLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,7 +64,7 @@ object FileUpdates {
          * What [items] would change. [exists]: a new import that has the name of a playlist, so it may become one of its
          * own. [note]: what was done before the question. [token] tells one question from the next, for its ticks.
          */
-        class Asking(val token: Long, val fileName: String, val items: List<Item>, val plans: List<FileUpdate.Plan>, val exists: Boolean, val note: String?) : State
+        class Asking(val token: Long, val fileName: String, val items: List<Item>, val plans: List<FileUpdate.Plan>, val exists: Boolean, val note: String?, /** Of the watched folder: the file as it was read ([com.xlollx.songport.sync.FolderWatch.Question.mark]). */ val watched: String? = null) : State
         /** Said once; [undo]: the playlists that one tap puts back. */
         class Said(val text: String, val undo: List<String> = emptyList()) : State
     }
@@ -74,7 +75,7 @@ object FileUpdates {
     fun clear() { state.value = State.Idle }
 
     /** Asks about [items]; off the main thread. Nothing to change and nothing to choose: only said. */
-    fun ask(ctx: Context, fileName: String, items: List<Item>, exists: Boolean, note: String? = null) {
+    fun ask(ctx: Context, fileName: String, items: List<Item>, exists: Boolean, note: String? = null, watched: String? = null) {
         val said = ArrayList<String>().apply { note?.let(::add) }
         val still = ArrayList<Item>(); val plans = ArrayList<FileUpdate.Plan>()
         for (item in items) try {
@@ -84,7 +85,28 @@ object FileUpdates {
             plans.forEach { said += ctx.getString(R.string.fileup_nothing, it.playlistId) }
             state.value = State.Said(said.joinToString("\n"))
         } else state.value = if (plans.isEmpty()) State.Said(said.joinToString("\n"))
-        else State.Asking(System.nanoTime(), fileName, still, plans, exists, said.joinToString("\n").ifEmpty { null })
+        else State.Asking(System.nanoTime(), fileName, still, plans, exists, said.joinToString("\n").ifEmpty { null }, watched)
+    }
+
+    /** The question about [name], a file of the watched folder, read now. */
+    fun watched(ctx: Context, name: String) {
+        val app = ctx.applicationContext
+        scope.launch {
+            try {
+                val q = FolderWatch.ask(app.env, app.env.watchedSource(), name)
+                val id = q?.playlistId
+                if (id == null) { state.value = State.Said(app.getString(R.string.fileup_gone, name)); return@launch }
+                // The same by now: nothing is left to ask.
+                if (LocalFilesProvider.planUpdate(app.env, id, name, q.read).nothingNew) {
+                    FolderWatch.answered(app.env, name, q.mark, id)
+                    LibraryImport.imported.value++
+                    state.value = State.Said(app.getString(R.string.fileup_nothing, id))
+                } else ask(app, name, listOf(Item(id, q.read)), exists = q.taken, watched = q.mark)
+            } catch (e: Exception) {
+                val id = FolderWatch.state(app.env).files[name]?.id.orEmpty().ifEmpty { LocalFilesProvider.nameOf(name) }
+                state.value = State.Said(why(app, e, id, name))
+            }
+        }
     }
 
     /** The plans of [s] at [ticked] written as they were shown; one whose playlist changed since is asked about again. */
@@ -98,6 +120,7 @@ object FileUpdates {
                 if (plan.nothingNew) continue
                 try {
                     LocalFilesProvider.update(app.env, plan); done += plan
+                    s.watched?.let { FolderWatch.answered(app.env, s.fileName, it, plan.playlistId) }
                     app.env.log("files", "updated ${plan.playlistId} from ${s.fileName}: +${plan.added.size} -${plan.removed.size}")
                 } catch (_: FileUpdate.Changed) {
                     again += s.items[i]; said += app.getString(R.string.fileup_changed, plan.playlistId)
@@ -105,7 +128,7 @@ object FileUpdates {
             }
             LibraryImport.imported.value++
             said.addAll(0, done.map { app.getString(R.string.fileup_done, it.playlistId, it.added.size, it.removed.size) })
-            if (again.isNotEmpty()) ask(app, s.fileName, again, s.exists, said.joinToString("\n"))
+            if (again.isNotEmpty()) ask(app, s.fileName, again, s.exists, said.joinToString("\n"), s.watched)
             else state.value = State.Said(said.joinToString("\n"), done.map { it.playlistId })
         }
     }
@@ -118,6 +141,7 @@ object FileUpdates {
             val item = s.items.first()
             LibraryImport.state.value = try {
                 val id = LocalFilesProvider.importTracks(app.env, item.playlistId, item.read.tracks, item.read.videos)
+                s.watched?.let { FolderWatch.answered(app.env, s.fileName, it, id) }
                 LibraryImport.imported.value++
                 LibraryImport.State.Done(listOf(id to item.read.tracks.size), Playlist(id, id, item.read.tracks.size), null, item.read.leftOut)
             } catch (e: Exception) { LibraryImport.State.Done(emptyList(), null, e.userMessage(app)) }

@@ -79,6 +79,8 @@ data class Settings(
     val cloneHeroFolder: String = "",
     /** Kodi's playlists/music folder, where its playlists are written as .m3u (the phone's picker tree URI, a path on the server); blank = none. */
     val kodiFolder: String = "",
+    /** The folder whose playlist files become File playlists and are followed (sync/FolderWatch), read only (the phone's picker tree URI, a path on the server); blank = off. */
+    val watchedFolder: String = "",
     /** The formats written there: [com.xlollx.songport.sync.Wanted.Format] names, lower case, comma separated. */
     val wantedFolderFormats: String = "csv",
     /** Also one file per sync (each sync's own list), besides the whole list. */
@@ -112,6 +114,10 @@ data class Settings(
     val watchNotices: Boolean = true,
     /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
     val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
+    /** The folders of playlists kept in sync (sync/FolderSyncs): a playlist added to one gets its sync too. */
+    val keptFolders: List<com.xlollx.songport.sync.KeptFolder> = emptyList(),
+    /** By a File playlist's name, the folders it was in where it came from, the outermost first (LocalFilesProvider). */
+    val fileFolders: Map<String, List<String>> = emptyMap(),
     /** Sync che ha fatto scattare la richiesta di contributo, finche' l'utente non risponde. */
     val supportPromptReport: String? = null,
     /** Richiesta di contributo gia' mostrata e chiusa: non torna piu'. */
@@ -195,6 +201,8 @@ data class Settings(
     val hopbackLibraries: List<com.xlollx.songport.sync.Wrapped.LibraryPick> = emptyList(),
     /** The period last chosen for a Wrapped of listening ([com.xlollx.songport.sync.Listening.Period.key]); "" = a month. */
     val wrappedPeriod: String = "",
+    /** The songs and artists left out of Hopback and of the lifetime stats' lists ([com.xlollx.songport.sync.HopbackLeftOut]). */
+    val hopbackLeftOut: List<com.xlollx.songport.sync.HopbackLeftOut.Entry> = emptyList(),
     /** Hopback's label (the picture shared) on a dark ground, not the paper. */
     val hopbackLabelDark: Boolean = false,
     /** The colour of Hopback's label, by its key (the app's HopbackLabel.INKS); "" = the press's crimson. */

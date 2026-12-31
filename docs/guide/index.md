@@ -41,6 +41,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Playlist time machine](playlist-time-machine): how a playlist was at earlier dates, and the way back.
 - [How to undo a sync](undo-a-sync): put back the songs it removed, or the whole playlist as it was.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
+- [AI-made songs](ai-made-songs): how many of your songs are by artists on a public list of AI-made music, and what you can do with them.
 - [Songs swapped or gone](swapped-songs): Trackhop tells you when a service puts another version in the place of your song, and can put yours back.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
 - [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.
@@ -99,6 +100,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Spotify playlists on Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin), made from the files you already have.
 - [Export a playlist to CSV or M3U](export-playlist-csv), and back up all of them.
 - [Your Shazams in a playlist](shazam): every song you Shazam, on any service.
+- [Web plugins](web-plugins): songs by year, country or genre, film music, song contests and covers as playlists to sync · [Italiano](plugin-web).
 - [Songs from a radio, in a playlist](radio): what a station plays in the hours you choose, on any service.
 
 **Even with just one service**

@@ -36,7 +36,7 @@ internal class CliCommands(
     /** The encrypted backup's password, asked when needed ([Cli.backupPassword]); none for the MCP tools. */
     private val password: (prompt: String, twice: Boolean) -> CharArray? = { _, _ -> null },
     /** Where a remark about a command goes, never among what it answers; null for the MCP tools. */
-    private val err: PrintStream? = null,
+    val err: PrintStream? = null,
 ) {
     fun run(command: String, p: List<String>, o: Cli.Opts = Cli.Opts()): Int = when (command) {
         "status" -> status()
@@ -57,7 +57,7 @@ internal class CliCommands(
         "review" -> review(p, o)
         "services" -> if (p.firstOrNull() == "signin") { need(p, 2, "services signin <service> [--store music.amazon.com]"); signIn(p.drop(1).joinToString(" "), o.value("store")) } else if (p.firstOrNull() == "add" || p.firstOrNull() == "remove") CliRadio(this).services(p, o) else if (p.firstOrNull() == "profile") { need(p, 2, "services profile <service> [<profile>]"); profile(p[1], p.drop(2).joinToString(" ").takeIf { it.isNotEmpty() }) } else services(p.joinToString(" "), o.value("kind"))
         "catalog" -> catalog(p.joinToString(" "), o)
-        "playlists" -> playlists(one(p, "playlists <service>"))
+        "playlists" -> playlists(one(p, "playlists <service>"), o.has("folders"))
         "reconnect" -> reconnect(one(p, "reconnect <service>"))
         "profiles" -> { need(p, 1, "profiles <service> [<profile>]"); profiles(p[0], p.drop(1).joinToString(" ").takeIf { it.isNotEmpty() }) }
         "tracks" -> { need(p, 2, "tracks <service> <playlist>"); tracks(p[0], p[1]) }
@@ -381,11 +381,11 @@ internal class CliCommands(
             ?: throw Cli.Failure(1, "no playlist \"$ask\". See: trackhop playlists $serviceId")
     }
 
-    private fun playlists(ask: String): Int {
+    private fun playlists(ask: String, folders: Boolean): Int {
         val s = service(ask)
-        val list = allPlaylists(s.s("id"))
+        val list = if (folders) api.get("services/${enc(s.s("id"))}/playlists?folders=1").jsonArray.map { it.jsonObject } else allPlaylists(s.s("id"))
         if (asJson) return print(JsonArray(list)).let { 0 }
-        for (o in list) out.println("${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
+        for (o in list) out.println("${(o["folders"] as? JsonArray).orEmpty().joinToString("") { it.jsonObject.s("name") + " / " }}${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
         return 0
     }
 
@@ -1456,6 +1456,13 @@ internal class CliCommands(
             ask?.let { "sync=${enc(sync(it).s("id"))}" },
             o.value("since")?.let { "since=${enc(it)}" }, o.value("limit")?.let { "limit=${enc(it)}" }, o.value("offset")?.let { "offset=${enc(it)}" },
         ).joinToString("&")
+        val format = o.value("format")
+        if (format != null && format != "json") {
+            val text = api.raw("GET", "statistics/runs?" + listOf(q, "format=${enc(format)}").filter { it.isNotEmpty() }.joinToString("&"), null)
+            val to = o.value("out")
+            if (to == null) out.print(text) else { CliFiles.save(to, text); out.println("Saved the runs to $to") }
+            return 0
+        }
         val r = api.get("statistics/runs" + if (q.isNotEmpty()) "?$q" else "").jsonObject
         if (asJson) return print(r).let { 0 }
         val list = r["runs"]?.jsonArray.orEmpty().map { it.jsonObject }

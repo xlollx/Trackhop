@@ -58,7 +58,7 @@ internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isF
 
 internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: String? = null): String {
     val files = csvFiles()
-    val sb = StringBuilder(undoCard(updated)).append("""<div class="card">""")
+    val sb = StringBuilder(undoCard(updated)).append(watchedFolderCard()).append("""<div class="card">""")
     if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {
@@ -154,7 +154,7 @@ internal fun Web.pasteText(r: Web.Req) {
         if (tracks.isEmpty()) null else nameTaken(n, n) { com.xlollx.songport.sync.FileUpdate.Read(tracks) }
     }?.let { return redirect(r.ex, it) }
     val (id, n) = runCatching { importText(r.form["name"].orEmpty(), r.form["text"].orEmpty()) }.getOrElse { return redirect(r.ex, "/connectors/csv?err=${q(it.message ?: tx("web_error"))}") }
-    redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, n))}")
+    redirect(r.ex, "/connectors/csv?ok=${q(tp("web_saved_songs", n, id, n))}")
 }
 
 /** One of [csvFiles], by its exact name: nothing else in the data folder can be asked for. */
@@ -298,7 +298,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "lyrics" -> lyricsPage(r)
         // Discover's pages of 1.18: not found until the release switch is on (Features).
         "releases" -> if (Features.v2) releasesTool(r) else notFound(r)
-        "wanted" -> wantedPage(r)
+        "wanted" -> if (rest.getOrNull(1) == "where") wantedWherePage(r) else wantedPage(r)
         "devicelogs" -> deviceLogsPage(r)
         "notfound" -> notFoundPage(r)
         "plex" -> plexPage(r, rest.drop(1))
@@ -312,6 +312,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "telegram" -> chatPage(r, rest.drop(1))
         "where" -> songFinderPage(r)
         "scan" -> scanPage(r)
+        "aisongs" -> if (rest.getOrNull(1) == "report") aiSongsReportTo(r) else aiSongsPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)
         "songs" -> songsInTextPage(r)
@@ -321,7 +322,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "overlap" -> overlapPage(r)
         "compat" -> compatPage(r)
         "listened" -> listenedPage(r)
-        "lifetime" -> lifetimePage(r)
+        "lifetime" -> lifetimePage(r, rest.drop(1))
         "myrecords" -> myRecordsPage(r)
         "venues" -> venuesPage(r)
         "shared" -> sharedPage(r)

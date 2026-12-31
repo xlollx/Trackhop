@@ -136,10 +136,13 @@ internal fun AppSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 internal val dialogColor: Color @Composable get() = BottomSheetDefaults.ContainerColor
 
-/** A sheet's or a dialog's title, with the [mark] before it; read as a heading. */
+/** A sheet's or a dialog's title, with the [mark] before it, over it where the text is large (a long word needs the whole width); read as a heading. */
 @Composable
 internal fun DialogTitle(mark: (@Composable () -> Unit)?, title: @Composable () -> Unit, style: TextStyle) =
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    if (mark != null && LocalDensity.current.fontScale > 1.5f) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.clearAndSetSemantics {}) { mark() }
+        Box(Modifier.semantics(mergeDescendants = true) { heading() }) { ProvideTextStyle(style, title) }
+    } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         if (mark != null) Box(Modifier.clearAndSetSemantics {}) { mark() }
         Box(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) { ProvideTextStyle(style, title) }
     }

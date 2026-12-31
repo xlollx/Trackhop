@@ -268,10 +268,7 @@
     <string name="web_last_run_2">ostatnie uruchomienie: %1$s</string>
     <string name="web_not_found_on">Nie znaleziono w %1$s.</string>
     <string name="web_unlike_these_songs">Cofnij polubienie tych utworów (%1$s)</string>
-    <string name="web_show_ticked_ones_too">Pokaż też zaznaczone (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">listę można zapisywać automatycznie w wybranym formacie (CSV, M3U, tekst, JSON, Lidarr) w wybranym folderze, aby narzędzia takie jak Lidarr mogły ją odczytać.</string>
     <string name="web_tracks_3">Utwory: &lt;b>%1$s&lt;/b></string>
-    <string name="web_no_album">bez albumu</string>
     <string name="diy_server_start_over">Zacznij od nowa</string>
     <string name="web_this_address_does_not_answer_like">Ten adres nie odpowiada jak wtyczka Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Ta wtyczka odpowiada pod innym adresem</string>
@@ -622,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">Wybierz serwer, który przyjmuje gwiazdki.</string>
     <string name="web_no_songs_found_one_per_line">Nie znaleziono utworów: po jednym w wierszu, jako Wykonawca - Tytuł.</string>
     <string name="web_pasted">Wklejona</string>
-    <string name="web_saved_songs">Zapisano %1$s, utwory: %2$s.</string>
+    <plurals name="web_saved_songs"><item quantity="one">Zapisano %1$s, utwory: %2$s.</item><item quantity="few">Zapisano %1$s, utwory: %2$s.</item><item quantity="many">Zapisano %1$s, utwory: %2$s.</item><item quantity="other">Zapisano %1$s, utwory: %2$s.</item></plurals>
     <string name="web_tick_the_files_first">Najpierw zaznacz pliki.</string>
     <string name="web_deleted_files">Usunięto pliki: %1$s.</string>
     <string name="web_no_such_file">Nie ma takiego pliku.</string>
@@ -654,7 +651,7 @@
     <string name="web_nothing_was_added">Nic nie dodano</string>
     <string name="web_added_then_it_stopped">Dodano %1$s, potem przerwano</string>
     <string name="web_could_not_write_the_file">nie można zapisać pliku</string>
-    <string name="web_added_tracks_2">Dodano %1$s, utwory: %2$s.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">Dodano %1$s, utwory: %2$s.</item><item quantity="few">Dodano %1$s, utwory: %2$s.</item><item quantity="many">Dodano %1$s, utwory: %2$s.</item><item quantity="other">Dodano %1$s, utwory: %2$s.</item></plurals>
     <string name="web_added_playlists">Dodane playlisty (%1$s): %2$s.</string>
     <string name="web_optional">(opcjonalnie)</string>
     <string name="web_the_key_above_is_the_one">Klucz powyżej jest wspólny dla wszystkich kont %1$s na tym serwerze: każde konto loguje się osobno.</string>
@@ -775,15 +772,15 @@
     <string name="web_replaced_removed">%1$s: zastąpiono %2$s, usunięto %3$s. %4$s</string>
     <string name="web_the_new_version_is_in_and">Nowa wersja jest, a stara pozycja nadal została: wybierz „Usuń” dla %1$s.</string>
     <string name="web_nothing_to_undo">Nie ma czego cofać.</string>
-    <string name="web_entries_back">%1$s: przywrócone pozycje: %2$s.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s: przywrócone pozycje: %2$s.</item><item quantity="few">%1$s: przywrócone pozycje: %2$s.</item><item quantity="many">%1$s: przywrócone pozycje: %2$s.</item><item quantity="other">%1$s: przywrócone pozycje: %2$s.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Szuka na twoich playlistach i w polubionych utworach w %1$s tych, których nie da się już odtworzyć. Nic się nie zmienia, dopóki nie wybierzesz.</string>
     <string name="web_scan">Skanuj %1$s</string>
     <string name="web_last_fixes">Ostatnie poprawki</string>
-    <string name="web_entries">pozycje: %1$s</string>
-    <string name="web_put_the_entries_back_as_they">Przywrócić pozycje (%1$s) do poprzedniego stanu?</string>
+    <plurals name="web_entries"><item quantity="one">pozycje: %1$s</item><item quantity="few">pozycje: %1$s</item><item quantity="many">pozycje: %1$s</item><item quantity="other">pozycje: %1$s</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">Przywrócić pozycje (%1$s) do poprzedniego stanu?</item><item quantity="few">Przywrócić pozycje (%1$s) do poprzedniego stanu?</item><item quantity="many">Przywrócić pozycje (%1$s) do poprzedniego stanu?</item><item quantity="other">Przywrócić pozycje (%1$s) do poprzedniego stanu?</item></plurals>
     <string name="web_replaced">Zastąpione:</string>
     <string name="web_removed_4">Usunięte:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: odczytane playlisty: %2$s, nieodtwarzalne pozycje: %3$s.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: odczytane playlisty: %2$s</item><item quantity="few">%1$s: odczytane playlisty: %2$s</item><item quantity="many">%1$s: odczytane playlisty: %2$s</item><item quantity="other">%1$s: odczytane playlisty: %2$s</item></plurals>
     <string name="web_everything_plays">Wszystko się odtwarza.</string>
     <string name="web_replace_with">Zastąp: %1$s — %2$s</string>
     <string name="web_apply_to">Zastosuj do %1$s</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">Znów na liście: %1$s.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Utwory z twoich playlist, których twój serwer (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) jeszcze nie ma: to, czego synchronizacje tam nie znalazły, każdy raz. Zaznacz zdobyte: znikną z listy. Nic się tu nie pobiera ani nie kupuje.</string>
     <string name="web_none_of_your_syncs_goes_to">Żadna synchronizacja nie prowadzi jeszcze na twój serwer.</string>
-    <string name="web_one_line_per_track">Jeden wiersz na utwór</string>
-    <string name="web_hide_ticked_ones">Ukryj zaznaczone (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Pokaż też zaznaczone (0): nic jeszcze nie zaznaczono. Zaznacz zdobyty utwór, a pojawi się tutaj.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (ten klucz otwiera tylko tę listę; nowy token API go zmienia). Lidarr dodaje wykonawców o znanym id MusicBrainz (z ISRC utworów lub po dokładnej nazwie).</string>
     <string name="web_the_songs_not_found_on_every">Nieznalezione utwory ze wszystkich serwisów, nie tylko z serwera: %1$sNieznalezione utwory&lt;/a>.</string>
-    <string name="web_nothing_missing">Niczego nie brakuje</string>
-    <string name="web_or_you_got_it_all">(albo wszystko już masz)</string>
-    <string name="web_buy_on_bandcamp">Kup w %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">z %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Mam zaznaczone</string>
-    <string name="web_put_back_on_the_list_what">Przywróć na listę zaznaczone przez pomyłkę:</string>
-    <string name="web_not_got_after_all">Jednak nie mam</string>
     <string name="web_saved_tracks_in_the_file_playlist">Zapisano utwory (%1$s) na playliście Plik „%2$s”: zsynchronizuj ją z dowolnym serwisem w Playlisty Plik.</string>
     <string name="web_the_songs_your_syncs_last_runs">Utwory, których nie znalazły ostatnie uruchomienia, we wszystkich serwisach, każdy raz. Pobierz je albo zapisz jako playlistę Plik i zsynchronizuj z innym serwisem. Lista twojego serwera, z zaznaczaniem i Lidarrem: %1$sBrakuje na moim serwerze&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Niczego nie brakuje: synchronizacje znalazły każdy utwór.</string>
@@ -1908,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">Playlisty, linki i wyszukiwanie ze źródeł w sieci.</string>
     <string name="web_none_installed">Brak zainstalowanych.</string>
     <string name="web_installed">Zainstalowane: %1$s.</string>
-    <string name="web_trackhop_community">Społeczność Trackhop</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Miksy brzmieniowe i podróże z serwera Plex</string>
     <string name="web_songs_that_sound_like_one_you">Utwory brzmiące jak wybrany albo podróż od jednego utworu do drugiego, z analizy dźwięku serwera Plex. Także: skopiuj playlistę użytkownikowi serwera.</string>
     <string name="web_connect_a_plex_server_first">Najpierw połącz serwer Plex (Serwisy).</string>
@@ -2179,4 +2165,16 @@
     <string name="web_exact_copies_keep_only">Dokładne kopie zachowują tylko to, co ma ich źródło: następne uruchomienie tych synchronizacji może usunąć jeden z dwóch: %1$s.</string>
     <string name="web_iphone_alpha">Masz iPhone\'a? Wypróbuj wersję alfa: za darmo, instalowaną z komputera. %1$sPoradnik&lt;/a></string>
     <string name="web_it_had_got_to_song">Doszła do utworu %1$s z %2$s: to, co znalazła, zostaje i nie będzie szukane ponownie.</string>
+    <string name="web_rules_pick_below">Użyj listy wybranej poniżej</string>
+    <string name="web_wanted_itself">Zapisuje i wysyła się sama</string>
+    <string name="web_wanted_not_set">Jeszcze nieustawione: folder na tym serwerze lub Lidarr</string>
+    <string name="web_wanted_written">zapisano: %1$s</string>
+    <string name="web_wanted_lidarr_too">także do Lidarr</string>
+    <string name="web_update_the_link">Zaktualizuj link</string>
+    <string name="web_fwatch_minute">Sprawdzany co minutę.</string>
+    <string name="web_fwatch_own_folder">Serwer jest współdzielony: użyj własnego folderu, nazwanego tak jak twoja nazwa użytkownika, na przykład /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop zainstalowany przez Flatpak nie widzi %1$s. Jeśli folder istnieje, otwórz go dla Trackhopa tylko do odczytu tym poleceniem i uruchom Trackhopa ponownie: %2$s</string>
+    <string name="web_event_signin_expired">Logowanie wygasło</string>
+    <string name="web_event_removals_held">Usunięcia czekają na twoje potwierdzenie</string>
+    <string name="web_event_songs_notfound">Utwory po raz pierwszy nie zostały znalezione</string>
 </resources>

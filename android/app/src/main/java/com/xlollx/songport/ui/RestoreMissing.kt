@@ -90,6 +90,7 @@ private fun folderPage(f: ConfigBackup.Folder): String? = when (f) {
     ConfigBackup.Folder.GAMES -> "osu!, Beat Saber"
     ConfigBackup.Folder.CLONE_HERO -> "Clone Hero"
     ConfigBackup.Folder.KODI -> "Kodi"
+    ConfigBackup.Folder.WATCHED -> stringResource(R.string.files_title)
 }
 
 /** Why a set-up file cannot be read, in the person's language. */

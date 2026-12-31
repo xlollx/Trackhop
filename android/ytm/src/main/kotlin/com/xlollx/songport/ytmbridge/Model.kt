@@ -38,6 +38,14 @@ data class PlaylistDto(
     val image: String? = null,
 )
 
+/** A folder of the library's playlists: its id on the service, and its name. */
+@Serializable
+data class FolderDto(val id: String, val name: String)
+
+/** By a playlist's id, the folders it is in, the outermost first. [whole] false: the service sent a part of its list. Added in 2.6. */
+@Serializable
+data class FoldersDto(val of: Map<String, List<FolderDto>> = emptyMap(), val whole: Boolean = true)
+
 /**
  * Of the sizes of one picture ([url] to its width, 0 when not given), the smallest at least [min]
  * px wide, enough for a list and for a cover copied elsewhere; else the widest. Only https addresses.
@@ -69,6 +77,8 @@ data class TrackDto(
     val isrc: String? = null,
     /** Addresses of the same song on other services (Tunefind's store links): a hint for the matching. */
     val links: List<String> = emptyList(),
+    /** Spotify's ids of [artists], one each in their order; empty where one of them has none. */
+    val artistIds: List<String> = emptyList(),
 )
 
 /**

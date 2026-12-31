@@ -23,7 +23,7 @@ class ReleasedBackupTest {
     private val state = json.decodeFromString<StoreData>(file("store-2.4.6.json"))
     private val password = "correct horse battery"
 
-    @After fun tearDown() { Providers.pluginSources = null }
+    @After fun tearDown() { Providers.pluginSources = null; PluginsSwitch.force = null }
 
     private fun assertRestored(env: ContractEnv, s: ConfigBackup.Summary) {
         assertEquals(state.jobs.size, s.syncs)
@@ -56,7 +56,7 @@ class ReleasedBackupTest {
 
     /** Of the file itself, its first level; what is inside, type by type: [everyKeyOf246IsWhatItWasAndNewOnesAreKnown]. */
     @Test fun aSetUpWrittenNowHasTheTopFieldsOf246AndTwoMore() {
-        assertFalse(PluginsSwitch.shown)
+        PluginsSwitch.force = false
         val env = ContractEnv().apply { store.update { state } }
         // Even where a plugin was once installed, by a version that had them on.
         Providers.pluginSources = { error("asked for the plugins while they are off") }
@@ -124,13 +124,23 @@ class ReleasedBackupTest {
         "data.Settings.watchNotices", "data.Settings.watched",
         // The pairs of songs told apart in the review (2.6.0), left out of the file when there are none: 2.4.6 may match them again, as it did.
         "data.StoreData.twoSongs", "data.ConfigBackup.Snapshot.twoSongs",
+        // The versions put in the place of songs that do not play (2.6.0), left out of the file when there are none: 2.4.6 and 2.5.0 may propose one again, as they did.
+        "data.ConfigBackup.Snapshot.putIn",
+        // The songs and artists left out of Hopback, and the month before in a Hopback of a month (2.6.0): 2.4.6 shows the figures as they were made, and compares nothing.
+        "data.Settings.hopbackLeftOut", "sync.Wrapped.Saved.playsBefore", "sync.Wrapped.Saved.topArtistBefore",
         // The do-it-yourself services' recipes (2.6.0, off): written only where there are some. 2.4.6 leaves them out, and their syncs find no such service, as those of a web plugin do.
         "data.ConfigBackup.Snapshot.diy",
+        // The folder of playlist files that is watched (2.6.0): a device's own, blank in the file, which only says there was one ("watched" in
+        // folders: a word 2.4.6 and 2.5.0 pass over). They watch none, and its playlists stay File playlists like the others.
+        "data.Settings.watchedFolder",
+        // The folders of playlists kept in sync, the ones File playlists are in, and the one a sync's new playlist goes in (2.6.0): 2.4.6 has no folders.
+        // It looks at none, and makes the playlist outside of them. The last is left out of the file when there is none.
+        "data.Settings.keptFolders", "data.Settings.fileFolders", "model.PlaylistRef.folders",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
-    private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
+    private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong")
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

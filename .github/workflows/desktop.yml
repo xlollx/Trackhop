@@ -75,7 +75,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests
 
       - name: Tests
-        run: .github/scripts/gradle-again.sh gradle -p server test --no-daemon --stacktrace
+        run: .github/scripts/gradle-again.sh gradle -p server -Pkotlin.daemon.jvmargs=-Xmx6g test --no-daemon --stacktrace
 
   package:
     strategy:

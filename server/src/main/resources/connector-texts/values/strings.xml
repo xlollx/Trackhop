@@ -534,7 +534,7 @@
     <string name="web_stars_only_no_playlist">Stars only, no playlist</string>
     <string name="web_no_songs_found_one_per_line">No songs found: one per line, as Artist - Title.</string>
     <string name="web_pasted">Pasted</string>
-    <string name="web_saved_songs">Saved %1$s: %2$s songs.</string>
+    <plurals name="web_saved_songs"><item quantity="one">Saved %1$s: %2$s song.</item><item quantity="other">Saved %1$s: %2$s songs.</item></plurals>
     <string name="web_tick_the_files_first">Tick the files first.</string>
     <string name="web_deleted_files">Deleted %1$s files.</string>
     <string name="web_no_such_file">No such file.</string>
@@ -572,7 +572,7 @@
     <string name="web_nothing_was_added">Nothing was added</string>
     <string name="web_added_then_it_stopped">Added %1$s, then it stopped</string>
     <string name="web_could_not_write_the_file">could not write the file</string>
-    <string name="web_added_tracks_2">Added %1$s: %2$s tracks.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">Added %1$s: %2$s track.</item><item quantity="other">Added %1$s: %2$s tracks.</item></plurals>
     <string name="web_added_playlists">Added %1$s playlists: %2$s.</string>
     <string name="web_optional">(optional)</string>
     <string name="web_the_key_above_is_the_one">The key above is the one of every %1$s account on this server: each account signs in on its own.</string>
@@ -704,15 +704,15 @@
     <string name="web_replaced_removed">%1$s: %2$s replaced, %3$s removed. %4$s</string>
     <string name="web_the_new_version_is_in_and">The new version is in and the old entry is still there: choose \"Remove it\" for %1$s.</string>
     <string name="web_nothing_to_undo">Nothing to undo.</string>
-    <string name="web_entries_back">%1$s: %2$s entries back.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s: %2$s entry back.</item><item quantity="other">%1$s: %2$s entries back.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Looks through your playlists and liked songs on %1$s for tracks it can no longer play. Nothing changes until you choose.</string>
     <string name="web_scan">Scan %1$s</string>
     <string name="web_last_fixes">Last fixes</string>
-    <string name="web_entries">%1$s entries</string>
-    <string name="web_put_the_entries_back_as_they">Put the %1$s entries back as they were?</string>
+    <plurals name="web_entries"><item quantity="one">%1$s entry</item><item quantity="other">%1$s entries</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">Put %1$s entry back as it was?</item><item quantity="other">Put the %1$s entries back as they were?</item></plurals>
     <string name="web_replaced">Replaced:</string>
     <string name="web_removed_4">Removed:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: %2$s playlists read, %3$s unplayable entries.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: %2$s playlist read</item><item quantity="other">%1$s: %2$s playlists read</item></plurals>
     <string name="web_everything_plays">Everything plays.</string>
     <string name="web_replace_with">Replace with %1$s — %2$s</string>
     <string name="web_apply_to">Apply to %1$s</string>
@@ -1642,23 +1642,10 @@
     <string name="web_back_on_the_list">%1$s back on the list.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">The tracks of your playlists that your own server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) does not have yet: what your syncs to it could not find, each once. Tick what you got: it leaves the list. Nothing is downloaded or bought here.</string>
     <string name="web_none_of_your_syncs_goes_to">None of your syncs goes to your own server yet.</string>
-    <string name="web_one_line_per_track">One line per track</string>
-    <string name="web_hide_ticked_ones">Hide ticked ones (%1$s)</string>
-    <string name="web_show_ticked_ones_too">Show ticked ones too (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Show ticked ones too (0): nothing is ticked yet. Tick a song once you got it and it shows up here.</string>
-    <string name="web_the_list_can_be_saved_automatically">the list can be saved automatically in the format you want (CSV, M3U, text, JSON, Lidarr) into a folder you choose, so tools like Lidarr can read it.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (this key opens this list only; a new API token changes it). Lidarr adds the artists whose MusicBrainz id is known (by the tracks\' ISRCs, or found by their exact name).</string>
     <string name="web_the_songs_not_found_on_every">The songs not found on every service, not only your server: %1$sSongs not found&lt;/a>.</string>
-    <string name="web_nothing_missing">Nothing missing</string>
-    <string name="web_or_you_got_it_all">(or you got it all)</string>
-    <string name="web_buy_on_bandcamp">Buy on %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">from %1$s (%2$s)</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> tracks</string>
-    <string name="web_got_the_ticked_ones">Got the ticked ones</string>
-    <string name="web_no_album">no album</string>
-    <string name="web_put_back_on_the_list_what">Put back on the list what you ticked by mistake:</string>
-    <string name="web_not_got_after_all">Not got after all</string>
     <string name="web_saved_tracks_in_the_file_playlist">Saved %1$s tracks in the File playlist \"%2$s\": sync it to any service from File playlists.</string>
     <string name="web_the_songs_your_syncs_last_runs">The songs your syncs\' last runs could not find, on every service, each once. Download them, or save them as a File playlist and sync it to any other service. For your own server\'s list, with ticks and Lidarr, see %1$sMissing on my server&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Nothing missing: your syncs found every song.</string>
@@ -1899,7 +1886,6 @@
     <string name="web_playlists_links_and_search_from">Playlists, links and search from sources on the web.</string>
     <string name="web_none_installed">None installed.</string>
     <string name="web_installed">%1$s installed.</string>
-    <string name="web_trackhop_community">Trackhop Community</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Sonic mixes and journeys from your Plex server</string>
     <string name="web_songs_that_sound_like_one_you">Songs that sound like one you pick, or a journey from one song to another, from your Plex server\'s sonic analysis. Also: copy a playlist to a user of the server.</string>
     <string name="web_connect_a_plex_server_first">Connect a Plex server first (Services).</string>
@@ -2179,4 +2165,16 @@
     <string name="web_exact_copies_keep_only">Exact copies keep only what their source has: the next run of these may take one of the two off: %1$s.</string>
     <string name="web_iphone_alpha">Do you have an iPhone? Try the alpha: free, installed from a computer. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">It had got to song %1$s of %2$s: what it found until then is kept, not searched again.</string>
+    <string name="web_rules_pick_below">Use the list picked below</string>
+    <string name="web_wanted_itself">Saved and sent by itself</string>
+    <string name="web_wanted_not_set">Not set up yet: a folder on this server, or Lidarr</string>
+    <string name="web_wanted_written">written %1$s</string>
+    <string name="web_wanted_lidarr_too">Lidarr too</string>
+    <string name="web_update_the_link">Update the link</string>
+    <string name="web_fwatch_minute">Looked at every minute.</string>
+    <string name="web_fwatch_own_folder">The server is shared: use a folder of your own, named like your user name, such as /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop installed with Flatpak does not see %1$s. If the folder is there, open it to Trackhop, only for reading, with this command, then start Trackhop again: %2$s</string>
+    <string name="web_event_signin_expired">A sign-in has expired</string>
+    <string name="web_event_removals_held">Removals wait for your confirmation</string>
+    <string name="web_event_songs_notfound">Songs are not found for the first time</string>
 </resources>

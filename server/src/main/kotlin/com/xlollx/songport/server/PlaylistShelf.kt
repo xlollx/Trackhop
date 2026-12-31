@@ -5,6 +5,7 @@ import com.xlollx.songport.net.CoverAuth
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.sync.PlaylistFolders
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Semaphore
 
@@ -30,6 +31,16 @@ internal class PlaylistShelf {
         return Read(now, p.libraryEntries(env, false) + all, p.libraryEntries(env, true) + all.filter { it.ownedByMe }).also { read[p.id] = it }
     }
 
+    private val folders = ConcurrentHashMap<String, Pair<Long, Map<String, List<com.xlollx.songport.model.PlaylistFolder>>>>()
+
+    /** [lists] of [p] with the folders they are in, asked for once in [KEEP]: only a page to choose from shows them. */
+    suspend fun inFolders(env: Env, p: MusicProvider, lists: List<Playlist>): List<Playlist> {
+        val now = System.currentTimeMillis()
+        val of = folders[p.id]?.takeIf { now - it.first < KEEP }?.second
+            ?: PlaylistFolders.inFolders(env, p, lists).filter { it.folders.isNotEmpty() }.associate { it.id to it.folders }.also { folders[p.id] = now to it }
+        return if (of.isEmpty()) lists else lists.map { l -> of[l.id]?.let { l.copy(folders = it) } ?: l }
+    }
+
     /** A playlist read a moment ago, or null: nothing is asked. */
     fun find(service: String, playlist: String?): Playlist? = playlist?.let { id -> read[service]?.takeIf { System.currentTimeMillis() - it.at < KEEP }?.let { r -> r.from.firstOrNull { it.id == id } ?: r.to.firstOrNull { it.id == id } } }
 
@@ -37,7 +48,7 @@ internal class PlaylistShelf {
     fun opened(service: String, link: String): Playlist? = links["$service $link"]
     fun open(service: String, link: String, playlist: Playlist) { if (links.size > 50) links.clear(); links["$service $link"] = playlist }
 
-    fun clear() { read.clear(); links.clear() }
+    fun clear() { read.clear(); links.clear(); folders.clear() }
 
     companion object {
         const val KEEP = 10 * 60_000L

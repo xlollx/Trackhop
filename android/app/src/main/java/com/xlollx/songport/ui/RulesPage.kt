@@ -1,5 +1,9 @@
 package com.xlollx.songport.ui
 
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,8 +13,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -48,6 +54,7 @@ import com.xlollx.songport.providers.RulesProvider
 import com.xlollx.songport.sync.RuleInput
 import com.xlollx.songport.sync.RuleList
 import com.xlollx.songport.sync.RuleRecipes
+import com.xlollx.songport.sync.RulesFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,8 +75,21 @@ internal fun RulesPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
     var fromRecipe by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(asked) { if (asked != null) { recipe = asked; draft = null; onAsked() } }
     fun open(l: RuleList) { draft = Json.encodeToString(RuleList.serializer(), l) }
+    // Rules from a file (RulesFile): they fill the form in, and are kept only by its Save.
+    val scope = rememberCoroutineScope()
+    var fromFile by rememberSaveable { mutableStateOf(false) }
+    var reading by remember { mutableStateOf(false) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            reading = true
+            try {
+                val l = withContext(Dispatchers.IO) { RulesFile.read(ctx.env, rulesFileBytes(ctx, uri), ruleServices(ctx, "")) }
+                fromFile = true; open(l)
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } } finally { reading = false }
+        }
+    }
     val editing = remember(draft) { draft?.let { runCatching { Json.decodeFromString(RuleList.serializer(), it) }.getOrNull() } }
-    if (editing != null) return RuleForm(editing, lists.firstOrNull { it.id == editing.id }, snackbar, onChange = ::open, onClose = { draft = null; fromRecipe = false }, onNewSync, showAtOnce = fromRecipe)
+    if (editing != null) return RuleForm(editing, lists.firstOrNull { it.id == editing.id }, snackbar, onChange = ::open, onClose = { draft = null; fromRecipe = false; fromFile = false }, onNewSync, showAtOnce = fromRecipe, fromFile = fromFile)
     recipe?.let { return RecipePage(it, snackbar, onClose = { recipe = null }) { l -> recipe = null; fromRecipe = true; open(l) } }
 
     Text(stringResource(R.string.rules_about), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -81,15 +101,28 @@ internal fun RulesPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
     }
     RecipeSection { recipe = it }
     Button(onClick = { open(RuleList(java.util.UUID.randomUUID().toString(), "")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.rules_new)) }
+    // Some phones call a file saved here "octet-stream": every kind can be picked, and what it holds decides.
+    OutlinedButton(enabled = !reading, onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.rules_file_open)) }
+    if (reading) ToolLoading(stringResource(R.string.loading))
+}
+
+/** The file's bytes, one more than a file of rules can have at most. */
+private fun rulesFileBytes(ctx: Context, uri: Uri): ByteArray = (ctx.contentResolver.openInputStream(uri) ?: throw java.io.IOException("empty")).use { from ->
+    val out = java.io.ByteArrayOutputStream()
+    val piece = ByteArray(16 * 1024)
+    while (out.size() <= RulesFile.MAX_BYTES) { val n = from.read(piece); if (n < 0) break; out.write(piece, 0, n) }
+    out.toByteArray()
 }
 
 @Composable
-private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, onChange: (RuleList) -> Unit, onClose: () -> Unit, onNewSync: (SyncJob.() -> SyncJob) -> Unit, showAtOnce: Boolean) {
+private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, onChange: (RuleList) -> Unit, onClose: () -> Unit, onNewSync: (SyncJob.() -> SyncJob) -> Unit, showAtOnce: Boolean, fromFile: Boolean) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val saved = kept != null
     // Which side a list is being added to: "from" or "minus".
     var adding by rememberSaveable { mutableStateOf<String?>(null) }
+    // The list of a file that is not here and is being chosen, by its place in the rules.
+    var replacing by rememberSaveable { mutableStateOf<String?>(null) }
     var choosing by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -117,6 +150,24 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
             onChange(if (side == "from") l.copy(from = (l.from + input).distinct()) else l.copy(minus = (l.minus + input).distinct()))
         }
     }
+    replacing?.let { key ->
+        val old = l.lists.firstOrNull { RulesFile.toChoose(it) != null && it.playlistId == key }
+        if (old == null) replacing = null
+        else ListPicker(l.id, onDismiss = { replacing = null }, wanted = old) { input ->
+            replacing = null
+            fun List<RuleInput>.put() = map { if (it == old) input else it }.distinct()
+            onChange(l.copy(from = l.from.put(), minus = l.minus.put()))
+        }
+    }
+    // What is on the screen, as a file.
+    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(RulesFile.MIME)) { uri ->
+        if (uri != null) scope.launch {
+            try {
+                withContext(Dispatchers.IO) { com.xlollx.songport.data.DocumentWrite.text(ctx, uri, RulesFile.write(ctx.env, l)) }
+                snackbar.showSnackbar(ctx.getString(R.string.csv_exported))
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { say(e) }
+        }
+    }
     if (deleting) FitDialog(
         onDismissRequest = { deleting = false },
         text = { Text(stringResource(R.string.rules_delete_ask, l.name)) },
@@ -135,6 +186,8 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
         "order" -> ChoiceDialog(stringResource(R.string.rules_order), orders, l.order, shut) { onChange(l.copy(order = it)); shut() }
     }
 
+    if (fromFile) ToolNote(stringResource(R.string.rules_file_opened))
+    if (l.lists.any { RulesFile.toChoose(it) != null }) ToolNote(stringResource(R.string.rules_error_choose))
     OutlinedTextField(l.name, { onChange(l.copy(name = it.take(RuleList.MAX_NAME))) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.editor_name)) }, singleLine = true)
     // From a recipe the rules are written already: what they give comes first, and they open with a tap.
     var open by rememberSaveable(l.id) { mutableStateOf(!showAtOnce || RuleRecipes.unwritten(l)) }
@@ -144,17 +197,20 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
             PrefRow(Icons.Filled.Sync, stringResource(R.string.rules_sync), stringResource(R.string.rules_send_note)) {
                 save()?.let { s -> onNewSync { copy(name = s.name, source = PlaylistRef(RulesProvider.SERVICE, s.id, s.name), schedule = Schedule.DAILY, mirrorRemovals = true, followsChanges = RuleRecipes.renews(s)) } }
             }
+            PrefRow(Icons.Filled.SaveAlt, stringResource(R.string.rules_file_save), stringResource(R.string.rules_file_note), chevron = false) {
+                runCatching { RulesFile.write(ctx.env, l) }.onSuccess { runCatching { saveFile.launch(RulesFile.fileName(l)) }.onFailure(::say) }.onFailure(::say)
+            }
             if (!open) PrefRow(Icons.Filled.FilterList, stringResource(R.string.recipe_change_rules), l.from.joinToString(", ") { it.name } + if (l.minus.isEmpty()) "" else " − " + l.minus.joinToString(", ") { it.name }) { open = true }
         }
     }
     if (open) {
         PrefSection(stringResource(R.string.rules_from), accent = JobColor.BLUE) {
-            l.from.forEach { i -> InputRow(i) { onChange(l.copy(from = l.from - i)) } }
+            l.from.forEach { i -> InputRow(i, onChoose = { replacing = i.playlistId }) { onChange(l.copy(from = l.from - i)) } }
             PrefRow(Icons.Filled.Add, stringResource(R.string.rules_add_list), chevron = false) { adding = "from" }
             if (l.from.size > 1) PrefRow(Icons.Filled.FilterList, match.first { it.first == l.inAll }.second) { choosing = "in" }
         }
         PrefSection(stringResource(R.string.rules_minus), accent = JobColor.ORANGE) {
-            l.minus.forEach { i -> InputRow(i) { onChange(l.copy(minus = l.minus - i)) } }
+            l.minus.forEach { i -> InputRow(i, onChoose = { replacing = i.playlistId }) { onChange(l.copy(minus = l.minus - i)) } }
             PrefRow(Icons.Filled.Remove, stringResource(R.string.rules_add_list), chevron = false) { adding = "minus" }
         }
         PrefSection(stringResource(R.string.rules_only), accent = JobColor.TEAL) {
@@ -205,12 +261,15 @@ private fun orderLabel(o: RuleList.Order): Int = when (o) {
 }
 
 @Composable
-private fun InputRow(i: RuleInput, onRemove: () -> Unit) {
+private fun InputRow(i: RuleInput, onChoose: () -> Unit, onRemove: () -> Unit) {
     val ctx = LocalContext.current
-    val p = Providers.byId(i.provider)
-    PrefRow(null, i.name, p?.label(ctx.env) ?: i.provider, leading = { ProviderBadge(p, 32.dp) }, trailing = {
+    // One a file names and this phone does not have: its service is said when it is here, and a tap chooses.
+    val missing = RulesFile.toChoose(i) != null
+    val p = if (missing) remember(i) { RulesFile.serviceFor(i, ruleServices(ctx, "")) } else Providers.byId(i.provider)
+    val service = p?.label(ctx.env) ?: if (missing) null else i.provider
+    PrefRow(null, i.name, if (missing) listOfNotNull(stringResource(R.string.rules_to_choose), service).joinToString(" · ") else service, leading = { if (missing && p == null) Icon(Icons.Filled.FileOpen, null) else ProviderBadge(p, 32.dp) }, trailing = {
         IconButton(onClick = onRemove) { Icon(Icons.Filled.Close, stringResource(R.string.delete) + ": " + i.name) }
-    })
+    }, chevron = false, onClick = if (missing) onChoose else null)
 }
 
 /** Names separated by commas; what is typed stays as typed, a comma just written included. */
@@ -232,12 +291,12 @@ private fun Whole(label: String, n: Int, digits: Int, modifier: Modifier, onChan
     )
 }
 
-/** A service, then one of its lists a rule can read. [self]: the rules being written, which cannot read themselves. */
+/** A service, then one of its lists a rule can read. [self]: the rules being written, which cannot read themselves. [wanted]: the list of a file this one stands for, whose service comes first. */
 @Composable
-internal fun ListPicker(self: String, onDismiss: () -> Unit, onPick: (RuleInput) -> Unit) {
+internal fun ListPicker(self: String, onDismiss: () -> Unit, wanted: RuleInput? = null, onPick: (RuleInput) -> Unit) {
     val ctx = LocalContext.current
     val services = remember { ruleServices(ctx, self) }
-    var service by rememberSaveable { mutableStateOf(services.firstOrNull()?.id) }
+    var service by rememberSaveable { mutableStateOf((wanted?.let { RulesFile.serviceFor(it, services) } ?: services.firstOrNull())?.id) }
     var lists by remember(service) { mutableStateOf<List<Playlist>?>(null) }
     var error by remember(service) { mutableStateOf<String?>(null) }
     LaunchedEffect(service) {
@@ -249,7 +308,7 @@ internal fun ListPicker(self: String, onDismiss: () -> Unit, onPick: (RuleInput)
     }
     SheetDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.rules_add_list)) },
+        title = { Text(wanted?.let { stringResource(R.string.rules_to_choose) + ": " + it.name } ?: stringResource(R.string.rules_add_list)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ServicePicker(services, service, { service = it })

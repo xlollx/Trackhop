@@ -35,6 +35,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
+import com.xlollx.songport.ui.breaksAWord
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
@@ -730,6 +731,21 @@ abstract class FlowTest {
         rotatedAway = false; localeChanged = false
         if (before is MainActivity) runCatching { waitForConfigChange(before, was, ms = 10_000) }
         runCatching { compose.waitForIdle() }
+    }
+
+    /** The words on screen broken over two lines, each said with [where]. */
+    protected fun brokenWords(where: String): List<String> =
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false).mapNotNull { n ->
+            val laid = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+            n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(laid)
+            laid.firstOrNull()?.takeIf { it.breaksAWord() }?.let { r -> "$where: \"" + (0 until r.lineCount).joinToString("|") { r.layoutInput.text.substring(r.getLineStart(it), r.getLineEnd(it)) } + "\"" }
+        }.distinct()
+
+    /** A 360 dp phone with the text at 200%. The test puts "wm density" and "font_scale" back. */
+    protected fun narrowWithLargeText() {
+        val px = shell("wm size").lines().last { it.contains(':') }.substringAfter(':').trim().substringBefore('x').toInt()
+        shell("wm density ${px * 160 / 360}")
+        shell("settings put system font_scale 2.0")
     }
 
     /** The screen as it is now, kept with the failure screenshots (ui-out/failures): a preview for review. */

@@ -122,7 +122,8 @@ class TidalLikedContractTest : ContractTest() {
         // Listed, but without the right to stream it: no longer offered.
         json(track("""["DJ"]"""))
         assertEquals(Offer.UNAVAILABLE, td.offer(env, "5"))
-        // No word on it: unknown.
+        // No word on it, nor any when asked again with its usage rules: unknown.
+        json(track(null))
         json(track(null))
         assertEquals(Offer.UNKNOWN, td.offer(env, "5"))
         // Not in the catalogue, or not in the account's country.
@@ -131,6 +132,8 @@ class TidalLikedContractTest : ContractTest() {
             assertEquals("HTTP $status", Offer.UNAVAILABLE, td.offer(env, "5"))
         }
         // Any other refusal is an error with its status (the sync then holds that song), and so is an answer without the track.
+        // Refused with the usage rules, it is asked once more without them.
+        json("""{"errors":[{"status":"400","detail":"bad"}]}""", 400)
         json("""{"errors":[{"status":"400","detail":"bad"}]}""", 400)
         val refused = runCatching { td.offer(env, "5") }.exceptionOrNull()
         assertTrue("$refused", refused is ProviderException && refused.code == 400)

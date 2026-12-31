@@ -253,6 +253,70 @@ class TimeMachineRulesTest {
         assertEquals(1, RulesProvider.lists(env).size)
     }
 
+    private fun openFile(text: String, origin: String = base): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI("$base/tools/rules/open")).header("Authorization", auth).header("Origin", origin).header("Content-Type", "multipart/form-data; boundary=b")
+            .POST(HttpRequest.BodyPublishers.ofString("--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"x.json\"\r\nContent-Type: application/json\r\n\r\n$text\r\n--b--\r\n")).build(),
+        HttpResponse.BodyHandlers.ofString(),
+    )
+
+    /** Every field of the form on [html], as a browser would send it. */
+    private fun fields(html: String): Map<String, String> {
+        fun plain(v: String) = v.replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        return Regex("<input type=\"(?:hidden|text|number)\"[^>]*name=\"([^\"]+)\"[^>]*value=\"([^\"]*)\"").findAll(html.substringAfter("action=\"/tools/rules/new\"")).associate { it.groupValues[1] to plain(it.groupValues[2]) }
+    }
+
+    @Test fun rulesGoToAnotherServerAsAFile() {
+        // A service the user has added, as the page offers it.
+        Providers.install(Providers.engineFactories() + Providers.Factory("mem") { mem })
+        env.store.updateSettings { it.copy(connectors = listOf("mem")) }
+        val made = api("POST", "rules", """{"name":"Nineties è","from":[{"service":"mem","playlist":"a/b"}],"minus":[{"service":"mem","playlist":"q"}],"yearFrom":1990,"yearTo":1999}""", 201)
+        assertTrue(page("/tools/rules/${made.s("id")}").body().contains("href=\"/tools/rules/${made.s("id")}/file\""))
+        val file = page("/tools/rules/${made.s("id")}/file")
+        assertEquals("application/json", file.headers().firstValue("Content-Type").get().substringBefore(';'))
+        assertEquals("attachment; filename=\"Nineties _.rules.json\"; filename*=UTF-8''Nineties%20%C3%A8.rules.json", file.headers().firstValue("Content-Disposition").get())
+        assertFalse(file.body(), made.s("id") in file.body() || "tester" in file.body())
+        assertEquals(404, page("/tools/rules/nope/file").statusCode())
+        api("DELETE", "rules/${made.s("id")}")
+
+        // Both lists are here: the form is filled in, and Save keeps it.
+        val here = openFile(file.body())
+        assertEquals(200, here.statusCode())
+        assertTrue(here.body(), "Nineties è" in here.body() && "nothing is kept until you press Save" in here.body() && "To choose" !in here.body())
+        assertTrue("opening keeps nothing", RulesProvider.lists(env).isEmpty())
+        val kept = page("/tools/rules/new", fields(here.body()) + ("do" to "save"))
+        assertEquals(303, kept.statusCode())
+        RulesProvider.lists(env).single().let { l ->
+            assertEquals(listOf("a/b") to listOf("q"), l.from.map { it.playlistId } to l.minus.map { it.playlistId })
+            assertEquals(Triple("Nineties è", 1990, 1999), Triple(l.name, l.yearFrom, l.yearTo))
+        }
+        RulesProvider.delete(env, RulesProvider.lists(env).single().id)
+
+        // One of them is not: said, not saved, and another put in its place.
+        val away = openFile(file.body().replace("\"a/b\"", "\"zz\"")).body()
+        assertTrue(away, "<b>To choose</b> · Mem" in away && "value=\"put:from:0\"" in away && "value=\"put:minus:0\"" !in away)
+        val early = page("/tools/rules/new", fields(away) + ("do" to "save"))
+        assertEquals(200, early.statusCode())
+        assertTrue(early.body(), "Some lists are not here" in early.body())
+        assertTrue(RulesProvider.lists(env).isEmpty())
+        val put = page("/tools/rules/new", fields(early.body()) + mapOf("do" to "put:from:0", "service" to "mem", "playlist" to "a/b")).body()
+        assertFalse(put, "To choose" in put)
+        assertEquals(303, page("/tools/rules/new", fields(put) + ("do" to "save")).statusCode())
+        assertEquals(listOf("a/b"), RulesProvider.lists(env).single().from.map { it.playlistId })
+    }
+
+    @Test fun aFileFromAStrangerDoesNoHarm() {
+        fun said(text: String) = page(openFile(text).headers().firstValue("Location").orElse("")).body()
+        assertTrue("This is not a file of a playlist by rules." in said("hello"))
+        assertTrue("This file is too big" in said("""{"trackhop":"rules","version":1,"x":"${"a".repeat(300_000)}"}"""))
+        assertTrue("made by a newer Trackhop" in said("""{"trackhop":"rules","version":9}"""))
+        assertTrue("“yearFrom” has a value that cannot be used" in said("""{"trackhop":"rules","version":1,"yearFrom":"x"}"""))
+        val odd = openFile("""{"trackhop":"rules","version":1,"name":"<script>alert(1)</script>","artists":["\"><img src=x>"],"from":[{"service":"mem\u002e","playlist":"\"><b>","name":"<i>x</i>"}]}""").body()
+        assertFalse(odd, "<script>alert" in odd || "<img src=x" in odd || "<i>x" in odd || "\"><b>" in odd)
+        assertEquals("another site cannot send one", 403, openFile("{}", origin = "https://example.org").statusCode())
+        assertEquals("/tools/rules", page("/tools/rules/open").headers().firstValue("Location").get())
+        assertTrue(RulesProvider.lists(env).isEmpty())
+    }
+
     @Test fun bothFromTheCommandLine() {
         changed()
         assertTrue(cli("timemachine").second.contains("Road  (Mem): 2 versions"))
@@ -337,5 +401,74 @@ class TimeMachineRulesTest {
         assertEquals(7, all().size)
         assertEquals(2, cli("newfrom", "mem", "List q", "copy", "--keep", "now").first)
         assertEquals(1, cli("newfrom", "mem", "List q", "merge", "--keep", "now").first)
+    }
+
+    // ------------------------------------------------------------------ a run's own way back (RunUndoWeb)
+
+    /** A sync from "q" to "a/b", removals too, that has just run: 2 stays, 20 and 21 came, the others went. */
+    private fun synced(): com.xlollx.songport.model.SyncReport {
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob(
+            id = "j", name = "Q to Road", source = com.xlollx.songport.model.PlaylistRef("mem", "q", "Q"), target = com.xlollx.songport.model.PlaylistRef("mem", "a/b", "Road"),
+            mirrorRemovals = true, everyMinutes = 60, unconfirmedExact = false,
+        ))
+        mem.lists["q"] = (1..4).map { t(it) }.toMutableList().also { it += t(20) }
+        val r = kotlinx.coroutines.runBlocking { com.xlollx.songport.sync.SyncEngine(env).run(env.store.job("j")!!) }
+        assertEquals(null, r.error)
+        assertEquals(1 to 1, r.added to r.removed)
+        return r
+    }
+    private fun road() = mem.lists["a/b"]!!.map { it.id }
+
+    @Test fun aRunIsPutBackFromItsCardAndTheSyncIsPaused() {
+        rereadPause(1)
+        val r = synced()
+        assertEquals(listOf("s1", "s2", "s3", "s4", "s20"), road())
+        val card = page("/syncs/j").body()
+        assertTrue(card, "/tools/timemachine?run=${r.id}" in card && "Before this sync…" in card)
+        val shown = page("/tools/timemachine?run=${r.id}").body()
+        assertTrue(shown, "Copy taken just before this sync: 5 songs" in shown)
+        assertTrue("To put back (1)" in shown && "To take out (1)" in shown)
+        assertTrue("“Q to Road” writes to this playlist" in shown && "name=\"pause\" checked" in shown)
+        assertEquals("nothing written to look at it", 5, mem.lists["a/b"]!!.size)
+        val seen = Regex("name=\"seen\" value=\"([^\"]*)\"").find(shown)!!.groupValues[1]
+        val done = page("/tools/timemachine", mapOf("run" to r.id, "how" to "EXACT", "seen" to seen, "pause" to "on"))
+        assertEquals(303, done.statusCode())
+        val at = done.headers().firstValue("Location").get()
+        waitTask(at.substringAfterLast('/'))
+        assertTrue(page(at).body(), "Paused: Q to Road" in page(at).body())
+        assertEquals(setOf("s1", "s2", "s3", "s4", "s5"), road().toSet())
+        assertFalse(env.store.job("j")!!.enabled)
+        assertEquals(404, page("/tools/timemachine?run=nothing").statusCode())
+    }
+
+    @Test fun theApiAndTheCommandLineGoBackToo() {
+        rereadPause(1)
+        PlaylistHistory.setDays(env, 0)
+        val r = synced()
+        val before = api("GET", "runs/${r.id}")["before"]!!.jsonObject
+        assertEquals(listOf("mem", "a/b", "5", "true"), listOf("service", "playlist", "tracks", "exact").map { before.s(it) })
+        val (code, said) = cli("timemachine", "before", r.id)
+        assertEquals(said, 0, code)
+        assertTrue(said, "just before that run" in said && "Would be put back:\n  Band 5 - Song 5" in said && "Would be taken out:\n  Band 20 - Song 20" in said && "would make the same changes again at its next run" in said)
+        assertEquals("again", api("GET", "$road/${before.s("version")}?with=now")["nextRuns"]!!.jsonArray.single().jsonObject.s("effect"))
+        val (back, words) = cli("timemachine", "before", r.id, "--restore", "--wait")
+        assertEquals(words, 0, back)
+        assertEquals(setOf("s1", "s2", "s3", "s4", "s5"), road().toSet())
+        assertTrue("not asked to pause", env.store.job("j")!!.enabled)
+    }
+
+    @Test fun theRunsAsACsvFile() {
+        val r = synced()
+        RunHistory.of(env).record(r)
+        val file = page("/tools/statistics?export=csv")
+        assertEquals("text/csv; charset=utf-8", file.headers().firstValue("Content-Type").get())
+        val rows = com.xlollx.songport.sync.CsvCodec.parseRows(file.body())
+        assertEquals(com.xlollx.songport.sync.RunsCsv.HEADER, rows[0])
+        assertEquals(listOf("Q to Road", "Mem", "Q", "Mem", "Road", "ok", "1", "1"), rows[1].subList(3, 11))
+        val (code, out) = cli("statistics", "runs", "--format", "csv")
+        assertEquals(0, code)
+        assertEquals(file.body().replace("\r\n", "\n").trim(), out.trim())
+        assertTrue("/tools/statistics?export=csv" in page("/log").body())
+        api("GET", "statistics/runs?format=xml", code = 400)
     }
 }

@@ -268,10 +268,7 @@
     <string name="web_last_run_2">마지막 실행: %1$s</string>
     <string name="web_not_found_on">%1$s에서 찾지 못함.</string>
     <string name="web_unlike_these_songs">이 %1$s곡의 좋아요 취소</string>
-    <string name="web_show_ticked_ones_too">찍힌 것도 보여 주세요 (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">목록을 원하는 형식(CSV, M3U, 텍스트, JSON, Lidarr)으로 선택한 폴더에 자동 저장해, Lidarr 같은 도구가 읽을 수 있게 합니다.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b>곡</string>
-    <string name="web_no_album">앨범 없음</string>
     <string name="diy_server_start_over">처음부터 다시</string>
     <string name="web_this_address_does_not_answer_like">이 주소는 Trackhop 플러그인처럼 응답하지 않아요</string>
     <string name="web_this_plugin_answers_at_another">이 플러그인은 다른 주소에서 응답해요</string>
@@ -622,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">별점을 받는 서버를 고르세요.</string>
     <string name="web_no_songs_found_one_per_line">곡을 찾지 못했습니다. 한 줄에 하나씩 아티스트 - 제목으로 쓰세요.</string>
     <string name="web_pasted">붙여넣음</string>
-    <string name="web_saved_songs">%1$s 저장됨: %2$s곡.</string>
+    <plurals name="web_saved_songs"><item quantity="other">%1$s 저장됨: %2$s곡.</item></plurals>
     <string name="web_tick_the_files_first">먼저 파일을 선택하세요.</string>
     <string name="web_deleted_files">파일 %1$s개를 삭제했습니다.</string>
     <string name="web_no_such_file">그런 파일이 없습니다.</string>
@@ -654,7 +651,7 @@
     <string name="web_nothing_was_added">추가한 것이 없음</string>
     <string name="web_added_then_it_stopped">%1$s 추가 후 멈춤</string>
     <string name="web_could_not_write_the_file">파일을 쓸 수 없습니다</string>
-    <string name="web_added_tracks_2">%1$s 추가됨: %2$s곡.</string>
+    <plurals name="web_added_tracks_2"><item quantity="other">%1$s 추가됨: %2$s곡.</item></plurals>
     <string name="web_added_playlists">플레이리스트 %1$s개 추가됨: %2$s.</string>
     <string name="web_optional">(선택 사항)</string>
     <string name="web_the_key_above_is_the_one">위의 키는 이 서버의 모든 %1$s 계정이 함께 씁니다. 로그인은 계정마다 따로 합니다.</string>
@@ -775,15 +772,15 @@
     <string name="web_replaced_removed">%1$s: %2$s곡 교체, %3$s곡 삭제. %4$s</string>
     <string name="web_the_new_version_is_in_and">새 버전이 들어갔고 옛 항목도 남아 있습니다. %1$s에 \'삭제\'를 고르세요.</string>
     <string name="web_nothing_to_undo">되돌릴 것이 없습니다.</string>
-    <string name="web_entries_back">%1$s: 항목 %2$s개를 되돌렸습니다.</string>
+    <plurals name="web_entries_back"><item quantity="other">%1$s: 항목 %2$s개를 되돌렸습니다.</item></plurals>
     <string name="web_looks_through_your_playlists_and">%1$s의 플레이리스트와 좋아요한 곡에서 더 이상 재생되지 않는 곡을 찾습니다. 고르기 전에는 아무것도 바뀌지 않습니다.</string>
     <string name="web_scan">%1$s 스캔</string>
     <string name="web_last_fixes">최근 수정</string>
-    <string name="web_entries">항목 %1$s개</string>
-    <string name="web_put_the_entries_back_as_they">항목 %1$s개를 원래대로 되돌릴까요?</string>
+    <plurals name="web_entries"><item quantity="other">항목 %1$s개</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="other">항목 %1$s개를 원래대로 되돌릴까요?</item></plurals>
     <string name="web_replaced">교체됨:</string>
     <string name="web_removed_4">삭제됨:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: 플레이리스트 %2$s개 읽음, 재생 불가 %3$s개.</string>
+    <plurals name="web_unplayable_read"><item quantity="other">%1$s: 플레이리스트 %2$s개 읽음</item></plurals>
     <string name="web_everything_plays">모두 재생됩니다.</string>
     <string name="web_replace_with">%1$s — %2$s(으)로 교체</string>
     <string name="web_apply_to">%1$s에 적용</string>
@@ -1666,19 +1663,9 @@
     <string name="web_back_on_the_list">%1$s곡이 목록에 돌아왔습니다.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">플레이리스트에 있지만 내 서버(Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy)에 아직 없는 곡: 동기화가 그곳에서 찾지 못한 것을 한 번씩. 구한 것을 선택하면 목록에서 빠집니다. 여기서는 아무것도 내려받거나 사지 않습니다.</string>
     <string name="web_none_of_your_syncs_goes_to">아직 내 서버로 가는 동기화가 없습니다.</string>
-    <string name="web_one_line_per_track">곡마다 한 줄</string>
-    <string name="web_hide_ticked_ones">선택한 것 숨기기 (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">선택한 것도 보기 (0): 아직 선택한 것이 없습니다. 곡을 구하면 선택하세요. 여기에 나타납니다.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code>(이 키는 이 목록만 열며, 새 API 토큰을 만들면 바뀝니다). Lidarr는 MusicBrainz ID를 아는 아티스트(곡의 ISRC나 정확한 이름으로 찾음)를 추가합니다.</string>
     <string name="web_the_songs_not_found_on_every">내 서버만이 아니라 모든 서비스에서 찾지 못한 곡: %1$s찾지 못한 곡&lt;/a>.</string>
-    <string name="web_nothing_missing">빠진 곡 없음</string>
-    <string name="web_or_you_got_it_all">(또는 모두 구함)</string>
-    <string name="web_buy_on_bandcamp">%1$sBandcamp&lt;/a>에서 사기</string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">%1$s에서 (%2$s)</string>
-    <string name="web_got_the_ticked_ones">선택한 것 구함</string>
-    <string name="web_put_back_on_the_list_what">실수로 선택한 것을 목록에 되돌리기:</string>
-    <string name="web_not_got_after_all">사실은 못 구함</string>
     <string name="web_saved_tracks_in_the_file_playlist">%1$s곡을 파일 플레이리스트 \"%2$s\"에 저장했습니다. 파일 플레이리스트에서 어느 서비스로든 동기화하세요.</string>
     <string name="web_the_songs_your_syncs_last_runs">최근 동기화가 찾지 못한 곡을 모든 서비스에서 한 번씩. 내려받거나 파일 플레이리스트로 저장해 다른 서비스로 동기화하세요. 선택과 Lidarr가 있는 내 서버의 목록은 %1$s내 서버에 없음&lt;/a>을 보세요.</string>
     <string name="web_nothing_missing_your_syncs_found">빠진 곡이 없습니다. 동기화가 모든 곡을 찾았습니다.</string>
@@ -1908,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">웹의 플레이리스트, 링크, 검색.</string>
     <string name="web_none_installed">설치된 것 없음.</string>
     <string name="web_installed">%1$s개 설치됨.</string>
-    <string name="web_trackhop_community">Trackhop 커뮤니티</string>
     <string name="web_sonic_mixes_and_journeys_from_your">내 Plex 서버의 소리 믹스와 여정</string>
     <string name="web_songs_that_sound_like_one_you">Plex 서버의 소리 분석으로 고른 곡과 비슷하게 들리는 곡이나 한 곡에서 다른 곡으로 가는 여정을 만듭니다. 플레이리스트를 서버 사용자에게 복사할 수도 있습니다.</string>
     <string name="web_connect_a_plex_server_first">먼저 Plex 서버를 연결하세요(서비스).</string>
@@ -2179,4 +2165,16 @@
     <string name="web_exact_copies_keep_only">정확한 사본은 원본에 있는 곡만 유지합니다. 다음 동기화는 다음 실행 때 둘 중 하나를 뺄 수 있습니다: %1$s.</string>
     <string name="web_iphone_alpha">iPhone을 쓰시나요? 알파 버전을 써 보세요. 무료이며 컴퓨터에서 설치합니다. %1$s안내&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s곡 중 %1$s곡까지 진행했습니다. 그때까지 찾은 것은 남아 있어 다시 검색하지 않습니다.</string>
+    <string name="web_rules_pick_below">아래에서 고른 목록 사용</string>
+    <string name="web_wanted_itself">자동으로 저장되고 전송됨</string>
+    <string name="web_wanted_not_set">아직 설정 안 됨: 이 서버의 폴더 또는 Lidarr</string>
+    <string name="web_wanted_written">%1$s에 저장됨</string>
+    <string name="web_wanted_lidarr_too">Lidarr에도</string>
+    <string name="web_update_the_link">링크 업데이트</string>
+    <string name="web_fwatch_minute">1분마다 확인해요.</string>
+    <string name="web_fwatch_own_folder">서버를 함께 쓰고 있어요. 내 사용자 이름과 이름이 같은 내 폴더를 쓰세요. 예: /lists/%1$s</string>
+    <string name="web_fwatch_flatpak">Flatpak으로 설치한 Trackhop은 %1$s 폴더를 볼 수 없어요. 폴더가 있다면 이 명령으로 읽기 전용으로 열어 주고 Trackhop을 다시 시작하세요: %2$s</string>
+    <string name="web_event_signin_expired">로그인이 만료됨</string>
+    <string name="web_event_removals_held">삭제가 확인을 기다림</string>
+    <string name="web_event_songs_notfound">처음으로 찾지 못한 곡이 생김</string>
 </resources>

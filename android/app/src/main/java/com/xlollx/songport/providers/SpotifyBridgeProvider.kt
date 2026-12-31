@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistFolder
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.arr
@@ -89,6 +90,25 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override fun startOver(ctx: Env) { runCatching { call(ctx, "spotify.reset") }.onFailure { disconnect(ctx) } }
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx, "spotify.playlists") { j ->
         j.arr.mapNotNull { p -> toPlaylist(p) }.logged(ctx, this, "playlists", j.arr.size)
+    }
+
+    override val readsFolders: Boolean get() = BridgePlugin.knows(FOLDERS)
+
+    /** The connectors' list of folders, null when they do not know the call; a test answers in their place (an app unit test has no real Bundle). */
+    internal var foldersAnswer: (ctx: Env) -> String? = { ctx ->
+        val b = if (BridgePlugin.knows(FOLDERS) && BridgePlugin.installed(ctx)) BridgePlugin.call(ctx, FOLDERS, null, null, slot) else null
+        b?.getString("error")?.let { if (!BridgePlugin.refusedAsUnknown(FOLDERS, it)) throw ProviderException("Spotify (web): $it") }
+        b?.getString("json")
+    }
+
+    // Null from a Bridge before 2.6, which has no such call.
+    override suspend fun playlistFolders(ctx: Env): MusicProvider.FolderMap? = withContext(Dispatchers.IO) {
+        val a = foldersAnswer(ctx) ?: return@withContext null
+        val j = parseJson(a)
+        MusicProvider.FolderMap(
+            (j["of"] as? kotlinx.serialization.json.JsonObject).orEmpty().mapValues { (_, l) -> l.arr.mapNotNull { f -> PlaylistFolder(f["id"].str ?: return@mapNotNull null, f["name"].str.orEmpty()) } },
+            whole = j["whole"].bool != false,
+        )
     }
 
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? =
@@ -286,6 +306,8 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
             year = j["year"].long?.toInt() ?: 0,
             kind = kind,
             available = j["available"].bool,
+            // Not from an older Bridge: then a name is all there is to go by.
+            artistIds = j["artistIds"].arr.mapNotNull { it.str },
         )
     }
 
@@ -312,6 +334,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
         const val LOGIN_ACTION = "com.xlollx.songport.ytmbridge.SPOTIFY_LOGIN"
         /** The status call of this service, which says whether the connectors take extra accounts. */
         const val STATUS = "spotify.status"
+        private const val FOLDERS = "spotify.folders"
 
         /**
          * Concerts' Spotify source ([com.xlollx.songport.sync.SpotifyConcerts]): the tour dates of the

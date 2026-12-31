@@ -60,7 +60,7 @@ class SongFinderFlowTest : FlowTest() {
         compose.onNodeWithTag("finder_query").performTextReplacement(song.title)
         compose.onNodeWithTag("finder_query").performImeAction()
         waitText(s(R.string.finder_missing), ms = 30_000)
-        waitText(s(R.string.finder_in, 1, 5), substring = true)
+        waitText(plural(R.plurals.finder_in, 5, 1, 5), substring = true)
         waitGone(plural(R.plurals.finder_read_done, 5, 5), substring = true)
         compose.waitForIdle()
         snapshot("finder-2-answer-${theme.lowercase()}")
@@ -80,7 +80,7 @@ class SongFinderFlowTest : FlowTest() {
         assertEquals(4, FakeWorld.playlist("deezer", "Road Trip")!!.tracks.size)
         clickInDialog(s(R.string.watch_add_song))
         waitFor("the song on Deezer's Road Trip", 30_000) { FakeWorld.playlist("deezer", "Road Trip")!!.tracks.any { it.title == song.title } }
-        waitText(s(R.string.finder_in, 2, 5), ms = 30_000, substring = true)
+        waitText(plural(R.plurals.finder_in, 5, 2, 5), ms = 30_000, substring = true)
         waitGone(s(R.string.finder_missing))
 
         // Out of Spotify's, where a sync writes: said in the question.
@@ -115,7 +115,7 @@ class SongFinderFlowTest : FlowTest() {
         com.xlollx.songport.providers.Providers.byId("spotify")!!.let { p -> SongFinder.note(env, p.id, FakeWorld.SPOTIFY_ROAD, "Road Trip", FakeWorld.songs("spotify", 0 until 8), own = true) }
         launch(shareIntent("https://open.spotify.com/track/${FakeWorld.trackId("spotify", 0)}?si=q"))
         waitText(s(R.string.finder_share), ms = 30_000)
-        waitText(s(R.string.finder_in, 1, 1), ms = 30_000)
+        waitText(plural(R.plurals.finder_in, 1, 1, 1), ms = 30_000)
         snapshot("finder-5-shared-light")
         click(s(R.string.finder_share))
         waitText(s(R.string.finder_another), ms = 30_000)
