@@ -18,6 +18,7 @@ import com.xlollx.songport.net.jsonObj
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Durations
+import com.xlollx.songport.sync.PublicProfile
 import com.xlollx.songport.sync.QuotaMeter
 import com.xlollx.songport.sync.Reorder
 import com.xlollx.songport.sync.TitleParser
@@ -159,13 +160,25 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         return e["message"].str ?: super.errorMessage(resp)
     }
 
-    override suspend fun playlists(ctx: Env): List<Playlist> {
+    override suspend fun playlists(ctx: Env): List<Playlist> = listed(ctx, "mine=true")
+
+    override fun readsProfiles(ctx: Env): Boolean = isConnected(ctx)
+
+    /** A channel, by its id or its @name (channels.list), and its playlists (playlists.list with channelId): two reads of the quota. */
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile {
+        val by = if (id.startsWith("@")) "forHandle" else "id"
+        val c = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/channels?part=snippet&$by=${Http.enc(id)}") }["items"][0]
+        val channel = c["id"].str ?: throw ProviderException(ctx.text("profile_empty", id))
+        return PublicProfile(channel, c["snippet"]["title"].str ?: id, listed(ctx, "channelId=${Http.enc(channel)}").filter { it.isPublic != false })
+    }
+
+    private suspend fun listed(ctx: Env, whose: String): List<Playlist> {
         val out = ArrayList<Playlist>()
         var page: String? = null
         var total: Int? = null
         var unreadable = 0
         do {
-            val j = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/playlists?part=snippet,contentDetails,status&mine=true&maxResults=50" +
+            val j = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/playlists?part=snippet,contentDetails,status&$whose&maxResults=50" +
                 (page?.let { "&pageToken=$it" } ?: "")) }
             if (total == null) total = j["pageInfo"]["totalResults"].int
             for (p in j["items"].arr) {

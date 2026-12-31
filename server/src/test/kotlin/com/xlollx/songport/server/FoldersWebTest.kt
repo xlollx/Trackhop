@@ -12,7 +12,9 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.FolderPlacing
 import com.xlollx.songport.sync.FolderSyncs
+import com.xlollx.songport.sync.KeptKind
 import com.xlollx.songport.sync.PlaylistNotices
+import com.xlollx.songport.sync.PublicProfile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonArray
@@ -79,6 +81,18 @@ class FoldersWebTest {
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) = error("nothing is removed")
     }
 
+    /** Deezer as somebody without an account sees it: one public profile. */
+    private class Site : MusicProvider by Shelf("deezer", false) {
+        val shown = LinkedHashMap<String, String>()
+        override val id get() = serviceId
+        override fun isConnected(ctx: Env) = false
+        override fun readsProfiles(ctx: Env) = true
+        override suspend fun publicProfile(ctx: Env, id: String) = PublicProfile(id, "Some One", shown.map { (i, n) -> Playlist(i, n, 1) })
+        override suspend fun playlists(ctx: Env): List<Playlist> = error("there is no account to read")
+        override suspend fun tracks(ctx: Env, playlistId: String) = listOf(Track("t$playlistId", "Song $playlistId", listOf("Band")))
+    }
+
+    private val site = Site()
     private val from = Shelf("shelf", makes = false)
     private val maker = Shelf("maker", makes = true)
     private val plain = Shelf("plainer", makes = false)
@@ -88,11 +102,11 @@ class FoldersWebTest {
     @Before fun start() {
         installServerConnectors()
         // Among the connectors, not beside them: the pages list only those.
-        Providers.install(emptyList(), listOf(LocalFilesProvider, from, maker, plain))
+        Providers.install(emptyList(), listOf(LocalFilesProvider, from, maker, plain, site))
         LocalKey.reset()
         data = tmp.newFolder("data")
         env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
-        env.store.updateSettings { it.copy(connectors = listOf("csv", "shelf", "maker", "plainer"), connectorsInit = true) }
+        env.store.updateSettings { it.copy(connectors = listOf("csv", "shelf", "maker", "plainer", "deezer"), connectorsInit = true) }
         runner = Runner(env)
         server = Web(env, runner, Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
@@ -178,7 +192,7 @@ class FoldersWebTest {
         assertEquals(listOf("Rock & roll", "90s"), jobs()["d"]!!.target.folders)
         assertNull(jobs()["d"]!!.target.playlistId.takeIf { it != null && it != "List d" })
         val page = get(PlaylistNews.PATH)
-        for (s in listOf("Folders kept in sync", "New playlists in your folders", "1 new playlist, with a sync of its own", "List d", "SHELF → MAKER")) assertTrue(s, s in page)
+        for (s in listOf("Kept in sync, new playlists too", "New playlists, now in sync", "1 new playlist, with a sync of its own", "List d", "SHELF → MAKER")) assertTrue(s, s in page)
         post(PlaylistNews.PATH, "action" to "folderstop", "folder" to k.id)
         assertTrue(FolderSyncs.list(env).isEmpty())
         assertEquals("its syncs stay", 4, jobs().size)
@@ -200,7 +214,7 @@ class FoldersWebTest {
         val page = get(PlaylistNews.PATH)
         for (s in listOf("New playlists that wait for you", "Sync them", "Leave them alone", "11 new playlists wait for your answer")) assertTrue(s, s in page)
         assertTrue("the answers stay in sight", "and 6 more</summary>" in page && page.indexOf("List n5") < page.indexOf("and 6 more</summary>") && page.indexOf("List n6") > page.indexOf("and 6 more</summary>"))
-        assertTrue("the switches come last", page.indexOf("Folders kept in sync</h2>") < page.indexOf("<h2>Notifications</h2>"))
+        assertTrue("the switches come last", page.indexOf("Kept in sync, new playlists too</h2>") < page.indexOf("<h2>Notifications</h2>"))
         assertTrue("11 new playlists wait" in cli("folders"))
         // Two wait on one page: no is for good, yes makes them.
         api("POST", "folders/$id/answer", """{"answer":"maybe"}""", 400)
@@ -241,5 +255,56 @@ class FoldersWebTest {
         val found = get("/syncs/new/pick?pick=src&svc=shelf&q=90s")
         assertTrue("List c" in found && "List a" !in found)
         assertFalse("where it goes needs none", "Rock" in get("/syncs/new/pick?pick=dst&svc=maker"))
+    }
+
+    // ---------------------------------------------------------------- somebody's public profile
+
+    private val link = "https://www.deezer.com/en/profile/123456"
+
+    /** The link goes where a playlist's goes; the page shows what the profile has, all ticked, and follows it. */
+    @Test fun aProfileIsFollowedFromItsLink() {
+        site.shown["p1"] = "Mix"; site.shown["p2"] = "Rain"
+        assertEquals("/playlists/deezer?profile=123456", post(PlaylistNews.PATH, "action" to "watch", "link" to link))
+        val html = get("/playlists/deezer?profile=123456")
+        for (s in listOf("Some One", "The playlists Some One made", "Follow this profile", "Mix", "Rain", """name="profile" value="123456"""")) assertTrue("$s\n$html", s in html)
+        post("/playlists/deezer/transfer", "profile" to "123456", "p" to "p1", "to" to "maker", "infolders" to "on", "followfolders" to "on")
+        val k = FolderSyncs.list(env).single()
+        assertEquals(Triple(KeptKind.PROFILE, "Some One", FolderPlacing.FOLDER), Triple(k.kind, k.name, k.placing))
+        assertEquals("only the one ticked", setOf("p1"), jobs().keys)
+        settled()
+        site.shown["p3"] = "Made later"
+        post(PlaylistNews.PATH, "action" to "folderlook")
+        val until = System.currentTimeMillis() + 30_000
+        while (PlaylistNotices.entries(env).none { it.kind == PlaylistNotices.Kind.FOLDER } && System.currentTimeMillis() < until) Thread.sleep(50)
+        assertEquals("the one left alone stays so", setOf("p1", "p3"), jobs().keys)
+        assertEquals(listOf("Some One"), jobs()["p3"]!!.target.folders)
+        assertTrue("Made later" in get(PlaylistNews.PATH))
+        settled()
+    }
+
+    @Test fun theApiFollowsAProfile() {
+        (1..11).forEach { site.shown["p$it"] = "Mix $it" }
+        val q = URLEncoder.encode(link, "UTF-8")
+        val seen = api("GET", "folders/profile?link=$q").jsonObject
+        assertEquals("Some One" to 11, seen["name"]!!.jsonPrimitive.content to seen["playlists"]!!.jsonArray.size)
+        val made = api("POST", "folders", """{"link":"$link","to":"maker"}""", 201).jsonObject
+        assertEquals("profile", made["kind"]!!.jsonPrimitive.content)
+        assertEquals("many wait from the start", 0 to 11, made["syncs"]!!.jsonArray.size to made["waiting"]!!.jsonArray.size)
+        assertTrue(env.store.data.jobs.isEmpty())
+        assertEquals(11, api("POST", "folders/${made["id"]!!.jsonPrimitive.content}/answer", """{"answer":"yes"}""").jsonObject["syncs"]!!.jsonArray.size)
+        settled()
+        api("POST", "folders", """{"link":"$link","to":"deezer"}""", 400)
+        api("POST", "folders", """{"link":"https://example.org/x","to":"maker"}""", 400)
+        assertTrue(api("GET", "folders/profile?link=" + URLEncoder.encode("https://open.spotify.com/user/someone", "UTF-8"), code = 409).toString().contains("Spotify"))
+    }
+
+    @Test fun theCommandLineAndMcpFollowAProfile() {
+        site.shown["p1"] = "Mix"; site.shown["p2"] = "Rain"
+        cli("folders", "show", link).let { assertTrue(it, "Some One [deezer]" in it && "Rain" in it) }
+        cli("folders", "add", link, "--to", "plainer", "--placing", "prefix").let { assertTrue(it, "2 syncs made" in it) }
+        assertEquals(setOf("Some One / Mix", "Some One / Rain"), jobs().values.mapTo(HashSet()) { it.target.playlistName })
+        assertTrue("Some One [deezer] -> plainer" in cli("folders"))
+        settled()
+        for (n in listOf("show_profile", "follow_profile")) assertTrue(n, McpParity.tools.any { it.name == n })
     }
 }

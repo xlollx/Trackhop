@@ -16,6 +16,7 @@ import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PublicProfile
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 
@@ -162,6 +163,10 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
         ConnectorLog.listed(ctx, this, "playlists", out.size, total, unreadable)
         return out
     }
+
+    /** Asked without an account, as a public playlist is read. */
+    override fun readsProfiles(ctx: Env): Boolean = true
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile = DeezerProfiles.read(ctx, id)
 
     private fun toTrack(t: JsonElement?): Track? {
         val id = t["id"].long?.toString() ?: return null

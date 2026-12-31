@@ -723,6 +723,16 @@ interface MusicProvider {
     /** [of]: by the playlist's id, the folders it is in, the outermost first; not there: it is in none. [whole] false: the service gave a part. */
     class FolderMap(val of: Map<String, List<com.xlollx.songport.model.PlaylistFolder>>, val whole: Boolean = true)
 
+    /** Whether this connector can list the playlists of anybody's public profile now ([publicProfile]). */
+    fun readsProfiles(ctx: Env): Boolean = false
+
+    /**
+     * The public playlists the profile [id] made, not those it follows of others. [id]: as a link of it says it
+     * ([com.xlollx.songport.sync.PublicProfiles]) or as this gave it back. Only a call the service documents, or one a
+     * connector of ours uses already, is behind it.
+     */
+    suspend fun publicProfile(ctx: Env, id: String): com.xlollx.songport.sync.PublicProfile = throw com.xlollx.songport.model.ProviderException("$displayName: its profiles cannot be read")
+
     /** Whether [createPlaylist] can make the playlist inside a folder ([InFolder]), making the folder where it is missing. */
     val makesFolders: Boolean get() = false
 

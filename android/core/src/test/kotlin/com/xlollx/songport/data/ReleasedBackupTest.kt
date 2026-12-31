@@ -138,7 +138,7 @@ class ReleasedBackupTest {
         "data.Settings.keptFolders", "data.Settings.fileFolders", "model.PlaylistRef.folders",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
-    private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
+    private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.KeptKind", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
         "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.HopbackLeftOut.Entry")
 

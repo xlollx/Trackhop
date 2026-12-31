@@ -5588,7 +5588,7 @@
     <string name="watch_count">%2$d listeden %1$d tanesine göz kulak oluyorsun</string>
     <string name="watch_add">Başka bir listeye göz kulak ol</string>
     <string name="watch_add_desc">Seninki, bir arkadaşınınki ya da bağlantıdaki</string>
-    <string name="watch_link">Çalma listesi bağlantısı</string>
+    <string name="watch_link">Çalma listesi veya profil bağlantısı</string>
     <string name="watch_look">Şimdi bak</string>
     <string name="watch_nothing">Değişen bir şey yok.</string>
     <string name="watch_last">Son bakış: %1$s</string>
@@ -5952,15 +5952,15 @@
     <string name="ai_songs_not_moved">Diğer listeye hiçbir şarkı eklenemedi, bu yüzden hiçbiri kaldırılmadı.</string>
     <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
     <string name="folder_all">Tüm klasörler</string>
-    <string name="folder_full">Zaten %1$d klasörü senkronize tutuyorsun, en fazlası bu. Önce birini bırak.</string>
-    <string name="folder_kept_title">Senkronize tutulan klasörler</string>
-    <string name="folder_kept_desc">Her klasör günde bir kez okunur. Klasöre veya içindeki bir klasöre eklediğin çalma listesi de kendi senkronizasyonunu alır. Biri klasörden çıkınca hiçbir şey kaldırılmaz.</string>
-    <string name="folder_kind_new">Klasörlerindeki yeni çalma listeleri</string>
+    <string name="folder_full">Zaten %1$d tanesini senkronize tutuyorsun, en fazlası bu. Önce birini bırak.</string>
+    <string name="folder_kept_title">Yeni çalma listeleriyle birlikte senkronize</string>
+    <string name="folder_kept_desc">Her biri günde bir kez okunur. Yeni bir çalma listesi de kendi senkronizasyonunu alır. Biri kaybolunca hiçbir şey kaldırılmaz.</string>
+    <string name="folder_kind_new">Artık senkronize edilen yeni çalma listeleri</string>
     <string name="folder_kind_wait">Seni bekleyen yeni çalma listeleri</string>
     <string name="folder_stop">Senkronize tutmayı bırak</string>
     <string name="folder_stopped">“%1$s” artık senkronize tutulmuyor. Oluşturulan senkronizasyonlar kalır.</string>
-    <string name="folder_unread">%1$s bu klasör için eksik yanıt verdi. Hiçbir şey değiştirilmedi: yarın yeniden bakılacak.</string>
-    <string name="folder_wait_desc">Bu klasöre aynı anda çok sayıda çalma listesi geldi, bu yüzden hiçbiri başlatılmadı. Her biri yeni bir çalma listesine senkronize edilsin mi?</string>
+    <string name="folder_unread">%1$s eksik yanıt verdi. Hiçbir şey değiştirilmedi: yarın yeniden bakılacak.</string>
+    <string name="folder_wait_desc">Aynı anda çok sayıda çalma listesi geldi, bu yüzden hiçbiri başlatılmadı. Her biri yeni bir çalma listesine senkronize edilsin mi?</string>
     <string name="folder_wait_yes">Senkronize et</string>
     <string name="folder_wait_no">Olduğu gibi bırak</string>
     <string name="transfer_folder_tick">“%1$s” içindeki tüm çalma listeleri, içindeki klasörler dahil</string>
@@ -5980,4 +5980,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="profile_title">Bir profili takip et</string>
+    <string name="profile_lists">%1$s tarafından oluşturulan ve herkesin görebildiği çalma listeleri. İşaretlediğin her biri kendi yeni çalma listesine kopyalanır.</string>
+    <string name="profile_keep">Bu profili takip et</string>
+    <string name="profile_keep_desc">Sonradan eklenen çalma listesi de kopyalanır. Biri profilden çıkınca hiçbir şey kaldırılmaz.</string>
+    <string name="profile_spotify">Spotify, başka birinin profilinde hangi çalma listelerinin olduğunu Trackhop\'a söylemiyor. Kendi bağlantılarıyla tek tek göz kulak ol.</string>
+    <string name="profile_empty">“%1$s” başkalarına çalma listesi göstermiyor ya da böyle bir profil yok.</string>
 </resources>

@@ -21,6 +21,7 @@ import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PublicProfile
 import com.xlollx.songport.sync.Reorder
 import kotlinx.coroutines.async
 import kotlinx.serialization.json.JsonArray
@@ -119,6 +120,17 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         // A lost connection is said as such, not taken for "no playlists" (a sync would read its target as gone).
         // A timeout or a service out of reach no more than no internet at all.
         return runCatching { playlistPages(ctx, legacy) }.onFailure { if (com.xlollx.songport.net.NetError.isNetwork(it)) throw it }.getOrDefault(out)
+    }
+
+    override fun readsProfiles(ctx: Env): Boolean = isConnected(ctx)
+
+    /** The documented filter by owner, with a user's id: what is listed there is what this account may see, the public ones alone kept. */
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile {
+        val of = "$API/playlists?countryCode=${cc(ctx)}&filter[owners.id]=${Http.enc(id)}"
+        val lists = playlistPages(ctx, of + INCLUDE_COVERS).filter { it.isPublic == true }
+        // The name is a courtesy: the profile of a playlist's owner, where it is given.
+        val name = if (lists.isEmpty()) null else runCatching { api(ctx, "GET", "$of&include=ownerProfiles")["included"].arr.firstNotNullOfOrNull { it["attributes"]["name"].str } }.getOrNull()
+        return PublicProfile(id, name ?: "$displayName $id", lists)
     }
 
     private suspend fun playlistPages(ctx: Env, first: String): List<Playlist> {

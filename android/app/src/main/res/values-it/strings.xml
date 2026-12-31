@@ -5593,7 +5593,7 @@
     <string name="watch_count">Ne tieni d\'occhio %1$d su %2$d</string>
     <string name="watch_add">Tieni d\'occhio un\'altra playlist</string>
     <string name="watch_add_desc">Una tua, una di un amico, o da un link</string>
-    <string name="watch_link">Link di una playlist</string>
+    <string name="watch_link">Link di una playlist o di un profilo</string>
     <string name="watch_look">Guarda adesso</string>
     <string name="watch_nothing">Non è cambiato niente.</string>
     <string name="watch_last">Ultima occhiata: %1$s</string>
@@ -5957,15 +5957,15 @@
     <string name="ai_songs_not_moved">Nessun brano è entrato nell\'altra playlist, quindi non ne è stato rimosso nessuno.</string>
     <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
     <string name="folder_all">Tutte le cartelle</string>
-    <string name="folder_full">Tieni già sincronizzate %1$d cartelle, il massimo. Prima togline una.</string>
-    <string name="folder_kept_title">Cartelle tenute sincronizzate</string>
-    <string name="folder_kept_desc">Una volta al giorno ogni cartella viene letta. Una playlist che hai aggiunto lì, o in una cartella al suo interno, riceve anche lei la sua sync. Se una esce dalla cartella non viene tolto niente.</string>
-    <string name="folder_kind_new">Playlist nuove nelle tue cartelle</string>
+    <string name="folder_full">Ne tieni già sincronizzate %1$d, il massimo. Prima togline una.</string>
+    <string name="folder_kept_title">Sempre sincronizzate, playlist nuove comprese</string>
+    <string name="folder_kept_desc">Una volta al giorno ognuna viene letta. Una playlist nuova riceve anche lei la sua sync. Se una sparisce non viene tolto niente.</string>
+    <string name="folder_kind_new">Playlist nuove, ora sincronizzate</string>
     <string name="folder_kind_wait">Playlist nuove che ti aspettano</string>
     <string name="folder_stop">Non tenerla più sincronizzata</string>
     <string name="folder_stopped">“%1$s” non è più tenuta sincronizzata. Le sync già create restano.</string>
-    <string name="folder_unread">%1$s ha dato una risposta incompleta su questa cartella. Non è cambiato niente: domani si guarda di nuovo.</string>
-    <string name="folder_wait_desc">In questa cartella sono arrivate molte playlist insieme, quindi non ne è partita nessuna. Vuoi che ognuna abbia la sua sync, verso una playlist nuova?</string>
+    <string name="folder_unread">%1$s ha dato una risposta incompleta. Non è cambiato niente: domani si guarda di nuovo.</string>
+    <string name="folder_wait_desc">Sono arrivate molte playlist insieme, quindi non ne è partita nessuna. Vuoi che ognuna abbia la sua sync, verso una playlist nuova?</string>
     <string name="folder_wait_yes">Sincronizzale</string>
     <string name="folder_wait_no">Lasciale stare</string>
     <string name="transfer_folder_tick">Tutte le playlist di “%1$s”, comprese le cartelle al suo interno</string>
@@ -5985,4 +5985,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
+    <string name="profile_title">Segui un profilo</string>
+    <string name="profile_lists">Le playlist che %1$s ha creato e lascia vedere a tutti. Ognuna di quelle che spunti viene copiata in una playlist nuova.</string>
+    <string name="profile_keep">Segui questo profilo</string>
+    <string name="profile_keep_desc">Una playlist aggiunta più avanti viene copiata anche lei. Se una esce dal profilo non viene tolto niente.</string>
+    <string name="profile_spotify">Spotify non dice a Trackhop quali playlist ha il profilo di un\'altra persona. Tienile d\'occhio una per una, dai loro link.</string>
+    <string name="profile_empty">“%1$s” non mostra playlist agli altri, oppure il profilo non esiste.</string>
 </resources>

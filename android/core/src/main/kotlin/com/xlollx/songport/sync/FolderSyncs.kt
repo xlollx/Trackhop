@@ -8,6 +8,7 @@ import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -19,9 +20,13 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
+/** What is kept: a folder of the account's playlists, or somebody's public profile ([PublicProfiles]). */
+@Serializable
+enum class KeptKind { FOLDER, PROFILE }
+
 /**
  * A folder of [provider] kept in sync to [target]. [folder]: its path, itself last; it is known by its id, so a new
- * name or place is followed. [known]: the playlists already seen to, which never get a sync from here again: a sync
+ * name or place is followed. A profile is one folder, of its id and its name. [known]: the playlists already seen to, which never get a sync from here again: a sync
  * the person deleted does not come back.
  */
 @Serializable
@@ -34,15 +39,16 @@ data class KeptFolder(
     val placing: FolderPlacing = FolderPlacing.NONE,
     val known: List<String> = emptyList(),
     val since: Long = 0,
+    val kind: KeptKind = KeptKind.FOLDER,
 ) {
     val folderId: String get() = folder.lastOrNull()?.id.orEmpty()
     val name: String get() = PlaylistFolders.path(folder)
     /** One folder to one service, once. */
-    val key: List<String> get() = listOf(provider, folderId, target)
+    val key: List<String> get() = listOf(kind.name, provider, folderId, target)
 }
 
 /**
- * "Keep the folder in sync": once a day each folder is read, and a playlist that came to it, or to a folder inside it,
+ * "Keep the folder in sync", and "Follow this profile": once a day each is read, and a playlist that came to it, or to a folder inside it,
  * gets a sync like the others', to a new playlist of its own; the person is told ([PlaylistNotices.Kind.FOLDER]).
  * More than [ASK_OVER] at once are not started: they wait for a yes. Nothing is ever removed from here, no playlist
  * and no sync, whatever leaves the folder or however it reads.
@@ -66,11 +72,11 @@ object FolderSyncs {
      * with the folder in front of them: only what comes later is new. One kept to [target] already stays the one it is, with these ways.
      * Null when there are [MAX] already.
      */
-    fun keep(env: Env, provider: String, folder: List<PlaylistFolder>, target: String, schedule: Schedule, placing: FolderPlacing, handled: Collection<String>, now: Long = System.currentTimeMillis()): KeptFolder? {
+    fun keep(env: Env, provider: String, folder: List<PlaylistFolder>, target: String, schedule: Schedule, placing: FolderPlacing, handled: Collection<String>, now: Long = System.currentTimeMillis(), kind: KeptKind = KeptKind.FOLDER): KeptFolder? {
         require(folder.isNotEmpty() && provider != target)
         var kept: KeptFolder? = null
         env.store.updateSettings { s ->
-            val new = KeptFolder(UUID.randomUUID().toString().take(13), provider, folder, target, schedule, placing, handled.distinct(), now)
+            val new = KeptFolder(UUID.randomUUID().toString().take(13), provider, folder, target, schedule, placing, handled.distinct(), now, kind)
             val old = s.keptFolders.firstOrNull { it.key == new.key }
             kept = when {
                 old != null -> new.copy(id = old.id, known = (old.known + handled).distinct(), since = old.since)
@@ -138,11 +144,11 @@ object FolderSyncs {
     }
 
     /**
-     * Reads each folder not read today ([all]: every one, asked by hand). Returns the syncs it made, kept in the store:
+     * Reads each folder not read today ([all]: every one, asked by hand; [only]: this one). Returns the syncs it made, kept in the store:
      * the platform sets their schedule and starts them. Never fails.
      */
-    suspend fun look(env: Env, now: Long = System.currentTimeMillis(), all: Boolean = false, reads: LibraryReads = LibraryReads(env)): List<SyncJob> = one(env).withLock {
-        todo(env, now, all).flatMap { k ->
+    suspend fun look(env: Env, now: Long = System.currentTimeMillis(), all: Boolean = false, reads: LibraryReads = LibraryReads(env), only: String? = null): List<SyncJob> = one(env).withLock {
+        (if (only != null) listOfNotNull(of(env, only)) else todo(env, now, all)).flatMap { k ->
             try {
                 look(env, k, now, reads)
             } catch (e: CancellationException) {
@@ -158,36 +164,50 @@ object FolderSyncs {
     private suspend fun look(env: Env, k: KeptFolder, now: Long, reads: LibraryReads): List<SyncJob> {
         for (id in listOf(k.provider, k.target)) {
             val p = Providers.byId(id)
-            if (p == null || !p.isConnected(env)) { failed(env, k, env.text("error_not_connected", p?.label(env) ?: id), now); return emptyList() }
+            // A public profile may be read with no account.
+            if (p == null || !(if (id == k.provider && k.kind == KeptKind.PROFILE) p.readsProfiles(env) else p.isConnected(env))) { failed(env, k, env.text("error_not_connected", p?.label(env) ?: id), now); return emptyList() }
         }
         val p = Providers.byId(k.provider)!!
-        val map = reads.folders(p)
-        val inside = map?.of?.filterValues { path -> path.any { it.id == k.folderId } }.orEmpty()
+        val held = held(env, k, p, reads)
         val was = look(env, k) ?: Look(k.id)
         // Empty, or with less than half of what it had, is a reading gone wrong before it is a folder emptied: nothing
         // is concluded from it, unless a look of another day says the same number.
-        val shrunk = inside.isEmpty() || inside.size * 2 < was.size
-        val again = inside.isNotEmpty() && was.short == inside.size && was.shortAt > 0 && now - was.shortAt >= EVERY
-        if (map == null || !map.whole || (shrunk && !again)) {
-            failed(env, k, env.text("folder_unread", p.label(env)), now, short = if (map?.whole == true) inside.size else 0)
+        val size = held.ids.size
+        val shrunk = size == 0 || size * 2 < was.size
+        val again = size > 0 && was.short == size && was.shortAt > 0 && now - was.shortAt >= EVERY
+        if (!held.whole || (shrunk && !again)) {
+            failed(env, k, env.text("folder_unread", p.label(env)), now, short = if (held.whole) size else 0)
             return emptyList()
         }
-        val path = inside.values.first().let { l -> l.take(l.indexOfFirst { it.id == k.folderId } + 1) }
-        val fresh = inside.keys - k.known.toSet()
+        val path = held.path
+        val fresh = held.ids - k.known.toSet()
         // The names, only when there is something to name. One the library does not list yet is new tomorrow.
-        val named = if (fresh.isEmpty()) emptyList() else reads.playlists(p).filter { it.id in fresh }.map { it.copy(folders = inside.getValue(it.id)) }
+        val named = if (fresh.isEmpty()) emptyList() else held.lists().filter { it.id in fresh }
         // Stopped, while the service answered.
         if (of(env, k.id) == null) return emptyList()
         val (had, new) = named.partition { hasSync(env, k, it.id) }
         val ask = new.size > ASK_OVER
         val made = if (ask) emptyList() else make(env, k, new)
         change(env, k.id) { it.copy(folder = path, known = it.known + (had + if (ask) emptyList() else new).map { l -> l.id }) }
-        state(env) { l -> l.filter { it.id != k.id } + Look(k.id, at = now, tried = now, size = inside.size, waiting = if (ask) new.map { Waiting(it.id, it.name) } else emptyList()) }
+        state(env) { l -> l.filter { it.id != k.id } + Look(k.id, at = now, tried = now, size = size, waiting = if (ask) new.map { Waiting(it.id, it.name) } else emptyList()) }
         val kind = if (ask) PlaylistNotices.Kind.FOLDER_ASK else PlaylistNotices.Kind.FOLDER
         if (!ask && was.waiting.isNotEmpty()) PlaylistNotices.remove(env, PlaylistNotices.Kind.FOLDER_ASK, k.provider, k.folderId)
         PlaylistNotices.put(env, kind, k.provider, k.folderId, PlaylistFolders.path(path), came = new.map { Track(id = it.id, title = it.name, artists = emptyList()) }, now = now)
         if (new.isNotEmpty()) env.log("folders", "${new.size} new playlists in a folder kept in sync on ${p.displayName}: ${if (ask) "too many to start without asking" else "a sync each"}")
         return made
+    }
+
+    /** What is in it now. [whole] false: the service gave a part, or cannot say. [lists]: with the folders each is in; asked for only when one is new. */
+    private class Held(val ids: Set<String>, val path: List<PlaylistFolder>, val whole: Boolean = true, val lists: suspend () -> List<Playlist>)
+
+    private suspend fun held(env: Env, k: KeptFolder, p: MusicProvider, reads: LibraryReads): Held = when (k.kind) {
+        KeptKind.FOLDER -> {
+            val map = reads.folders(p)
+            val inside = map?.of?.filterValues { path -> path.any { it.id == k.folderId } }.orEmpty()
+            val path = inside.values.firstOrNull()?.let { l -> l.take(l.indexOfFirst { it.id == k.folderId } + 1) } ?: k.folder
+            Held(inside.keys, path, map?.whole == true) { reads.playlists(p).mapNotNull { l -> inside[l.id]?.let { l.copy(folders = it) } } }
+        }
+        KeptKind.PROFILE -> reads.profile(p, k.folderId).let { f -> Held(f.playlists.mapTo(LinkedHashSet()) { it.id }, f.shelf) { f.playlists } }
     }
 
     /**
@@ -198,7 +218,7 @@ object FolderSyncs {
         val k = of(env, id) ?: return@withLock emptyList()
         val waiting = look(env, k)?.waiting.orEmpty()
         val made = if (!yes || waiting.isEmpty()) emptyList() else {
-            val of = Providers.byId(k.provider)?.playlistFolders(env)?.of.orEmpty()
+            val of = if (k.kind == KeptKind.FOLDER) Providers.byId(k.provider)?.playlistFolders(env)?.of.orEmpty() else emptyMap()
             make(env, k, waiting.filter { !hasSync(env, k, it.id) }.map { w -> Playlist(w.id, w.name, folders = of[w.id] ?: k.folder) })
         }
         change(env, id) { it.copy(known = (it.known + waiting.map { w -> w.id }).distinct()) }

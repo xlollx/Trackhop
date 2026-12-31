@@ -5599,7 +5599,7 @@
     <string name="watch_count">Tu en gardes %1$d sur %2$d à l\'œil</string>
     <string name="watch_add">Garder une autre playlist à l\'œil</string>
     <string name="watch_add_desc">La tienne, celle d\'un ami, ou depuis un lien</string>
-    <string name="watch_link">Lien d\'une playlist</string>
+    <string name="watch_link">Lien d\'une playlist ou d\'un profil</string>
     <string name="watch_look">Regarder maintenant</string>
     <string name="watch_nothing">Rien n\'a changé.</string>
     <string name="watch_last">Dernier coup d\'œil : %1$s</string>
@@ -5963,15 +5963,15 @@
     <string name="ai_songs_not_moved">Aucun titre n\'a pu être ajouté à l\'autre playlist, donc aucun n\'a été retiré.</string>
     <string name="whats_new_26_more_ai_songs">Titres faits par IA : combien de tes titres sont d\'artistes d\'une liste publique de musique IA.</string>
     <string name="folder_all">Tous les dossiers</string>
-    <string name="folder_full">Tu gardes déjà %1$d dossiers synchronisés, le maximum. Enlèves-en un d\'abord.</string>
-    <string name="folder_kept_title">Dossiers gardés synchronisés</string>
-    <string name="folder_kept_desc">Une fois par jour, chaque dossier est lu. Une playlist que tu y as ajoutée, ou dans un dossier à l\'intérieur, reçoit elle aussi sa synchro. Rien n\'est retiré quand une playlist quitte le dossier.</string>
-    <string name="folder_kind_new">Nouvelles playlists dans tes dossiers</string>
+    <string name="folder_full">Tu en gardes déjà %1$d synchronisés, le maximum. Enlèves-en un d\'abord.</string>
+    <string name="folder_kept_title">Gardé synchronisé, nouveautés comprises</string>
+    <string name="folder_kept_desc">Une fois par jour, tout est relu ici. Une nouvelle playlist reçoit elle aussi sa synchro. Rien n\'est retiré quand une playlist disparaît.</string>
+    <string name="folder_kind_new">Nouvelles playlists, déjà synchronisées</string>
     <string name="folder_kind_wait">Nouvelles playlists qui t\'attendent</string>
     <string name="folder_stop">Ne plus le garder synchronisé</string>
     <string name="folder_stopped">« %1$s » n\'est plus gardé synchronisé. Les synchros déjà créées restent.</string>
-    <string name="folder_unread">%1$s a donné une réponse incomplète sur ce dossier. Rien n\'a été changé : le prochain contrôle est demain.</string>
-    <string name="folder_wait_desc">Beaucoup de playlists sont arrivées d\'un coup dans ce dossier, donc aucune n\'a été lancée. Veux-tu que chacune ait sa synchro, vers une nouvelle playlist ?</string>
+    <string name="folder_unread">%1$s a donné une réponse incomplète. Rien n\'a été changé : le prochain contrôle est demain.</string>
+    <string name="folder_wait_desc">Beaucoup de playlists sont arrivées d\'un coup, donc aucune n\'a été lancée. Veux-tu que chacune ait sa synchro, vers une nouvelle playlist ?</string>
     <string name="folder_wait_yes">Les synchroniser</string>
     <string name="folder_wait_no">Les laisser</string>
     <string name="transfer_folder_tick">Toutes les playlists de « %1$s », dossiers à l\'intérieur compris</string>
@@ -5991,4 +5991,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">La liste des plugins est injoignable. Vérifie la connexion et actualise.</string>
     <string name="plugins26_list_refused">Ce qui a été reçu n’est pas une liste valide des plugins de Trackhop : elle n’est pas utilisée. Réessaie plus tard.</string>
+    <string name="profile_title">Suivre un profil</string>
+    <string name="profile_lists">Les playlists que %1$s a créées et montre à tout le monde. Chacune de celles que tu coches est copiée dans une nouvelle playlist.</string>
+    <string name="profile_keep">Suivre ce profil</string>
+    <string name="profile_keep_desc">Une playlist ajoutée plus tard est copiée elle aussi. Rien n\'est retiré quand une playlist quitte le profil.</string>
+    <string name="profile_spotify">Spotify ne dit pas à Trackhop quelles playlists a le profil de quelqu\'un d\'autre. Garde-les à l\'œil une par une, avec leurs propres liens.</string>
+    <string name="profile_empty">« %1$s » ne montre aucune playlist aux autres, ou ce profil n\'existe pas.</string>
 </resources>

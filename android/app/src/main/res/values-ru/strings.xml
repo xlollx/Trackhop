@@ -5946,7 +5946,7 @@
     <string name="watch_count">Вы следите за %1$d из %2$d</string>
     <string name="watch_add">Следить ещё за одним плейлистом</string>
     <string name="watch_add_desc">Свой, друга или по ссылке</string>
-    <string name="watch_link">Ссылка на плейлист</string>
+    <string name="watch_link">Ссылка на плейлист или профиль</string>
     <string name="watch_look">Проверить сейчас</string>
     <string name="watch_nothing">Ничего не изменилось.</string>
     <string name="watch_last">Последняя проверка: %1$s</string>
@@ -6354,15 +6354,15 @@
     <string name="ai_songs_not_moved">Ни одну песню не удалось добавить в другой плейлист, поэтому ни одна не удалена.</string>
     <string name="whats_new_26_more_ai_songs">Песни, созданные ИИ: сколько ваших песен принадлежит исполнителям из открытого списка ИИ-музыки.</string>
     <string name="folder_all">Все папки</string>
-    <string name="folder_full">Уже синхронизируется папок: %1$d, это предел. Сначала уберите одну.</string>
-    <string name="folder_kept_title">Синхронизируемые папки</string>
-    <string name="folder_kept_desc">Раз в день каждая папка проверяется. Плейлист, добавленный в неё или в папку внутри, тоже получает свою синхронизацию. Если плейлист уходит из папки, ничего не удаляется.</string>
-    <string name="folder_kind_new">Новые плейлисты в ваших папках</string>
+    <string name="folder_full">Уже синхронизируется: %1$d, это предел. Сначала уберите что-нибудь одно.</string>
+    <string name="folder_kept_title">Всегда синхронизировано, включая новые плейлисты</string>
+    <string name="folder_kept_desc">Раз в день всё здесь проверяется. Новый плейлист тоже получает свою синхронизацию. Если плейлист исчезает, ничего не удаляется.</string>
+    <string name="folder_kind_new">Новые плейлисты, уже синхронизируются</string>
     <string name="folder_kind_wait">Новые плейлисты ждут вашего ответа</string>
     <string name="folder_stop">Больше не синхронизировать папку</string>
     <string name="folder_stopped">Папка «%1$s» больше не синхронизируется. Уже созданные синхронизации остаются.</string>
-    <string name="folder_unread">%1$s дал неполный ответ об этой папке. Ничего не изменено: следующая проверка завтра.</string>
-    <string name="folder_wait_desc">В эту папку сразу попало много плейлистов, поэтому ни один не запущен. Создать для каждого синхронизацию в новый плейлист?</string>
+    <string name="folder_unread">%1$s дал неполный ответ. Ничего не изменено: следующая проверка завтра.</string>
+    <string name="folder_wait_desc">Сразу появилось много плейлистов, поэтому ни один не запущен. Создать для каждого синхронизацию в новый плейлист?</string>
     <string name="folder_wait_yes">Синхронизировать</string>
     <string name="folder_wait_no">Не трогать</string>
     <string name="transfer_folder_tick">Все плейлисты из «%1$s», включая папки внутри</string>
@@ -6386,4 +6386,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">Список плагинов недоступен. Проверь подключение и обнови.</string>
     <string name="plugins26_list_refused">Полученный файл не является действительным списком плагинов Trackhop, поэтому он не используется. Попробуй позже.</string>
+    <string name="profile_title">Следить за профилем</string>
+    <string name="profile_lists">Плейлисты, которые создал профиль %1$s и которые видны всем. Каждый отмеченный копируется в отдельный новый плейлист.</string>
+    <string name="profile_keep">Следить за этим профилем</string>
+    <string name="profile_keep_desc">Плейлист, добавленный позже, тоже будет скопирован. Если плейлист исчезает из профиля, ничего не удаляется.</string>
+    <string name="profile_spotify">Spotify не сообщает Trackhop, какие плейлисты есть в чужом профиле. Следите за ними по одному, по их собственным ссылкам.</string>
+    <string name="profile_empty">«%1$s» не показывает другим плейлисты, или такого профиля нет.</string>
 </resources>

@@ -17,6 +17,7 @@ import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PublicProfile
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -105,14 +106,18 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
 
     private fun mbidOf(identifier: String?): String? = identifier?.trimEnd('/')?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
 
-    override suspend fun playlists(ctx: Env): List<Playlist> {
-        val name = creds(ctx).userName
+    override fun readsProfiles(ctx: Env): Boolean = isConnected(ctx)
+
+    /** The playlists of any user, without the token: what anyone is shown. */
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile = PublicProfile(id, id, listed(ctx, id, null).filter { it.ownedByMe })
+
+    /** The playlists of the user [name]; [Playlist.ownedByMe] says which are that user's own. */
+    private suspend fun listed(ctx: Env, name: String, token: String?): List<Playlist> {
         val user = Http.enc(name)
         val out = ArrayList<Playlist>()
         var offset = 0
         do {
-            // With the token the private playlists are listed too.
-            val j = api(ctx, "/1/user/$user/playlists?count=50&offset=$offset", token = token(ctx))
+            val j = api(ctx, "/1/user/$user/playlists?count=50&offset=$offset", token = token)
             val items = j["playlists"].arr
             for (p in items) {
                 val pl = p["playlist"]
@@ -124,6 +129,12 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             }
             offset += items.size
         } while (items.size == 50 && offset < 1000)
+        return out
+    }
+
+    override suspend fun playlists(ctx: Env): List<Playlist> {
+        // With the token the private playlists are listed too.
+        val out = ArrayList(listed(ctx, creds(ctx).userName, token(ctx)))
         // The playlists ListenBrainz makes for the user (Weekly Jams, Weekly Exploration…): one entry
         // each, always the latest. Not answering leaves the list as it was, with a line in the log.
         // Offered from Trackhop 1.18 ([com.xlollx.songport.Features]); a sync that reads one goes on reading it.

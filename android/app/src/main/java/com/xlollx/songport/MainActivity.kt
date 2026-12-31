@@ -670,6 +670,9 @@ private fun MainScreen(
     // Settings › How to: the offline guides.
     var howToOpen by rememberSaveable { mutableStateOf(false) }
     var transferOpen by rememberSaveable { mutableStateOf(false) }
+    // The link of somebody's profile, from the news page or another app: the same page, with the playlists of that profile.
+    val profileAsked by com.xlollx.songport.ui.ProfileAsked.ref.collectAsState()
+    LaunchedEffect(profileAsked) { if (profileAsked != null) transferOpen = true }
     // "Trackhop in numbers", from the Tools list or the Syncs header.
     var statsOpen by rememberSaveable { mutableStateOf(false) }
     var backupOpen by rememberSaveable { mutableStateOf(false) }
@@ -940,6 +943,7 @@ private fun MainScreen(
             val text = withContext(Dispatchers.Default) { com.xlollx.songport.sync.SongsInText.tidy(sent, Int.MAX_VALUE).text }
             val links = Regex("""https?://\S+|spotify:playlist:\S+""").findAll(text).map { it.value }.filter { PlaylistLinks.parse(it) != null }.distinct().toList()
             if (links.size >= 2) { compareLinks = links[0] to links[1]; goTo(MainActivity.TAB_DISCOVER); return@launch }
+            if (links.isEmpty() && com.xlollx.songport.ui.SongsInTextKept.oneLink(text)) com.xlollx.songport.sync.PublicProfiles.parse(text)?.let { com.xlollx.songport.ui.ProfileAsked.ref.value = it; return@launch }
             // A discussion, several songs' links or a text that names songs here and there: the page that lists them to go through.
             // One link with a title may be a playlist a web plugin opens: asked first, as its name reads like a song.
             val kept = com.xlollx.songport.ui.SongsInTextKept
@@ -984,7 +988,9 @@ private fun MainScreen(
                 }
             } else if (ref == null) {
                 val byPlugin = plugin ?: com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text)
-                if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
+                val profile = if (byPlugin == null) withContext(Dispatchers.IO) { com.xlollx.songport.sync.PublicProfiles.find(text) } else null
+                if (profile != null) com.xlollx.songport.ui.ProfileAsked.ref.value = profile
+                else if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
                 else {
                     tab = MainActivity.TAB_SYNCS
                     editing = newJob().copy(source = PlaylistRef(provider = byPlugin.providerId, playlistId = byPlugin.playlistId, playlistName = ""))
@@ -1276,7 +1282,10 @@ private fun MainScreen(
                 top == com.xlollx.songport.ui.Page.MANAGE && manage != null -> ({ PlaylistsScreen(manage) { manageProvider = null } })
                 top == com.xlollx.songport.ui.Page.SCAN && scan != null -> ({ LibraryScanScreen(scan) { scanProvider = null } })
                 top == com.xlollx.songport.ui.Page.UNPLAYABLE && unplayable != null -> ({ UnplayableScreen(unplayable, unplayableList) { unplayableProvider = null; unplayablePlaylist = null } })
-                top == com.xlollx.songport.ui.Page.TRANSFER -> ({ TransferScreen(onClose = { transferOpen = false }, onDone = { transferOpen = false; goTo(MainActivity.TAB_SYNCS) }) })
+                top == com.xlollx.songport.ui.Page.TRANSFER -> ({
+                    val shut = { transferOpen = false; com.xlollx.songport.ui.ProfileAsked.ref.value = null }
+                    TransferScreen(onClose = shut, onDone = { shut(); goTo(MainActivity.TAB_SYNCS) }, profile = profileAsked)
+                })
                 top == com.xlollx.songport.ui.Page.STATS -> ({ com.xlollx.songport.ui.StatsScreen(data, onClose = { statsOpen = false }) })
                 top == com.xlollx.songport.ui.Page.BACKUP -> ({ com.xlollx.songport.ui.BackupScreen(onClose = { backupOpen = false }) })
                 top == com.xlollx.songport.ui.Page.CONNECTIONS -> ({ com.xlollx.songport.ui.ConnectionsScreen(onClose = { connectionsOpen = false }) })

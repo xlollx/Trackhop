@@ -5590,7 +5590,7 @@
     <string name="watch_count">Du behältst %1$d von %2$d im Auge</string>
     <string name="watch_add">Noch eine Playlist im Auge behalten</string>
     <string name="watch_add_desc">Deine, die von Freunden oder eine per Link</string>
-    <string name="watch_link">Link zu einer Playlist</string>
+    <string name="watch_link">Link zu einer Playlist oder einem Profil</string>
     <string name="watch_look">Jetzt nachsehen</string>
     <string name="watch_nothing">Nichts hat sich geändert.</string>
     <string name="watch_last">Zuletzt nachgesehen: %1$s</string>
@@ -5954,15 +5954,15 @@
     <string name="ai_songs_not_moved">Kein Song kam in die andere Playlist, also wurde keiner entfernt.</string>
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
     <string name="folder_all">Alle Ordner</string>
-    <string name="folder_full">Du hältst schon %1$d Ordner synchron, mehr geht nicht. Nimm zuerst einen heraus.</string>
-    <string name="folder_kept_title">Synchron gehaltene Ordner</string>
-    <string name="folder_kept_desc">Einmal am Tag wird jeder Ordner gelesen. Eine Playlist, die du ihm oder einem Ordner darin hinzugefügt hast, bekommt auch ihre Sync. Verlässt eine den Ordner, wird nichts entfernt.</string>
-    <string name="folder_kind_new">Neue Playlists in deinen Ordnern</string>
+    <string name="folder_full">Du hältst schon %1$d davon synchron, mehr geht nicht. Nimm zuerst eins heraus.</string>
+    <string name="folder_kept_title">Synchron gehalten, auch neue Playlists</string>
+    <string name="folder_kept_desc">Einmal am Tag wird alles hier gelesen. Eine Playlist, die dort neu ist, bekommt auch ihre Sync. Verschwindet eine, wird nichts entfernt.</string>
+    <string name="folder_kind_new">Neue Playlists, jetzt synchron</string>
     <string name="folder_kind_wait">Neue Playlists, die auf dich warten</string>
     <string name="folder_stop">Nicht mehr synchron halten</string>
     <string name="folder_stopped">„%1$s“ wird nicht mehr synchron gehalten. Die schon erstellten Syncs bleiben.</string>
-    <string name="folder_unread">%1$s hat zu diesem Ordner unvollständig geantwortet. Es wurde nichts geändert: Morgen wird wieder nachgesehen.</string>
-    <string name="folder_wait_desc">In diesen Ordner sind viele Playlists auf einmal gekommen, deshalb wurde keine gestartet. Soll jede ihre Sync bekommen, in eine neue Playlist?</string>
+    <string name="folder_unread">%1$s hat unvollständig geantwortet. Es wurde nichts geändert: Morgen wird wieder nachgesehen.</string>
+    <string name="folder_wait_desc">Es sind viele Playlists auf einmal gekommen, deshalb wurde keine gestartet. Soll jede ihre Sync bekommen, in eine neue Playlist?</string>
     <string name="folder_wait_yes">Synchronisieren</string>
     <string name="folder_wait_no">In Ruhe lassen</string>
     <string name="transfer_folder_tick">Alle Playlists in „%1$s“, auch in den Ordnern darin</string>
@@ -5982,4 +5982,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
+    <string name="profile_title">Einem Profil folgen</string>
+    <string name="profile_lists">Die Playlists, die %1$s erstellt hat und allen zeigt. Jede angehakte wird in eine eigene neue Playlist kopiert.</string>
+    <string name="profile_keep">Diesem Profil folgen</string>
+    <string name="profile_keep_desc">Eine Playlist, die dort später dazukommt, wird auch kopiert. Verschwindet eine aus dem Profil, wird nichts entfernt.</string>
+    <string name="profile_spotify">Spotify sagt Trackhop nicht, welche Playlists ein fremdes Profil hat. Behalte sie einzeln über ihre eigenen Links im Auge.</string>
+    <string name="profile_empty">„%1$s“ zeigt anderen keine Playlists, oder das Profil gibt es nicht.</string>
 </resources>

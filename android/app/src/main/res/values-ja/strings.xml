@@ -5423,7 +5423,7 @@
     <string name="watch_count">見守り中：%1$d / %2$d</string>
     <string name="watch_add">別のプレイリストも見守る</string>
     <string name="watch_add_desc">自分のもの、友だちのもの、リンクのもの</string>
-    <string name="watch_link">プレイリストのリンク</string>
+    <string name="watch_link">プレイリストまたはプロフィールのリンク</string>
     <string name="watch_look">今すぐ確認</string>
     <string name="watch_nothing">変化はありません。</string>
     <string name="watch_last">最終確認：%1$s</string>
@@ -5768,15 +5768,15 @@
     <string name="ai_songs_not_moved">他のプレイリストに追加できた曲がないため、何も削除していません。</string>
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
     <string name="folder_all">すべてのフォルダ</string>
-    <string name="folder_full">すでに上限の%1$d個のフォルダを同期しています。先にひとつやめてください。</string>
-    <string name="folder_kept_title">同期し続けるフォルダ</string>
-    <string name="folder_kept_desc">1日に1回、それぞれのフォルダを確認します。フォルダやその中のフォルダに追加したプレイリストにも同期が作られます。フォルダから外れても、何も削除されません。</string>
-    <string name="folder_kind_new">フォルダの新しいプレイリスト</string>
+    <string name="folder_full">すでに上限の%1$d件を同期しています。先にひとつやめてください。</string>
+    <string name="folder_kept_title">新しいプレイリストも含めて同期</string>
+    <string name="folder_kept_desc">1日に1回、それぞれを確認します。新しいプレイリストにも同期が作られます。なくなったものがあっても、何も削除されません。</string>
+    <string name="folder_kind_new">同期を始めた新しいプレイリスト</string>
     <string name="folder_kind_wait">確認待ちの新しいプレイリスト</string>
     <string name="folder_stop">同期し続けるのをやめる</string>
     <string name="folder_stopped">「%1$s」の同期の継続をやめました。作成済みの同期は残ります。</string>
-    <string name="folder_unread">%1$s からこのフォルダの完全な応答がありませんでした。何も変更していません。明日もう一度確認します。</string>
-    <string name="folder_wait_desc">このフォルダに一度に多くのプレイリストが追加されたため、どれも開始していません。それぞれ新しいプレイリストへの同期を作りますか？</string>
+    <string name="folder_unread">%1$s から完全な応答がありませんでした。何も変更していません。明日もう一度確認します。</string>
+    <string name="folder_wait_desc">一度に多くのプレイリストが追加されたため、どれも開始していません。それぞれ新しいプレイリストへの同期を作りますか？</string>
     <string name="folder_wait_yes">同期する</string>
     <string name="folder_wait_no">そのままにする</string>
     <string name="transfer_folder_tick">「%1$s」のすべてのプレイリスト（中のフォルダも含む）</string>
@@ -5794,4 +5794,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <string name="profile_title">プロフィールをフォロー</string>
+    <string name="profile_lists">%1$s が作成して公開しているプレイリストです。選んだものはそれぞれ新しいプレイリストにコピーされます。</string>
+    <string name="profile_keep">このプロフィールをフォローする</string>
+    <string name="profile_keep_desc">あとから追加されたプレイリストもコピーされます。プロフィールからなくなっても、何も削除されません。</string>
+    <string name="profile_spotify">Spotify は、ほかの人のプロフィールにあるプレイリストの一覧を Trackhop に教えません。それぞれのリンクからひとつずつ見守ってください。</string>
+    <string name="profile_empty">「%1$s」には公開されているプレイリストがないか、プロフィールが存在しません。</string>
 </resources>
