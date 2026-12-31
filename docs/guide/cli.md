@@ -179,6 +179,9 @@ shows); a `<playlist>` its name or id.
 | `trackhop hopback` | The listening services connected and your latest Hopback: top artists and songs, musical age, decades. `hopback list` lists the ones made before, `hopback show <id>` reads one. `trackhop wrapped` still works for one release (deprecated, the old name). |
 | `trackhop hopback new [--source lastfm] [--playlists spotify:liked,…] [--period month\|half_year\|year]` | Makes a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify, Deezer, TIDAL or YouTube Music (the best one connected without `--source`), or from the playlists and liked songs of one or more music services (`--source qobuz`, or several split by commas, `--source library:spotify,ytmusic`: the same song on two counts once; `--playlists spotify:liked,spotify:<playlist id>,ytmusic` picks what each library reads: the whole library, `:all` playlists, `:liked` songs or your own playlists by id); kept in your history. |
 | `trackhop hopback card <file.png> [<hopback>]` | Saves a Hopback's card (the latest without `<hopback>`) as a PNG image. |
+| `trackhop hopback songs [<hopback>]` | The songs kept with a Hopback made from plays, the most played first. |
+| `trackhop hopback left-out`, `hopback leave-out <artist> [<song title>]`, `hopback put-back <entry>` | The songs and artists left out of your Hopback and all-time stats; one more (without a title, the artist with every song); one back, by the id in the list. Nothing changes on any service. |
+| `trackhop hopback playlist [<hopback>] [--to <service>] [--name NAME]` | Makes a new playlist of those songs on a service (`trackhop transfers` says how it went), or a File playlist without `--to`. |
 | `trackhop poster <service> <playlist> [--layout classic\|minimal\|bold]` | What a poster of the playlist shows: the songs you play most first (marked `*`), its lineup and its colours; `--json` for everything needed to draw it. The page draws it: **Tools › Playlist poster**. |
 | `trackhop followed` | The artists you follow, what each is checked for, the schedule and the latest news. `followed check [--wait]` looks them up now; `followed mute <artist>`, `unmute`; `followed on`, `off`, `daily`, `weekly` set the scheduled look. |
 | `trackhop follow <artist> [--kinds releases,concerts,merch,records]` | Follows an artist: their news goes to your notification channels that take New releases. |
@@ -222,7 +225,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop notify on <channel>`, `off`, `rm` | Turns it on or off, or removes it. |
 | `trackhop notify test <channel>` | Sends a test message through a channel, named by its name or id; fails (exit 1) with the service's answer if it did not arrive. |
 | `trackhop webhook` | The [webhook](docker#api): its address, whether it is signed, its events. |
-| `trackhop webhook set <url>` | Sets it: `--secret S` to sign, `--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished`. |
+| `trackhop webhook set <url>` | Sets it: `--secret S` to sign, `--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished,signin.expired,removals.held,songs.notfound`. |
 | `trackhop webhook off` | Turns it off. |
 
 **Other**
@@ -326,6 +329,8 @@ tools allow:
 | `find_ai_made_songs` | How many songs of your playlists are by artists on the public list of AI-made music, and which ("is there AI music in my playlists?"); it only reads |
 | `find_records` | The records and official shops of a playlist's artists, with shop searches ("where can I buy vinyl of the bands in my running playlist?") |
 | `find_concerts` | The upcoming concerts of a playlist's artists in a country, with ticket links ("is anyone from my road-trip playlist playing in Italy?") |
+| `save_hopback_playlist` | The songs of a Hopback made from plays, as a new playlist on a service (or a File playlist): "put my last month in a playlist on Deezer". |
+| `list_left_out_of_hopback`, `leave_out_of_hopback`, `put_back_in_hopback` | The songs and artists left out of your Hopback: "leave the sleep sounds out of my Hopback". |
 | `get_hopback`, `make_hopback` | Your Hopback from what you really played ("what did I listen to most this year?"), and a new one from a listening service and a period, or from the libraries of several music services (`playlists`: `spotify`, `spotify:liked`, `spotify:<playlist id>`). The old names `get_wrapped` and `make_wrapped` still answer for one release (deprecated, not listed) |
 | `get_playlist_poster` | What a poster of a playlist shows: the songs you play most first, its artists and its colours |
 | `list_followed_artists`, `follow_artist`, `check_followed_artists` | The artists you follow and their latest news; follow one ("tell me when Muse announces a concert"); look for news now |

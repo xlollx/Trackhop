@@ -2175,4 +2175,7 @@
     <string name="web_fwatch_minute">Verificada a cada minuto.</string>
     <string name="web_fwatch_own_folder">O servidor é compartilhado: use uma pasta sua, com o mesmo nome do seu usuário, como /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">O Trackhop instalado com Flatpak não vê %1$s. Se a pasta existe, abra-a para o Trackhop, só para leitura, com este comando e inicie o Trackhop de novo: %2$s</string>
+    <string name="web_event_signin_expired">Um login expirou</string>
+    <string name="web_event_removals_held">Remoções aguardam a sua confirmação</string>
+    <string name="web_event_songs_notfound">Músicas não são encontradas pela primeira vez</string>
 </resources>

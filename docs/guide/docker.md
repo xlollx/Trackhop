@@ -1607,7 +1607,12 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/hopback` | Hopback from real listening or from your libraries: the sources (`source`, `service`, `connector`, the `periods` each can tell (your own server: `all`, and `month`, `half_year` and `year` once a [copy of its counts](#your-servers-play-counts-month-by-month) is a month old), `countsPlays`; a music service's library has `library: true`, its `source` being `library:<service>` where that service's plays are a source too) and every Hopback made (`hopback`), newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from`, `libraries` (what was read of each library, when not all of it), `since` (the day the plays are counted from, for a period of your own server) and `card`. |
 | `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Or from the playlists and liked songs of one or more music services: `{"source": "qobuz"}`, `{"source": "library:spotify,ytmusic"}`, or with the playlists picked, `{"libraries": [{"service": "spotify", "playlists": ["id1", "id2"], "liked": false}, {"service": "ytmusic"}]}` (`playlists` left out: every one you made; the same song on two services counts once). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
 | `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
-| `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
+| `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. `change`, for a month whose plays Last.fm's API or ListenBrainz count: its `plays`, `playsBefore` (the month before), the `difference` and `topArtistBefore`; `null` otherwise. `covered`: what the figures are of, in words (the service, from when to when, plays counted or a ranking). |
+| `GET /api/v1/hopback/left-out` | The songs and artists left out of Hopback and of the all-time stats' lists: `leftOut`, each with `id`, `artist` and `title` (null: the artist, with every song). |
+| `POST /api/v1/hopback/left-out` | Leave one out: `{"artist": "Sleep Sounds"}`, or with a `title` only that song. The Hopbacks already made change too; nothing does on any service. |
+| `DELETE /api/v1/hopback/left-out/{entry}` | Put one back, by its `id`. |
+| `GET /api/v1/hopback/{hopback}/songs` | The songs of a Hopback made from plays, the most played first (`title`, `artists`, `album`, `isrc`), and the `name` its playlist would have. |
+| `POST /api/v1/hopback/{hopback}/playlist` | Save those songs as a playlist: `{"to": "deezer"}` makes a new one on that service, once (`transfer`, as in `/api/v1/transfers`); without `to` only a File playlist (`file`). `name` is the playlist's, if you want your own. |
 | `GET /api/v1/hopback/{hopback}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
 | `GET /api/v1/poster` | A playlist poster's contents: `?service=spotify&playlist=<id or name>&layout=classic` (`minimal`, `bold`). The songs it lists, those you play most first (from the playlist's own server, else the first listening service connected; `fromPlays` marks them), the `lineup` of its most present artists, the `palette` from its cover (`ground`, `groundEnd`, `ink`, `accent`), its header, a `note` on where the plays came from and `coverPrompt`, the words for an image AI. The page draws the poster: **Tools › Playlist poster**. |
 | `GET /api/v1/followed` | The artists you follow, what each is checked for (`releases`, `concerts`, `merch`, `records`) and whether `muted`; whether the look runs on a schedule (`enabled`, `every` day or week), the concerts' `country`, how many notification `channels` take the news, and the `latest` news. |
@@ -1832,7 +1837,19 @@ events there as JSON: `sync.finished` (the sync, and the run with its added and 
 and `backup.finished` (services, failures) unless you choose otherwise; `sync.started`,
 `sync.failed` (a failed run sends both `sync.finished` and `sync.failed`) and `wanted.added` (a run
 to your own server found tracks missing there for the first time: `sync`, `count`, `tracks` as
-`GET /api/v1/wanted` gives them) and `multi.finished` (a multi sync's run ended: `multi` with its id and name, and the totals `ran`, `failed`, `added`, `removed`, `notFound`, `ok`) when you tick them. With a
+`GET /api/v1/wanted` gives them) and `multi.finished` (a multi sync's run ended: `multi` with its id and name, and the totals `ran`, `failed`, `added`, `removed`, `notFound`, `ok`) when you tick them. Three more, off until you tick them, are sent once when the
+thing happens and not again at every sync:
+
+- `signin.expired`: a service ended a sign-in, so its syncs wait for you to sign in again: `service`,
+  `serviceName`, `account` (Trackhop's id for it). Sign-ins are checked twice a day; a sync that fails
+  before that sends `sync.failed`. It comes again only after the sign-in worked once more.
+- `removals.held`: a sync starts to hold removals back for you to confirm, or holds more than before:
+  `sync`, `run`, `count`. Confirm them in the sync's preview, or with `POST /api/v1/syncs/{sync}/run`.
+- `songs.notfound`: songs a sync did not find that its run before had not missed: `sync`, `run`,
+  `count`, `tracks` (`id`, `artist`, `title`, `album`, `isrc`). For a sync to your own server,
+  `wanted.added` tells nearly the same: tick one of the two.
+
+They carry no token, no account name and no address. With a
 secret, `X-Trackhop-Signature: sha256=<hex>` is the HMAC-SHA256 of the body. In Home Assistant, a
 *Webhook* trigger with that address starts an automation (a notification when tracks were not
 found, say); a `rest_command` that POSTs to `/api/v1/syncs/run-all` starts every sync from one.

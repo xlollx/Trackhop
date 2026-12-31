@@ -2175,4 +2175,7 @@
     <string name="web_fwatch_minute">Guardata ogni minuto.</string>
     <string name="web_fwatch_own_folder">Il server è condiviso: usa una cartella tua, che si chiama come il tuo nome utente, per esempio /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop installato con Flatpak non vede %1$s. Se la cartella c\'è, aprila a Trackhop, in sola lettura, con questo comando, poi riavvia Trackhop: %2$s</string>
+    <string name="web_event_signin_expired">Un accesso è scaduto</string>
+    <string name="web_event_removals_held">Delle rimozioni aspettano la tua conferma</string>
+    <string name="web_event_songs_notfound">Dei brani non vengono trovati per la prima volta</string>
 </resources>
