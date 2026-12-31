@@ -145,15 +145,12 @@ internal fun Web.concertsPage(r: Web.Req) {
     }
     val about = ToolLook.about(th("web_the_upcoming_concerts_of_a_2", keyLine()))
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
-    if (service == null) {
-        val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append(ToolLook.look("""<form method="get" action="/tools/concerts" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>$about"""))
-        return send(r.ex, 200, page(title, body.toString()))
-    }
-    val lists = runCatching { runBlocking { playlistsOf(service) } }
-        .getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message)}</div>""")) }
+    val pick = ToolPick("/tools/concerts", able)
+    if (ToolPick.answered(this, r, pick)) return
+    val lists = if (service == null) emptyList() else runCatching { runBlocking { playlistsOf(service) } }
+        .getOrElse { return send(r.ex, 200, page(title, pickFailed(service, it.message, "/tools/concerts?service=${q(service.id)}"))) }
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
-    if (r.method == "POST" && playlist != null) {
+    if (r.method == "POST" && service != null && playlist != null) {
         val picked = pickedArtists(r)
         val country = Concerts.country(params["country"]) ?: startCountry()
         env.keyValues("ui")[UI_COUNTRY] = country
@@ -168,12 +165,10 @@ internal fun Web.concertsPage(r: Web.Req) {
     val chosen = startCountry()
     val countries = Locale.getISOCountries().map { it to Locale("", it).getDisplayCountry(here) }.sortedBy { it.second }
         .joinToString("") { (c, n) -> """<option value="$c"${if (c == chosen) " selected" else ""}>${h(n)}</option>""" }
-    val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    body.append(ToolLook.look("""<form method="post" action="/tools/concerts" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
+    body.append(ToolLook.look("""<form method="post" action="/tools/concerts" class="card wt-form">${toolField(pick, service, playlist)}
 <label>${th("charts_spotify_country")}</label><select name="country">$countries</select>
 ${artistPickFields(r, service, playlist?.id)}
-<p class="wt-do"><button>${th("concerts_find")}</button> <a class="button secondary" href="/tools/concerts">${th("web_another_service")}</a></p></form>$about"""))
+<p class="wt-do"><button${if (playlist == null) " disabled" else ""}>${th("concerts_find")}</button></p></form>$about"""))
     send(r.ex, 200, page(title, body.toString()))
 }
 

@@ -54,13 +54,12 @@ internal fun Web.twinsPage(r: Web.Req) {
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_the_copies_of_one_playlist_on_2")}</p>""")
     if (services.isEmpty()) body.append("""<div class="card">${th("web_no_connected_service_lets_trackhop", """<a href="/connectors">""")}</div>""")
     else {
-        val opts = services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == r.query["service"]) " selected" else ""}>${h(it.label(env))}</option>""" }
-        body.append("""<form method="post" action="/tools/twins" class="card"><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("web_look_for_copies")}</button></p></form>""")
+        body.append("""<form method="post" action="/tools/twins" class="card wt-form">${serviceRadios("service", tx("editor_provider"), services, r.query["service"])}<p class="wt-do"><button>${th("web_look_for_copies")}</button></p></form>""")
     }
-    send(r.ex, 200, page(title, body.toString()))
+    body.append(ToolLook.about(th("web_the_copies_of_one_playlist_on_2")))
+    send(r.ex, 200, page(title, ToolLook.look(body.toString())))
 }
 
 private fun Web.twinsHtml(p: MusicProvider, groups: List<PlaylistTwins.Group>): String = buildString {

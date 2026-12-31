@@ -33,14 +33,13 @@ internal fun Web.roastPage(r: Web.Req) {
     val title = tx("web_roast_my_playlist")
     val config = AiClient.config(env)
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_your_own_ai_teases_one_of_3")}</p>""")
     if (config?.complete != true) {
         body.append("""<div class="card">${th("web_set_up_your_ai_first_playlist", """<a href="/tools/ai">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
     val sources = roastSources()
     val p = sources.firstOrNull { it.id == (r.form["service"] ?: r.query["service"]) }
-    if (r.method == "POST" && p != null) {
+    if (r.method == "POST" && p != null && r.form["playlist"].orEmpty().isNotEmpty()) {
         val level = AiRoast.Level.entries.firstOrNull { it.name == r.form["level"] } ?: AiRoast.Level.DEFAULT
         val task = Tasks.start(title, "/tools/roast?service=${q(p.id)}", { env.log("roast", it) }, env.owner, env.marks) { t ->
             t.progress = tx("web_asking", config.vendor.label)
@@ -49,19 +48,15 @@ internal fun Web.roastPage(r: Web.Req) {
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    if (p == null) {
-        val opts = sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/roast" class="card"><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
-        return send(r.ex, 200, page(title, body.toString()))
-    }
-    val lists = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message)}</div>""")) }
-    val opts = lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
-    val levels = AiRoast.Level.entries.joinToString("") { l -> """<option value="${l.name}"${if (l == AiRoast.Level.DEFAULT) " selected" else ""}>${h(AiRoast.badge(said(l.label, "web_roast_${l.name.lowercase()}"), l))}</option>""" }
-    body.append("""<form method="post" action="/tools/roast" class="card"><input type="hidden" name="service" value="${h(p.id)}">
-<label>${th("web_playlist_on", h(p.label(env)))}</label><select name="playlist" data-find>$opts</select>
-<label>${th("web_how_hard")}</label><select name="level">$levels</select>
-<label class="check"><input type="checkbox" name="explicit"> ${th("web_swear_words_allowed")}</label>
-<p><button>${th("discover_roast_run")}</button> <a href="/tools/roast">${th("web_another_service")}</a></p></form>""")
+    val pick = ToolPick("/tools/roast", sources)
+    if (ToolPick.answered(this, r, pick)) return
+    val lists = if (p == null) emptyList() else runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrElse { return send(r.ex, 200, page(title, pickFailed(p, it.message, "/tools/roast?service=${q(p.id)}"))) }
+    val playlist = r.query["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
+    val level = AiRoast.Level.entries.firstOrNull { it.name == r.query["level"] } ?: AiRoast.Level.DEFAULT
+    body.append(ToolLook.look("""<form method="post" action="/tools/roast" class="card wt-form">${toolField(pick, p, playlist)}
+${ToolLook.choices("level", tx("web_how_hard"), AiRoast.Level.entries.map { l -> l.name to AiRoast.badge(said(l.label, "web_roast_${l.name.lowercase()}"), l) }, level.name)}
+<label class="check"><input type="checkbox" name="explicit"${if (r.query["explicit"] == "on") " checked" else ""}> ${th("web_swear_words_allowed")}</label>
+<p class="wt-do"><button${if (playlist == null) " disabled" else ""}>${th("discover_roast_run")}</button></p></form>""" + ToolLook.about(th("web_your_own_ai_teases_one_of_3"))))
     send(r.ex, 200, page(title, body.toString()))
 }
 

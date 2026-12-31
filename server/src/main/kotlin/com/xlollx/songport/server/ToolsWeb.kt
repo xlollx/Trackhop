@@ -101,8 +101,7 @@ private fun Web.readable(): List<MusicProvider> =
 
 private fun Web.serviceForm(action: String, providers: List<MusicProvider>, note: String): String {
     if (providers.isEmpty()) return """<div class="card">${th("web_no_connected_service_can_do_this", """<a href="/connectors">""")}</div>"""
-    val opts = providers.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-    return ToolLook.look("""<form method="get" action="$action" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>${ToolLook.about(h(note))}""")
+    return ToolLook.look(serviceTiles(action, providers) + ToolLook.about(h(note)))
 }
 
 // ------------------------------------------------------------------ full backup
@@ -170,16 +169,18 @@ private fun scheduleLabel(s: Schedule) = when (s) {
 
 private fun Web.dedupeTool(r: Web.Req) {
     val params = if (r.method == "POST") r.form else r.query
-    val service = params["service"]?.let { id -> readable().firstOrNull { it.id == id } }
-        ?: return send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + serviceForm("/tools/dedupe", readable().filter { it.canWrite }, tx("web_finds_the_tracks_a_playlist_has"))))
-    val lists = runCatching { runBlocking { service.libraryEntries(env, true) + service.playlists(env).filter { it.ownedByMe } } }
-        .getOrElse { return send(r.ex, 200, page(tx("tools_dedupe_title"), """<div class="card err">${h(it.message)}</div>""")) }
+    val able = readable().filter { it.canWrite }
+    val title = tx("tools_dedupe_title")
+    val about = ToolLook.about(th("web_finds_the_tracks_a_playlist_has"))
+    if (able.isEmpty()) return send(r.ex, 200, page(title, notice(r) + serviceForm("/tools/dedupe", able, tx("web_finds_the_tracks_a_playlist_has"))))
+    val pick = ToolPick("/tools/dedupe", able, writes = true)
+    if (ToolPick.answered(this, r, pick)) return
+    val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
+    val lists = if (service == null) emptyList() else runCatching { runBlocking { service.libraryEntries(env, true) + service.playlists(env).filter { it.ownedByMe } } }
+        .getOrElse { return send(r.ex, 200, page(title, pickFailed(service, it.message, "/tools/dedupe?service=${q(service.id)}"))) }
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
-    if (playlist == null) {
-        val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-        return send(r.ex, 200, page(tx("tools_dedupe_title"), notice(r) + ToolLook.look("""<form method="get" action="/tools/dedupe" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select><p class="wt-do"><button>${th("web_look_for_duplicates")}</button> <a class="button secondary" href="/tools/dedupe">${th("nav_back")}</a></p></form>${ToolLook.about(th("web_finds_the_tracks_a_playlist_has"))}""")))
-    }
+    // Choosing it is enough: what comes back is what was found in it.
+    if (service == null || playlist == null) return send(r.ex, 200, page(title, notice(r) + ToolLook.look("""<form method="get" action="/tools/dedupe" class="card wt-form">${toolField(pick, service, null)}</form>$about""")))
     val back = "/tools/dedupe?service=${q(service.id)}&playlist=${q(playlist.id)}"
     if (r.method == "POST") {
         val task = Tasks.start(tx("tools_dedupe_title"), back, { env.log("dedupe", it) }, env.owner, env.marks) { t ->
@@ -191,7 +192,7 @@ private fun Web.dedupeTool(r: Web.Req) {
     }
     val groups = runCatching { runBlocking { LibraryTools.findDuplicates(env, service, playlist.id) } }
         .getOrElse { return send(r.ex, 200, page(tx("tools_dedupe_title"), """<div class="card err">${h(it.message)}</div>""")) }
-    val body = StringBuilder(ToolLook.chosen("/tools/dedupe?service=${q(service.id)}", playlist.name, "${service.label(env)} · ${tx("nway_other_playlist")}"))
+    val body = StringBuilder(ToolLook.chosen("/tools/dedupe?service=${q(service.id)}&${ToolPick.CHOOSE}=playlist&playlist=${q(playlist.id)}", playlist.name, "${service.label(env)} · ${tx("nway_other_playlist")}"))
     if (groups.isEmpty()) body.append(ToolLook.allGood(tx("web_no_duplicates_in", playlist.name)))
     else {
         val extras = groups.sumOf { it.size - 1 }

@@ -755,7 +755,6 @@
     <string name="web_only_when_i_ask">Seulement quand je le demande</string>
     <string name="web_duplicates">Doublons</string>
     <string name="web_finds_the_tracks_a_playlist_has">Trouve les titres présents plusieurs fois dans une playlist et retire les copies en trop.</string>
-    <string name="web_look_for_duplicates">Chercher les doublons</string>
     <string name="web_removed_extra_copies_from">%1$s copies en trop retirées de %2$s.</string>
     <string name="web_no_duplicates_in">Aucun doublon dans %1$s.</string>
     <string name="web_tracks_are_there_more_than_once">%1$s titres y sont plusieurs fois : %2$s copies en trop. La première de chacun reste.</string>
@@ -1220,7 +1219,6 @@
     <string name="web_concert_data_from_ticketmaster_and">Données de concerts de Ticketmaster et MusicBrainz.</string>
     <string name="web_concert_data_from_musicbrainz">Données de concerts de MusicBrainz.</string>
     <string name="web_the_upcoming_concerts_of_a_2">Les prochains concerts des artistes d\'une playlist dans un pays, d\'après Ticketmaster et MusicBrainz. Seulement à votre demande : rien n\'est vérifié à horaire fixe. %1$s</string>
-    <string name="web_another_service">Un autre service</string>
     <string name="web_ticketmaster_your_own_key">Ticketmaster : votre propre clé.</string>
     <string name="web_ticketmaster_the_key_given_to_this">Ticketmaster : la clé donnée à ce serveur.</string>
     <string name="web_no_ticketmaster_key_musicbrainz">Pas de clé Ticketmaster : dates MusicBrainz seulement. %1$sAjouter une clé gratuite&lt;/a>.</string>
@@ -1386,12 +1384,7 @@
     <string name="web_on_songs_in_common">&lt;b>%1$s&lt;/b> sur %2$s : %3$s titres en commun.</string>
     <string name="web_a_comparison_is_already_running">Une comparaison est déjà en cours.</string>
     <string name="web_your_playlist_and_a_friends_side_3">Votre playlist et celle d\'un ami côte à côte : un score, les titres et artistes en commun, et ce que chacun aimerait chez l\'autre. La sienne peut être une des vôtres ou un lien public.</string>
-    <string name="web_yours_on">La vôtre, sur</string>
-    <string name="web_theirs_on_or_a_link_on">La sienne, sur (ou un lien à la page suivante)</string>
-    <string name="web_yours_on_2">La vôtre, sur %1$s</string>
-    <string name="web_theirs_on">La sienne, sur %1$s</string>
     <string name="web_or_their_playlists_public_link">Ou le lien public de sa playlist</string>
-    <string name="web_other_services">Autres services</string>
     <string name="web_compatible">compatibles</string>
     <string name="web_songs_in_common_2">titres en commun (%1$s%%)</string>
     <string name="web_artists_in_common">artistes en commun</string>
@@ -1497,12 +1490,10 @@
     <string name="web_ending_then">terminé à cette heure</string>
     <string name="web_starting_then">commencé à cette heure</string>
     <plurals name="web_mark_songs"><item quantity="one">Marquer %1$s titre</item><item quantity="other">Marquer %1$s titres</item></plurals>
-    <string name="web_something_else">Autre chose</string>
     <string name="web_an_album">Un album</string>
     <string name="web_artist_or_album">Artiste ou album</string>
     <string name="web_find_an_album">Trouver un album</string>
     <string name="web_a_playlist">Une playlist</string>
-    <string name="web_a_playlist_on">Une playlist sur %1$s</string>
     <string name="web_a_list">Une liste</string>
     <string name="web_artist_title_one_per_line">Artiste - Titre, un par ligne</string>
     <string name="web_the_songs">Les titres</string>

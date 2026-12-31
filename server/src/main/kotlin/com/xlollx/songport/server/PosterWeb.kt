@@ -208,24 +208,17 @@ internal fun Web.posterPage(r: Web.Req) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
-    val intro = """<p class="muted">${th("web_a_poster_of_a_playlist_its_2")}</p>"""
+    val pick = ToolPick("/tools/poster", able)
+    if (ToolPick.answered(this, r, pick)) return
     val service = r.query["service"]?.let { id -> able.firstOrNull { it.id == id } }
-    if (service == null) {
-        val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/poster" class="card">$intro<label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
-        return send(r.ex, 200, page(title, body.toString()))
-    }
-    val lists = runCatching { runBlocking { posterLists(service) } }
-        .getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message)}</div>""")) }
+    val lists = if (service == null) emptyList() else runCatching { runBlocking { posterLists(service) } }
+        .getOrElse { return send(r.ex, 200, page(title, pickFailed(service, it.message, "/tools/poster?service=${q(service.id)}"))) }
     val playlist = r.query["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
     val layout = ServerPoster.layout(r.query["layout"]) ?: PosterPalette.Layout.CLASSIC
-    val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    val layouts = PosterPalette.Layout.entries.joinToString("") { l -> """<option value="${l.name.lowercase()}"${if (l == layout) " selected" else ""}>${th("card_layout_${l.name.lowercase()}")}</option>""" }
-    body.append("""<form method="get" action="/tools/poster" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
-<label>${th("card_layout_title")}</label><select name="layout">$layouts</select>
-<p><button>${th("card_poster_run")}</button> <a class="button secondary" href="/tools/poster">${th("web_another_service")}</a></p></form>""")
-    if (playlist != null) {
+    body.append(ToolLook.look("""<form method="get" action="/tools/poster" class="card wt-form">${toolField(pick, service, playlist)}
+${ToolLook.choices("layout", tx("card_layout_title"), PosterPalette.Layout.entries.map { l -> l.name.lowercase() to tx("card_layout_${l.name.lowercase()}") }, layout.name.lowercase())}
+<p class="wt-do"><button${if (playlist == null) " disabled" else ""}>${th("card_poster_run")}</button></p></form>""" + (if (playlist == null) ToolLook.about(th("web_a_poster_of_a_playlist_its_2")) else "")))
+    if (service != null && playlist != null) {
         val poster = runCatching { runBlocking { ServerPoster.make(env, service, playlist, layout) } }
             .getOrElse { return send(r.ex, 200, page(title, body.toString() + """<div class="card err">${h(service.label(env))}: ${h(it.message)}</div>""")) }
         body.append(ServerPoster.html(poster))

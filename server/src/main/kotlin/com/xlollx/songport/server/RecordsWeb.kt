@@ -165,16 +165,13 @@ internal fun Web.recordsPage(r: Web.Req) {
     val tokenLine = if (Records.token(env) != null) tx("web_discogs_your_own_token") else """${th("web_no_discogs_token_records_without", """<a href="/settings#discogs">""")}"""
     val about = ToolLook.about(th("web_the_cds_vinyl_and_cassettes_of_2", tokenLine))
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
-    if (service == null) {
-        val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append(ToolLook.look("""<form method="get" action="/tools/records" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>$about"""))
-        return send(r.ex, 200, page(title, body.toString()))
-    }
-    val lists = runCatching { runBlocking { recordPlaylists(service) } }
-        .getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message)}</div>""")) }
+    val pick = ToolPick("/tools/records", able)
+    if (ToolPick.answered(this, r, pick)) return
+    val lists = if (service == null) emptyList() else runCatching { runBlocking { recordPlaylists(service) } }
+        .getOrElse { return send(r.ex, 200, page(title, pickFailed(service, it.message, "/tools/records?service=${q(service.id)}"))) }
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
     val look = Records.Look.of(params["kind"]) ?: Records.Look.ALL
-    if (r.method == "POST" && playlist != null) {
+    if (r.method == "POST" && service != null && playlist != null) {
         val picked = pickedArtists(r)
         val task = Tasks.start(title, "/tools/records?service=${q(service.id)}&playlist=${q(playlist.id)}&kind=${RecordTexts.lookName(look)}", { env.log("records", it) }, env.owner, env.marks) { t ->
             t.progress = tx("web_reading_the_playlist")
@@ -183,12 +180,10 @@ internal fun Web.recordsPage(r: Web.Req) {
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    body.append(ToolLook.look("""<form method="post" action="/tools/records" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
+    body.append(ToolLook.look("""<form method="post" action="/tools/records" class="card wt-form">${toolField(pick, service, playlist)}
 ${artistPickFields(r, service, playlist?.id)}
-<label>${th("web_stats_show")}</label><select name="kind">${Records.Look.entries.joinToString("") { l -> """<option value="${RecordTexts.lookName(l)}"${if (l == look) " selected" else ""}>${when (l) { Records.Look.ALL -> th("accounts_filter_all"); Records.Look.RECORDS -> th("records_kind_records"); Records.Look.MERCH -> th("records_kind_merch") }}</option>""" }}</select>
-<p class="wt-do"><button>${th("records_find")}</button> <a class="button secondary" href="/tools/records">${th("web_another_service")}</a></p></form>$about"""))
+${ToolLook.choices("kind", tx("web_stats_show"), Records.Look.entries.map { l -> RecordTexts.lookName(l) to when (l) { Records.Look.ALL -> tx("accounts_filter_all"); Records.Look.RECORDS -> tx("records_kind_records"); Records.Look.MERCH -> tx("records_kind_merch") } }, RecordTexts.lookName(look))}
+<p class="wt-do"><button${if (playlist == null) " disabled" else ""}>${th("records_find")}</button></p></form>$about"""))
     send(r.ex, 200, page(title, body.toString()))
 }
 

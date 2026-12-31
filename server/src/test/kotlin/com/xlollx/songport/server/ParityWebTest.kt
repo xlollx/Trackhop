@@ -247,6 +247,35 @@ class ParityWebTest {
         assertTrue(location(get("/tools/setlists?link=https://example.org/nothing")).contains("err="))
     }
 
+    /** Every tool that works on a playlist asks for it in one field, service and playlist together, and loses nothing typed in its form. */
+    @Test fun aToolsPlaylistIsChosenOnOnePage() {
+        Features.v2 = true
+        env.store.updateSettings { it.copy(connectors = listOf("csv")) }
+        // The page, another field of its form, and the name the choice comes back under.
+        val tools = listOf(
+            Triple("/tools/dedupe", "", "playlist"), Triple("/tools/concerts", "artists=Muse", "playlist"),
+            Triple("/tools/records", "kind=merch", "playlist"), Triple("/tools/setlists", "artists=Muse", "playlist"), Triple("/tools/poster", "layout=bold", "playlist"),
+        )
+        for ((page, typed, into) in tools) {
+            val field = Regex("""<button class="pf" formaction="([^"]+)" formmethod="get" formnovalidate name="choose" value="([^"]+)">""").find(get("$page?$typed").body()) ?: throw AssertionError("$page has no field")
+            assertEquals(page to "playlist", field.groupValues[1] to field.groupValues[2])
+            val choose = get("$page?choose=playlist&svc=csv&$typed").body()
+            val rows = choose.substringAfter("data-list>").substringBefore("</form>")
+            assertTrue("$page: $rows", """name="$into" value="In"""" in rows && """name="service" value="csv"""" in rows && "name=\"choose\"" !in rows)
+            typed.split('=').takeIf { it.size == 2 }?.let { (k, v) -> assertTrue("$page keeps $k", """<input type="hidden" name="$k" value="$v">""" in rows) }
+            val back = get("$page?service=csv&$into=In&$typed")
+            assertEquals(page, 200, back.statusCode())
+            if (page != "/tools/dedupe") assertTrue(page, """<input type="hidden" name="playlist" value="In">""" in back.body())
+        }
+        // Two of them in one form: each keeps the other.
+        val second = get("/tools/compat?a=csv&pa=In&choose=pb&svc=csv").body().substringAfter("data-list>").substringBefore("</form>")
+        assertTrue(second, """name="pb" value="Out"""" in second && """name="a" value="csv"""" in second && """name="pa" value="In"""" in second && """name="b" value="csv"""" in second)
+        val both = get("/tools/compat?a=csv&pa=In&b=csv&pb=Out").body()
+        assertTrue(both, """name="pa" value="In"""" in both && """name="pb" value="Out"""" in both)
+        // Only what can be changed, where the tool changes it, and nothing for a playlist that is not there.
+        assertTrue("<button disabled>" in get("/tools/concerts?service=csv&playlist=Nope").body())
+    }
+
     @Test fun theNewToolsPages() {
         env.store.updateSettings { it.copy(connectors = listOf("csv")) }
         val tools = get("/tools").body()

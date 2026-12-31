@@ -755,7 +755,6 @@
     <string name="web_only_when_i_ask">Yalnızca ben isteyince</string>
     <string name="web_duplicates">Yinelenenler</string>
     <string name="web_finds_the_tracks_a_playlist_has">Bir listede birden çok kez bulunan parçaları bulur ve fazladan kopyaları kaldırır.</string>
-    <string name="web_look_for_duplicates">Yinelenenleri ara</string>
     <string name="web_removed_extra_copies_from">%2$s listesinden %1$s fazla kopya kaldırıldı.</string>
     <string name="web_no_duplicates_in">%1$s içinde yinelenen yok.</string>
     <string name="web_tracks_are_there_more_than_once">%1$s parça birden çok kez var: %2$s fazla kopya. Her birinin ilki kalır.</string>
@@ -1220,7 +1219,6 @@
     <string name="web_concert_data_from_ticketmaster_and">Konser verileri Ticketmaster ve MusicBrainz\'den.</string>
     <string name="web_concert_data_from_musicbrainz">Konser verileri MusicBrainz\'den.</string>
     <string name="web_the_upcoming_concerts_of_a_2">Bir listedeki sanatçıların bir ülkedeki yaklaşan konserleri, Ticketmaster ve MusicBrainz\'den. Yalnızca siz isteyince: zamanlamayla hiçbir şey denetlenmez. %1$s</string>
-    <string name="web_another_service">Başka hizmet</string>
     <string name="web_ticketmaster_your_own_key">Ticketmaster: kendi anahtarınız.</string>
     <string name="web_ticketmaster_the_key_given_to_this">Ticketmaster: bu sunucuya verilen anahtar.</string>
     <string name="web_no_ticketmaster_key_musicbrainz">Ticketmaster anahtarı yok: yalnızca MusicBrainz tarihleri. %1$sÜcretsiz anahtar ekleyin&lt;/a>.</string>
@@ -1386,12 +1384,7 @@
     <string name="web_on_songs_in_common">&lt;b>%1$s&lt;/b>, %2$s: %3$s ortak şarkı.</string>
     <string name="web_a_comparison_is_already_running">Bir karşılaştırma zaten sürüyor.</string>
     <string name="web_your_playlist_and_a_friends_side_3">Sizin listeniz ve bir arkadaşınınki yan yana: bir puan, ortak şarkı ve sanatçılar, birbirinizde neyi beğeneceğiniz. Onunki sizinkilerden biri ya da herkese açık bağlantı olabilir.</string>
-    <string name="web_yours_on">Sizinki, hizmet</string>
-    <string name="web_theirs_on_or_a_link_on">Onunki, hizmet (ya da sonraki sayfada bağlantı)</string>
-    <string name="web_yours_on_2">Sizinki, %1$s</string>
-    <string name="web_theirs_on">Onunki, %1$s</string>
     <string name="web_or_their_playlists_public_link">Ya da listesinin herkese açık bağlantısı</string>
-    <string name="web_other_services">Diğer hizmetler</string>
     <string name="web_compatible">uyumlu</string>
     <string name="web_songs_in_common_2">ortak şarkı (%1$s%%)</string>
     <string name="web_artists_in_common">ortak sanatçı</string>
@@ -1497,12 +1490,10 @@
     <string name="web_ending_then">o saatte bitti</string>
     <string name="web_starting_then">o saatte başladı</string>
     <plurals name="web_mark_songs"><item quantity="one">%1$s şarkıyı işaretle</item><item quantity="other">%1$s şarkıyı işaretle</item></plurals>
-    <string name="web_something_else">Başka bir şey</string>
     <string name="web_an_album">Albüm</string>
     <string name="web_artist_or_album">Sanatçı veya albüm</string>
     <string name="web_find_an_album">Albüm bul</string>
     <string name="web_a_playlist">Çalma listesi</string>
-    <string name="web_a_playlist_on">%1$s üzerinde bir liste</string>
     <string name="web_a_list">Liste</string>
     <string name="web_artist_title_one_per_line">Sanatçı - Ad, satır başına bir</string>
     <string name="web_the_songs">Şarkılar</string>

@@ -153,15 +153,12 @@ ${transferForm(file, Setlists.playlistName(s))}
     }
     val intro = ToolLook.about(th("web_the_latest_setlists_of_a_playlists_2", setlistKeyLine()))
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
-    if (service == null) {
-        val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append(ToolLook.look("""<form method="get" action="/tools/setlists" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>""" + setlistLinkForm() + intro))
-        return send(r.ex, 200, page(title, body.toString()))
-    }
-    val lists = runCatching { runBlocking { playlistsFor(service) } }
-        .getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message)}</div>""")) }
+    val pick = ToolPick("/tools/setlists", able)
+    if (ToolPick.answered(this, r, pick)) return
+    val lists = if (service == null) emptyList() else runCatching { runBlocking { playlistsFor(service) } }
+        .getOrElse { return send(r.ex, 200, page(title, pickFailed(service, it.message, "/tools/setlists?service=${q(service.id)}"))) }
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
-    if (r.method == "POST" && playlist != null) {
+    if (r.method == "POST" && service != null && playlist != null) {
         val picked = pickedArtists(r)
         val task = Tasks.start(title, "/tools/setlists?service=${q(service.id)}&playlist=${q(playlist.id)}", { env.log("setlists", it) }, env.owner, env.marks) { t ->
             t.progress = tx("web_reading_the_playlist")
@@ -170,11 +167,9 @@ ${transferForm(file, Setlists.playlistName(s))}
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    body.append(ToolLook.look("""<form method="post" action="/tools/setlists" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
+    body.append(ToolLook.look("""<form method="post" action="/tools/setlists" class="card wt-form">${toolField(pick, service, playlist)}
 ${artistPickFields(r, service, playlist?.id)}
-<p class="wt-do"><button>${th("setlists_find")}</button> <a class="button secondary" href="/tools/setlists">${th("web_another_service")}</a></p></form>$intro"""))
+<p class="wt-do"><button${if (playlist == null) " disabled" else ""}>${th("setlists_find")}</button></p></form>${if (playlist == null) setlistLinkForm() else ""}$intro"""))
     send(r.ex, 200, page(title, body.toString()))
 }
 

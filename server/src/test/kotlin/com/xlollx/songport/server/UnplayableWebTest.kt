@@ -161,6 +161,15 @@ class UnplayableWebTest {
         assertEquals(setOf("a", "new", "gone"), ids().toSet())
     }
 
+    /** Export: "playlist" in the address downloads at once, so the one chosen comes back under another name. */
+    @Test fun aPlaylistChosenToExportIsNotDownloadedYet() {
+        val rows = get("/tools/export?choose=playlist&svc=mem&format=json").substringAfter("data-list>").substringBefore("</form>")
+        assertTrue(rows, "name=\"chosen\" value=\"road\"" in rows && "name=\"format\" value=\"json\"" in rows && "Road trip" in rows)
+        val back = get("/tools/export?service=mem&chosen=road&format=json")
+        assertTrue(back, "<html" in back && "name=\"playlist\" value=\"road\"" in back && "value=\"json\" checked" in back)
+        assertFalse("<html" in get("/tools/export?service=mem&playlist=road&format=json"))
+    }
+
     @Test fun withNothingChosenNothingIsAsked() {
         val r = post(form(scan()) + ("e_1:old" to "keep"))
         assertEquals(303, r.statusCode())

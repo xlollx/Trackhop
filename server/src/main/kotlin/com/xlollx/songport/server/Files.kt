@@ -343,16 +343,14 @@ private fun Web.exportTool(r: Web.Req) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
     }
-    if (service == null) {
-        val opts = readable.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append(ToolLook.look("""<form method="get" action="/tools/export" class="card wt-form"><label>${th("transfer_from")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>"""))
-        return send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
-    }
-    val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
-    lists.exceptionOrNull()?.let { body.append("""<div class="card err">${h(service.label(env))}: ${h(it.message)}</div>""") }
+    // "playlist" in the address is a download, so what is chosen comes back under another name.
+    val pick = ToolPick("/tools/export", readable, into = "chosen")
+    if (ToolPick.answered(this, r, pick)) return
+    val lists = runCatching { if (service == null) emptyList() else runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
+    lists.exceptionOrNull()?.let { body.append(pickFailed(service!!, it.message, "/tools/export?service=${q(service.id)}")) }
     val playlistId = params["playlist"]
     val playlist = playlistId?.let { id -> lists.getOrNull()?.firstOrNull { it.id == id } }
-    if (playlist != null) {
+    if (service != null && playlist != null) {
         // Only playlists the service listed: an id is never typed in.
         val tracks = runCatching { runBlocking { service.tracks(env, playlist.id) } }
             .getOrElse { return redirect(r.ex, "/tools/export?service=${q(service.id)}&err=${q(it.message ?: tx("web_error"))}") }
@@ -363,13 +361,12 @@ private fun Web.exportTool(r: Web.Req) {
         val format = ExportFormat.of(params["format"])
         return attachment(r, "${playlist.name}.${format.ext}", format.render(env, playlist.name, tracks, { service.trackUrl(env, it.id) }, com.xlollx.songport.data.FileStore.family(service.id)), format.mime)
     }
-    val opts = lists.getOrDefault(emptyList()).joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    val formats = ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" }
+    val chosen = params["chosen"]?.let { id -> lists.getOrNull()?.firstOrNull { it.id == id } }
+    val off = if (chosen == null) " disabled" else ""
     body.append(
-        ToolLook.look("""<form method="get" action="/tools/export" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find required>$opts</select>
-<label>${th("web_format")}</label><select name="format">$formats</select>
-<p class="wt-do"><button>${th("bell_update_download")}</button> <button class="secondary" name="to" value="file" formmethod="post">${th("web_save_into_file")}</button> <a class="button secondary" href="/tools/export">${th("nav_back")}</a></p></form>"""),
+        ToolLook.look("""<form method="get" action="/tools/export" class="card wt-form">${toolField(pick, service, chosen)}
+${ToolLook.choices("format", tx("web_format"), ExportFormat.offered().map { it.ext to it.label }, ExportFormat.of(params["format"]).ext)}
+<p class="wt-do"><button$off>${th("bell_update_download")}</button> <button class="secondary" name="to" value="file" formmethod="post"$off>${th("web_save_into_file")}</button></p></form>"""),
     )
     send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
 }

@@ -22,23 +22,20 @@ internal fun Web.releasesTool(r: Web.Req) {
     val note = tx("web_the_new_albums_eps_and_singles_2")
     val sources = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
     val params = if (r.method == "POST") r.form else r.query
+    val about = ToolLook.about(h(note))
+    if (sources.isEmpty()) return send(r.ex, 200, page(title, notice(r) + """<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""" + ToolLook.look(about)))
+    val pick = ToolPick("/tools/releases", sources)
+    if (ToolPick.answered(this, r, pick)) return
     val service = params["service"]?.let { id -> sources.firstOrNull { it.id == id } }
-        ?: return send(r.ex, 200, page(title, notice(r) + ToolLook.look(serviceFormFor("/tools/releases", sources) + ToolLook.about(h(note)))))
-    val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
-        .getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(service.label(env))}: ${h(it.message)}</div>""")) }
+    val lists = if (service == null) emptyList() else runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
+        .getOrElse { return send(r.ex, 200, page(title, pickFailed(service, it.message, "/tools/releases?service=${q(service.id)}"))) }
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
     val days = params["days"]?.toIntOrNull()?.takeIf { it in NewReleases.WINDOWS } ?: 30
     val upcoming = params["upcoming"] == "on" || params["upcoming"] == "true"
-    if (playlist == null) {
-        val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-        val windows = NewReleases.WINDOWS.joinToString("") { d -> """<option value="$d"${if (d == days) " selected" else ""}>${th("web_last_days", d)}</option>""" }
-        return send(r.ex, 200, page(title, notice(r) + ToolLook.look("""<form method="post" action="/tools/releases" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
-<label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
-<label>${th("web_released_in_the")}</label><select name="days">$windows</select>
-<label class="check"><input type="checkbox" name="upcoming"> ${th("web_also_what_is_announced_coming_soon")}</label>
-<p class="wt-do"><button>${th("releases_find")}</button> <a class="button secondary" href="/tools/releases">${th("nav_back")}</a></p></form>""" + ToolLook.about(h(note)))))
-    }
-    if (r.method != "POST") return redirect(r.ex, "/tools/releases?service=${q(service.id)}")
+    if (r.method != "POST" || service == null || playlist == null) return send(r.ex, 200, page(title, notice(r) + ToolLook.look("""<form method="post" action="/tools/releases" class="card wt-form">${toolField(pick, service, playlist)}
+${ToolLook.choices("days", tx("web_released_in_the"), NewReleases.WINDOWS.map { d -> "$d" to tx("web_last_days", d) }, "$days")}
+<label class="check"><input type="checkbox" name="upcoming"${if (upcoming) " checked" else ""}> ${th("web_also_what_is_announced_coming_soon")}</label>
+<p class="wt-do"><button${if (playlist == null) " disabled" else ""}>${th("releases_find")}</button></p></form>$about""")))
     val name = env.text("releases_playlist_name", playlist.name)
     val back = "/tools/releases?service=${q(service.id)}"
     when (r.form["action"]) {
@@ -77,12 +74,6 @@ internal fun Web.releasesTool(r: Web.Req) {
         releasesResult(service.id, playlist.id, playlist.name, days, found, targets.map { it.id to it.label(env) })
     }
     redirect(r.ex, "/tools/task/${q(task.id)}")
-}
-
-private fun Web.serviceFormFor(action: String, providers: List<com.xlollx.songport.providers.MusicProvider>): String {
-    if (providers.isEmpty()) return """<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>"""
-    val opts = providers.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-    return """<form method="get" action="$action" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>"""
 }
 
 private fun releasesResult(

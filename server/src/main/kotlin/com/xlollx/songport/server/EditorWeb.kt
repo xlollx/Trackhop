@@ -32,11 +32,11 @@ internal fun step(n: Int, title: String, help: String, body: String, /** "ph" wh
     """<section class="step"><h3 class="st-h $only"><b>$n</b><span>${th(title)}</span>$help</h3>$body</section>"""
 
 /** The field a playlist is chosen in: its picture, its name, where it is and how long; the whole of it leads to [pick] for the end [which] ("src", "dst"). Null [pick]: it stays the one it is. */
-internal fun Web.playlistField(which: String, pick: String?, provider: MusicProvider?, title: String?, sub: String, thumb: String, placeholder: String = tx("editor_choose_playlist"), label: String = tx("editor_playlist")): String {
+internal fun Web.playlistField(which: String, pick: String?, provider: MusicProvider?, title: String?, sub: String, thumb: String, placeholder: String = tx("editor_choose_playlist"), label: String = tx("editor_playlist"), name: String = PICK): String {
     val inside = """$thumb<span class="pf-t"><small>${h(label)}</small>${if (title != null) "<b>${h(title)}</b>" else "<span>${h(placeholder)}</span>"}""" +
         (if (provider == null || title == null) "" else """<small class="pf-w">${logo(provider.id, 16)}<span>${h(sub)}</span></small>""") + "</span>" +
         (if (pick == null) "" else if (title != null) """<i>${th("share_sheet_change")}</i>""" else """<i class="open" aria-hidden="true"></i>""")
-    return if (pick == null) """<div class="pf">$inside</div>""" else """<button class="pf" formaction="${h(pick)}" formmethod="get" formnovalidate name="$PICK" value="$which">$inside</button>"""
+    return if (pick == null) """<div class="pf">$inside</div>""" else """<button class="pf" formaction="${h(pick)}" formmethod="get" formnovalidate name="$name" value="${h(which)}">$inside</button>"""
 }
 
 /** "Spotify · 60 tracks". */
@@ -230,6 +230,8 @@ internal class PickList(
     val note: (Playlist) -> String? = { null },
     /** The folder looked in, by its id; empty: all of them. */
     val folder: String = "",
+    /** Fields only the search and the parts need, where the choice goes to the same address. */
+    val seeking: String = "",
 )
 
 internal fun Web.pickList(l: PickList): String {
@@ -253,7 +255,7 @@ internal fun Web.pickList(l: PickList): String {
     val chips = if (folders.isEmpty()) "" else """<div class="chips">${fold("", env.text("folder_all"))}${folders.joinToString("") { fold(it.id, it.name) }}</div>"""
     // The folder looked in stays while its playlists are searched; a chip pressed comes after it, and counts.
     val inFold = if (within == null) "" else """<input type="hidden" name="fold" value="${h(within.id)}">"""
-    val tools = if (search.isEmpty() && parts.isEmpty() && chips.isEmpty()) "" else """<form method="get" action="${h(l.here)}" role="search">${l.hidden}$svc$inFold$search$parts$chips</form>"""
+    val tools = if (search.isEmpty() && parts.isEmpty() && chips.isEmpty()) "" else """<form method="get" action="${h(l.here)}" role="search">${l.hidden}${l.seeking}$svc$inFold$search$parts$chips</form>"""
     val recent = if (l.query.isNotBlank() || within != null || inLibrary || shown.size < 8) emptyList() else recentIds(l.provider.id).mapNotNull { id -> shown.firstOrNull { it.id == id } }.take(3)
     return """$tools<form method="${if (l.post) "post" else "get"}" action="${h(l.action)}" class="pl-list" data-list>${l.hidden}${if (l.post) "" else """<input type="hidden" name="${NewSyncForm.KEPT}" value="1">"""}${if (l.query.isBlank()) l.first else ""}""" +
         (if (recent.isEmpty()) "" else """<div data-recent><h3 class="pl-h">${th("picker_recent")}</h3>${recent.joinToString("") { row(it) }}<h3 class="pl-h">${th("picker_all", shown.size)}</h3></div>""") +
@@ -261,7 +263,7 @@ internal fun Web.pickList(l: PickList): String {
 }
 
 /** The services in a row, as the app's: each a button that opens its list here. */
-private fun Web.serviceStrip(here: String, hidden: String, services: List<MusicProvider>, now: String, link: Boolean, more: String): String {
+internal fun Web.serviceStrip(here: String, hidden: String, services: List<MusicProvider>, now: String, link: Boolean, more: String): String {
     fun tile(id: String, name: String, mark: String) = """<button class="tile-s${if (id == now) " on" else ""}" name="svc" value="${h(id)}"${if (id == now) " aria-current=\"true\"" else ""}>$mark<span>${h(name)}</span></button>"""
     return """<form method="get" action="${h(here)}" class="strip">$hidden${services.joinToString("") { tile(it.id, it.label(env), logo(it.id, 48)) }}${if (link) tile(LINK, tx("editor_source_link"), """<span class="mk-s">${PhoneLook.icon("link")}</span>""") else ""}$more</form>"""
 }

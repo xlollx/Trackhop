@@ -112,8 +112,7 @@ internal fun Web.syncedLyricsPage(r: Web.Req) {
     val service = params["service"]?.let { id -> candidates.firstOrNull { it.id == id } }
     if (service == null) {
         if (candidates.isEmpty()) return send(r.ex, 200, page(Tasks.shown(title), notice(r) + """<div class="card"><p>$NOTE</p><p>${th("web_connect_your_navidrome_jellyfin", """<a href="/connectors">""")}</p></div>"""))
-        val opts = candidates.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        return send(r.ex, 200, page(Tasks.shown(title), notice(r) + ToolLook.look("""<form method="get" action="/tools/nolyrics" class="card wt-form"><label>${th("notify_field_ntfy_server")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>${ToolLook.about(NOTE)}""")))
+        return send(r.ex, 200, page(Tasks.shown(title), notice(r) + ToolLook.look(serviceTiles("/tools/nolyrics", candidates) + ToolLook.about(NOTE))))
     }
     val back = "/tools/nolyrics?service=${q(service.id)}"
     val name = h(service.label(env))

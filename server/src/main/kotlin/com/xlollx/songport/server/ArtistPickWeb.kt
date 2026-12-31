@@ -33,12 +33,12 @@ internal fun Web.pickedArtists(r: Web.Req): Set<String>? =
  * asked, the playlist's artists as boxes (alphabetical) with a field to narrow them and one to add a
  * name. [action] is the page's address.
  */
-internal fun Web.artistPickFields(r: Web.Req, p: MusicProvider, playlistId: String?): String {
+internal fun Web.artistPickFields(r: Web.Req, p: MusicProvider?, playlistId: String?): String {
     val params = if (r.method == "POST") r.form else r.query
     val picked = pickedArtists(r).orEmpty()
-    if (params["pick"] != "1" || playlistId == null) {
+    if (params["pick"] != "1" || p == null || playlistId == null) {
         return """<label for="artists">${th("web_only_these_artists_optional")}</label><input type="text" id="artists" name="artists" value="${h(params["artists"].orEmpty())}" placeholder="${th("web_all_the_playlists_the_ones_it")}">
-<p><button class="secondary" formmethod="get" name="pick" value="1" formnovalidate>${th("web_pick_from_the_playlists_artists")}</button></p>"""
+<p><button class="secondary" formmethod="get" name="pick" value="1" formnovalidate${if (playlistId == null) " disabled" else ""}>${th("web_pick_from_the_playlists_artists")}</button></p>"""
     }
     val all = runCatching { runBlocking { Concerts.artistsOf(p.tracks(env, playlistId)) } }.getOrDefault(emptyList())
     val query = params["find"].orEmpty()

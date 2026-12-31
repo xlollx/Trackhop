@@ -66,9 +66,8 @@ internal fun Web.newPipePage(r: Web.Req) {
     val body = StringBuilder(notice(r))
     body.append("""<p class="muted">${h(env.text("newpipe_intro"))}</p><p>${h(env.text("newpipe_steps")).replace("\n", "<br>")}</p><p>${h(env.text("newpipe_keep"))}</p>""")
     if (source == null) {
-        val opts = sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="$page" class="card"><label for="ns">${th("transfer_from")}</label><select id="ns" name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
-        return send(r.ex, 200, page(title, body.toString()))
+        body.append(serviceTiles(page, sources))
+        return send(r.ex, 200, page(title, ToolLook.look(body.toString())))
     }
     val back = "$page?service=${q(source.id)}"
     val lists = runCatching { runBlocking { source.playlists(env) } }.getOrElse { return redirect(r.ex, "$page?err=${q(it.message ?: tx("web_error"))}") }
@@ -86,12 +85,12 @@ internal fun Web.newPipePage(r: Web.Req) {
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     if (NewPipeBackup.searcher(env) == null) body.append("""<div class="card"><p>${h(env.text("newpipe_no_youtube"))}</p></div>""")
-    body.append("""<form method="post" action="$page" enctype="multipart/form-data" class="card"><input type="hidden" name="service" value="${h(source.id)}">
+    body.append("""<form method="post" action="$page" enctype="multipart/form-data" class="card wt-form"><input type="hidden" name="service" value="${h(source.id)}">
 <label for="nb">${h(env.text("newpipe_choose"))}</label><input id="nb" type="file" name="backup" accept=".zip,application/zip" required>
 <p><strong>${h(env.text("newpipe_playlists"))}</strong> <span class="muted">${h(source.label(env))}</span></p>""")
     for (p in lists) body.append("""<label class="check"><input type="checkbox" name="pl:${h(p.id)}"> ${h(p.name)}${if (p.trackCount >= 0) """ <span class="muted">${p.trackCount}</span>""" else ""}</label>""")
-    body.append("""<p><button>${h(env.text("newpipe_make"))}</button> <a class="button secondary" href="$page">${h(env.text("nav_back"))}</a></p></form>""")
-    send(r.ex, 200, page(title, body.toString()))
+    body.append("""<p class="wt-do"><button>${h(env.text("newpipe_make"))}</button></p></form>""")
+    send(r.ex, 200, page(title, ToolLook.look(body.toString()), back = page))
 }
 
 private fun Web.newPipeResult(o: NewPipeBackup.Outcome, file: String?, back: String): String {

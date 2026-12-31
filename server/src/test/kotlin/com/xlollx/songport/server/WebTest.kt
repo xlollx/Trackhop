@@ -906,7 +906,7 @@ class WebTest {
         try {
             env.tokens.set("subsonic", com.xlollx.songport.data.Tokens(accessToken = "pw", userName = "me", extra = mapOf("url" to "http://127.0.0.1:${navidrome.address.port}")))
             env.store.updateSettings { it.copy(connectors = it.connectors + "subsonic") }
-            assertTrue(get("/tools/mbtags").body().contains("""<option value="subsonic">"""))
+            assertTrue(get("/tools/mbtags").body().contains("""<button class="tile-s" name="service" value="subsonic">"""))
             assertTrue(get("/tools/mbtags?service=subsonic").body().contains("never changed"))
             val started = post("/tools/mbtags", "service=subsonic", *origin)
             assertEquals(303, started.statusCode())
@@ -954,9 +954,11 @@ class WebTest {
         assertEquals(303, post("/connectors/add", "service=csv", *origin).statusCode())
         val page = get("/tools/ai").body()
         assertTrue(page, page.contains("value=\"mix\"") && page.contains("name=\"artists\"") && page.contains("name=\"leaning\""))
-        // A playlist of mine: its service first, then its playlists.
-        val from = get("/tools/ai?mixfrom=csv").body()
-        assertTrue(from, from.contains("name=\"playlist\"") && from.contains("Mine"))
+        // A playlist of mine: the service and the playlist on one page, and back in the form with what was typed.
+        val choose = get("/tools/ai?action=mix&seed=playlist&count=50&artists=Band&choose=playlist").body()
+        assertTrue(choose, choose.contains("name=\"playlist\" value=\"Mine\"") && choose.contains("name=\"svc\" value=\"csv\"") && choose.contains("name=\"count\" value=\"50\""))
+        val from = get("/tools/ai?action=mix&seed=playlist&count=50&service=csv&playlist=Mine").body()
+        assertTrue(from, from.contains("name=\"playlist\" value=\"Mine\"") && from.contains("value=\"50\" checked"))
         // Nothing to start from: said at once, no task started.
         val empty = post("/tools/ai", "action=mix&artists=&count=25&target=csv", *origin)
         assertTrue(empty.headers().firstValue("Location").get().contains("err="))

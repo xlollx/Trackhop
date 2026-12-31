@@ -79,18 +79,20 @@ internal fun Web.compatPage(r: Web.Req) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
-    val a = services.firstOrNull { it.id == r.query["a"] }
-    val b = services.firstOrNull { it.id == r.query["b"] } ?: a
-    fun opts(sel: MusicProvider?) = services.joinToString("") { """<option value="${h(it.id)}"${if (it === sel) " selected" else ""}>${h(it.label(env))}</option>""" }
-    if (a == null) {
-        body.append(ToolLook.look("""<form method="get" action="/tools/compat" class="card wt-form"><label>${th("web_yours_on")}</label><select name="a">${opts(null)}</select><label>${th("web_theirs_on_or_a_link_on")}</label><select name="b">${opts(null)}</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>$about"""))
-        return send(r.ex, 200, page(title, body.toString()))
+    val mine = ToolPick("/tools/compat", services, "a", "pa", tx("card_compat_first"))
+    val theirs = ToolPick("/tools/compat", services, "b", "pb", tx("card_compat_second"))
+    if (ToolPick.answered(this, r, mine, theirs)) return
+    /** What was chosen a moment ago, of the lists just read. */
+    fun chosen(t: ToolPick): Pair<MusicProvider?, com.xlollx.songport.model.Playlist?> {
+        val p = services.firstOrNull { it.id == r.query[t.service] } ?: return null to null
+        val id = r.query[t.playlist] ?: return p to null
+        return p to (shelf.find(p.id, id) ?: runCatching { runBlocking { shelf.lists(env, p, PlaylistShelf.KEEP) } }.onFailure { body.append(pickFailed(p, it.message, "/tools/compat")) }.getOrNull()?.from?.firstOrNull { it.id == id })
     }
-    fun lists(p: MusicProvider) = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrDefault(emptyList()).joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
-    body.append(ToolLook.look("""<form method="post" action="/tools/compat" class="card wt-form"><input type="hidden" name="a" value="${h(a.id)}"><input type="hidden" name="b" value="${h(b!!.id)}"><label>${th("web_yours_on_2", h(a.label(env)))}</label><select name="pa" data-find>${lists(a)}</select>
-<label>${th("web_theirs_on", h(b.label(env)))}</label><select name="pb" data-find>${lists(b)}</select>
-<label for="clink">${th("web_or_their_playlists_public_link")}</label><input type="url" id="clink" name="link" placeholder="https://open.spotify.com/playlist/…">
-<p class="wt-do"><button>${th("card_compat_run")}</button> <a class="button secondary" href="/tools/compat">${th("web_other_services")}</a></p></form>$about"""))
+    val (a, first) = chosen(mine)
+    val (b, second) = chosen(theirs)
+    body.append(ToolLook.look("""<form method="post" action="/tools/compat" class="card wt-form">${toolField(mine, a, first)}<div class="wt-gap">${toolField(theirs, b, second)}</div>
+<label for="clink">${th("web_or_their_playlists_public_link")}</label><input type="url" id="clink" name="link" value="${h(r.query["link"].orEmpty())}" placeholder="https://open.spotify.com/playlist/…">
+<p class="wt-do"><button${if (first == null) " disabled" else ""}>${th("card_compat_run")}</button></p></form>$about"""))
     send(r.ex, 200, page(title, body.toString()))
 }
 

@@ -75,10 +75,10 @@ internal fun Web.listenedPage(r: Web.Req) {
         return redirect(r.ex, "$back?" + res.fold({ "ok=${q(Listened.summary(it))}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_an_album_a_playlist_or_a_2", Scrobbles.LASTFM_DAYS)}</p>""")
+    val about = ToolLook.about(th("web_an_album_a_playlist_or_a_2", Scrobbles.LASTFM_DAYS))
     if (lf == null && lb == null) {
         body.append("""<div class="card">${th("web_connect_last_fm_or_listenbrainz", """<a href="/connectors">""")}</div>""")
-        return send(r.ex, 200, page(title, body.toString()))
+        return send(r.ex, 200, page(title, ToolLook.look(body.toString() + about)))
     }
     // A source chosen: its songs and the final form.
     val chosen = params["album"]?.isNotBlank() == true || (params["service"]?.isNotBlank() == true && params["playlist"]?.isNotBlank() == true) || (r.method == "POST" && params["text"]?.isNotBlank() == true)
@@ -87,30 +87,28 @@ internal fun Web.listenedPage(r: Web.Req) {
             .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: tx("web_error"))}") }
         val keep = listOf("album", "albumTitle", "albumArtist", "service", "playlist", "text").mapNotNull { k -> params[k]?.takeIf { it.isNotBlank() }?.let { """<input type="hidden" name="$k" value="${h(it)}">""" } }.joinToString("")
         val now = LocalDateTime.now().withSecond(0).withNano(0).toString()
-        body.append("""<form method="post" action="$back" class="card">$keep<input type="hidden" name="action" value="send"><h3>${thp("tools_make_n_songs", songs.size, songs.size)}</h3><ol>${songs.take(200).joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}</li>" }}</ol>
-<label for="at">${th("web_listened")}</label><input type="datetime-local" id="at" name="at" value="$now" style="max-width:16em"> <label class="check inline"><input type="radio" name="when" value="end" checked> ${th("web_ending_then")}</label><label class="check inline"><input type="radio" name="when" value="start"> ${th("web_starting_then")}</label>
-<label>${th("transfer_to")}</label>${if (lf != null) """<label class="check inline"><input type="checkbox" name="lastfm" checked> Last.fm</label>""" else ""}${if (lb != null) """<label class="check inline"><input type="checkbox" name="listenbrainz" checked> ListenBrainz</label>""" else ""}
-<p><button>${thp("web_mark_songs", songs.size, songs.size)}</button> <a href="$back">${th("web_something_else")}</a></p></form>""")
-        return send(r.ex, 200, page(title, body.toString()))
+        body.append(ToolLook.head(tp("tools_make_n_songs", songs.size, songs.size))).append(ToolLook.rows(songs.take(200).map { ToolLook.song(it.title, it.artistLine) }, songs.size - 200))
+        body.append("""<form method="post" action="$back" class="card wt-form wt-gap">$keep<input type="hidden" name="action" value="send">
+<label for="at">${th("web_listened")}</label><input type="datetime-local" id="at" name="at" value="$now">
+${ToolLook.choices("when", tx("listened_when"), listOf("end" to tx("web_ending_then"), "start" to tx("web_starting_then")), "end")}
+<p class="wt-lab wt-q"><b>${th("transfer_to")}</b></p>${if (lf != null) """<label class="check"><input type="checkbox" name="lastfm" checked> Last.fm</label>""" else ""}${if (lb != null) """<label class="check"><input type="checkbox" name="listenbrainz" checked> ListenBrainz</label>""" else ""}
+<p class="wt-do"><button>${thp("web_mark_songs", songs.size, songs.size)}</button></p></form>""")
+        return send(r.ex, 200, page(title, ToolLook.look(body.toString()), back = back))
     }
     // An album: Deezer's catalogue.
     val query = r.query["q"].orEmpty()
     val albums = if (query.isNotBlank()) runCatching { runBlocking { DeezerCatalog.albums(query) } }.getOrDefault(emptyList()) else emptyList()
-    body.append("""<form method="get" action="$back" class="card"><h3>${th("web_an_album")}</h3><input type="search" name="q" value="${h(query)}" placeholder="${th("web_artist_or_album")}" aria-label="${th("web_find_an_album")}"> <p><button class="secondary">${th("sonic_find")}</button></p>""")
+    body.append(ToolLook.head(tx("web_an_album"))).append("""<form method="get" action="$back" class="card wt-form"><div class="wt-pick"><input type="search" name="q" value="${h(query)}" placeholder="${th("web_artist_or_album")}" aria-label="${th("web_find_an_album")}"><button class="secondary">${th("sonic_find")}</button></div></form>""")
     if (query.isNotBlank() && albums.isEmpty()) body.append("""<p class="muted">${th("web_nothing_found")}</p>""")
-    albums.take(15).forEach { a -> body.append("""<p><a href="$back?album=${q(a.id)}&amp;albumTitle=${q(a.title)}&amp;albumArtist=${q(a.artist)}">${h(a.title)}</a> <span class="muted">· ${h(a.artist)}</span></p>""") }
-    body.append("</form>")
+    if (albums.isNotEmpty()) body.append(ToolLook.rows(albums.take(15).map { a -> """<div class="wt-r"><a class="wt-c" href="$back?album=${q(a.id)}&amp;albumTitle=${q(a.title)}&amp;albumArtist=${q(a.artist)}"><span><b>${h(a.title)}</b><small>${h(a.artist)}</small></span></a></div>""" }))
     // A playlist.
     val sources = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
-    val svc = sources.firstOrNull { it.id == r.query["service"] }
-    if (svc == null) body.append("""<form method="get" action="$back" class="card"><h3>${th("web_a_playlist")}</h3><select name="service" aria-label="${th("editor_provider")}">${sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }}</select><p><button class="secondary">${th("diy_next")}</button></p></form>""")
-    else {
-        val lists = runCatching { runBlocking { svc.libraryEntries(env, false) + svc.playlists(env) } }.getOrDefault(emptyList())
-        body.append("""<form method="get" action="$back" class="card"><h3>${th("web_a_playlist_on", h(svc.label(env)))}</h3><input type="hidden" name="service" value="${h(svc.id)}"><select name="playlist" data-find aria-label="${th("editor_playlist")}">${lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select><p><button class="secondary">${th("diy_next")}</button></p></form>""")
-    }
+    val pick = ToolPick(back, sources)
+    if (ToolPick.answered(this, r, pick)) return
+    if (sources.isNotEmpty()) body.append(ToolLook.head(tx("web_a_playlist"))).append("""<form method="get" action="$back" class="card wt-form">${toolField(pick, sources.firstOrNull { it.id == r.query["service"] }, null)}</form>""")
     // A list.
-    body.append("""<form method="post" action="$back" class="card"><h3>${th("web_a_list")}</h3><textarea name="text" rows="4" placeholder="${th("web_artist_title_one_per_line")}" aria-label="${th("web_the_songs")}"></textarea><p><button class="secondary">${th("diy_next")}</button></p></form>""")
-    send(r.ex, 200, page(title, body.toString()))
+    body.append(ToolLook.head(tx("web_a_list"))).append("""<form method="post" action="$back" class="card wt-form"><textarea name="text" rows="4" placeholder="${th("web_artist_title_one_per_line")}" aria-label="${th("web_the_songs")}"></textarea><p class="wt-do"><button class="secondary">${th("diy_next")}</button></p></form>""")
+    send(r.ex, 200, page(title, ToolLook.look(body.toString() + about)))
 }
 
 /** POST /listens */
