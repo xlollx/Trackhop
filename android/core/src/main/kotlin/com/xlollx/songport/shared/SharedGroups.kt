@@ -997,10 +997,15 @@ object SharedGroups {
 
     /** [history] for a playlist one person changes and the others follow: nobody is named, and what a sync brought is one. */
     fun changes(s: GroupState): List<Change> {
-        val start = s.events.minOfOrNull { it.at }
-        return history(s).groupBy { it.at }.map { (at, all) ->
+        // The songs of one write are a moment apart each, in the order given ([change]); a run's few writes are seconds apart.
+        val together = ArrayList<ArrayList<SharedEvent>>()
+        for (e in history(s)) if (together.isNotEmpty() && together.last().last().at - e.at <= TOGETHER_MS) together.last() += e else together += arrayListOf(e)
+        return together.mapIndexed { i, all ->
             val (came, went) = all.partition { it.adds }
-            if (at == start) Change(at, emptyList(), went.map { it.track() }, came.size) else Change(at, came.map { it.track() }, went.map { it.track() })
+            val at = all.first().at
+            if (i == together.lastIndex) Change(at, emptyList(), went.map { it.track() }, came.size) else Change(at, came.map { it.track() }, went.map { it.track() })
         }
     }
+
+    private const val TOGETHER_MS = 60_000L
 }
