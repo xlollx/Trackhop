@@ -219,6 +219,7 @@ class WholeAccountTest {
     /** To Files: the songs are written as they are here, and that is told apart from one put in the file by hand. */
     @Test fun toFilesToo() = runBlocking {
         val files = LocalFilesProvider
+        connected(env, one, two, files)
         val (_, jobs) = WholeAccount.start(env, one, files, WholeAccount.plan(env, one, files), now = now)!!
         run(jobs[0], jobs[1])
         files.addTracks(env, copy(jobs[1]), listOf(Track(id = "byhand", title = "Another one", artists = listOf("Somebody"))))
