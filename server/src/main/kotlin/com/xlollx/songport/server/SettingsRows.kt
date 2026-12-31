@@ -13,6 +13,7 @@ import com.xlollx.songport.sync.Signature
 internal object SettingsRows {
     /** Material's pictures, those the app has on these rows. */
     private val ICONS = mapOf(
+        "bookmarks" to "M15 7v12.97l-4.21-1.81-.79-.34-.79.34L5 19.97V7h10m4-6H8.99C7.89 1 7 1.9 7 3h10c1.1 0 2 .9 2 2v13l2 1V3c0-1.1-.9-2-2-2zm-4 4H5c-1.1 0-2 .9-2 2v16l7-3 7 3V7c0-1.1-.9-2-2-2z",
         "texture" to "M19.51 3.08 3.08 19.51c.09.34.27.65.51.9.25.24.56.42.9.51L20.93 4.49c-.19-.69-.73-1.23-1.42-1.41zM11.88 3 3 11.88v2.83L14.71 3h-2.83zM5 3c-1.1 0-2 .9-2 2v2l4-4H5zm14 18c.55 0 1.05-.22 1.41-.59.37-.36.59-.86.59-1.41v-2l-4 4h2zm-9.71 0h2.83L21 12.12V9.29L9.29 21z",
         "format_color_fill" to "M16.56 8.94 7.62 0 6.21 1.41l2.38 2.38-5.15 5.15a1.49 1.49 0 0 0 0 2.12l5.5 5.5c.29.29.68.44 1.06.44s.77-.15 1.06-.44l5.5-5.5c.59-.58.59-1.53 0-2.12zM5.21 10 10 5.21 14.79 10H5.21zM19 11.5s-2 2.17-2 3.5c0 1.1.9 2 2 2s2-.9 2-2c0-1.33-2-3.5-2-3.5zM2 20h20v4H2v-4z",
         "style" to "m2.53 19.65 1.34.56v-9.03l-2.43 5.86c-.41 1.02.08 2.19 1.09 2.61zm19.5-3.7L17.07 3.98a2.013 2.013 0 0 0-1.81-1.23c-.26 0-.53.04-.79.15L7.1 5.95a1.999 1.999 0 0 0-1.08 2.6l4.96 11.97a1.998 1.998 0 0 0 2.6 1.08l7.36-3.05a1.994 1.994 0 0 0 1.09-2.6zM7.88 8.75c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-2 11c0 1.1.9 2 2 2h1.45l-3.45-8.34v6.34z",
@@ -34,13 +35,16 @@ internal object SettingsRows {
         "delete_forever" to "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12 1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z",
         "view_sidebar" to "M16 20H2V4h14v16zm2-12h4V4h-4v4zm0 12h4v-4h-4v4zm0-6h4v-4h-4v4z",
         "notifications_active" to "M7.58 4.08 6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2a8.445 8.445 0 0 1 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43a8.495 8.495 0 0 1 3.54 6.42zM18 11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2v-5zm-6 11c.14 0 .27-.01.4-.04.65-.14 1.18-.58 1.44-1.18.1-.24.15-.5.15-.78h-4c.01 1.1.9 2 2.01 2z",
+        "bug_report" to "M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5c-.49 0-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z",
+        "forum" to "M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z",
         "upgrade" to "M16 18v2H8v-2h8zM11 7.99V16h2V7.99h3L12 4 8 7.99h3z",
     )
 
     fun icon(name: String): String = ICONS[name]?.let { """<svg class="mi" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" d="$it"/></svg>""" } ?: PhoneLook.icon(name)
 
-    private fun face(icon: String, title: String, about: String) =
-        """${icon(icon)}<span class="set-t"><b>${h(title)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span>"""
+    /** What a row shows: its picture (none where the app has none), its name and what it is now. */
+    fun face(icon: String, title: String, about: String) =
+        """${if (icon.isEmpty()) "" else icon(icon)}<span class="set-t"><b>${h(title)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span>"""
 
     /** A row that opens [body] under it: a setting's own form. */
     fun fold(id: String, icon: String, title: String, about: String, body: String, open: Boolean = false, wideOnly: Boolean = false): String =
@@ -50,14 +54,18 @@ internal object SettingsRows {
     fun link(href: String, icon: String, title: String, about: String, out: Boolean = false): String =
         """<a class="set set-r${if (out) " set-out" else ""}" href="${h(href)}"${if (out) " target=\"_blank\" rel=\"noopener noreferrer\"" else ""}>${face(icon, title, about)}</a>"""
 
+    /** A row that does something at once: the [fields] it sends to [to]. */
+    fun button(to: String, icon: String, title: String, about: String, fields: Map<String, String>): String =
+        """<form method="post" action="${h(to)}" class="set">${fields.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }}<button class="set-r">${face(icon, title, about)}</button></form>"""
+
     /** A row that is one switch: [field] of the form [action], with the [kept] values that form saves too. */
-    fun switch(id: String, icon: String, title: String, about: String, action: String, field: String, on: Boolean, kept: Map<String, String> = emptyMap(), more: String = ""): String =
-        """<div class="set" id="$id"><form method="post" action="/settings" data-now><input type="hidden" name="action" value="$action">${kept.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }}""" +
+    fun switch(id: String, icon: String, title: String, about: String, action: String, field: String, on: Boolean, kept: Map<String, String> = emptyMap(), more: String = "", to: String = "/settings"): String =
+        """<div class="set" id="${h(id)}"><form method="post" action="$to" data-now><input type="hidden" name="action" value="$action">${kept.entries.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }}""" +
             """<label class="check sw set-r">${face(icon, title, about)}<input type="checkbox" name="$field"${if (on) " checked" else ""}></label><noscript><p><button>${th("web_lidarr_save")}</button></p></noscript></form>$more</div>"""
 
-    /** [rows] in one card under [title], in the app's colour of that section ([tone] 1-4, on phones); nothing when it has none. */
-    fun section(title: String, rows: List<String>, tone: Int = 0): String =
-        rows.filter { it.isNotEmpty() }.let { r -> if (r.isEmpty()) "" else """<h2 class="set-h${if (tone > 0) " set-$tone" else ""}">${h(title)}</h2><div class="card set-c">${r.joinToString("")}</div>""" }
+    /** [rows] in one card under [title], in the app's colour of that section ([tone] 1-4, on phones), with what it is about ([about]) above it; nothing when it has none. */
+    fun section(title: String, rows: List<String>, tone: Int = 0, about: String = ""): String =
+        rows.filter { it.isNotEmpty() }.let { r -> if (r.isEmpty()) "" else """<h2 class="set-h${if (tone > 0) " set-$tone" else ""}">${h(title)}</h2>${if (about.isEmpty()) "" else """<p class="set-d">${h(about)}</p>"""}<div class="card set-c">${r.joinToString("")}</div>""" }
 
     /** A card this page had, as what a row opens: without the card's frame and its title, which the row has. */
     fun inside(card: String): String = card.replaceFirst(Regex("""class="card""""), """class="set-f"""").replaceFirst(Regex("<h3>.*?</h3>"), "")
@@ -137,6 +145,7 @@ internal fun Web.settingsSections(): String {
     // ---- Schedules, Backup & restore
     body.append(SettingsRows.section(tx("sched_title"), listOf(
         SettingsRows.link("/settings/schedules", "schedule", tx("sched_title"), s.savedSchedules.size.let { n -> if (n == 0) tx("sched_settings_desc") else tx("web_saved", n) }),
+        SettingsRows.link("/settings/profiles", "bookmarks", tx("prof_title"), s.syncProfiles.size.let { n -> if (n == 0) tx("prof_settings_desc") else tx("web_saved", n) }),
     ), 2))
     body.append(SettingsRows.section(tx("backup_title"), listOf(SettingsRows.link("/tools/backup", "backup", tx("backup_title"), tx("backup_row_desc"))), 4))
 

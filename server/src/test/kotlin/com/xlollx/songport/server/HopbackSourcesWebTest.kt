@@ -119,6 +119,14 @@ class HopbackSourcesWebTest {
         return code to (out.toString("UTF-8") + err.toString("UTF-8"))
     }
 
+    /** What is left out counts in nothing of a library's: the songs, the artists, the decades. */
+    @Test fun aLibrarysTotalsAreWithoutWhatIsLeftOut() {
+        com.xlollx.songport.sync.HopbackLeftOut.leaveOut(env, com.xlollx.songport.sync.HopbackLeftOut.Entry("Toto"))
+        val w = obj(api("POST", "hopback", """{"source":"library:spotify"}""").second)
+        assertEquals("2", w.s("trackCount")); assertEquals("2", w.s("artistCount"))
+        assertEquals(listOf("1950", "1970"), w["decades"]!!.jsonArray.map { it.jsonObject.s("decade")!! }.sorted())
+    }
+
     /** Spotify's plays under its own key, its library under "library:spotify"; YouTube Music's library under its own. */
     @Test fun spotifysLibraryIsOfferedNextToItsPlays() {
         val sources = obj(api("GET", "hopback").second)["sources"]!!.jsonArray.map { it.jsonObject }

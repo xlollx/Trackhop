@@ -118,13 +118,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 }
             }
             val engine = SyncEngine(env)
-            val report = engine.run(job, unattended = scheduled) { p ->
+            val report = com.xlollx.songport.providers.MusicProvider.madeWhere(job) { engine.run(job, unattended = scheduled) { p ->
                 val now = System.currentTimeMillis()
                 runMoved[job.id] = now
                 SyncState.progress(job.id, p)
                 if (now - (runNoted[job.id] ?: 0) >= NOTED_MS && noteProgress(job.id, p)) runNoted[job.id] = now
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
-            }
+            } }
             ended = report
             // Its numbers in the run history (Tools › Statistics): never failing the run.
             runCatching { RunHistory.of(env).record(report) }.onFailure { env.log("history", "${job.name}: run not kept in ${RunHistory.FILE}: ${it.message}") }
@@ -137,6 +137,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             Api.countRun(env, job.id, report)
             Api.notify(env, job, report)
             Api.notifyWanted(env, job, engine.wantedAdded)
+            runCatching { WebhookNews.afterRun(env, job, report) }.onFailure { env.log("api", "webhook: ${it.message}") }
             // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
             WantedFolderServer.run(env)
             // Send to Lidarr, when the person turned it on: the songs that just became missing, in the background (LidarrWeb.kt).
@@ -502,7 +503,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         }
         // The day's one message about the playlists (PlaylistNotices), as the app's PlaylistNoticesWorker.
         guarded("playlist news") {
-            if (PlaylistNews.isDue(env, now) && playlistNews?.isActive != true) playlistNews = scope.launch(Texts.going()) { guarded("playlist news") { PlaylistNews.run(env, now) } }
+            if (PlaylistNews.isDue(env, now) && playlistNews?.isActive != true) playlistNews = scope.launch(Texts.going()) { guarded("playlist news") { PlaylistNews.run(env, now).forEach { start(it) } } }
         }
         // Lyrics for the files added to the library this week (Tools › Lyrics, Docker only).
         guarded("lyrics") {

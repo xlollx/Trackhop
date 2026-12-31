@@ -2,6 +2,8 @@ package com.xlollx.songport.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +18,6 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -44,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
@@ -92,9 +94,9 @@ fun ServerSyncsPage(snackbar: SnackbarHostState) {
             if (loading) CircularProgressIndicator(Modifier.size(24.dp))
             else IconButton(onClick = { reload++ }) { Icon(Icons.Filled.Refresh, stringResource(R.string.server_refresh)) }
         }
-        error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+        error?.let { PageNote(it, tone = Tone.Error) }
         val shown = list
-        if (shown != null && shown.isEmpty()) Text(stringResource(R.string.server_empty), style = MaterialTheme.typography.bodyMedium)
+        if (shown != null && shown.isEmpty()) ToolNothing(Icons.Filled.Cloud, stringResource(R.string.server_empty))
         shown?.forEach { s ->
             val mine = data.syncs.firstOrNull { j -> data.handedOver[j.id]?.serverId == s.id }
             // The same sync on this phone: its review choices are shared once the user says so.
@@ -122,53 +124,53 @@ private fun lastRunText(s: ServerSyncs.Sync): String? {
     return stringResource(R.string.server_last_result, relativeTime(r.started.takeIf { it > 0 } ?: s.lastRun ?: 0), r.added, r.removed)
 }
 
+/** One of the server's syncs: from where to where, how it stands, what its last run did, and its two buttons. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ServerSyncCard(
     s: ServerSyncs.Sync, fromPhone: Boolean, alsoHere: Boolean, paired: Boolean, onPair: (() -> Unit)?,
     onRun: () -> Unit, onReview: () -> Unit,
-) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ProviderBadge(Providers.byId(s.source.service), 28.dp)
-                Spacer(Modifier.width(4.dp))
-                ProviderBadge(Providers.byId(s.target.service), 28.dp)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(s.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        "${s.source.serviceName} · ${s.source.playlist}  →  ${s.target.serviceName} · ${s.target.playlist}",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                FilledTonalIconButton(onClick = onRun, enabled = !s.running, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Filled.PlayArrow, stringResource(R.string.run_now))
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                when {
-                    s.running -> StatusPill(stringResource(R.string.pill_running), Tone.Accent)
-                    !s.enabled -> StatusPill(stringResource(R.string.disabled), Tone.Neutral)
-                    s.last == null -> StatusPill(stringResource(R.string.pill_never), Tone.Neutral)
-                    s.last?.ok == false -> StatusPill(stringResource(R.string.pill_error), Tone.Error)
-                    else -> StatusPill(stringResource(R.string.pill_ok), Tone.Ok)
-                }
-                if (fromPhone) StatusPill(stringResource(R.string.server_from_phone), Tone.Accent, Icons.Filled.Cloud)
-                else if (paired) StatusPill(stringResource(R.string.server_paired), Tone.Accent)
-                else if (alsoHere) StatusPill(stringResource(R.string.server_also_here), Tone.Neutral)
-                Spacer(Modifier.weight(1f))
-                onPair?.let { TextButton(onClick = it) { Text(stringResource(if (paired) R.string.server_unpair else R.string.server_pair)) } }
-            }
-            if (s.timing.isNotBlank()) Text(s.timing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            lastRunText(s)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (s.last?.ok == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface) }
-            val toFix = s.last?.let { it.notFound + it.rejected + it.toCheck } ?: 0
-            if (toFix > 0) FilledTonalButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.review_now, toFix))
+) = PageCard(shape = MaterialTheme.shapes.large) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(s.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            FilledTonalIconButton(onClick = onRun, enabled = !s.running, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Filled.PlayArrow, stringResource(R.string.run_now))
             }
         }
+        ServerSyncEnd(s.source)
+        ServerSyncEnd(s.target, "→  ")
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            when {
+                s.running -> StatusPill(stringResource(R.string.pill_running), Tone.Accent)
+                !s.enabled -> StatusPill(stringResource(R.string.disabled), Tone.Neutral)
+                s.last == null -> StatusPill(stringResource(R.string.pill_never), Tone.Neutral)
+                s.last?.ok == false -> StatusPill(stringResource(R.string.pill_error), Tone.Error)
+                else -> StatusPill(stringResource(R.string.pill_ok), Tone.Ok)
+            }
+            if (fromPhone) StatusPill(stringResource(R.string.server_from_phone), Tone.Accent, Icons.Filled.Cloud)
+            else if (paired) StatusPill(stringResource(R.string.server_paired), Tone.Accent)
+            else if (alsoHere) StatusPill(stringResource(R.string.server_also_here), Tone.Neutral)
+            if (s.timing.isNotBlank()) Text(s.timing, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        lastRunText(s)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (s.last?.ok == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface) }
+        val toFix = s.last?.let { it.notFound + it.rejected + it.toCheck } ?: 0
+        if (toFix > 0) FilledTonalButton(onClick = onReview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.review_now, toFix))
+        }
+        onPair?.let { TextButton(onClick = it, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(if (paired) R.string.server_unpair else R.string.server_pair)) } }
     }
+}
+
+/** One end of a server's sync, its names whole: the source above, the destination below. */
+@Composable
+private fun ServerSyncEnd(e: ServerSyncs.Side, arrow: String = "") = Row(verticalAlignment = Alignment.CenterVertically) {
+    ProviderBadge(Providers.byId(e.service), 28.dp)
+    Spacer(Modifier.width(12.dp))
+    Text("$arrow${e.serviceName} · ${e.playlist}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
 }
 
 /**

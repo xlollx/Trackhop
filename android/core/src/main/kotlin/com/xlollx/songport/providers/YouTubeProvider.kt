@@ -321,6 +321,23 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /** Fifty videos a unit of quota. One that YouTube has, ready and not private, plays; one blocked in some countries may not play here: not said. */
+    override suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer> {
+        val out = HashMap<String, Offer>()
+        ids.distinct().chunked(50).forEach { chunk ->
+            val found = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/videos?part=status,contentDetails&id=${chunk.joinToString(",") { Http.enc(it) }}") }["items"].arr.associateBy { it["id"].str }
+            chunk.forEach { id ->
+                val v = found[id]
+                out[id] = when {
+                    v == null || v["status"]["privacyStatus"].str == "private" -> Offer.UNAVAILABLE
+                    v["status"]["uploadStatus"].str == "processed" && v["status"]["privacyStatus"].str != null && v["contentDetails"]["regionRestriction"].isNullish() -> Offer.PLAYABLE
+                    else -> Offer.UNKNOWN
+                }
+            }
+        }
+        return out
+    }
+
     override suspend fun track(ctx: Env, trackId: String): Track? {
         val v = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/videos?part=snippet,contentDetails&id=${Http.enc(trackId)}") }
         val item = v["items"].arr.firstOrNull() ?: return null

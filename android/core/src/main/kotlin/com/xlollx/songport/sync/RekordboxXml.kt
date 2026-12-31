@@ -25,7 +25,7 @@ object RekordboxXml {
 
     fun read(text: String): ItunesLibrary = read(CharSource(text.reader()))
 
-    private class Node(val folder: Boolean, val name: String, val byLocation: Boolean, val parent: String?) {
+    private class Node(val folder: Boolean, val name: String, val byLocation: Boolean, val folders: List<String>) {
         val ids = ItunesLibrary.IntList()
     }
 
@@ -76,7 +76,7 @@ object RekordboxXml {
                             folder = a["Type"]?.trim() != "1",
                             name = a["Name"]?.trim().orEmpty().ifEmpty { "Playlist" },
                             byLocation = a["KeyType"]?.trim() == "1",
-                            parent = open.lastOrNull()?.name,
+                            folders = open.mapNotNull { it?.name },
                         ).also { nodes += it }
                         if (!selfClosing) open += node
                     }
@@ -99,7 +99,7 @@ object RekordboxXml {
         // Cut short (an upload or a copy that stopped half way): nothing is taken from it.
         if (!xml.whole) throw ItunesLibrary.Incomplete("The file ends before its list does: it is incomplete. Export it again, or upload it again.", apple = false)
         return ItunesLibrary.of(tracks, nodes.mapIndexed { i, n ->
-            ItunesLibrary.Playlist("#$i", n.name, if (n.folder) ItunesLibrary.Kind.FOLDER else ItunesLibrary.Kind.USER, n.parent, n.ids.toArray())
+            ItunesLibrary.Playlist("#$i", n.name, if (n.folder) ItunesLibrary.Kind.FOLDER else ItunesLibrary.Kind.USER, n.folders.lastOrNull(), n.ids.toArray(), n.folders)
         }, leftOut)
     }
 

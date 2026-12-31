@@ -21,9 +21,15 @@ class SettingsRowsTest {
     private fun save(form: String): String = f.post("/settings", form).let { assertEquals(303, it.statusCode()); it.headers().firstValue("Location").get() }
 
     @Test fun theSectionsAndTheRowsAreInTheAppsOrder() {
+        fun sections() = Regex("""<h2 class="set-h[^"]*">([^<]+)</h2>""").findAll(page()).map { it.groupValues[1] }.toList()
+        val all = listOf("Appearance", "Syncing", "Notifications", "Schedules", "Backup &amp; restore", "Plugins", "Advanced", "Help", "About")
+        try {
+            showPlugins(true)
+            assertEquals(all, sections())
+            showPlugins(false)
+            assertEquals(all - "Plugins", sections())
+        } finally { showPlugins(null) }
         val page = page()
-        val sections = Regex("""<h2 class="set-h[^"]*">([^<]+)</h2>""").findAll(page).map { it.groupValues[1] }.toList()
-        assertEquals(listOf("Appearance", "Syncing", "Notifications", "Schedules", "Backup &amp; restore", "Advanced", "Help", "About"), sections)
         val rows = Regex("""<span class="set-t"><b>([^<]+)</b>""").findAll(page.substringBefore(">Syncing</h2>")).map { it.groupValues[1] }.toList()
         assertEquals(listOf("Theme", "Style", "Material texture", "Fill cards with sync colour", "Card style", "Favourites always on top", "Help buttons (?)", "Language", "Home page"), rows)
     }
@@ -33,7 +39,7 @@ class SettingsRowsTest {
         val page = page()
         for (action in listOf("theme", "style", "cards", "home", "language", "isrc", "signature", "signature-remove", "play-history", "ticketmaster", "setlistfm", "discogs"))
             assertTrue(action, "name=\"action\" value=\"$action\"" in page)
-        for (href in listOf("/settings/schedules", "/settings/blocklist", "/settings/notifications", "/log")) assertTrue(href, "href=\"$href\"" in page)
+        for (href in listOf("/settings/schedules", "/settings/profiles", "/settings/blocklist", "/settings/notifications", "/log")) assertTrue(href, "href=\"$href\"" in page)
     }
 
     /** The look's three values are one form: a switch, or another style, changes its own and leaves the other two. */

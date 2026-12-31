@@ -150,8 +150,16 @@ object SongSwaps {
 
     fun accepted(env: Env, provider: String, playlistId: String, pair: PlaylistNotices.Pair): Boolean = answers(env)[answer(provider, playlistId, pair)] == "1"
 
-    /** The same for a song that no longer plays: it stays where it is and is not told again. */
+    /** The same for a song that no longer plays, kept by the person: it stays where it is, is not told again, and is looked for ([PlaysAgain]). */
     fun acceptGone(env: Env, provider: String, playlistId: String, songId: String) {
+        known(env, PlaylistNotices.Kind.GONE, provider, playlistId)?.let { e -> kept(env, e, e.went.filter { it.id == songId }) }
+        quietGone(env, provider, playlistId, songId)
+    }
+
+    private fun kept(env: Env, e: PlaylistNotices.Entry, songs: List<Track>) = PlaysAgain.remember(env, e.provider, e.playlistId, e.name, songs.map { it to -1 }, removed = false)
+
+    /** It is not told again, and nobody chose to keep it: a song whose new version is in, where the service lets nothing be removed. */
+    internal fun quietGone(env: Env, provider: String, playlistId: String, songId: String) {
         answers(env)[gone(provider, playlistId, songId)] = "1"
         PlaylistNotices.drop(env, PlaylistNotices.Kind.GONE, provider, playlistId, songId)
     }
@@ -167,10 +175,12 @@ object SongSwaps {
 
     /** The whole of [e] taken off the list: fine as it is, each song of it, or the next look would bring it back. */
     fun acceptAll(env: Env, e: PlaylistNotices.Entry) {
+        if (e.kind == PlaylistNotices.Kind.AGAIN) return PlaysAgain.no(env, e.provider, e.playlistId, e.pairs.map { it.was.id }).also { PlaylistNotices.remove(env, e.id) }
         val answers = answers(env)
         e.pairs.forEach { answers[answer(e.provider, e.playlistId, it)] = "1" }
         if (e.kind == PlaylistNotices.Kind.GONE) {
             e.went.forEach { answers[gone(e.provider, e.playlistId, it.id)] = "1" }
+            kept(env, e, e.went)
             e.rest.forEach { answers["${e.provider}|${e.playlistId}#$it"] = "1" }
         }
         PlaylistNotices.remove(env, e.id)
@@ -203,7 +213,8 @@ object SongSwaps {
         if (!watches(p, playlistId)) return null
         val target = TargetLocks.key(PlaylistRef(p.id, playlistId))
         return Reading(
-            p.id, playlistId, name, songs, p.entryProof(playlistId), p.listsUnplayable(playlistId) && songs.any { it.available != null },
+            p.id, playlistId, name, songs,
+            if (playlistId == MusicProvider.LIKED_ID && com.xlollx.songport.providers.LikeDates.wroteOn(env, p.id)) EntryProof.NONE else p.entryProof(playlistId), p.listsUnplayable(playlistId) && songs.any { it.available != null },
             if (MusicProvider.isLibrary(playlistId)) true else own,
             guess = env.store.data.syncs.none { TargetLocks.key(it.target) == target }, now = now,
         )
@@ -233,6 +244,7 @@ object SongSwaps {
             }
         }
         if (own && r.saysGone) {
+            PlaysAgain.listed(env, r.provider, r.playlistId, r.name, r.songs, r.now)
             PlaylistCheck.looked(env, r.provider, r.playlistId, r.now)
             if (PlaylistCheck.on(env)) noteGone(env, r.provider, r.playlistId, r.name, r.songs.filter { it.available == false }, r.now)
         }
@@ -270,6 +282,9 @@ object SongSwaps {
     internal fun noteGone(env: Env, provider: String, playlistId: String, name: String, songs: List<Track>, now: Long, whole: Boolean = true) {
         val ids = songs.mapTo(HashSet()) { it.id }
         if (whole) settleGone(env, provider, playlistId, ids)
+        // Said to play again, and it does not any more.
+        known(env, PlaylistNotices.Kind.AGAIN, provider, playlistId)?.pairs?.filter { it.why == PlaysAgain.PLAYS && it.was.id in ids }
+            ?.forEach { PlaylistNotices.drop(env, PlaylistNotices.Kind.AGAIN, provider, playlistId, it.was.id, why = PlaysAgain.PLAYS) }
         val news = songs.distinctBy { it.id }.filter { !acceptedGone(env, provider, playlistId, it.id) }
         if (news.isNotEmpty()) PlaylistNotices.put(env, PlaylistNotices.Kind.GONE, provider, playlistId, name, went = news, now = now)
     }

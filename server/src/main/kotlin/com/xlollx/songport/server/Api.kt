@@ -147,7 +147,7 @@ object Api {
     fun hasSecret(env: ServerEnv) = !env.keyValues(KV)["secret"].isNullOrEmpty()
 
     /** What the webhook is told about: every event a receiver can ask for, and the two it gets unless it asks otherwise. */
-    val EVENTS = listOf("sync.started", "sync.finished", "sync.failed", "backup.finished", "wanted.added", "multi.finished")
+    val EVENTS = listOf("sync.started", "sync.finished", "sync.failed", "backup.finished", "wanted.added", "multi.finished", WebhookNews.SIGNIN, WebhookNews.HELD, WebhookNews.NOT_FOUND)
     private val DEFAULT_EVENTS = setOf("sync.finished", "backup.finished")
 
     fun events(env: ServerEnv): Set<String> {
@@ -329,7 +329,8 @@ object Api {
             put("removedTracks", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
             // Left out because the person ignored them before; "service": from which playlist of a multi sync, when not this sync's own source.
             put("keptOutTracks", buildJsonArray { r.keptOut.forEach { k -> add(buildJsonObject { put("track", trackRef(k.track)); put("service", k.service?.let { JsonPrimitive(it) } ?: JsonNull) }) } })
-            put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score) }) } })
+            put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score)
+                if (m.parts.isNotEmpty()) put("parts", buildJsonArray { m.parts.forEach { add(trackRef(it)) } }) }) } })
             // What the run had to say along the way (the page's grey lines under a run).
             put("notes", buildJsonArray { r.notes.forEach { add(it) } })
         }
@@ -472,10 +473,12 @@ object Api {
         put("ok", failures == 0)
     })
 
-    private fun post(env: ServerEnv, name: String, event: JsonObject) {
-        if (!env.may(Permissions.API)) return
-        val url = webhook(env).ifEmpty { return }
-        if (name !in events(env)) return
+    /** Whether event [name] goes anywhere: an address is set and it is ticked. */
+    internal fun wants(env: ServerEnv, name: String): Boolean = env.may(Permissions.API) && webhook(env).isNotEmpty() && name in events(env)
+
+    internal fun post(env: ServerEnv, name: String, event: JsonObject) {
+        if (!wants(env, name)) return
+        val url = webhook(env)
         val body = event.toString()
         // The address too is read in here: one that is no URL is a line in the log, never a sync that stops.
         runCatching {
@@ -543,7 +546,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (apiPlex(ex, method, rest, query, ::json, ::error)) return
     if (apiWanted(ex, method, rest, query, ::json, ::error)) return
     // The run history behind Tools › Statistics (StatisticsWeb.kt).
-    if (apiStatistics(method, rest, query, ::json, ::error)) return
+    if (apiStatistics(ex, method, rest, query, ::json, ::error)) return
     // The app's logs sent to this server (DeviceLogsWeb.kt).
     if (apiDeviceLogs(ex, method, rest, query, ::json, ::error)) return
     if (apiConcerts(method, rest, query, ::json, ::error)) return
@@ -555,8 +558,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     when {
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)
-            // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles).
-            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate") })
+            // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles, needsParts).
+            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate"); add("parts") })
             put("syncs", jobs.size)
             put("running", buildJsonArray { running.keys.forEach { add(it) } })
             put("lastRun", jobs.maxOfOrNull { it.lastRunEpoch } ?: 0)
@@ -693,9 +696,10 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         }
         rest.size == 2 && rest[0] == "runs" && method == "GET" -> {
             val report = env.store.data.reports.firstOrNull { it.id == rest[1] } ?: return error(404, "No run with that id.")
-            json(200, Api.run(report))
+            // What its playlist was before it, to go back to (RunUndoWeb.kt).
+            json(200, JsonObject(Api.run(report) + ("before" to beforeJson(report))))
         }
-        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, rest, ::json, ::error)
+        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, query["folders"] in setOf("1", "true"), rest, ::json, ::error)
         // "Which service?": every service this server offers, with its category and other names; ?q= searches, ?category= narrows.
         rest == listOf("catalog") && method == "GET" -> json(200, catalogJson(env, query["q"], query["category"]))
         rest == listOf("services") && method == "GET" -> {
@@ -816,6 +820,7 @@ private fun lockJson(l: TargetLocks.Lease) = buildJsonObject {
 private val WEBHOOK_EVENT_NAMES get() = mapOf(
     "sync.started" to tx("web_a_sync_starts"), "sync.finished" to tx("web_a_sync_ends"), "sync.failed" to tx("web_a_sync_fails"), "backup.finished" to tx("web_a_full_backup_ends"),
     "wanted.added" to tx("web_new_tracks_are_missing_on_your"), "multi.finished" to tx("web_a_multi_syncs_run_ends_its"),
+    WebhookNews.SIGNIN to tx("web_event_signin_expired"), WebhookNews.HELD to tx("web_event_removals_held"), WebhookNews.NOT_FOUND to tx("web_event_songs_notfound"),
 )
 
 /** Tools › API: the token (made, shown once, revoked) and the webhook. */

@@ -268,7 +268,6 @@
     <string name="web_last_run_2">前回の実行：%1$s</string>
     <string name="web_not_found_on">%1$s で見つかりません。</string>
     <string name="web_unlike_these_songs">これらの %1$s 曲のお気に入りを解除</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> 曲</string>
     <string name="diy_server_start_over">最初からやり直す</string>
     <string name="web_this_address_does_not_answer_like">このアドレスは Trackhop のプラグインとして応答しません</string>
     <string name="web_this_plugin_answers_at_another">このプラグインは別のアドレスで応答します</string>
@@ -1895,7 +1894,6 @@
     <string name="web_playlists_links_and_search_from">ウェブの提供元からのプレイリスト、リンク、検索。</string>
     <string name="web_none_installed">インストールなし。</string>
     <string name="web_installed">%1$s 件インストール済み。</string>
-    <string name="web_trackhop_community">Trackhop コミュニティ</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Plex サーバーからの音の似たミックスと旅</string>
     <string name="web_songs_that_sound_like_one_you">Plex サーバーの音の分析から、選んだ曲に似た曲や、ある曲から別の曲への旅を作ります。プレイリストをサーバーのユーザーにコピーすることもできます。</string>
     <string name="web_connect_a_plex_server_first">先に Plex サーバーを接続してください（サービス）。</string>
@@ -2171,8 +2169,17 @@
     <string name="web_wanted_not_set">未設定：このサーバーのフォルダまたは Lidarr</string>
     <string name="web_wanted_written">%1$s に書き込み</string>
     <string name="web_wanted_lidarr_too">Lidarr にも</string>
+    <string name="web_lidarr_short">これらの曲が入ったアルバムだけを、あなたの Lidarr に頼みます。</string>
     <string name="web_update_the_link">リンクを更新</string>
     <string name="web_fwatch_minute">1分ごとに確認します。</string>
     <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
     <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
+    <string name="web_event_signin_expired">サインインの期限が切れた</string>
+    <string name="web_event_removals_held">削除が確認を待っている</string>
+    <string name="web_event_songs_notfound">初めて見つからない曲が出た</string>
+    <string name="web_prof_see">変わる内容を見る</string>
+    <string name="web_prof_saved">プロファイル「%1$s」を保存しました。同期は変わっていません。</string>
+    <string name="web_prof_deleted">プロファイルを削除しました。適用済みの同期のオプションはそのままです。</string>
+    <string name="web_prof_needs">プロファイルに名前と、少なくとも 1 つのオプションを設定してください。</string>
+    <string name="web_prof_yes_first">変更はありません。このプロファイルの内容は曲の削除を許可することだけで、チェックが必要です。</string>
 </resources>
