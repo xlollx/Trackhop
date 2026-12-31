@@ -47,7 +47,7 @@ final class PhoneUITests: XCTestCase {
         link("Add connector")
         let find = web.searchFields.firstMatch
         XCTAssert(find.waitForExistence(timeout: 20))
-        find.tap(); keyboard(for: find); find.typeText("navidrome\n")
+        find.tap(); find.typeText("navidrome\n")
         link("Subsonic / Navidrome", part: true)
         press("Add")
         type("http://127.0.0.1:14533", field: 0)
@@ -564,14 +564,10 @@ final class PhoneUITests: XCTestCase {
         write(what, in: it)
         closeKeyboard()
     }
-    /// The first tap on a slow machine can be lost: without a keyboard the field is touched again, because typing without one fails the test.
-    private func keyboard(for e: XCUIElement) {
-        for _ in 0..<3 where !app.keyboards.firstMatch.waitForExistence(timeout: 20) { e.tap() }
-    }
     /// The first keyboard of a slow machine can take twenty seconds to come: what is typed before goes nowhere.
     private func write(_ what: String, in e: XCUIElement) {
         for _ in 0..<3 {
-            keyboard(for: e)
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 30)
             e.typeText(what)
             sleep(1)
             let there = e.value as? String ?? ""
@@ -589,8 +585,7 @@ final class PhoneUITests: XCTestCase {
         XCTAssert(e.waitForExistence(timeout: 20), "no \(name) on the page")
         // A page that reads itself again has its links for a moment without a place.
         for _ in 0..<5 where e.exists && e.frame.isEmpty { sleep(1) }
-        // Below the screen's edge it is only scrolled to: asking there whether it can be touched can itself fail the test.
-        for _ in 0..<12 where e.frame.midY > app.frame.height * 0.92 || !e.isHittable { app.swipeUp() }
+        for _ in 0..<12 where !e.isHittable { app.swipeUp() }
         // Under the bar or the buttons at the foot, which float over the page: brought up from there, if the page has more to show.
         if e.frame.midY > app.frame.height * 0.78 {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
