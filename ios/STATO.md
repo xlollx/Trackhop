@@ -247,8 +247,9 @@ Corse precedenti: 51722507853, 51747832292, 51785521293 (il difetto della sync c
 - **iOS 15–18, o quando iOS rifiuta**: mezzo minuto e poi la pausa, oppure lo schermo acceso, nero e al minimo.
 - **Misurato su iPhone veri** (120 e 700 brani, server finto lento; corse 52769534639 e 52834040852): tasto Home, 592 s senza un vuoto su iOS 26.6, 26.6.1 e
   27.2; bloccato davvero, circa 179 s su 26.6 e 26.6.1 (su 27.2 il tasto di blocco delle prove non fa niente: non misurato); fermata dal tasto di iOS: pausa,
-  notifica, ripresa. iOS 18.6: 29 s. **iOS 26.6 chiede sulla schermata di blocco "Do you want to continue running this task in the background?"**: che cosa fa
-  se nessuno risponde non è ancora provato.
+  notifica, ripresa. iOS 18.6: 29 s. **iOS 26.6 chiede sulla schermata di blocco "Do you want to continue running this task in the background?"**, dopo circa 4
+  minuti di sync lenta. Senza risposta è andata avanti per tutti i 21 minuti seguenti (iOS 26.6.1, un telefono, senza codice, corsa 52872290023). Spezzare la sync in
+  lavori brevi non serve: iOS prende la richiesta fatta fuori dallo schermo ma non fa mai partire il lavoro (14 su 14), e chiede già prima dei 4 minuti.
 - **Comandi Rapidi** (`Intents.swift`, iOS 16+): "Sincronizza ora" lavora circa 22 secondi, poi mette in pausa e lo dice.
 - Non coperti: i lavori degli Strumenti, che fuori dallo schermo hanno ancora mezzo minuto; le sync a orario, che non partono da un tocco.
 

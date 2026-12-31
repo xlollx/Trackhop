@@ -49,7 +49,8 @@ Che cosa succede a una sincronizzazione avviata da te quando vai alla schermata 
 - **iOS 26 e successivi**: continua. È iOS a mostrare a che punto è, in alto e sulla schermata di blocco, con un pulsante per fermarla.
   Quanto a lungo lo decide iOS, che può fermarla in ogni momento, per esempio quando gli serve memoria.
   Una sincronizzazione va avanti per almeno dieci minuti con l'app chiusa su iOS 26.6 e 27.2: è quanto abbiamo misurato.
-- Dopo un po' iOS può chiedere sulla schermata di blocco se continuare: tocca **Continua**.
+- Dopo un po' iOS può chiedere sulla schermata di blocco se continuare: tocca **Continua**. Nelle nostre prove su iOS 26.6 l'ha chiesto dopo circa
+  quattro minuti, e senza risposta la sincronizzazione andava ancora venti minuti dopo; non possiamo dire che sia sempre così.
 - **iOS da 15 a 18**: iOS ferma ogni app circa mezzo minuto dopo che ne esci. Lascia Trackhop aperto: può tenere acceso lo schermo per te,
   nero e con la luminosità al minimo. Meglio in carica: sotto il 20% di batteria lascia che lo schermo si spenga.
 

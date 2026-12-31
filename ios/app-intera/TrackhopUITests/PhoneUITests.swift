@@ -208,12 +208,9 @@ final class PhoneUITests: XCTestCase {
         if XCUIDevice.shared.responds(to: lock) {
             before = number(strip.label); left = Date()
             _ = XCUIDevice.shared.perform(lock)
-            sleep(5)
-            // On iOS 27.2 the button did nothing, and the app stayed on the screen (run 52769534639): that would measure nothing.
-            let locked = app.state != .runningForeground
-            print("PHONE: the lock button locked it: \(locked)")
-            // After some minutes iOS asks on the lock screen whether to go on (iOS 26.6, run 52834040852): nobody answers here, and the log says what it did.
-            if locked { away("locked", seconds: 780) }
+            // Only the picture tells whether it locked: on iOS 27.2 the button did nothing and the app stayed on the screen (run 52769534639), and iOS calls it "in front" when locked too.
+            // iOS asks there whether to go on: with no answer it went on for the 21 minutes measured (iOS 26.6.1, run 52872290023).
+            away("locked", seconds: 180)
             shot("56-locked")
             print("PHONE: locked, the last question came \(Int(server.lastSearch.timeIntervalSince(left))) s after the button")
             XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
