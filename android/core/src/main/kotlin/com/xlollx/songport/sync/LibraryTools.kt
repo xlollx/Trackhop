@@ -352,7 +352,8 @@ object LibraryTools {
     internal suspend fun applyHeld(
         ctx: Env, provider: MusicProvider, playlist: Playlist,
         replace: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>, remove: Boolean, putIn: Boolean,
-        back: List<Pair<UnplayableEntry, Track>> = emptyList(), offered: Map<String, String> = emptyMap(), onProgress: (Progress) -> Unit = {},
+        back: List<Pair<UnplayableEntry, Track>> = emptyList(), offered: Map<String, String> = emptyMap(),
+        tool: String = "", onProgress: (Progress) -> Unit = {},
     ): UnplayableResult {
         val total = replace.size + back.size + removeOnly.size
         val applied = ArrayList<Pair<UnplayableEntry, Track>>()
@@ -382,7 +383,7 @@ object LibraryTools {
         val left = if (stopped) adds.map { it.first }.drop(applied.size + refused.size) + removeOnly else emptyList()
         // Whatever happens from here, the page closed too, ends with what was done written down.
         val result = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-            finishUnplayable(ctx, provider, playlist, applied, removing, back.mapTo(HashSet()) { it.first }, offered, remove && provider.canRemoveTracks, onProgress).let { r ->
+            finishUnplayable(ctx, provider, playlist, applied, removing, back.mapTo(HashSet()) { it.first }, offered, remove && provider.canRemoveTracks, tool, onProgress).let { r ->
                 r.copy(left = left, refused = refused, why = (why ?: r.why)?.let(::inWords), stopped = stopped || r.stopped)
             }
         }
@@ -402,7 +403,7 @@ object LibraryTools {
     private suspend fun finishUnplayable(
         ctx: Env, provider: MusicProvider, playlist: Playlist,
         applied: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>,
-        back: Set<UnplayableEntry>, offered: Map<String, String>, remove: Boolean, onProgress: (Progress) -> Unit,
+        back: Set<UnplayableEntry>, offered: Map<String, String>, remove: Boolean, tool: String, onProgress: (Progress) -> Unit,
     ): UnplayableResult {
         val (came, swapped) = applied.partition { it.first in back }
         val dead = swapped.map { it.first } + removeOnly
@@ -453,9 +454,9 @@ object LibraryTools {
             val added = listed.lastOrNull { it.id == idOf(new) }?.also { listed -= it } ?: new
             UnplayableSwap(entry.track, added, entry.index, stays = entry in back || entry.track.id in stay, cameBack = entry in back)
         } + gone.map { UnplayableSwap(it.track, null, it.index) }).map { it.copy(noted = SongSwaps.notedGone(ctx, provider.id, playlist.id, it.removed.id)) }
-        val fix = UnplayableFix(provider.id, playlist.id, playlist.name, fixTime(ctx, provider.id, playlist.id), swaps)
+        val fix = UnplayableFix(provider.id, playlist.id, playlist.name, fixTime(ctx, provider.id, playlist.id, tool), swaps, tool)
         keepFix(ctx, fix)
-        ctx.log("unplayable", "${provider.displayName} / ${playlist.name}: ${applied.size} replaced, ${gone.size} removed" +
+        ctx.log(tool.ifEmpty { "unplayable" }, "${provider.displayName} / ${playlist.name}: ${applied.size} replaced, ${gone.size} removed" +
             if (why != null) ", ${stays.size} still there: ${why.message?.take(160)}" else "")
         // Put right: the playlists' news has nothing more to say of it, unless another copy is still there.
         for (s in swaps) {
@@ -491,7 +492,7 @@ object LibraryTools {
         return ids.intersect(listed.toSet())
     }
 
-    private fun keepFix(ctx: Env, fix: UnplayableFix) { fixes(ctx)[fixKey(fix.provider, fix.playlistId)] = com.xlollx.songport.net.json.encodeToString(fix) }
+    private fun keepFix(ctx: Env, fix: UnplayableFix) { fixes(ctx)[fixKey(fix.provider, fix.playlistId, fix.tool)] = com.xlollx.songport.net.json.encodeToString(fix) }
 
     /** [listing]: the playlist as read before the moves, empty when it was not read; [order]: as it is after them. */
     private class Placed(val done: Boolean, val listing: List<Track> = emptyList(), val order: List<Track> = listing)
@@ -567,9 +568,9 @@ object LibraryTools {
         return lost.mapNotNull { a -> last.firstOrNull { PlaysAgain.sureSame(a, it) }?.let { last -= it; a.id to it.id } }.toMap()
     }
 
-    /** The last fix made in this playlist, if it is still there to undo. */
-    fun lastUnplayableFix(ctx: Env, provider: MusicProvider, playlistId: String): UnplayableFix? =
-        fixes(ctx)[fixKey(provider.id, playlistId)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<UnplayableFix>(it) }.getOrNull() }
+    /** The last fix made in this playlist, if it is still there to undo; each [tool] has its own ([UnplayableFix.tool]). */
+    fun lastUnplayableFix(ctx: Env, provider: MusicProvider, playlistId: String, tool: String = ""): UnplayableFix? =
+        fixes(ctx)[fixKey(provider.id, playlistId, tool)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<UnplayableFix>(it) }.getOrNull() }
 
     /** [fixes], one for each playlist, were asked with one press: undone with one too ([lastFixes]). */
     fun oneFix(ctx: Env, fixes: List<UnplayableFix>) {
@@ -586,10 +587,10 @@ object LibraryTools {
     /** For the tests. */
     internal var fixClock: () -> Long = System::currentTimeMillis
     /** When a fix is made: after every one made on that service before, whatever the clock says, as [lastFixes] and the undo tell them apart by it. */
-    private fun fixTime(ctx: Env, providerId: String, playlistId: String): Long = synchronized(toolLocks) {
+    private fun fixTime(ctx: Env, providerId: String, playlistId: String, tool: String): Long = synchronized(toolLocks) {
         val all = fixes(ctx)
         // Of a version that did not count them, the playlist's own.
-        val own = all[fixKey(providerId, playlistId)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<UnplayableFix>(it).at }.getOrNull() } ?: 0
+        val own = all[fixKey(providerId, playlistId, tool)]?.let { runCatching { com.xlollx.songport.net.json.decodeFromString<UnplayableFix>(it).at }.getOrNull() } ?: 0
         maxOf(fixClock(), own + 1, (all["at:$providerId"]?.toLongOrNull() ?: 0) + 1).also { all["at:$providerId"] = "$it" }
     }
     private fun lastKey(providerId: String) = "last:$providerId"
@@ -604,10 +605,10 @@ object LibraryTools {
      */
     suspend fun undoUnplayable(ctx: Env, provider: MusicProvider, fix: UnplayableFix, onProgress: (Progress) -> Unit = {}): UnplayableUndone =
         writing(ctx, provider, fix.playlistId, onProgress) {
-            val key = fixKey(provider.id, fix.playlistId)
+            val key = fixKey(provider.id, fix.playlistId, fix.tool)
             // Undone while this one waited; what an undo stopped half way left is what there is to undo.
             if (fixes(ctx)[key]?.isEmpty() == true) return@writing UnplayableUndone(0)
-            undoHeld(ctx, provider, lastUnplayableFix(ctx, provider, fix.playlistId)?.takeIf { it.at == fix.at } ?: fix, onProgress)
+            undoHeld(ctx, provider, lastUnplayableFix(ctx, provider, fix.playlistId, fix.tool)?.takeIf { it.at == fix.at } ?: fix, onProgress)
         }
 
     private suspend fun undoHeld(ctx: Env, provider: MusicProvider, fix: UnplayableFix, onProgress: (Progress) -> Unit): UnplayableUndone {
@@ -668,7 +669,7 @@ object LibraryTools {
         }
         fix.swaps.forEach { s -> s.added?.let { SongSwaps.byTrackhop(ctx, provider.id, fix.playlistId, it, s.removed) } }
         // A later fix keeps its own way back.
-        if (lastUnplayableFix(ctx, provider, fix.playlistId)?.let { it.at != fix.at } != true) fixes(ctx)[fixKey(provider.id, fix.playlistId)] = ""
+        if (lastUnplayableFix(ctx, provider, fix.playlistId, fix.tool)?.let { it.at != fix.at } != true) fixes(ctx)[fixKey(provider.id, fix.playlistId, fix.tool)] = ""
         // The songs are back as they were, and so is what the news said of them.
         fix.swaps.forEach { s ->
             s.added?.let { PutIn.takenOut(ctx, provider.id, s.removed.id, it.id) }
@@ -701,8 +702,53 @@ object LibraryTools {
         }
     }
 
+    /**
+     * Every entry of [playlist] with one of [ids] taken out, for another [tool]: read again first, so that a playlist
+     * changed since is not gone by. Kept for [undoUnplayable] under the tool's own name. Null: none of them is there any more.
+     */
+    internal suspend fun takeOut(ctx: Env, provider: MusicProvider, playlist: Playlist, ids: Set<String>, tool: String, onProgress: (Progress) -> Unit = {}): UnplayableResult? {
+        if (!provider.canRemoveTracks) throw ProviderException(ctx.text("error_no_removals", provider.displayName))
+        return writing(ctx, provider, playlist.id, onProgress) {
+            val entries = withContext(MusicProvider.FreshRead) { provider.tracks(ctx, playlist.id) }
+                .mapIndexedNotNull { i, t -> if (t.id in ids) UnplayableEntry(t, i) else null }
+            if (entries.isEmpty()) null else applyHeld(ctx, provider, playlist, emptyList(), entries, remove = true, putIn = false, tool = tool, onProgress = onProgress)
+        }
+    }
+
+    /** [tracks] added to [playlist], those it has already left as they are: what went in, and the ids that are in it now. */
+    internal suspend fun putInto(ctx: Env, provider: MusicProvider, playlist: Playlist, tracks: List<Track>, onProgress: (Progress) -> Unit = {}): PutInto =
+        writing(ctx, provider, playlist.id, onProgress) {
+            val there = WholeList.toAddTo(ctx, provider, playlist.id)
+            val missing = WholeList.pair(there.listing, tracks).songs
+            val filled = addInOrder(ctx, provider, playlist.id, missing, onProgress, there.listing, there.hidden)
+            wentIn(ctx, provider, playlist.id, tracks, missing, filled.failed, filled.sure)
+        }
+
+    /** [added]: the songs that were not there before; [there]: the ids of all that are now; [failed]: the others, each with why. */
+    internal class PutInto(val added: List<Track>, val there: Set<String>, val failed: List<String>)
+
+    /** After an add of [missing]: with a failure in it, only what the playlist lists now is in; where that is not known, nothing is. */
+    internal suspend fun wentIn(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, missing: List<Track>, failed: List<String>, sure: Boolean): PutInto {
+        val absent = when {
+            !sure -> missing
+            failed.isEmpty() -> notListed(ctx, provider, playlistId, missing)
+            else -> notListed(ctx, provider, playlistId, missing).ifEmpty { missing }
+        }.mapTo(HashSet()) { it.id }
+        return PutInto(missing.filter { it.id !in absent }, tracks.mapNotNullTo(LinkedHashSet()) { t -> t.id.takeIf { it !in absent } }, failed)
+    }
+
+    /** One entry of each of [tracks] taken out of [playlistId] again, for the undo of an add; those no longer there are not looked for. */
+    internal suspend fun takeBack(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit = {}) {
+        if (tracks.isEmpty()) return
+        writing(ctx, provider, playlistId, onProgress) {
+            val left = withContext(MusicProvider.FreshRead) { provider.tracks(ctx, playlistId) }.toMutableList()
+            val out = tracks.mapNotNull { t -> left.lastOrNull { it.id == t.id }?.also { e -> left.removeAt(left.indexOfLast { it === e }) } }
+            if (out.isNotEmpty()) provider.removeTracks(ctx, playlistId, out)
+        }
+    }
+
     private fun fixes(ctx: Env) = ctx.keyValues("unplayable_fixes")
-    private fun fixKey(providerId: String, playlistId: String) = "$providerId|$playlistId"
+    private fun fixKey(providerId: String, playlistId: String, tool: String) = "$providerId|$playlistId" + if (tool.isEmpty()) "" else "|$tool"
 
     data class Created(val playlist: com.xlollx.songport.model.Playlist, val added: Int, val failed: List<String>)
 

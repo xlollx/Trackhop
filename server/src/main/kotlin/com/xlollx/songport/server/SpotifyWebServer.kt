@@ -276,6 +276,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
         year = t.year ?: 0,
         kind = when (t.kind) { "album" -> Track.KIND_ALBUM; "artist" -> Track.KIND_ARTIST; else -> "" },
         available = t.available,
+        artistIds = t.artistIds,
     )
 
     /** A blocking client call off the caller's thread, its failure worded as the app words it. */

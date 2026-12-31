@@ -26,6 +26,6 @@ data class UnplayableEntry(val track: Track, val index: Int, val reason: String 
 @Serializable
 data class UnplayableSwap(val removed: Track, val added: Track? = null, val index: Int = -1, val stays: Boolean = false, val noted: Boolean = false, val cameBack: Boolean = false)
 
-/** What the tool changed in one playlist, kept so it can be undone. */
+/** What the tool changed in one playlist, kept so it can be undone. [tool]: which one, "" for "Unplayable tracks" itself. */
 @Serializable
-data class UnplayableFix(val provider: String, val playlistId: String, val playlistName: String, val at: Long, val swaps: List<UnplayableSwap>)
+data class UnplayableFix(val provider: String, val playlistId: String, val playlistName: String, val at: Long, val swaps: List<UnplayableSwap>, val tool: String = "")
