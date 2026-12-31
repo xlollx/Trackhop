@@ -40,6 +40,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiScan(method, rest, json, error)) return true
     if (apiAiSongs(method, rest, ::body, json, error)) return true
     if (apiCoverage(method, rest, ::body, json, error)) return true
+    if (apiPlaying(method, rest, ::body, json, error)) return true
     if (apiMovedFiles(method, rest, ::body, json, error)) return true
     if (apiTwins(method, rest, ::body, json, error)) return true
     if (apiTrackLink(method, rest, ::body, json, error)) return true

@@ -331,6 +331,9 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         }) { apiTracks(ctx, playlistId) }
     }
 
+    /** Read from the public pages, the profile does not say it: the last play is what there is. */
+    override suspend fun nowPlaying(ctx: Env): List<Playing> = read(ctx, web = { emptyList() }) { super.nowPlaying(ctx) }
+
     private suspend fun apiTracks(ctx: Env, playlistId: String): List<Track> {
         if (playlistId != TOP_MONTH_ID) return super.tracks(ctx, playlistId)
         val user = creds(ctx).userName

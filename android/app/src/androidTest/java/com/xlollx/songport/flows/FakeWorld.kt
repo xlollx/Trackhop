@@ -117,9 +117,12 @@ object FakeWorld {
     /** Somebody's public profile on Deezer: the ids of its playlists, all in [public]. Empty: no profile is there to read. */
     val profile = java.util.concurrent.CopyOnWriteArrayList<String>()
 
+    /** What the personal server says is playing now, and the songs Spotify keeps as played last (null: it keeps none). */
+    @Volatile var playing: List<com.xlollx.songport.providers.Playing> = emptyList()
+    @Volatile var recent: List<Track>? = null
     fun reset() {
         profile.clear()
-        plays = emptyList(); extra.clear(); library = null; visible.clear(); offers = emptyMap()
+        plays = emptyList(); playing = emptyList(); recent = null; extra.clear(); library = null; visible.clear(); offers = emptyMap()
         folders.clear(); madeIn.clear(); com.xlollx.songport.ui.FolderShelf.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false; files = null
@@ -173,7 +176,7 @@ object FakeWorld {
     val deezer = FakeProvider("deezer", "Deezer", 0xFFA238FF, "provider_note_deezer", detectsUnplayable = true, canReorder = true)
     val ytm = FakeProvider("ytm", "YouTube Music", 0xFFFF0000, "provider_note_ytm", route = MusicProvider.Route.EASY, podcasts = true)
     val youtube = FakeProvider("youtube", "YouTube Music", 0xFFFF0000, "provider_note_youtube", route = MusicProvider.Route.OFFICIAL)
-    val jellyfin = FakeProvider("jellyfin", "Jellyfin", 0xFF00A4DC, "provider_note_jellyfin")
+    val jellyfin: FakeProvider = FakeServer()
     val soundcloud = FakeProvider("soundcloud", "SoundCloud", 0xFFFF5500, "provider_note_soundcloud", linkOnly = true)
 
     /**
@@ -192,8 +195,13 @@ object FakeWorld {
     }
 }
 
+/** The fake personal server, which says what is playing ([FakeWorld.playing]). */
+private class FakeServer : FakeProvider("jellyfin", "Jellyfin", 0xFF00A4DC, "provider_note_jellyfin"), com.xlollx.songport.providers.NowPlaying {
+    override suspend fun nowPlaying(ctx: Env) = FakeWorld.playing
+}
+
 /** One fake service (or a numbered extra account of one, [slot]). */
-class FakeProvider(
+open class FakeProvider(
     override val serviceId: String,
     override val displayName: String,
     override val brandColor: Long,
@@ -209,6 +217,7 @@ class FakeProvider(
     private val covers: Boolean = false,
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
+    override val supportsRecent: Boolean get() = serviceId == "spotify" && FakeWorld.recent != null
     override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
     override val canStartScan: Boolean get() = FakeWorld.scans && serviceId == "jellyfin"
     override val likesArePlaylist: Boolean get() = serviceId == "deezer" && FakeWorld.likesList != null
@@ -285,6 +294,7 @@ class FakeProvider(
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = find(playlistId).let { Playlist(it.id, it.name, it.tracks.size, it.owned) }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+        if (playlistId == MusicProvider.RECENT_ID) return FakeWorld.recent.orEmpty()
         FakeWorld.hold?.let { h ->
             FakeWorld.heldReads.incrementAndGet()
             try { h.await() } finally { FakeWorld.heldReads.decrementAndGet() }

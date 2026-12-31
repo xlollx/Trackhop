@@ -28,7 +28,7 @@ class ToolsIndexTest {
         "/tools/hopback", "/tools/poster", "/tools/alerts", "/tools/releases", "/tools/roast", "/tools/ai",
         "/tools/records", "/tools/myrecords", "/tools/concerts", "/tools/venues", "/tools/diary", "/tools/setlists",
         "/tools/lifetime", "/tools/stats", "/tools/telegram", "/tools/statistics", "/tools/compat", "/tools/overlap", "/tools/listened",
-        "/tools/scan", "/tools/twins", "/tools/dedupe", "/tools/unplayable", "/tools/aisongs", "/tools/coverage", "/tools/moved", "/tools/mbtags", "/tools/vanished", "/tools/matches", "/tools/nolyrics", "/tools/lyrics",
+        "/tools/scan", "/tools/twins", "/tools/dedupe", "/tools/unplayable", "/tools/aisongs", "/tools/coverage", "/tools/playing", "/tools/moved", "/tools/mbtags", "/tools/vanished", "/tools/matches", "/tools/nolyrics", "/tools/lyrics",
         "/tools/backup", "/tools/timemachine", "/tools/api", "/tools/devicelogs",
     )
 
@@ -143,7 +143,7 @@ class ToolsIndexTest {
         assertEquals(listOf("Manage playlists and library", "Repeats across playlists", "Export a playlist", "New playlist from…", "Remove duplicates", "Duplicate playlists", "Unplayable tracks", "AI-made songs", "How much of my music is there?", "After tidying your files", "MusicBrainz tags", "Synced lyrics"), names("service"))
         assertFalse("no logo on a row", Regex("""<span class="td">[^<]*</span><span""").containsMatchIn(page))
         assertTrue("what holds for every service comes after", page.indexOf("id=\"tgl-service\"") < page.indexOf("""<h2 class="tpart">All services</h2>""") && page.indexOf("""<h2 class="tpart">""") < page.indexOf("id=\"tgl-music\""))
-        assertEquals(listOf("Where is this song?", "Trackhop in numbers", "Missing on my server", "Export the songs not found", "Mark as listened", "Statistics", "Lyrics"), names("music"))
+        assertEquals(listOf("Where is this song?", "Add the song that is playing", "Trackhop in numbers", "Missing on my server", "Export the songs not found", "Mark as listened", "Statistics", "Lyrics"), names("music"))
         assertEquals(listOf("Transfer many playlists", "Playlists by rules", "Telegram chat", "File playlists", "Songs from a text", "Playlists for NewPipe", "Saved matches", "Add a song from a link"), names("move"))
         assertEquals(listOf("Playlist generator", "Shared playlists"), names("create"))
         assertEquals(listOf("Backup &amp; restore", "Playlist time machine", "News about your playlists"), names("safety"))

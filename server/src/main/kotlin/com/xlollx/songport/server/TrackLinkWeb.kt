@@ -43,10 +43,11 @@ internal object TrackLink {
         return TrackLookup.describe(ref, link)
     }
 
-    /** A song by its name alone ("Artist - Title"), from a service whose songs have no public link: looked for on [dst]. */
-    suspend fun named(env: Env, song: String, dst: MusicProvider): Found {
+    /** A song by its name alone ("Artist - Title"), from a service whose songs have no public link: looked for on [dst]. [own]: its id there, when [dst] is where it comes from. */
+    suspend fun named(env: Env, song: String, dst: MusicProvider, own: String = ""): Found {
         val t = Track(id = "", title = song.substringAfter(" - "), artists = listOfNotNull(song.substringBefore(" - ", "").takeIf { it.isNotBlank() }))
-        return Found(t, null, scored(env, t, dst))
+        // Not every service gives a song by its id (the home servers don't): it is that one all the same.
+        return Found(t, if (own.isEmpty()) null else attempt { dst.track(env, own) } ?: t.copy(id = own), scored(env, t, dst))
     }
 
     private suspend fun scored(env: Env, source: Track, dst: MusicProvider): List<Pair<Track, Double>> =
@@ -62,15 +63,18 @@ internal object TrackLink {
     }
 }
 
-private fun Web.linkTargets() = Providers.connectors().filter { it.canWrite && !it.linkOnly && (!it.requiresAuth || it.isConnected(env)) }
+internal fun Web.linkTargets() = Providers.connectors().mapNotNull { Providers.byId(it.id) }.filter { it.canWrite && !it.linkOnly && (!it.requiresAuth || it.isConnected(env)) }
 
 private fun Web.ownPlaylists(p: MusicProvider) = runBlocking { p.libraryEntries(env, true) + p.playlists(env).filter { it.ownedByMe } }
 
 internal fun Web.addLinkPage(r: Web.Req) {
-    val title = tx("web_add_a_song_from_a_link")
+    // From the page of the song that is playing: its name on top, what was found first, and back there when it is added.
+    val playing = (if (r.method == "POST") r.form["from"] else r.query["from"]) == "playing"
+    val title = tx(if (playing) "play_title" else "web_add_a_song_from_a_link")
+    val back = if (playing) PLAYING_PATH else "/tools/addlink"
     val targets = linkTargets()
     if (r.method == "POST") {
-        val p = targets.firstOrNull { it.id == r.form["service"] } ?: return redirect(r.ex, "/tools/addlink?err=${q(tx("web_pick_a_service"))}")
+        val p = targets.firstOrNull { it.id == r.form["service"] } ?: return redirect(r.ex, "$back?err=${q(tx("web_pick_a_service"))}")
         val playlist = r.form["playlist"].orEmpty()
         val chosen = r.form["track"].orEmpty()
         val result = runCatching {
@@ -78,10 +82,12 @@ internal fun Web.addLinkPage(r: Web.Req) {
                 val pl = ownPlaylists(p).firstOrNull { it.id == playlist } ?: throw IllegalArgumentException(tx("web_pick_one_of_your_playlists"))
                 val t = ApiPlaylists.find(env, p, buildJsonObject { put("id", chosen) }) ?: throw IllegalArgumentException(tx("web_pick_the_song"))
                 p.addTracks(env, pl.id, listOf(t))
-                tx("web_added_to_2", t.artistLine, t.title, pl.name)
+                // A service that gives no song by its id leaves only the id: then the name the page showed.
+                val named = r.form["name-$chosen"]?.takeIf { t.title == t.id }
+                tx("web_added_to_2", named?.substringBefore(" – ") ?: t.artistLine, named?.substringAfter(" – ") ?: t.title, pl.name)
             }
         }
-        return redirect(r.ex, "/tools/addlink?" + result.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
+        return redirect(r.ex, "$back?" + result.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     }
     val body = StringBuilder(notice(r))
     val link = r.query["link"].orEmpty().trim()
@@ -89,16 +95,19 @@ internal fun Web.addLinkPage(r: Web.Req) {
     val song = r.query["song"].orEmpty().trim().take(300)
     val p = targets.firstOrNull { it.id == r.query["service"] }
     val opts = targets.joinToString("") { """<option value="${h(it.id)}"${if (it === p) " selected" else ""}>${h(it.label(env))}</option>""" }
-    body.append("""<p class="muted">${th("web_a_songs_link_from_any_music")}</p>""")
+    fun show() = send(r.ex, 200, page(title, body.toString(), back = if (playing) PLAYING_PATH else null))
+    if (!playing) body.append("""<p class="muted">${th("web_a_songs_link_from_any_music")}</p>""")
     if (targets.isEmpty()) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
-        return send(r.ex, 200, page(title, body.toString()))
+        return show()
     }
-    body.append("""<form method="get" action="/tools/addlink" class="card">${if (song.isEmpty()) """<label for="al">${th("card_source_link")}</label><input type="url" id="al" name="link" value="${h(link)}" placeholder="https://open.spotify.com/track/…" required>""" else """<label for="al">${th("web_song")}</label><input type="text" id="al" name="song" value="${h(song)}" required>"""}<label>${th("bulk_on")}</label><select name="service">$opts</select><p><button>${th("web_find_it")}</button></p></form>""")
+    val form = """<form method="get" action="/tools/addlink" class="card">${if (playing) """<input type="hidden" name="from" value="playing">""" else ""}${if (song.isEmpty()) """<label for="al">${th("card_source_link")}</label><input type="url" id="al" name="link" value="${h(link)}" placeholder="https://open.spotify.com/track/…" required>""" else """<label for="al">${th("web_song")}</label><input type="text" id="al" name="song" value="${h(song)}" required>"""}<label>${th("bulk_on")}</label><select name="service">$opts</select><p><button${if (playing) " class=\"secondary\"" else ""}>${th("web_find_it")}</button></p></form>"""
+    if (!playing) body.append(form)
     if ((link.isNotEmpty() || song.isNotEmpty()) && p != null) {
-        val found = runCatching { runBlocking { if (song.isNotEmpty()) TrackLink.named(env, song, p) else TrackLink.find(env, link, p) } }.getOrElse { e ->
+        val found = runCatching { runBlocking { if (song.isNotEmpty()) TrackLink.named(env, song, p, r.query["track"].orEmpty()) else TrackLink.find(env, link, p) } }.getOrElse { e ->
             body.append("""<div class="card err">${h(e.message)}</div>""")
-            return send(r.ex, 200, page(title, body.toString()))
+            if (playing) body.append(form)
+            return show()
         }
         val src = found.source
         body.append("""<div class="card"><p>${if (src != null && src.title.isNotBlank()) "<b>${h(src.artistLine)} – ${h(src.title)}</b>" else th("web_the_links_song_could_not_be")}</p>""")
@@ -106,15 +115,16 @@ internal fun Web.addLinkPage(r: Web.Req) {
         if (choices.isEmpty()) body.append("""<p class="muted">${th("web_not_found_on", h(p.label(env)))}</p></div>""")
         else {
             val lists = runCatching { ownPlaylists(p) }.getOrDefault(emptyList())
-            body.append("""<form method="post" action="/tools/addlink"><input type="hidden" name="service" value="${h(p.id)}"><label>${th("saved_matches_on", h(p.label(env)))}</label>""")
+            body.append("""<form method="post" action="/tools/addlink"><input type="hidden" name="service" value="${h(p.id)}">${if (playing) """<input type="hidden" name="from" value="playing">""" else ""}<label>${th("saved_matches_on", h(p.label(env)))}</label>""")
             choices.forEachIndexed { i, (t, s) ->
-                body.append("""<label class="check"><input type="radio" name="track" value="${h(t.id)}"${if (i == 0) " checked" else ""}> ${h(t.artistLine)} – ${h(t.title)}${t.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} <span class="muted">· ${Math.round(s * 100)}%</span></label>""")
+                body.append("""<label class="check"><input type="radio" name="track" value="${h(t.id)}"${if (i == 0) " checked" else ""}> ${h(t.artistLine)} – ${h(t.title)}${t.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} <span class="muted">· ${Math.round(s * 100)}%</span></label><input type="hidden" name="${h("name-${t.id}")}" value="${h("${t.artistLine} – ${t.title}")}">""")
             }
             val plOpts = lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
             body.append("""<label>${th("web_into")}</label><select name="playlist" data-find required>$plOpts</select><p><button>${th("radio_add")}</button></p></form></div>""")
         }
     }
-    send(r.ex, 200, page(title, body.toString()))
+    if (playing) body.append(form)
+    show()
 }
 
 /** POST /tracks/link: the song a link is about on a service, and, with a playlist, added there. */

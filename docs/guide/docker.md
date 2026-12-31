@@ -1507,6 +1507,8 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/services/{service}/coverage/{to}` | One of them whole: `missingSongs`, `doubts` and `byPlaylist`. |
 | `POST /api/v1/services/{service}/coverage` | Look now: `{"to", "playlist"?}`, a background `task`; nothing is written on either service. One that was stopped goes on where it was, unless `{"again": true}`. |
 | `POST /api/v1/services/{service}/coverage/stop` | Stop that look; what was found is kept. |
+| `GET /api/v1/playing` | [The song playing now](add-playing-song), as the connected accounts say: `playing`, each with its `service` and `song`; with nothing playing, `last`. `notRead`: the accounts that did not answer. |
+| `POST /api/v1/playing/add` | It goes into one of your playlists: `{"service", "playlist"}`, when that service has it for sure (`already`: it was there). 409 when nothing is playing (`"last": true` takes the song played last), more than one song is, or it was not found. |
 | `GET /api/v1/services/{service}/moved` | [After tidying your files](moved-files), on a personal server: its dated `copies`, and what the last look found: `result.playlists` with `at`, `songs` (`was`, `now` or null, `sure`; `possible` when more than one file could be it: `now` is the closest), `takenOut`, `gone`, `undoneBy`. |
 | `POST /api/v1/services/{service}/moved` | Look now for the songs the lists lost with the files: a background `task`; it only reads. `{"asOf"?}`: by the lists of that day (`copies[].at`). |
 | `POST /api/v1/services/{service}/moved/stop` | Stop that look. |

@@ -182,6 +182,13 @@ internal class CliParity(private val c: CliCommands) {
                     "now: only the songs they have at that moment; all: every song stays, and the new ones go at the end."),
             Cli.Cmd("scan", "Services and playlists", listOf("scan <service>"), "a service's whole library: songs in several of your playlists, liked songs in none",
                 "Read only. It reads every playlist once (on YouTube, as much quota as a full backup)."),
+            Cli.Cmd("playing", "Services and playlists", listOf(
+                "playing",
+                "playing add <service> <playlist>|liked [--last]",
+            ), "the song playing now, as your accounts say, and into one of your playlists",
+                "Last.fm, Libre.fm, ListenBrainz, Subsonic servers (Navidrome), Jellyfin, Emby and Plex say what is playing; with nothing playing, the song played last is shown.\n" +
+                    "add: into a playlist of any connected service, when the song is found there for sure. --last: with nothing playing, the song played last.",
+                listOf("add")),
             Cli.Cmd("coverage", "Services and playlists", listOf(
                 "coverage <service> <other service> [--playlist PLAYLIST] [--again]",
                 "coverage show <service> [<other service>]",
@@ -280,7 +287,7 @@ internal class CliParity(private val c: CliCommands) {
         )
 
         val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "folder", "ntfy", "new", "placing", "look", "seen", "song", "as-of") + CliProfiles.valued
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "here", "again", "pause", "restore", "folders", "updates", "no-updates", "sent", "by-name", "nearest") + CliProfiles.flags
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "here", "again", "last", "pause", "restore", "folders", "updates", "no-updates", "sent", "by-name", "nearest") + CliProfiles.flags
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -329,6 +336,7 @@ internal class CliParity(private val c: CliCommands) {
         "ai-songs" -> aiSongs(p, o)
         "moved" -> moved(p, o)
         "coverage" -> coverage(p, o)
+        "playing" -> playing(p, o)
         "twins" -> twins(p, o)
         "add-link" -> addLink(p)
         "open-link" -> openLink(p, o)
@@ -1086,6 +1094,27 @@ internal class CliParity(private val c: CliCommands) {
         out.println("Liked, in no playlist: ${liked.size}")
         liked.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") }
         (r["notRead"] as? JsonArray).orEmpty().takeIf { it.isNotEmpty() }?.let { out.println("Not read: ${it.joinToString(", ") { e -> e.str().orEmpty() }}") }
+        return 0
+    }
+
+    // ------------------------------------------------------------------ the song that is playing
+
+    private fun playing(p: List<String>, o: Cli.Opts): Int {
+        fun song(j: JsonObject) = "${j.s("artist")} - ${j.s("title")}"
+        if (p.isEmpty()) {
+            val r = api.get("playing").jsonObject
+            if (c.asJson) return print(r).let { 0 }
+            r.list("playing").forEach { out.println("Playing now: ${song(it["song"] as JsonObject)}  (${it.s("service")}${it["listener"]?.str()?.let { w -> ", $w" } ?: ""})") }
+            r.list("last").forEach { out.println("Nothing is playing. Played last: ${song(it["song"] as JsonObject)}  (${it.s("service")}${it.l("at").takeIf { at -> at > 0 }?.let { at -> ", ${date(at)}" } ?: ""})") }
+            if (r.list("playing").isEmpty() && r.list("last").isEmpty()) out.println(if (r.n("accounts") == 0) "None of your connected accounts can say what is playing." else "Nothing is playing, as far as your accounts say.")
+            r.list("notRead").forEach { out.println("No answer from ${it.s("service")}: ${it.s("why")}") }
+            return 0
+        }
+        if (p[0] != "add" || p.size < 3) throw Cli.Failure(2, "usage: trackhop playing | playing add <service> <playlist> [--last]")
+        val s = c.service(p[1]).s("id")
+        val r = api.post("playing/add", buildJsonObject { put("service", s); put("playlist", p.drop(2).joinToString(" ").let { if (it == "liked") it else c.playlist(s, it).s("id") }); if (o.has("last")) put("last", true) }).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        out.println(if (r.b("added")) "Added to ${r.s("playlist")}: ${song(r["song"] as JsonObject)}" else "Already in ${r.s("playlist")}: ${song(r["song"] as JsonObject)}")
         return 0
     }
 

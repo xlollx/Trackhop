@@ -352,6 +352,7 @@ class KeptDataTest {
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
         "play_history" to DEVICE, // the day a server was last asked in vain for its play counts
         "crash_log" to DEVICE, "host_log" to DEVICE,
+        "tiles" to DEVICE, // whether Trackhop's tile is in this phone's panel, as Android says
         "late_runs" to DEVICE, // how late this phone started the scheduled syncs, and "Not now"
         "phone" to DEVICE, // the iPhone app's own: what a long sync does with the screen
         "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more

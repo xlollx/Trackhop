@@ -58,6 +58,7 @@ How it works, in short:
 - [Playlists by rules](https://trackhop.org/guide/playlists-by-rules) and [five ready-made ones](https://trackhop.org/guide/playlists-that-make-themselves)
 - [AI-made songs](https://trackhop.org/guide/ai-made-songs): how many of your songs are by artists on a public list of AI-made music
 - [How much of my music is there?](https://trackhop.org/guide/how-much-of-my-music): the share of one service's songs that another one has, and the missing ones, before you switch
+- [Add the song that is playing](https://trackhop.org/guide/add-playing-song): what the connected accounts say is playing, into a playlist of any service, from a tile, a page or the API
 - [After tidying your files](https://trackhop.org/guide/moved-files): put back the songs a personal server's playlists and favourites lost when its files were renamed, moved or converted
 - [Playlist time machine](https://trackhop.org/guide/playlist-time-machine): how a playlist was at earlier dates
 - [Where is this song?](https://trackhop.org/guide/where-is-this-song): in which playlists it is, on every service

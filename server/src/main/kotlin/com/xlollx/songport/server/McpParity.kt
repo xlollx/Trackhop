@@ -46,6 +46,11 @@ internal object McpParity {
             listOf(SERVICE, PLAYLIST.copy(required = false), Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
             Mcp.Call("ai-songs", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
         },
+        Mcp.Tool("what_is_playing", "What is playing now", "The song the user is listening to now, as their connected accounts say (Last.fm, Libre.fm, ListenBrainz, or their own Subsonic, Jellyfin, Emby or Plex server); with nothing playing, the song played last.", emptyList(), readOnly = true) { _ -> Mcp.Call("playing", emptyList()) },
+        Mcp.Tool("add_playing_song", "Add the song that is playing to a playlist", "Adds the song playing now to one of the user's playlists on any connected service, when it is found there for sure. With nothing playing it says which song was last: add that one (last: true) only if the user says so.",
+            listOf(SERVICE, PLAYLIST, Mcp.Param("last", "boolean", "true: with nothing playing, the song played last.", required = false)), readOnly = false) { a ->
+            Mcp.Call("playing", listOf("add", a.need("service"), a.need("playlist")), flags = setOfNotNull("last".takeIf { a.opt("last") == "true" }))
+        },
         Mcp.Tool("how_much_of_my_music_is_there", "How much of my music another service has", "Before the user moves: looks for the songs of one connected service's playlists and liked songs on another connected one and says the share found, how many are in doubt and which are missing. An estimate as of today: say so. Read only on both services; it can take long with a large library, and one that was stopped goes on where it was.",
             listOf(SERVICE, Mcp.Param("other", "string", "The service to look on."), Mcp.Param("playlist", "string", "Only this playlist, by name or id.", required = false), Mcp.Param("last", "boolean", "true: only the last look's result, nothing is asked of the services.", required = false)), readOnly = true) { a ->
             Mcp.Call("coverage", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service"), a.need("other")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())

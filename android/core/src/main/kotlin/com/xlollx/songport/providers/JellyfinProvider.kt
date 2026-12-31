@@ -24,7 +24,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
 /** Jellyfin (https://api.jellyfin.org): server personale, nessuna registrazione, nessuna quota. */
-open class JellyfinProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts {
+open class JellyfinProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, NowPlaying {
     override val serviceId = SERVICE
     override val displayName = "Jellyfin"
     override val routeNoteName: String? get() = "route_note_server"
@@ -235,6 +235,13 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     /** The search page of the server's own web client, where the user finds the track and copies its link. */
     override fun webSearchUrl(ctx: Env, query: String): String? =
         ctx.tokens.get(id)?.extra?.get("url")?.let { searchUrl(it, query) }
+
+    /** The sessions of the user's own players: the server's administrator is told everybody's. */
+    override suspend fun nowPlaying(ctx: Env): List<Playing> {
+        fun plain(id: String?) = id.orEmpty().replace("-", "").lowercase()
+        return api(ctx, "GET", "/Sessions").arr.filter { plain(it["UserId"].str) == plain(uid(ctx)) && it["NowPlayingItem"]["Type"].str == "Audio" }
+            .mapNotNull { s -> toTrack(s["NowPlayingItem"])?.let { Playing(it) } }
+    }
 
     private fun toTrack(i: JsonElement?): Track? {
         val id = i["Id"].str ?: return null

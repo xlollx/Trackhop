@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import androidx.lifecycle.withResumed
 import com.xlollx.songport.providers.*
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.ManageSearch
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Archive
@@ -138,6 +140,8 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     RULES(Icons.Filled.FilterList, R.string.rules_label, R.string.rules_line, false),
     CHAT(Icons.AutoMirrored.Filled.Chat, R.string.chat_label, R.string.chat_line, false),
     FINDER(Icons.Filled.Search, R.string.finder_label, R.string.finder_line, false),
+    /** What the connected accounts say is playing ([com.xlollx.songport.sync.PlayingNow]); the quick settings tile opens it too. */
+    PLAYING(Icons.AutoMirrored.Filled.QueueMusic, R.string.play_title, R.string.play_row, false),
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
     AISONGS(Icons.Filled.SmartToy, R.string.ai_songs_title, R.string.ai_songs_row, true),
@@ -240,6 +244,15 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
         SongsInTextKept.request.value = false
         open = Tool.TEXT
     }
+    // "Add this song", from its quick settings tile. Taken by the screen that is on top: one being closed for the new one left it with nothing.
+    val playingAsked by PlayingKept.request.collectAsState()
+    val screen = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(playingAsked) {
+        if (playingAsked) screen.withResumed {
+            PlayingKept.request.value = false
+            open = Tool.PLAYING
+        }
+    }
     val hasOneOffs = storeData.jobs.any { it.oneOff }
     val hasServerSync = storeData.syncs.any { com.xlollx.songport.sync.Wanted.isServer(it.target.provider) }
     val serverOn = remember { com.xlollx.songport.sync.ServerLink.isOn(ctx) }
@@ -333,6 +346,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.NEWS -> PlaylistNoticesPage(local) { e -> Providers.byId(e.provider)?.let { onReplaceGone(it, e.playlistId) } }
                         Tool.RULES -> RulesPage(local, onNewSync, openRecipe?.ifEmpty { null }, onRecipeOpened)
                         Tool.FINDER -> SongFinderPage(local, openFinder, onFinderOpened)
+                        Tool.PLAYING -> PlayingPage(local, onGoToAccounts)
                         Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.AISONGS -> provider?.let { AiSongsPage(it, local) }
@@ -407,6 +421,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
         PartTitle(stringResource(R.string.saved_matches_all_services))
         PrefSection(stringResource(R.string.tools_section_music), accent = JobColor.BLUE, description = stringResource(R.string.tools_section_music_desc)) {
             ToolRow(Tool.FINDER, provider) { open = Tool.FINDER }
+            ToolRow(Tool.PLAYING, provider) { open = Tool.PLAYING }
             ToolRow(Tool.STATS, provider) { onStats() }
             // Only for who syncs to a server of their own (Navidrome, Jellyfin, Plex…): the songs it still lacks.
             if (hasServerSync) ToolRow(Tool.WANTED, provider) { wantedSync = null; wantedWhere = false; open = Tool.WANTED }

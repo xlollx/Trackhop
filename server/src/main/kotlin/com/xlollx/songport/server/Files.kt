@@ -314,6 +314,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "where" -> songFinderPage(r)
         "scan" -> scanPage(r)
         "coverage" -> coveragePage(r)
+        "playing" -> playingPage(r)
         "moved" -> movedFilesPage(r)
         "aisongs" -> if (rest.getOrNull(1) == "report") aiSongsReportTo(r) else aiSongsPage(r)
         "twins" -> twinsPage(r)

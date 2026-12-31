@@ -203,6 +203,18 @@
             </intent-filter>
         </service>
 
+        <!-- Quick Settings tile "Add this song": opens the page that adds the song that is playing. It needs no permission of its own. -->
+        <service
+            android:name=".widget.AddPlayingTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_add_song"
+            android:label="@string/play_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- Pausa / riprendi / interrompi dalla notifica di avanzamento. -->
         <!-- Commands from automation apps (Tasker, MacroDroid…): exported, honoured only while
              automation is on in Settings (off by default). -->
