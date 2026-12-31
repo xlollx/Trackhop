@@ -135,10 +135,11 @@ class MatchViewWebTest {
         assertEquals("/syncs/$deezer/matches", get("/multi/${group.id}/matches").headers().firstValue("Location").get())
         assertEquals("/syncs/$tidal/matches", get("/multi/${group.id}/matches?member=$tidal").headers().firstValue("Location").get())
         val body = get("/syncs/$deezer/matches").body()
-        assertTrue(body, body.contains("Glass Ferry") && body.contains("Night Pier") && body.contains("dz-ferry") && body.contains("not searched yet"))
+        assertTrue(body, body.contains("Glass Ferry") && body.contains("Night Pier") && body.contains("not searched yet"))
+        assertTrue("a song without a name shows its service, as the app does", !Regex(">[^<]*dz-ferry").containsMatchIn(body) && body.contains("main to\"><span class=\"muted\">Deezer<"))
         assertTrue("another group's song is not one of these", !body.contains("dz-other"))
         assertTrue(body.contains("/syncs/$tidal/matches\"") && !body.contains("/syncs/$from/matches"))
         assertTrue("the multi sync's own name", body.contains("Harbour Mix") && !body.contains("Shared playlist"))
-        assertTrue(get("/syncs/$tidal/matches").body().let { it.contains("Glass Ferry") && !it.contains("dz-ferry") })
+        assertTrue(get("/syncs/$tidal/matches").body().let { it.contains("Glass Ferry") && !it.contains("class=\"muted\">Tidal<", ignoreCase = true) })
     }
 }

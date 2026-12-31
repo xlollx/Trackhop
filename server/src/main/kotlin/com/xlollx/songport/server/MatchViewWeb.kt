@@ -125,7 +125,7 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
                 MatchView.State.NOT_FOUND -> th("saved_matches_none_found")
                 MatchView.State.IGNORED -> th("saved_matches_ignored_line")
                 MatchView.State.NOT_SEARCHED -> th("match_view_not_searched")
-                else -> song(row.target, row.target?.id.orEmpty()) { targetPage(job, it) }
+                else -> song(row.target, dst) { targetPage(job, it) }
             }
             val how = when {
                 row.state == MatchView.State.NOT_FOUND -> tx("web_stats_chart_not_found")
