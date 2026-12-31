@@ -49,7 +49,8 @@ made.
 What is in the file is encrypted with the group's key, which only the invite holds: the cloud, and whoever finds
 the link, see scrambled text. The cloud does see that the file is read, and from which internet addresses. One file is
 enough for all your groups. Don't edit, move or delete it: its link would stop working, and you would have to make
-another on the group's page (*Your file*).
+another on the group's page (*Your file*). On an iPhone Trackhop can read such a file, not make one: to start a
+group there, take *Automatic* or a Nextcloud folder.
 
 Who only follows needs nothing more. A friend who should **add songs** makes a file of their own on the
 group's page (*Your file*) and sends you its link; you add it there with *Add a friend's file*, and make them a
