@@ -43,6 +43,32 @@ developer app unless you register your own (the app guides you, and Spotify requ
 it), YouTube's daily quota is shared by everyone using the same key, Apple Music needs a
 developer token and cannot remove tracks that way (the Apple ID sign-in can), Amazon Music has no open API at all.
 
+## Official downloads
+
+Trackhop's official versions are only these: the ones this project publishes or looks after.
+
+- **Android**: [Google Play](https://play.google.com/store/apps/details?id=com.xlollx.songport),
+  [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919), [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) and
+  the APK on [GitHub](https://github.com/xlollx/Trackhop/releases/latest), which
+  [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/xlollx/Trackhop) follows. The
+  plugin [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) is on GitHub only.
+{% if site.data.iphone_alpha.show %}- **iPhone, alpha**: the .ipa file from [our iPhone page](/ios/), installed from a computer or through SideStore as [our guide](iphone-alpha) says.
+{% endif %}- **Windows**: the [Microsoft Store](https://apps.microsoft.com/detail/9PFX74Q2XN9P), the installer and the .zip on
+  [GitHub](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true), winget (`xlollx.Trackhop`),
+  [Chocolatey](https://community.chocolatey.org/packages/trackhop) and [Scoop](https://github.com/xlollx/scoop-bucket).
+- **macOS**: the .dmg on [GitHub](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true) and
+  [Homebrew](https://github.com/xlollx/homebrew-tap).
+- **Linux and Raspberry Pi**: the .deb, .tar.gz and Flatpak file on
+  [GitHub](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true) and the [Snap Store](https://snapcraft.io/trackhop).
+- **Mirrors of the GitHub files**: [itch.io](https://xlollx.itch.io/trackhop) and
+  [SourceForge](https://sourceforge.net/projects/trackhop/).
+- **Docker**: `ghcr.io/xlollx/trackhop` (also under its former name, `ghcr.io/xlollx/songport`) and
+  [Docker Hub](https://hub.docker.com/r/xlollx/trackhop), `xlollx/trackhop`. The same image is in the app stores of
+  [Umbrel, Unraid, CapRover and Dokploy](docker#one-click-installs).
+- **In the cloud, in your own account**: [Azure](docker#on-azure), [Render and Railway](docker#on-render-or-railway).
+
+Trackhop is free software: anyone may build it, change it and share it, a changed version under a name of its own.
+
 ## What's new in 2.6
 
 *In the app and in Desktop and Docker. Every release is on [What's new](../whats-new).*

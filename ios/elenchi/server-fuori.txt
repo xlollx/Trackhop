@@ -1,0 +1,7 @@
+# Files of server/ the iPhone does not take, one a line, and why. What the others ask of them is in ios/server/src/common/Phone.kt.
+Desktop.kt        # the tray, the start with the computer
+DesktopWindow.kt  # Desktop's window (SWT)
+Mp3.kt            # MP3 read by a Java library: iOS has its own reader
+MultiUser.kt      # several people on one server, each in a class loader of their own: a phone has one owner
+BrowserAgent.kt   # the browser that Trackhop for Docker drives, in a container of its own
+Rfb.kt            # the picture of that browser's screen

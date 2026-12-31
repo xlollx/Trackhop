@@ -28,14 +28,17 @@ and [SongShift](songshift-android#songshift-facts)). Check there for the current
 ## Which one when
 
 - **A one-off move from a browser, nothing to install**: Soundiiz or TuneMyMusic.
-- **On an iPhone only**: SongShift is made for it; Trackhop has no App Store app (its
-  [server page works on iPhone](iphone)).
+- **On an iPhone only**: SongShift is made for it; {% if site.data.iphone_alpha.show %}Trackhop has an [alpha to try](iphone-alpha), not in the App
+  Store, and its [server page works on iPhone](iphone).{% else %}Trackhop has no App Store app (its
+  [server page works on iPhone](iphone)).{% endif %}
 - **Two services for good, kept identical by themselves**: Trackhop, with scheduled syncs at no
   cost, on your phone, computer or home server.
 - **Your own music server** next to a streaming service: Trackhop connects Navidrome and other
   Subsonic servers, Jellyfin, Emby, Plex, Lyrion and Mopidy.
 - **A free one-off move with an app**, on iPhone too: FreeYourMusic asks for no card to transfer.
 - **Not handing your music accounts to anyone**: Trackhop keeps the logins on your own device.
+
+{% include iphone-alpha.html %}
 
 ## What you can count on with Trackhop {#promises}
 

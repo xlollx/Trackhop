@@ -136,6 +136,8 @@ private const val FILES = "/connectors/csv"
  * field where the admin set no place and there is nothing to stop.
  */
 internal fun Web.folderField(now: String, example: String, id: String? = null, label: String = th("web_folder")): String {
+    // A phone has its own window for it.
+    if (FolderPick.chooser != null) return FolderPick.field(now, env)
     val where = WatchedFolderServer.where(env)
     val said = where?.let { """<p class="warn">⚠️ ${h(it)}</p>""" }.orEmpty()
     val own = WatchedFolderServer.own(env)?.path
@@ -143,9 +145,9 @@ internal fun Web.folderField(now: String, example: String, id: String? = null, l
     return """$said<label${id?.let { " for=\"$it\"" }.orEmpty()}>$label</label><input type="text"${id?.let { " id=\"$it\"" }.orEmpty()} name="folder" value="${h(now)}" placeholder="${h(if (where != null && own != null) own else example)}">"""
 }
 
-/** The folder's card on the File playlists page. Not in the iPhone app: iOS lets no app look at a folder outside its own by itself. */
+/** The folder's card on the File playlists page. The iPhone app looks at it while it is open. */
 internal fun Web.watchedFolderCard(): String {
-    if (Auth.appRedirect != null || !env.may(Permissions.FOLDERS)) return ""
+    if (!env.may(Permissions.FOLDERS)) return ""
     val s = FolderWatch.state(env)
     val on = s.folder.isNotBlank()
     val theirs = WatchedFolderServer.chooses(env) || WatchedFolderServer.own(env) != null
@@ -163,12 +165,14 @@ internal fun Web.watchedFolderCard(): String {
             "<li>${h(words)}" + (if (f.why?.asks == true) """ <a href="$WATCHED?name=${q(name)}">${th("fileup_look")}</a>""" else "") + "</li>"
         })
     }
-    fun fold() = ToolLook.fold("watched", "folder", tx("fwatch_title"), if (on) s.folder else tx("wanted_folder_none"), sb.toString(), open = on && lost != null || said.isNotEmpty(), wrong = on && lost != null)
+    fun fold() = ToolLook.fold("watched", "folder", tx("fwatch_title"), if (on) FolderPick.label(s.folder) else tx("wanted_folder_none"), sb.toString(), open = on && lost != null || said.isNotEmpty(), wrong = on && lost != null)
     // With no folder of theirs to choose, what is left is to stop.
     if (!theirs && !on) { sb.append("</form>"); return fold() }
-    sb.append("""<label for="watchfolder">${th("web_folder")}</label><input type="text" id="watchfolder" name="folder" value="${h(s.folder)}" placeholder="${h(if (WatchedFolderServer.chooses(env)) "/playlists" else WatchedFolderServer.own(env)?.path.orEmpty())}" autocapitalize="off" autocorrect="off" spellcheck="false">""")
-    sb.append("""<p class="muted">${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""")
-    sb.append("""<p class="wt-do"><button name="action" value="save">${th("web_lidarr_save")}</button>${if (on) """ <button class="secondary" name="action" value="look">${th("notices_check_now")}</button>""" else ""}</p>""")
+    val phone = FolderPick.chooser != null
+    if (phone) sb.append(FolderPick.field(s.folder, env))
+    else sb.append("""<label for="watchfolder">${th("web_folder")}</label><input type="text" id="watchfolder" name="folder" value="${h(s.folder)}" placeholder="${h(if (WatchedFolderServer.chooses(env)) "/playlists" else WatchedFolderServer.own(env)?.path.orEmpty())}" autocapitalize="off" autocorrect="off" spellcheck="false">""")
+    if (!phone) sb.append("""<p class="muted">${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""")
+    sb.append("""<p class="wt-do">${if (phone) "" else """<button name="action" value="save">${th("web_lidarr_save")}</button>"""}${if (on) """ <button class="secondary" name="action" value="look">${th("notices_check_now")}</button>""" else ""}</p>""")
     sb.append("""<p class="muted">${th("fwatch_desc")} ${if (on) th("web_fwatch_minute") else ""}</p></form>""")
     return fold()
 }

@@ -1,31 +1,40 @@
 ---
 bridge: false
 title: Trackhop on iPhone and iPad
-description: Why there is no Trackhop app for iPhone (Apple's fees, its review rules, no background work) and what works instead - your own Trackhop server, whose page sits on the iPhone's home screen like an app.
+description: Trackhop on an iPhone - your own Trackhop server, whose page sits on the home screen like an app, and what Apple's fees, its review rules and no background work mean for an iPhone app.
 i18n: iphone
 ---
 
 # Trackhop on iPhone and iPad
 
-There is no Trackhop app for iPhone or iPad, and it is not for lack of wanting one. The iPhone is the
+{% include iphone-alpha.html %}
+
+{% if site.data.iphone_alpha.show %}There is an alpha of Trackhop for iPhone, a first version to [try and tell us about](iphone-alpha). It is not in the App
+Store, and iOS stops it soon after you leave it: syncs that run by themselves every night need something else.
+
+That is your own **Trackhop server**: it runs{% else %}There is no Trackhop app for iPhone or iPad, and it is not for lack of wanting one. The iPhone is the
 most closed of the platforms Trackhop could run on: what is free and open on Android, Windows, macOS
 and Linux, Apple either charges for or does not allow.
 
-What works on an iPhone today is your own **Trackhop server**: it runs your syncs day and night, and
+What works on an iPhone today is your own **Trackhop server**: it runs{% endif %} your syncs day and night, and
 its page sits on the home screen and opens full screen, like an app.
 
 No computer or NAS that stays on, but an old Android phone in a drawer? Left at home on a charger, it can
 do the syncs for you: [an old Android phone as your music sync server](android-phone-server).
 
-## Why there is no iPhone app
+{% if site.data.iphone_alpha.show %}## Why the alpha is not like the Android app{% else %}## Why there is no iPhone app{% endif %}
 
-- **Apple charges to publish anything.** An iPhone app, even a free and open-source one, reaches
+{% if site.data.iphone_alpha.show %}- **Apple charges to publish.** The App Store needs Apple's paid developer membership, renewed every year, for a free and
+  open-source app too. On Android the same app is on GitHub and F-Droid for free.
+- **Installing from elsewhere is harder.** On Android you can install Trackhop from its own page, F-Droid or
+  Obtainium. The alpha for iPhone is installed from a computer: free, but it has to be renewed every 7 days, with the
+  computer again or on the iPhone with SideStore.{% else %}- **Apple charges to publish anything.** An iPhone app, even a free and open-source one, reaches
   people only through the App Store, and publishing there needs Apple's paid developer membership,
   renewed every year. Trackhop is free and has no ads: it would pay Apple every year to
   give an app away. On Android the same app is on GitHub and F-Droid for free.
 - **No installing from elsewhere.** On Android you can install Trackhop from its own page, F-Droid or
   Obtainium. On iPhone the ways around the App Store either cost the same membership, or need a
-  computer and a fresh install every week: nothing a normal user would put up with.
+  computer and a fresh install every week: nothing a normal user would put up with.{% endif %}
 - **No work in the background.** iOS pauses an app a few seconds after you leave it. A sync that runs
   every night on its own, the heart of Trackhop, is something iOS does not let an app do reliably: it
   would run only when iOS decides, often not at all. Web apps on the iPhone get even less: no
@@ -41,9 +50,9 @@ do the syncs for you: [an old Android phone as your music sync server](android-p
 So the parts that make Trackhop easy (sign in with your account, then forget it while it syncs on its
 own) are exactly the parts the iPhone takes away. A server does them instead, for every device you
 have, the iPhone included.
-
+{% if site.data.iphone_alpha.show %}{% else %}
 If an iPhone app would make a difference for you, say so in an
-[issue](https://github.com/xlollx/Trackhop/issues/new/choose): requests decide what comes next.
+[issue](https://github.com/xlollx/Trackhop/issues/new/choose): requests decide what comes next.{% endif %}
 
 ## What you need
 

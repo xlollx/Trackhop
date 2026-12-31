@@ -148,7 +148,7 @@ internal fun Web.settingsSections(): String {
         // Artists and songs never added anywhere (BlocklistWeb.kt).
         blocklist().size.let { n -> SettingsRows.link("/settings/blocklist", "block", env.text("blocklist_title"), if (n == 0) env.text("blocklist_summary_empty") else env.text("blocklist_summary", n)) },
         // Signing in to the web connectors with the browser (BrowserWeb.kt): there where there is one, turned off here.
-        BrowserEngine.place?.let { p -> SettingsRows.switch("browser", "account", env.text("browser_setting", p.name), env.text("browser_setting_desc"), "browser", "browser", !BrowserEngine.offFor(env)) }.orEmpty(),
+        BrowserEngine.place?.takeIf { !it.phone }?.let { p -> SettingsRows.switch("browser", "account", env.text("browser_setting", p.name), env.text("browser_setting_desc"), "browser", "browser", !BrowserEngine.offFor(env)) }.orEmpty(),
         // The monthly copies of the servers' play counts (PlayHistoryWeb.kt).
         SettingsRows.switch("play-history", "history", env.text("play_history_title"), env.text("play_history_note"), "play-history", "playHistory", PlayHistory.on(env),
             more = if (PlayHistory.count(env) == 0) "" else """<div class="set-b">${Html.postButton("/settings", env.text("play_history_delete"), "secondary", mapOf("action" to "play-history-delete"), confirm = env.text("play_history_delete_confirm"))}</div>"""),

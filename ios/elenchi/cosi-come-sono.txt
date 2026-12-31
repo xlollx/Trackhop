@@ -1,0 +1,12 @@
+# The files of the path that compile alone, as they are, without anything of src/: neither they nor what they name asks for the JVM.
+model/Models.kt
+model/Unplayable.kt
+net/Json.kt
+providers/EntryPositions.kt
+providers/GameTitles.kt
+providers/ServerLyrics.kt
+providers/SetupGuide.kt
+providers/SpotifyMade.kt
+sync/JobConflicts.kt
+sync/MatchTally.kt
+sync/ShazamLibrary.kt

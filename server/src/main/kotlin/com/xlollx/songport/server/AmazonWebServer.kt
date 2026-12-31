@@ -164,7 +164,7 @@ class AmazonWebServerProvider(slot: String = "") : AmazonAccountProvider(slot), 
         }
 
         /** Trackhop's calls say what the page they come after said: this browser, and on Linux with Windows as its platform. */
-        override val identity: Map<String, String> get() = (browser ?: BrowserIdentity.from(tokens?.extra))?.let { if (AmazonNotice.needed()) it.asWindows() else it }?.let { BrowserIdentity.headers(it.extra()) }.orEmpty()
+        override val identity: Map<String, String> get() = (browser ?: BrowserIdentity.from(tokens?.extra))?.let { if (AmazonNotice.asWindows()) it.asWindows() else it }?.let { BrowserIdentity.headers(it.extra()) }.orEmpty()
         override val userAgent: String get() = identity["User-Agent"] ?: ServerWebHost.USER_AGENT
 
         override fun liveCookies(url: String): String? = AmazonPage.of(profile)?.cookies(url)
@@ -208,7 +208,7 @@ class AmazonWebServerProvider(slot: String = "") : AmazonAccountProvider(slot), 
             val seen = AmazonCapture(this, skill)
             val t = turn.now
             val page = AmazonPage(place, profile, address(headersHost() ?: domain), AmazonPage.Start(
-                asWindows = AmazonNotice.needed(), stored = cookies(), signedIn = browser ?: BrowserIdentity.from(tokens?.extra),
+                asWindows = AmazonNotice.asWindows(), stored = cookies(), signedIn = browser ?: BrowserIdentity.from(tokens?.extra),
                 who = { b -> if (trial == null) turn.during(t) { tokens?.let { ctx.tokens.set(this@AmazonWebServerProvider.id, BrowserIdentity.into(it, b)) } } },
                 left = { c -> turn.during(t) { keep("cookies" to c) } },
             ), seen).start()
@@ -262,7 +262,9 @@ internal object AmazonNotice {
     const val VERSION = "1"
     private fun kept(env: Env): KeyValues = env.keyValues("amazon_notice")
 
-    fun needed(): Boolean = BrowserEngine.place?.linux == true
+    fun needed(): Boolean = asWindows() || BrowserEngine.place?.phone == true
+    /** Only where the player does not start as it is; an iPhone asks for the desktop site by iOS's own setting, and is read the same notice first. */
+    fun asWindows(): Boolean = BrowserEngine.place?.linux == true
     /** The day it was accepted ("2026-12-24"); null when it was not, or was to another text. */
     fun accepted(env: Env): String? = kept(env).let { k -> k["day"]?.takeIf { it.isNotEmpty() && k["version"] == VERSION } }
     fun asks(env: Env, p: MusicProvider): Boolean = p is AmazonWebServerProvider && needed() && accepted(env) == null

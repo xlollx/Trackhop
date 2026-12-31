@@ -59,11 +59,13 @@ Guide passo passo: [da Spotify a YouTube Music](spotify-to-youtube-music) ·
 **Trackhop è davvero gratis?** Sì: è software libero distribuito con licenza AGPL-3.0, senza piani a
 pagamento né limiti di brani. Nessuna versione mostra pubblicità.
 
-**Funziona su iPhone?** Non esiste un'app per iPhone. Su un computer, [Trackhop Desktop](desktop) fa
+**Funziona su iPhone?** {% include iphone-app.html no="Non esiste un'app per iPhone." %} Su un computer, [Trackhop Desktop](desktop) fa
 le stesse cose dell'app per telefono; su un server domestico,
 [Docker](docker) esegue le sync 24 ore su 24 e puoi aggiungere la sua pagina alla schermata Home di un iPhone.
 Su Desktop e Docker Spotify richiede una tua chiave, che dà solo agli account Premium.
 Lì Apple Music e Amazon Music sono in anteprima, [con un browser](desktop#sign-in-with-the-browser); su Linux e in Docker, Amazon Music funziona solo dopo che accetti un avviso.
+
+{% include iphone-alpha.html %}
 
 **Trasferisce anche i brani preferiti e gli album?** Brani preferiti, album salvati e artisti seguiti
 possono essere l'origine di una sync, oltre alle playlist.

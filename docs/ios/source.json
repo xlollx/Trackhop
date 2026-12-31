@@ -1,0 +1,11 @@
+---
+published: false
+layout: null
+sitemap: false
+---
+{%- comment -%}
+The source SideStore and AltStore Classic read, printed from _data/iphone_source.json: the download page (/ios/) reads the same file.
+"iPhone release" (.github/workflows/ios-release.yml) writes it with packaging/ios/make_source.py and, at the first version, takes
+`published: false` away. Its address can never change: https://trackhop.org/ios/source.json.
+{%- endcomment -%}
+{{ site.data.iphone_source | jsonify }}

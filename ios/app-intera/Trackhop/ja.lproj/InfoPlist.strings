@@ -1,0 +1,4 @@
+"NSFaceIDUsageDescription" = "設定で有効にしたとき、Trackhop を開くために使います。";
+"NSCameraUsageDescription" = "プレイリストのカバー用に写真を撮ることを選んだときだけ使います。";
+"NSMicrophoneUsageDescription" = "動画の撮影を選ぶと iOS が確認します。Trackhop は音声を使いません。";
+"NSLocalNetworkUsageDescription" = "追加した音楽サーバーが自宅のネットワークにあるとき、Trackhop が通信します。";

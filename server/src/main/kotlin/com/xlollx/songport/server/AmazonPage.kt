@@ -51,6 +51,7 @@ internal class AmazonPage(
     @Volatile var asksPerson = false
         private set
 
+    override val site: WebSite? get() = WebSites.of(AmazonWebServerProvider.SERVICE)
     fun start(): AmazonPage = apply { run("browser-amazon") }
 
     override val idle: Boolean get() = results.isEmpty() && seen.done

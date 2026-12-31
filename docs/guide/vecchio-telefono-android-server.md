@@ -8,10 +8,12 @@ i18n: android-server
 
 # Un vecchio telefono Android come server per la tua musica
 
-Un'app Trackhop per iPhone non c'è, e per un [server](docker) serve un computer o un NAS sempre acceso. Se hai
+{% if site.data.iphone_alpha.show %}L'[alpha di Trackhop per iPhone](alpha-su-iphone) non sincronizza da sola ogni notte, e per un [server](docker) serve{% else %}Un'app Trackhop per iPhone non c'è, e per un [server](docker) serve{% endif %} un computer o un NAS sempre acceso. Se hai
 un vecchio telefono Android in un cassetto, c'è una via più facile: lascialo a casa in carica, con
 Trackhop dentro. Sincronizza le playlist da solo, e sull'iPhone vedi il risultato nelle app di musica che
 usi già.
+
+{% include iphone-alpha.html %}
 
 È la normale app Trackhop, gratuita: niente di speciale da installare e nessun indirizzo da aprire su internet.
 

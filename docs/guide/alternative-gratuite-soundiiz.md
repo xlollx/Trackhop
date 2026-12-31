@@ -63,11 +63,13 @@ Guides pas à pas : [De Spotify à YouTube Music](transferer-spotify-youtube-mus
 **Trackhop est-il vraiment gratuit ?** Oui : c’est un logiciel libre sous licence AGPL-3.0, sans
 formule payante ni fonctionnalité payante. Aucune version n’affiche de publicité.
 
-**Est-ce que ça fonctionne sur iPhone ?** Il n’existe pas d’application pour iPhone. Sur un
+**Est-ce que ça fonctionne sur iPhone ?** {% include iphone-app.html no="Il n’existe pas d’application pour iPhone." %} Sur un
 ordinateur, [Trackhop Desktop](desktop) reprend les fonctions de l’application mobile ; sur un serveur domestique, [Docker](docker) exécute vos
 synchronisations en continu et sa page peut être ajoutée à l’écran d’accueil d’un iPhone.
 Sur Desktop et Docker, Spotify demande votre propre clé, qu’il ne donne qu’aux comptes Premium.
 Apple Music et Amazon Music y sont en aperçu, [avec un navigateur](desktop#sign-in-with-the-browser) ; sur Linux et dans Docker, Amazon Music ne fonctionne qu’après acceptation d’un avertissement.
+
+{% include iphone-alpha.html %}
 
 **Puis-je continuer à utiliser Soundiiz en parallèle ?** Bien sûr : Trackhop travaille directement
 sur les playlists, peu importe comment elles ont été transférées.

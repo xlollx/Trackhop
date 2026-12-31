@@ -148,6 +148,8 @@ class SyncJobFlowTest : FlowTest() {
         assertTrue(exists(s(R.string.stat_not_found)))
 
         // Again, from the card's play button: nothing new to add, and the history now has two runs.
+        // The offer of a schedule goes first: on a Galaxy S20 and a OnePlus 13R it left that button under "New sync".
+        if (exists(s(R.string.schedule_offer_no))) { click(s(R.string.schedule_offer_no)); waitGone(s(R.string.schedule_offer_no)) }
         clickDesc(s(R.string.run_now))
         waitFor("the second run's report", 60_000) { store.data.reports.count { it.jobId == job.id && !it.partial } == 2 }
         waitText(plural(R.plurals.stat_history, 2, 2, 0))

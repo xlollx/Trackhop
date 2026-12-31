@@ -1,0 +1,4 @@
+"NSFaceIDUsageDescription" = "Ayarlarında istediğinizde Trackhop'u açmak için.";
+"NSCameraUsageDescription" = "Yalnızca bir çalma listesinin kapağı için fotoğraf çekmeyi seçtiğinizde.";
+"NSMicrophoneUsageDescription" = "Video kaydetmeyi seçtiğinizde iOS bunu ister. Trackhop'un sese ihtiyacı yoktur.";
+"NSLocalNetworkUsageDescription" = "Trackhop, eklediğiniz müzik sunucusuyla ev ağınızdayken konuşur.";

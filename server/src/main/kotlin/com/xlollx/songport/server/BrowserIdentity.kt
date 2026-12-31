@@ -54,8 +54,8 @@ data class BrowserIdentity(
          * language, the clock and the size of the sign-in, so that the same browser does not come back as somebody from
          * elsewhere; on the user's own computer both are the computer's.
          */
-        internal fun unseen(place: BrowserPlace, who: BrowserIdentity?, url: String): WindowStart {
-            if (!place.shown) return WindowStart(url, hidden = true)
+        internal fun unseen(place: BrowserPlace, who: BrowserIdentity?, url: String, site: WebSite? = null): WindowStart {
+            if (!place.shown) return WindowStart(url, hidden = true, site = site)
             val (w, h, scale) = who?.look?.split('x')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 3 } ?: listOf(0, 0, 1)
             return WindowStart(url, w, h, scale, hidden = true, language = who?.language?.substringBefore(',')?.substringBefore(';')?.trim()?.takeIf { it.isNotEmpty() }, timeZone = who?.zone)
         }

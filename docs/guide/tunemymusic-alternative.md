@@ -59,11 +59,13 @@ Step-by-step guides: [Spotify to YouTube Music](spotify-to-youtube-music) ·
 **Is Trackhop really free?** Yes: free software under the AGPL-3.0, with no paid plan and no track
 limit. No build shows ads.
 
-**Does it work on iPhone?** There is no iPhone app. On a computer, [Trackhop Desktop](desktop) does
+**Does it work on iPhone?** {% include iphone-app.html no="There is no iPhone app." %} On a computer, [Trackhop Desktop](desktop) does
 what the phone app does; on a home server, [Docker](docker) runs your syncs around the clock
 and its page can sit on an iPhone's home screen.
 On Desktop and Docker, Spotify needs a key of your own, which it gives only to Premium accounts.
 There Apple Music and Amazon Music are in preview, [through a browser](desktop#sign-in-with-the-browser); on Linux and in Docker, Amazon Music works only after you accept a notice.
+
+{% include iphone-alpha.html %}
 
 **Does it move liked songs and albums too?** Liked songs, saved albums and followed artists can be
 the source of a sync, as well as playlists.

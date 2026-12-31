@@ -111,6 +111,9 @@ internal class Cdp internal constructor() : AutoCloseable {
         /** One message: a page's answer of a few MB in base64 fits, a flood does not. */
         private const val MAX_MESSAGE = 32 * 1024 * 1024
 
+        /** Over a link somebody else makes: the iPhone app's web views, which take the few commands used here (ios/server, PhoneBrowser). */
+        internal fun over(make: (Cdp) -> CdpLink): Cdp = Cdp().also { it.link = make(it) }
+
         /** Over a pipe (`--remote-debugging-pipe`): messages that end with a zero byte. */
         fun pipe(input: InputStream, output: OutputStream, onClose: () -> Unit = {}): Cdp {
             val c = Cdp()

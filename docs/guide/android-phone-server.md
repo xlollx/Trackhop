@@ -7,10 +7,12 @@ i18n: android-server
 
 # An old Android phone as your music sync server
 
-There is no Trackhop app for iPhone, and a [server](docker) needs a computer or a NAS that stays on. If
+{% if site.data.iphone_alpha.show %}The [alpha of Trackhop for iPhone](iphone-alpha) cannot sync by itself every night, and a [server](docker) needs{% else %}There is no Trackhop app for iPhone, and a [server](docker) needs{% endif %} a computer or a NAS that stays on. If
 you have an old Android phone in a drawer, there is an easier way: leave it at home on a charger, with
 Trackhop on it. It syncs your playlists on its own, and your iPhone sees the result in the music apps
 you already use.
+
+{% include iphone-alpha.html %}
 
 It is the normal Trackhop app, free, with nothing special to install and no address to open to the internet.
 

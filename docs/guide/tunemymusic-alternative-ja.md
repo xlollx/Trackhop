@@ -57,11 +57,13 @@ i18n: tunemymusic
 **Trackhop は本当に無料ですか？** はい。AGPL-3.0 でライセンスされたフリーソフトウェアで、有料プランや
 曲数制限はありません。どのビルドにも広告は表示されません。
 
-**iPhone でも使えますか？** iPhone 版アプリはありません。パソコンなら、[Trackhop Desktop](desktop) で
+**iPhone でも使えますか？** {% include iphone-app.html no="iPhone 版アプリはありません。" %}パソコンなら、[Trackhop Desktop](desktop) で
 スマートフォンアプリと同じことができます。自宅サーバーなら、
 [Docker](docker) で同期を常時実行でき、そのページを iPhone のホーム画面に追加できます。
 Desktop と Docker では、Spotify に自分のキーが必要で、キーは Premium アカウントにのみ発行されます。
 そこでは Apple Music と Amazon Music は[ブラウザ経由](desktop#sign-in-with-the-browser)のプレビューです。Linux と Docker の Amazon Music は、注意書きに同意した場合だけ動きます。
+
+{% include iphone-alpha.html %}
 
 **お気に入りの曲やアルバムも移行できますか？** プレイリストだけでなく、お気に入りの曲、保存したアルバム、
 フォロー中のアーティストも同期元に指定できます。

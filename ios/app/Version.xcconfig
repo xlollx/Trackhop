@@ -1,0 +1,4 @@
+// The app's version, the only place. Raise MARKETING_VERSION (three numbers) for EVERY build given to anyone:
+// SideStore looks at this number alone and does not offer the same one twice, whatever the build number is.
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

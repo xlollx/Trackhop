@@ -92,8 +92,10 @@ class ServerEnv(
     override val redirectUri: String get() = Auth.appRedirect ?: "$baseUrl/callback"
 
     /** The engine's texts that point to the app's own screens are said the way the web page works instead: "on_server_" and their name, among the server's own. */
-    override fun text(name: String, vararg args: Any): String =
+    override fun text(name: String, vararg args: Any): String = Texts.own(name).takeIf { it != name }?.let { Texts.page(it).text(it, *args) } ?:
         "on_server_$name".let { here -> if (Strings.english.has(here)) Texts.page(here).text(here, *args) else strings.text(name, *args) }
+    /** [name] as the app says it on Android, where it does. */
+    fun appText(name: String): String = if (strings.has(name)) strings.text(name) else text(name)
     fun textArray(name: String): List<String> = strings.array(name)
     fun hasText(name: String) = strings.has(name)
     /** The plural form of [name] for [count] ([Strings.plural]). */

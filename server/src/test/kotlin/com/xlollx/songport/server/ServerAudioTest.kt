@@ -10,7 +10,7 @@ class ServerAudioTest {
     @Test fun liveMp3() {
         val path = System.getenv("TIKTOK_MP3") ?: ""
         assumeTrue(path.isNotEmpty())
-        val pcm = ServerAudio.decodeMiddle(File(path).readBytes(), 13)
+        val pcm = Mp3.decodeMiddle(File(path).readBytes(), 13)
         println("decoded ${pcm.size / 16000}s")
         assertTrue(pcm.size >= 12 * 16000)
         val sig = com.xlollx.songport.ytmbridge.Shazam.signature(com.xlollx.songport.ytmbridge.Shazam.excerpt(pcm))

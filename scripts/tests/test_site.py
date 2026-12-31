@@ -238,6 +238,38 @@ class Site(unittest.TestCase):
         # Every block of text stands on the page's own colour.
         self.assertRegex(phone, r":where\(\.prose, \.foot\) > \*, :where\(\.section \.wrap\) > :where\(h2, h3, p\)[^{]*{ background: var\(--bg\)")
 
+    def test_the_iphone_alpha_is_everywhere_or_nowhere(self):
+        """_data/iphone_alpha.yml: off, no page names it; on, every home page asks for testers and no page says there is no iPhone app."""
+        shown = {u for u in self.pages if '<aside class="ia"' in self.text_of(u)}
+        own = {u for u in self.pages if u in ("/guide/iphone-alpha", "/guide/alpha-su-iphone", "/ios/", "/it/ios")}
+        if not shown:
+            self.assertEqual(set(), own, "online with the banner off: scripts/iphone_alpha.py")
+            self.none(u for u in self.pages if re.search('iphone-alpha|alpha-su-iphone|href="/(?:it/)?ios/?"', self.text_of(u)))
+            return
+        self.assertEqual(4, len(own), "the guides and the download page are not online with the banner")
+        homes = {h[len(HOST):] for h in self.pages["/"].alternates.values()}
+        self.none((homes | {"/guide/iphone", "/guide/trackhop-su-iphone"}) - shown)
+        said = re.compile("There is no (?:Trackhop app for iPhone|iPhone app)|Un'app Trackhop per iPhone (?:o iPad )?non c'è")
+        self.none(u for u in self.indexed if said.search(self.text_of(u).replace("\u2019", "'")))
+
+    def test_the_iphone_page_gives_the_file_of_the_source(self):
+        """/ios/ and the source SideStore and AltStore read say the same version, file and checksum; the page loads nothing of others."""
+        source = Path(SITE) / "ios/source.json"
+        if "/ios/" not in self.pages:
+            self.skipTest("the iPhone page is not online")
+        data = json.loads(source.read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((Path(__file__).resolve().parents[2] / "docs/_data/iphone_source.json").read_text(encoding="utf-8")), data)
+        new = data["apps"][0]["versions"][0]
+        for u in ("/ios/", "/it/ios"):
+            page = self.text_of(u)
+            main = page[page.index("<main"):page.index("</main>")]
+            self.assertIn(f'<a class="button-dl ios-dl" href="{new["downloadURL"]}">', main)
+            for x in (new["version"], new["sha256"], new["date"], f'{new["size"]} byte'):
+                self.assertIn(x, main)
+            for x in ("sidestore://source?url=https://trackhop.org/ios/source.json", "https://altstore.io/source/trackhop.org/ios/source.json"):
+                self.assertIn(x, self.pages[u].main_links)
+            self.assertNotRegex(main, r'<(?:script|iframe)|<img[^>]*src="(?:https?:)?//')
+
     def test_a_shared_link_asks_nothing_of_another_site(self):
         for u in ("/open", "/join", "/wishlist"):
             text = self.text_of(u)
@@ -292,6 +324,25 @@ class Site(unittest.TestCase):
             self.assertEqual(every, ids[0] + ids[1], lang)
             self.assertEqual(20, len(ids[0]), lang)
             self.assertIn(f'href="{"" if lang == "en" else "/" + lang}/older-versions"', new)
+
+
+class OfficialVersions(unittest.TestCase):
+    """"Trackhop's official versions are only the ones listed on trackhop.org": then the list has to be whole, and be reached."""
+    ROOT = Path(__file__).resolve().parents[2]
+    LIST = "/guide/versions#official-downloads"
+
+    def test_every_live_channel_is_in_the_list(self):
+        guide = (self.ROOT / "docs/guide/versions.md").read_text(encoding="utf-8")
+        listed = guide.split("\n## Official downloads\n")[1].split("\n## ")[0]
+        rows = re.findall(r"^\| ([^|]+?) \|[^|]*\| ([^|]*) \|", (self.ROOT / "packaging/README.md").read_text(encoding="utf-8"), re.M)
+        live = [re.sub(r" \(.*", "", name) for name, status in rows if "**live**" in status.lower()]
+        self.assertGreater(len(live), 10)
+        self.assertEqual([], [c for c in live + ["Google Play", "AppGallery", "F-Droid", "Obtainium", "SourceForge", "itch.io", "Azure", "ghcr.io"] if c not in listed])
+
+    def test_the_readme_and_every_home_page_lead_to_it(self):
+        texts = {p.stem: p.read_text(encoding="utf-8") for p in (self.ROOT / "docs/_data/home").glob("*.yml")}
+        texts["README"] = (self.ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual([], [k for k, t in texts.items() if self.LIST not in t])
 
 
 class PageDates(unittest.TestCase):
