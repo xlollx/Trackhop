@@ -132,7 +132,13 @@ class MatchViewFlowTest : FlowTest() {
             com.xlollx.songport.ui.SavedMatchesKept.members = emptyMap()
             store.update { d -> d.copy(matchCache = mapOf(FileStore.cacheKey("shared", songs[0].id, "deezer") to found.id), ignoredTracks = setOf(FileStore.cacheKey("shared", songs[2].id, "jellyfin"))) }
         }
-        openMatches()
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Road Trip", substring = true)
+        clickDesc(s(R.string.more_actions))
+        waitText(s(R.string.match_view_menu))
+        snapshot("match-view-multi-menu")
+        click(s(R.string.match_view_menu))
+        waitText(s(R.string.match_view_title))
         waitText(loose.title, substring = true)
         waitText(chosenBy.title, substring = true)
         waitText(s(R.string.match_view_not_searched), substring = true)
