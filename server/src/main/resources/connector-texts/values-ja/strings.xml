@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">プロファイルを削除しました。適用済みの同期のオプションはそのままです。</string>
     <string name="web_prof_needs">プロファイルに名前と、少なくとも 1 つのオプションを設定してください。</string>
     <string name="web_prof_yes_first">変更はありません。このプロファイルの内容は曲の削除を許可することだけで、チェックが必要です。</string>
-    <string name="web_fwatch_admin_only">サーバーは共有されていて、管理者が各自のフォルダの場所を決めていません。フォルダを監視できるのは管理者だけです。</string>
+    <string name="web_fwatch_admin_only">サーバーは共有されていて、管理者が各自のフォルダの場所を決めていません。フォルダを選べるのは管理者だけです。</string>
+    <string name="web_folder_own_or_in_it">サーバーは共有されています。%1$sか、その中のフォルダを選んでください。管理者に作成してもらえます。</string>
 </resources>

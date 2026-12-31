@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">Perfil excluído. As sincronizações que o receberam mantêm suas opções.</string>
     <string name="web_prof_needs">Dê ao perfil um nome e pelo menos uma opção.</string>
     <string name="web_prof_yes_first">Nada mudou: este perfil só permite que as sincronizações removam músicas, e isso precisa da sua marcação.</string>
-    <string name="web_fwatch_admin_only">O servidor é compartilhado e o administrador não definiu um lugar para a pasta de cada pessoa: só ele pode acompanhar uma.</string>
+    <string name="web_fwatch_admin_only">O servidor é compartilhado e o administrador não definiu um lugar para a pasta de cada pessoa: só ele pode escolher uma.</string>
+    <string name="web_folder_own_or_in_it">O servidor é compartilhado: escolha %1$s ou uma pasta dentro dela. O administrador pode criá-la para você.</string>
 </resources>

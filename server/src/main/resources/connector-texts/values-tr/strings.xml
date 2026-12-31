@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">Profil silindi. Verildiği eşitlemeler seçeneklerini korur.</string>
     <string name="web_prof_needs">Profile bir ad ve en az bir seçenek ver.</string>
     <string name="web_prof_yes_first">Hiçbir şey değişmedi: bu profil yalnızca şarkı kaldırmaya izin verir ve bunun için işaretin gerekir.</string>
-    <string name="web_fwatch_admin_only">Sunucu paylaşılıyor ve yönetici herkesin klasörü için bir yer belirlemedi: yalnızca yönetici klasör izleyebilir.</string>
+    <string name="web_fwatch_admin_only">Sunucu paylaşılıyor ve yönetici herkesin klasörü için bir yer belirlemedi: yalnızca yönetici klasör seçebilir.</string>
+    <string name="web_folder_own_or_in_it">Sunucu paylaşılıyor: %1$s klasörünü ya da içindeki bir klasörü seç. Yönetici onu senin için oluşturabilir.</string>
 </resources>

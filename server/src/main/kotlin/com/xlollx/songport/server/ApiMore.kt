@@ -193,14 +193,17 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 Schedule.entries.firstOrNull { it.name == s && it in listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY) }
                     ?: return true.also { error(400, "\"backupSchedule\" is manual, daily or weekly.") }
             }
+            // An assistant's change ([Mcp]): it points Trackhop at no folder out of the place set for that.
+            if (query["inBase"] == "true") Mcp.FOLDERS.mapNotNull { b.text(it)?.trim() }.firstOrNull { it.isNotEmpty() && !WatchedFolderServer.inBase(it) }
+                ?.let { return true.also { _ -> error(400, "$it is not in ${WatchedFolderServer.base ?: "a place set for that"} (${WatchedFolderServer.BASE}): an assistant chooses only a folder in there, the user any on the Trackhop page.") } }
             val folder = if (b.containsKey("backupFolder")) b.text("backupFolder").orEmpty() else null
-            folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f, env.store.data.settings.backupFolder)?.let { return true.also { _ -> error(400, it) } } }
             val keepDays = if (b.containsKey("backupKeepDays")) b.text("backupKeepDays")?.toIntOrNull()?.takeIf { it in 0..BACKUP_KEEP_MOST } ?: return true.also { error(400, "\"backupKeepDays\" is a number of days, up to $BACKUP_KEEP_MOST; 0 keeps every copy.") } else null
             // "Also save to a folder" (Tools › Missing on my server): the folder, its formats, one file per sync.
             val wFolder = if (b.containsKey("wantedFolder")) b.text("wantedFolder").orEmpty().trim() else null
             val touchesWanted = wFolder != null || b.containsKey("wantedFolderFormats") || b.containsKey("wantedFolderPerSync")
             if (touchesWanted && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f, env.store.data.settings.wantedFolder)?.let { return true.also { _ -> error(400, it) } } }
             val wFormats = if (b.containsKey("wantedFolderFormats")) {
                 val given = (b["wantedFolderFormats"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("wantedFolderFormats").orEmpty().split(',')
                 val names = given.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
@@ -211,7 +214,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             // The games folder (osu! and Beat Saber as targets): where their files go.
             val gFolder = if (b.containsKey("gamesFolder")) b.text("gamesFolder").orEmpty().trim() else null
             if (gFolder != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f, env.store.data.settings.gamesFolder)?.let { return true.also { _ -> error(400, it) } } }
             // The File playlists' watched folder (#267), only read.
             val watch = if (b.containsKey("watchedFolder")) b.text("watchedFolder").orEmpty().trim() else null
             if (watch != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
@@ -556,7 +559,7 @@ private fun Web.settingsJson() = buildJsonObject {
         put("wantedFolder", s.wantedFolder)
         put("gamesFolder", s.gamesFolder)
         put("watchedFolder", s.watchedFolder)
-        WatchedFolderServer.base?.let { put("watchedFolderBase", it.path) }
+        WatchedFolderServer.base?.let { put("foldersBase", it.path) }
         if (s.watchedFolder.isNotBlank()) put("watchedFolderState", WatchedFolderServer.json(env))
         put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })
         put("wantedFolderPerSync", s.wantedFolderPerSync)
@@ -593,10 +596,12 @@ internal fun Web.internalAddressProblem(url: String?): String? {
 internal fun Web.internalAddressProblem(c: Notify.Channel): String? =
     c.values.values.filter { it.startsWith("http://", true) || it.startsWith("https://", true) }.firstNotNullOfOrNull { internalAddressProblem(it) }
 
-/** Why [folder] cannot take the backups' copies, or null when it can (the page's own checks). */
-internal fun Web.backupFolderProblem(folder: String): String? {
-    if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
+/** Why [folder] cannot take the backups' copies, or null when it can (the page's own checks). [now]: the one chosen already. */
+internal fun Web.backupFolderProblem(folder: String, now: String): String? {
     if (!env.may(Permissions.FOLDERS)) return "Folders on the server are not turned on for you: ask the admin."
+    // Before anything is said of what there is on the server.
+    WatchedFolderServer.outside(env, folder, now)?.let { return it }
+    if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
     WatchedFolderServer.taken(env, folder)?.let { return it }
     return sharedRootProblem(folder)
 }

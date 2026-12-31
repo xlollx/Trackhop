@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">Profilo eliminato. Le sync che l’hanno ricevuto tengono le loro opzioni.</string>
     <string name="web_prof_needs">Dai al profilo un nome e almeno un’opzione.</string>
     <string name="web_prof_yes_first">Non è cambiato niente: questo profilo permette solo alle sync di togliere brani, e per questo serve la tua spunta.</string>
-    <string name="web_fwatch_admin_only">Il server è condiviso e l\'amministratore non ha indicato un posto per la cartella di ognuno: solo l\'amministratore può seguirne una.</string>
+    <string name="web_fwatch_admin_only">Il server è condiviso e l\'amministratore non ha indicato un posto per la cartella di ognuno: solo l\'amministratore può sceglierne una.</string>
+    <string name="web_folder_own_or_in_it">Il server è condiviso: scegli %1$s o una cartella al suo interno. L\'amministratore può crearla per te.</string>
 </resources>

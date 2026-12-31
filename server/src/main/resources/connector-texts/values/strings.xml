@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">Profile deleted. The syncs that were given it keep their options.</string>
     <string name="web_prof_needs">Give the profile a name and at least one option.</string>
     <string name="web_prof_yes_first">Nothing changed: this profile only lets the syncs remove songs, and that needs your tick.</string>
-    <string name="web_fwatch_admin_only">The server is shared, and its admin has not set a place for each person\'s folder: only the admin can watch one.</string>
+    <string name="web_fwatch_admin_only">The server is shared, and its admin has not set a place for each person\'s folder: only the admin can choose one.</string>
+    <string name="web_folder_own_or_in_it">The server is shared: choose %1$s or a folder in it. The admin can make it for you.</string>
 </resources>

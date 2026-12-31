@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">프로필을 삭제했습니다. 이미 적용한 동기화의 옵션은 그대로입니다.</string>
     <string name="web_prof_needs">프로필에 이름과 옵션을 하나 이상 지정하세요.</string>
     <string name="web_prof_yes_first">바뀐 것이 없습니다. 이 프로필은 곡 삭제 허용뿐이며, 체크가 필요합니다.</string>
-    <string name="web_fwatch_admin_only">서버를 함께 쓰고 있고 관리자가 사람별 폴더 위치를 정하지 않았어요. 관리자만 폴더를 지켜볼 수 있어요.</string>
+    <string name="web_fwatch_admin_only">서버를 함께 쓰고 있고 관리자가 사람별 폴더 위치를 정하지 않았어요. 관리자만 폴더를 고를 수 있어요.</string>
+    <string name="web_folder_own_or_in_it">서버를 함께 쓰고 있어요. %1$s 또는 그 안의 폴더를 고르세요. 관리자가 만들어 줄 수 있어요.</string>
 </resources>

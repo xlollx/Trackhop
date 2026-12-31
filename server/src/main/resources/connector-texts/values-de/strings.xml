@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
     <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
     <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
-    <string name="web_fwatch_admin_only">Der Server wird geteilt, und der Admin hat keinen Platz für die Ordner der Einzelnen festgelegt: Nur der Admin kann einen beobachten.</string>
+    <string name="web_fwatch_admin_only">Der Server wird geteilt, und der Admin hat keinen Platz für die Ordner der Einzelnen festgelegt: Nur der Admin kann einen auswählen.</string>
+    <string name="web_folder_own_or_in_it">Der Server wird geteilt: Wähle %1$s oder einen Ordner darin. Der Admin kann ihn für dich anlegen.</string>
 </resources>

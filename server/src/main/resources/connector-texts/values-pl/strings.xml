@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">Profil usunięty. Synchronizacje, które go dostały, zachowują swoje opcje.</string>
     <string name="web_prof_needs">Nadaj profilowi nazwę i co najmniej jedną opcję.</string>
     <string name="web_prof_yes_first">Nic się nie zmieniło: ten profil tylko pozwala synchronizacjom usuwać utwory, a to wymaga zaznaczenia.</string>
-    <string name="web_fwatch_admin_only">Serwer jest współdzielony, a administrator nie wskazał miejsca na foldery poszczególnych osób: tylko on może obserwować folder.</string>
+    <string name="web_fwatch_admin_only">Serwer jest współdzielony, a administrator nie wskazał miejsca na foldery poszczególnych osób: tylko on może wybrać folder.</string>
+    <string name="web_folder_own_or_in_it">Serwer jest współdzielony: wybierz %1$s lub folder w środku. Administrator może go dla ciebie utworzyć.</string>
 </resources>

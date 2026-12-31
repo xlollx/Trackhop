@@ -2182,5 +2182,6 @@
     <string name="web_prof_deleted">配置已删除。已应用过它的同步会保留各自的选项。</string>
     <string name="web_prof_needs">请为配置填写名称并至少设置一个选项。</string>
     <string name="web_prof_yes_first">没有更改：此配置只是允许同步移除歌曲，需要你勾选同意。</string>
-    <string name="web_fwatch_admin_only">服务器是共享的，管理员还没有为每个人的文件夹指定位置：只有管理员可以监视文件夹。</string>
+    <string name="web_fwatch_admin_only">服务器是共享的，管理员还没有为每个人的文件夹指定位置：只有管理员可以选择文件夹。</string>
+    <string name="web_folder_own_or_in_it">服务器是共享的：请选择 %1$s 或其中的文件夹。管理员可以为你创建它。</string>
 </resources>
