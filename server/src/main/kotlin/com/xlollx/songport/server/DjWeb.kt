@@ -43,7 +43,7 @@ internal object DjKept {
 }
 
 /** What a playlist can be taken from: File always, added to the services or not. */
-private fun Web.djSources() = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
+private fun Web.djSources() = (Providers.connectors() + LocalFilesProvider).mapNotNull { Providers.byId(it.id) }.distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
 
 /** The files of the songs of [playlist] (its id or name) on [p]; IllegalArgumentException for what the caller got wrong. */
 private suspend fun Web.djLook(p: MusicProvider, playlist: String, servers: List<MusicProvider>, onProgress: (Int, Int) -> Unit = { _, _ -> }): DjExport.Found {
@@ -71,6 +71,8 @@ internal fun Web.djPage(r: Web.Req, rest: List<String>) {
             val found = djLook(asked, r.form["playlist"].orEmpty(), ask) { n, all -> t.progress = env.text("dj_looking", n, all) }
             djResult(DjKept.keep(env.owner, found, asked.id), found)
         }
+        // Mostly a moment: the answer is shown at once then, not a page that waits.
+        runBlocking { kotlinx.coroutines.withTimeoutOrNull(unplayableWaitMs) { task.job?.join() } }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val body = StringBuilder(notice(r))
@@ -78,7 +80,7 @@ internal fun Web.djPage(r: Web.Req, rest: List<String>) {
     body.append("""<p class="muted">${h(env.text("dj_about"))}</p>""")
     // As in the app: the services side by side, the chosen one's playlists under them.
     val p = asked ?: lastChosen(sources) ?: return send(r.ex, 200, page(title, body.append("""<div class="card">${th("web_no_connected_service_can_do_this", """<a href="/connectors">""")}</div>""").toString()))
-    if (sources.size > 1) body.append("""<nav aria-label="${th("tools_service_title")}">${serviceMarks(sources, p, DJ_PAGE)}</nav>""")
+    if (sources.size > 1) body.append("""<nav aria-label="${th("tools_service_title")}">${serviceMarks(sources, p, DJ_PAGE)}</nav><script>(function(){var u=document.querySelector('.ts'),a=u&&u.querySelector('.on');if(a)u.scrollLeft=a.offsetLeft-u.offsetLeft-u.clientWidth/2+a.offsetWidth/2})()</script>""")
     val lists = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrElse { return send(r.ex, 200, page(title, body.append("""<div class="card err">${h(it.message)}</div>""").toString())) }
     val opts = lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
     body.append("""<form method="post" action="$DJ_PAGE" class="card"><input type="hidden" name="service" value="${h(p.id)}">
@@ -88,24 +90,26 @@ internal fun Web.djPage(r: Web.Req, rest: List<String>) {
     send(r.ex, 200, page(title, body.toString()))
 }
 
-private const val DJ_STYLE = """<style>.dj-how{margin:2px 0 10px 1.8em}@supports selector(:has(a)){.dj-one:has(input:not(:checked)) .dj-how{display:none}.dj:not(:has(input[value=traktor]:checked)) .dj-disk{display:none}}</style>"""
+private val DJ_STYLE = "<style>.dj-top{display:flex;gap:12px;align-items:baseline;justify-content:space-between}.dj h3:not(:first-of-type){margin-top:22px}@supports selector(:has(a)){" +
+    DjExport.Format.entries.joinToString("") { ".dj:not(:has(input[value=${it.id}]:checked)) .dj-${it.id}{display:none}" } + "}</style>"
 
 /** What was found: how many songs have a file, the choice of the program, and the songs without. [was]: what the form held, when it comes back with a mistake. */
 private fun Web.djResult(token: String, found: DjExport.Found, was: Map<String, String> = emptyMap()): String {
     val sb = StringBuilder(DJ_STYLE)
     fun t(name: String, vararg a: Any) = h(env.text(name, *a))
-    sb.append("""<div class="card"><h3>${h(found.name)}</h3><p><a href="$DJ_PAGE?service=${q(DjKept.service(token))}">${th("share_sheet_change")}</a></p><p>${t("dj_counts", found.withFile, found.songs.size - found.withFile)}</p>""")
+    sb.append("""<div class="card"><div class="dj-top"><h3>${h(found.name)}</h3><a href="$DJ_PAGE?service=${q(DjKept.service(token))}">${th("share_sheet_change")}</a></div><p>${t("dj_counts", found.withFile, found.songs.size - found.withFile)}</p>""")
     if (found.inPart > 0) sb.append("""<p>${t("dj_part", found.inPart)}</p>""")
     if (found.withFile < found.songs.size && DjExport.servers(env).any { it.serviceId == "subsonic" }) sb.append("""<p class="muted">${t("dj_navidrome")}</p>""")
     if (found.withFile + found.inPart == 0) sb.append("""<p>${t("dj_none")}</p><p><a class="button" href="/connectors/csv">${t("files_title")}</a></p></div>""")
     else {
         val now = DjExport.Format.of(was["format"]) ?: DjExport.Format.REKORDBOX
         sb.append("""</div><form method="get" action="$DJ_PAGE/file" class="card dj"><input type="hidden" name="t" value="${h(token)}"><h3>${t("dj_program")}</h3>""")
-        for (f in DjExport.Format.entries) sb.append("""<div class="dj-one"><label class="check"><input type="radio" name="format" value="${f.id}"${if (f == now) " checked" else ""}> <span>${f.label}</span></label><p class="muted dj-how">${t("dj_how_${f.id}")}</p></div>""")
+        for (f in DjExport.Format.entries) sb.append("""<label class="check"><input type="radio" name="format" value="${f.id}"${if (f == now) " checked" else ""}> <span>${f.label}</span></label>""")
+        for (f in DjExport.Format.entries) sb.append("""<p class="muted dj-${f.id}">${t("dj_how_${f.id}")}</p>""")
         sb.append("""<h3>${t("dj_folders")}</h3><p class="muted">${t("dj_folders_about")}</p>
 <label for="df">${t("dj_from")}</label><input id="df" type="text" name="from" value="${h(was["from"] ?: found.commonFolder().takeIf { found.inPart == 0 }.orEmpty())}" autocapitalize="off" spellcheck="false">
 <label for="dt">${t("dj_to")}</label><input id="dt" type="text" name="to" value="${h(was["to"].orEmpty())}" autocapitalize="off" spellcheck="false" aria-describedby="dth"><p class="muted" id="dth">${t("dj_to_hint")}</p>
-<div class="dj-disk"><label for="dd">${t("dj_disk")}</label><input id="dd" type="text" name="disk" value="${h(was["disk"] ?: DjExport.MAC_DISK)}" aria-describedby="ddh"><p class="muted" id="ddh">${t("dj_disk_about")}</p></div>
+<div class="dj-traktor"><label for="dd">${t("dj_disk")}</label><input id="dd" type="text" name="disk" value="${h(was["disk"] ?: DjExport.MAC_DISK)}" aria-describedby="ddh"><p class="muted" id="ddh">${t("dj_disk_about")}</p></div>
 <p><button>${t("dj_save")}</button></p></form>""")
     }
     val without = found.songs.filter { !it.whole }.map { it.track }
