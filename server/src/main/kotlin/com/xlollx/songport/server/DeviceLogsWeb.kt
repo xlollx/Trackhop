@@ -117,7 +117,7 @@ internal fun Web.deviceLogsPage(r: Web.Req) {
     if (devices.isEmpty()) body.append(ToolLook.none("history", tx("web_no_device_has_sent_its_log")))
     for (d in devices) {
         val all = Html.postButton(self, tx("web_delete_all_of_this_devices_logs"), "bad", fields = mapOf("action" to "delete", "device" to d.id))
-        body.append(ToolLook.head(d.name, "${tx("web_last", stamp(d.last))} · ${tp("web_logs", d.entries.size, d.entries.size)} · ${kb(d.bytes)} · ${d.id}",
+        body.append(ToolLook.head(d.name, "${tx("web_last", stamp(d.last))} · ${tp("web_logs", d.entries.size, d.entries.size)} · ${kb(d.bytes)}${if (d.name == d.id) "" else " · ${d.id}"}",
             """<details class="mo"><summary aria-label="${th("more_actions")}: ${h(d.name)}">${PhoneLook.icon("more")}</summary><div class="menu"><b class="t">${h(d.name)}</b>$all</div></details>"""))
         body.append("""<div class="card wt-l">""")
         d.entries.forEach { e ->
