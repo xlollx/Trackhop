@@ -32,7 +32,8 @@ import kotlinx.serialization.json.put
 internal object ApiPlaylists {
     private const val MAX_BODY = 2_000_000
 
-    fun handle(web: Web, ex: HttpExchange, method: String, rest: List<String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
+    /** [folders]: each playlist says the folders it is in, too; not asked for, the service is not asked about them. */
+    fun handle(web: Web, ex: HttpExchange, method: String, folders: Boolean, rest: List<String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
         val env = web.env
         val p = Providers.byId(rest[1]) ?: return error(404, "No service with that id: see GET /api/v1/services.")
         if (p.requiresAuth && !p.isConnected(env)) return error(409, "${p.label(env)} is not connected.")
@@ -41,8 +42,8 @@ internal object ApiPlaylists {
             runBlocking {
                 when {
                     sub == listOf("playlists") && method == "GET" -> json(200, JsonArray(
-                        (p.libraryEntries(env, asTarget = false).filter { it.id != MusicProvider.RECENT_ID } + p.playlists(env)).map { pl ->
-                            buildJsonObject { put("id", pl.id); put("name", pl.name); put("tracks", pl.trackCount); put("owned", pl.ownedByMe) }
+                        (p.libraryEntries(env, asTarget = false).filter { it.id != MusicProvider.RECENT_ID } + p.playlists(env)).let { if (folders) com.xlollx.songport.sync.PlaylistFolders.inFolders(env, p, it) else it }.map { pl ->
+                            buildJsonObject { put("id", pl.id); put("name", pl.name); put("tracks", pl.trackCount); put("owned", pl.ownedByMe); if (folders) put("folders", FoldersServer.folders(pl)) }
                         },
                     ))
                     sub == listOf("playlists") && method == "POST" -> {

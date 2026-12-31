@@ -57,7 +57,7 @@ internal class CliCommands(
         "review" -> review(p, o)
         "services" -> if (p.firstOrNull() == "signin") { need(p, 2, "services signin <service> [--store music.amazon.com]"); signIn(p.drop(1).joinToString(" "), o.value("store")) } else if (p.firstOrNull() == "add" || p.firstOrNull() == "remove") CliRadio(this).services(p, o) else if (p.firstOrNull() == "profile") { need(p, 2, "services profile <service> [<profile>]"); profile(p[1], p.drop(2).joinToString(" ").takeIf { it.isNotEmpty() }) } else services(p.joinToString(" "), o.value("kind"))
         "catalog" -> catalog(p.joinToString(" "), o)
-        "playlists" -> playlists(one(p, "playlists <service>"))
+        "playlists" -> playlists(one(p, "playlists <service>"), o.has("folders"))
         "reconnect" -> reconnect(one(p, "reconnect <service>"))
         "profiles" -> { need(p, 1, "profiles <service> [<profile>]"); profiles(p[0], p.drop(1).joinToString(" ").takeIf { it.isNotEmpty() }) }
         "tracks" -> { need(p, 2, "tracks <service> <playlist>"); tracks(p[0], p[1]) }
@@ -381,11 +381,11 @@ internal class CliCommands(
             ?: throw Cli.Failure(1, "no playlist \"$ask\". See: trackhop playlists $serviceId")
     }
 
-    private fun playlists(ask: String): Int {
+    private fun playlists(ask: String, folders: Boolean): Int {
         val s = service(ask)
-        val list = allPlaylists(s.s("id"))
+        val list = if (folders) api.get("services/${enc(s.s("id"))}/playlists?folders=1").jsonArray.map { it.jsonObject } else allPlaylists(s.s("id"))
         if (asJson) return print(JsonArray(list)).let { 0 }
-        for (o in list) out.println("${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
+        for (o in list) out.println("${(o["folders"] as? JsonArray).orEmpty().joinToString("") { it.jsonObject.s("name") + " / " }}${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
         return 0
     }
 
@@ -892,7 +892,7 @@ internal class CliCommands(
 
     private fun review(p: List<String>, o: Cli.Opts): Int {
         need(p, 1, "review <sync> [ignore|keep|two|discard|pick|replace|restore ...]")
-        val actions = setOf("ignore", "keep", "two", "discard", "pick", "replace", "restore")
+        val actions = setOf("ignore", "keep", "two", "discard", "pick", "replace", "restore", "together", "not-together")
         val at = p.indexOfFirst { it in actions }.takeIf { it > 0 } ?: p.size
         val target = sync(p.take(at).joinToString(" "))
         val run = reviewRun(target.s("id"), o)
@@ -900,8 +900,8 @@ internal class CliCommands(
         val args = p.drop(at + 1)
         val now = api.get("runs/${enc(run)}/review").jsonObject
         fun section(k: String) = now[k]?.jsonArray.orEmpty().map { it.jsonObject }
-        val notFound = section("notFound"); val toCheck = section("toCheck"); val removed = section("removed")
-        val code = Rows.code(listOf(run) + notFound.map { it.s("id") } + "" + toCheck.map { it["source"]!!.jsonObject.s("id") })
+        val notFound = section("notFound"); val toCheck = section("toCheck"); val removed = section("removed"); val together = section("together")
+        val code = Rows.code(listOf(run) + notFound.map { it.s("id") } + "" + toCheck.map { it["source"]!!.jsonObject.s("id") } + together.map { it.s("key") })
         val see = "trackhop review \"${target.s("name")}\""
         if (action == null) {
             if (asJson) return print(now).let { 0 }
@@ -910,10 +910,15 @@ internal class CliCommands(
             if (notFound.isNotEmpty()) out.println("Not found:")
             notFound.forEachIndexed { i, t -> out.println("  ${i + 1}. ${ref(t)}") }
             if (toCheck.isNotEmpty()) out.println("To check:")
-            toCheck.forEachIndexed { i, m -> out.println("  ${i + 1}. ${ref(m["source"]!!.jsonObject)}  ->  ${ref(m["match"]!!.jsonObject)} (${((m["score"].str()?.toDoubleOrNull() ?: 0.0) * 100).toInt()}%)") }
+            toCheck.forEachIndexed { i, m -> out.println("  ${i + 1}. ${ref(m["source"]!!.jsonObject)}  ->  ${m["parts"]?.jsonArray?.joinToString(" + ") { ref(it.jsonObject) } ?: ref(m["match"]!!.jsonObject)} (${((m["score"].str()?.toDoubleOrNull() ?: 0.0) * 100).toInt()}%)") }
+            if (together.isNotEmpty()) out.println("One song that is several tracks (trackhop review ... together <n>, or not-together <n>):")
+            together.forEachIndexed { i, t ->
+                val one = ref(t["one"]!!.jsonObject); val several = t["tracks"]!!.jsonArray.joinToString(" + ") { ref(it.jsonObject) }
+                out.println("  ${i + 1}. " + if (t["merge"].str() == "true") "$several  ->  $one" else "$one  ->  $several")
+            }
             if (removed.isNotEmpty()) out.println("Removed (trackhop review ... restore puts them back):")
             removed.forEachIndexed { i, t -> out.println("  ${i + 1}. ${ref(t)}") }
-            if (notFound.isNotEmpty() || toCheck.isNotEmpty()) out.println("To act on rows by their number, add --list $code: it makes sure they are the rows of this list.")
+            if (notFound.isNotEmpty() || toCheck.isNotEmpty() || together.isNotEmpty()) out.println("To act on rows by their number, add --list $code: it makes sure they are the rows of this list.")
             return 0
         }
         Rows.check(o.value("list"), code, see)
@@ -928,10 +933,13 @@ internal class CliCommands(
             when (action) {
                 "ignore" -> put("tracks", ids(notFound, args) { it.s("id") })
                 "keep", "two", "discard" -> put("tracks", ids(toCheck, args) { it["source"]!!.jsonObject.s("id") })
+                "together", "not-together" -> put("key", ids(together, args) { it.s("key") }.let { l -> (l as? JsonArray)?.singleOrNull() ?: throw Cli.Failure(2, "usage: trackhop review <sync> $action <n>") })
                 "pick", "replace" -> {
                     if (args.size < 2) throw Cli.Failure(2, "usage: trackhop review <sync> $action <n> <track>")
                     put("tracks", ids(if (action == "pick") notFound else toCheck, args.take(1)) { if (action == "pick") it.s("id") else it["source"]!!.jsonObject.s("id") })
-                    put("choice", args.drop(1).joinToString(" "))
+                    // --parts: each word (quoted) after the number is a track, and together they are the song.
+                    if (o.has("parts")) put("chosen", buildJsonArray { args.drop(1).forEach { add(it) } })
+                    else put("choice", args.drop(1).joinToString(" "))
                 }
             }
         }

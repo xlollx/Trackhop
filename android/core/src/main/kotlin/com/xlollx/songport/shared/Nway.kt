@@ -70,7 +70,7 @@ object Nway {
     fun inDoubt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): Int {
         val state = m.up?.let { FileStore.pairState(d, it) } ?: return 0
         // One let go in the preview has left the common state, and its mark goes with the next run.
-        return (state.hidden.waiting(now) + state.lost[FileStore.sideKey(m.playlist.provider, m.playlist.playlistId)].orEmpty().filterValues { it }.keys).takeIf { it.isNotEmpty() }?.let { ids -> state.links.entries.flatMapTo(HashSet()) { listOf(it.key, it.value) }.count { it in ids } } ?: 0
+        return (state.hidden.waiting(now) + state.lost[FileStore.sideKey(m.playlist.provider, m.playlist.playlistId)].orEmpty().filterValues { it }.keys).takeIf { it.isNotEmpty() }?.let { ids -> state.pairs.flatMapTo(HashSet()) { listOf(it.first, it.second) }.count { it in ids } } ?: 0
     }
 
     /** Why songs of [m] wait ([SyncReport.heldWhy]): as its last runs said it, or the last one that read the playlist while songs of it are [inDoubt]. */

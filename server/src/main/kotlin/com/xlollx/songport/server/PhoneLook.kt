@@ -294,7 +294,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .back:hover{background:none;color:inherit}
 §§ .back::before{content:"";position:absolute;left:12px;top:12px;width:24px;height:24px;background:currentColor;-webkit-mask:$ARROW center/24px no-repeat;mask:$ARROW center/24px no-repeat}
 §§ .back::after{display:none}
-§§ .mi{flex:none;width:24px;height:24px;display:block}
+§§ .mi{flex:none;width:24px;height:24px;display:block}§§ .fold .fi .mi{display:inline-block;width:20px;height:20px}
 §§ .acts{display:flex;align-items:center;flex:none;gap:8px;margin-inline-start:8px}
 §§ .acts form{margin:0;display:block}
 §§ .rb,§§ .acts .support>summary{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--disc);color:var(--disc-ink);box-shadow:none}
