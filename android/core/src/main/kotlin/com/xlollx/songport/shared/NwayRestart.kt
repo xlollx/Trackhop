@@ -151,7 +151,7 @@ internal object NwayRestart {
         val gone = log.tombstones(events).associateBy { it.key }
         return Nway.members(env, group).filter { it.main }.flatMap { m ->
             val st = env.store.pairState(m.down) ?: return@flatMap emptyList()
-            st.links.flatMap { (a, b) -> listOfNotNull(gone[a], gone[b]) }.map { it.track() } + st.held.map { (id, named) -> named.track(id) }
+            st.pairs.flatMap { (a, b) -> listOfNotNull(gone[a], gone[b]) }.map { it.track() } + st.held.map { (id, named) -> named.track(id) }
         }.distinctBy { SharedEvent.keyOf(it) }
     }
 

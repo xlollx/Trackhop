@@ -119,7 +119,7 @@ internal fun Web.savedMatchesPage(r: Web.Req) {
             val target = when (e.kind) {
                 SavedMatches.Kind.NOT_FOUND -> th("saved_matches_none_found")
                 SavedMatches.Kind.IGNORED -> th("saved_matches_ignored_line")
-                else -> song(names[SavedMatches.nameKey(e.target, e.chosenId!!)], e.chosenId!!, e.target, e.target.substringAfter('#', ""))
+                else -> song(SavedMatches.chosen(e, names), e.chosenId!!, e.target, e.target.substringAfter('#', ""))
             }
             val tag = when (e.kind) { SavedMatches.Kind.CHOSEN -> tx("saved_matches_chosen"); SavedMatches.Kind.AUTO -> tx("files_names_auto"); SavedMatches.Kind.NOT_FOUND -> tx("web_stats_chart_not_found"); SavedMatches.Kind.IGNORED -> tx("saved_matches_ignored") }
             // A row: the box, the song and under it the one chosen for it, how it was chosen, and the way to forget it.
