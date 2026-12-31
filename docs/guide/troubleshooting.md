@@ -67,6 +67,12 @@ that in Trackhop as the password. The username stays the same.
 **Plex: where does a new playlist go?** A sync to "create a new playlist" makes a music playlist on
 the server, as Plex's own apps do; it shows up under *Playlists* in Plex.
 
+## Names in Thai, Hindi or Japanese {#marks}
+
+A tone, a vowel sign or a voicing mark makes another word (カラス and ガラス), so two songs that only it tells apart are
+asked about in the review, never taken for one. Accents (é, ё), the short vowels of Arabic and the points of Hebrew make no
+difference. In a multi sync or a shared group two such songs still count as one.
+
 ## One song that is several tracks {#several-tracks}
 
 A service can have as one track ("Lantern Street / Copper Rain", 8:13) what your server, or another service, has as
