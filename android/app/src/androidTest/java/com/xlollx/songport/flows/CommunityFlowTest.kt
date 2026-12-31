@@ -51,6 +51,8 @@ class CommunityFlowTest : FlowTest() {
     private fun plugins(on: Boolean?) = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
 
     @Before fun setUp() {
+        // Not in the stores' builds yet (Community.declared).
+        org.junit.Assume.assumeFalse(com.xlollx.songport.BuildConfig.STORE_BUILD)
         plugins(true)
         db = FakeCommunity()
         Http.onRequest = { host -> if (host != "127.0.0.1") { attemptedHosts += host; throw IOException("UI test: network is closed ($host)") } }
@@ -79,6 +81,7 @@ class CommunityFlowTest : FlowTest() {
     }
 
     @After fun tearDownCommunity() {
+        if (!::db.isInitialized) return
         if (pluginStore.get(Community.ID) != null) pluginStore.remove(Community.ID)
         db.close()
         plugins(null)
