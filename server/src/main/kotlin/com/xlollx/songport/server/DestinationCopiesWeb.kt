@@ -65,7 +65,7 @@ internal fun Web.destinationCopiesPage(r: Web.Req, rest: List<String>) {
     if (id == null) {
         if (r.method == "POST") {
             val n = r.form["keep"]?.toIntOrNull()?.takeIf { it in DestinationCopies.KEEP_CHOICES } ?: return redirect(r.ex, "/tools/copies")
-            env.store.updateSettings { it.copy(destinationCopies = n) }
+            DestinationCopies.setKeep(env, n)
             return redirect(r.ex, "/tools/copies?ok=${q(tx("web_lidarr_saved"))}")
         }
         val keep = DestinationCopies.keep(env)
@@ -73,6 +73,7 @@ internal fun Web.destinationCopiesPage(r: Web.Req, rest: List<String>) {
         val body = StringBuilder(notice(r))
         val opts = DestinationCopies.KEEP_CHOICES.joinToString("") { n -> """<option value="$n"${if (n == keep) " selected" else ""}>${if (n == 0) h(env.text("dest_copies_off")) else n}</option>""" }
         body.append("""<form method="post" action="/tools/copies" class="card wt-form"><label for="keep">${h(env.text("dest_copies_keep"))}</label><select id="keep" name="keep">$opts</select><p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+        if (keep > 0) body.append("""<p class="muted wt-foot">${h(env.text("dest_copies_runs", keep))}</p>""")
         if (copies.isEmpty()) body.append("""<div class="wt-none"><span class="ei">${PhoneLook.icon("folder")}</span><p>${h(env.text("dest_copies_none"))}</p></div>""")
         copies.forEach { c ->
             body.append("""<div class="card wt-t1"><h2 class="wt-t">${h(c.service)}</h2><small>${h(Html.date(c.takenAt))}</small><p>${h(env.text("dest_copy_row_desc", c.reason, c.lists, c.tracks))}</p><div class="wt-do">""")
@@ -125,7 +126,7 @@ internal fun Web.apiCopies(method: String, rest: List<String>, body: () -> JsonO
         rest.size == 1 && (method == "PATCH" || method == "PUT") -> {
             val n = (body()?.get("keep") as? JsonPrimitive)?.intOrNull?.takeIf { it in DestinationCopies.KEEP_CHOICES }
                 ?: return true.also { error(400, "Send JSON: {\"keep\": ${DestinationCopies.KEEP_CHOICES.joinToString(" | ")}}.") }
-            env.store.updateSettings { it.copy(destinationCopies = n) }
+            DestinationCopies.setKeep(env, n)
             json(200, listJson())
         }
         rest.size == 2 && method == "GET" -> {

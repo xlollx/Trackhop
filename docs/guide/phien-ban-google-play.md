@@ -14,7 +14,7 @@ Trackhop từ Google Play chỉ dùng giao diện chính thức của các dịc
 
 ## Trước khi bắt đầu
 
-Đăng nhập nhanh dùng cùng giao diện web với trình phát web của các dịch vụ, không phải API chính thức. Điều này trái với điều khoản sử dụng của các dịch vụ đó, có thể ngừng hoạt động khi dịch vụ thay đổi, và trong trường hợp xấu nhất dịch vụ có thể hạn chế tài khoản bạn dùng để đăng nhập. Mật khẩu chỉ được nhập trên trang của dịch vụ và không bao giờ được lưu. Chi tiết: [Connector plugins](/plugins) (bằng tiếng Anh).
+Đăng nhập nhanh dùng cùng giao diện web với trình phát web của các dịch vụ, không phải API chính thức. Điều này trái với điều khoản sử dụng của các dịch vụ đó, có thể ngừng hoạt động khi dịch vụ thay đổi, và trong trường hợp xấu nhất dịch vụ có thể hạn chế tài khoản bạn dùng để đăng nhập. Mật khẩu chỉ được nhập trên trang của dịch vụ và không bao giờ được lưu. Chi tiết: [Connector plugins](/plugin-interface) (bằng tiếng Anh).
 
 ## 1. Tải xuống
 

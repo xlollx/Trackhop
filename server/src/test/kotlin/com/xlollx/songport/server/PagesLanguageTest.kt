@@ -158,7 +158,7 @@ class PagesLanguageTest {
 
         /** Names every language writes the same. */
         val NAMES = (
-            "Trackhop|by xlollx|server test|Navidrome|Hopback|Shared playlist|Ko-fi|GitHub Sponsors|OK|API|MB|Etc/UTC|Bash|PowerShell|" +
+            "Trackhop|Trackhop Community|by xlollx|server test|Navidrome|Hopback|Shared playlist|Ko-fi|GitHub Sponsors|OK|API|MB|Etc/UTC|Bash|PowerShell|" +
                 "CSV|JSON|M3U|XSPF|JSPF|WPL|Windows Media Player|ZPL|Zune|Apple Music|LiveOne|Qobuz|Audiomack|SoundCloud|" +
                 "Lidarr|MusicBrainz|ListenBrainz|Gonic|Airsonic|Fediverse|Audio Station|DSM|NAS|My Shazam Tracks|OpenAI-compatible|OpenAI|Anthropic|Google Gemini|Groq|OpenRouter|" +
                 "Telegram|ntfy|Gotify|Discord|Slack|Matrix|Pushover|Apprise|" +

@@ -333,17 +333,21 @@ private fun SendSetlist(s: Setlists.Setlist, snackbar: SnackbarHostState) {
     ToolButton(stringResource(R.string.setlists_make_go), enabled = to != null) { send(ctx, s, PlaylistRef(to!!)) }
 }
 
-/** The setlist as a File playlist, and a one-off transfer from it to [target] run now (not a sync: Tools › Recent transfers keeps it for its review). */
+/** [tracks] as a File playlist, and a one-off transfer from it to [target] run now (not a sync: Tools › Recent transfers keeps it for its review); its id. */
+internal suspend fun sendOnce(app: Context, name: String, tracks: List<com.xlollx.songport.model.Track>, target: PlaylistRef): String {
+    val file = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(app, name, tracks) }
+    val job = Setlists.job(UUID.randomUUID().toString(), name, file, target)
+    Store.get(app).upsertJob(job)
+    Scheduler.runNow(app, job.id)
+    return job.id
+}
+
 private fun send(ctx: Context, s: Setlists.Setlist, target: PlaylistRef) {
     val app = ctx.applicationContext
     val name = Setlists.playlistName(s)
     SetlistsKept.scope.launch {
         try {
-            val file = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(app, name, Setlists.tracks(s)) }
-            val job = Setlists.job(UUID.randomUUID().toString(), name, file, target)
-            Store.get(app).upsertJob(job)
-            Scheduler.runNow(app, job.id)
-            SetlistsKept.sent = job.id; SetlistsKept.sendFor = null
+            SetlistsKept.sent = sendOnce(app, name, Setlists.tracks(s), target); SetlistsKept.sendFor = null
             if (SetlistsKept.browsed?.id == s.id) SetlistsKept.browsed = null
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
             SetlistsKept.error = e.userMessage(app)
@@ -351,11 +355,14 @@ private fun send(ctx: Context, s: Setlists.Setlist, target: PlaylistRef) {
     }
 }
 
-/** The last setlist sent: working, then added / already there / not found, with the review of what was not found. */
+/** The last setlist sent. */
 @Composable
-private fun SentSummary(onReview: (String) -> Unit) {
+private fun SentSummary(onReview: (String) -> Unit) { SetlistsKept.sent?.let { TransferSummary(it, onReview) { SetlistsKept.sent = null } } }
+
+/** The one-off transfer [id]: working, then added / already there / not found, with the review of what was not found. */
+@Composable
+internal fun TransferSummary(id: String, onReview: (String) -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
-    val id = SetlistsKept.sent ?: return
     val data by Store.get(ctx).state.collectAsState()
     val job = data.jobs.firstOrNull { it.id == id } ?: return
     val report = job.lastReportId?.let { r -> data.reports.firstOrNull { it.id == r } }
@@ -377,7 +384,7 @@ private fun SentSummary(onReview: (String) -> Unit) {
                 val toFix = report.unmatchedTracks.size + report.reviewTracks.size
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     if (toFix > 0) TextButton(onClick = { onReview(report.id) }) { Text(reviewLabel(report.notFoundTracks.size, report.reviewTracks.size, report.refusedTracks.size)) }
-                    TextButton(onClick = { SetlistsKept.sent = null }) { Text(stringResource(R.string.ok)) }
+                    TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) }
                 }
             }
         }

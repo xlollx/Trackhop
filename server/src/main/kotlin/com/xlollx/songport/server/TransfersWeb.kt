@@ -25,11 +25,14 @@ import java.util.UUID
 /** The services a one-off transfer can write to. */
 private fun Web.transferTargets() = Providers.connectors().filter { it.canWrite && it.canCreatePlaylists && !it.linkOnly && it !is LocalFilesProvider && (!it.requiresAuth || it.isConnected(env)) }
 
+internal fun Web.canTransferTo(service: String): Boolean = transferTargets().any { it.id == service }
+
+/** Those services as a select's options; "" when there are none. */
+internal fun Web.transferOptions(): String = transferTargets().joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
+
 /** "Make it a playlist on …" for the File playlist [fileId]; nothing when no service can take it. */
 internal fun Web.transferForm(fileId: String, name: String): String {
-    val targets = transferTargets()
-    if (targets.isEmpty()) return ""
-    val opts = targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
+    val opts = transferOptions().ifEmpty { return "" }
     return """<form method="post" action="/tools/transfers" class="finder"><input type="hidden" name="action" value="transfer"><input type="hidden" name="file" value="${h(fileId)}"><input type="hidden" name="name" value="${h(name)}"><label for="to-${h(fileId)}" style="margin:0">${th("web_make_it_a_playlist_on")}</label> <select id="to-${h(fileId)}" name="to" style="width:auto">$opts</select> <button>${th("web_lidarr_send")}</button></form>"""
 }
 

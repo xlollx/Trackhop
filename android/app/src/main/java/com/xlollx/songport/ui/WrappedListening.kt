@@ -206,7 +206,7 @@ internal fun wrappedSourceLine(ctx: Context, w: Wrapped.Saved): String =
 
 /** The songs played most, numbered, each with its cover (loaded from the address kept with the Wrapped) and its plays. */
 @Composable
-internal fun WrappedTopSongs(songs: List<Wrapped.Song>) {
+internal fun WrappedTopSongs(songs: List<Wrapped.Song>, onLeave: ((com.xlollx.songport.sync.HopbackLeftOut.Entry) -> Unit)? = null) {
     if (songs.isEmpty()) return
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ToolSection(stringResource(R.string.discover_wrapped_top_tracks)) {
@@ -225,6 +225,7 @@ internal fun WrappedTopSongs(songs: List<Wrapped.Song>) {
                     Spacer(Modifier.width(8.dp))
                     Text(pluralStringResource(R.plurals.discover_wrapped_plays, s.plays, s.plays), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
                 }
+                onLeave?.let { LeaveOutMenu(s.artist, s.title, it) }
             }
         }
     }
