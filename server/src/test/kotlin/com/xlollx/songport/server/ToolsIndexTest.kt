@@ -24,7 +24,7 @@ class ToolsIndexTest {
     /** Every tool shown to the admin of a server with the release switch on (Recent transfers and Plex only when there is something for them). */
     private val everyTool = listOf(
         "/playlists/news",
-        "/playlists", "/tools/export", "/tools/rules", "/tools/where", "/tools/addlink", "/connectors/csv", "/tools/songs", "/tools/notfound", "/tools/wanted", "/tools/shared",
+        "/playlists", "/tools/export", "/tools/rules", "/tools/where", "/tools/addlink", "/connectors/csv", "/tools/songs", "/tools/dj", "/tools/notfound", "/tools/wanted", "/tools/shared",
         "/tools/hopback", "/tools/poster", "/tools/alerts", "/tools/releases", "/tools/roast", "/tools/ai",
         "/tools/records", "/tools/myrecords", "/tools/concerts", "/tools/venues", "/tools/diary", "/tools/setlists",
         "/tools/lifetime", "/tools/stats", "/tools/telegram", "/tools/statistics", "/tools/compat", "/tools/overlap", "/tools/listened",
@@ -144,7 +144,7 @@ class ToolsIndexTest {
         assertFalse("no logo on a row", Regex("""<span class="td">[^<]*</span><span""").containsMatchIn(page))
         assertTrue("what holds for every service comes after", page.indexOf("id=\"tgl-service\"") < page.indexOf("""<h2 class="tpart">All services</h2>""") && page.indexOf("""<h2 class="tpart">""") < page.indexOf("id=\"tgl-music\""))
         assertEquals(listOf("Where is this song?", "Trackhop in numbers", "Missing on my server", "Export the songs not found", "Mark as listened", "Statistics", "Lyrics"), names("music"))
-        assertEquals(listOf("Transfer many playlists", "Playlists by rules", "Telegram chat", "File playlists", "Songs from a text", "Playlists for NewPipe", "Saved matches", "Add a song from a link"), names("move"))
+        assertEquals(listOf("Transfer many playlists", "Playlists by rules", "Telegram chat", "File playlists", "Songs from a text", "For your DJ program", "Playlists for NewPipe", "Saved matches", "Add a song from a link"), names("move"))
         assertEquals(listOf("Playlist generator", "Shared playlists"), names("create"))
         assertEquals(listOf("Backup &amp; restore", "Playlist time machine", "News about your playlists"), names("safety"))
     }
