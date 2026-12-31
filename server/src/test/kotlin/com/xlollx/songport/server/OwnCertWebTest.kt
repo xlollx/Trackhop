@@ -28,6 +28,7 @@ class OwnCertWebTest {
     private lateinit var env: ServerEnv
     private lateinit var web: HttpServer
     private lateinit var base: String
+    private lateinit var token: String
     private val music = OwnServer(OWN)
     private val url get() = "https://127.0.0.1:${music.port}"
 
@@ -36,6 +37,7 @@ class OwnCertWebTest {
         installServerConnectors()
         env = ServerEnv(data, Strings.load("en"), "http://127.0.0.1")
         OwnCerts.start(env)
+        token = Api.newToken(env)
         serve(null)
     }
 
@@ -56,7 +58,7 @@ class OwnCertWebTest {
     private fun signIn(address: String = url, away: String = "") = post("/connectors/subsonic/connect", "url" to address, "url2" to away, "user" to "anna", "secret" to "s3cret-pw", "headers" to "X-Proxy: header-s3cret")
     private fun code(page: String) = Regex("name=\"certificate\" value=\"([^\"]+)\"").find(page)?.groupValues?.get(1)
     private fun api(method: String, body: String? = null) = client.send(
-        HttpRequest.newBuilder(URI("$base/api/v1/services/subsonic/certificate")).header("Authorization", "Bearer ${token}").method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
+        HttpRequest.newBuilder(URI("$base/api/v1/services/subsonic/certificate")).header("Authorization", "Bearer $token").method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
         HttpResponse.BodyHandlers.ofString(),
     ).let { it.statusCode() to it.body() }
 
