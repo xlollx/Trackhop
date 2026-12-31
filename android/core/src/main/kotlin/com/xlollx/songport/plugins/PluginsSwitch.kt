@@ -10,7 +10,7 @@ import com.xlollx.songport.community.CommunityServer
  * ([CommunityServer.BUILT]) they would stay hidden (the page would be empty).
  */
 object PluginsSwitch {
-    const val ON = false
+    const val ON = true
 
     /**
      * The store builds too (Google Play, AppGallery, the Microsoft Store's package)? They read a list of their own
