@@ -7,7 +7,9 @@ import com.xlollx.songport.ios.failure
 import com.xlollx.songport.ios.strict
 import com.xlollx.songport.ios.toBytes
 import com.xlollx.songport.ios.toData
+import platform.Foundation.NSCondition
 import platform.Foundation.NSData
+import platform.Foundation.NSDate
 import platform.Foundation.NSError
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSMutableURLRequest
@@ -18,10 +20,15 @@ import platform.Foundation.NSURLRequestReloadIgnoringLocalCacheData
 import platform.Foundation.NSURLResponse
 import platform.Foundation.NSURLSession
 import platform.Foundation.NSURLSessionConfiguration
+import platform.Foundation.NSURLSessionDataDelegateProtocol
+import platform.Foundation.NSURLSessionDataTask
+import platform.Foundation.NSURLSessionResponseAllow
+import platform.Foundation.NSURLSessionResponseDisposition
 import platform.Foundation.NSURLSessionTask
 import platform.Foundation.NSURLSessionTaskDelegateProtocol
 import platform.Foundation.addValue
 import platform.Foundation.dataTaskWithRequest
+import platform.Foundation.dateWithTimeIntervalSinceNow
 import platform.Foundation.setHTTPBody
 import platform.Foundation.setHTTPMethod
 import platform.darwin.DISPATCH_TIME_FOREVER
@@ -49,6 +56,21 @@ internal val wire: Wire = object : Wire {
         requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData
         waitsForConnectivity = false
     }, noRedirects, null)
+
+    /** A session of its own for each: it ends when who listens closes the answer. */
+    override fun listen(request: Request, limits: Limits): Response {
+        val r = NSMutableURLRequest.requestWithURL(NSURL.URLWithString(strict(request.url.toString())) ?: throw java.io.IOException("the system does not take this address"))
+        r.setTimeoutInterval(if (limits.read == 0L) 60.0 else limits.read / 1000.0)
+        for ((k, v) in request.headers) r.addValue(v, forHTTPHeaderField = k)
+        val ear = Ear(request.url.host)
+        val own = NSURLSession.sessionWithConfiguration(session.configuration, ear, null)
+        ear.task = own.dataTaskWithRequest(r); ear.task!!.resume()
+        ear.close = { ear.task!!.cancel(); own.finishTasksAndInvalidate() }
+        val http = try { ear.answer(limits.connect + limits.read) } catch (e: java.io.IOException) { ear.close(); throw e }
+        val headers = Headers.Builder()
+        for ((k, v) in http.allHeaderFields) headers.add(k.toString(), v.toString().filter { it in ' '..'~' || it == '\t' })
+        return Response(request, http.statusCode.toInt(), headers.build(), ResponseBody(okio.Buffer(), ear.stream))
+    }
 
     override fun send(request: Request, body: ByteArray?, limits: Limits): Response {
         val url = request.url
@@ -79,4 +101,63 @@ internal val wire: Wire = object : Wire {
         for ((k, v) in http.allHeaderFields) headers.add(k.toString(), v.toString().filter { it in ' '..'~' || it == '\t' })
         return Response(request, http.statusCode.toInt(), headers.build(), ResponseBody(okio.Buffer().also { b -> data?.let { b.write(it.toBytes()) } }))
     }
+}
+
+/** How much of a radio is kept for who listens to it. */
+private const val ROOM = 512 * 1024
+
+/** What the system hands over of a radio, piece by piece, for the thread that reads it. */
+private class Ear(private val host: String) : NSObject(), NSURLSessionDataDelegateProtocol {
+    var task: NSURLSessionDataTask? = null
+    var close: () -> Unit = {}
+    private val turn = NSCondition()
+    private var http: NSHTTPURLResponse? = null
+    private var why: NSError? = null
+    private var ended = false
+    private val pieces = ArrayDeque<ByteArray>(); private var held = 0; private var paused = false
+
+    private inline fun <T> now(what: () -> T): T { turn.lock(); try { return what().also { turn.broadcast() } } finally { turn.unlock() } }
+    /** Waits, with the lock held, until [ready]; false when [ms] pass first. */
+    private inline fun until(ms: Long, ready: () -> Boolean): Boolean { val end = NSDate.dateWithTimeIntervalSinceNow(ms / 1000.0); while (!ready()) if (!turn.waitUntilDate(end)) return ready(); return true }
+    private fun failed(): java.io.IOException = why?.let { if (it.domain == NSURLErrorDomain) failure(it.code, host) else java.io.IOException(it.localizedDescription) } ?: java.io.IOException("unexpected end of stream on $host")
+
+    fun answer(ms: Long): NSHTTPURLResponse {
+        turn.lock()
+        try { if (!until(ms) { http != null || ended }) throw java.net.SocketTimeoutException("timeout"); return http ?: throw failed() } finally { turn.unlock() }
+    }
+
+    val stream = object : java.io.InputStream() {
+        private var piece = ByteArray(0); private var at = 0
+        private fun more(): Boolean {
+            if (at < piece.size) return true
+            turn.lock()
+            try {
+                until(120_000) { pieces.isNotEmpty() || ended } // The system's own time limit between two pieces comes first.
+                piece = pieces.removeFirstOrNull() ?: if (why != null) throw failed() else return false
+                at = 0; held -= piece.size
+                if (paused && held < ROOM / 4) { paused = false; task?.resume() }
+                return true
+            } finally { turn.unlock() }
+        }
+        override fun read(): Int = if (more()) piece[at++].toInt() and 0xFF else -1
+        override fun read(into: ByteArray, at: Int, length: Int): Int {
+            if (length == 0) return 0
+            if (!more()) return -1
+            val n = minOf(length, piece.size - this.at); piece.copyInto(into, at, this.at, this.at + n); this.at += n; return n
+        }
+        override fun close() { now { ended = true }; this@Ear.close() }
+    }
+
+    override fun URLSession(session: NSURLSession, task: NSURLSessionTask, willPerformHTTPRedirection: NSHTTPURLResponse, newRequest: NSURLRequest, completionHandler: (NSURLRequest?) -> Unit) = completionHandler(null)
+    override fun URLSession(session: NSURLSession, dataTask: NSURLSessionDataTask, didReceiveResponse: NSURLResponse, completionHandler: (NSURLSessionResponseDisposition) -> Unit) {
+        now { http = didReceiveResponse as? NSHTTPURLResponse; if (http == null) ended = true }
+        completionHandler(NSURLSessionResponseAllow)
+    }
+    override fun URLSession(session: NSURLSession, dataTask: NSURLSessionDataTask, didReceiveData: NSData) = now {
+        val b = didReceiveData.toBytes()
+        if (b.isNotEmpty() && !ended) { pieces.addLast(b); held += b.size }
+        // Who listens is slower than the station: the rest waits there, not in the phone's memory.
+        if (held > ROOM && !paused) { paused = true; dataTask.suspend() }
+    }
+    override fun URLSession(session: NSURLSession, task: NSURLSessionTask, didCompleteWithError: NSError?) = now { if (!ended) why = didCompleteWithError; ended = true }
 }

@@ -39,8 +39,11 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         com.xlollx.songport.server.phoneSpeaks(); PhoneSettings.speak(told)
         JsonTokenVault.elsewhere = { dir, saved -> phoneVault(dir, secrets(dir), saved) }
         if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
+        if (!store) webViews()?.let { com.xlollx.songport.server.phoneBrowses(it) }
+        hears()
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         PhoneSettings.speakAll(app.env)
+        folders()?.let { com.xlollx.songport.server.phoneChoosesFolders(app.env, it) }
         // The secrets of the notification channels go in the Keychain with the sign-ins, as on Android in its Keystore; those a
         // build before this one left with the channels are moved.
         val left = Notify.channels(app.env).filter { c -> c.kind.fields.any { it.secret && !c.values[it.key].isNullOrEmpty() } }
@@ -141,6 +144,8 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         fun say(name: String, with: List<String>): String = PhoneSettings.say(name, *with.toTypedArray())
         /** The language of the pages, as "it": the app's own windows speak it too. */
         val language: String get() = PhoneSettings.language()
+        /** A line in the log, of the app's own windows. */
+        internal fun note(text: String) = com.xlollx.songport.server.phoneNote(text)
         fun number(n: Int): String = PhoneSettings.number(n)
         /** [text] without what looks like a secret, an address or a person: for a log sent while the engine could not start, which would know them by name. */
         fun cleaned(text: String): String = com.xlollx.songport.data.Redact.text(text)
@@ -152,10 +157,14 @@ class PhoneServer(folder: String, told: String, store: Boolean = false, port: In
         /** The services' keys this build has (TIDAL_CLIENT_ID=…), as Android's has them: none in a build of anybody else, who types their own. */
         private var keys: Map<String, String> = com.xlollx.songport.ios.resource("keys.properties")?.takeIf { it.isFile }?.readLines().orEmpty()
             .filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
-        /** Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header. */
+        /**
+         * Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header.
+         * With "#real" after it the sign-in windows alone open the real sites, for a look at their first page.
+         */
         fun pretend(at: String) {
             keys = mapOf("TIDAL_CLIENT_ID" to "made-up")
-            com.xlollx.songport.ios.pretendServices(at)
+            if (!at.endsWith("#real")) com.xlollx.songport.server.phonePretends(at)
+            com.xlollx.songport.ios.pretendServices(at.substringBefore('#'))
         }
     }
 }

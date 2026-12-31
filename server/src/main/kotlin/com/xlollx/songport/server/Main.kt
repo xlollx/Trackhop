@@ -78,6 +78,8 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
     listOfNotNull(
         Factory(SpotifyProvider.SERVICE) { SpotifyProvider(it) },
         Factory(SpotifyWebServerProvider.SERVICE) { SpotifyWebServerProvider(it) }.takeUnless { officialOnly },
+        // Its sign-in needs a window that shows MusicKit's page: the iPhone app has one.
+        Factory(com.xlollx.songport.providers.AppleMusicProvider.SERVICE) { com.xlollx.songport.providers.AppleMusicProvider(it) }.takeIf { appleKeyOffered() },
         Factory(AppleWebServerProvider.SERVICE) { AppleWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(YouTubeProvider.SERVICE) { YouTubeProvider(it) },
         Factory(YtmServerProvider.SERVICE) { YtmServerProvider(it) }.takeUnless { officialOnly },

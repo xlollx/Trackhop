@@ -29,6 +29,8 @@ object BrowserEngine {
     @Volatile internal var place: BrowserPlace? = null
     /** Why there is none, when that can be helped, for the connector's page: "none" found, "package" (Snap, Flatpak), or null. */
     @Volatile internal var missing: String? = null
+    /** The browser this program carries in itself (the iPhone app's web views), set before the start; null on Desktop and Docker. */
+    @Volatile internal var own: BrowserPlace? = null
 
     /** There is a browser and this person has not turned it off (Settings). */
     internal fun on(env: com.xlollx.songport.platform.Env): Boolean = place != null && !offFor(env)
@@ -51,6 +53,7 @@ object BrowserEngine {
         place = null
         missing = null
         if (officialOnly || env["TRACKHOP_BROWSER"].equals("off", ignoreCase = true)) return
+        own?.let { place = it; return }
         if (edition != Html.Edition.DESKTOP) {
             env["TRACKHOP_BROWSER_HOST"]?.trim()?.takeIf { it.isNotEmpty() }?.let { place = RemoteBrowser(it, RemoteBrowser.keyIn(sharedDir, env["TRACKHOP_BROWSER_KEY"])) }
             if (place == null) missing = "container"
@@ -94,6 +97,8 @@ internal data class WindowStart(
     val timeZone: String? = null,
     /** Out of the user's way: a page opened for Trackhop's own work. */
     val hidden: Boolean = false,
+    /** Which site the window is for, where that decides how the browser shows itself: the iPhone app only. */
+    val site: WebSite? = null,
 ) {
     /** Its size, for the windows that nobody looks at; null: the computer's own way. */
     fun look(): String? = if (width > 0 && height > 0) "${width}x${height}x$scale" else null
@@ -104,6 +109,13 @@ internal interface PlainWindow : AutoCloseable {
     val open: Boolean
     /** Its picture and input, where the window is on a virtual display; null on the user's own screen. */
     val display: Rfb? get() = null
+    /** Its user closed it without having signed in (the app's "Cancel"); a browser's window cannot tell. */
+    val cancelled: Boolean get() = false
+    /** The address it is at and its cookies, where the app can look at them without touching the page: such a window closes by itself once signed in, as on Android. */
+    val address: String? get() = null
+    fun cookies(): List<BrowserCookie>? = null
+    /** The value of [expression] in its page, as JSON: a read and nothing else, for a session that is in no cookie. */
+    fun ask(expression: String): String? = null
     /** Closed as a person closes it, and gone when this returns: a browser writes its last cookies then. */
     override fun close()
 }
@@ -124,6 +136,8 @@ internal interface BrowserPlace {
     val shown: Boolean
     /** The browser runs on Linux: the container's always does. */
     val linux: Boolean get() = shown
+    /** The iPhone app's own web views: a window over the app, and pages whose calls may go out from inside them, as on Android. */
+    val phone: Boolean get() = false
     /** Changes when the browser is updated; null when it cannot be told now. */
     fun version(): String?
     /** False where Chromium runs without its own sandbox, and the container is the only wall; null when it is not known yet. */

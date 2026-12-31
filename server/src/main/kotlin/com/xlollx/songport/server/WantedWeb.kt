@@ -405,7 +405,8 @@ private fun Web.wantedFolderCard(): String {
         append("""<form method="post" action="/tools/wanted" class="card wt-form" id="folder"><input type="hidden" name="action" value="folder"><h3>${th("wanted_folder_title")}</h3>""")
         append("""<p>${th("wanted_where_footer")}</p>""")
         if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
-        append("""<label for="wt-folder">${th("web_folder")}</label><input type="text" id="wt-folder" name="folder" value="${h(s.wantedFolder)}" placeholder="/lists">""")
+        if (FolderPick.chooser != null) append(FolderPick.field(th("web_folder"), s.wantedFolder, "/lists", env))
+        else append("""<label for="wt-folder">${th("web_folder")}</label><input type="text" id="wt-folder" name="folder" value="${h(s.wantedFolder)}" placeholder="/lists">""")
         append("""<label id="wt-formats">${th("web_formats")}</label><div class="wt-ticks" role="group" aria-labelledby="wt-formats">""")
         WantedFolder.FORMATS.forEach { f -> append("""<label class="check inline"><input type="checkbox" name="format" value="${f.name.lowercase()}"${if (f in on) " checked" else ""}> ${h(FOLDER_LABELS.getValue(f))}</label>""") }
         append("</div>")
@@ -438,5 +439,5 @@ private fun Web.wantedFolderSave(r: Web.Req) {
     WantedFolderServer.problem(env)?.let { return redirect(r.ex, "/tools/wanted/where?open=folder&err=${q(it)}#folder") }
     val files = WantedFolderServer.filesIn(folder)
     val host = if (useData) " ${tx("web_on_the_host_inside_your_trackhop_2")}" else ""
-    redirect(r.ex, "/tools/wanted/where?open=folder&ok=${q("${tx("web_saved_the_files_are_in", folder, host)} " + if (files.isEmpty()) tx("web_no_file_yet_the_list_is") else tx("web_written", files.joinToString(", ")))}#folder")
+    redirect(r.ex, "/tools/wanted/where?open=folder&ok=${q("${tx("web_saved_the_files_are_in", FolderPick.label(folder), host)} " + if (files.isEmpty()) tx("web_no_file_yet_the_list_is") else tx("web_written", files.joinToString(", ")))}#folder")
 }

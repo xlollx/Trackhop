@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # The whole app (app-intera) on a fresh simulator, on a Mac, against the made-up TIDAL: intera.sh <folder for pictures and logs>
+# PART: "app" for the app's own tests, "ways" for the sign-ins, "real" for the sign-ins and a look at the real sites; none: the first two.
 # Before: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
 set -euo pipefail
 OUT=${1:?folder}; mkdir -p "$OUT/shots"; OUT=$(cd "$OUT" && pwd)
@@ -16,6 +17,31 @@ xcrun simctl bootstatus "$PHONE" -b
 xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 || true
 SLOW=1.5 NAPS=1 python3 prove/tidal-finto.py 18080 "$OUT/tidal.log" & FAKE=$!
 trap 'kill $FAKE 2>/dev/null || true; xcrun simctl delete "$PHONE" || true' EXIT
+# The connectors whose sign-in is their own page, in the list already: the tests start from there.
+connectors() { python3 - "$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Library/Application Support/Trackhop" <<'PY'
+import json, os, sys
+sys.path.insert(0, "prove"); import siti
+d = sys.argv[1]; os.makedirs(d, exist_ok=True); f = d + "/store.json"
+s = json.load(open(f)) if os.path.exists(f) else {}
+g = s.setdefault("settings", {}); g["connectorsInit"] = True; g["appLock"] = False
+g["connectors"] = "ytm apple_bridge apple spotify_bridge deezer_bridge soundcloud amazon audiomack_web tunefind_web liveone_web gaana_web qobuz_web anghami_web clonehero".split()
+g.setdefault("clientIds", {})["apple"] = siti.APPLE_DEV
+json.dump(s, open(f, "w"))
+PY
+}
+# A look at the first page of the real sites whose robots.txt allows it (nothing is typed there), then every sign-in on a made-up one.
+ways() {
+  xcrun simctl terminate "$PHONE" com.xlollx.trackhop.whole 2>/dev/null || true
+  connectors
+  # Two songs of a game in a folder a person made in Trackhop's own place in Files.
+  SONGS="$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Documents/Band songs"
+  for n in 1 2; do mkdir -p "$SONGS/Set/Song $n" && printf '[song]\nname = Made-up %s\nartist = Nobody\nalbum = None\nsong_length = 180000\n' $n > "$SONGS/Set/Song $n/song.ini"; done
+  TEST_RUNNER_WAYS=1 TEST_RUNNER_REAL=$([ "${PART:-}" = real ] && echo 1) TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WaysInTests > "$OUT/ways.log" 2>&1 || END=1
+  grep -E "error:|Test [Cc]ase|\*\* |^WAY |^REAL " "$OUT/ways.log" | awk '!s[$0]++' | cut -c1-400 | head -80 || true
+  curl -s http://127.0.0.1:18080/seen > "$OUT/seen.json" || true
+  echo "YouTube Music's calls from a page of the site: $(grep -c '^POST - /youtubei/' "$OUT/tidal.log" || true), others: $(grep -c '^POST music.youtube.com /youtubei/' "$OUT/tidal.log" || true)"
+  xcrun simctl spawn "$PHONE" log show --last 20m --style compact --predicate 'process == "Trackhop" AND eventMessage CONTAINS "Trackhop:"' > "$OUT/ways-said.txt" 2>/dev/null || true
+}
 XC=(-project app-intera/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" -derivedDataPath build/xcode-intera CODE_SIGN_IDENTITY=-)
 # Just made, Xcode may not know it yet (run 51822958740 stopped here).
 for i in 1 2 3 4 5 6; do xcodebuild -showdestinations -project app-intera/Trackhop.xcodeproj -scheme Trackhop 2>/dev/null | grep -q "$PHONE" && break; sleep 10; done
@@ -23,6 +49,7 @@ xcodebuild build-for-testing "${XC[@]}" > "$OUT/build.log" 2>&1 || { grep -E "er
 END=0
 # A list in the folder the app has in Files, where a person would put it.
 xcrun simctl install "$PHONE" build/xcode-intera/Build/Products/Release-iphonesimulator/Trackhop.app && cp prove/songs.csv "$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Documents/From the phone.csv" || echo "no list in Files"
+case "${PART:-}" in ways|real) ways; exit $END;; esac
 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -skip-testing:TrackhopUITests/PhoneUITests -resultBundlePath "$OUT/whole.xcresult" > "$OUT/whole.log" 2>&1 || END=1
 grep -E "error:|Test [Cc]ase|\*\* " "$OUT/whole.log" | sort -u | head -40 || true
 # A sync of minutes, on the same phone, signed in by the tests above: 900 songs of a list, on a service that takes its time.
@@ -45,6 +72,7 @@ import collections, re, sys
 n = collections.Counter(re.findall(r"slow(?:%20|\+|%2520)song(?:%20|\+|%2520)(\d+)", open(sys.argv[1]).read().lower()))
 print("%d songs searched, %d of them more than once" % (len(n), sum(1 for v in n.values() if v > 1)))
 PY
+[ "${PART:-}" = app ] || ways
 xcrun simctl spawn "$PHONE" log show --last 30m --style compact --predicate 'process == "Trackhop" AND eventMessage CONTAINS "Trackhop:"' > "$OUT/said.txt" 2>/dev/null || true
 grep -m3 "nothing to unlock" "$OUT/said.txt" || true
 # What it weighs in memory, a minute after the start and with nobody touching it.

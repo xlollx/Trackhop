@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """A made-up TIDAL for the tests of the iPhone app: the sign-in page, the tokens, two playlists, the catalogue, all in memory; and
-enough of Deezer's site for a sign-in by cookies.
+enough of the other services' sites (siti.py) for their sign-ins.
 tidal-finto.py <port> [log]. The app is told to use it in place of every service (PhoneServer.pretend): the real host's name comes in
 X-Host. Nobody's account, and no music."""
 import base64, hashlib, json, sys, urllib.parse as u
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import RLock
+import siti, viste
 
 SONGS = [("Karma Police", "Radiohead", 261), ("No Surprises", "Radiohead", 229), ("Jóga", "Björk", 305), ("One More Time", "Daft Punk", 320),
          ("Digital Love", "Daft Punk", 301), ("Zitti e buoni", "Måneskin", 194), ("Sinnerman", "Nina Simone", 622), ("Computerliebe", "Kraftwerk", 435),
@@ -47,6 +48,7 @@ text-align:center;padding:15vh 24px}a{display:block;background:#fff;color:#111;b
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    cookies = []
 
     def log_message(self, *a): pass
 
@@ -54,6 +56,8 @@ class H(BaseHTTPRequestHandler):
         out = b"" if body is None else body.encode() if isinstance(body, str) else json.dumps(body).encode()
         self.send_response(code)
         for k, v in heads.items(): self.send_header(k.replace("_", "-"), v)
+        for c in self.cookies: self.send_header("Set-Cookie", c)
+        self.cookies = []
         self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
         print(self.command, self.headers.get("X-Host", "-"), self.path[:300], "->", code, file=LOG, flush=True)
 
@@ -65,6 +69,8 @@ class H(BaseHTTPRequestHandler):
             for _ in range(int(PACE[0] * 20)):
                 __import__("time").sleep(0.05)
                 if HUNG[0] != mark: self.close_connection = True; return   # hung up with the question open
+        if host == "views.test" or at.path.startswith("/views/"):  # Web views for the program on Linux, and the person's hand on them.
+            got = viste.answer(at.path.replace("/views", "", 1), q, raw); return self.send(404 if got is None else 200, {} if got is None else got, "application/json")
         with LOCK: self.answer(at.path, q, raw, host)
 
     do_GET = do_POST = do_PATCH = do_DELETE = do_PUT = serve
@@ -84,13 +90,16 @@ class H(BaseHTTPRequestHandler):
         if "searchResults" in path and __import__("time").time() < BUSY[0]: return self.send(429, {"errors": [{"status": "429", "detail": "too many requests"}]}, Retry_After="5")
         if path == "/pace": PACE[0] = float(q["s"]); return self.send(200, {}, "application/json")
         if path.startswith("/made/"): return self.send(200, [t for t, _ in LISTS[path[6:]]["items"]], "application/json")
-        if path.startswith("/site/"):  # A service's own site, for a sign-in by cookies.
-            if "in" not in q: return self.send(200, PAGE % (path[6:], path + "?in=1"), "text/html; charset=utf-8")
-            return self.send(200, "<!doctype html><meta name=viewport content='width=device-width'><h1>Signed in</h1>", "text/html; charset=utf-8", Set_Cookie="arl=%s; Path=/; HttpOnly" % ("a" * 64))
+        if path == "/block": siti.blocked.append("127.0.0.1:%d" % self.server.server_port); return self.send(200, "true", "application/json")
+        if path == "/stale": siti.stale.append(1); return self.send(200, "true", "application/json")
+        if path == "/seen": return self.send(200, siti.seen, "application/json")
+        if (path.startswith("/site/") or path.endswith("/musickit.js")) and siti.page(self, path, q): return
+        if path.startswith("/as/"): _, _, host, path = path.split("/", 3); path = "/" + path  # A page's own call to its service.
         if host == "www.deezer.com" and path == "/ajax/gw-light.php":
             known = "arl=" + "a" * 64 in self.headers.get("Cookie", "")
             if q.get("method") == "deezer.getUserData": return self.send(200, {"error": [], "results": {"USER": {"USER_ID": 77 if known else 0, "BLOG_NAME": "web tester"}, "checkForm": "form"}}, "application/json")
             return self.send(200, {"error": [], "results": {"data": [], "count": 0, "total": 0}}, "application/json")
+        if siti.api(self, host, path, q, raw): return
         no = lambda code, why: self.send(code, {"errors": [{"status": str(code), "detail": why}]})
         if path == "/authorize":
             if q.get("code_challenge_method") != "S256" or not q.get("state"): return self.send(400, "no PKCE", "text/plain")

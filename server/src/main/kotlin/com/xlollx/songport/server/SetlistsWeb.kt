@@ -123,7 +123,7 @@ internal fun Web.setlistsPage(r: Web.Req) {
     if (r.method == "POST" && r.form["action"] == "file") {
         val id = r.form["setlist"].orEmpty()
         val task = Tasks.start(title, "/tools/setlists", { env.log("setlists", it) }, env.owner, env.marks) { _ ->
-            val s = Setlists.byId(env, id) ?: return@start """<div class="card err">${h(SetlistTexts.NO_KEY)}</div>"""
+            val s = SetlistSite.kept(id) ?: Setlists.byId(env, id) ?: return@start """<div class="card err">${h(SetlistTexts.NO_KEY)}</div>"""
             val tracks = Setlists.tracks(s)
             val file = LocalFilesProvider.importTracks(env, Setlists.playlistName(s), tracks)
             env.log("setlists", "${tracks.size} songs of setlist ${s.id} saved as $file")
@@ -131,6 +131,15 @@ internal fun Web.setlistsPage(r: Web.Req) {
 ${transferForm(file, Setlists.playlistName(s))}
 <p><a href="/syncs/new?src=${q(LocalFilesProvider.id)}&srcPlaylist=${q(file)}">${th("web_or_make_it_a_sync")}</a></p>
 <p class="muted">${attributionHtml()}</p></div>"""
+        }
+        return redirect(r.ex, "/tools/task/${q(task.id)}")
+    }
+    // setlist.fm's own site in a window of the iPhone app, without a key.
+    if (r.method == "POST" && r.form["action"] == "browse" && SetlistSite.offered(env)) {
+        val from = SetlistSite.start(r.form["artist"])
+        val task = Tasks.start(title, "/tools/setlists", { env.log("setlists", it) }, env.owner, env.marks) { _ ->
+            val s = SetlistSite.take(SetlistSite.open?.invoke(from) ?: return@start setlistSiteCard(), env)
+            setlistsHtml(tx("web_from_a_setlist_fm_link"), Setlists.Result(listOf(Setlists.ArtistSetlists(s.artist, listOf(s))), 1, true, true, false, false))
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
@@ -148,14 +157,14 @@ ${transferForm(file, Setlists.playlistName(s))}
     val able = readableForSetlists()
     if (able.isEmpty()) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
-        body.append(ToolLook.look(setlistLinkForm()))
+        body.append(ToolLook.look(setlistSiteCard() + setlistLinkForm()))
         return send(r.ex, 200, page(title, body.toString()))
     }
     val intro = ToolLook.about(th("web_the_latest_setlists_of_a_playlists_2", setlistKeyLine()))
     val service = params["service"]?.let { id -> able.firstOrNull { it.id == id } }
     if (service == null) {
         val opts = able.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append(ToolLook.look("""<form method="get" action="/tools/setlists" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>""" + setlistLinkForm() + intro))
+        body.append(ToolLook.look("""<form method="get" action="/tools/setlists" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>""" + setlistSiteCard() + setlistLinkForm() + intro))
         return send(r.ex, 200, page(title, body.toString()))
     }
     val lists = runCatching { runBlocking { playlistsFor(service) } }
@@ -174,7 +183,7 @@ ${transferForm(file, Setlists.playlistName(s))}
     body.append(ToolLook.look("""<form method="post" action="/tools/setlists" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
 ${artistPickFields(r, service, playlist?.id)}
-<p class="wt-do"><button>${th("setlists_find")}</button> <a class="button secondary" href="/tools/setlists">${th("web_another_service")}</a></p></form>$intro"""))
+<p class="wt-do"><button>${th("setlists_find")}</button> <a class="button secondary" href="/tools/setlists">${th("web_another_service")}</a></p></form>${setlistSiteCard()}$intro"""))
     send(r.ex, 200, page(title, body.toString()))
 }
 

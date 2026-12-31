@@ -350,6 +350,7 @@ class Web(
             path == listOf("files") && method == "POST" -> upload(r)
             path == listOf("discover") -> discoverPage(r)
             path[0] == "tools" -> tools(r, path.drop(1))
+            path == listOf("folder") -> folderPick(r)
             path == listOf("settings") -> settingsPage(r)
             path == listOf("settings", "reset") && edition == Html.Edition.DESKTOP -> resetPage(r)
             path == listOf("settings", "notifications") -> notificationsPage(r)
@@ -884,6 +885,7 @@ $removals"""
         if (rest.drop(1) == listOf("quickconnect") && r.method == "GET") return quickConnectPage(r, provider)
         if (rest.drop(1) == listOf("plexsignin") && r.method == "GET") return plexSignInPage(r, provider)
         // Signing in with the browser (BrowserWeb.kt): its page and its pictures are read with GET.
+        if (rest.getOrNull(1) == "browser-state" && r.method == "GET" && appleKey(provider)) return browserState(r, provider.id)
         if (provider is CookieConnector && browserRoutes(r, provider, rest.drop(1))) return
         // Every action changes something: POST only, so a link or an image on another site can't.
         if (rest.size > 1 && r.method != "POST") return send(r.ex, 405, page(tx("web_not_allowed"), "<p><a href=\"$back\">${th("nav_back")}</a></p>"))
@@ -921,6 +923,15 @@ $removals"""
                 }
                 redirect(r.ex, "$back?ok=${q("Saved.$note")}")
             }
+            "client-file" -> {
+                if (provider.serviceId != com.xlollx.songport.providers.YouTubeProvider.SERVICE) return redirect(r.ex, back)
+                val client = r.files["file"]?.let { com.xlollx.songport.providers.GoogleClientFile.parse(it.bytes.toString(Charsets.UTF_8)) }
+                    ?: return redirect(r.ex, "$back?err=${q(env.text("setup_import_google_bad"))}")
+                store.updateSettings { s ->
+                    s.copy(clientIds = s.clientIds + (provider.serviceId to client.id), clientSecrets = if (client.secret.isEmpty()) s.clientSecrets else s.clientSecrets + (provider.serviceId to client.secret))
+                }
+                redirect(r.ex, "$back?ok=${q(env.text("setup_import_google_ok"))}")
+            }
             "connect" -> {
                 if (provider is CookieConnector) {
                     if (!provider.pastes) return redirect(r.ex, back)
@@ -947,6 +958,7 @@ $removals"""
                     env.log("auth", "${provider.id} connected")
                     return redirect(r.ex, "$back?ok=${q(tx("web_connected"))}")
                 }
+                if (appleKey(provider)) return redirect(r.ex, back + (appleKeyConnect(provider as com.xlollx.songport.providers.AppleMusicProvider)?.let { "?err=${q(it)}" } ?: ""))
                 val url = runCatching { auth.begin(provider, r.ex.requestHeaders.getFirst("Host")) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "")}") }
                     ?: return redirect(r.ex, "$back?err=${q(tx("web_this_service_cant_sign_in_from"))}")
                 redirect(r.ex, url)
@@ -968,7 +980,7 @@ $removals"""
                 if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page(tx("web_not_allowed"), NOT_ALLOWED))
                 store.updateSettings { it.copy(gamesFolder = folder) }
-                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", folder))}")
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", FolderPick.label(folder)))}")
             }
             // Kodi: the folder of the server its playlists (.m3u) are written to: Kodi's playlists/music folder.
             "kodi-folder" -> {
@@ -977,7 +989,7 @@ $removals"""
                 if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page(tx("web_not_allowed"), NOT_ALLOWED))
                 store.updateSettings { it.copy(kodiFolder = folder) }
-                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", folder))}")
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_playlists_are_written_to", FolderPick.label(folder)))}")
             }
             // Clone Hero / YARG: the folder of the server the songs are read from.
             "clonehero-folder" -> {
@@ -988,7 +1000,7 @@ $removals"""
                 // As the other folders: never into the others' part of a shared server.
                 if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 store.updateSettings { it.copy(cloneHeroFolder = folder) }
-                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_songs_are_read_from", folder))}")
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) tx("web_saved_no_folder") else tx("web_saved_the_songs_are_read_from", FolderPick.label(folder)))}")
             }
             // Radio for Euro Truck Simulator 2 / American Truck Simulator: live_streams.sii into the games folder.
             "truck-radio" -> {
@@ -1171,29 +1183,36 @@ $removals"""
         return sb.append("</div>").toString()
     }
 
+    /** What a folder is for, and how to stop: on a phone there is a button for it. */
+    private fun folderAbout(name: String): String = h(env.text(name)) + when {
+        FolderPick.chooser != null -> ""
+        edition == Html.Edition.DESKTOP -> " " + th("web_leave_it_empty_to_stop")
+        else -> " " + th("web_with_docker_mount_a_volume_for")
+    }
+
     /** Where the playlists made for this game go: a folder of the server (with Docker, a mounted volume). */
     private fun gamesFolderCard(p: MusicProvider): String =
-        """<form method="post" action="/connectors/${q(p.id)}/games-folder" class="card"><h3>${th("web_playlists_made_here")}</h3>""" +
-            """<p class="muted">${h(env.text("games_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
-            """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.gamesFolder)}" placeholder="/lists"><p><button>${th("web_lidarr_save")}</button></p></form>"""
+        FolderPick.form("/connectors/${q(p.id)}/games-folder", if (FolderPick.chooser == null) th("web_playlists_made_here") else h(env.text("games_folder_title")), folderAbout("games_folder_desc"),
+            env.store.data.settings.gamesFolder, "/lists", "games_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
 
     /** Where Kodi's playlists are written as .m3u: its playlists/music folder, as a folder of the server (with Docker, a mounted volume). */
     private fun kodiFolderCard(p: MusicProvider): String =
-        """<form method="post" action="/connectors/${q(p.id)}/kodi-folder" class="card"><h3>${h(env.text("kodi_folder_title"))}</h3>""" +
-            """<p class="muted">${h(env.text("kodi_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
-            """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.kodiFolder)}" placeholder="/kodi/playlists/music"><p><button>${th("web_lidarr_save")}</button></p></form>"""
+        FolderPick.form("/connectors/${q(p.id)}/kodi-folder", h(env.text("kodi_folder_title")), folderAbout("kodi_folder_desc"),
+            env.store.data.settings.kodiFolder, "/kodi/playlists/music", "kodi_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
 
     /** Where the Clone Hero / YARG songs are read from: a folder of the server (with Docker, a mounted volume). */
     private fun cloneHeroFolderCard(p: MusicProvider): String =
-        """<form method="post" action="/connectors/${q(p.id)}/clonehero-folder" class="card"><h3>${h(env.text("clonehero_folder_title"))}</h3>""" +
-            """<p class="muted">${h(env.text("clonehero_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""" +
-            """<label>${th("web_folder")}</label><input type="text" name="folder" value="${h(env.store.data.settings.cloneHeroFolder)}" placeholder="/songs"><p><button>${th("web_lidarr_save")}</button></p></form>"""
+        FolderPick.form("/connectors/${q(p.id)}/clonehero-folder", h(env.text("clonehero_folder_title")), folderAbout("clonehero_folder_desc"),
+            env.store.data.settings.cloneHeroFolder, "/songs", "clonehero_folder_hint", th("web_folder"), th("web_lidarr_save"), env)
+
+    /** Apple Music with one's own developer token ([appleKeyCard]). */
+    private fun appleKey(p: MusicProvider) = p.serviceId == com.xlollx.songport.providers.AppleMusicProvider.SERVICE && p !is CookieConnector && appleKeyOffered()
 
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
         body.append(notWorkingHere(p))
         // How the last browser sign-in ended, said once.
-        if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { s ->
+        if (p is CookieConnector || appleKey(p)) EngineSessions.takeEnded(env, p.id)?.let { s ->
             body.append("""<div class="card ${if (s.step == EngineSessions.Step.DONE) "ok" else "err"}">${h(s.message ?: env.text("browser_done_ok", s.site.name))}</div>""")
         }
         if (p is CookieConnector) {
@@ -1233,7 +1252,7 @@ $removals"""
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
             AmazonNotice.asks(env, p) -> Unit
-            p is CookieConnector && Auth.appRedirect != null -> body.append(siteCard(p))
+            p is CookieConnector && PhoneNotice.asks(env, p) -> body.append(phoneNotice(p))
             p is CookieConnector -> body.append(browserCard(p, r.ex.requestHeaders.getFirst("Accept-Language"))).append(if (p.pastes) cookieForm(p, folded = offersBrowser(p)) else "")
             p is CredentialsProvider -> {
                 val f = p.loginForm
@@ -1258,6 +1277,7 @@ $removals"""
                 if (f.offersApiKey) body.append(apiKeyForm(p, again))
             }
             p is OAuthProvider -> body.append(oauthSetup(p, r.ex.requestHeaders.getFirst("Host")))
+            appleKey(p) -> body.append(appleKeyCard(p as com.xlollx.songport.providers.AppleMusicProvider))
             else -> body.append("""<div class="card muted">${th("web_this_service_cant_sign_in_from")}</div>""")
         }
         if (p is YtmServerProvider && p.isConnected(env)) body.append(ytmChannelCard(p))
@@ -1369,7 +1389,7 @@ $removals"""
     }
 
     /** What a web connector is; [steps]: and how to copy its session. */
-    private fun webNote(p: CookieConnector, steps: Boolean): String = (if (p is YtmServerProvider) ytmNote(steps) else webPlayerNote(p, steps)) + (if (steps) pasteSteps(p) else "") + "</div>"
+    private fun webNote(p: CookieConnector, steps: Boolean): String = googleCheckCard(p) + (if (p is YtmServerProvider) ytmNote(steps) else webPlayerNote(p, steps)) + (if (steps) pasteSteps(p) else "") + "</div>"
 
     private fun ytmNote(steps: Boolean): String = """<div class="card"><p><span class="badge">${th("web_unofficial")}</span> <span class="alpha">${th("alpha")}</span></p>
 <p>${if (steps) th("web_ytm_note_steps") else th("web_ytm_note")} ${th("web_not_an_official_api_google_can")}</p>
@@ -1398,6 +1418,8 @@ $removals"""
     private fun webPlayerNote(p: CookieConnector, steps: Boolean): String {
         // Only the connectors still in alpha or beta say so; the stable ones are just "unofficial".
         val stage = if (p.alpha || p.beta) """ <span class="alpha">${th("alpha")}</span>""" else ""
+        // In the app, Android's own words about it.
+        if (BrowserEngine.place?.phone == true) return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p><p>${h(env.appText(p.noteName))}</p>"""
         if (p.pasteHelp != null) {
             return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p>
 <p>${th("web_through_its_own_web_player_no", h(p.familyName))}</p>
@@ -1424,14 +1446,6 @@ $removals"""
         ?: r.form["samebrowser"]?.let { BrowserIdentity.of({ n -> r.ex.requestHeaders.getFirst(n) }) }?.takeUnless { phone(r) }
     /** A phone's browser: the web players' desktop pages are not for it, and nobody copies cookies from one. */
     private fun phone(r: Req): Boolean = r.ex.requestHeaders.getFirst("User-Agent").orEmpty().contains("Mobi") || r.ex.requestHeaders.getFirst("sec-ch-ua-mobile") == "?1"
-
-    /**
-     * In the iPhone app: a window of its own for the service's site, which fills the form below by itself (SiteSignIn.swift).
-     * An iPhone has no developer tools to copy a session from, and no browser that a server can drive.
-     */
-    private fun siteCard(p: CookieConnector): String = if (!p.pastes) """<div class="card"><p class="muted">${th("ios_no_browser")}</p></div>"""
-        else """<div class="card"><p><a class="button" href="songport://web-signin?connector=${q(p.id)}&amp;site=${q(p.cookieSite)}">${th("ios_sign_in_on", h(p.cookieSite))}</a></p>
-<p class="muted">${th("ios_site_about")}</p></div>""" + cookieForm(p, folded = true)
 
     /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent; [folded] under the browser's sign-in. */
     private fun cookieForm(p: CookieConnector, folded: Boolean = false): String =
@@ -1523,6 +1537,8 @@ ${if (Auth.appRedirect != null) "" else """<label class="check"><input type="che
             sb.append("""<label>${th("web_redirect_url_https")}</label><input type="url" name="redirect" value="${h(env.store.data.settings.deezerRedirectUrl)}" placeholder="${h(env.redirectUri)}">""")
         }
         sb.append("""<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
+        // Google's "Download JSON": both values from the file, nothing to copy by hand, as in the app.
+        if (p.serviceId == com.xlollx.songport.providers.YouTubeProvider.SERVICE) sb.append("""<form method="post" action="/connectors/${q(p.id)}/client-file" enctype="multipart/form-data" class="card"><label for="gfile">${h(env.text("setup_import_google_file"))}</label><input type="file" id="gfile" name="file" accept=".json,application/json" required><p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""")
         if (route != null) sb.append("""<div class="card">${Html.postButton("/connectors/add", env.text("setup_use_route", route.displayName), "secondary", mapOf("service" to route.serviceId))}</div>""")
         sb.append(
             if (p.isConfigured(env)) """<div class="card">${Html.postButton("/connectors/${q(p.id)}/connect", tx("connect"))} <span class="muted">${th("web_youll_sign_in_on_and_come", h(p.authDomain ?: p.displayName))}</span></div>"""

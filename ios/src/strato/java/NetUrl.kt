@@ -11,7 +11,10 @@ class URL internal constructor(private val text: String) {
 }
 abstract class URLConnection
 
-/** A stream that does not end (a radio with its titles between the sound), over a socket of its own: http only, as most stations that say what is on. */
+/**
+ * A stream that does not end (a radio with its titles between the sound): over a socket of its own with http, because old
+ * stations answer in words only they use ("ICY 200 OK"); with https as every other request.
+ */
 class HttpURLConnection internal constructor(private val first: String) : URLConnection() {
     var connectTimeout = 15_000; var readTimeout = 60_000; var instanceFollowRedirects = true
     private val asked = LinkedHashMap<String, String>()
@@ -24,7 +27,13 @@ class HttpURLConnection internal constructor(private val first: String) : URLCon
     private fun line(i: java.io.InputStream): String = buildString { while (true) { val c = i.read(); if (c < 0 || c == 10) break; if (c != 13) append(c.toChar()); if (length > 16_384) throw IOException("headers too long") } }
     private fun open(address: String) {
         val u = URI(address)
-        if (u.scheme?.lowercase() != "http") throw IOException("this station streams over https, which the iPhone app does not listen to yet")
+        if (u.scheme?.lowercase() == "https") {
+            val r = okhttp3.Request.Builder().url(address).apply { asked.forEach { (k, v) -> header(k, v) } }.build()
+            val a = okhttp3.wire.listen(com.xlollx.songport.ios.instead(r), okhttp3.Limits(connectTimeout.toLong(), readTimeout.toLong(), readTimeout.toLong(), 0))
+            code = a.code; given = a.headers.associate { (k, v) -> k.lowercase() to v }; stream = a.body!!.byteStream()
+            return
+        }
+        if (u.scheme?.lowercase() != "http") throw IOException("not an address of a station: $address")
         val host = u.host ?: throw IOException("no host in $address")
         val s = Socket().also { socket = it; it.soTimeout = readTimeout; it.connect(InetSocketAddress(host, if (u.port > 0) u.port else 80), connectTimeout) }
         val path = u.rawPath.orEmpty().ifEmpty { "/" } + u.rawQuery?.let { "?$it" }.orEmpty()
@@ -44,14 +53,14 @@ class HttpURLConnection internal constructor(private val first: String) : URLCon
             open(at)
             val to = given["location"]
             if (!instanceFollowRedirects || code !in 301..308 || to == null) return
-            socket?.close(); at = URI(at).resolve(to).toString()
+            disconnect(); at = URI(at).resolve(to).toString()
         }
         throw IOException("too many redirects")
     }
     val responseCode: Int get() { connected(); return code }
     fun getHeaderField(name: String): String? { connected(); return given[name.lowercase()] }
     val inputStream: java.io.InputStream get() { connected(); return stream!! }
-    fun disconnect() { socket?.close() }
+    fun disconnect() { socket?.close(); socket = null; stream?.close(); stream = null }
 }
 
 /** iOS says by itself whether there is a network (the app asks it): nothing to list here, and who asks goes on as if there were one. */

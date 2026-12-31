@@ -123,16 +123,17 @@ class Request private constructor(val url: HttpUrl, val method: String, val head
     }
 }
 
-/** An answer's body, already here whole. */
-class ResponseBody(private val b: Buffer) : AutoCloseable {
+/** An answer's body, already here whole; or [live], read while it comes ([Wire.listen]). */
+class ResponseBody internal constructor(private val b: Buffer, private val live: java.io.InputStream?) : AutoCloseable {
+    constructor(b: Buffer) : this(b, null)
     internal fun peek(max: Long): ResponseBody = ResponseBody(Buffer().also { it.write(b.clone().readByteArray().let { all -> if (all.size > max) all.copyOf(max.toInt()) else all }) })
     fun string(): String = b.readUtf8()
     fun bytes(): ByteArray = b.readByteArray()
     fun source(): BufferedSource = b
-    fun byteStream(): java.io.InputStream = b.inputStream()
+    fun byteStream(): java.io.InputStream = live ?: b.inputStream()
     fun charStream(): java.io.Reader = b.readUtf8().let { java.io.StringReader(it) }
     fun contentLength(): Long = b.size
-    override fun close() {}
+    override fun close() { live?.close() }
     companion object { fun create(type: MediaType?, text: String) = ResponseBody(Buffer().also { it.write(text.encodeToByteArray()) }) }
 }
 enum class Protocol { HTTP_1_1, HTTP_2, H2_PRIOR_KNOWLEDGE }
@@ -151,7 +152,7 @@ class Response(val request: Request, val code: Int, val headers: Headers, val bo
     fun header(name: String, default: String? = null): String? = headers[name] ?: default
     fun headers(name: String): List<String> = headers.values(name)
     fun peekBody(max: Long): ResponseBody = body?.peek(max) ?: ResponseBody(Buffer())
-    override fun close() {}
+    override fun close() { body?.close() }
     class Builder {
         private var request: Request? = null; private var code = -1; private var body: ResponseBody? = null
         private val h = Headers.Builder()
@@ -185,7 +186,13 @@ class Limits(val connect: Long, val read: Long, val write: Long, val call: Long)
  * [java.net.UnknownHostException], [java.net.SocketTimeoutException] "connect …"). NSURLSession on an iPhone (src/ios),
  * sockets in the trial on Linux (src/prova-linux): `wire` there.
  */
-interface Wire { fun send(request: Request, body: ByteArray?, limits: Limits): Response }
+interface Wire {
+    fun send(request: Request, body: ByteArray?, limits: Limits): Response
+    /** The same for an answer that never ends, a radio's: back as soon as its headers are here, its body read while it comes, until it is closed. */
+    fun listen(request: Request, limits: Limits): Response
+}
+/** Who asks for a radio's titles gets the sound with them, for as long as it listens. */
+internal val Request.isRadio: Boolean get() = header("Icy-MetaData") != null
 
 object ConnectionPool { fun evictAll() {} }
 class OkHttpClient internal constructor(private val b: Builder) {
@@ -237,7 +244,7 @@ class OkHttpClient internal constructor(private val b: Builder) {
     private fun sent(r: Request, body: ByteArray?, limits: Limits): Response {
         while (true) {
             val from = java.lang.System.currentTimeMillis()
-            try { return wire.send(r, body, limits) } catch (e: java.io.IOException) {
+            try { return if (r.isRadio) wire.listen(r, limits) else wire.send(r, body, limits) } catch (e: java.io.IOException) {
                 if (r.method != "GET" && r.method != "HEAD" || !com.xlollx.songport.ios.Naps.since(from)) throw e
                 java.lang.Thread.sleep(500) // The network wakes up too.
             }

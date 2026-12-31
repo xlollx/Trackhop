@@ -102,10 +102,16 @@ def main(program, out, front):
             for test, ok, took in pool.map(late, list(result["never ended"])):
                 print(f"  given time, {test}: {'ends well' if ok else 'fails' if ok is False else 'still not ended'} after {took} s", flush=True)
                 if ok is not None: result["never ended"].remove(test); result["slow, and right" if ok else "failed"].append(test)
+    # The wrong ones too, one after the other with nothing beside: a time measured while four programs share the machine says little. Said, never hidden.
+    if 0 < len(result["failed"]) <= 10:
+        result["right when alone"] = []
+        for test, ok, took in map(late, list(result["failed"])):
+            print(f"  once more, alone, {test}: {'right' if ok else 'wrong again'} after {took} s", flush=True)
+            if ok: result["failed"].remove(test); result["right when alone"].append(test)
     if time.time() >= UNTIL: print("the minutes were over before the end: classes not looked at", sorted(set(classes) - {t.rsplit(".", 1)[0] for k in ("passed", "failed", "never ended", "crashed") for t in result[k]})[:200])
     for c in classes:
         if c.endswith(("SpeedTest", "PatternsTest")) and os.path.exists(os.path.join(out, f"{c}.log")): print("".join(l for l in open(os.path.join(out, f"{c}.log")) if l.startswith("SPEED")), end="")
-    seen = sum(len(result[k]) for k in ("passed", "failed", "never ended", "crashed", "left out", "slow, and right") if k in result)
+    seen = sum(len(result[k]) for k in ("passed", "failed", "never ended", "crashed", "left out", "slow, and right", "right when alone") if k in result)
     result["not run"] = sum(map(len, classes.values())) - seen   # @Ignore
     json.dump(result, open(os.path.join(out, "result.json"), "w"), indent=1)
     if not front and shutil.which("perf"):

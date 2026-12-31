@@ -331,6 +331,7 @@ class KeptDataTest {
 
         "api" to ENCRYPTED, // the webhook's address, secret and events; the token's hash and what it may do only when asked for
         "amazon_notice" to DEVICE, // the user's yes to Amazon Music on Linux: another computer asks again
+        "web_notice" to DEVICE, // the yes to the notice about the web connectors on the iPhone: another phone asks again
         "ui" to FILE, // the look of the server's pages, the country of its concerts
         "app_locale" to FILE, // the app's language: offered after a restore, not taken by itself
         "lyrics_folders" to MISSED, "lyrics_state" to MISSED, "lidarr_send_later" to MISSED, "lidarr_sent_albums" to MISSED, // the server's lyrics and Lidarr
