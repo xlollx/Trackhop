@@ -243,6 +243,7 @@ private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songpor
     if (other == null && p != null) {
         if (p.gone) ToolNote(stringResource(R.string.time_machine_gone, provider.label(ctx.env)))
         p.problem?.let { why -> ToolError(why) { tries++ } }
+        if (p.problem == null) p.holes?.let { PageNote(it, tone = Tone.Warning) }
         if (p.ways.any { it != TimeMachine.How.COPY }) {
             if (p.undoneBy.isNotEmpty()) ToolNote(stringResource(R.string.time_machine_undone, p.undoneBy.joinToString(", ")))
             if (p.others.isNotEmpty() && TimeMachine.How.EXACT in p.ways) ToolNote(stringResource(R.string.time_machine_others, p.others.joinToString(", ")))

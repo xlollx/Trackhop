@@ -4,6 +4,7 @@ import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
@@ -376,8 +377,12 @@ object SongFinder {
         return there.indices.filter { there[it] in set }.let { l -> l.filter { there[it].id == there[l[0]].id } }
     }
 
-    /** The syncs that write here from a list the song may still be in, and those that carry what is taken out of here to others. */
-    private fun syncsOf(env: Env, provider: String, playlistId: String): Pair<List<String>, List<String>> {
+    /** The names of [syncsAt]'s. */
+    private fun syncsOf(env: Env, provider: String, playlistId: String): Pair<List<String>, List<String>> =
+        syncsAt(env, provider, playlistId).let { (back, reach) -> back.map { it.name }.distinct() to reach.map { it.first.name }.distinct() }
+
+    /** The syncs that write here from a list the song may still be in, and those that carry what is taken out of here to others, each with where. */
+    internal fun syncsAt(env: Env, provider: String, playlistId: String): Pair<List<SyncJob>, List<Pair<SyncJob, List<PlaylistRef>>>> {
         val key = TargetLocks.key(PlaylistRef(provider, playlistId))
         fun here(r: PlaylistRef) = TargetLocks.key(r) == key
         val syncs = env.store.data.syncs.filter { it.enabled && !it.starsOnly && (here(it.source) || here(it.target)) }
@@ -385,7 +390,7 @@ object SongFinder {
         val shared = { r: PlaylistRef -> r.provider == SharedProvider.ID }
         val reach = syncs.filter { j -> !j.archive && (j.twoWayRemovals || shared(j.target) || shared(j.source) || (here(j.source) && j.mirrorRemovals)) }
         val back = syncs.filter { it !in reach && (here(it.target) || it.linkedJobId != null) }
-        return back.map { it.name }.distinct() to reach.map { it.name }.distinct()
+        return back to reach.map { j -> j to listOf(j.source, j.target).filterNot(::here) }
     }
 
     /**

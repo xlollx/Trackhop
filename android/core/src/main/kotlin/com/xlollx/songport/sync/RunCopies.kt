@@ -35,6 +35,8 @@ object RunCopies {
         /** Songs the service counts there and did not list: more than a few, and there is no copy ([whole]). */
         val unread: Int = 0,
         val whole: Boolean = true,
+        /** The service gave no count, and the listing may have ended before the playlist did ([endedEarly]). */
+        val unsure: Boolean = false,
         /** For the liked songs and the like: the account they were read from. */
         val account: String = "",
     ) {
@@ -59,22 +61,29 @@ object RunCopies {
     /**
      * Before [plan] is written: [reportId]'s run is about to change its target. Only handed over here. Nothing
      * for a run with nothing to do, for a playlist the run has just made, and for a target that is no
-     * service's playlist (File playlists, a multi sync's own list).
+     * service's playlist (File playlists, a multi sync's own list). [started]: when the run began. [again]: the
+     * target as the run read it a second time, right before writing: then the copy is that.
      */
-    fun before(env: Env, job: SyncJob, dst: MusicProvider, plan: SyncPlan, reportId: String) {
+    fun before(env: Env, job: SyncJob, dst: MusicProvider, plan: SyncPlan, reportId: String, started: Long = System.currentTimeMillis(), again: List<Track>? = null) {
         fun failed(e: Exception) = env.log("history", "${job.name}: no copy before this sync: ${e.message?.take(120) ?: e.javaClass.simpleName}")
         try {
             val id = plan.targetPlaylistId
             val changes = plan.toAdd.isNotEmpty() || plan.toRemove.isNotEmpty() || plan.duplicates.isNotEmpty() || plan.unlistedToRepair > 0 || plan.rebuild || (job.keepOrder && !job.archive)
             if (!changes || plan.targetCreated || id.isEmpty() || keep(env) == 0 || !PlaylistHistory.followed(dst, id)) return
-            val songs = plan.targetTracks
-            if (songs.size != plan.targetCount) return
-            val unread = maxOf(plan.targetHides - dst.unlisted(id), dst.leftOut(id), 0)
+            val songs = again ?: plan.targetTracks
+            if (again == null && songs.size != plan.targetCount) return
+            val hides = if (again == null) plan.targetHides else if (plan.targetUncounted) 0 else plan.targetCount + plan.targetHides - songs.size
+            val unread = maxOf(hides - dst.unlisted(id), dst.leftOut(id), 0)
             val whole = dst.leftOut(id) == 0 && !answeredShort(songs.size + unread, songs.size)
             val account = if (MusicProvider.isLibrary(id)) runCatching { dst.accountName(env) }.getOrNull().orEmpty() else ""
-            val copy = Copy(reportId, plan.targetReadAt.takeIf { it > 0 } ?: System.currentTimeMillis(), songs.size, unread, whole, account)
+            // Entries without an id can neither go back nor come out: in no count and in no list ([TimeMachine.plan]).
+            val named = songs.filter(PlaylistHistory::listed)
+            val copy = Copy(reportId, plan.targetReadAt.takeIf { it > 0 && again == null } ?: System.currentTimeMillis(), named.size, unread, whole, account = account)
+            // Asked for a second time, nobody counted it: held against the first reading.
+            val uncounted = plan.targetUncounted || again != null
+            val first = plan.targetTracks.takeIf { again != null }
             val head = Head(dst.id, id, job.target.playlistName.ifBlank { id }, dst.label(env))
-            PlaylistHistory.later(::failed) { synchronized(PlaylistHistory.lock(env)) { write(env, head, copy, songs) } }
+            PlaylistHistory.later(::failed) { synchronized(PlaylistHistory.lock(env)) { write(env, head, copy, named, uncounted, first, started) } }
         } catch (e: Exception) {
             failed(e)
         }
@@ -87,8 +96,9 @@ object RunCopies {
      */
     internal fun beforeOrder(env: Env, p: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis()): Copy {
         PlaylistHistory.settle()
-        val copy = Copy(ORDER + java.util.UUID.randomUUID(), now, tracks.size)
-        return synchronized(PlaylistHistory.lock(env)) { write(env, Head(p.id, playlistId, name.ifBlank { playlistId }, p.label(env)), copy, tracks) { it.id.isNotBlank() } }
+        val named = tracks.filter { it.id.isNotBlank() }
+        val copy = Copy(ORDER + java.util.UUID.randomUUID(), now, named.size)
+        return synchronized(PlaylistHistory.lock(env)) { write(env, Head(p.id, playlistId, name.ifBlank { playlistId }, p.label(env)), copy, named, keep = keep(env).coerceAtLeast(1)) }
     }
 
     /** The copy of [run] is of no more use; the others stay. */
@@ -105,16 +115,37 @@ object RunCopies {
         }
     }
 
-    private fun write(env: Env, head: Head, copy: Copy, tracks: List<Track>, which: (Track) -> Boolean = PlaylistHistory::listed): Copy {
+    /**
+     * Whether [songs], from a service that does not say how many there are, may be only the first part of the
+     * playlist: they end where a page ends, or lack the end of what it held before ([known], null: never read).
+     */
+    internal fun endedEarly(songs: List<Track>, known: List<Track>?): Boolean {
+        if (songs.isEmpty()) return !known.isNullOrEmpty()
+        if (songs.size % 20 == 0 || songs.size % 25 == 0) return true
+        val last = known.orEmpty().takeLast(5).ifEmpty { return false }
+        val ids = songs.mapTo(HashSet()) { it.id }
+        return last.none { it.id in ids }
+    }
+
+    /** [uncounted], [first] and [started]: for [endedEarly], where a run read the playlist. Answers the copy as it was written. */
+    private fun write(env: Env, head: Head, copy: Copy, tracks: List<Track>, uncounted: Boolean = false, first: List<Track>? = null, started: Long = 0, keep: Int = keep(env)): Copy {
+        // Turned off since it was handed over: [clear] has been here already.
+        if (keep == 0) return copy
         val key = PlaylistHistory.key(head.provider, head.playlistId)
         val old = read(headFile(env, key))?.copies.orEmpty()
         val lists = old.filter { it.whole }.associate { it.at to it }
         val kept = PlaylistHistory.readBody(bodyFile(env, key))?.let { runCatching { PlaylistHistory.decode(it) }.getOrNull() }.orEmpty().filter { it.first in lists }
         // Two runs in one instant, or a clock set back: the order is that of the runs.
-        val now = copy.copy(at = maxOf(copy.at, (old.maxOfOrNull { it.at } ?: 0) + 1))
-        val songs = tracks.filter(which).map(PlaylistHistory::kept)
+        val now = copy.copy(
+            at = maxOf(copy.at, (old.maxOfOrNull { it.at } ?: 0) + 1),
+            // Not the version this run itself has just noted, which is this very reading.
+            unsure = uncounted && copy.whole && endedEarly(tracks, first ?: listOfNotNull(
+                kept.lastOrNull(), PlaylistHistory.versionsNow(env, key).lastOrNull { it.first < started },
+            ).maxByOrNull { it.first }?.second),
+        )
+        val songs = tracks.map(PlaylistHistory::kept)
         val there = kept.mapTo(HashSet()) { it.first }
-        val copies = (old.filter { !it.whole || it.at in there } + now).takeLast(keep(env).coerceAtLeast(1))
+        val copies = (old.filter { !it.whole || it.at in there } + now).takeLast(keep)
         val ats = copies.mapTo(HashSet()) { it.at }
         val body = (if (now.whole) kept + (now.at to songs) else kept).filter { it.first in ats }
         // The songs first, then the line that names them.

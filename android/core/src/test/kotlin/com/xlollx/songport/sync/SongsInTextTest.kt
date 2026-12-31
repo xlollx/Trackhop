@@ -119,6 +119,17 @@ class SongsInTextTest {
         assertFalse(SongsInText.onlyPage("https://youtu.be/invented_01"))
         assertFalse(SongsInText.onlyPage("no link at all"))
         assertFalse(SongsInText.onlyPage("Tolvane - Meridda https://example.org/x"))
+        // Our own link has the songs in it: a playlist sent with only its name above it.
+        val own = UniversalLink.build("Mix", listOf(com.xlollx.songport.model.Track("1", "Tolvane", listOf("Meridda")))).url
+        assertFalse(SongsInText.onlyPage("Mix\n$own"))
+        val env = com.xlollx.songport.contract.ContractEnv()
+        assertEquals(listOf("Tolvane"), runBlocking { SongsInText.find(env, "Mix\n$own") }.songs.map { it.track.title })
+        // One that says what changed: the song that went is in the words above it, for a person.
+        val track = com.xlollx.songport.model.Track("1", "Tolvane", listOf("Meridda"))
+        val sent = LinkUpdates.prepare(env, LinkUpdates.start(env, "svc", "p", "Mix"), listOf(track, track.copy(id = "2", title = "Snowline")))!!.also { LinkUpdates.commit(env, it) }.sent
+        val next = LinkUpdates.prepare(env, LinkUpdates.of(env, sent.provider, sent.playlistId)!!, listOf(track))!!.texts().single()
+        assertTrue(next, "− Meridda – Snowline" in next)
+        assertEquals(listOf("Tolvane"), runBlocking { SongsInText.find(env, next) }.songs.map { it.track.title })
     }
 
     @Test fun aPlainListIsStillAPlainList() {

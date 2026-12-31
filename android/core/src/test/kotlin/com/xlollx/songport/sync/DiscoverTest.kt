@@ -2,6 +2,10 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.ai.AiRoast
 import com.xlollx.songport.model.Track
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -105,6 +109,38 @@ class DiscoverTest {
     @Test fun albumsAndArtistsDoNotTravel() {
         val built = UniversalLink.build("Mix", listOf(t("1", "Song", "X"), Track("a", "An album", listOf("X"), kind = Track.KIND_ALBUM)))
         assertEquals(1, UniversalLink.parse(built.url)!!.items.size)
+    }
+
+    @Test fun anAlbumOrAnArtistIsALinkOfItsOwn() {
+        val album = Track("a", "Night Lanterns", listOf("Paper Owls", "Distracted Owls"), isrc = "0000000000017", kind = Track.KIND_ALBUM)
+        val artist = Track("b", "Paper Owls", listOf("Paper Owls"), kind = Track.KIND_ARTIST)
+        val back = UniversalLink.parse(UniversalLink.buildTrack(album).url)!!
+        assertEquals(Track.KIND_ALBUM, back.kind); assertTrue(back.single)
+        assertEquals(listOf(UniversalLink.Item("Night Lanterns", "Paper Owls, Distracted Owls", "0000000000017")), back.items)
+        val who = UniversalLink.parse(UniversalLink.buildTrack(artist).url)!!
+        assertEquals(Track.KIND_ARTIST, who.kind)
+        assertEquals("searched by the name alone", "Paper Owls", ServiceSearch.query(who.items[0].title, who.items[0].artist))
+        // The same strings the page's test reads (docs/assets/tools/open.fixtures.json).
+        val all = Json.parseToJsonElement(File("../../docs/assets/tools/open.fixtures.json").readText()).jsonObject.getValue("one").jsonArray.map { it.jsonObject }
+        assertEquals(6, all.size)
+        for (f in all) {
+            fun s(k: String) = f.getValue(k).jsonPrimitive.content
+            val link = "${UniversalLink.BASE}#" + s("fragment")
+            val one = UniversalLink.parse(link)
+            assertEquals(s("what"), s("reads"), one?.kind ?: if (UniversalLink.newer(link)) "newer" else "none")
+            if (one != null) assertEquals(s("what"), UniversalLink.Item(s("title"), s("artist"), s("upc").ifEmpty { null }), one.items.single())
+            assertTrue("no song of a chat", ChatSongs.text("Listen: $link").isEmpty())
+        }
+        assertEquals(all[0].getValue("fragment").jsonPrimitive.content, UniversalLink.buildTrack(album).url.substringAfter('#'))
+        for (l in listOf(UniversalLink.buildTrack(t("1", "Song", "X")).url, "hello", "${UniversalLink.BASE}#not-a-link")) assertFalse(l, UniversalLink.newer(l))
+    }
+
+    @Test fun aSongLeadsToItsAlbumAndItsArtist() {
+        val song = Track("1", "Tall Grass", listOf("Paper Owls", "Guest"), album = "Night Lanterns", isrc = "ZZINV0000001")
+        assertEquals(listOf(Track.KIND_ALBUM to "Night Lanterns", Track.KIND_ARTIST to "Paper Owls"), UniversalLink.around(song).map { it.kind to it.title })
+        assertEquals(listOf(listOf("Paper Owls"), listOf("Paper Owls")), UniversalLink.around(song).map { it.artists })
+        assertEquals(emptyList<Track>(), UniversalLink.around(Track("2", "Untitled")))
+        assertEquals(emptyList<Track>(), UniversalLink.around(song.copy(kind = Track.KIND_ALBUM)))
     }
 
     @Test fun searchAddressesAreEncoded() {

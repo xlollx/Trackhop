@@ -25,9 +25,17 @@ whether the sync added songs, removed them or both.
 3. Choose **Put it back as it was before this sync** and confirm. **Pause these syncs first** is on, so that the
    sync does not make the same changes again: turn it on again when it is set the way you want.
 
+If those syncs are still off later, the *Syncs* page says so, with a button to turn them on and one to leave them off.
+When Trackhop on another device syncs the same playlist, pause it there too: it may make the same changes again.
+
+Sometimes nothing can be taken out: when the sync could not read every song of the playlist, or the service does not
+say how many there are and the last ones may be missing from the copy. Trackhop then says so, and offers only to put
+back what is missing or to make a copy.
+
 Everything that changed in the playlist after that moment is undone, also what you changed yourself. The last 5
 copies of each playlist are kept. When the copy is gone, the page offers the nearest older version and says from
-when it is.
+when it is. For runs made before 2.6 there is no copy: use the [time machine](playlist-time-machine), if it has a
+version from then.
 
 ## The sync removed songs
 

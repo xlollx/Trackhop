@@ -161,6 +161,21 @@ class GroupMailboxesTest {
         assertFalse(web.acceptsApi("Bearer thg_" + "B".repeat(43), null))
     }
 
+    /** A playlist others only follow (#268): its link can go far, so nobody but its creator fills the mailbox with songs. */
+    @Test fun onlyTheCreatorWritesSongsWhereOthersFollow() {
+        val made = api("POST", "groups", """{"group":"$groupId","creator":"${creator.id}","name":"Road trip","follow":true}""")
+        val key = made.obj["key"]!!.jsonPrimitive.content
+        val other = Identity.create()
+        assertEquals(200, api("POST", "groups/$groupId/items", json(events = listOf(event(creator, 1, 1))), key).code)
+        val refused = api("POST", "groups/$groupId/items", json(events = listOf(event(other, 1, 2))), key)
+        assertEquals(refused.text, 403, refused.code)
+        assertEquals("a follower who gives a name", 200, api("POST", "groups/$groupId/items", json(cards = listOf(card(other, "Cleo"))), key).code)
+        // Kept when the server starts again.
+        GroupMailboxes.unload()
+        assertEquals(403, api("POST", "groups/$groupId/items", json(events = listOf(event(other, 2, 3))), key).code)
+        assertEquals(1, items(key).count("events"))
+    }
+
     @Test fun theOwnerReplacesTheKeyOrDeletesTheMailbox() {
         val key = make()
         val fresh = api("POST", "groups/$groupId/key").also { assertEquals(it.text, 200, it.code) }.obj["key"]!!.jsonPrimitive.content
