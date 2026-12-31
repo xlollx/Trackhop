@@ -268,7 +268,6 @@
     <string name="web_last_run_2">última ejecución: %1$s</string>
     <string name="web_not_found_on">No encontrada en %1$s.</string>
     <string name="web_unlike_these_songs">Quitar el «me gusta» a estas %1$s canciones</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> canciones</string>
     <string name="diy_server_start_over">Empezar de cero</string>
     <string name="web_this_address_does_not_answer_like">Esta dirección no responde como un plugin de Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Este plugin responde en otra dirección</string>
@@ -2170,6 +2169,7 @@
     <string name="web_wanted_not_set">Aún sin configurar: una carpeta de este servidor o Lidarr</string>
     <string name="web_wanted_written">escrita: %1$s</string>
     <string name="web_wanted_lidarr_too">también a Lidarr</string>
+    <string name="web_lidarr_short">Pide a tu propio Lidarr los álbumes que contienen estas canciones, y nada más.</string>
     <string name="web_update_the_link">Actualizar el enlace</string>
     <string name="web_fwatch_minute">Se mira cada minuto.</string>
     <string name="web_fwatch_own_folder">El servidor es compartido: usa una carpeta tuya, que se llame como tu nombre de usuario, por ejemplo /lists/%1$s.</string>
@@ -2177,6 +2177,7 @@
     <string name="web_event_signin_expired">Un inicio de sesión ha caducado</string>
     <string name="web_event_removals_held">Hay eliminaciones que esperan tu confirmación</string>
     <string name="web_event_songs_notfound">No se encuentran canciones por primera vez</string>
+<<<<<<< HEAD
     <string name="web_welcome_bring">¿Ya usas Trackhop en otro sitio? Trae tu configuración</string>
     <string name="web_howto_connect">En %1$s, añade el servicio donde está tu música e inicia sesión. Cada uno dice allí lo que necesita; si un servicio tiene su propia página de inicio de sesión, usas esa.</string>
     <string name="web_howto_target">• Destino: un servicio, y allí una playlist nueva o existente. File guarda la lista dentro de Trackhop.</string>
@@ -2191,4 +2192,11 @@
     <string name="web_images_summary">Las portadas de tus playlists, en las listas y en Descubrir. Desactívalas para ahorrar datos.</string>
     <string name="web_server_locks_desc">Este ordenador y tu servidor Trackhop (Docker) se turnan en cada playlist, así una sincro que se ejecuta en ambos nunca añade una canción dos veces. Si no se puede acceder al servidor, las sincros se ejecutan como siempre.</string>
     <string name="web_server_locks_unreachable">El servidor no responde. Comprueba la dirección y que este ordenador pueda acceder a él.</string>
+=======
+    <string name="web_prof_see">Ver qué cambia</string>
+    <string name="web_prof_saved">Perfil «%1$s» guardado. No cambió ninguna sincronización.</string>
+    <string name="web_prof_deleted">Perfil eliminado. Las sincronizaciones que lo recibieron conservan sus opciones.</string>
+    <string name="web_prof_needs">Ponle al perfil un nombre y al menos una opción.</string>
+    <string name="web_prof_yes_first">No cambió nada: este perfil solo permite que las sincronizaciones quiten canciones, y para eso hace falta tu casilla.</string>
+>>>>>>> 6921a66deb01908ca8869bc517e60693f91013de
 </resources>

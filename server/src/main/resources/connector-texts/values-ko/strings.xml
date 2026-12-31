@@ -268,7 +268,6 @@
     <string name="web_last_run_2">마지막 실행: %1$s</string>
     <string name="web_not_found_on">%1$s에서 찾지 못함.</string>
     <string name="web_unlike_these_songs">이 %1$s곡의 좋아요 취소</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b>곡</string>
     <string name="diy_server_start_over">처음부터 다시</string>
     <string name="web_this_address_does_not_answer_like">이 주소는 Trackhop 플러그인처럼 응답하지 않아요</string>
     <string name="web_this_plugin_answers_at_another">이 플러그인은 다른 주소에서 응답해요</string>
@@ -2170,6 +2169,7 @@
     <string name="web_wanted_not_set">아직 설정 안 됨: 이 서버의 폴더 또는 Lidarr</string>
     <string name="web_wanted_written">%1$s에 저장됨</string>
     <string name="web_wanted_lidarr_too">Lidarr에도</string>
+    <string name="web_lidarr_short">이 곡들이 들어 있는 앨범만 내 Lidarr에 요청합니다.</string>
     <string name="web_update_the_link">링크 업데이트</string>
     <string name="web_fwatch_minute">1분마다 확인해요.</string>
     <string name="web_fwatch_own_folder">서버를 함께 쓰고 있어요. 내 사용자 이름과 이름이 같은 내 폴더를 쓰세요. 예: /lists/%1$s</string>
@@ -2177,6 +2177,7 @@
     <string name="web_event_signin_expired">로그인이 만료됨</string>
     <string name="web_event_removals_held">삭제가 확인을 기다림</string>
     <string name="web_event_songs_notfound">처음으로 찾지 못한 곡이 생김</string>
+<<<<<<< HEAD
     <string name="web_welcome_bring">이미 다른 곳에서 Trackhop을 쓰고 있나요? 설정을 가져오세요</string>
     <string name="web_howto_connect">%1$s에서 음악이 있는 서비스를 추가하고 로그인하세요. 필요한 것은 각 서비스에 안내되어 있어요. 서비스 자체 로그인 페이지가 있으면 그 페이지에서 로그인해요.</string>
     <string name="web_howto_target">• 대상: 서비스와 그 안의 새 플레이리스트 또는 기존 플레이리스트. File은 목록을 Trackhop 안에 보관해요.</string>
@@ -2191,4 +2192,11 @@
     <string name="web_images_summary">목록과 발견에 표시되는 플레이리스트 커버예요. 데이터를 아끼려면 끄세요.</string>
     <string name="web_server_locks_desc">이 컴퓨터와 내 Trackhop 서버(Docker)가 각 플레이리스트에 번갈아 기록하므로, 양쪽에서 실행되는 동기화도 곡을 두 번 추가하지 않아요. 서버에 연결할 수 없으면 동기화는 평소처럼 실행돼요.</string>
     <string name="web_server_locks_unreachable">서버가 응답하지 않아요. 주소와 이 컴퓨터에서 서버에 연결할 수 있는지 확인하세요.</string>
+=======
+    <string name="web_prof_see">바뀌는 내용 보기</string>
+    <string name="web_prof_saved">프로필 ‘%1$s’을(를) 저장했습니다. 바뀐 동기화는 없습니다.</string>
+    <string name="web_prof_deleted">프로필을 삭제했습니다. 이미 적용한 동기화의 옵션은 그대로입니다.</string>
+    <string name="web_prof_needs">프로필에 이름과 옵션을 하나 이상 지정하세요.</string>
+    <string name="web_prof_yes_first">바뀐 것이 없습니다. 이 프로필은 곡 삭제 허용뿐이며, 체크가 필요합니다.</string>
+>>>>>>> 6921a66deb01908ca8869bc517e60693f91013de
 </resources>

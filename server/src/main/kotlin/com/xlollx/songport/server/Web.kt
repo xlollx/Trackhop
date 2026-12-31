@@ -355,6 +355,7 @@ class Web(
             path == listOf("settings", "notifications") -> notificationsPage(r)
             path == listOf("notifications") -> notificationHistoryPage(r)
             path == listOf("settings", "schedules") -> schedulesPage(r)
+            path == listOf("settings", "profiles") -> profilesPage(r)
             path == listOf("settings", "blocklist") -> blocklistPage(r)
             path == listOf("settings", "plugins") && com.xlollx.songport.plugins.PluginsSwitch.shown -> pluginsPage(r)
             path.take(3) == listOf("settings", "plugins", "community") && communityPages(r, path.drop(3)) -> Unit
@@ -743,10 +744,10 @@ $removals"""
      * "Copy star ratings" on a sync's form, where the sync offers it ([RatingWriter.offered]: a
      * playlist file towards a server that takes ratings); nothing otherwise.
      */
-    internal fun ratingsField(job: SyncJob?, src: MusicProvider?, dst: MusicProvider?): String =
+    internal fun ratingsField(job: SyncJob?, src: MusicProvider?, dst: MusicProvider?, sent: Map<String, String> = emptyMap()): String =
         if (!RatingWriter.offered(src, dst)) "" else """
 <input type="hidden" name="ratings" value="1"><label class="check"><input type="checkbox" name="copyRatings"${if (job?.copyRatings == true) " checked" else ""}> ${words("${th("editor_copy_ratings")} <span class=\"muted\">${th("web_songs_and_albums_rated_in_itunes")}</span>", tx("editor_copy_ratings"), tx("editor_copy_ratings_desc", dst?.label(env)))}</label>
-<label class="check"><input type="checkbox" name="copyComputedRatings"${if (job?.copyComputedRatings == true) " checked" else ""}> ${words("${th("editor_copy_computed_ratings")} <span class=\"muted\">${th("web_with_the_one_above_a_song")}</span>", tx("editor_copy_computed_ratings"), tx("editor_copy_computed_ratings_desc"))}</label>"""
+<label class="check"><input type="checkbox" name="copyComputedRatings"${if (job?.copyComputedRatings == true) " checked" else ""}> ${words("${th("editor_copy_computed_ratings")} <span class=\"muted\">${th("web_with_the_one_above_a_song")}</span>", tx("editor_copy_computed_ratings"), tx("editor_copy_computed_ratings_desc"))}</label>${starsKept(listOfNotNull(dst), setOfNotNull(job?.id), sent)}"""
 
     /** On the home page while syncs run: Pause all (or Resume all, or both when only some wait) and Stop all. */
     private fun allButtons(): String {
@@ -1593,6 +1594,7 @@ if (location.hash.length > 1) {
             rest == listOf("pause-all") -> { if (r.method == "POST") runner.pauseAll(); redirect(r.ex, "/") }
             rest == listOf("resume-all") -> { if (r.method == "POST") runner.resumeAll(); redirect(r.ex, "/") }
             // The home page's Select: several syncs run, turned on or off, or deleted at once (BulkSyncs.kt).
+            rest == listOf("likes-by-date") -> if (r.method == "POST") likesByDatePost(r) else redirect(r.ex, "/syncs/new")
             rest == listOf("bulk") -> if (r.method == "POST") bulkSyncs(r) else redirect(r.ex, "/?select=1")
             rest.isEmpty() && r.method == "POST" -> createSync(r)
             rest.isEmpty() -> redirect(r.ex, "/")
@@ -1664,6 +1666,7 @@ if (location.hash.length > 1) {
                             pairing(job, changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
                         }.recoverCatching { e -> refused = if (e is MultiSyncPart) tx("web_it_is_part_of_the_multi", multiOf(job)?.name) else e.message ?: e.javaClass.simpleName; pairing(job, changed, null, null) }
                             .getOrElse { return refuse(it.message ?: tx("web_error")) }
+                        saveStarsKept(r.form, r.form["copyRatings"] == "on")
                         val warning = conflictWarning(saved)
                         // The colour and its name as the app's "Style" saves them: a name makes or renames a
                         // label for every sync wearing it. A form without the name leaves the labels alone.
@@ -1832,7 +1835,8 @@ if (location.hash.length > 1) {
         val sent = typed.map
         val pick = "/syncs/new/pick"
         // A form shown before, refused or gone and come back: as it was sent. One that only ran as a multi sync's: its timing.
-        val was = if (!before) null else typedJob(r, typed, null, src, dst)
+        val started = profileStart(r, typed, if (!before) null else typedJob(r, typed, null, src, dst), src, dst)
+        val was = started.job
         val source = sourceEnd(src, typed)
         val none = typed["dstPlaylist"] == NewSyncForm.NONE
         fun hidden(name: String, value: String) = if (value.isEmpty()) "" else """<input type="hidden" name="$name" value="${h(value)}">"""
@@ -1840,9 +1844,9 @@ if (location.hash.length > 1) {
         val ends = hidden("src", src?.id.orEmpty()) + hidden("dst", dst?.id.orEmpty()) +
             if (step1) hidden("srcPlaylist", source.id) + hidden("srcLink", source.link) + hidden("dstPlaylist", typed["dstPlaylist"]) + (if (dst == null) "" else wasTarget(typed["dstPlaylist"]))
             else if (src != null && !onlyLinks(src) && !alsoLinks(src)) hidden("srcLink", source.link) else ""
-        val options = """<label><span class="wd">${th("web_name_of_the_sync_optional")}</span><span class="ph">${th("editor_name")}</span></label><input type="text" name="name" value="${h(sent["name"].orEmpty())}" placeholder="${h(source.name.orEmpty())}">
+        val options = """${started.html}<label><span class="wd">${th("web_name_of_the_sync_optional")}</span><span class="ph">${th("editor_name")}</span></label><input type="text" name="name" value="${h(sent["name"].orEmpty())}" placeholder="${h(source.name.orEmpty())}">
 ${lookFields(if ("tagged" in sent) typedLook(typed, null) else null)}${scheduleFields(was ?: typedTiming(typed), every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
-${optionFields(was, src, dst, new = true, pair = sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") }, first = if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${matchingFields(was, order = false)}"""
+${optionFields(was, src, dst, new = true, pair = sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") }, first = if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add", likes = if (step1) bothLikes(typed) else null, sent = sent)}${matchingFields(was, order = false)}"""
         // The one card of a wide window; its three parts are a phone's three cards.
         return """<div class="steps"><form method="post" action="/syncs">${NewSyncForm.ENTER}${newSyncKinds("classic")}<div class="card">${typed.hidden { !NewSyncForm.ofMulti(it) }}
 $ends${sourceStep(source, pick, from)}${targetStep(targetEnd(dst, typed), none, pick, typed["newName"], source.name, into)}${synologyField(dst, acked = sent["synologyAck"] == "on")}
@@ -1866,6 +1870,7 @@ ${step(3, "editor_step_options", "", options, only = "ph")}
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return again(it.message ?: tx("web_error")) } }
         val warning = conflictWarning(job)
         val pick = pickedColour(r.form)
+        saveStarsKept(r.form, r.form["copyRatings"] == "on")
         env.store.upsertJob(job)
         // The colour as the app's editor saves it: a saved one brings its name along, and gives it none.
         if (pick != null) env.store.update { d -> Labels.styled(d, setOf(job.id), pick, Labels.find(d.settings.labels, pick)?.name.orEmpty()) }

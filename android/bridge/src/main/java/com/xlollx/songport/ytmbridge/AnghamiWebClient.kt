@@ -130,6 +130,8 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
         /** Songs the list holds more than once: counted each time, listed once. */
         private var copies = 0
         private val answers = ArrayList<String>()
+        /** The names of the fields that may hold a day, in any answer ([dateFields]). */
+        val dates = java.util.TreeSet<String>()
 
         /** Asks for [page]; whether it brought a song, or the name of one, not seen before. */
         fun ask(page: Int): Boolean {
@@ -140,6 +142,7 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
             val given = parseSongs(j)
             if (first) { total = j["PlaylistCount"].str?.toIntOrNull(); copies = order.size - order.toSet().size }
             named += order
+            dates += dateFields(j)
             given.forEach { songs[it.id] = it }
             val buffers = j["songbuffers"].arr.size
             answers += "page $page: ${order.size} ids, ${given.size} songs" + (if (buffers > 0) " in $buffers buffers" else "") + ", $answered characters"
@@ -194,7 +197,8 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
         val uncounted = r.uncounted().let { if (it > maxOf(2, (r.total ?: 0) / 50)) it else 0 }
         val missing = r.unread().count { it !in gone.ids } + uncounted
         log("$what: ${r.songs.size} of ${maxOf(r.total ?: 0, r.named.size, r.songs.size)} songs read, $missing left out (count ${r.total ?: "none"}, ${r.named.size} named; ${r.said()}" +
-            "${stopped?.let { "; asked again: $it" } ?: ""}; $recalled known before; by id: ${gone.asked} asked, ${gone.read} read, ${gone.ids.size} no longer there${gone.why?.let { ", stopped: $it" } ?: ""})")
+            "${stopped?.let { "; asked again: $it" } ?: ""}; $recalled known before; by id: ${gone.asked} asked, ${gone.read} read, ${gone.ids.size} no longer there${gone.why?.let { ", stopped: $it" } ?: ""}" +
+            "; fields of a song that may be a date: ${r.dates.take(SAID).joinToString().ifEmpty { "none" }})")
         return LikedRead(r.inOrder(), r.total, gone.ids.map { TrackDto(id = it, title = "") }, missing = missing)
     }
 
@@ -410,6 +414,38 @@ class AnghamiWebClient(private val host: WebHost, private val log: (String) -> U
 
         /** The ids a page of a playlist names, in the playlist's order (its `songorder`). */
         fun orderOf(page: JsonElement?): List<String> = page["songorder"].str?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+
+        private val DATE_NAME = Regex("date|time|added|liked|created|modified|updated", RegexOption.IGNORE_CASE)
+        private val DATE_VALUE = Regex("""20\d\d-\d\d-\d\d([T ].*)?""")
+        private val NOT_DATES = setOf("duration", "title", "artist", "album")
+        private val FIELD_NAME = Regex("[A-Za-z_]{1,40}")
+        /** Seconds, or thousandths of them, of a day between 2010 and 2040. */
+        private fun mayBeMoment(n: Long) = n in 1_262_304_000L..2_208_988_800L || n in 1_262_304_000_000L..2_208_988_800_000L
+
+        /**
+         * The fields of a list's songs that may say when each was put there, by name (in the player's packed songs, by
+         * number): whether Anghami tells the day of a like is not known, and a log with these names answers it. Never a value.
+         */
+        fun dateFields(page: JsonElement?): Set<String> {
+            val out = java.util.TreeSet<String>()
+            for (song in page["sections"].arr.filter { it["type"].str == "song" }.flatMap { it["data"].arr }) {
+                for ((name, v) in song as? kotlinx.serialization.json.JsonObject ?: continue) {
+                    val value = v.str?.takeIf { it.isNotBlank() && it != "0" } ?: continue
+                    if (!FIELD_NAME.matches(name) || name.endsWith("id", ignoreCase = true) || name.lowercase() in NOT_DATES) continue
+                    if (DATE_NAME.containsMatchIn(name) || DATE_VALUE.matches(value) || value.toLongOrNull()?.let(::mayBeMoment) == true) out += name
+                }
+            }
+            for (e in page["songbuffers"].arr) {
+                val bytes = e.str?.let { b -> runCatching { Base64.getDecoder().decode(b) }.getOrNull() } ?: continue
+                for (entry in Proto.read(bytes)) {
+                    val song = entry.bytes?.let(Proto::read)?.firstOrNull { it.field == 2 }?.bytes ?: continue
+                    // 1 to 9 are known: the id, the title, the album, the artist, the year, the length.
+                    for (f in Proto.read(song)) if (f.field > 9 && (f.varint?.let(::mayBeMoment) == true ||
+                            f.bytes?.takeIf { it.size in 10..40 }?.let { String(it, Charsets.UTF_8) }?.let { t -> DATE_VALUE.matches(t) || t.toLongOrNull()?.let(::mayBeMoment) == true } == true)) out += "number ${f.field}"
+                }
+            }
+            return out
+        }
 
         fun parseSongs(page: JsonElement?): List<TrackDto> {
             val listed = page["sections"].arr.filter { it["type"].str == "song" }.flatMap { s -> s["data"].arr.mapNotNull { parseSong(it) } }
