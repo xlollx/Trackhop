@@ -5906,4 +5906,68 @@
     <string name="follow_log">What came and what left</string>
     <string name="follow_first">First copy: %1$d songs</string>
     <string name="linkup_choose">Choose your service</string>
+    <string name="ai_songs_title">AI-made songs</string>
+    <string name="ai_songs_row">How many of your songs are by artists listed as AI-made.</string>
+    <string name="ai_songs_note">Trackhop looks for artists on a public community list: it does not judge a song by its sound. So the number is a minimum, and the list can be wrong.</string>
+    <string name="ai_songs_list">See the list</string>
+    <string name="ai_songs_all">All my playlists and liked songs</string>
+    <string name="ai_songs_reading">Reading “%1$s”. Playlists read: %2$d of %3$d</string>
+    <string name="ai_songs_share">At least %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d of %2$d song</item>
+        <item quantity="other">%1$d of %2$d songs</item>
+    </plurals>
+    <string name="ai_songs_half">Stopped. Playlists read so far: %1$d of %2$d</string>
+    <string name="ai_songs_none">No song found by an artist on the list.</string>
+    <string name="ai_songs_why_id">Artist on the community\'s list</string>
+    <string name="ai_songs_why_name">Artist on the community\'s list, found by name</string>
+    <string name="ai_songs_same_title">Same name as a listed artist</string>
+    <string name="ai_songs_same_note">Often somebody else: not counted.</string>
+    <string name="ai_songs_guest_title">Featuring a listed artist</string>
+    <string name="ai_songs_guest_note">The main artist is not on the list: not counted.</string>
+    <string name="ai_songs_why_guest">Featuring %1$s, on the community\'s list</string>
+    <string name="ai_songs_move">Move to a playlist</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">Remove %1$d song?</item>
+        <item quantity="other">Remove %1$d songs?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">Move %1$d song to</item>
+        <item quantity="other">Move %1$d songs to</item>
+    </plurals>
+    <string name="ai_songs_where">From these playlists on %1$s: %2$s</string>
+    <string name="ai_songs_undo_note">You can undo it from this page.</string>
+    <string name="ai_songs_block_too">Block these artists too, so that syncs do not add their songs again</string>
+    <string name="ai_songs_block">Block in syncs</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d artist blocked in syncs</item>
+        <item quantity="other">%1$d artists blocked in syncs</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">%1$d song removed</item>
+        <item quantity="other">%1$d songs removed</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d song moved to “%2$s”</item>
+        <item quantity="other">%1$d songs moved to “%2$s”</item>
+    </plurals>
+    <string name="ai_songs_left">Not done: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Undo the last change: %1$d song</item>
+        <item quantity="other">Undo the last change: %1$d songs</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">%1$d song put back</item>
+        <item quantity="other">%1$d songs put back</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Not AI</string>
+    <string name="ai_songs_report">Report a missing artist</string>
+    <string name="ai_songs_report_note">This opens the community list\'s public form on GitHub with the name filled in. Nothing is sent unless you submit it there.</string>
+    <string name="ai_songs_report_name">Artist name</string>
+    <string name="ai_songs_start_again">Start again</string>
+    <string name="ai_songs_working">Changing the playlists…</string>
+    <string name="ai_songs_no_playlist">That playlist is not there any more.</string>
+    <string name="ai_songs_look_again">Check the playlists first.</string>
+    <string name="ai_songs_not_moved">No song could be added to the other playlist, so none was removed.</string>
+    <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
 </resources>

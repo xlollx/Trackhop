@@ -69,6 +69,8 @@ data class TrackDto(
     val isrc: String? = null,
     /** Addresses of the same song on other services (Tunefind's store links): a hint for the matching. */
     val links: List<String> = emptyList(),
+    /** Spotify's ids of [artists], one each in their order; empty where one of them has none. */
+    val artistIds: List<String> = emptyList(),
 )
 
 /**

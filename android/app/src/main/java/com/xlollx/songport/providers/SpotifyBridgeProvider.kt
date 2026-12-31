@@ -286,6 +286,8 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
             year = j["year"].long?.toInt() ?: 0,
             kind = kind,
             available = j["available"].bool,
+            // Not from an older Bridge: then a name is all there is to go by.
+            artistIds = j["artistIds"].arr.mapNotNull { it.str },
         )
     }
 

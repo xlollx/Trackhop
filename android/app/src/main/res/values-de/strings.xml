@@ -5889,4 +5889,68 @@
     <string name="follow_log">Was dazukam und was wegfiel</string>
     <string name="follow_first">Erste Kopie: %1$d Songs</string>
     <string name="linkup_choose">Wähle deinen Dienst</string>
+    <string name="ai_songs_title">KI-Songs</string>
+    <string name="ai_songs_row">Wie viele deiner Songs von Künstlern stammen, die als KI gelistet sind.</string>
+    <string name="ai_songs_note">Trackhop sucht nach Künstlern auf einer öffentlichen Community-Liste und beurteilt keinen Song nach dem Klang. Die Zahl ist also ein Mindestwert, und die Liste kann falsch liegen.</string>
+    <string name="ai_songs_list">Liste ansehen</string>
+    <string name="ai_songs_all">Alle meine Playlists und Lieblingssongs</string>
+    <string name="ai_songs_reading">„%1$s“ wird gelesen. Gelesene Playlists: %2$d von %3$d</string>
+    <string name="ai_songs_share">Mindestens %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d von %2$d Song</item>
+        <item quantity="other">%1$d von %2$d Songs</item>
+    </plurals>
+    <string name="ai_songs_half">Angehalten. Bisher gelesene Playlists: %1$d von %2$d</string>
+    <string name="ai_songs_none">Kein Song von einem Künstler auf der Liste gefunden.</string>
+    <string name="ai_songs_why_id">Künstler auf der Community-Liste</string>
+    <string name="ai_songs_why_name">Künstler auf der Community-Liste, am Namen erkannt</string>
+    <string name="ai_songs_same_title">Gleicher Name wie ein gelisteter Künstler</string>
+    <string name="ai_songs_same_note">Oft jemand anderes: nicht mitgezählt.</string>
+    <string name="ai_songs_guest_title">Mit einem gelisteten Künstler als Gast</string>
+    <string name="ai_songs_guest_note">Der Hauptkünstler steht nicht auf der Liste: nicht mitgezählt.</string>
+    <string name="ai_songs_why_guest">Mit %1$s, auf der Community-Liste</string>
+    <string name="ai_songs_move">In eine Playlist verschieben</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">%1$d Song entfernen?</item>
+        <item quantity="other">%1$d Songs entfernen?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">%1$d Song verschieben nach</item>
+        <item quantity="other">%1$d Songs verschieben nach</item>
+    </plurals>
+    <string name="ai_songs_where">Aus diesen Playlists auf %1$s: %2$s</string>
+    <string name="ai_songs_undo_note">Du kannst es auf dieser Seite rückgängig machen.</string>
+    <string name="ai_songs_block_too">Diese Künstler auch sperren, damit Syncs ihre Songs nicht wieder hinzufügen</string>
+    <string name="ai_songs_block">In Syncs sperren</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d Künstler in Syncs gesperrt</item>
+        <item quantity="other">%1$d Künstler in Syncs gesperrt</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">%1$d Song entfernt</item>
+        <item quantity="other">%1$d Songs entfernt</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d Song nach „%2$s“ verschoben</item>
+        <item quantity="other">%1$d Songs nach „%2$s“ verschoben</item>
+    </plurals>
+    <string name="ai_songs_left">Nicht erledigt: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Letzte Änderung rückgängig: %1$d Song</item>
+        <item quantity="other">Letzte Änderung rückgängig: %1$d Songs</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">%1$d Song wiederhergestellt</item>
+        <item quantity="other">%1$d Songs wiederhergestellt</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Keine KI</string>
+    <string name="ai_songs_report">Fehlenden Künstler melden</string>
+    <string name="ai_songs_report_note">Das öffnet das öffentliche Formular der Community-Liste auf GitHub mit dem Namen darin. Gesendet wird erst, wenn du es dort abschickst.</string>
+    <string name="ai_songs_report_name">Name des Künstlers</string>
+    <string name="ai_songs_start_again">Neu beginnen</string>
+    <string name="ai_songs_working">Playlists werden geändert…</string>
+    <string name="ai_songs_no_playlist">Diese Playlist gibt es nicht mehr.</string>
+    <string name="ai_songs_look_again">Prüfe zuerst die Playlists.</string>
+    <string name="ai_songs_not_moved">Kein Song kam in die andere Playlist, also wurde keiner entfernt.</string>
+    <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
 </resources>
