@@ -56,7 +56,8 @@ class BottomBarFlowTest : FlowTest() {
         for (tag in listOf("en", "it", "de", "es", "fr", "pt-BR", "pl", "tr", "ru", "ja", "ko", "zh")) {
             setLocale(tag)
             for (style in if (tag in listOf("de", "ru")) ThemeStyle.all.map { it.key } else listOf(ThemeStyle.default.key)) {
-                store.updateSettings { it.copy(themeStyle = style) }
+                // On the main thread: the screen before is still open and draws itself again where the change is made.
+                instr.runOnMainSync { store.updateSettings { it.copy(themeStyle = style) } }
                 for ((tab, _) in if (tag in listOf("de", "ru")) tabs else tabs.takeLast(2)) {
                     launch(tabIntent(tab))
                     waitFor("$tag: the five tabs") { bar().size == 5 }
