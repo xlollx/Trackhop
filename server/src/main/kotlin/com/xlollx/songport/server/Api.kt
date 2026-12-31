@@ -189,6 +189,7 @@ object Api {
         put("archive", j.archive)
         // Copies the source's star ratings (an iTunes library's, kept in a playlist file) to the target.
         put("copyCover", j.copyCover)
+        put("weeklyCopies", j.weeklyCopies)
         // The user's own files in a Spotify playlist are looked for on the other service too (a pair's first half says it for both).
         put("ownFiles", com.xlollx.songport.sync.OwnFiles.on(env.store, j))
         put("copyRatings", j.copyRatings)
@@ -559,7 +560,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)
             // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles, needsParts).
-            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate"); add("parts") })
+            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate"); add("parts"); add("weeklyCopies") })
             put("syncs", jobs.size)
             put("running", buildJsonArray { running.keys.forEach { add(it) } })
             put("lastRun", jobs.maxOfOrNull { it.lastRunEpoch } ?: 0)
@@ -699,7 +700,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             // What its playlist was before it, to go back to (RunUndoWeb.kt).
             json(200, JsonObject(Api.run(report) + ("before" to beforeJson(report))))
         }
-        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, query["folders"] in setOf("1", "true"), rest, ::json, ::error)
+        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, query["folders"] in setOf("1", "true"), query["search"], rest, ::json, ::error)
         // "Which service?": every service this server offers, with its category and other names; ?q= searches, ?category= narrows.
         rest == listOf("catalog") && method == "GET" -> json(200, catalogJson(env, query["q"], query["category"]))
         rest == listOf("services") && method == "GET" -> {

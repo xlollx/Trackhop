@@ -408,7 +408,7 @@ internal fun WrappedPage(
                 bitmaps, "trackhop-hopback", listOf(card.headline, card.subline.orEmpty()).joinToString(". "),
                 busy = bitmaps == null || rendering, formats = listOf(Cards.Format.STORY, Cards.Format.SQUARE),
             )
-            HopbackMore(shown, onReview, onLifetime)
+            HopbackMore(shown, onReview, onLifetime) { leaveOutOfHopback(ctx, scope, snackbar, it) }
         }
     }
 

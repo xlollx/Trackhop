@@ -273,7 +273,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 else (b["radio"] as? JsonObject)?.let { w -> j = j.copy(radio = radioWindowOf(j.radio!!, w)) }
                 j = grouped(coloured(j, b), b, env.store.data.settings.labels)
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
-                pairing(job, j, b.flag("twoWay"), b.flag("twoWayRemovals")).let { if (b.flag("confirm") == true) it.copy(unconfirmedExact = false) else it }
+                pairing(job, j, b.flag("twoWay"), b.flag("twoWayRemovals")).let { com.xlollx.songport.sync.WeeklyCopies.chosen(it, b.flag("weeklyCopies")) }.let { if (b.flag("confirm") == true) it.copy(unconfirmedExact = false) else it }
             }.getOrElse { e -> return true.also { if (e is MultiSyncPart) error(409, e.message!!) else bad(e) } }
             val goOn = b.flag("continues")
             if (goOn != null && com.xlollx.songport.sync.DailyResume.state(env.store.data, job) == null)
@@ -421,7 +421,7 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     val job = runCatching {
         val base = SyncJob(id = givenId ?: UUID.randomUUID().toString(), name = b.text("name") ?: chosen.third, source = chosen.first, target = chosen.second)
         grouped(coloured(matched(matching(withOwnFiles(ratings(changed(linked(timed(base, b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(env, j) else j }, b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
-            .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }
+            .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }.let { com.xlollx.songport.sync.WeeklyCopies.chosen(it, b.flag("weeklyCopies")) }
     }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     val held = (b["ownFilesHeld"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content.orEmpty() }
     if (held.size > MAX_HELD || held.any { it.isBlank() || it.length > 500 }) return error(400, "\"ownFilesHeld\" is a list of the target's songs, by id (at most $MAX_HELD).")

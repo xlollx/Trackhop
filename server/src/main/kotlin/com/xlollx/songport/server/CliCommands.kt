@@ -57,7 +57,7 @@ internal class CliCommands(
         "review" -> review(p, o)
         "services" -> if (p.firstOrNull() == "signin") { need(p, 2, "services signin <service> [--store music.amazon.com]"); signIn(p.drop(1).joinToString(" "), o.value("store")) } else if (p.firstOrNull() == "add" || p.firstOrNull() == "remove") CliRadio(this).services(p, o) else if (p.firstOrNull() == "profile") { need(p, 2, "services profile <service> [<profile>]"); profile(p[1], p.drop(2).joinToString(" ").takeIf { it.isNotEmpty() }) } else services(p.joinToString(" "), o.value("kind"))
         "catalog" -> catalog(p.joinToString(" "), o)
-        "playlists" -> playlists(one(p, "playlists <service>"), o.has("folders"))
+        "playlists" -> playlists(one(p, "playlists <service>"), o.has("folders"), o.value("search"))
         "reconnect" -> reconnect(one(p, "reconnect <service>"))
         "profiles" -> { need(p, 1, "profiles <service> [<profile>]"); profiles(p[0], p.drop(1).joinToString(" ").takeIf { it.isNotEmpty() }) }
         "tracks" -> { need(p, 2, "tracks <service> <playlist>"); tracks(p[0], p[1]) }
@@ -102,7 +102,7 @@ internal class CliCommands(
         "crowded" -> crowded()
         "spread" -> spread(o.has("apply"))
         "multi" -> CliMulti(this).run(p, o)
-        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliUpdater(this).run(command, p, o) ?: CliAssistants(this).run(command, p, o) ?: CliPlugins(this).run(command, p, o) ?: CliCommunity(this).run(command, p, o) ?: CliDiy(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
+        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliSameArtists(this).run(command, p) ?: CliUpdater(this).run(command, p, o) ?: CliAssistants(this).run(command, p, o) ?: CliPlugins(this).run(command, p, o) ?: CliCommunity(this).run(command, p, o) ?: CliDiy(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
     }
 
     private fun need(p: List<String>, n: Int, form: String) { if (p.size < n) throw Cli.Failure(2, "usage: trackhop $form") }
@@ -381,9 +381,10 @@ internal class CliCommands(
             ?: throw Cli.Failure(1, "no playlist \"$ask\". See: trackhop playlists $serviceId")
     }
 
-    private fun playlists(ask: String, folders: Boolean): Int {
+    private fun playlists(ask: String, folders: Boolean, search: String? = null): Int {
         val s = service(ask)
-        val list = if (folders) api.get("services/${enc(s.s("id"))}/playlists?folders=1").jsonArray.map { it.jsonObject } else allPlaylists(s.s("id"))
+        val how = listOfNotNull("folders=1".takeIf { folders }, search?.let { "search=${enc(it)}" }).joinToString("&")
+        val list = api.get("services/${enc(s.s("id"))}/playlists" + if (how.isEmpty()) "" else "?$how").jsonArray.map { it.jsonObject }
         if (asJson) return print(JsonArray(list)).let { 0 }
         for (o in list) out.println("${(o["folders"] as? JsonArray).orEmpty().joinToString("") { it.jsonObject.s("name") + " / " }}${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
         return 0
@@ -654,6 +655,9 @@ internal class CliCommands(
         if (o.has("copy-cover") && o.has("no-copy-cover")) throw Cli.Failure(2, "--copy-cover or --no-copy-cover, not both")
         if (o.has("copy-cover")) put("copyCover", true)
         if (o.has("no-copy-cover")) put("copyCover", false)
+        if (o.has("weekly-copies") && o.has("no-weekly-copies")) throw Cli.Failure(2, "--weekly-copies or --no-weekly-copies, not both")
+        if (o.has("weekly-copies")) put("weeklyCopies", true)
+        if (o.has("no-weekly-copies")) put("weeklyCopies", false)
         // The user's own files in a Spotify playlist, looked for on the other service: only when asked.
         if (o.has("own-files") && o.has("no-own-files")) throw Cli.Failure(2, "--own-files or --no-own-files, not both")
         if (o.has("own-files")) put("ownFiles", true)

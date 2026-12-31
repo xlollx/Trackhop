@@ -6409,4 +6409,29 @@
     </plurals>
     <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
     <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
+    <string name="rules_christmas">Piosenki świąteczne</string>
+    <string name="rules_christmas_only">Tylko piosenki świąteczne</string>
+    <string name="rules_christmas_none">Bez piosenek świątecznych</string>
+    <string name="rules_christmas_note">Rozpoznawane po tytule, albumie lub gatunku: utwór, który nigdzie o tym nie mówi, nie zostanie znaleziony.</string>
+    <string name="rules_order_tempo_slow">Od najwolniejszych</string>
+    <string name="rules_order_tempo_fast">Od najszybszych</string>
+    <string name="rules_missing_tempo">bez tempa: %1$d</string>
+    <string name="rules_tempo_note">Tempo podają tylko twoje pliki i serwery. Utwory bez tempa trafiają na koniec.</string>
+    <string name="hopback_leave_christmas">Pomiń piosenki świąteczne w moim Hopbacku</string>
+    <string name="same_artists_title">Artyści o dwóch nazwach</string>
+    <string name="same_artists_desc">Gdy dwa serwisy zapisują tego samego artystę na dwa sposoby, których Trackhop sam nie rozpozna, na przykład po zmianie pseudonimu, powiedz tutaj, że to ten sam. Tytuł, długość i wersja utworu są porównywane jak zawsze.</string>
+    <string name="same_artists_summary_empty">Powiedz, kiedy dwie nazwy to jeden artysta</string>
+    <string name="same_artists_summary">Pary nazw: %1$d</string>
+    <string name="same_artists_other">Druga nazwa</string>
+    <string name="same_artists_add">To ten sam artysta</string>
+    <string name="same_artists_none">Nie ma jeszcze nazw.</string>
+    <string name="same_artists_alike">Trackhop już traktuje te dwie nazwy jako jedną.</string>
+    <string name="same_artists_empty_names">Wpisz obie nazwy.</string>
+    <string name="same_artists_full">Nie zmieści się więcej niż %1$d par nazw.</string>
+    <string name="same_artists_added">Gotowe. Nieznalezione utwory tego artysty będą szukane ponownie przy następnej synchronizacji.</string>
+    <string name="same_artists_removed">Usunięto. To, co dopasowano wcześniej, zostaje bez zmian.</string>
+    <string name="search_owner_hint">%1$s pokazuje tylko twoje playlisty</string>
+    <string name="weekly_copies">Nowa playlista co tydzień</string>
+    <string name="weekly_copies_desc">Pierwsza synchronizacja w tygodniu tworzy nową playlistę z datą w nazwie i uzupełnia ją do końca tygodnia. Wcześniejsze zostają bez zmian.</string>
+    <string name="server_handover_weekly">Ta synchronizacja co tydzień tworzy nową playlistę, a twój serwer Trackhop jest starszy niż 2.6.0: dalej uzupełniałby ostatnią. Dlatego synchronizacja zostaje na tym telefonie. Zaktualizuj serwer i przekaż ją ponownie.</string>
 </resources>

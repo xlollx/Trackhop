@@ -151,6 +151,11 @@ object ServerLink {
                         log(ctx, "${job.name}: not handed over, the server does not know the user's own files")
                         return@withContext Outcome(false, ctx.getString(R.string.server_handover_own_files, com.xlollx.songport.providers.Providers.byId(main.target.provider)?.displayName ?: main.target.provider))
                     }
+                    // Nor one that would go on filling the last weekly copy.
+                    if (main.weeklyCopies && !api.knowsWeeklyCopies()) {
+                        log(ctx, "${job.name}: not handed over, the server does not make weekly copies")
+                        return@withContext Outcome(false, ctx.getString(R.string.server_handover_weekly))
+                    }
                     // Nor one that would add half of a song that is two tracks, and take the other half for a song of its own.
                     if (HandOver.needsParts(data, listOfNotNull(main, pair?.second)) && !api.knowsParts()) return@withContext noParts(ctx, job)
                     val there = api.syncs()

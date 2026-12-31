@@ -246,6 +246,8 @@ data class Settings(
     val concertAlerts: com.xlollx.songport.sync.ConcertAlerts.Kinds = com.xlollx.songport.sync.ConcertAlerts.Kinds(),
     /** Settings › Blocklist: artists and songs never added anywhere (sync/Blocklist); empty = off. */
     val blocklist: List<com.xlollx.songport.sync.Blocklist.Entry> = emptyList(),
+    /** "Artists with two names": pairs of names the user says are one artist (sync/ArtistPairs); empty = nothing said. */
+    val artistPairs: List<com.xlollx.songport.sync.ArtistPairs.Entry> = emptyList(),
     /** "Skip known AI artists" (sync/AiArtists): the switch (off by default), the artists the user said are not AI (by AiArtists.key), and when the list was last downloaded. */
     val skipAiArtists: Boolean = false,
     val aiNotAi: List<String> = emptyList(),

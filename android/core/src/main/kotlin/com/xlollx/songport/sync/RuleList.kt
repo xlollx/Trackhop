@@ -39,6 +39,8 @@ data class RuleList(
     val addedDays: Int = 0,
     /** Only explicit (true) or only not explicit (false); null: either. */
     val explicit: Boolean? = null,
+    /** Only the songs that say they are Christmas ones (true), or only the others (false); null: either. See [Christmas]. */
+    val christmas: Boolean? = null,
     val keepUnjudged: Boolean = false,
     /** At most this many songs, after [order] (0: all). */
     val limit: Int = 0,
@@ -47,10 +49,16 @@ data class RuleList(
     enum class Order {
         /** As the lists have them, one list after the other. */
         LISTED, ADDED_NEW, ADDED_OLD, YEAR_NEW, YEAR_OLD, ARTIST, TITLE,
+        /** By [Track.bpm], which only the user's own files and servers say. */
+        TEMPO_SLOW, TEMPO_FAST;
+
+        companion object {
+            val TEMPOS = setOf(TEMPO_SLOW, TEMPO_FAST)
+        }
     }
 
     /** What a service may not say about a song. */
-    enum class Missing { ARTIST, GENRE, YEAR, ADDED, EXPLICIT }
+    enum class Missing { ARTIST, GENRE, YEAR, ADDED, EXPLICIT, TEMPO }
 
     data class Unjudged(val track: Track, val missing: Set<Missing>)
 
@@ -103,15 +111,17 @@ data class RuleList(
         val sorted = sorted(passed)
         if (limit == 0 || sorted.size <= limit) return Result(sorted, unjudged)
         // Cut off by a limit because the service does not say its place in the order: not judged either.
-        val asked = when (order) { Order.ADDED_NEW, Order.ADDED_OLD -> Missing.ADDED; Order.YEAR_NEW, Order.YEAR_OLD -> Missing.YEAR; else -> null }
+        val asked = when (order) { Order.ADDED_NEW, Order.ADDED_OLD -> Missing.ADDED; Order.YEAR_NEW, Order.YEAR_OLD -> Missing.YEAR; Order.TEMPO_SLOW, Order.TEMPO_FAST -> Missing.TEMPO; else -> null }
         val known = unjudged.mapTo(HashSet()) { it.track.id }
-        if (asked != null) sorted.drop(limit).filter { it.id !in known && (if (asked == Missing.YEAR) it.year == 0 else it.addedAt == 0L) }
+        if (asked != null) sorted.drop(limit).filter { it.id !in known && when (asked) { Missing.YEAR -> it.year == 0; Missing.TEMPO -> it.bpm == 0; else -> it.addedAt == 0L } }
             .forEach { unjudged += Unjudged(it, setOf(asked)) }
         return Result(sorted.take(limit), unjudged)
     }
 
     /** Null: a rule says no. Else what the rules asked and nobody knows: empty when the song passes. */
     private fun judge(t: Track, now: Long, byThen: Long?): Set<Missing>? {
+        // Never missing: a song that does not say it is one is not one.
+        if (christmas != null && Christmas.about(t) != christmas) return null
         val missing = LinkedHashSet<Missing>()
         val names = t.artists.filter { it.isNotBlank() }.flatMapTo(HashSet()) { a -> listOfNotNull(Matcher.normalizeArtist(a), Matcher.primaryArtist(a)?.let { Matcher.normalizeArtist(it) }) }
         if (artists.isNotEmpty() || notArtists.isNotEmpty()) {
@@ -156,6 +166,8 @@ data class RuleList(
         Order.YEAR_OLD -> tracks.sortedWith(compareBy<Track> { it.year == 0 }.thenBy { it.year })
         Order.ARTIST -> PlaylistOps.sort(tracks, PlaylistOps.SortKey.ARTIST)
         Order.TITLE -> PlaylistOps.sort(tracks, PlaylistOps.SortKey.TITLE)
+        Order.TEMPO_SLOW -> tracks.sortedWith(compareBy<Track> { it.bpm == 0 }.thenBy { it.bpm })
+        Order.TEMPO_FAST -> tracks.sortedWith(compareBy<Track> { it.bpm == 0 }.thenByDescending { it.bpm })
     }
 
     companion object {
@@ -176,6 +188,7 @@ data class RuleList(
                 better[first] = first.copy(
                     year = first.year.takeIf { it > 0 } ?: g.firstOrNull { it.year > 0 }?.year ?: 0,
                     genre = first.genre.ifBlank { g.firstOrNull { it.genre.isNotBlank() }?.genre.orEmpty() },
+                    bpm = first.bpm.takeIf { it > 0 } ?: g.firstOrNull { it.bpm > 0 }?.bpm ?: 0,
                     // The last time any of the lists got it.
                     addedAt = g.maxOf { it.addedAt },
                     isrc = first.isrc ?: g.firstOrNull { it.isrc != null && !it.isrcDerived }?.isrc,

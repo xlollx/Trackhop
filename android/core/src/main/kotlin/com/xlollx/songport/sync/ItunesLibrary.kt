@@ -129,7 +129,7 @@ class ItunesLibrary private constructor(
 
     private fun track(i: Info) = CsvCodec.withStableId(
         CsvCodec.credited(Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), album = i.album, durationMs = i.durationMs, rating = i.rating, albumRating = i.albumRating, path = i.location, computedRating = i.computedRating,
-            year = i.year, genre = i.genre, composer = i.composer), i.artist),
+            year = i.year, genre = i.genre, composer = i.composer, bpm = i.bpm), i.artist),
     )
 
     companion object {

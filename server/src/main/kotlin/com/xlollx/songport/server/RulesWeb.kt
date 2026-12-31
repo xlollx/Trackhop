@@ -37,6 +37,7 @@ internal object RulesServer {
         put("artists", words(l.artists)); put("notArtists", words(l.notArtists)); put("genres", words(l.genres))
         put("yearFrom", l.yearFrom); put("yearTo", l.yearTo); put("addedDays", l.addedDays)
         put("explicit", l.explicit?.let { JsonPrimitive(it) } ?: JsonNull)
+        put("christmas", l.christmas?.let { JsonPrimitive(it) } ?: JsonNull)
         put("unjudged", if (l.keepUnjudged) "keep" else "leave"); put("limit", l.limit); put("order", l.order.name.lowercase())
         put("usedBy", buildJsonArray { RulesProvider.usedBy(env, l.id).forEach { add(JsonPrimitive(it)) } })
     }
@@ -85,6 +86,7 @@ internal object RulesServer {
             artists = words("artists", base.artists), notArtists = words("notArtists", base.notArtists), genres = words("genres", base.genres),
             yearFrom = number("yearFrom", base.yearFrom), yearTo = number("yearTo", base.yearTo), addedDays = number("addedDays", base.addedDays),
             explicit = if ("explicit" !in b) base.explicit else if (b["explicit"] is JsonNull) null else b.flag("explicit") ?: throw IllegalArgumentException("\"explicit\" is true, false or null."),
+            christmas = if ("christmas" !in b) base.christmas else if (b["christmas"] is JsonNull) null else b.flag("christmas") ?: throw IllegalArgumentException("\"christmas\" is true, false or null."),
             keepUnjudged = one("unjudged", base.keepUnjudged, mapOf("leave" to false, "keep" to true)),
             limit = number("limit", base.limit), order = one("order", base.order, RuleList.Order.entries.associateBy { it.name.lowercase() }),
         )
@@ -177,6 +179,7 @@ private fun fromForm(f: Map<String, String>, base: RuleList): RuleList {
         artists = words("artists"), notArtists = words("notArtists"), genres = words("genres"),
         yearFrom = number("yearFrom"), yearTo = number("yearTo"), addedDays = number("addedDays"),
         explicit = when (f["explicit"]) { "only" -> true; "none" -> false; else -> null },
+        christmas = when (f["christmas"]) { "only" -> true; "none" -> false; else -> null },
         keepUnjudged = f["unjudged"] == "keep", limit = number("limit"),
         order = runCatching { RuleList.Order.valueOf(f["order"].orEmpty()) }.getOrDefault(RuleList.Order.LISTED),
     )
@@ -312,9 +315,11 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
     val year = env.text("library_filter_year")
     body.append(number("yearFrom", "$year: ${env.text("library_filter_from")}", l.yearFrom) + number("yearTo", "$year: ${env.text("library_filter_to")}", l.yearTo) + number("addedDays", env.text("rules_days"), l.addedDays))
     body.append(select("explicit", env.text("policy_explicit"), when (l.explicit) { true -> "only"; false -> "none"; null -> "" }, listOf("" to env.text("policy_explicit_any"), "only" to env.text("rules_explicit_only"), "none" to env.text("rules_explicit_none"))))
+    body.append(select("christmas", env.text("rules_christmas"), when (l.christmas) { true -> "only"; false -> "none"; null -> "" }, listOf("" to env.text("policy_explicit_any"), "only" to env.text("rules_christmas_only"), "none" to env.text("rules_christmas_none"))))
+    if (l.christmas != null) body.append("""<p class="muted">${h(env.text("rules_christmas_note"))}</p>""")
     body.append(select("unjudged", env.text("rules_unjudged"), if (l.keepUnjudged) "keep" else "leave", listOf("leave" to env.text("rules_unjudged_leave"), "keep" to env.text("rules_unjudged_keep"))))
     body.append("</div><div class=\"card\">")
-    body.append(select("order", env.text("rules_order"), l.order.name, RuleList.Order.entries.map { it.name to env.text("rules_order_" + it.name.lowercase()) }) + number("limit", env.text("rules_limit"), l.limit))
+    body.append(select("order", env.text("rules_order"), l.order.name, RuleList.Order.entries.map { it.name to env.text("rules_order_" + it.name.lowercase()) }) + (if (l.order in RuleList.Order.TEMPOS) """<p class="muted">${h(env.text("rules_tempo_note"))}</p>""" else "") + number("limit", env.text("rules_limit"), l.limit))
     body.append("""</div><p class="actions pin"><button name="do" value="save">${h(env.text("save"))}</button> <button class="secondary" name="do" value="preview">${h(env.text("preview"))}</button></p>${if (ready) "</details>" else ""}</form>""")
     if (!ready) body.append(preview)
     if (saved != null) {

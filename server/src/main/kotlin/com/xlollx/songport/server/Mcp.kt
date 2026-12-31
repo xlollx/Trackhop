@@ -117,6 +117,7 @@ object Mcp {
         Param("artist_names_differ", "boolean", "true: the artists' names can be written differently.", required = false),
         Param("keep_order", "boolean", "true: the destination keeps the source's order.", required = false),
         Param("copy_cover", "boolean", "false: the source's cover does not go to the destination.", required = false),
+        Param("weekly_copies", "boolean", "true: the first run of each week makes a new playlist with the date in its name, and the ones of before stay as they are.", required = false),
         Param("own_files", "boolean", "true: the user's own audio files in a Spotify playlist (local files) are looked for on the other service too, by title, artist and album (false, the default: left out).", required = false),
         Param("copy_ratings", "boolean", "true: copy the source's star ratings, to a destination that takes them.", required = false),
         Param("copy_computed_ratings", "boolean", "true: also the stars iTunes derived from the album.", required = false),
@@ -179,7 +180,7 @@ object Mcp {
         Tool("list_services", "List services", "The music services added to Trackhop and whether each is connected.",
             emptyList(), readOnly = true) { Call("services") },
         Tool("list_playlists", "List playlists", "A service's playlists (and its liked songs), with their ids and sizes; with folders, the folders each is in too, where Trackhop can read them.",
-            listOf(SERVICE, Param("folders", "boolean", "true: say the folders each playlist is in.", required = false)), readOnly = true) { a -> Call("playlists", listOf(a.text("service")), flags = if (a.opt("folders") == "true") setOf("folders") else emptySet()) },
+            listOf(SERVICE, Param("search", "string", "Only those with these words in the name; owner:me keeps the user's own, owner:others the ones they follow.", required = false), Param("folders", "boolean", "true: say the folders each playlist is in.", required = false)), readOnly = true) { a -> Call("playlists", listOf(a.text("service")), values = a.opt("search")?.let { mapOf("search" to it) } ?: emptyMap(), flags = if (a.opt("folders") == "true") setOf("folders") else emptySet()) },
         Tool("get_playlist_tracks", "Read a playlist", "A playlist's tracks: title, artists, album, duration and ISRC where known.",
             listOf(SERVICE, PLAYLIST), readOnly = true) { a -> Call("tracks", listOf(a.text("service"), a.text("playlist"))) },
         Tool("create_playlist", "Create a playlist", "A new, empty playlist on a service.",
@@ -366,7 +367,7 @@ object Mcp {
     ) + SWITCHES.mapNotNull { k -> (this[k] as? JsonPrimitive)?.booleanOrNull?.let { on -> (if (on) "" else "no-") + k.replace('_', '-') } }
 
     /** The yes/no arguments of a sync that the command line has as --name and --no-name. */
-    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "own_files", "copy_ratings", "copy_computed_ratings")
+    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "weekly_copies", "own_files", "copy_ratings", "copy_computed_ratings")
 
     private fun JsonObject.syncMulti() = listOfNotNull(
         opt("tags")?.parts()?.takeIf { it.isNotEmpty() }?.let { "tag" to it },

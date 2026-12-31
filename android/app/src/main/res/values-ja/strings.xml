@@ -5815,4 +5815,29 @@
     </plurals>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <string name="rules_christmas">クリスマスソング</string>
+    <string name="rules_christmas_only">クリスマスソングのみ</string>
+    <string name="rules_christmas_none">クリスマスソングを除く</string>
+    <string name="rules_christmas_note">タイトル、アルバム、ジャンルで判断します。どれにも書かれていない曲は見つかりません。</string>
+    <string name="rules_order_tempo_slow">テンポの遅い順</string>
+    <string name="rules_order_tempo_fast">テンポの速い順</string>
+    <string name="rules_missing_tempo">テンポなし: %1$d</string>
+    <string name="rules_tempo_note">テンポがわかるのは、自分のファイルとサーバーの曲だけです。わからない曲は最後になります。</string>
+    <string name="hopback_leave_christmas">Hopback からクリスマスソングを除く</string>
+    <string name="same_artists_title">名前が2つあるアーティスト</string>
+    <string name="same_artists_desc">新しい芸名など、2つのサービスで同じアーティストの書き方が違い、Trackhop が自動で見分けられないとき、ここで同じだと指定します。曲のタイトル、長さ、バージョンはいつもどおり比較します。</string>
+    <string name="same_artists_summary_empty">2つの名前が同じアーティストだと指定します</string>
+    <string name="same_artists_summary">名前の組: %1$d</string>
+    <string name="same_artists_other">もう1つの名前</string>
+    <string name="same_artists_add">同じアーティストです</string>
+    <string name="same_artists_none">まだ名前がありません。</string>
+    <string name="same_artists_alike">Trackhop はすでにこの2つの名前を同じものとして扱っています。</string>
+    <string name="same_artists_empty_names">両方の名前を入力してください。</string>
+    <string name="same_artists_full">名前の組は %1$d 組までです。</string>
+    <string name="same_artists_added">完了しました。見つからなかったこのアーティストの曲は、次の同期でもう一度探します。</string>
+    <string name="same_artists_removed">外しました。以前に照合した曲はそのまま残ります。</string>
+    <string name="search_owner_hint">%1$s で自分のプレイリストだけを表示</string>
+    <string name="weekly_copies">毎週新しいプレイリストを作る</string>
+    <string name="weekly_copies_desc">毎週最初の同期で、名前に日付の入った新しいプレイリストを作り、その週の終わりまで曲を入れます。前のプレイリストはそのまま残ります。</string>
+    <string name="server_handover_weekly">この同期は毎週新しいプレイリストを作りますが、Trackhop サーバーが 2.6.0 より古いため、最後のプレイリストに入れ続けてしまいます。そのため同期はこのスマートフォンに残ります。サーバーを更新してから、もう一度引き継いでください。</string>
 </resources>

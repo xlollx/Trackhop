@@ -174,6 +174,7 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
         confirmButton = { MainButton(danger = true, onClick = { deleting = false; runCatching { RulesProvider.delete(ctx.env, l.id) }.onSuccess { onClose() }.onFailure(::say) }) { Text(stringResource(R.string.delete)) } },
         dismissButton = { QuietButton(onClick = { deleting = false }) { Text(stringResource(R.string.cancel)) } },
     )
+    val christmas = listOf<Pair<Boolean?, String>>(null to stringResource(R.string.policy_explicit_any), true to stringResource(R.string.rules_christmas_only), false to stringResource(R.string.rules_christmas_none))
     val explicit = listOf<Pair<Boolean?, String>>(null to stringResource(R.string.policy_explicit_any), true to stringResource(R.string.rules_explicit_only), false to stringResource(R.string.rules_explicit_none))
     val unjudged = listOf(false to stringResource(R.string.rules_unjudged_leave), true to stringResource(R.string.rules_unjudged_keep))
     val orders = RuleList.Order.entries.map { it to stringResource(orderLabel(it)) }
@@ -182,6 +183,7 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
     when (choosing) {
         "in" -> ChoiceDialog(stringResource(R.string.rules_from), match, l.inAll, shut) { onChange(l.copy(inAll = it)); shut() }
         "explicit" -> ChoiceDialog(stringResource(R.string.policy_explicit), explicit, l.explicit, shut) { onChange(l.copy(explicit = it)); shut() }
+        "christmas" -> ChoiceDialog(stringResource(R.string.rules_christmas), christmas, l.christmas, shut) { onChange(l.copy(christmas = it)); shut() }
         "unjudged" -> ChoiceDialog(stringResource(R.string.rules_unjudged), unjudged, l.keepUnjudged, shut) { onChange(l.copy(keepUnjudged = it)); shut() }
         "order" -> ChoiceDialog(stringResource(R.string.rules_order), orders, l.order, shut) { onChange(l.copy(order = it)); shut() }
     }
@@ -226,10 +228,11 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
                 Whole(stringResource(R.string.rules_days), l.addedDays, 4, Modifier.fillMaxWidth()) { onChange(l.copy(addedDays = it)) }
             }
             PrefRow(null, stringResource(R.string.policy_explicit), explicit.first { it.first == l.explicit }.second) { choosing = "explicit" }
+            PrefRow(null, stringResource(R.string.rules_christmas), christmas.first { it.first == l.christmas }.second + (if (l.christmas != null) "\n" + stringResource(R.string.rules_christmas_note) else "")) { choosing = "christmas" }
             PrefRow(null, stringResource(R.string.rules_unjudged), unjudged.first { it.first == l.keepUnjudged }.second) { choosing = "unjudged" }
         }
         PrefSection(stringResource(R.string.rules_order), accent = JobColor.PURPLE) {
-            PrefRow(null, stringResource(R.string.rules_order), orders.first { it.first == l.order }.second) { choosing = "order" }
+            PrefRow(null, stringResource(R.string.rules_order), orders.first { it.first == l.order }.second + (if (l.order in RuleList.Order.TEMPOS) "\n" + stringResource(R.string.rules_tempo_note) else "")) { choosing = "order" }
             PrefBlock(indent = false) { Whole(stringResource(R.string.rules_limit), l.limit, 5, Modifier.fillMaxWidth()) { onChange(l.copy(limit = it)) } }
         }
     }
@@ -258,6 +261,8 @@ private fun orderLabel(o: RuleList.Order): Int = when (o) {
     RuleList.Order.YEAR_OLD -> R.string.rules_order_year_old
     RuleList.Order.ARTIST -> R.string.rules_order_artist
     RuleList.Order.TITLE -> R.string.rules_order_title
+    RuleList.Order.TEMPO_SLOW -> R.string.rules_order_tempo_slow
+    RuleList.Order.TEMPO_FAST -> R.string.rules_order_tempo_fast
 }
 
 @Composable

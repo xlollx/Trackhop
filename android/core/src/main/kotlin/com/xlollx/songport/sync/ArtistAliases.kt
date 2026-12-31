@@ -7,6 +7,7 @@ import com.xlollx.songport.net.int
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
+import kotlinx.coroutines.asContextElement
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 
@@ -33,13 +34,28 @@ object ArtistAliases {
     /** Names asked in this process already (found or not): never twice. */
     private val asked = ConcurrentHashMap.newKeySet<String>()
 
-    private fun key(name: String) = Hanzi.simplified(Matcher.normalizeArtist(name))
+    /** What the user says themselves ([ArtistPairs]): each name to all of its artist, and the others as written. */
+    internal class ByHand(val same: Map<String, Set<String>>, val written: Map<String, List<String>>)
 
-    /** [a] and [b] (normalised as [Matcher.norm] does) are names of one artist that MusicBrainz knows. */
-    fun same(a: String, b: String): Boolean = a != b && known[a]?.contains(b) == true
+    /** Of the run (or the page) at work here: a server's users each have their own. */
+    private val byHand = ThreadLocal<ByHand?>()
+    internal fun context(k: ByHand): kotlin.coroutines.CoroutineContext = byHand.asContextElement(k)
+    internal fun <T> with(k: ByHand?, block: () -> T): T {
+        val before = byHand.get()
+        byHand.set(k)
+        try { return block() } finally { if (before == null) byHand.remove() else byHand.set(before) }
+    }
+
+    internal fun key(name: String) = Hanzi.simplified(Matcher.normalizeArtist(name))
+
+    /** [a] and [b] (normalised as [Matcher.norm] does) are names of one artist that MusicBrainz knows, or that the user says are. */
+    fun same(a: String, b: String): Boolean = a != b && (known[a]?.contains(b) == true || byHand.get()?.same?.get(a)?.contains(b) == true)
 
     /** The other names known for [name], as written (Latin ones first): for a search by another name. */
     fun namesOf(name: String): List<String> = names[key(name)].orEmpty()
+
+    /** The other names the user gives [name] ([ArtistPairs]), as written. */
+    fun byHandOf(name: String): List<String> = byHand.get()?.written?.get(key(name)).orEmpty()
 
     /** The names as written, by normalised name: what [namesOf] answers. */
     private val names = ConcurrentHashMap<String, List<String>>()

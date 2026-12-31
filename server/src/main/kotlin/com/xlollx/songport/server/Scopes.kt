@@ -80,7 +80,7 @@ internal object Scopes {
         "restore_playlist_version" to PLAYLISTS, "answer_playlist_news" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS, "remove_song_from_playlist" to PLAYLISTS, "add_song_where_missing" to PLAYLISTS, "watch_playlist" to PLAYLISTS, "stop_watching_playlist" to PLAYLISTS,
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
-        "change_setting" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
+        "change_setting" to SETTINGS, "add_same_artist" to SETTINGS, "remove_same_artist" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
         "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "rescan_my_server" to SYNCS_RUN, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS, "leave_out_of_hopback" to SETTINGS, "put_back_in_hopback" to SETTINGS, "save_hopback_playlist" to PLAYLISTS,
     )
 
@@ -132,7 +132,7 @@ internal object Scopes {
         "POST /tools/unplayable/weekly/run" to PLAYLISTS, "POST /playlist-notices/seen" to PLAYLISTS, "POST /playlist-notices/{}/answer" to PLAYLISTS, "DELETE /playlist-notices/{}" to PLAYLISTS,
         // settings
         "POST /chats" to SETTINGS, "POST /chats/find" to SETTINGS, "PATCH /chats/{}" to SETTINGS, "DELETE /chats/{}" to SETTINGS, "DELETE /chats/{}/songs/{}" to SETTINGS,
-        "PATCH /settings" to SETTINGS, "POST /settings/descriptionSignature/remove" to SETTINGS, "DELETE /settings/playHistory/copies" to SETTINGS, "POST /blocklist" to SETTINGS, "DELETE /blocklist/{}" to SETTINGS, "POST /ai-songs/not-ai" to SETTINGS,
+        "PATCH /settings" to SETTINGS, "POST /settings/descriptionSignature/remove" to SETTINGS, "DELETE /settings/playHistory/copies" to SETTINGS, "POST /blocklist" to SETTINGS, "DELETE /blocklist/{}" to SETTINGS, "POST /same-artists" to SETTINGS, "DELETE /same-artists/{}" to SETTINGS, "POST /ai-songs/not-ai" to SETTINGS,
         "POST /notifications" to SETTINGS, "PATCH /notifications/{}" to SETTINGS, "DELETE /notifications/{}" to SETTINGS, "POST /notifications/{}/test" to SETTINGS,
         "POST /notifications/history/read" to SETTINGS, "DELETE /notifications/history" to SETTINGS, "PUT /webhook" to SETTINGS, "DELETE /webhook" to SETTINGS,
         "POST /followed" to SETTINGS, "PATCH /followed" to SETTINGS, "PATCH /followed/{}" to SETTINGS, "DELETE /followed/{}" to SETTINGS, "POST /followed/check" to SETTINGS,

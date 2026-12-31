@@ -135,7 +135,9 @@ object MatchExplain {
      * Why [review] is to check. A pair the matcher finds sure by its names is in the review for one reason:
      * another song of the playlist holds that track, named where the store [d] knows it.
      */
-    fun ofReview(d: StoreData, job: SyncJob, review: MatchReview, policy: MatchPolicy): List<Note> {
+    fun ofReview(d: StoreData, job: SyncJob, review: MatchReview, policy: MatchPolicy): List<Note> = ArtistPairs.with(d.settings) { reviewed(d, job, review, policy) }
+
+    private fun reviewed(d: StoreData, job: SyncJob, review: MatchReview, policy: MatchPolicy): List<Note> {
         val e = explain(review.source, review.chosen, policy)
         val others = if (review.chosen.id.isBlank()) emptyMap() else HeldSongs.others(d, job, setOf(review.chosen.id), review.source)
         val held = if (others.isEmpty()) null else HeldSongs.note(others.values.first(), review.chosen, e.score, policy, unnamed = e.score >= policy.reviewThreshold)

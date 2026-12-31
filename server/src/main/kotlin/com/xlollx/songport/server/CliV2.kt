@@ -35,7 +35,7 @@ internal class CliV2(private val c: CliCommands) {
                     "hopback songs [<hopback>]",
                     "hopback playlist [<hopback>] [--to <service>] [--name NAME]",
                     "hopback left-out",
-                    "hopback leave-out <artist> [<song title>]",
+                    "hopback leave-out <artist> [<song title>] | --group christmas",
                     "hopback put-back <entry>",
                 ), "your Hopback from what you really played: top artists and songs, musical age, as a card",
                     "Made from a listening service connected here: Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server's\n" +
@@ -47,7 +47,8 @@ internal class CliV2(private val c: CliCommands) {
                         "service:liked (its liked songs) or service:<playlist id>; only your own playlists count. Each Hopback is kept:\n" +
                         "list and show read them back (<hopback> is its id, or latest), card saves its card as a PNG image. One made from\n" +
                         "plays keeps its songs: songs lists them, playlist makes a new playlist of them on a service (trackhop transfers says\n" +
-                        "how it went), or a File playlist without --to.",
+                        "how it went), or a File playlist without --to. leave-out --group christmas leaves every song out that is a Christmas one by its title,\n" +
+                        "its album or its genre.",
                     listOf("new", "list", "show", "card", "songs", "playlist")),
                 Cli.Cmd("poster", "Discover", listOf("poster <service> <playlist> [--layout classic|minimal|bold]"), "a playlist poster's songs (those you play most first), artists and colours",
                     "The songs you play most come from the playlist's own server, else the first listening service connected. The page draws the\n" +
@@ -72,7 +73,7 @@ internal class CliV2(private val c: CliCommands) {
             )
 
         /** Their options that take a value. */
-        val valued: Set<String> get() = setOf("source", "period", "layout", "kinds")
+        val valued: Set<String> get() = setOf("source", "period", "layout", "kinds", "group")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -197,7 +198,8 @@ internal class CliV2(private val c: CliCommands) {
         }
         "left-out" -> leftOut(api.get("hopback/left-out").jsonObject)
         "leave-out" -> {
-            val artist = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback leave-out <artist> [<song title>]")
+            o.value("group")?.let { g -> return leftOut(api.post("hopback/left-out", buildJsonObject { put("group", g) }).jsonObject) }
+            val artist = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback leave-out <artist> [<song title>], or --group christmas")
             leftOut(api.post("hopback/left-out", buildJsonObject { put("artist", artist); p.getOrNull(2)?.let { put("title", it) } }).jsonObject)
         }
         "put-back" -> leftOut(api.send("DELETE", "hopback/left-out/${enc(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback put-back <entry>"))}").jsonObject)
@@ -208,7 +210,7 @@ internal class CliV2(private val c: CliCommands) {
         if (c.asJson) print(r) else {
             val list = r.list("leftOut")
             if (list.isEmpty()) out.println("Nothing is left out of your Hopback.")
-            list.forEach { e -> out.println("${e.s("id")}  ${e.s("artist")}${e["title"].str()?.let { " - $it" } ?: " (every song)"}") }
+            list.forEach { e -> out.println("${e.s("id")}  " + if (e["group"].str() == "christmas") "Christmas songs" else "${e.s("artist")}${e["title"].str()?.let { " - $it" } ?: " (every song)"}") }
         }
         return 0
     }

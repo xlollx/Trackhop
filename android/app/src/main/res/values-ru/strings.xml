@@ -6407,4 +6407,29 @@
     </plurals>
     <string name="plugins26_list_unreachable">Список плагинов недоступен. Проверь подключение и обнови.</string>
     <string name="plugins26_list_refused">Полученный файл не является действительным списком плагинов Trackhop, поэтому он не используется. Попробуй позже.</string>
+    <string name="rules_christmas">Рождественские песни</string>
+    <string name="rules_christmas_only">Только рождественские песни</string>
+    <string name="rules_christmas_none">Без рождественских песен</string>
+    <string name="rules_christmas_note">Определяется по названию, альбому или жанру: песня, где это нигде не указано, не будет найдена.</string>
+    <string name="rules_order_tempo_slow">Сначала медленные</string>
+    <string name="rules_order_tempo_fast">Сначала быстрые</string>
+    <string name="rules_missing_tempo">без темпа: %1$d</string>
+    <string name="rules_tempo_note">Темп сообщают только ваши файлы и серверы. Песни без темпа идут в конце.</string>
+    <string name="hopback_leave_christmas">Убрать рождественские песни из моего Hopback</string>
+    <string name="same_artists_title">Исполнители с двумя именами</string>
+    <string name="same_artists_desc">Когда два сервиса пишут одного исполнителя по-разному и Trackhop не может понять это сам, например после смены псевдонима, укажите здесь, что это один и тот же. Название, длительность и версия песни сравниваются как всегда.</string>
+    <string name="same_artists_summary_empty">Укажите, когда два имени — один исполнитель</string>
+    <string name="same_artists_summary">Пары имён: %1$d</string>
+    <string name="same_artists_other">Другое имя</string>
+    <string name="same_artists_add">Это один исполнитель</string>
+    <string name="same_artists_none">Имён пока нет.</string>
+    <string name="same_artists_alike">Trackhop уже считает эти два имени одним.</string>
+    <string name="same_artists_empty_names">Введите оба имени.</string>
+    <string name="same_artists_full">Помещается не больше %1$d пар имён.</string>
+    <string name="same_artists_added">Готово. Ненайденные песни этого исполнителя будут снова искаться при следующей синхронизации.</string>
+    <string name="same_artists_removed">Убрано. То, что было сопоставлено раньше, остаётся как есть.</string>
+    <string name="search_owner_hint">%1$s показывает только ваши плейлисты</string>
+    <string name="weekly_copies">Новый плейлист каждую неделю</string>
+    <string name="weekly_copies_desc">Первая синхронизация недели создаёт новый плейлист с датой в названии и пополняет его до конца недели. Прежние остаются как есть.</string>
+    <string name="server_handover_weekly">Эта синхронизация создаёт новый плейлист каждую неделю, а ваш сервер Trackhop старше 2.6.0: он продолжал бы пополнять последний. Поэтому синхронизация остаётся на этом телефоне. Обновите сервер и передайте её снова.</string>
 </resources>

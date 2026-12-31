@@ -6003,4 +6003,29 @@
     </plurals>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
+    <string name="rules_christmas">Weihnachtslieder</string>
+    <string name="rules_christmas_only">Nur Weihnachtslieder</string>
+    <string name="rules_christmas_none">Keine Weihnachtslieder</string>
+    <string name="rules_christmas_note">Erkannt an Titel, Album oder Genre: Ein Titel, der es nirgends davon sagt, wird nicht gefunden.</string>
+    <string name="rules_order_tempo_slow">Langsamste zuerst</string>
+    <string name="rules_order_tempo_fast">Schnellste zuerst</string>
+    <string name="rules_missing_tempo">ohne Tempo: %1$d</string>
+    <string name="rules_tempo_note">Nur deine eigenen Dateien und Server nennen das Tempo. Titel ohne Angabe kommen ans Ende.</string>
+    <string name="hopback_leave_christmas">Weihnachtslieder aus meinem Hopback weglassen</string>
+    <string name="same_artists_title">Künstler mit zwei Namen</string>
+    <string name="same_artists_desc">Wenn zwei Dienste denselben Künstler auf zwei Arten schreiben, die Trackhop nicht selbst erkennt, etwa bei einem neuen Künstlernamen, sag hier, dass es derselbe ist. Titel, Länge und Version eines Songs werden wie immer verglichen.</string>
+    <string name="same_artists_summary_empty">Sag, wenn zwei Namen ein Künstler sind</string>
+    <string name="same_artists_summary">Namenspaare: %1$d</string>
+    <string name="same_artists_other">Der andere Name</string>
+    <string name="same_artists_add">Das ist derselbe Künstler</string>
+    <string name="same_artists_none">Noch keine Namen.</string>
+    <string name="same_artists_alike">Trackhop behandelt diese beiden Namen schon als einen.</string>
+    <string name="same_artists_empty_names">Gib beide Namen ein.</string>
+    <string name="same_artists_full">Mehr als %1$d Namenspaare passen nicht.</string>
+    <string name="same_artists_added">Fertig. Ihre nicht gefundenen Titel werden bei der nächsten Sync erneut gesucht.</string>
+    <string name="same_artists_removed">Entfernt. Was vorher zugeordnet wurde, bleibt, wie es ist.</string>
+    <string name="search_owner_hint">%1$s zeigt nur deine eigenen Playlists</string>
+    <string name="weekly_copies">Jede Woche eine neue Playlist</string>
+    <string name="weekly_copies_desc">Die erste Sync jeder Woche legt eine neue Playlist mit dem Datum im Namen an und füllt sie bis zum Ende der Woche. Die früheren bleiben, wie sie sind.</string>
+    <string name="server_handover_weekly">Diese Sync legt jede Woche eine neue Playlist an, und dein Trackhop-Server ist älter als 2.6.0: Er würde die letzte weiter füllen. Deshalb bleibt die Sync auf diesem Telefon. Aktualisiere den Server und übergib sie dann erneut.</string>
 </resources>

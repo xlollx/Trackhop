@@ -33,6 +33,9 @@ object CsvCodec {
     private const val YEAR_HEADER = "year"
     private const val GENRE_HEADER = "genre"
     private const val COMPOSER_HEADER = "composer"
+    /** The tempo ([Track.bpm]): only when set; read from any file with a header, Exportify's "Tempo" too. */
+    private const val BPM_HEADER = "bpm"
+    private val BPM_KEYS = setOf("bpm", "tempo")
 
     /** Each track's page on its service (#150): only in an export given links, so stored files stay as they were. Read back as an unknown column. */
     private const val LINK_HEADER = "track_url"
@@ -57,12 +60,13 @@ object CsvCodec {
         val dated = tracks.any { it.year > 0 }
         val genres = tracks.any { it.genre.isNotBlank() }
         val composers = tracks.any { it.composer.isNotBlank() }
+        val tempos = tracks.any { it.bpm > 0 }
         fun idOn(t: Track) = if (from != null) t.id.takeIf { it.isNotBlank() }?.let { "$from:$it" } else t.idOn
         val exact = tracks.any { idOn(it) != null }
         val added = exact && tracks.any { it.addedAt > 0 }
         val by = exact && tracks.any { it.addedBy.isNotBlank() }
         append((HEADER + (if (shows) PODCAST_HEADER else emptyList()) + (if (rated) RATING_HEADER else emptyList()) + (if (located) listOf(PATH_HEADER) else emptyList()) + (if (derived) listOf(COMPUTED_HEADER) else emptyList()) +
-            (if (dated) listOf(YEAR_HEADER) else emptyList()) + (if (genres) listOf(GENRE_HEADER) else emptyList()) + (if (composers) listOf(COMPOSER_HEADER) else emptyList()) +
+            (if (dated) listOf(YEAR_HEADER) else emptyList()) + (if (genres) listOf(GENRE_HEADER) else emptyList()) + (if (composers) listOf(COMPOSER_HEADER) else emptyList()) + (if (tempos) listOf(BPM_HEADER) else emptyList()) +
             (if (exact) listOf(SERVICE_HEADER, ID_HEADER) else emptyList()) + (if (added) listOf(ADDED_HEADER) else emptyList()) + (if (by) listOf(BY_HEADER) else emptyList()) +
             (if (linked) listOf(LINK_HEADER) else emptyList())).joinToString(",")).append("\r\n")
         fun stars(n: Int) = if (n > 0) n.toString() else ""
@@ -75,6 +79,7 @@ object CsvCodec {
             if (dated) cells = cells + (if (t.year > 0) t.year.toString() else "")
             if (genres) cells = cells + t.genre
             if (composers) cells = cells + t.composer
+            if (tempos) cells = cells + (if (t.bpm > 0) t.bpm.toString() else "")
             if (exact) cells = cells + listOf(idOn(t)?.substringBefore(':').orEmpty(), idOn(t)?.substringAfter(':').orEmpty())
             if (added) cells = cells + (if (t.addedAt > 0) java.time.Instant.ofEpochMilli(t.addedAt).toString() else "")
             if (by) cells = cells + t.addedBy
@@ -115,6 +120,7 @@ object CsvCodec {
         private val iIsrc = col(ISRC_KEYS)
         private val iFeed = col(FEED_KEYS)
         private val iItunes = col(ITUNES_KEYS)
+        private val iBpm = col(BPM_KEYS)
         private val ours = headerRow.take(HEADER.size).map { it.trim().lowercase() } == HEADER
         private val raw = headerRow.map { it.trim().lowercase() }
         private val iRating = if (ours) raw.indexOf(RATING_HEADER[0]).takeIf { it >= 0 } else null
@@ -150,7 +156,7 @@ object CsvCodec {
                 id = "", title = title, artists = splitArtists(artist), album = album, durationMs = dur, isrc = isrc, feedUrl = feed, itunesId = itunes,
                 rating = stars(iRating), albumRating = stars(iAlbumRating), path = at(iPath).ifEmpty { null },
                 computedRating = stars(iComputed), year = at(iYear).toIntOrNull()?.takeIf { it in 1..9999 } ?: 0,
-                genre = at(iGenre), composer = at(iComposer),
+                genre = at(iGenre), composer = at(iComposer), bpm = if (hasHeader) bpm(at(iBpm)) else 0,
                 idOn = at(iId).takeIf { it.isNotEmpty() && at(iService).isNotEmpty() }?.let { "${at(iService)}:$it" },
                 addedAt = at(iAdded).ifEmpty { null }?.let { Durations.parseInstant(it) } ?: 0, addedBy = at(iBy),
             ), artist))
@@ -204,6 +210,9 @@ object CsvCodec {
         val f = field.trim()
         return if (t.artists.isEmpty() || f.isEmpty() || f == t.artists.joinToString(", ")) t else t.copy(artistCredit = f)
     }
+
+    /** "120", "119.98", "119,98" as a whole number of beats; 0 for what is no tempo of a song. */
+    fun bpm(s: String?): Int = s?.trim()?.replace(',', '.')?.toDoubleOrNull()?.let { Math.round(it) }?.takeIf { it in 20..400 }?.toInt() ?: 0
 
     fun parseDuration(s: String): Long {
         if (s.isBlank()) return 0

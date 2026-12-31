@@ -98,14 +98,15 @@ internal class CliParity(private val c: CliCommands) {
             Cli.Cmd("rules", "Services and playlists", listOf(
                 "rules",
                 "rules show <rules>",
-                "rules set <name> --from SERVICE:PLAYLIST... [--minus SERVICE:PLAYLIST]... [--in any|all] [--artist A]... [--not-artist A]... [--genre G]... [--year 1990-1999] [--added-days N] [--explicit only|none|any] [--unjudged leave|keep] [--order KEY] [--limit N]",
+                "rules set <name> --from SERVICE:PLAYLIST... [--minus SERVICE:PLAYLIST]... [--in any|all] [--artist A]... [--not-artist A]... [--genre G]... [--year 1990-1999] [--added-days N] [--explicit only|none|any] [--christmas only|none|any] [--unjudged leave|keep] [--order KEY] [--limit N]",
                 "rules rm <rules>",
                 "rules recipes",
                 "rules make <recipe> [SERVICE:PLAYLIST...] [--name NAME]",
             ), "playlists made by rules from the lists you have: the source of a sync",
                 "set makes one, or changes the one with that name (only what is given; none empties a list: --artist none). Its songs are those of\n" +
                     "the --from lists less those of the --minus lists that pass every rule; show says what it gives now and names the songs that could\n" +
-                    "not be judged. --order: listed, added_new, added_old, year_new, year_old, artist, title. In a sync its service is \"rules\".\n" +
+                    "not be judged. --order: listed, added_new, added_old, year_new, year_old, artist, title, tempo_slow, tempo_fast\n" +
+                    "(the tempo is said by your own files and servers only). In a sync its service is \"rules\".\n" +
                     "recipes: ready-made ones, by what is connected (Discover Weekly less what you have, several playlists in one, the last months'\n" +
                     "likes...); make fills one in with the playlists it asks for, and show then says what it gives.",
                 listOf("show", "set", "rm", "recipes", "make")),
@@ -236,7 +237,7 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new")
+        val valued: Set<String> = setOf("christmas", "placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new")
         val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore")
 
         private val pretty = Json { prettyPrint = true }
@@ -784,6 +785,7 @@ internal class CliParity(private val c: CliCommands) {
                     }
                     number("added-days", "addedDays"); number("limit", "limit")
                     o.value("explicit")?.let { put("explicit", when (it) { "only" -> JsonPrimitive(true); "none" -> JsonPrimitive(false); "any" -> JsonNull; else -> throw Cli.Failure(2, "--explicit is only, none or any") }) }
+                    o.value("christmas")?.let { put("christmas", when (it) { "only" -> JsonPrimitive(true); "none" -> JsonPrimitive(false); "any" -> JsonNull; else -> throw Cli.Failure(2, "--christmas is only, none or any") }) }
                     o.value("unjudged")?.let { put("unjudged", it) }
                     o.value("order")?.let { put("order", it) }
                 }

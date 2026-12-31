@@ -109,6 +109,9 @@ class ServerSyncs(address: String, private val token: String) {
      */
     suspend fun knowsOwnFiles(): Boolean = knows("ownFiles")
 
+    /** Whether the server makes a new playlist every week ([WeeklyCopies], 2.6.0). An older one would go on filling the last one. */
+    suspend fun knowsWeeklyCopies(): Boolean = knows("weeklyCopies")
+
     /** Whether the server knows songs that are several tracks ([SongParts], 2.6.0). An older one would add the first alone, and take the others for songs of their own. */
     suspend fun knowsParts(): Boolean = knows("parts")
 
@@ -524,6 +527,7 @@ object HandOver {
         put("changes", if (job.archive) "archive" else if (job.mirrorRemovals) "mirror" else "add")
         if (job.mirrorRemovals && !job.archive) put("follows", job.followsChanges)
         if (!job.copyCover) put("copyCover", false)
+        if (job.weeklyCopies) put("weeklyCopies", true)
         if (job.ownFiles && OwnFiles.offered(job.source.provider, job.target.provider, job.linkedJobId != null)) put("ownFiles", true)
         // What it holds for them already, or the first run there could take off a song whose file is gone.
         if (held.isNotEmpty()) put("ownFilesHeld", buildJsonArray { held.forEach { add(JsonPrimitive(it)) } })

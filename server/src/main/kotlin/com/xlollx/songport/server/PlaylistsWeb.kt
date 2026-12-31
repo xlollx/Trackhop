@@ -63,7 +63,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
             val usedBy = if (uses.isEmpty()) "" else """<span class="muted">${th("web_used_by")} ${uses.joinToString(", ") { """<a href="/syncs/${q(it.jobId)}">${h(it.name)}</a>""" }}</span>"""
             val where = if (g == null) "" else """ data-in="${h(g.name)}" style="margin-inline-start:${16 * (g.path.size - (only?.path?.size ?: 1) + 1)}px""""
             body.append(
-                """<div class="card row"$where><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (g == null) "" else """ data-of="${h(p.folders.joinToString(" ") { q(it.id) })}""""}${if (all) " checked" else ""}> <a href="$base/${q(p.id)}${want?.part?.let { "?for=${want.key}#$it" } ?: ""}"><b>${h(p.name)}</b></a></label>""" +
+                """<div class="card row"$where${if (p.ownedByMe) "" else " data-others"}><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (g == null) "" else """ data-of="${h(p.folders.joinToString(" ") { q(it.id) })}""""}${if (all) " checked" else ""}> <a href="$base/${q(p.id)}${want?.part?.let { "?for=${want.key}#$it" } ?: ""}"><b>${h(p.name)}</b></a></label>""" +
                     """<span class="muted">${if (p.trackCount >= 0) th("web_tracks", p.trackCount) else ""}${if (!p.ownedByMe) " · followed" else ""}</span>$usedBy</div>""",
             )
         }

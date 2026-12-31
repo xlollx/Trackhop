@@ -155,6 +155,7 @@ object FileUpdate {
             addedBy = new.addedBy.ifBlank { old.addedBy },
             genre = new.genre.ifBlank { old.genre },
             composer = new.composer.ifBlank { old.composer },
+            bpm = if (new.bpm > 0) new.bpm else old.bpm,
             feedUrl = new.feedUrl ?: old.feedUrl,
             itunesId = new.itunesId ?: old.itunesId,
         )

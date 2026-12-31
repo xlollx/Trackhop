@@ -162,6 +162,7 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
             }
         }) { Text(stringResource(R.string.lifetime_playlist)) }
     }
+    LeaveChristmasOut(remember(lists) { lists.topTracks.map { it.title } + lists.years.mapNotNull { it.song?.title } }) { leaveOutOfHopback(ctx, scope, snackbar, it) }
     LeftOutList()
     SendToListenBrainz()
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

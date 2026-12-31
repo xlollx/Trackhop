@@ -208,7 +208,13 @@ class SyncEngine(
     @Volatile var wantedAdded: List<Wanted.Want> = emptyList()
         private set
 
-    suspend fun run(job: SyncJob, unattended: Boolean = false, onProgress: (Progress) -> Unit = {}): SyncReport {
+    suspend fun run(job: SyncJob, unattended: Boolean = false, onProgress: (Progress) -> Unit = {}): SyncReport =
+        ArtistPairs.during(store.data.settings) {
+            // A new week of a sync that keeps weekly copies: this run makes the new playlist.
+            runHere(WeeklyCopies.turn(store, job, clock()), unattended, onProgress).also { if (job.weeklyCopies) WeeklyCopies.made(store, job.id) }
+        }
+
+    private suspend fun runHere(job: SyncJob, unattended: Boolean, onProgress: (Progress) -> Unit): SyncReport {
         val started = clock()
         val reportId = UUID.randomUUID().toString()
         if (com.xlollx.songport.shared.Nway.onlyRead(env, job)) return onlyRead(job, started, reportId).also { store.addReport(it) }
@@ -272,6 +278,7 @@ class SyncEngine(
         .let { if (OwnFiles.on(store, job)) it + "ownFiles" else it }
         .let { k -> Blocklist.signature(Blocklist.entriesFor(store.data.settings, job)).let { b -> if (b != 0) k + "blocklist:$b" else k } }
         .let { k -> store.data.settings.let { if (Blocklist.aiFor(it, job)) k + "aiArtists:${AiArtists.current.updated}:${it.aiNotAi.hashCode()}" else k } }
+        .let { k -> store.data.settings.let { if (it.artistPairs.isEmpty()) k else k + "artistPairs:${ArtistPairs.signature(it)}" } }
         .hashCode().let { if (it == 0) 1 else it }
 
     /**
@@ -907,7 +914,7 @@ class SyncEngine(
         // The whole store is written at the end of it: away from the screen's own thread, and also when the person leaves.
         suspend fun end(last: com.xlollx.songport.data.SearchTrail.() -> Unit) { if (trail.used) withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) { trail.last() } }
         val plan = try {
-            planned(job, trail, onProgress, createTarget, unattended, interactive, onWait)
+            ArtistPairs.during(store.data.settings) { planned(job, trail, onProgress, createTarget, unattended, interactive, onWait) }
         } catch (e: Throwable) {
             end { settle() }
             throw e
@@ -3229,6 +3236,8 @@ class SyncEngine(
             val alias = s.artists.firstOrNull()?.takeIf { Translit.foreign(it) }?.let { a -> ArtistAliases.namesOf(a).firstOrNull { !Translit.foreign(it) } }
             // Title and album, without the artist, when names in another script may be written otherwise there (#81).
             val album = Matcher.normalizeAlbum(s.album).takeIf { it.isNotBlank() && s.kind.isEmpty() && Features.v2 && !dst.searchesTitleOnly && (Translit.foreign(s.title) || s.artists.any { Translit.foreign(it) }) }
+            // The other names the user gives this artist (Settings): each is searched too.
+            val byHand = s.artists.firstOrNull()?.let { ArtistAliases.byHandOf(it) }.orEmpty().take(3)
             val variants = listOfNotNull(
                 s.copy(title = title, artists = listOfNotNull(first), isrc = null),
                 // "p a r a d 0 x 1 c": its letters joined, for a catalogue that writes it so ("Parad0x1c").
@@ -3236,6 +3245,7 @@ class SyncEngine(
                 Matcher.spacedLetters(s.title)?.takeIf { !dst.searchesTitleOnly }?.let { s.copy(title = it, artists = listOfNotNull(first), isrc = null) },
                 primary?.let { s.copy(title = title, artists = listOf(it), isrc = null) },
                 alias?.let { s.copy(title = title, artists = listOf(Matcher.searchArtist(it)), isrc = null) },
+                *byHand.map { s.copy(title = title, artists = listOf(Matcher.searchArtist(it)), isrc = null) }.toTypedArray(),
                 s.copy(title = title, artists = emptyList(), isrc = null),
                 album?.let { s.copy(title = "$title $it", artists = emptyList(), isrc = null) },
                 // A title in another script, in Latin letters: for a catalogue that lists it so and does
@@ -4872,7 +4882,7 @@ class SyncEngine(
      * [TargetSearch.added] names them).
      */
     suspend fun searchOnTarget(job: SyncJob, query: String, source: Track? = null, reportId: String? = null): TargetSearch = withContext(kotlinx.coroutines.Dispatchers.IO) {
-        searchOnTargetHere(job, query, source, reportId)
+        ArtistPairs.during(store.data.settings) { searchOnTargetHere(job, query, source, reportId) }
     }
 
     // Off the main thread: the screens call it from theirs, and the log it may write is a file.
@@ -4933,7 +4943,10 @@ class SyncEngine(
      * The same search on any service [dst], for a playlist [playlistId] (its kind decides what is
      * searched) under [given], scored as a run scores on [dst] (a personal server's file names).
      */
-    suspend fun searchOn(dst: MusicProvider, playlistId: String?, given: MatchPolicy, query: String, source: Track? = null): TargetSearch {
+    suspend fun searchOn(dst: MusicProvider, playlistId: String?, given: MatchPolicy, query: String, source: Track? = null): TargetSearch =
+        ArtistPairs.during(store.data.settings) { searchOnHere(dst, playlistId, given, query, source) }
+
+    private suspend fun searchOnHere(dst: MusicProvider, playlistId: String?, given: MatchPolicy, query: String, source: Track?): TargetSearch {
         val policy = given.on(dst)
         // All the search brought, repeated editions included: an album's only track of a title is told by all of it.
         val seenSongs = LinkedHashMap<String, Track>()

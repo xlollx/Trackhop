@@ -5814,4 +5814,29 @@
     </plurals>
     <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
     <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
+    <string name="rules_christmas">크리스마스 노래</string>
+    <string name="rules_christmas_only">크리스마스 노래만</string>
+    <string name="rules_christmas_none">크리스마스 노래 제외</string>
+    <string name="rules_christmas_note">제목, 앨범 또는 장르로 판단합니다. 어디에도 표시되지 않은 곡은 찾지 못합니다.</string>
+    <string name="rules_order_tempo_slow">느린 곡부터</string>
+    <string name="rules_order_tempo_fast">빠른 곡부터</string>
+    <string name="rules_missing_tempo">템포 없음: %1$d</string>
+    <string name="rules_tempo_note">템포는 내 파일과 내 서버만 알려 줍니다. 템포가 없는 곡은 맨 뒤에 놓입니다.</string>
+    <string name="hopback_leave_christmas">내 Hopback에서 크리스마스 노래 빼기</string>
+    <string name="same_artists_title">이름이 두 개인 아티스트</string>
+    <string name="same_artists_desc">새 예명처럼 두 서비스가 같은 아티스트를 다르게 적어 Trackhop이 스스로 알아볼 수 없을 때, 여기서 같은 아티스트라고 알려 주세요. 곡의 제목, 길이, 버전은 평소처럼 비교합니다.</string>
+    <string name="same_artists_summary_empty">두 이름이 같은 아티스트일 때 알려 주세요</string>
+    <string name="same_artists_summary">이름 쌍: %1$d</string>
+    <string name="same_artists_other">다른 이름</string>
+    <string name="same_artists_add">같은 아티스트입니다</string>
+    <string name="same_artists_none">아직 이름이 없습니다.</string>
+    <string name="same_artists_alike">Trackhop은 이미 이 두 이름을 하나로 봅니다.</string>
+    <string name="same_artists_empty_names">두 이름을 모두 입력하세요.</string>
+    <string name="same_artists_full">이름 쌍은 %1$d개까지만 넣을 수 있습니다.</string>
+    <string name="same_artists_added">완료했습니다. 찾지 못했던 이 아티스트의 곡은 다음 동기화 때 다시 찾습니다.</string>
+    <string name="same_artists_removed">뺐습니다. 이전에 연결된 곡은 그대로 남습니다.</string>
+    <string name="search_owner_hint">%1$s 입력 시 내 재생목록만 표시</string>
+    <string name="weekly_copies">매주 새 재생목록</string>
+    <string name="weekly_copies_desc">매주 첫 동기화 때 이름에 날짜가 들어간 새 재생목록을 만들고 그 주가 끝날 때까지 채웁니다. 이전 재생목록은 그대로 남습니다.</string>
+    <string name="server_handover_weekly">이 동기화는 매주 새 재생목록을 만드는데, Trackhop 서버가 2.6.0보다 오래되어 마지막 재생목록을 계속 채우게 됩니다. 그래서 동기화는 이 휴대전화에 남습니다. 서버를 업데이트한 뒤 다시 넘겨 주세요.</string>
 </resources>

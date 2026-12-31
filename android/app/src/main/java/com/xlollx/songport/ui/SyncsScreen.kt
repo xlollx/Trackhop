@@ -2774,6 +2774,9 @@ fun SyncEditorScreen(
     var copyRatings by rememberSaveable { mutableStateOf(job.copyRatings) }
     // The source's cover goes to the target, where the target takes one.
     var copyCover by rememberSaveable { mutableStateOf(job.copyCover) }
+    var weeklyCopies by rememberSaveable { mutableStateOf(job.weeklyCopies) }
+    /** "A new playlist every week": one way, into a playlist of a service that makes them. */
+    fun weeklyHere() = !(bidirectional && !createNew) && com.xlollx.songport.sync.WeeklyCopies.offered(dstProvider, if (createNew) null else dstPlaylist?.id)
     // The user's own files in a Spotify playlist: looked for on the other service, when asked.
     var ownFiles by rememberSaveable { mutableStateOf(job.ownFiles) }
     // With it: a song never rated takes the stars iTunes derived from its album (#80).
@@ -2792,7 +2795,7 @@ fun SyncEditorScreen(
     fun shape() = listOf(
         name, srcProvider, srcPlaylist?.id, linkMode, linkText, shazamMode, radioMode, radioStation, radioStream, radioHome, radioDays,
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
-        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode,
+        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, weeklyCopies, ownFiles, blocklistMode, aiFilterMode,
     ).joinToString("\u0001")
     // Read without being observed: what the other kind left is written just below, and must not make the page be composed twice.
     var opened by rememberSaveable { mutableStateOf(androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { shape() }) }
@@ -3106,7 +3109,7 @@ fun SyncEditorScreen(
             keepOrder = keepOrder && !archive, color = pickedColor(color, storeNow.settings.labels), label = pickedLabel(color), tags = tagDraft.all, accentStyle = accentStyle, followsChanges = mirror && follows && !archive,
             blocklistMode = blocklistMode, aiFilterMode = aiFilterMode,
             archive = archive, shazam = shazamMode && !linkMode,
-            copyCover = copyCover, ownFiles = ownFiles && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew),
+            copyCover = copyCover, weeklyCopies = weeklyCopies && weeklyHere(), ownFiles = ownFiles && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew),
             copyRatings = copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             copyComputedRatings = copyComputed && copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             // "Copy stars for the whole library" (#102) stays stars-only while it writes no playlist.
@@ -3480,6 +3483,7 @@ fun SyncEditorScreen(
                         stringResource(R.string.editor_copy_cover), stringResource(R.string.editor_copy_cover_desc, dstProviderObj.label(ctx)), copyCover,
                     ) { copyCover = it }
                     else if (dstProviderObj != null) PictureToSave(Providers.byId(srcProvider), srcPlaylist, dstProviderObj, if (createNew) null else dstPlaylist?.id)
+                    if (weeklyHere()) SwitchRow(stringResource(R.string.weekly_copies), stringResource(R.string.weekly_copies_desc), weeklyCopies) { weeklyCopies = it }
                     // Which side the files are on: their songs are looked for on the other.
                     if (dstProviderObj != null && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew)) SwitchRow(
                         stringResource(R.string.editor_own_files),

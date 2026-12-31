@@ -5,15 +5,18 @@ import com.xlollx.songport.platform.Env
 import kotlinx.serialization.Serializable
 
 /**
- * What the user leaves out of the figures of their listening (children's songs, sleep sounds): a song, or an artist with
- * every song of theirs. It changes Hopback, the lifetime stats' lists, their pictures and the playlists made from them;
+ * What the user leaves out of the figures of their listening (children's songs, sleep sounds): a song, an artist with
+ * every song of theirs, or every Christmas song ([Christmas]). It changes Hopback, the lifetime stats' lists, their pictures and the playlists made from them;
  * nothing on any service. Kept in the settings, so in a backup too.
  */
 object HopbackLeftOut {
-    /** A song ([title] of [artist], whatever release it is on), or the whole [artist] when [title] is empty. */
+    /** The one [Entry.group] there is. */
+    const val CHRISTMAS = "christmas"
+
+    /** A song ([title] of [artist], whatever release it is on), the whole [artist] when [title] is empty, or a [group] of songs, alone. */
     @Serializable
-    data class Entry(val artist: String, val title: String = "") {
-        val key: String get() = if (title.isEmpty()) artistKey(artist) else songKey(artist, title)
+    data class Entry(val artist: String, val title: String = "", val group: String = "") {
+        val key: String get() = if (group.isNotEmpty()) "#$group" else if (title.isEmpty()) artistKey(artist) else songKey(artist, title)
         /** Names it in the page's forms, the API and the command line. */
         val id: String get() = key.hashCode().toUInt().toString(16).padStart(8, '0')
     }
@@ -25,19 +28,23 @@ object HopbackLeftOut {
 
     /** The entries' names, worked out once for a list of songs. */
     class Rule(entries: List<Entry>) {
-        private val artists = entries.filter { it.title.isEmpty() }.mapTo(HashSet()) { it.key }
-        private val songs = entries.filter { it.title.isNotEmpty() }.mapTo(HashSet()) { it.key }
-        val none: Boolean get() = artists.isEmpty() && songs.isEmpty()
+        private val artists = entries.filter { it.group.isEmpty() && it.title.isEmpty() }.mapTo(HashSet()) { it.key }
+        private val songs = entries.filter { it.group.isEmpty() && it.title.isNotEmpty() }.mapTo(HashSet()) { it.key }
+        private val christmas = entries.any { it.group == CHRISTMAS }
+        val none: Boolean get() = artists.isEmpty() && songs.isEmpty() && !christmas
         fun artist(name: String): Boolean = artists.isNotEmpty() && artistKey(name) in artists
-        fun song(artist: String, title: String): Boolean = artist(artist) || (songs.isNotEmpty() && songKey(artist, title) in songs)
-        fun song(t: Track): Boolean = song(OneSong.artist(t), t.title)
+        fun song(artist: String, title: String): Boolean = artist(artist) || (songs.isNotEmpty() && songKey(artist, title) in songs) || (christmas && Christmas.named(title))
+        fun song(t: Track): Boolean = song(OneSong.artist(t), t.title) || (christmas && Christmas.about(t))
     }
 
     fun list(env: Env): List<Entry> = env.store.data.settings.hopbackLeftOut
     fun rule(env: Env): Rule = Rule(list(env))
 
+    /** To be offered as a whole: one of [songs] (titles) is a Christmas song, and they are not left out yet. */
+    fun offersChristmas(env: Env, songs: Collection<String>): Boolean = list(env).none { it.group == CHRISTMAS } && songs.any(Christmas::named)
+
     /** Leaves [e] out, or puts back the one named [id], in the Hopbacks already made too. False when that is how it was. */
-    fun leaveOut(env: Env, e: Entry): Boolean = e.artist.isNotBlank() && change(env) { l -> if (l.any { it.key == e.key }) l else l + e }
+    fun leaveOut(env: Env, e: Entry): Boolean = (e.artist.isNotBlank() || e.group == CHRISTMAS) && change(env) { l -> if (l.any { it.key == e.key }) l else l + e }
     fun putBack(env: Env, id: String): Boolean = change(env) { l -> l.filter { it.id != id } }
 
     private fun change(env: Env, edit: (List<Entry>) -> List<Entry>): Boolean {
@@ -45,7 +52,7 @@ object HopbackLeftOut {
         if (edit(was) == was) return false
         env.store.updateSettings { it.copy(hopbackLeftOut = edit(it.hopbackLeftOut)) }
         HopbackMonth.redo(env)
-        env.log("hopback", "${list(env).size} songs or artists left out")
+        env.log("hopback", "${list(env).size} entries left out")
         return true
     }
 

@@ -212,6 +212,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             year = s["year"].int ?: 0,
             // OpenSubsonic servers list all of a file's genres; older ones the first.
             genre = s["genres"].arr.mapNotNull { it["name"].str?.trim()?.ifEmpty { null } }.joinToString("; ").ifEmpty { s["genre"].str?.trim().orEmpty() },
+            // OpenSubsonic's, from the file's tag.
+            bpm = s["bpm"].int?.takeIf { it in 20..400 } ?: 0,
             // OpenSubsonic servers (Navidrome) list the file's ISRCs; older ones a single string or nothing.
             isrc = s["isrc"].arr.firstNotNullOfOrNull { it.str } ?: s["isrc"].str,
             // The recording id the file is tagged with (OpenSubsonic, and Subsonic since 1.14).

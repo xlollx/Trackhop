@@ -4,6 +4,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Upgrade
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Star
@@ -346,6 +347,13 @@ fun SettingsScreen(
                 if (settings.blocklist.isEmpty()) stringResource(R.string.blocklist_summary_empty) else stringResource(R.string.blocklist_summary, settings.blocklist.size),
             ) { blocklistOpen = true }
             if (blocklistOpen) BlocklistDialog(store, settings.blocklist) { blocklistOpen = false }
+            // Names the user says are one artist, for the matching (sync/ArtistPairs).
+            var sameArtistsOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(
+                Icons.Filled.People, stringResource(R.string.same_artists_title),
+                if (settings.artistPairs.isEmpty()) stringResource(R.string.same_artists_summary_empty) else stringResource(R.string.same_artists_summary, settings.artistPairs.size),
+            ) { sameArtistsOpen = true }
+            if (sameArtistsOpen) SameArtistsDialog(store, settings.artistPairs) { sameArtistsOpen = false }
             PrefRow(
                 Icons.Filled.BatteryAlert, stringResource(R.string.settings_battery), stringResource(R.string.settings_battery_summary),
                 trailing = { ExternalMark() },

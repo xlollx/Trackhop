@@ -581,7 +581,7 @@ object Matcher {
         val ja = na.joinToString(" "); val jb = nb.joinToString(" ")
         if (ja.contains(jb) || jb.contains(ja)) best = max(best, 0.9)
         if (best < 1.0 && na.any { x -> nb.any { y -> sameName(x, y) } }) best = 1.0
-        // Another name of the same artist, from MusicBrainz (周杰倫 and Jay Chou, #81).
+        // Another name of the same artist, from MusicBrainz (周杰倫 and Jay Chou, #81) or said by the user.
         if (best < 0.95 && na.any { x -> nb.any { y -> ArtistAliases.same(x, y) } }) best = 0.95
         return best
     }

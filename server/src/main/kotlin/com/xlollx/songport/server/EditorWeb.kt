@@ -12,7 +12,7 @@ import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.PlaylistFolders
 import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.RadioConnectors
-import com.xlollx.songport.sync.SearchText
+import com.xlollx.songport.sync.PlaylistSearch
 import com.xlollx.songport.sync.Timing
 import com.xlollx.songport.sync.WrongSource
 
@@ -216,8 +216,8 @@ private fun Web.recentIds(service: String): List<String> =
     env.store.data.jobs.asReversed().flatMap { listOf(it.source, it.target) }.filter { it.provider == service }.mapNotNull { it.playlistId }.distinct()
 
 /** One row of a list to choose from: a button that sends [name]=[value] with the rest of its form. */
-internal fun pickRow(name: String, value: String, thumb: String, title: String, about: String, on: Boolean = false, off: Boolean = false, within: String = ""): String =
-    """<button class="plr${if (on) " on" else ""}" name="${h(name)}" value="${h(value)}"${if (on) " aria-current=\"true\"" else ""}${if (off) " disabled" else ""}${if (within.isEmpty()) "" else """ data-in="${h(within)}""""}>$thumb<span><b>${h(title)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span></button>"""
+internal fun pickRow(name: String, value: String, thumb: String, title: String, about: String, on: Boolean = false, off: Boolean = false, within: String = "", mine: Boolean = true): String =
+    """<button class="plr${if (on) " on" else ""}" name="${h(name)}" value="${h(value)}"${if (on) " aria-current=\"true\"" else ""}${if (off) " disabled" else ""}${if (within.isEmpty()) "" else """ data-in="${h(within)}""""}${if (mine) "" else " data-others"}>$thumb<span><b>${h(title)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span></button>"""
 
 /** What is chosen from: a list of a service's playlists, with its search and, where the service has them, the two parts. */
 internal class PickList(
@@ -239,14 +239,15 @@ internal fun Web.pickList(l: PickList): String {
     val shown = if (inLibrary) library else own
     val folders = if (inLibrary) emptyList() else PlaylistFolders.groups(own)
     val within = folders.firstOrNull { it.id == l.folder }
-    val found = SearchText.filter(within?.playlists ?: shown, l.query.trim()) { listOf(playlistSaid(it.id, it.name), PlaylistFolders.path(it.folders)).joinToString(" ").trim() }
+    val found = PlaylistSearch.filter(within?.playlists ?: shown, l.query, { it.ownedByMe }) { listOf(playlistSaid(it.id, it.name), PlaylistFolders.path(it.folders)).joinToString(" ").trim() }
     fun row(p: Playlist): String {
         val name = playlistSaid(p.id, p.name)
-        return pickRow(l.field, p.id, playlistThumb(l.provider.id, p.id, p.name.ifBlank { name }, l.provider.isLikes(p.id)), name, listOfNotNull(l.note(p), PlaylistFolders.path(p.folders).takeIf { it.isNotEmpty() }, tracksSaid(p.trackCount).takeIf { it.isNotEmpty() }).joinToString(" · "), p.id == l.chosen, within = PlaylistFolders.path(p.folders))
+        return pickRow(l.field, p.id, playlistThumb(l.provider.id, p.id, p.name.ifBlank { name }, l.provider.isLikes(p.id)), name, listOfNotNull(l.note(p), PlaylistFolders.path(p.folders).takeIf { it.isNotEmpty() }, tracksSaid(p.trackCount).takeIf { it.isNotEmpty() }).joinToString(" · "), p.id == l.chosen, within = PlaylistFolders.path(p.folders), mine = p.ownedByMe)
     }
     val svc = """<input type="hidden" name="svc" value="${h(l.provider.id)}">"""
     val search = if (l.playlists.size <= 6 && l.query.isEmpty()) "" else
-        """<div class="pl-find">${PhoneLook.icon("search")}<input type="search" name="q" value="${h(l.query)}" placeholder="${th("unmatched_search")}" aria-label="${th("unmatched_search")}" autocomplete="off" data-rows><button class="secondary">${th("sonic_find")}</button></div>"""
+        """<div class="pl-find">${PhoneLook.icon("search")}<input type="search" name="q" value="${h(l.query)}" placeholder="${th("unmatched_search")}" aria-label="${th("unmatched_search")}" autocomplete="off" data-rows><button class="secondary">${th("sonic_find")}</button></div>""" +
+            if (own.all { it.ownedByMe }) "" else """<p class="muted pl-own">${th("search_owner_hint", PlaylistSearch.MINE)}</p>"""
     fun part(lib: Boolean, text: String) = """<button class="chip${if (lib == inLibrary) " on" else ""}" name="lib" value="${if (lib) "1" else "0"}"${if (lib == inLibrary) " aria-current=\"true\"" else ""}>${th(text)}</button>"""
     val parts = if (library.isEmpty()) "" else """<div class="chips">${part(false, "editor_section_playlists")}${part(true, "editor_section_library")}</div>"""
     fun fold(id: String, text: String) = """<button class="chip${if (id == within?.id.orEmpty()) " on" else ""}" name="fold" value="${h(id)}"${if (id == within?.id.orEmpty()) " aria-current=\"true\"" else ""}>${h(text)}</button>"""
@@ -347,7 +348,7 @@ internal fun Web.typedJob(r: Web.Req, typed: NewSyncForm, job: SyncJob?, src: Mu
     val base = job ?: SyncJob("", "", PlaylistRef(""), PlaylistRef(""))
     val to = typed["dstPlaylist"].takeIf { it.isNotEmpty() && it != NewSyncForm.NONE }
     val now = base.copy(name = typed["name"], source = if (job?.radio != null) base.source else PlaylistRef(src?.id.orEmpty(), typed["srcPlaylist"], "", link = typed["srcLink"].takeIf { it.isNotEmpty() }), target = PlaylistRef(dst?.id.orEmpty(), to, ""))
-    return withMatching(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(now, form), typed.map), form), form), form), form), typed.map)
+    return withMatching(withWeekly(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(now, form), typed.map), form), form), form), form), form), typed.map)
 }
 
 /** GET /syncs/{id}/edit: the app's editor for a sync there is already; back from choosing a playlist it holds what was typed. */
@@ -382,7 +383,7 @@ internal fun Web.editPage(r: Web.Req, job: SyncJob) {
 
 /** The options of a classic sync after its timing: the app's switches. */
 internal fun Web.optionFields(was: SyncJob?, src: MusicProvider?, dst: MusicProvider?, new: Boolean = false, pair: Pair<Boolean, Boolean>? = null, first: String = "add"): String =
-    changesFields(was, first) + orderField(was, dst) + coverField(was.takeIf { !new }, dst, was) + ratingsField(was, src, dst) + ownFilesField(was, src, dst, new) + pairFields(was.takeIf { !new }, pair)
+    changesFields(was, first) + orderField(was, dst) + coverField(was.takeIf { !new }, dst, was) + weeklyField(was, dst, new) + ratingsField(was, src, dst) + ownFilesField(was, src, dst, new) + pairFields(was.takeIf { !new }, pair)
 
 /** [typed]'s colour and tags on [job], for the fields that show them. */
 internal fun Web.typedLook(typed: NewSyncForm, job: SyncJob?): SyncJob {
@@ -433,7 +434,7 @@ ${MenuFind.FOLD}
 var f=document.querySelector('[data-rows]'),l=document.querySelector('[data-list]');if(!f||!l||f.value)return;
 var rows=[].slice.call(l.querySelectorAll('[data-all] .plr')),names=rows.map(function(r){return fold(r.querySelector('b').textContent+' '+(r.getAttribute('data-in')||''))}),rest=[].slice.call(l.children).filter(function(c){return c.tagName!=='INPUT'&&!c.hasAttribute('data-all')&&!c.classList.contains('pl-none')}),none=l.querySelector('.pl-none'),was=none.hidden;
 f.parentNode.classList.add('live');
-f.addEventListener('input',function(){var q=fold(f.value),n=0;rows.forEach(function(r,i){var on=names[i].indexOf(q)>=0;r.hidden=!on;if(on)n++});rest.forEach(function(c){c.hidden=!!q});none.hidden=q?n>0:was});
+f.addEventListener('input',function(){var a=who(f.value),q=fold(a[0]),n=0;rows.forEach(function(r,i){var on=names[i].indexOf(q)>=0&&(a[1]===null||a[1]!==r.hasAttribute('data-others'));r.hidden=!on;if(on)n++});q=q||a[1]!==null;rest.forEach(function(c){c.hidden=!!q});none.hidden=q?n>0:was});
 f.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();f.blur()}})})()</script>""" else ""
 }
 
@@ -485,7 +486,7 @@ summary.set-r::after,a.set-r::after{content:"";flex:none;width:24px;height:24px;
 §§ .tile-s{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;margin:0;padding:4px 2px;background:none;box-shadow:none;color:var(--ink);font:inherit;font-size:12px;font-weight:500;line-height:1.3;text-align:center;text-decoration:none;border-radius:16px}§§ .tile-s:hover{filter:none;background:var(--surface-2)}
 .tile-s>span:last-child{max-width:100%;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.tile-s>.logo,.mk-s{margin:4px}.tile-s.on>.logo,.tile-s.on>.mk-s{outline:3px solid var(--accent);outline-offset:2px}.tile-s.on{font-weight:700}
 .mk-s{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--surface-2);color:var(--ink)}.mk-s .mi{width:24px;height:24px}
-.pl-find{position:relative;display:flex;gap:8px;margin:0 0 8px}.pl-find .mi{position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;color:var(--ink-3);pointer-events:none}.pl-find input[type=search]{flex:1;min-width:0;min-height:48px;margin:0;padding:10px 16px 10px 48px;border:0;border-radius:24px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:16px}.pl-find.live button{display:none}
+.pl-find{position:relative;display:flex;gap:8px;margin:0 0 8px}.pl-find .mi{position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;color:var(--ink-3);pointer-events:none}.pl-find input[type=search]{flex:1;min-width:0;min-height:48px;margin:0;padding:10px 16px 10px 48px;border:0;border-radius:24px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:16px}.pl-find.live button{display:none}.pl-own{display:none;margin:-2px 16px 8px;font-size:13px}.pl-find:focus-within+.pl-own{display:block}
 §§ button.chip{margin:0;padding:6px 14px;background:none;color:var(--ink);box-shadow:none;font-weight:500}§§ button.chip.on{background:var(--ink);color:var(--bg)}
 .pl-list{margin:0 -8px}.pl-h{margin:10px 8px 4px;font-size:14px;color:var(--ink-3)}.pl-none{padding:8px}
 §§ .plr{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0;padding:8px;border-radius:16px;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:start;content-visibility:auto;contain-intrinsic-size:auto 64px}§§ .plr:hover{filter:none;background:var(--surface-2)}.plr[hidden]{display:none!important}

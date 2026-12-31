@@ -5815,4 +5815,29 @@
     </plurals>
     <string name="plugins26_list_unreachable">无法连接到插件列表。请检查网络，然后刷新。</string>
     <string name="plugins26_list_refused">收到的内容不是有效的 Trackhop 插件列表，因此不会使用。请稍后再试。</string>
+    <string name="rules_christmas">圣诞歌曲</string>
+    <string name="rules_christmas_only">只要圣诞歌曲</string>
+    <string name="rules_christmas_none">不要圣诞歌曲</string>
+    <string name="rules_christmas_note">根据歌名、专辑或流派判断：三者都没有注明的歌曲不会被找到。</string>
+    <string name="rules_order_tempo_slow">从慢到快</string>
+    <string name="rules_order_tempo_fast">从快到慢</string>
+    <string name="rules_missing_tempo">没有速度：%1$d</string>
+    <string name="rules_tempo_note">只有你自己的文件和服务器会提供速度（BPM）。没有速度的歌曲排在最后。</string>
+    <string name="hopback_leave_christmas">从我的 Hopback 中去掉圣诞歌曲</string>
+    <string name="same_artists_title">有两个名字的艺人</string>
+    <string name="same_artists_desc">当两个服务对同一位艺人的写法不同，而 Trackhop 无法自行识别时（例如换了新艺名），可以在这里说明他们是同一位。歌曲的标题、时长和版本仍照常比较。</string>
+    <string name="same_artists_summary_empty">说明哪两个名字是同一位艺人</string>
+    <string name="same_artists_summary">名字对数：%1$d</string>
+    <string name="same_artists_other">另一个名字</string>
+    <string name="same_artists_add">是同一位艺人</string>
+    <string name="same_artists_none">还没有名字。</string>
+    <string name="same_artists_alike">Trackhop 已经把这两个名字视为同一个。</string>
+    <string name="same_artists_empty_names">请填写两个名字。</string>
+    <string name="same_artists_full">最多只能有 %1$d 对名字。</string>
+    <string name="same_artists_added">完成。之前没找到的该艺人歌曲会在下次同步时重新查找。</string>
+    <string name="same_artists_removed">已移除。之前匹配的内容保持不变。</string>
+    <string name="search_owner_hint">%1$s 只显示你自己的播放列表</string>
+    <string name="weekly_copies">每周一个新播放列表</string>
+    <string name="weekly_copies_desc">每周第一次同步会新建一个名称带日期的播放列表，并在这一周内持续更新。以前的播放列表保持不变。</string>
+    <string name="server_handover_weekly">这个同步每周新建一个播放列表，而你的 Trackhop 服务器版本低于 2.6.0：它会继续往最后一个里添加。因此同步留在这部手机上。请更新服务器，然后再次移交。</string>
 </resources>

@@ -73,7 +73,7 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.brand
 import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.Listening
-import com.xlollx.songport.sync.SearchText
+import com.xlollx.songport.sync.PlaylistSearch
 import com.xlollx.songport.sync.Wrapped
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -485,7 +485,7 @@ private fun PlaylistFilter(
                             TextButton(onClick = { all = false; ids = emptySet() }) { Text(stringResource(R.string.hopback_filter_none)) }
                         }
                         val q = query.trim()
-                        val shown = SearchText.filter(lists, q) { it.name }
+                        val shown = PlaylistSearch.filter(lists, q, { it.ownedByMe }) { it.name }
                         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                             shelf.liked?.takeIf { q.isEmpty() }?.let { l ->
                                 item("liked-head") { FilterHeading(stringResource(R.string.hopback_filter_favourites), null) }

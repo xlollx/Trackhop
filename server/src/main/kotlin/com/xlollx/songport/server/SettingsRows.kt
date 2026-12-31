@@ -126,6 +126,8 @@ internal fun Web.settingsSections(): String {
             Html.postButton("/settings", env.text("settings_signature_remove"), "secondary", mapOf("action" to "signature-remove"), confirm = env.text("settings_signature_remove_confirm"))),
         // Artists and songs never added anywhere (BlocklistWeb.kt).
         blocklist().size.let { n -> SettingsRows.link("/settings/blocklist", "block", env.text("blocklist_title"), if (n == 0) env.text("blocklist_summary_empty") else env.text("blocklist_summary", n)) },
+        // Names the user says are one artist (SameArtistsWeb.kt).
+        s.artistPairs.size.let { n -> SettingsRows.link(ARTISTS_PAGE, "people", tx("same_artists_title"), if (n == 0) tx("same_artists_summary_empty") else tx("same_artists_summary", n)) },
         // Signing in to the web connectors with the browser (BrowserWeb.kt): there where there is one, turned off here.
         BrowserEngine.place?.let { p -> SettingsRows.switch("browser", "account", env.text("browser_setting", p.name), env.text("browser_setting_desc"), "browser", "browser", !BrowserEngine.offFor(env)) }.orEmpty(),
         // The monthly copies of the servers' play counts (PlayHistoryWeb.kt).

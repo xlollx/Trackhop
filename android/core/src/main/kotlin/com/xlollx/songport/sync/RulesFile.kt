@@ -79,6 +79,8 @@ object RulesFile {
             put("artists", words(l.artists)); put("notArtists", words(l.notArtists)); put("genres", words(l.genres))
             put("yearFrom", l.yearFrom); put("yearTo", l.yearTo); put("addedDays", l.addedDays)
             put("explicit", l.explicit?.let { JsonPrimitive(it) } ?: JsonNull)
+            // Only when it is asked: a file without it opens where the rule is not known.
+            l.christmas?.let { put("christmas", it) }
             put("unjudged", if (l.keepUnjudged) "keep" else "leave"); put("limit", l.limit); put("order", l.order.name.lowercase())
         })
         // Never a file that the other side would refuse.
@@ -162,6 +164,7 @@ object RulesFile {
             artists = names("artists"), notArtists = names("notArtists"), genres = names("genres"),
             yearFrom = number("yearFrom", MAX_YEAR), yearTo = number("yearTo", MAX_YEAR), addedDays = number("addedDays", MAX_DAYS),
             explicit = o.at("explicit")?.let { v -> (v as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: wrong("explicit") },
+            christmas = o.at("christmas")?.let { v -> (v as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: wrong("christmas") },
             keepUnjudged = one("unjudged", false, mapOf("leave" to false, "keep" to true)),
             limit = number("limit", MAX_SONGS), order = one("order", RuleList.Order.LISTED, RuleList.Order.entries.associateBy { it.name.lowercase() }),
         ).clean()

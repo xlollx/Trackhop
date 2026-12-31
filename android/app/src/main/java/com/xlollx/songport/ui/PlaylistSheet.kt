@@ -65,6 +65,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -93,7 +94,7 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.PlaylistFolders
-import com.xlollx.songport.sync.SearchText
+import com.xlollx.songport.sync.PlaylistSearch
 
 // The playlist picker: one field on the page (the playlist's picture, its name, where it lives and
 // how long it is, "Change") that opens a sheet with the services as a strip of marks and the
@@ -339,10 +340,13 @@ internal fun ColumnScope.PlaylistRows(
     val shown = if (showLibrary) library else within?.playlists ?: playlists
     val q = query.trim()
     // Accents, width and the two kana do not count (SearchText).
-    val found = remember(items, showLibrary, within?.id, q) { SearchText.filter(shown, q) { (it.name + " " + PlaylistFolders.path(it.folders)).trim() } }
+    val found = remember(items, showLibrary, within?.id, q) { PlaylistSearch.filter(shown, q, { it.ownedByMe }) { (it.name + " " + PlaylistFolders.path(it.folders)).trim() } }
     val showFolders = other == null && error == null && folders.isNotEmpty() && !showLibrary
     // The search has its place while the list loads too, so the rows do not start lower once it is there.
     val showSearch = other == null && error == null && (items == null || items.size > 6)
+    // "owner:me" is said while the field waits for its first letter, and only where some of the playlists are not the user's.
+    var searching by remember { mutableStateOf(false) }
+    val ownerHint = showSearch && searching && q.isEmpty() && playlists.any { !it.ownedByMe }
     // The choice keeps its place while another service's list loads, if the one before had it.
     var hadLibrary by remember { mutableStateOf(false) }
     if (items != null) hadLibrary = library.isNotEmpty()
@@ -360,7 +364,7 @@ internal fun ColumnScope.PlaylistRows(
                 focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent,
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             ),
-            modifier = m,
+            modifier = m.onFocusChanged { searching = it.isFocused },
         )
     }
     val chips: @Composable () -> Unit = {
@@ -376,6 +380,7 @@ internal fun ColumnScope.PlaylistRows(
             if (showChips) chips()
         } else Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showSearch) search(Modifier.fillMaxWidth())
+            if (ownerHint) Text(stringResource(R.string.search_owner_hint, PlaylistSearch.MINE), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (showChips) chips()
         }
     }

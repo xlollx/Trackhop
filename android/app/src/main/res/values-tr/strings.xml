@@ -6001,4 +6001,29 @@
     </plurals>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="rules_christmas">Noel şarkıları</string>
+    <string name="rules_christmas_only">Yalnızca Noel şarkıları</string>
+    <string name="rules_christmas_none">Noel şarkıları olmasın</string>
+    <string name="rules_christmas_note">Şarkı adına, albüme veya türe göre anlaşılır: hiçbirinde belirtilmeyen bir şarkı bulunmaz.</string>
+    <string name="rules_order_tempo_slow">Önce en yavaşlar</string>
+    <string name="rules_order_tempo_fast">Önce en hızlılar</string>
+    <string name="rules_missing_tempo">tempo yok: %1$d</string>
+    <string name="rules_tempo_note">Tempoyu yalnızca kendi dosyaların ve sunucuların bildirir. Temposu olmayan şarkılar sona gider.</string>
+    <string name="hopback_leave_christmas">Noel şarkılarını Hopback\'imden çıkar</string>
+    <string name="same_artists_title">İki adı olan sanatçılar</string>
+    <string name="same_artists_desc">İki servis aynı sanatçıyı Trackhop\'un kendi başına anlayamayacağı iki şekilde yazıyorsa, örneğin yeni bir sahne adıyla, aynı kişi olduklarını burada söyle. Şarkının adı, süresi ve sürümü her zamanki gibi karşılaştırılır.</string>
+    <string name="same_artists_summary_empty">İki adın aynı sanatçı olduğunu söyle</string>
+    <string name="same_artists_summary">Ad çiftleri: %1$d</string>
+    <string name="same_artists_other">Diğer adı</string>
+    <string name="same_artists_add">Aynı sanatçı</string>
+    <string name="same_artists_none">Henüz ad yok.</string>
+    <string name="same_artists_alike">Trackhop bu iki adı zaten bir sayıyor.</string>
+    <string name="same_artists_empty_names">İki adı da yaz.</string>
+    <string name="same_artists_full">%1$d ad çiftinden fazlasına yer yok.</string>
+    <string name="same_artists_added">Tamam. Bulunamayan şarkıları bir sonraki senkronizasyonda yeniden aranır.</string>
+    <string name="same_artists_removed">Kaldırıldı. Daha önce eşleşenler olduğu gibi kalır.</string>
+    <string name="search_owner_hint">%1$s yalnızca kendi çalma listelerini gösterir</string>
+    <string name="weekly_copies">Her hafta yeni bir çalma listesi</string>
+    <string name="weekly_copies_desc">Her haftanın ilk senkronizasyonu, adında tarih olan yeni bir çalma listesi oluşturur ve hafta bitene kadar doldurur. Öncekiler olduğu gibi kalır.</string>
+    <string name="server_handover_weekly">Bu senkronizasyon her hafta yeni bir çalma listesi oluşturuyor ve Trackhop sunucun 2.6.0\'dan eski: sonuncusunu doldurmaya devam ederdi. Bu yüzden senkronizasyon bu telefonda kalıyor. Sunucuyu güncelle, sonra yeniden devret.</string>
 </resources>

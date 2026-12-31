@@ -107,6 +107,12 @@ data class Track(
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val composer: String = "",
     /**
+     * Beats a minute, where a file of the user's or their own server says it (an iTunes library, a rekordbox
+     * collection, a CSV with a tempo, OpenSubsonic); 0 = not said. For the order of a playlist by rules; never
+     * used to match. Kept in Trackhop's own CSV; never in JSON.
+     */
+    @kotlinx.serialization.Transient val bpm: Int = 0,
+    /**
      * The artist field as a playlist file wrote it, where [artists] joined with ", " would read otherwise
      * ("Drake & Future", "Daft Punk; Pharrell Williams"): [artistLine] shows it, and the exporters write it,
      * as long as [artists] are still the names it holds. Only the file readers set it
@@ -311,6 +317,11 @@ data class SyncJob(
     val sourceCover: String? = null,
     /** The source's cover goes to the target, at creation and when the source changes it, where the target takes one. On by default. */
     val copyCover: Boolean = true,
+    /** "A new playlist every week", with the date in its name (sync/WeeklyCopies). Off unless asked for. */
+    val weeklyCopies: Boolean = false,
+    /** When the run that made this week's began (0: none yet), and its id once it is made. */
+    val weeklyCopyAt: Long = 0,
+    val weeklyCopyId: String? = null,
     /**
      * The user's own files in a Spotify playlist (local files) are looked for on the other service too
      * (sync/OwnFiles). Off unless asked for: a sync made before it goes on as it did. In a two-way pair

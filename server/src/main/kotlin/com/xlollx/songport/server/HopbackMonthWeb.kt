@@ -57,7 +57,7 @@ internal object ServerHopbackMonth {
     }
 
     fun leftOutJson(env: ServerEnv): JsonArray = JsonArray(HopbackLeftOut.list(env).map { e ->
-        buildJsonObject { put("id", e.id); put("artist", e.artist); put("title", e.title.ifEmpty { null }?.let { JsonPrimitive(it) } ?: JsonNull) }
+        buildJsonObject { put("id", e.id); put("artist", e.artist); put("title", e.title.ifEmpty { null }?.let { JsonPrimitive(it) } ?: JsonNull); if (e.group.isNotEmpty()) put("group", e.group) }
     })
 
     fun changeJson(w: Wrapped.Saved): JsonElement = HopbackMonth.change(w)?.let { c ->
@@ -100,6 +100,7 @@ internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
         append("""<div class="card" id="hb-songs"><h3>${th("hopback_songs_title")}</h3><p class="muted">${thp("hopback_songs_desc", songs.size, songs.size)}</p>""")
         append("""<form method="post" action="${at}playlist" class="finder"><label for="hb-to" style="margin:0">${th("web_make_it_a_playlist_on")}</label> <select id="hb-to" name="to" style="width:auto;max-width:100%">$opts</select> <button>${th("setlists_make_go")}</button></form></div>""")
     } else if (HopbackMonth.tooOld(env, w)) append("""<p class="muted">${th("hopback_songs_old")}</p>""")
+    append(leaveChristmasOut(w.topTracks.map { it.title }, w.id))
     append(leftOutList(w.id))
     append("""<div class="card"><h3><a href="/tools/lifetime">${th("web_all_time_stats")}</a></h3><p class="muted">${th("hopback_to_lifetime")}</p></div>""")
 }
@@ -115,11 +116,16 @@ internal fun Web.leaveOutMenu(artist: String, title: String, from: String): Stri
     return """<details class="mo"><summary aria-label="${th("more_actions")}: ${h(name)}">${PhoneLook.icon("more")}</summary><div class="menu"><b class="t">${h(name)}</b>$items</div></details>"""
 }
 
+/** "Leave Christmas songs out of my Hopback", where the lists shown ([songs], their titles) have some. */
+internal fun Web.leaveChristmasOut(songs: List<String>, from: String): String =
+    if (!HopbackLeftOut.offersChristmas(env, songs)) "" else """<div class="card" id="hb-christmas"><h3>${th("rules_christmas")}</h3><p class="muted">${th("rules_christmas_note")}</p>""" +
+        Html.postButton("/tools/hopback/left-out", tx("hopback_leave_christmas"), "secondary", mapOf("from" to from, "group" to HopbackLeftOut.CHRISTMAS)) + "</div>"
+
 /** What is left out, each with "Put back"; nothing when nothing is. */
 internal fun Web.leftOutList(from: String): String {
     val list = HopbackLeftOut.list(env).ifEmpty { return "" }
     return """<div class="card" id="hb-left"><h3>${th("hopback_left_title")}</h3><p class="muted">${th("hopback_left_desc")}</p><ul class="hb-rows">""" + list.joinToString("") { e ->
-        val name = if (e.title.isEmpty()) """<b>${h(e.artist)}</b> <span class="muted">· ${th("hopback_left_whole")}</span>""" else """<b>${h(e.title)}</b> <span class="muted">${h(e.artist)}</span>"""
+        val name = if (e.group == HopbackLeftOut.CHRISTMAS) """<b>${th("rules_christmas")}</b> <span class="muted">· ${th("rules_christmas_note")}</span>""" else if (e.title.isEmpty()) """<b>${h(e.artist)}</b> <span class="muted">· ${th("hopback_left_whole")}</span>""" else """<b>${h(e.title)}</b> <span class="muted">${h(e.artist)}</span>"""
         "<li><span>$name</span>" + Html.postButton("/tools/hopback/left-out", tx("hopback_left_back"), "secondary", mapOf("from" to from, "back" to e.id)) + "</li>"
     } + "</ul></div>$ROWS_CSS"
 }
@@ -148,10 +154,11 @@ internal fun Web.leftOutAction(r: Web.Req) {
     val from = r.form["from"].orEmpty()
     val to = if (from == "lifetime") "/tools/lifetime" else ServerWrapped.find(env, from)?.let { "/tools/hopback/${q(it.id)}" } ?: "/tools/hopback"
     r.form["back"]?.takeIf { it.isNotBlank() }?.let { HopbackLeftOut.putBack(env, it); return redirect(r.ex, to) }
-    val e = HopbackLeftOut.Entry(r.form["artist"].orEmpty().trim(), r.form["title"].orEmpty().trim())
-    if (e.artist.isEmpty()) return redirect(r.ex, "$to?err=${q(tx("web_error"))}")
+    val christmas = r.form["group"] == HopbackLeftOut.CHRISTMAS
+    val e = if (christmas) HopbackLeftOut.Entry("", group = HopbackLeftOut.CHRISTMAS) else HopbackLeftOut.Entry(r.form["artist"].orEmpty().trim(), r.form["title"].orEmpty().trim())
+    if (e.artist.isEmpty() && !christmas) return redirect(r.ex, "$to?err=${q(tx("web_error"))}")
     HopbackLeftOut.leaveOut(env, e)
-    redirect(r.ex, "$to?ok=${q(tx("hopback_left_done", e.title.ifEmpty { e.artist }))}")
+    redirect(r.ex, "$to?ok=${q(tx("hopback_left_done", if (christmas) tx("rules_christmas") else e.title.ifEmpty { e.artist }))}")
 }
 
 /** GET and POST /hopback/left-out, DELETE /hopback/left-out/{entry}; false for the other calls. */
@@ -161,8 +168,10 @@ internal fun Web.apiLeftOut(method: String, rest: List<String>, body: () -> Json
         rest.isEmpty() && method == "GET" -> answer()
         rest.isEmpty() && method == "POST" -> {
             val b = body() ?: JsonObject(emptyMap())
-            val e = HopbackLeftOut.Entry(b.text("artist").orEmpty().trim(), b.text("title").orEmpty().trim())
-            if (e.artist.isEmpty()) return true.also { error(400, "\"artist\" is needed; with \"title\", only that song is left out.") }
+            val group = b.text("group").orEmpty().trim()
+            if (group.isNotEmpty() && group != HopbackLeftOut.CHRISTMAS) return true.also { error(400, "\"group\" is christmas.") }
+            val e = if (group.isNotEmpty()) HopbackLeftOut.Entry("", group = group) else HopbackLeftOut.Entry(b.text("artist").orEmpty().trim(), b.text("title").orEmpty().trim())
+            if (e.artist.isEmpty() && group.isEmpty()) return true.also { error(400, "\"artist\" is needed (with \"title\", only that song is left out), or \"group\": \"christmas\".") }
             HopbackLeftOut.leaveOut(env, e); answer()
         }
         rest.size == 1 && method == "DELETE" -> if (HopbackLeftOut.putBack(env, rest[0])) answer() else error(404, "Nothing left out has that id: see GET /api/v1/hopback/left-out.")

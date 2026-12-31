@@ -484,6 +484,7 @@ object ConfigBackup {
         // What was typed, followed or ticked entry by entry is kept from both, the file's where both have it.
         // Above all the blocklist: with an entry lost in silence, the next sync adds the song it kept out.
         blocklist = (incoming.blocklist + current.blocklist).distinctBy(Blocklist::key),
+        artistPairs = (incoming.artistPairs + current.artistPairs).distinctBy(com.xlollx.songport.sync.ArtistPairs::key).take(com.xlollx.songport.sync.ArtistPairs.MAX),
         followedArtists = (incoming.followedArtists + current.followedArtists).distinctBy { ArtistAlerts.key(it.name) },
         followedVenues = (incoming.followedVenues + current.followedVenues).distinctBy { it.id },
         discogsWantAlerts = current.discogsWantAlerts + incoming.discogsWantAlerts,

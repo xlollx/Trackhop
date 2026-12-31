@@ -356,6 +356,7 @@ class Web(
             path == listOf("notifications") -> notificationHistoryPage(r)
             path == listOf("settings", "schedules") -> schedulesPage(r)
             path == listOf("settings", "blocklist") -> blocklistPage(r)
+            path == listOf("settings", "artists") -> sameArtistsPage(r)
             path == listOf("settings", "plugins") && com.xlollx.songport.plugins.PluginsSwitch.shown -> pluginsPage(r)
             path.take(3) == listOf("settings", "plugins", "community") && communityPages(r, path.drop(3)) -> Unit
             path == listOf("tofix") -> toFixPage(r)
@@ -760,6 +761,16 @@ $removals"""
     internal fun coverField(job: SyncJob?, dst: MusicProvider?, /** The same sync as the form has it, when that is not saved. */ was: SyncJob? = job): String =
         if (dst == null) "" else if (!com.xlollx.songport.Features.coversOn(dst)) pictureToSave(job, dst) else
             """<input type="hidden" name="cover" value="1"><label class="check"><input type="checkbox" name="copyCover"${if (was?.copyCover != false) " checked" else ""}> ${words("${th("editor_copy_cover")} <span class=\"muted\">${th("web_the_sources_picture_goes_to_the")}</span>", tx("editor_copy_cover"), tx("editor_copy_cover_desc", dst.label(env)))}</label>"""
+
+    /** "A new playlist every week" on a sync's form, where it can be ([com.xlollx.songport.sync.WeeklyCopies.offered]). [new]: a sync still to be made. */
+    internal fun weeklyField(was: SyncJob?, dst: MusicProvider?, new: Boolean): String {
+        if (dst == null || (if (was == null || new) !dst.canCreatePlaylists || MusicProvider.isLibrary(was?.target?.playlistId) else !com.xlollx.songport.sync.WeeklyCopies.offered(was))) return ""
+        return """
+<input type="hidden" name="weekly" value="1"><label class="check"><input type="checkbox" name="weeklyCopies"${if (was?.weeklyCopies == true) " checked" else ""}> ${words("${th("weekly_copies")} <span class=\"muted\">${th("weekly_copies_desc")}</span>", tx("weekly_copies"), tx("weekly_copies_desc"))}</label>"""
+    }
+
+    internal fun withWeekly(job: SyncJob, r: Req): SyncJob =
+        if (r.form["weekly"] == "1") job.copy(weeklyCopies = r.form["weeklyCopies"] == "on" && com.xlollx.songport.sync.WeeklyCopies.offered(job)) else job
 
     private fun pictureToSave(job: SyncJob?, dst: MusicProvider): String {
         val list = job?.source?.playlistId?.takeIf { it.isNotEmpty() && !MusicProvider.isLibrary(it) } ?: return ""
@@ -1647,7 +1658,7 @@ if (location.hash.length > 1) {
                         val on = if (r.form["enabledIs"] == "1") r.form["enabled"] == "on" else job.enabled
                         val timed = withSavedSchedule(withTiming(movedTo(job, ends).copy(name = name, schedule = s, favorite = if (grouped) r.form["favorite"] != null else job.favorite, tags = tags, enabled = on, scheduledOn = if (on && !job.enabled) null else job.scheduledOn), r), r.form)
                         // A radio sync's form has no choice about changes: its source only grows.
-                        val changed = if (job.radio != null) timed else withMatching(withOwnFiles(withCover(withRatings(withChanges(timed, r), r), r), r), r.form)
+                        val changed = if (job.radio != null) timed else withMatching(withWeekly(withOwnFiles(withCover(withRatings(withChanges(timed, r), r), r), r), r), r.form)
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
@@ -1857,7 +1868,7 @@ ${step(3, "editor_step_options", "", options, only = "ph")}
             name = r.form["name"].orEmpty().ifBlank { source.playlistName },
             source = source, target = target, tags = tagsOf(r.form["tags"]),
             schedule = runCatching { Schedule.valueOf(r.form["schedule"].orEmpty()) }.getOrDefault(Schedule.MANUAL),
-        ).let { withAutoFollows(withMatching(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(it, r), r.form), r), r), r), r), r.form), r.form) }
+        ).let { withAutoFollows(withMatching(withWeekly(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(it, r), r.form), r), r), r), r), r), r.form), r.form) }
             .let { j -> runCatching { pairing(j, r.form["twoWay"] == "on", r.form["twoWay"] == "on" && r.form["twoWayRemovals"] == "on") }.getOrElse { return again(it.message ?: tx("web_error")) } }
         val warning = conflictWarning(job)
         val pick = pickedColour(r.form)
@@ -1896,7 +1907,7 @@ ${step(3, "editor_step_options", "", options, only = "ph")}
         body.append(
             // On a phone the form is a page of its own, as the app's editor (editPage).
             """<form method="post" action="/syncs/$id/schedule" class="card wd" id="edit"><label>${th("editor_name")}</label><input type="text" name="name" value="${h(job.name)}">${if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else """${savedScheduleField(job)}${timingFields(job)}
-${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
+${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${coverField(job, Providers.byId(job.target.provider))}${weeklyField(job, Providers.byId(job.target.provider), false)}${ratingsField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${ownFilesField(job, Providers.byId(job.source.provider), Providers.byId(job.target.provider))}${pairFields(job)}${matchingFields(job)}"""}
 ${colourFields(job)}
 <label for="tags">${th("help_tags_title")}</label><input type="text" id="tags" name="tags" value="${h(tagsTyped(job.tags))}" placeholder="genre=metal, mood=gym, kids"><p class="muted">${th("web_separated_by_commas_the_value_after", usedTags(job))}</p>
 <label><input type="checkbox" name="favorite"${if (job.favorite) " checked" else ""}> ${th("web_favourite_shown_first")}</label>

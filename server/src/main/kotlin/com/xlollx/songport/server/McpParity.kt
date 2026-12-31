@@ -17,7 +17,7 @@ internal object McpParity {
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
     private val VERSION = Mcp.Param("version", "string", "The version's id, as list_playlist_versions shows it.")
 
-    val tools: List<Mcp.Tool> get() = BASE + diyTools
+    val tools: List<Mcp.Tool> get() = BASE + SAME_ARTISTS_TOOLS + diyTools
 
     private val BASE: List<Mcp.Tool> = listOf(
         Mcp.Tool("list_to_fix", "List the songs to fix", "Every song the last run of every sync that is on could not find or matched loosely, once per pair of services, each with its key and the suggestion when there is one. Nothing is changed.",
@@ -80,13 +80,14 @@ internal object McpParity {
                 Mcp.Param("year", "string", "1994, 1990-1999, 1990- or -1999.", required = false),
                 Mcp.Param("added_days", "integer", "Added in the last N days.", required = false),
                 Mcp.Param("explicit", "string", "only, none or any.", required = false),
+                Mcp.Param("christmas", "string", "only, none or any: Christmas songs, told by the title, the album or the genre.", required = false),
                 Mcp.Param("unjudged", "string", "Songs whose service says too little for a rule: leave (default) or keep.", required = false),
-                Mcp.Param("order", "string", "listed, added_new, added_old, year_new, year_old, artist or title.", required = false),
+                Mcp.Param("order", "string", "listed, added_new, added_old, year_new, year_old, artist, title, tempo_slow or tempo_fast (the tempo is said by the user's own files and servers only).", required = false),
                 Mcp.Param("limit", "integer", "At most this many songs.", required = false),
             ), readOnly = false) { a ->
             fun all(k: String) = (a[k] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: listOfNotNull(a.opt(k))
             Mcp.Call("rules", listOf("set", a.need("name")),
-                values = listOf("in" to "in", "year" to "year", "added_days" to "added-days", "explicit" to "explicit", "unjudged" to "unjudged", "order" to "order", "limit" to "limit").mapNotNull { (k, v) -> a.opt(k)?.let { v to it } }.toMap(),
+                values = listOf("in" to "in", "year" to "year", "added_days" to "added-days", "explicit" to "explicit", "christmas" to "christmas", "unjudged" to "unjudged", "order" to "order", "limit" to "limit").mapNotNull { (k, v) -> a.opt(k)?.let { v to it } }.toMap(),
                 multi = mapOf("from" to all("from"), "minus" to all("minus"), "artist" to all("artists"), "not-artist" to all("not_artists"), "genre" to all("genres")).filterValues { it.isNotEmpty() })
         },
         Mcp.Tool("list_music_chats", "List the Telegram chats used for music", "The user's own Telegram chats whose songs go to their playlists (service \"chat\" as the source of a sync), with the playlists whose new songs their bot writes there, and what is wrong with one, if something is.",

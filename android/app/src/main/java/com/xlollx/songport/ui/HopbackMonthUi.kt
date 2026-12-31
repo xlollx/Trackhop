@@ -71,10 +71,11 @@ internal object HopbackSend {
 
 /** Under a Hopback's story: its month next to the one before, its songs as a playlist, and the way to the listens of a lifetime. */
 @Composable
-internal fun HopbackMore(w: Wrapped.Saved, onReview: (String) -> Unit, onLifetime: () -> Unit) {
+internal fun HopbackMore(w: Wrapped.Saved, onReview: (String) -> Unit, onLifetime: () -> Unit, onLeave: (HopbackLeftOut.Entry) -> Unit) {
     hopbackCovers(LocalContext.current, w)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     HopbackBefore(w)
     HopbackSongs(w, onReview)
+    LeaveChristmasOut(remember(w) { w.topTracks.map { it.title } }, onLeave)
     LeftOutList()
     if (com.xlollx.songport.Features.v2) ToolLink(DiscoverCard.LIFETIME, stringResource(R.string.hopback_to_lifetime), onLifetime)
 }
@@ -122,7 +123,7 @@ internal fun leaveOutOfHopback(ctx: Context, scope: CoroutineScope, snackbar: Sn
     HopbackSend.scope.launch {
         withContext(Dispatchers.IO) { HopbackLeftOut.leaveOut(app.env, e) }
         scope.launch {
-            val r = snackbar.showSnackbar(ctx.getString(R.string.hopback_left_done, e.title.ifEmpty { e.artist }), actionLabel = ctx.getString(R.string.unplayable_undo), duration = SnackbarDuration.Long)
+            val r = snackbar.showSnackbar(ctx.getString(R.string.hopback_left_done, e.title.ifEmpty { e.artist }.ifEmpty { ctx.getString(R.string.rules_christmas) }), actionLabel = ctx.getString(R.string.unplayable_undo), duration = SnackbarDuration.Long)
             if (r == SnackbarResult.ActionPerformed) putBackInHopback(app, e)
         }
     }
@@ -130,6 +131,17 @@ internal fun leaveOutOfHopback(ctx: Context, scope: CoroutineScope, snackbar: Sn
 
 private fun putBackInHopback(app: Context, e: HopbackLeftOut.Entry) {
     HopbackSend.scope.launch { withContext(Dispatchers.IO) { HopbackLeftOut.putBack(app.env, e.id) } }
+}
+
+/** "Leave Christmas songs out of my Hopback", where the lists shown ([songs], their titles) have some. */
+@Composable
+internal fun LeaveChristmasOut(songs: List<String>, onLeave: (HopbackLeftOut.Entry) -> Unit) {
+    val ctx = LocalContext.current
+    val data by remember { Store.get(ctx) }.state.collectAsState()
+    if (!remember(songs, data.settings.hopbackLeftOut) { HopbackLeftOut.offersChristmas(ctx.env, songs) }) return
+    ToolSection(stringResource(R.string.rules_christmas), hint = stringResource(R.string.rules_christmas_note)) {
+        TextButton(onClick = { onLeave(HopbackLeftOut.Entry("", group = HopbackLeftOut.CHRISTMAS)) }) { Text(stringResource(R.string.hopback_leave_christmas)) }
+    }
 }
 
 /** What is left out, each with "Put back"; nothing when nothing is. */
@@ -142,8 +154,9 @@ internal fun LeftOutList() {
         list.forEach { e ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(e.title.ifEmpty { e.artist }, style = MaterialTheme.typography.bodyLarge)
-                    Text(if (e.title.isEmpty()) stringResource(R.string.hopback_left_whole) else e.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val christmas = e.group == HopbackLeftOut.CHRISTMAS
+                    Text(if (christmas) stringResource(R.string.rules_christmas) else e.title.ifEmpty { e.artist }, style = MaterialTheme.typography.bodyLarge)
+                    Text(if (christmas) stringResource(R.string.rules_christmas_note) else if (e.title.isEmpty()) stringResource(R.string.hopback_left_whole) else e.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TextButton(onClick = { putBackInHopback(ctx.applicationContext, e) }) { Text(stringResource(R.string.hopback_left_back)) }
             }
