@@ -502,9 +502,13 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     // A shared playlist's group key opens that group's mailbox and nothing else (GroupMailboxes).
     GroupMailboxes.capabilityOf(auth)?.let { return groupKeyCall(ex, method, path.drop(2), query, it) }
     if (!env.may(Permissions.API)) return error(403, "The API is not turned on for you on this server: ask its admin.")
+    // An app with a code from Settings › Connect the app, and one connected so: its own calls and no others (AppAccess.kt).
+    if (apiAppLink(ex, method, path.drop(2), auth, ::json, ::error)) return
+    val app = apps.of(auth)
+    if (app != null && !appMay(app, ex, method, path.drop(2), ::error)) return
     // What this caller may do (Scopes.kt): null, everything (the command line's own key).
     var granted: Set<String>? = null
-    if (!LocalKey.matches(auth, ex.remoteAddress?.address)) {
+    if (app == null && !LocalKey.matches(auth, ex.remoteAddress?.address)) {
         if (!Api.enabled(env)) return error(403, "The API is off: make a token on the page, Tools › API.")
         // The list's own key (Lidarr's Custom List cannot send a token) opens GET /wanted only: authOf gives it for that call alone.
         // The servers' list only: the songs not found everywhere (scope=all) need the token.
@@ -523,6 +527,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     Scopes.refusal(granted, method, rest, query)?.let { return error(403, it) }
     if (rest == listOf("scopes") && method == "GET") return json(200, scopesJson(granted))
     if (apiOAuth(method, rest, { apiJson(ex) }, ::json, ::error)) return
+    if (apiApps(ex, method, rest, app, ::json, ::error)) return
     val running = SyncState.running.value
     val jobs = env.store.data.jobs
     // The release switch: 1.18's calls are unknown until it is on (Features).
@@ -839,6 +844,7 @@ internal fun Web.apiPage(r: Web.Req) {
                 Api.revoke(env)
                 // The assistants signed in reach Trackhop through the API: they go with it.
                 oauth.revokeAll()
+                apps.revokeAll()
                 return redirect(r.ex, "/tools/api?ok=${q(tx("web_the_api_is_off"))}")
             }
             "webhook" -> {
@@ -864,7 +870,7 @@ internal fun Web.apiPage(r: Web.Req) {
     if (enabled) {
         body.append("""<details><summary>${th("web_change_what_the_current_token_may")}</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="token-scopes">""" +
             scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p><button class="secondary">${th("web_lidarr_save")}</button></p></form></details>""")
-        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", tx("web_turn_the_api_off"), "danger", fields = mapOf("action" to "revoke"), confirm = tx("web_turn_the_api_off_the_token")) + "</div>")
+        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", tx("web_turn_the_api_off"), "danger", fields = mapOf("action" to "revoke"), confirm = tx("web_turn_the_api_off_the_token") + if (apps.list().isEmpty()) "" else " " + tx("web_app_off_too")) + "</div>")
     }
     body.append("</div>")
     body.append(oauthCard(r))

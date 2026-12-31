@@ -5750,4 +5750,14 @@
     <string name="whats_new_26_more_file">Bir dosya listesi daha yeni bir dosyayla güncellenebilir ve senkronizasyonlarında kalır.</string>
     <string name="whats_new_26_more_off">Kapalı bir senkronizasyon hiçbir şey istemez.</string>
     <string name="note_source_in_part">%1$s bu kez %3$d şarkıdan %2$d tanesini verdi. Diğerleri için hiçbir şey kaldırılmadı: bir sonraki eşitlemede yeniden aranacaklar.</string>
+    <string name="server_code_paste">Sunucunun sayfasındaki kod</string>
+    <string name="server_code_paste_hint">Sunucuda: Ayarlar › Uygulamayı bağla. QR kodunu telefonun kamerasıyla tara ya da metnini buraya yapıştır: aşağıdaki alanların yerine geçer.</string>
+    <string name="server_code_damaged">Bu, bir Trackhop sunucusunun tam kodu değil. Sunucunun sayfasında yenisini oluştur.</string>
+    <string name="server_code_ask">Bu sunucuya bağlanılsın mı?</string>
+    <string name="server_code_what">Yalnızca bu adresi tanıyorsan devam et: kendi sunucun ya da güvendiğin birininki olmalı. Eşitlemelerinin hangi çalma listelerine yazdığını ve ona devrettiklerini öğrenir.</string>
+    <string name="server_code_clear">Şifreleme yok (http): bu ağda başkaları uygulama ile sunucunun konuştuklarını okuyabilir. Evde sorun değil, yabancılarla paylaşılan bir ağda uygun değil.</string>
+    <string name="server_code_replaces">Şu an kullandığın sunucunun yerini alır: %1$s</string>
+    <string name="server_code_expired">Bu kod artık geçerli değil: bir kez, beş dakika boyunca çalışır. Sunucunun sayfasında yenisini oluştur. Sen kullanmadıysan başkası kullanmış olabilir: orada bağlı uygulamalara bak.</string>
+    <string name="server_code_wait">Bu sunucuya buradan çok fazla yanlış kod geldi. Biraz bekleyip yeniden dene.</string>
+    <string name="server_code_old">Bu adreste kod kabul eden bir Trackhop sunucusu yok. Adresi sunucunun sayfasından kontrol et ve 2.6\'dan eskiyse sunucuyu güncelle.</string>
 </resources>

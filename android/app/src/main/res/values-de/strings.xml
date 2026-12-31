@@ -5752,4 +5752,14 @@
     <string name="whats_new_26_more_file">Eine Datei-Playlist lässt sich mit einer neueren Datei aktualisieren und bleibt in ihren Syncs.</string>
     <string name="whats_new_26_more_off">Ein ausgeschalteter Sync fragt nach nichts.</string>
     <string name="note_source_in_part">%1$s hat diesmal %2$d von %3$d Titeln geliefert. Wegen der übrigen wurde nichts entfernt: Sie werden bei der nächsten Synchronisierung erneut gesucht.</string>
+    <string name="server_code_paste">Code von der Seite des Servers</string>
+    <string name="server_code_paste_hint">Auf dem Server: Einstellungen › App verbinden. Scanne den QR-Code mit der Handykamera oder füge den Text hier ein: Er ersetzt die Felder darunter.</string>
+    <string name="server_code_damaged">Das ist kein vollständiger Code eines Trackhop-Servers. Erstelle auf der Seite des Servers einen neuen.</string>
+    <string name="server_code_ask">Mit diesem Server verbinden?</string>
+    <string name="server_code_what">Mach nur weiter, wenn du diese Adresse kennst: Es ist dein eigener Server oder der von jemandem, dem du vertraust. Er erfährt, in welche Playlists deine Syncs schreiben, und was du ihm übergibst.</string>
+    <string name="server_code_clear">Ohne Verschlüsselung (http): In diesem Netz könnten andere mitlesen, was App und Server austauschen. Zu Hause in Ordnung, nicht in einem Netz mit Fremden.</string>
+    <string name="server_code_replaces">Er ersetzt den Server, den du jetzt nutzt: %1$s</string>
+    <string name="server_code_expired">Dieser Code gilt nicht mehr: Er funktioniert einmal, fünf Minuten lang. Erstelle auf der Seite des Servers einen neuen. Falls du ihn noch nicht benutzt hattest, war es vielleicht jemand anderes: Sieh dort bei den verbundenen Apps nach.</string>
+    <string name="server_code_wait">Von hier kamen zu viele falsche Codes bei diesem Server an. Warte etwas und versuche es noch einmal.</string>
+    <string name="server_code_old">Unter dieser Adresse gibt es keinen Trackhop-Server, der Codes annimmt. Prüfe die Adresse auf der Seite des Servers und aktualisiere ihn, wenn er älter als 2.6 ist.</string>
 </resources>

@@ -58,7 +58,7 @@ def main(root):
                 bad += 1
             # The shared-music and invite pages read their fragment themselves: it is no anchor.
             elif u.fragment and target in pages and unquote(u.fragment) not in pages[target].ids \
-                    and u.path not in ("/open", "/join"):
+                    and u.path not in ("/open", "/join", "/connect"):
                 print(f"{here}: {link}: no such anchor on that page")
                 bad += 1
     print(f"{len(pages)} pages, {bad} broken links")

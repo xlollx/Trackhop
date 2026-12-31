@@ -147,6 +147,7 @@ internal object Scopes {
         "POST /groups" to FULL, "DELETE /groups/{}" to FULL, "POST /groups/{}/key" to FULL, "POST /groups/{}/items" to FULL,
         "POST /shared" to FULL, "DELETE /shared/{}" to FULL, "POST /locks" to FULL, "PUT /locks/{}" to FULL, "DELETE /locks/{}" to FULL,
         "PATCH /token" to FULL, "PATCH /oauth/grants/{}" to FULL, "DELETE /oauth/grants/{}" to FULL, "DELETE /oauth/grants" to FULL,
+        "POST /apps/code" to FULL, "DELETE /apps/code" to FULL, "POST /apps/link" to FULL, "DELETE /apps/self" to FULL, "DELETE /apps/{}" to FULL, "DELETE /apps" to FULL,
     )
 
     private val patterns: List<Triple<String, List<String>, String>> = ROUTES.map { (k, v) ->

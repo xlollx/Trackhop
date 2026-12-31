@@ -5585,4 +5585,14 @@
     <string name="whats_new_26_more_file">文件歌单可以用更新的文件来更新，并继续留在它的同步中。</string>
     <string name="whats_new_26_more_off">已关闭的同步不会再要求你处理任何事。</string>
     <string name="note_source_in_part">%1$s 这次给出了 %3$d 首歌曲中的 %2$d 首。没有因为其余歌曲而移除任何内容：下次同步时会再次查找它们。</string>
+    <string name="server_code_paste">服务器页面上的代码</string>
+    <string name="server_code_paste_hint">在服务器上打开“设置 › 连接应用”。用手机相机扫描二维码，或把文字粘贴到这里，就不用填写下面的字段。</string>
+    <string name="server_code_damaged">这不是完整的 Trackhop 服务器代码。请在服务器页面上新建一个。</string>
+    <string name="server_code_ask">连接到这台服务器？</string>
+    <string name="server_code_what">只有认识这个地址时才继续：它应该是你自己的或你信任的人的服务器。它会知道你的同步写入哪些播放列表，以及你交给它的内容。</string>
+    <string name="server_code_clear">未加密（http）：在这个网络中，别人可能读到应用和服务器之间的内容。在家没问题，在与陌生人共用的网络中则不要这样做。</string>
+    <string name="server_code_replaces">它将替换你现在使用的服务器：%1$s</string>
+    <string name="server_code_expired">这个代码已失效：它只能用一次，有效五分钟。请在服务器页面上新建一个。如果你没有用过它，可能是别人用了：请在那里查看已连接的应用。</string>
+    <string name="server_code_wait">从这里发到该服务器的错误代码太多了。请稍等再试。</string>
+    <string name="server_code_old">这个地址上没有接受代码的 Trackhop 服务器。请在服务器页面上核对地址，如果版本低于 2.6，请更新服务器。</string>
 </resources>

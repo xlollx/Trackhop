@@ -5755,4 +5755,14 @@
     <string name="whats_new_26_more_file">Una playlist File si può aggiornare da un file più recente, e resta nelle sue sync.</string>
     <string name="whats_new_26_more_off">Una sync spenta non chiede niente.</string>
     <string name="note_source_in_part">%1$s ha dato %2$d brani su %3$d questa volta. Per gli altri non è stato tolto niente: si cercano di nuovo alla prossima sincronizzazione.</string>
+    <string name="server_code_paste">Codice dalla pagina del server</string>
+    <string name="server_code_paste_hint">Sul server: Opzioni › Collega l\'app. Inquadra il codice QR con la fotocamera, oppure incolla qui il testo: sta al posto dei campi qui sotto.</string>
+    <string name="server_code_damaged">Non è un codice intero di un server Trackhop. Creane uno nuovo nella pagina del server.</string>
+    <string name="server_code_ask">Collegarsi a questo server?</string>
+    <string name="server_code_what">Vai avanti solo se conosci questo indirizzo: è il tuo server o quello di una persona fidata. Saprà su quali playlist scrivono le tue sincronizzazioni e quello che gli passi.</string>
+    <string name="server_code_clear">Senza cifratura (http): in questa rete altri potrebbero leggere quello che app e server si dicono. A casa va bene, in una rete con estranei no.</string>
+    <string name="server_code_replaces">Prende il posto del server che usi ora: %1$s</string>
+    <string name="server_code_expired">Questo codice non vale più: funziona una volta, per cinque minuti. Creane uno nuovo nella pagina del server. Se non l\'avevi usato tu, forse l\'ha fatto qualcun altro: guarda lì le app collegate.</string>
+    <string name="server_code_wait">Da qui sono arrivati a questo server troppi codici sbagliati. Aspetta un po\' e riprova.</string>
+    <string name="server_code_old">A questo indirizzo non c\'è un server Trackhop che accetta codici. Controlla l\'indirizzo nella pagina del server e aggiornalo se è precedente alla 2.6.</string>
 </resources>

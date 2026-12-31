@@ -1388,6 +1388,13 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/oauth/grants/{grant}` | Change what a connected assistant may do (narrower or wider), without signing in again: `{"scopes": [...]}`. The grant's `id`, or its name when only one has it. |
 | `DELETE /api/v1/oauth/grants/{grant}` | Take access back from one connected assistant: its tokens stop working at once. |
 | `DELETE /api/v1/oauth/grants` | Take access back from every connected assistant. |
+| `GET /api/v1/apps` | The apps [connected with a code](#connect-the-app-with-a-code): `id`, `name` (the one the app gave itself), `created`, `lastUsed`; `codeUntil`: until when a code waits to be used, or null. |
+| `POST /api/v1/apps/code` | A code that connects the app: `link` (the text to show as a QR code or to paste in the app), `address`, `until` (five minutes), `encrypted`. `{"address": "https://trackhop.example.org"}`, or `SONGPORT_URL` when left out. The code before it stops working. Needs a token with every permission. |
+| `DELETE /api/v1/apps/code` | Take back the code that waits. |
+| `POST /api/v1/apps/link` | What the app calls with the code, in place of a token: `Authorization: Link <code>`, `{"name": "Pixel 8"}`. Answers the app's own `token`. 410 when the code was used, is too old or unknown. |
+| `DELETE /api/v1/apps/self` | What the app calls to end its own access. |
+| `DELETE /api/v1/apps/{app}` | Disconnect one app, by its `id` or its name: its token stops working at once. |
+| `DELETE /api/v1/apps` | Disconnect every app and take back the code that waits. |
 
 **Syncs**
 
@@ -1948,6 +1955,31 @@ only one address everything works as before. The row in Settings shows which one
   log says so. Syncs never wait for the server.
 - A two-way pair reserves both playlists. File playlists are each device's own and are not reserved.
 - On a shared server, each person's reservations are their own, like their syncs.
+
+### Connect the app with a code
+
+Instead of typing the address and a token: on this server's page, **Settings › Connect the app**, check
+the address your phone reaches the server at and choose **Show the code**. Scan it with the phone's
+camera and Trackhop opens, shows the address and asks before it connects; or copy the text and paste it
+in the app, in **Settings › Advanced › Coordinate with my server**. In a terminal: `docker exec trackhop
+trackhop apps connect http://192.168.1.10:8080` shows the same code.
+
+- The code holds the address and a random key that works **once, for five minutes**: no password, no
+  lasting token. Whoever uses it first is connected, so keep it out of sight. If it is used a second
+  time the access it gave is taken back, and the page says so.
+- The app gets an access of its own, which opens only what the app does here (the syncs, their review,
+  the reservations, shared playlists' mailboxes): not the sign-ins, the set-up file, the log or other
+  tokens. The page lists the connected apps, with a **Disconnect** for each. **Tools › API** need not be
+  on; turning the API off there disconnects the apps too.
+- **The address** is `SONGPORT_URL` when it is set, else the one your browser has open. Behind a reverse
+  proxy use the proxy's address, with its path if it has one. `http://` is accepted only for a home
+  network or a VPN, and there someone on the same network could read the traffic: with `https://` they
+  cannot.
+- On a [shared server](#several-people-on-one-server) each person makes their own code, which opens their
+  own Trackhop only. They need the **API** permission.
+
+The iPhone app works on its own and does not connect to a server, and Trackhop Desktop answers only its
+own computer.
 
 ### Hand a sync over to the server
 

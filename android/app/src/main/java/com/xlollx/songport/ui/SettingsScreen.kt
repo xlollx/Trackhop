@@ -556,7 +556,8 @@ fun SettingsScreen(
             ) { aiOpen = true }
 
             // Coordinate with my server: this phone and the user's Trackhop server take turns on a playlist.
-            var serverLocks by remember { mutableStateOf(com.xlollx.songport.sync.ServerLocks.config(com.xlollx.songport.platform.AndroidEnv.of(ctx))) }
+            val byCode by ServerCodeUi.connected.collectAsState()
+            var serverLocks by remember(byCode) { mutableStateOf(com.xlollx.songport.sync.ServerLocks.config(com.xlollx.songport.platform.AndroidEnv.of(ctx))) }
             var serverLocksOpen by rememberSaveable { mutableStateOf(false) }
             if (serverLocksOpen) ServerLocksDialog(serverLocks, onDismiss = { serverLocksOpen = false }) { serverLocks = it; serverLocksOpen = false }
             // 1.18's (Features); one already set up stays here, to change or turn off.

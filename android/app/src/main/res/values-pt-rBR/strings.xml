@@ -5761,4 +5761,14 @@
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <string name="server_code_paste">Código da página do servidor</string>
+    <string name="server_code_paste_hint">No servidor: Configurações › Conectar o app. Escaneie o código QR com a câmera do celular ou cole o texto aqui: ele substitui os campos abaixo.</string>
+    <string name="server_code_damaged">Este não é um código completo de um servidor Trackhop. Crie um novo na página do servidor.</string>
+    <string name="server_code_ask">Conectar a este servidor?</string>
+    <string name="server_code_what">Continue só se você conhece este endereço: é o seu servidor ou o de alguém de confiança. Ele saberá em quais playlists suas sincronizações gravam e o que você passar a ele.</string>
+    <string name="server_code_clear">Sem criptografia (http): nesta rede outras pessoas poderiam ler o que o app e o servidor trocam. Em casa tudo bem, em uma rede com desconhecidos não.</string>
+    <string name="server_code_replaces">Ele substitui o servidor que você usa agora: %1$s</string>
+    <string name="server_code_expired">Este código não vale mais: funciona uma vez, por cinco minutos. Crie um novo na página do servidor. Se você ainda não tinha usado, outra pessoa pode ter usado: veja lá os apps conectados.</string>
+    <string name="server_code_wait">Este servidor recebeu códigos errados demais vindos daqui. Espere um pouco e tente de novo.</string>
+    <string name="server_code_old">Neste endereço não há um servidor Trackhop que aceite códigos. Confira o endereço na página do servidor e atualize-o se for anterior ao 2.6.</string>
 </resources>

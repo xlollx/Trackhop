@@ -1,0 +1,60 @@
+---
+layout: shared
+sitemap: false
+permalink: /connect
+title: Connect to a Trackhop server · Trackhop
+---
+<!-- The code that connects the app to someone's own Trackhop server (the QR code of the server's page Settings ›
+     Connect the app opens it). The server's address and the code travel in this address's fragment, which the
+     browser never sends to any server: this page only shows the server's address and hands the whole to the app
+     (songport://connect), which asks before it connects. Format: android/core/.../sync/ServerCode.kt. No external
+     scripts, no cookies, nothing stored but the visitor's theme. With the app installed, Android opens this very
+     address in it (a verified App Link) without showing this page. -->
+<div class="hero"><div class="wrap"><p class="kicker" id="kicker">Trackhop</p><h1 id="title">…</h1><p class="sub" id="sub"></p></div></div>
+<div class="wrap">
+  <div class="card" id="body"></div>
+  <div class="actions" id="actions"></div>
+  <p class="note" id="note"></p>
+  <noscript><div class="card">This page needs JavaScript to read the code from its address.</div></noscript>
+</div>
+<script>
+(function () {
+  "use strict";
+  var T = {
+    en: { kicker: "Your own server", title: "Connect Trackhop to a server", server: "Server: {s}",
+          how: "Open it in Trackhop on your Android phone: the app shows this address again and asks before it connects.",
+          warn: "Go on only if this is your own server or that of someone you trust. The code works once, for five minutes: don't pass it on.",
+          open: "Open in Trackhop", get: "Get Trackhop",
+          note: "It needs Trackhop 2.6 or later on Android. If nothing opens, copy the text of the code from the server's page and paste it in the app: Settings › Advanced › Coordinate with my server.",
+          bad: "This code is incomplete or damaged: make a new one on the server's page." },
+    it: { kicker: "Il tuo server", title: "Collega Trackhop a un server", server: "Server: {s}",
+          how: "Aprilo in Trackhop sul tuo telefono Android: l'app mostra di nuovo questo indirizzo e chiede conferma prima di collegarsi.",
+          warn: "Vai avanti solo se è il tuo server o quello di una persona fidata. Il codice funziona una volta, per cinque minuti: non girarlo ad altri.",
+          open: "Apri in Trackhop", get: "Scarica Trackhop",
+          note: "Serve Trackhop 2.6 o successivo su Android. Se non si apre nulla, copia il testo del codice dalla pagina del server e incollalo nell'app: Opzioni › Avanzate › Coordina con il mio server.",
+          bad: "Questo codice è incompleto o danneggiato: creane uno nuovo nella pagina del server." }
+  };
+  var lang = (navigator.language || "en").slice(0, 2).toLowerCase();
+  var t = T[lang] || T.en;
+  document.documentElement.lang = T[lang] ? lang : "en";
+  function set(id, text) { document.getElementById(id).textContent = text; }
+  function add(text) { var p = document.createElement("p"); p.textContent = text; document.getElementById("body").appendChild(p); }
+  function link(text, href, cls) { var a = document.createElement("a"); a.className = "button-dl" + cls; a.href = href; a.textContent = text; document.getElementById("actions").appendChild(a); }
+  // The code's shape as the app reads it (ServerCode.parse, which checks the rest); every text goes in as text, never as markup.
+  var m = /^#a=([^&#]{1,900})&c=thc_[A-Za-z0-9_-]{32}$/.exec(location.hash || ""), url = null;
+  if (m) { try { url = new URL(decodeURIComponent(m[1])); } catch (e) {} }
+  set("kicker", t.kicker);
+  if (!url || !/^https?:$/.test(url.protocol) || url.username || url.password) {
+    set("title", "Trackhop");
+    add(t.bad);
+    return;
+  }
+  set("title", t.title);
+  add(t.server.replace("{s}", function () { return url.origin + url.pathname.replace(/\/$/, ""); }));
+  add(t.how);
+  add(t.warn);
+  link(t.open, "songport://connect" + location.hash, "");
+  link(t.get, "{{ '/' | relative_url }}", " ghost");
+  set("note", t.note);
+})();
+</script>

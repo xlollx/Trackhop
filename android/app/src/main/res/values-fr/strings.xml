@@ -5761,4 +5761,14 @@
     <string name="whats_new_26_more_file">Une playlist Fichier peut être mise à jour depuis un fichier plus récent, et reste dans ses syncs.</string>
     <string name="whats_new_26_more_off">Une sync désactivée ne demande rien.</string>
     <string name="note_source_in_part">%1$s a donné %2$d titres sur %3$d cette fois. Rien n\'a été retiré pour les autres : ils sont recherchés à nouveau à la prochaine synchronisation.</string>
+    <string name="server_code_paste">Code de la page du serveur</string>
+    <string name="server_code_paste_hint">Sur le serveur : Réglages › Connecter l\'application. Scanne son code QR avec l\'appareil photo, ou colle son texte ici : il remplace les champs ci-dessous.</string>
+    <string name="server_code_damaged">Ce n\'est pas un code complet d\'un serveur Trackhop. Crées-en un nouveau sur la page du serveur.</string>
+    <string name="server_code_ask">Se connecter à ce serveur ?</string>
+    <string name="server_code_what">Continue seulement si tu connais cette adresse : c\'est ton serveur ou celui de quelqu\'un de confiance. Il saura dans quelles playlists tes synchros écrivent, et ce que tu lui confies.</string>
+    <string name="server_code_clear">Sans chiffrement (http) : sur ce réseau, d\'autres pourraient lire ce que l\'application et le serveur se disent. Ça va à la maison, pas sur un réseau partagé avec des inconnus.</string>
+    <string name="server_code_replaces">Il remplace le serveur que tu utilises maintenant : %1$s</string>
+    <string name="server_code_expired">Ce code n\'est plus valable : il sert une fois, pendant cinq minutes. Crées-en un nouveau sur la page du serveur. Si tu ne l\'avais pas utilisé, quelqu\'un d\'autre l\'a peut-être fait : regarde les applications connectées là-bas.</string>
+    <string name="server_code_wait">Ce serveur a reçu d\'ici trop de codes erronés. Attends un peu et réessaie.</string>
+    <string name="server_code_old">À cette adresse, il n\'y a pas de serveur Trackhop qui accepte les codes. Vérifie l\'adresse sur la page du serveur, et mets-le à jour s\'il est antérieur à la 2.6.</string>
 </resources>

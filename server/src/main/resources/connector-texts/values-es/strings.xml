@@ -2179,4 +2179,27 @@
     <string name="web_exact_copies_keep_only">Las copias exactas solo conservan lo que tiene su origen: la próxima ejecución de estas puede quitar una de las dos: %1$s.</string>
     <string name="web_iphone_alpha">¿Tienes un iPhone? Prueba la alfa: gratis, se instala desde un ordenador. %1$sGuía&lt;/a></string>
     <string name="web_it_had_got_to_song">Había llegado a la canción %1$s de %2$s: lo que encontró se guarda y no se busca otra vez.</string>
+    <string name="web_app_title">Conectar la app</string>
+    <string name="web_app_desc">Un código para Trackhop en tu teléfono, en vez de escribir una dirección y un token</string>
+    <string name="web_app_what">Conecta Trackhop en un teléfono Android con este servidor: los dos se turnan en cada playlist, y desde el teléfono ejecutas las sincronizaciones de este servidor, las revisas y le pasas las tuyas. La app de iPhone funciona por su cuenta y no se conecta a un servidor.</string>
+    <string name="web_app_address">Dirección de este servidor, tal como llega tu teléfono</string>
+    <string name="web_app_address_hint">Compruébala: el teléfono se conecta exactamente a ella. Detrás de un proxy inverso es la dirección del proxy, con su ruta. http:// es solo para tu red doméstica o una VPN.</string>
+    <string name="web_app_show">Mostrar el código</string>
+    <string name="web_app_scan">Escanéalo con la cámara del teléfono y confirma en Trackhop. O copia el texto de abajo y pégalo en la app: %1$s.</string>
+    <string name="web_app_too_long">Esta dirección es demasiado larga para un código QR. Copia el texto de abajo y pégalo en la app: %1$s.</string>
+    <string name="web_app_text">El mismo código como texto</string>
+    <string name="web_app_until">Sirve una vez, durante %1$d min más. Quien lo use primero queda conectado: no lo enseñes ni lo envíes a nadie.</string>
+    <string name="web_app_clear">Esta dirección no está cifrada (http). En una red en la que no confías, alguien podría leer lo que se dicen la app y el servidor, incluida la clave de la app. Con https no puede.</string>
+    <string name="web_app_connected">%1$s está conectado. Si no es tu teléfono, desconéctalo abajo.</string>
+    <string name="web_app_twice">Ese código se usó dos veces, así que se retiró el acceso que dio: puede que otra persona lo haya visto. Crea uno nuevo y que no lo vea nadie.</string>
+    <string name="web_app_list">Apps conectadas</string>
+    <string name="web_app_none">Todavía ninguna.</string>
+    <string name="web_app_when">Conectada %1$s · último uso %2$s</string>
+    <string name="web_app_confirm">¿Desconectar %1$s? No podrá usar este servidor hasta que lo conectes de nuevo.</string>
+    <string name="web_app_disconnected">%1$s está desconectado.</string>
+    <string name="web_app_no_password">Este servidor no tiene contraseña: cualquiera que llegue a esta página puede conectar una app, y seguirá conectada aunque luego pongas una. Pon antes SONGPORT_PASSWORD.</string>
+    <string name="web_app_bad_address">Eso no es la dirección de un servidor. Escríbela así: http://192.168.1.10:8080 o https://trackhop.example.org.</string>
+    <string name="web_app_bad_clear">http:// es solo para una red doméstica o una VPN. Para una dirección en internet usa https://, o la clave de la app viajaría sin cifrar.</string>
+    <string name="web_app_bad_here">localhost es esta misma máquina: tu teléfono no puede llegar a ella así. Escribe su dirección en tu red, por ejemplo http://192.168.1.10:8080.</string>
+    <string name="web_app_off_too">También se desconectan las apps conectadas con un código.</string>
 </resources>

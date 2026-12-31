@@ -13,6 +13,7 @@ import com.xlollx.songport.sync.Signature
 internal object SettingsRows {
     /** Material's pictures, those the app has on these rows. */
     private val ICONS = mapOf(
+        "phone" to "M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z",
         "texture" to "M19.51 3.08 3.08 19.51c.09.34.27.65.51.9.25.24.56.42.9.51L20.93 4.49c-.19-.69-.73-1.23-1.42-1.41zM11.88 3 3 11.88v2.83L14.71 3h-2.83zM5 3c-1.1 0-2 .9-2 2v2l4-4H5zm14 18c.55 0 1.05-.22 1.41-.59.37-.36.59-.86.59-1.41v-2l-4 4h2zm-9.71 0h2.83L21 12.12V9.29L9.29 21z",
         "format_color_fill" to "M16.56 8.94 7.62 0 6.21 1.41l2.38 2.38-5.15 5.15a1.49 1.49 0 0 0 0 2.12l5.5 5.5c.29.29.68.44 1.06.44s.77-.15 1.06-.44l5.5-5.5c.59-.58.59-1.53 0-2.12zM5.21 10 10 5.21 14.79 10H5.21zM19 11.5s-2 2.17-2 3.5c0 1.1.9 2 2 2s2-.9 2-2c0-1.33-2-3.5-2-3.5zM2 20h20v4H2v-4z",
         "style" to "m2.53 19.65 1.34.56v-9.03l-2.43 5.86c-.41 1.02.08 2.19 1.09 2.61zm19.5-3.7L17.07 3.98a2.013 2.013 0 0 0-1.81-1.23c-.26 0-.53.04-.79.15L7.1 5.95a1.999 1.999 0 0 0-1.08 2.6l4.96 11.97a1.998 1.998 0 0 0 2.6 1.08l7.36-3.05a1.994 1.994 0 0 0 1.09-2.6zM7.88 8.75c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-2 11c0 1.1.9 2 2 2h1.45l-3.45-8.34v6.34z",
@@ -150,6 +151,7 @@ internal fun Web.settingsSections(): String {
     body.append(SettingsRows.section(tx("settings_section_advanced"), listOf(
         SettingsRows.link("/log", "history", tx("settings_log"), tx("web_what_trackhop_did_line_by_line")),
         SettingsRows.link("/tools/ai", "auto_awesome", tx("ai_setup_title"), tx("settings_ai_desc")),
+        appRow(),
         // The keys of Concerts, Setlists and Records and merch, which are 1.18's (Features).
         if (Features.v2) SettingsRows.fold("ticketmaster", "key", tx("concerts_key_title"), "", SettingsRows.inside(ticketmasterKeyCard())) else "",
         if (Features.v2) SettingsRows.fold("setlistfm", "key", tx("setlists_key_title"), "", SettingsRows.inside(setlistfmKeyCard())) else "",

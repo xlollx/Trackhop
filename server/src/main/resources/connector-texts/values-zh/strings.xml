@@ -2179,4 +2179,27 @@
     <string name="web_exact_copies_keep_only">完全复制只保留来源中有的歌曲：以下同步下次运行时可能会移除其中一首：%1$s。</string>
     <string name="web_iphone_alpha">你用 iPhone 吗？来试试 alpha 版：免费，从电脑安装。%1$s指南&lt;/a></string>
     <string name="web_it_had_got_to_song">已进行到第 %1$s 首（共 %2$s 首）：已找到的结果会保留，不再重新搜索。</string>
+    <string name="web_app_title">连接应用</string>
+    <string name="web_app_desc">给手机上的 Trackhop 用的代码，不必输入地址和令牌</string>
+    <string name="web_app_what">把安卓手机上的 Trackhop 连接到这台服务器：两者轮流处理每个播放列表，你可以在手机上运行和检查服务器的同步，也可以把自己的同步交给它。iPhone 应用独立工作，不连接服务器。</string>
+    <string name="web_app_address">手机访问这台服务器时用的地址</string>
+    <string name="web_app_address_hint">请核对：手机会连接到这个地址。如果在反向代理后面，就填代理的地址，包括路径。http:// 只适用于家庭网络或 VPN。</string>
+    <string name="web_app_show">显示代码</string>
+    <string name="web_app_scan">用手机相机扫描，然后在 Trackhop 中确认。也可以复制下面的文字，粘贴到应用中：%1$s。</string>
+    <string name="web_app_too_long">这个地址太长，无法生成二维码。请复制下面的文字，粘贴到应用中：%1$s。</string>
+    <string name="web_app_text">同一代码的文字形式</string>
+    <string name="web_app_until">只能用一次，还有 %1$d 分钟有效。谁先使用谁就会连接，不要给别人看或发给别人。</string>
+    <string name="web_app_clear">这个地址没有加密（http）。在不可信的网络中，别人可能读到应用和服务器之间的内容，包括应用的密钥。用 https 就不会。</string>
+    <string name="web_app_connected">%1$s 已连接。如果不是你的手机，请在下面断开。</string>
+    <string name="web_app_twice">这个代码被用了两次，所以它给出的访问权限已收回：可能有别人看到了。请新建一个，不要让别人看到。</string>
+    <string name="web_app_list">已连接的应用</string>
+    <string name="web_app_none">还没有。</string>
+    <string name="web_app_when">连接于 %1$s · 上次使用 %2$s</string>
+    <string name="web_app_confirm">断开 %1$s？在你重新连接之前，它无法再访问这台服务器。</string>
+    <string name="web_app_disconnected">%1$s 已断开。</string>
+    <string name="web_app_no_password">这台服务器没有密码：任何能打开此页面的人都可以连接应用，即使你之后设置了密码，它也会保持连接。请先设置 SONGPORT_PASSWORD。</string>
+    <string name="web_app_bad_address">这不是服务器地址。请这样写：http://192.168.1.10:8080 或 https://trackhop.example.org。</string>
+    <string name="web_app_bad_clear">http:// 只适用于家庭网络或 VPN。互联网上的地址请用 https://，否则应用的密钥会以明文传输。</string>
+    <string name="web_app_bad_here">localhost 指的是这台机器本身，手机无法这样访问。请填写它在你网络中的地址，例如 http://192.168.1.10:8080。</string>
+    <string name="web_app_off_too">用代码连接的应用也会断开。</string>
 </resources>

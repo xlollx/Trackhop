@@ -2179,4 +2179,27 @@
     <string name="web_exact_copies_keep_only">Birebir kopyalar yalnızca kaynaklarında olanı tutar: bunların sonraki çalışması ikisinden birini kaldırabilir: %1$s.</string>
     <string name="web_iphone_alpha">iPhone\'un var mı? Alfa sürümünü dene: ücretsiz, bilgisayardan kurulur. %1$sKılavuz&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s şarkının %1$s tanesine gelmişti: o ana kadar buldukları saklandı, yeniden aranmaz.</string>
+    <string name="web_app_title">Uygulamayı bağla</string>
+    <string name="web_app_desc">Adres ve jeton yazmak yerine telefonundaki Trackhop için bir kod</string>
+    <string name="web_app_what">Android telefondaki Trackhop\'u bu sunucuya bağlar: ikisi her çalma listesinde sırayla çalışır; telefondan bu sunucunun eşitlemelerini çalıştırır, gözden geçirir ve kendininkileri ona devredersin. iPhone uygulaması kendi başına çalışır, bir sunucuya bağlanmaz.</string>
+    <string name="web_app_address">Telefonunun eriştiği haliyle bu sunucunun adresi</string>
+    <string name="web_app_address_hint">Kontrol et: telefon tam olarak buna bağlanır. Ters vekil sunucunun arkasındaysa yoluyla birlikte vekilin adresidir. http:// yalnızca ev ağı veya VPN içindir.</string>
+    <string name="web_app_show">Kodu göster</string>
+    <string name="web_app_scan">Telefonunun kamerasıyla tara ve Trackhop\'ta onayla. Ya da aşağıdaki metni kopyalayıp uygulamaya yapıştır: %1$s.</string>
+    <string name="web_app_too_long">Bu adres bir QR kodu için çok uzun. Aşağıdaki metni kopyalayıp uygulamaya yapıştır: %1$s.</string>
+    <string name="web_app_text">Aynı kodun metni</string>
+    <string name="web_app_until">Bir kez, %1$d dk daha geçerli. İlk kullanan bağlanır: başkalarına gösterme ya da gönderme.</string>
+    <string name="web_app_clear">Bu adres şifreli değil (http). Güvenmediğin bir ağda biri, uygulamanın anahtarı dahil, uygulama ile sunucunun konuştuklarını okuyabilir. https ile okuyamaz.</string>
+    <string name="web_app_connected">%1$s bağlandı. Bu senin telefonun değilse aşağıdan bağlantısını kes.</string>
+    <string name="web_app_twice">Bu kod iki kez kullanıldı, bu yüzden verdiği erişim geri alındı: başka biri görmüş olabilir. Yenisini oluştur ve kimseye gösterme.</string>
+    <string name="web_app_list">Bağlı uygulamalar</string>
+    <string name="web_app_none">Henüz yok.</string>
+    <string name="web_app_when">Bağlandı %1$s · son kullanım %2$s</string>
+    <string name="web_app_confirm">%1$s bağlantısı kesilsin mi? Yeniden bağlayana kadar bu sunucuya erişemez.</string>
+    <string name="web_app_disconnected">%1$s bağlantısı kesildi.</string>
+    <string name="web_app_no_password">Bu sunucunun parolası yok: bu sayfaya ulaşan herkes bir uygulama bağlayabilir ve sonradan parola koysan bile bağlı kalır. Önce SONGPORT_PASSWORD ayarla.</string>
+    <string name="web_app_bad_address">Bu bir sunucu adresi değil. Şöyle yaz: http://192.168.1.10:8080 veya https://trackhop.example.org.</string>
+    <string name="web_app_bad_clear">http:// yalnızca ev ağı veya VPN içindir. İnternetteki bir adres için https:// kullan, yoksa uygulamanın anahtarı şifresiz gider.</string>
+    <string name="web_app_bad_here">localhost bu makinenin kendisidir: telefonun ona böyle ulaşamaz. Ağındaki adresini yaz, örneğin http://192.168.1.10:8080.</string>
+    <string name="web_app_off_too">Kodla bağlanan uygulamaların bağlantısı da kesilir.</string>
 </resources>

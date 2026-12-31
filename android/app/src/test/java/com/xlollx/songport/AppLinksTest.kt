@@ -52,6 +52,16 @@ class AppLinksTest {
         for (d in damaged) assertEquals(d, AppLinks.Link.Damaged, AppLinks.of(d))
     }
 
+    @Test fun aServersCodeIsReadAndADamagedOneSaysSo() {
+        val code = com.xlollx.songport.sync.ServerCode("http://192.168.1.10:8080", "thc_" + "a".repeat(32))
+        val link = code.link()
+        assertEquals(AppLinks.Link.Server(code), AppLinks.of(link))
+        assertEquals(AppLinks.Link.Server(code), AppLinks.of(link.replace("https://trackhop.org/connect", "songport://connect")))
+        for (d in listOf("https://trackhop.org/connect", link.dropLast(3), link.replace("192.168.1.10", "192.0.2.1"), "songport://connect#nonsense", link + "x".repeat(100_000)))
+            assertEquals(d.take(80), AppLinks.Link.DamagedServer, AppLinks.of(d))
+        for (o in listOf("https://trackhop.org.example.com/connect#x", "https://trackhop.org/connected#x", "http://trackhop.org/connect#x", "songport://connected#x")) assertNull(o, AppLinks.of(o))
+    }
+
     @Test fun anInviteMuchLongerThanAnyRealOneIsDamaged() {
         // A real invite is well under 2 KB; these would not even fit the form's saved state.
         assertTrue(link.length < 2048)

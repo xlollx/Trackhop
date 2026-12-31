@@ -142,6 +142,9 @@ class Web(
     /** The AI assistants' sign-in (OAuth.kt); its client key lives at the data volume's root. */
     internal val oauth = OAuth(env, edition == Html.Edition.DESKTOP, sharedRoot ?: env.dataDir)
 
+    /** The apps connected with a code (AppAccess.kt). */
+    internal val apps = AppAccess(env)
+
     /** Who allows an assistant on the consent page: the signed-in person of a shared server, SONGPORT_USER, or "you". */
     internal val signedInName: String get() = account?.name ?: user ?: "you"
 
@@ -199,7 +202,7 @@ class Web(
     fun acceptsApi(header: String?, from: InetAddress?): Boolean = calendarIs(header) || env.may(Permissions.API) && (LocalKey.matches(header, from) || Api.authorized(env, header) ||
         Api.listKeyMatches(env, header) || GroupMailboxes.capabilityOf(header)?.let { GroupMailboxes.knows(env, it) } == true ||
         // An assistant's OAuth token (or code, refresh token, internal key) this person's Trackhop gave: a shared server routes by it.
-        oauth.knows(header))
+        oauth.knows(header) || apps.knowsCode(header) || apps.of(header) != null)
 
     /** A shared server asking whose calendar address it is ("Calendar <token>", never a request's own header). */
     private fun calendarIs(header: String?): Boolean =
@@ -351,6 +354,7 @@ class Web(
             path[0] == "tools" -> tools(r, path.drop(1))
             path == listOf("settings") -> settingsPage(r)
             path == listOf("settings", "reset") && edition == Html.Edition.DESKTOP -> resetPage(r)
+            path == listOf("settings", "app") -> appPage(r)
             path == listOf("settings", "notifications") -> notificationsPage(r)
             path == listOf("notifications") -> notificationHistoryPage(r)
             path == listOf("settings", "schedules") -> schedulesPage(r)

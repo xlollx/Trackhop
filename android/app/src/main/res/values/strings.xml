@@ -5769,4 +5769,14 @@
     <string name="whats_new_26_more_file">A File playlist can be updated from a newer file, and stays in its syncs.</string>
     <string name="whats_new_26_more_off">A sync that is off asks for nothing.</string>
     <string name="note_source_in_part">%1$s gave %2$d of %3$d songs this time. Nothing was removed for the others: they are looked for again at the next sync.</string>
+    <string name="server_code_paste">Code from the server\'s page</string>
+    <string name="server_code_paste_hint">On the server: Settings › Connect the app. Scan its QR code with the phone\'s camera, or paste its text here: it takes the place of the fields below.</string>
+    <string name="server_code_damaged">This is not a whole code of a Trackhop server. Make a new one on the server\'s page.</string>
+    <string name="server_code_ask">Connect to this server?</string>
+    <string name="server_code_what">Go on only if you know this address: it is your own server, or that of someone you trust. It will be told which playlists your syncs write to, and what you hand over to it.</string>
+    <string name="server_code_clear">No encryption (http): on this network others could read what the app and the server say to each other. Fine at home, not on a network you share with strangers.</string>
+    <string name="server_code_replaces">It takes the place of the server you use now: %1$s</string>
+    <string name="server_code_expired">This code is not good any more: it works once, for five minutes. Make a new one on the server\'s page. If you had not used it, someone else may have: look at the connected apps there.</string>
+    <string name="server_code_wait">Too many wrong codes reached this server from here. Wait a little and try again.</string>
+    <string name="server_code_old">At this address there is no Trackhop server that takes codes. Check the address on the server\'s page, and update the server if it is older than 2.6.</string>
 </resources>

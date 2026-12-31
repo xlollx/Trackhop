@@ -301,6 +301,8 @@ class MainActivity : ComponentActivity() {
                     com.xlollx.songport.ui.TourOverlay()
                     // "Support Trackhop" from anywhere: Ko-fi or GitHub Sponsors.
                     com.xlollx.songport.ui.SupportChooserHost()
+                    // A server's code opened from its QR: its address is shown and asked about, after the lock.
+                    com.xlollx.songport.ui.ServerCodeHost { messages.value = it }
                     // A run asked by an intent that is not ours (automation off): one tap, after the lock.
                     val confirm by confirmRequests.collectAsState()
                     confirm?.let { cmd ->
@@ -414,7 +416,9 @@ class MainActivity : ComponentActivity() {
             // A shared playlist's invite, sent to Trackhop from a chat: the join form, not a music link.
             i.getStringExtra(Intent.EXTRA_TEXT)?.let { text ->
                 // Shared playlists are 1.18's (Features): before it, an invite is plain text.
-                if (com.xlollx.songport.Features.v2 && com.xlollx.songport.shared.Invite.parse(text) != null) com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(text)
+                val server = com.xlollx.songport.sync.ServerCode.parse(text)
+                if (com.xlollx.songport.Features.v2 && server != null) com.xlollx.songport.ui.ServerCodeUi.ask.value = server
+                else if (com.xlollx.songport.Features.v2 && com.xlollx.songport.shared.Invite.parse(text) != null) com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(text)
                 else sharedText.value = text
             }
             i.action = null
@@ -424,13 +428,15 @@ class MainActivity : ComponentActivity() {
         if (i?.action == Intent.ACTION_VIEW) {
             val url = i.dataString
             // An invite opened from trackhop.org/join (the verified App Link, or its QR code) or songport://join: the
-            // join form. Trackhop's own addresses are read as that and nothing else (AppLinks): a damaged one
+            // join form. A server's code, from trackhop.org/connect or songport://connect: the question about it. Trackhop's own addresses are read as that and nothing else (AppLinks): a damaged one
             // says so, it is never taken for a music link.
             val own = AppLinks.of(url)
             if (own != null) {
                 // Shared playlists are 1.18's (Features): before it, the invite only opens the app.
                 if (com.xlollx.songport.Features.v2) when (own) {
                     is AppLinks.Link.Join -> com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(own.text)
+                    is AppLinks.Link.Server -> com.xlollx.songport.ui.ServerCodeUi.ask.value = own.code
+                    AppLinks.Link.DamagedServer -> if (!restored) messages.value = getString(R.string.server_code_damaged)
                     AppLinks.Link.Damaged -> if (!restored) messages.value = getString(R.string.shared_link_invalid)
                 }
                 i.action = null

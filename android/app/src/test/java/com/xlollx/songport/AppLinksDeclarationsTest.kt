@@ -48,9 +48,9 @@ class AppLinksDeclarationsTest {
     private val Element.categories get() = children("category").map { it.attr("name") }.toSet()
     private fun Element.data(a: String) = children("data").map { it.attr(a) }.filter { it.isNotEmpty() }.toSet()
 
-    @Test fun oneFilterIsVerifiedAndItIsTheJoinLinkAlone() {
+    @Test fun oneFilterIsVerifiedAndItIsTheJoinAndTheConnectLinkAlone() {
         val verified = filters().filter { (f, _) -> f.attr("autoVerify") == "true" }
-        assertEquals("one filter has autoVerify: https://trackhop.org/join", 1, verified.size)
+        assertEquals("one filter has autoVerify: https://trackhop.org/join and /connect", 1, verified.size)
         val (f, owner) = verified.single()
         assertEquals("MainActivity", owner.attr("name").removePrefix("."))
         assertEquals(setOf("android.intent.action.VIEW"), f.actions)
@@ -58,18 +58,20 @@ class AppLinksDeclarationsTest {
         assertEquals(setOf("https"), f.data("scheme"))
         // www.trackhop.org only redirects to trackhop.org, which a verification does not follow.
         assertEquals(setOf("trackhop.org"), f.data("host"))
-        // The exact path: the invite travels after the "#", the site serves no /join/, and /open (Discover's
+        // The exact paths: the invite and the server's code travel after the "#", the site serves no /join/, and /open (Discover's
         // universal links) is a page for browsers until the app reads those.
-        assertEquals(setOf("/join"), f.data("path"))
+        assertEquals(setOf("/join", "/connect"), f.data("path"))
         for (other in listOf("pathPrefix", "pathPattern", "pathAdvancedPattern", "pathSuffix", "port", "mimeType")) assertEquals(other, emptySet<String>(), f.data(other))
     }
 
     @Test fun whatTheFilterLetsInIsWhatTheAppTakes() {
         val (f, _) = filters().single { (f, _) -> f.attr("autoVerify") == "true" }
         val invite = Invite("0123456789abcdef", "Road trip", Identity.create().id, "Trackhop group").link()
-        val address = f.data("scheme").single() + "://" + f.data("host").single() + f.data("path").single() + "#" + invite.substringAfter('#')
+        val address = f.data("scheme").single() + "://" + f.data("host").single() + "/join#" + invite.substringAfter('#')
         assertEquals(invite, address)
         assertEquals(AppLinks.Link.Join(address), AppLinks.of(address))
+        val code = com.xlollx.songport.sync.ServerCode("https://music.example.org", "thc_" + "a".repeat(32))
+        assertEquals(AppLinks.Link.Server(code), AppLinks.of("https://trackhop.org/connect#" + code.link().substringAfter('#')))
     }
 
     @Test fun theOtherLinksKeepTheirFilters() {
@@ -77,6 +79,7 @@ class AppLinksDeclarationsTest {
         val schemes = all.flatMap { (f, _) -> f.children("data").map { it.attr("scheme") to it.attr("host") } }.toSet()
         assertTrue("songport://callback is the OAuth redirect registered in the users' own keys", "songport" to "callback" in schemes)
         assertTrue("songport://join stays for the join page's button", "songport" to "join" in schemes)
+        assertTrue("songport://connect for the connect page's button", "songport" to "connect" in schemes)
         assertTrue("the Google OAuth scheme stays", all.any { (f, owner) -> owner.attr("name").endsWith("AuthCallbackActivity") && f.data("scheme").any { it.startsWith("\${") } })
         // The music links (the alias the user turns on) are offered next to the services' own apps, never taken: no autoVerify.
         val music = all.single { (_, owner) -> owner.attr("name").endsWith("MusicLinkActivity") }.first

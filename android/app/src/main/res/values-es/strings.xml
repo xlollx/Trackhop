@@ -5761,4 +5761,14 @@
     <string name="whats_new_26_more_file">Una playlist de archivo se puede actualizar con un archivo más reciente, y sigue en sus sincronizaciones.</string>
     <string name="whats_new_26_more_off">Una sincronización desactivada no pide nada.</string>
     <string name="note_source_in_part">%1$s ha dado %2$d de %3$d canciones esta vez. No se ha quitado nada por las demás: se buscan de nuevo en la próxima sincronización.</string>
+    <string name="server_code_paste">Código de la página del servidor</string>
+    <string name="server_code_paste_hint">En el servidor: Ajustes › Conectar la app. Escanea su código QR con la cámara del teléfono o pega aquí su texto: sustituye a los campos de abajo.</string>
+    <string name="server_code_damaged">Esto no es un código completo de un servidor Trackhop. Crea uno nuevo en la página del servidor.</string>
+    <string name="server_code_ask">¿Conectar con este servidor?</string>
+    <string name="server_code_what">Sigue solo si conoces esta dirección: es tu servidor o el de alguien de confianza. Sabrá en qué playlists escriben tus sincronizaciones y lo que le pases.</string>
+    <string name="server_code_clear">Sin cifrado (http): en esta red otros podrían leer lo que se dicen la app y el servidor. Está bien en casa, no en una red compartida con desconocidos.</string>
+    <string name="server_code_replaces">Sustituye al servidor que usas ahora: %1$s</string>
+    <string name="server_code_expired">Este código ya no sirve: funciona una vez, durante cinco minutos. Crea uno nuevo en la página del servidor. Si no lo habías usado tú, puede que lo haya hecho otra persona: mira allí las apps conectadas.</string>
+    <string name="server_code_wait">A este servidor le han llegado desde aquí demasiados códigos erróneos. Espera un poco y vuelve a intentarlo.</string>
+    <string name="server_code_old">En esta dirección no hay un servidor Trackhop que acepte códigos. Revisa la dirección en la página del servidor y actualízalo si es anterior a la 2.6.</string>
 </resources>

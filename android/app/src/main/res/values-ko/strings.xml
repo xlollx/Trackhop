@@ -5584,4 +5584,14 @@
     <string name="whats_new_26_more_file">파일 플레이리스트를 새 파일로 업데이트할 수 있고, 동기화는 그대로 이어져요.</string>
     <string name="whats_new_26_more_off">꺼 둔 동기화는 아무것도 묻지 않아요.</string>
     <string name="note_source_in_part">%1$s에서 이번에 %3$d곡 중 %2$d곡을 받았습니다. 나머지 곡 때문에 삭제된 것은 없으며, 다음 동기화 때 다시 찾습니다.</string>
+    <string name="server_code_paste">서버 페이지의 코드</string>
+    <string name="server_code_paste_hint">서버에서 설정 › 앱 연결을 여세요. 휴대전화 카메라로 QR 코드를 스캔하거나 텍스트를 여기에 붙여 넣으면 아래 칸을 채우지 않아도 됩니다.</string>
+    <string name="server_code_damaged">Trackhop 서버의 완전한 코드가 아닙니다. 서버 페이지에서 새로 만드세요.</string>
+    <string name="server_code_ask">이 서버에 연결할까요?</string>
+    <string name="server_code_what">이 주소를 아는 경우에만 계속하세요. 내 서버이거나 믿을 수 있는 사람의 서버여야 합니다. 동기화가 어느 플레이리스트에 쓰는지, 그리고 넘긴 내용이 이 서버에 전달됩니다.</string>
+    <string name="server_code_clear">암호화 없음(http): 이 네트워크에서는 앱과 서버가 주고받는 내용을 다른 사람이 읽을 수 있습니다. 집에서는 괜찮지만 모르는 사람과 함께 쓰는 네트워크에서는 피하세요.</string>
+    <string name="server_code_replaces">지금 쓰는 서버를 대신합니다: %1$s</string>
+    <string name="server_code_expired">이 코드는 더 이상 쓸 수 없습니다. 5분 동안 한 번만 쓸 수 있습니다. 서버 페이지에서 새로 만드세요. 직접 쓴 적이 없다면 다른 사람이 썼을 수 있으니 연결된 앱을 확인하세요.</string>
+    <string name="server_code_wait">여기에서 이 서버로 잘못된 코드가 너무 많이 전송되었습니다. 잠시 기다렸다가 다시 시도하세요.</string>
+    <string name="server_code_old">이 주소에는 코드를 받는 Trackhop 서버가 없습니다. 서버 페이지에서 주소를 확인하고 2.6보다 오래되었다면 업데이트하세요.</string>
 </resources>

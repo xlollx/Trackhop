@@ -45,6 +45,8 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
     var away by rememberSaveable { mutableStateOf(initial?.away.orEmpty()) }
     // The token stays in this process only, never in saved state.
     var token by remember { mutableStateOf(initial?.token.orEmpty()) }
+    /** What is in the code's field; a key, never in saved state. */
+    var pasted by remember { mutableStateOf("") }
     var testing by remember { mutableStateOf(false) }
     /** The test's answer, as said to the user; null = not tried since the last change. */
     var result by remember { mutableStateOf<String?>(null) }
@@ -56,6 +58,16 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
         intro = stringResource(R.string.help_server_locks_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The code of the server's page in place of the three fields: as soon as it is whole, its address is asked about.
+                OutlinedTextField(
+                    value = pasted, onValueChange = { t ->
+                        pasted = t
+                        com.xlollx.songport.sync.ServerCode.parse(t)?.let { pasted = ""; onDismiss(); ServerCodeUi.ask.value = it }
+                    }, singleLine = true, isError = pasted.isNotBlank(),
+                    label = { Text(stringResource(R.string.server_code_paste)) },
+                    supportingText = { Text(stringResource(if (pasted.isBlank()) R.string.server_code_paste_hint else R.string.server_code_damaged)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 OutlinedTextField(
                     value = address, onValueChange = { address = it; result = null }, singleLine = true,
                     label = { Text(stringResource(R.string.server_locks_address)) }, placeholder = { Text("http://192.168.1.10:8080") },
@@ -99,6 +111,8 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
             MainButton(enabled = complete, onClick = {
                 val c = ServerLocks.Config(address, token.trim(), away.trim().ifEmpty { null })
                 ServerLocks.save(ctx.env, c)
+                // An access that a code gave and is no longer used here ends on its server too.
+                if (initial != null && initial.token != c.token) ServerCodeUi.giveBack(initial)
                 ctx.env.log("server", "coordinating with ${ServerLocks.normalize(address)}" + if (away.isNotBlank()) " (two addresses)" else "")
                 onSaved(ServerLocks.config(ctx.env))
             }) { Text(stringResource(R.string.save)) }
@@ -106,6 +120,7 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
         dismissButton = {
             if (initial != null) QuietButton(onClick = {
                 ServerLocks.clear(ctx.env)
+                ServerCodeUi.giveBack(initial)
                 ctx.env.log("server", "no longer coordinating with a server")
                 onSaved(null)
             }) { Text(stringResource(R.string.remove)) }

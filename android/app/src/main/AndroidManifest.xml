@@ -73,6 +73,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="songport" android:host="join" />
             </intent-filter>
+            <!-- The code that connects the app to the user's own Trackhop server (the QR code on its page): songport://connect, the
+                 button of trackhop.org/connect. The app shows the server's address and asks before anything is sent. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="songport" android:host="connect" />
+            </intent-filter>
             <!-- The same invite as a verified App Link: https://trackhop.org/join#… opens here, with no chooser,
                  once Android has matched this package's signing certificate with the one in
                  trackhop.org/.well-known/assetlinks.json (docs/.well-known in the repo). A filter of its own,
@@ -89,6 +97,8 @@
                 <data android:scheme="https" />
                 <data android:host="trackhop.org" />
                 <data android:path="/join" />
+                <!-- A server's code: in this filter, as the only other page of the site the app reads. -->
+                <data android:path="/connect" />
             </intent-filter>
         </activity>
 

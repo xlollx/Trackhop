@@ -5585,4 +5585,14 @@
     <string name="whats_new_26_more_file">ファイルのプレイリストを新しいファイルで更新できます。同期はそのまま続きます。</string>
     <string name="whats_new_26_more_off">オフにした同期は、何も求めません。</string>
     <string name="note_source_in_part">%1$s が今回渡した曲は %3$d 曲中 %2$d 曲です。残りの曲を理由に削除したものはありません。次の同期でもう一度探します。</string>
+    <string name="server_code_paste">サーバーのページのコード</string>
+    <string name="server_code_paste_hint">サーバーで「設定 › アプリを接続」を開き、QRコードをスマートフォンのカメラで読み取るか、テキストをここに貼り付けます。下の欄の入力は不要になります。</string>
+    <string name="server_code_damaged">Trackhopサーバーの完全なコードではありません。サーバーのページで新しく作ってください。</string>
+    <string name="server_code_ask">このサーバーに接続しますか？</string>
+    <string name="server_code_what">このアドレスに見覚えがある場合だけ進んでください。自分のサーバーか、信頼できる人のサーバーのはずです。同期の書き込み先のプレイリストと、任せた内容がこのサーバーに伝わります。</string>
+    <string name="server_code_clear">暗号化なし（http）: このネットワークでは、アプリとサーバーのやり取りをほかの人に読まれるおそれがあります。家ならかまいませんが、知らない人と共有するネットワークでは避けてください。</string>
+    <string name="server_code_replaces">現在使っているサーバーと置き換わります: %1$s</string>
+    <string name="server_code_expired">このコードはもう使えません。使えるのは一度だけ、5分間です。サーバーのページで新しく作ってください。自分で使った覚えがなければ、ほかの人が使ったかもしれません。接続中のアプリを確認してください。</string>
+    <string name="server_code_wait">ここからこのサーバーに間違ったコードが何度も送られました。少し待ってからやり直してください。</string>
+    <string name="server_code_old">このアドレスには、コードを受け付けるTrackhopサーバーがありません。サーバーのページでアドレスを確認し、2.6より古ければ更新してください。</string>
 </resources>

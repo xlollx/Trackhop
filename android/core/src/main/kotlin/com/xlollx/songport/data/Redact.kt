@@ -243,7 +243,7 @@ object Redact {
         if ("hooks.slack.com" in low) s = slack.replace(s) { m -> m.groupValues[1] + HIDDEN }
         if ("ntfy.sh/" in low) s = ntfyTopic.replace(s) { m -> m.groupValues[1] + HIDDEN }
         if (colon) s = botToken.replace(s, HIDDEN)
-        if ("th_" in low || "thg_" in low || "tk_" in low) s = trackhopKey.replace(s, HIDDEN)
+        if ("th_" in low || "thg_" in low || "thd_" in low || "thc_" in low || "tk_" in low) s = trackhopKey.replace(s, HIDDEN)
         if ("eyj" in low) s = jwt.replace(s, HIDDEN)
         if ("bearer" in low || "basic" in low || "mediabrowser" in low || "token" in low) s = scheme.replace(s) { m ->
             // A quote that closes what came before ("Authorization: \"Bearer x\"") stays.
@@ -289,8 +289,9 @@ object Redact {
     private val ntfyTopic = Regex("""(?i)(\bntfy\.sh/)[\w-]+""")
     private val botToken = Regex("""\b(?:bot)?\d{6,}:[A-Za-z0-9_-]{30,}""")
     // Trackhop's own: the server's API token (th_…) and a shared playlist's mailbox key (thg_…), also in an invite link;
-    // and an ntfy server's access token (tk_…), the sign-in to a protected ntfy server.
-    private val trackhopKey = Regex("""\b(?:thg?|tk)_[A-Za-z0-9_-]{20,}""")
+    // an app's own access to a server (thd_…) and the code that gives it (thc_…, ServerCode); and an ntfy server's
+    // access token (tk_…), the sign-in to a protected ntfy server.
+    private val trackhopKey = Regex("""\b(?:th[gdc]?|tk)_[A-Za-z0-9_-]{20,}""")
 
     /** What follows a scheme's name is a credential: always after "Bearer" or a sign, else only if it is no word or address ("Sleep Token www.sleep-token.com"). */
     private fun credential(name: String, sep: String, value: String): Boolean {

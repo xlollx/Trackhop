@@ -2179,4 +2179,27 @@
     <string name="web_exact_copies_keep_only">Les copies exactes ne gardent que ce que contient leur source : la prochaine synchro de celles-ci peut retirer l’un des deux : %1$s.</string>
     <string name="web_iphone_alpha">Tu as un iPhone ? Essaie l\'alpha : gratuite, elle s\'installe depuis un ordinateur. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">Elle en était au morceau %1$s sur %2$s : ce qu\'elle avait trouvé est gardé et ne sera pas recherché à nouveau.</string>
+    <string name="web_app_title">Connecter l\'application</string>
+    <string name="web_app_desc">Un code pour Trackhop sur ton téléphone, au lieu d\'une adresse et d\'un jeton à saisir</string>
+    <string name="web_app_what">Relie Trackhop sur un téléphone Android à ce serveur : les deux passent chacun leur tour sur chaque playlist, et depuis le téléphone tu lances les synchros de ce serveur, tu les vérifies et tu lui confies les tiennes. L\'application iPhone fonctionne seule et ne se connecte pas à un serveur.</string>
+    <string name="web_app_address">Adresse de ce serveur, telle que ton téléphone le joint</string>
+    <string name="web_app_address_hint">Vérifie-la : le téléphone se connecte exactement à elle. Derrière un proxy inverse, c\'est l\'adresse du proxy, avec son chemin. http:// est réservé à ton réseau domestique ou à un VPN.</string>
+    <string name="web_app_show">Afficher le code</string>
+    <string name="web_app_scan">Scanne-le avec l\'appareil photo du téléphone et confirme dans Trackhop. Ou copie le texte ci-dessous et colle-le dans l\'application : %1$s.</string>
+    <string name="web_app_too_long">Cette adresse est trop longue pour un code QR. Copie le texte ci-dessous et colle-le dans l\'application : %1$s.</string>
+    <string name="web_app_text">Le même code en texte</string>
+    <string name="web_app_until">Il sert une seule fois, encore %1$d min. Le premier qui l\'utilise est connecté : ne le montre pas et ne l\'envoie à personne.</string>
+    <string name="web_app_clear">Cette adresse n\'est pas chiffrée (http). Sur un réseau dont tu n\'es pas sûr, quelqu\'un pourrait lire ce que l\'application et le serveur se disent, clé de l\'application comprise. Avec https, non.</string>
+    <string name="web_app_connected">%1$s est connecté. Si ce n\'est pas ton téléphone, déconnecte-le ci-dessous.</string>
+    <string name="web_app_twice">Ce code a été utilisé deux fois, l\'accès qu\'il avait donné a donc été retiré : quelqu\'un d\'autre l\'a peut-être vu. Crée-en un nouveau, à l\'abri des regards.</string>
+    <string name="web_app_list">Applications connectées</string>
+    <string name="web_app_none">Aucune pour l\'instant.</string>
+    <string name="web_app_when">Connectée %1$s · dernière utilisation %2$s</string>
+    <string name="web_app_confirm">Déconnecter %1$s ? Il ne pourra plus joindre ce serveur tant que tu ne le reconnectes pas.</string>
+    <string name="web_app_disconnected">%1$s est déconnecté.</string>
+    <string name="web_app_no_password">Ce serveur n\'a pas de mot de passe : toute personne qui atteint cette page peut connecter une application, et elle reste connectée même si tu en mets un ensuite. Définis d\'abord SONGPORT_PASSWORD.</string>
+    <string name="web_app_bad_address">Ce n\'est pas l\'adresse d\'un serveur. Écris-la ainsi : http://192.168.1.10:8080 ou https://trackhop.example.org.</string>
+    <string name="web_app_bad_clear">http:// est réservé à un réseau domestique ou à un VPN. Pour une adresse sur internet, utilise https://, sinon la clé de l\'application circulerait en clair.</string>
+    <string name="web_app_bad_here">localhost, c\'est cette machine elle-même : ton téléphone ne peut pas la joindre ainsi. Écris son adresse sur ton réseau, par exemple http://192.168.1.10:8080.</string>
+    <string name="web_app_off_too">Les applications connectées avec un code sont déconnectées aussi.</string>
 </resources>

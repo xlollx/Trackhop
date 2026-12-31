@@ -2179,4 +2179,27 @@
     <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
     <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
+    <string name="web_app_title">アプリを接続</string>
+    <string name="web_app_desc">アドレスとトークンを入力する代わりに、スマートフォンのTrackhopで使うコード</string>
+    <string name="web_app_what">AndroidスマートフォンのTrackhopをこのサーバーにつなぎます。プレイリストごとに交代で作業し、スマートフォンからこのサーバーの同期を実行、確認し、自分の同期を任せられます。iPhoneアプリは単独で動き、サーバーには接続しません。</string>
+    <string name="web_app_address">スマートフォンから見たこのサーバーのアドレス</string>
+    <string name="web_app_address_hint">確認してください。スマートフォンはこのアドレスに接続します。リバースプロキシの後ろにある場合は、パスも含めたプロキシのアドレスです。http:// は家のネットワークかVPNでだけ使えます。</string>
+    <string name="web_app_show">コードを表示</string>
+    <string name="web_app_scan">スマートフォンのカメラで読み取り、Trackhopで確認してください。または下のテキストをコピーしてアプリに貼り付けます: %1$s。</string>
+    <string name="web_app_too_long">このアドレスは長すぎてQRコードにできません。下のテキストをコピーしてアプリに貼り付けてください: %1$s。</string>
+    <string name="web_app_text">同じコードのテキスト</string>
+    <string name="web_app_until">使えるのは一度だけ、あと%1$d分です。最初に使った人が接続されるので、ほかの人に見せたり送ったりしないでください。</string>
+    <string name="web_app_clear">このアドレスは暗号化されていません（http）。信頼できないネットワークでは、アプリの鍵も含めて、アプリとサーバーのやり取りを読まれるおそれがあります。httpsなら読まれません。</string>
+    <string name="web_app_connected">%1$sが接続されました。自分のスマートフォンでなければ、下で接続を解除してください。</string>
+    <string name="web_app_twice">このコードは二度使われたため、与えたアクセスを取り消しました。ほかの人に見られた可能性があります。見られない場所で新しいコードを作ってください。</string>
+    <string name="web_app_list">接続中のアプリ</string>
+    <string name="web_app_none">まだありません。</string>
+    <string name="web_app_when">接続 %1$s · 最終使用 %2$s</string>
+    <string name="web_app_confirm">%1$sの接続を解除しますか？もう一度つなぐまで、このサーバーは使えません。</string>
+    <string name="web_app_disconnected">%1$sの接続を解除しました。</string>
+    <string name="web_app_no_password">このサーバーにはパスワードがありません。このページを開ける人は誰でもアプリを接続でき、あとでパスワードを設定しても接続は残ります。先にSONGPORT_PASSWORDを設定してください。</string>
+    <string name="web_app_bad_address">サーバーのアドレスではありません。http://192.168.1.10:8080 や https://trackhop.example.org のように入力してください。</string>
+    <string name="web_app_bad_clear">http:// は家のネットワークかVPNでだけ使えます。インターネット上のアドレスには https:// を使ってください。そうしないとアプリの鍵が暗号化されずに送られます。</string>
+    <string name="web_app_bad_here">localhost はこのマシン自身のことで、スマートフォンからは届きません。http://192.168.1.10:8080 のように、ネットワーク上のアドレスを入力してください。</string>
+    <string name="web_app_off_too">コードで接続したアプリも解除されます。</string>
 </resources>

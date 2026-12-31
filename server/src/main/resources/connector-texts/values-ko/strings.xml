@@ -2179,4 +2179,27 @@
     <string name="web_exact_copies_keep_only">정확한 사본은 원본에 있는 곡만 유지합니다. 다음 동기화는 다음 실행 때 둘 중 하나를 뺄 수 있습니다: %1$s.</string>
     <string name="web_iphone_alpha">iPhone을 쓰시나요? 알파 버전을 써 보세요. 무료이며 컴퓨터에서 설치합니다. %1$s안내&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s곡 중 %1$s곡까지 진행했습니다. 그때까지 찾은 것은 남아 있어 다시 검색하지 않습니다.</string>
+    <string name="web_app_title">앱 연결</string>
+    <string name="web_app_desc">주소와 토큰을 입력하는 대신 휴대전화의 Trackhop에서 쓰는 코드</string>
+    <string name="web_app_what">Android 휴대전화의 Trackhop을 이 서버에 연결합니다. 둘이 플레이리스트마다 차례를 지키고, 휴대전화에서 이 서버의 동기화를 실행하고 검토하고 내 동기화를 넘길 수 있습니다. iPhone 앱은 혼자 작동하며 서버에 연결하지 않습니다.</string>
+    <string name="web_app_address">휴대전화에서 접속하는 이 서버의 주소</string>
+    <string name="web_app_address_hint">확인하세요. 휴대전화는 정확히 이 주소로 연결합니다. 리버스 프록시 뒤에 있다면 경로를 포함한 프록시 주소입니다. http://는 집 네트워크나 VPN에서만 쓸 수 있습니다.</string>
+    <string name="web_app_show">코드 표시</string>
+    <string name="web_app_scan">휴대전화 카메라로 스캔하고 Trackhop에서 확인하세요. 또는 아래 텍스트를 복사해 앱에 붙여 넣으세요: %1$s.</string>
+    <string name="web_app_too_long">주소가 너무 길어 QR 코드로 만들 수 없습니다. 아래 텍스트를 복사해 앱에 붙여 넣으세요: %1$s.</string>
+    <string name="web_app_text">같은 코드(텍스트)</string>
+    <string name="web_app_until">한 번만, 앞으로 %1$d분 동안 쓸 수 있습니다. 먼저 쓰는 사람이 연결되니 다른 사람에게 보여 주거나 보내지 마세요.</string>
+    <string name="web_app_clear">이 주소는 암호화되지 않습니다(http). 믿을 수 없는 네트워크에서는 앱의 키를 포함해 앱과 서버가 주고받는 내용을 누군가 읽을 수 있습니다. https라면 읽을 수 없습니다.</string>
+    <string name="web_app_connected">%1$s이(가) 연결되었습니다. 내 휴대전화가 아니라면 아래에서 연결을 해제하세요.</string>
+    <string name="web_app_twice">이 코드가 두 번 사용되어 부여한 접근 권한을 회수했습니다. 다른 사람이 봤을 수 있습니다. 남이 보지 않는 곳에서 새 코드를 만드세요.</string>
+    <string name="web_app_list">연결된 앱</string>
+    <string name="web_app_none">아직 없습니다.</string>
+    <string name="web_app_when">연결 %1$s · 마지막 사용 %2$s</string>
+    <string name="web_app_confirm">%1$s의 연결을 해제할까요? 다시 연결할 때까지 이 서버를 쓸 수 없습니다.</string>
+    <string name="web_app_disconnected">%1$s의 연결을 해제했습니다.</string>
+    <string name="web_app_no_password">이 서버에는 비밀번호가 없습니다. 이 페이지에 접속하는 누구나 앱을 연결할 수 있고, 나중에 비밀번호를 설정해도 연결은 유지됩니다. 먼저 SONGPORT_PASSWORD를 설정하세요.</string>
+    <string name="web_app_bad_address">서버 주소가 아닙니다. http://192.168.1.10:8080 또는 https://trackhop.example.org 처럼 입력하세요.</string>
+    <string name="web_app_bad_clear">http://는 집 네트워크나 VPN에서만 쓸 수 있습니다. 인터넷 주소에는 https://를 쓰세요. 그러지 않으면 앱의 키가 암호화되지 않은 채 전송됩니다.</string>
+    <string name="web_app_bad_here">localhost는 이 기기 자신이라 휴대전화에서 접속할 수 없습니다. http://192.168.1.10:8080 처럼 네트워크에서의 주소를 입력하세요.</string>
+    <string name="web_app_off_too">코드로 연결한 앱도 연결이 해제됩니다.</string>
 </resources>
