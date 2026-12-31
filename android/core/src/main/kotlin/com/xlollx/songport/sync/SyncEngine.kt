@@ -1567,7 +1567,7 @@ class SyncEngine(
             listed = { it in dstById || it in dstSkipped || it in dstUnseen || unlistedPresent(it) },
             linked = { s, id -> !addedSince(s) && linkedFromSrc[s.id]?.contains(id) == true }, told = pair?.partsTold.orEmpty(), put = { put(it) }, blocks = { block.blocks(it) },
             // A page that did not come is no track taken off: said once a run sees all the playlist counts.
-            whole = listedShort == null && interrupted == null && dstDeclared <= dstTracks.size + dstSkipped.size + dstFiles.size)
+            whole = listedShort == null && interrupted == null && dstDeclared <= dstTracks.size + dstSkipped.size + dstFiles.size, out = takenOut, leftOut = leftOut)
         placeParts(job, parts, partsRun, partsWaiting, dst, blockedFound, unmatched, uncertain, liveSuspects, notes)
         // The list of a multi sync keeps no place on the album: told for the syncs that read the list after this one.
         if (toHub) com.xlollx.songport.shared.SharedGroups.tellPlaces(env, targetId, srcTracks.mapNotNull { s ->
@@ -2246,7 +2246,7 @@ class SyncEngine(
         val own = byThemselves(job, parts, run, dst, unmatched, notes)
         val before = unmatched.toList()
         if (!parts.none) placeKnown(job, parts, run, waiting + own, dst, blocked, unmatched, uncertain, asked, notes)
-        noteOffers(job, dst, before, run.matched + run.presentLinks.values + run.addingLinks.values)
+        noteOffers(job, dst, before, run.matched + run.presentLinks.values + run.addingLinks.values, run.out)
     }
 
     /**
@@ -2262,7 +2262,7 @@ class SyncEngine(
         for (s in unmatched.filter { it.kind.isEmpty() }.distinctBy { it.id }) {
             val split = splitSongs[versionKey(dst, s)]?.takeIf { PartsOffers.byItself(store.data.settings, dst.id, it) } ?: continue
             val key = FileStore.cacheKey(job.source.provider, s.id, side(dst.id, job))
-            if (store.data.partsOffers[key]?.refused == true || store.hasDecision(job.source.provider, s.id, side(dst.id, job)) || split.tracks.any { it.id in held || run.blocks(it) }) continue
+            if (store.data.partsOffers[key]?.refused == true || store.hasDecision(job.source.provider, s.id, side(dst.id, job)) || split.tracks.any { it.id in held || run.blocks(it) || run.out?.invoke(it) == true }) continue
             held += split.tracks.map { it.id }
             val tracks = split.tracks.map(SongPart::of)
             parts.byItself(s, tracks, now)
@@ -3384,7 +3384,7 @@ class SyncEngine(
      * After a search: which of the songs not found are several tracks there, or together one of its songs, kept for the review
      * ([PartsOffers]). Nothing is added by itself; the log says which had every proof. [held]: the target's songs that other songs of this run are.
      */
-    private fun noteOffers(job: SyncJob, dst: MusicProvider, unmatched: List<Track>, held: Set<String>) {
+    private fun noteOffers(job: SyncJob, dst: MusicProvider, unmatched: List<Track>, held: Set<String>, takenOut: ((Track) -> Boolean)?) {
         if (!SongParts.offered(job) || splitSongs.isEmpty() && joinedSongs.isEmpty()) return
         val srcId = job.source.provider
         val open = unmatched.filter { it.kind.isEmpty() }.distinctBy { it.id }
@@ -3392,14 +3392,14 @@ class SyncEngine(
         val out = LinkedHashMap<String, PartsOffer?>()
         fun offer(one: Track, split: SplitSong.Split) = PartsOffer(SongPart.of(one), split.tracks.map(SongPart::of), if (split.numbered) split.tracks.map { it.trackNo } else emptyList(), now)
         for (s in open) splitSongs[versionKey(dst, s)]?.let { split ->
-            val free = split.tracks.isNotEmpty() && split.tracks.none { it.id in held }
+            val free = split.tracks.isNotEmpty() && split.tracks.none { it.id in held || takenOut?.invoke(it) == true }
             out[FileStore.cacheKey(srcId, s.id, side(dst.id, job))] = if (free) offer(s, split) else null
             if (free) env.log("engine", "${job.name}: \"$s\" is ${split.tracks.size} tracks on ${dst.displayName} (${split.tracks.joinToString(", ") { it.title }}): offered in the review" +
                 if (split.numbered && Wanted.isServer(dst.id)) ", every proof holds: it could have been added by itself" else "")
         }
         val back = FileStore.matchTarget(srcId, job.source.playlistId)
         for (w in open.flatMap { joinedSongs[versionKey(dst, it)].orEmpty() }.distinctBy { it.id }) {
-            val split = SplitSong.of(w, open)?.takeIf { l -> w.id !in held && l.tracks.none { w.id in store.notTheSong(srcId, it.id, dst.id) } }
+            val split = SplitSong.of(w, open)?.takeIf { l -> w.id !in held && takenOut?.invoke(w) != true && l.tracks.none { w.id in store.notTheSong(srcId, it.id, dst.id) } }
             out[FileStore.cacheKey(dst.id, w.id, back)] = split?.let { offer(w, it) }
             if (split != null) env.log("engine", "${job.name}: ${split.tracks.joinToString(", ") { "\"$it\"" }} are one song on ${dst.displayName} (${w.title}): offered in the review")
         }
