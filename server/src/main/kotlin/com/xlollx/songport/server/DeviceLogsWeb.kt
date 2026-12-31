@@ -108,23 +108,27 @@ internal fun Web.deviceLogsPage(r: Web.Req) {
         val text = e?.file?.readText()
         if (text != null) {
             if (r.query["download"] != null) return attachment(r, "trackhop-log-${viewing.id}-${at}.txt", text, "text/plain; charset=utf-8")
-            body.append("""<div class="card"><h3>${h(viewing.name)} · ${stamp(at)}</h3><p class="muted">${h(e.trigger.replace('-', ' '))} · ${kb(e.size)} · <a href="$self?device=${q(viewing.id)}&amp;at=$at&amp;download=1">${th("bell_update_download")}</a> · <a href="$self">${th("nav_back")}</a></p><pre style="white-space:pre-wrap;overflow-x:auto">${h(text)}</pre></div>""")
-            return send(r.ex, 200, page(title, body.toString()))
+            body.append(ToolLook.head("${viewing.name} · ${stamp(at)}", "${e.trigger.replace('-', ' ')} · ${kb(e.size)}", """<a class="button secondary" href="$self?device=${q(viewing.id)}&amp;at=$at&amp;download=1">${th("bell_update_download")}</a>"""))
+            body.append("""<div class="card"><pre style="margin:0;white-space:pre-wrap;overflow-x:auto;overflow-wrap:anywhere">${h(text)}</pre></div>""")
+            return send(r.ex, 200, page(title, ToolLook.look(body.toString()), back = self))
         }
     }
-    body.append("""<div class="card"><p class="muted">${th("web_the_logs_your_trackhop_app_sent_2", DeviceLogs.KEEP_PER_DEVICE)}</p>""")
-    body.append("""<form method="post" action="$self" class="row"><input type="hidden" name="action" value="retention"><label>${th("web_keep_for")} <input type="number" name="days" min="1" max="${DeviceLogs.MAX_DAYS}" value="${DeviceLogs.days(env)}" style="width:5em"> ${th("web_days")}</label> <button class="secondary">${th("web_lidarr_save")}</button></form></div>""")
     val devices = DeviceLogs.devices(env)
-    if (devices.isEmpty()) body.append("""<div class="card"><p>${th("web_no_device_has_sent_its_log")}</p></div>""")
+    if (devices.isEmpty()) body.append(ToolLook.none("history", tx("web_no_device_has_sent_its_log")))
     for (d in devices) {
-        body.append("""<div class="card"><h3>${h(d.name)} <span class="muted">${h(d.id)}</span></h3>""")
-        body.append("""<p class="muted">${th("web_last", stamp(d.last))} · ${thp("web_logs", d.entries.size, d.entries.size)} · ${kb(d.bytes)}</p>""")
-        body.append("<ul>")
+        val all = Html.postButton(self, tx("web_delete_all_of_this_devices_logs"), "bad", fields = mapOf("action" to "delete", "device" to d.id))
+        body.append(ToolLook.head(d.name, "${tx("web_last", stamp(d.last))} · ${tp("web_logs", d.entries.size, d.entries.size)} · ${kb(d.bytes)} · ${d.id}",
+            """<details class="mo"><summary aria-label="${th("more_actions")}: ${h(d.name)}">${PhoneLook.icon("more")}</summary><div class="menu"><b class="t">${h(d.name)}</b>$all</div></details>"""))
+        body.append("""<div class="card wt-l">""")
         d.entries.forEach { e ->
-            body.append("""<li><a href="$self?device=${q(d.id)}&amp;at=${e.at}">${stamp(e.at)}</a> <span class="muted">${h(e.trigger.replace('-', ' '))} · ${kb(e.size)}</span> · <a href="$self?device=${q(d.id)}&amp;at=${e.at}&amp;download=1" download>${th("bell_update_download")}</a></li>""")
+            val at1 = "$self?device=${q(d.id)}&amp;at=${e.at}"
+            body.append("""<div class="wt-r"><a class="wt-c" href="$at1"><span><b>${stamp(e.at)}</b><small>${h(e.trigger.replace('-', ' '))} · ${kb(e.size)}</small></span></a><a class="wt-dl" href="$at1&amp;download=1" download aria-label="${th("bell_update_download")}: ${stamp(e.at)}">${ToolLook.DOWNLOAD}</a></div>""")
         }
-        body.append("</ul>")
-        body.append("""<form method="post" action="$self" class="row"><input type="hidden" name="device" value="${h(d.id)}"><input type="text" name="name" value="${h(d.name)}" aria-label="${th("editor_name")}" maxlength="60"> <button class="secondary" name="action" value="rename">${th("manage_rename")}</button> <button class="secondary" name="action" value="delete">${th("web_delete_all_of_this_devices_logs")}</button></form></div>""")
+        body.append("""<details><summary class="wt-s wt-e"><span><b>${th("manage_rename")}</b></span></summary><form method="post" action="$self" class="wt-in"><input type="hidden" name="device" value="${h(d.id)}"><input type="text" name="name" value="${h(d.name)}" aria-label="${th("editor_name")}" maxlength="60"><p class="wt-do"><button class="secondary" name="action" value="rename">${th("manage_rename")}</button></p></form></details></div>""")
     }
-    send(r.ex, 200, page(title, body.toString()))
+    body.append("""<div class="wt-gap"></div>""")
+    body.append(ToolLook.fold("keep", "schedule", tx("web_keep_for"), "${DeviceLogs.days(env)} ${tx("web_days")}",
+        """<form method="post" action="$self" class="card wt-form"><input type="hidden" name="action" value="retention"><label for="days">${th("web_keep_for")} (${th("web_days")})</label><input type="number" id="days" name="days" min="1" max="${DeviceLogs.MAX_DAYS}" value="${DeviceLogs.days(env)}"><p class="wt-do"><button class="secondary">${th("web_lidarr_save")}</button></p></form>"""))
+    body.append(ToolLook.about(th("web_the_logs_your_trackhop_app_sent_2", DeviceLogs.KEEP_PER_DEVICE)))
+    send(r.ex, 200, page(title, ToolLook.look(body.toString())))
 }
