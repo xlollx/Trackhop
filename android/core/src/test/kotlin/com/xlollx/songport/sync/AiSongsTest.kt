@@ -256,6 +256,15 @@ class AiSongsTest {
         assertEquals(fix, LibraryTools.lastUnplayableFix(env, s, "A"))
     }
 
+    @Test fun aSongTakenOutHereIsNotOneThatStoppedPlaying() {
+        val s = service(); s.look()
+        s.out(mapOf("A" to setOf("ai1")))
+        assertEquals("nothing to ask about later", emptyList<PlaysAgain.Song>(), PlaysAgain.songs(env))
+        assertNull("nor for a sync to hold back", PlaysAgain.takenOut(env, s.id, "A"))
+        s.undo()
+        assertEquals(emptyList<PlaysAgain.Song>(), PlaysAgain.songs(env))
+    }
+
     @Test fun movedToANewPlaylistAndBack() {
         val s = service(); s.look()
         val r = s.out(mapOf("A" to setOf("ai1"), "B" to setOf("ai1", "ai2")), AiSongs.Target.New("To hear again"))

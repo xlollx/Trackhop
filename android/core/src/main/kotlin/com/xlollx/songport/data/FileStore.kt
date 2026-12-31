@@ -114,6 +114,8 @@ data class Settings(
     val unplayableCheck: Boolean = false,
     /** Once a day, say what came and went in the playlists kept an eye on (sync/PlaylistNotices). */
     val watchNotices: Boolean = true,
+    /** Look, now and then, whether a song that did not play and that the person kept or took out plays again, and ask (sync/PlaysAgain). */
+    val playsAgain: Boolean = true,
     /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
     val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
     /** The folders of playlists kept in sync (sync/FolderSyncs): a playlist added to one gets its sync too. */

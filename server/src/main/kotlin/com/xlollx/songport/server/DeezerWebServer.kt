@@ -38,6 +38,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     override val brandColor = 0xFFA238FF
     override val noteName = "provider_note_deezer_bridge"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     /** Another account: its own cookies, kv file and caches (see [ServerWebHost]). */

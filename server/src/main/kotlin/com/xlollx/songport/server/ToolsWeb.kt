@@ -307,7 +307,7 @@ private fun Web.unplayableTool(r: Web.Req) {
                 // Fine as they are: nothing changes on the service, so nothing to confirm.
                 val fine = entries.map { it.first }.filter { r.form["e_${it.key}"] == "fine" }
                 if (fine.isNotEmpty()) {
-                    fine.forEach { LibraryTools.leaveUnplayable(env, service, playlist.id, it) }
+                    fine.forEach { e -> LibraryTools.leaveUnplayable(env, service, playlist.id, e, playlist.name, entries.first { it.first === e }.second) }
                     f.take(playlist.id, fine)
                 }
                 val replace = entries.filter { (e, p) -> p != null && r.form["e_${e.key}"] == "replace" }.map { (e, p) -> e to p!! }
@@ -323,7 +323,7 @@ private fun Web.unplayableTool(r: Web.Req) {
                 val asked = replace.map { it.first } + remove
                 if (!f.take(playlist.id, asked)) return redirect(r.ex, already)
                 return unplayableWork(r, back, Progress(Progress.Step.ADDING, 0, asked.size), undoing = false) { onProgress ->
-                    val res = try { LibraryTools.applyUnplayable(env, service, playlist, replace, remove, onProgress = onProgress) } catch (e: Exception) {
+                    val res = try { LibraryTools.applyUnplayable(env, service, playlist, replace, remove, offered = entries.mapNotNull { (e, p) -> p?.let { e.track.id to it.id } }.toMap(), onProgress = onProgress) } catch (e: Exception) {
                         f.putBack(playlist.id, entries.filter { (e, _) -> e in asked })
                         if (e is kotlinx.coroutines.CancellationException) throw e
                         return@unplayableWork UnplayableSaid(err = e.message ?: tx("web_error"))

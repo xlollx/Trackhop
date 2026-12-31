@@ -40,6 +40,32 @@ versions: the files of the time machine are as they were, and a Trackhop without
 - *It's fine like this*: this pair is not brought up again; another change is. "Remove from this list" says it of the
   whole card.
 
+## A song that plays again (`sync/PlaysAgain`)
+
+The songs that did not play and that the person kept (`LibraryTools.leaveUnplayable`, `SongSwaps.acceptGone`) or took out
+(`applyUnplayable` with remove) are in `plays-again.json`: 500 at most, 365 days, in the backup too. A replaced one is not.
+
+- **The look** goes with the weekly one, and by itself where that is off (`Settings.playsAgain`, on from the start): each song once
+  a week at most, 50 of a service in one look (the ones not looked at for longest first), 1.5 s between two requests, and a
+  "too many requests" ends it for that service until the next week.
+- **What counts as playing**: `MusicProvider.offers` by id (`PLAYABLE` only; `UNKNOWN` is not a yes), else `offer` or `track`. When its id
+  does not play, one search, and only a version a sync would take alone and the service says it plays. An id the service
+  called playable while its own playlist said it was not proves nothing until it has said no once.
+- **The question** is in the news (`Kind.AGAIN`), with Yes and No on Android's notification. A no holds until "Ask me again".
+- **The yes** reads the playlist and the song again under the tools' lock, writes through `LibraryTools.applyHeld`, so it has its undo, and
+  takes the songs out of what the time machine notes as removed.
+- **The syncs** never add a song taken out that way (`takenOut` in `SyncEngine.plan`), nor the same recording under another id while the
+  look is on: `note_taken_out` counts them. In a two-way sync it leaves the other side as any song taken out by hand.
+
+| Service | Requests |
+|---|---|
+| TIDAL | one for 20 songs |
+| Apple Music | one for 100 songs, catalogue and library apart |
+| YouTube (own key) | 1 unit for 50 songs; 10 searches a look |
+| Spotify (API) | one a song |
+| Deezer | one a song |
+| the others | one search a song |
+
 ## What the look costs (`sync/PlaylistCheck`)
 
 A playlist read in the last 6 days by anybody is not read; one at a time, 1.5 s between two; 10,000 songs a

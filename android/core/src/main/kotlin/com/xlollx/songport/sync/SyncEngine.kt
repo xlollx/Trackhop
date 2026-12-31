@@ -1115,6 +1115,9 @@ class SyncEngine(
         // Source tracks the blocklist keeps off the target: found so in the source, or once matched (the target's names).
         val blockedSource = LinkedHashSet<String>()
         val blockedFound = LinkedHashSet<String>()
+        // Source tracks whose song the person took out of the target as it did not play: back there only by a yes of theirs (see PlaysAgain).
+        val takenOut = PlaysAgain.takenOut(env, dst.id, targetId)
+        val leftOut = LinkedHashMap<String, String>()
         // Not on the target and ignored for its service before the target joined the multi sync: neither searched nor asked about.
         val keptOut = HashSet<String>()
         // "Only clean" / "Only explicit": source tracks the target has only in the other version.
@@ -1471,6 +1474,7 @@ class SyncEngine(
                     blockedFound += s.id
                     return
                 }
+                if (present == null && takenOut?.invoke(found) == true) { leftOut[s.id] = found.id; return }
                 // Same account, or a match of before: the version it is decides, unless the user chose it.
                 if (present == null && Matcher.otherVersion(found, job.policy) && !chosen(s)) { noVersion[s.id] = s; return }
                 if (contest && !claim(s, target)) return
@@ -1561,7 +1565,7 @@ class SyncEngine(
         // The list of a multi sync keeps no place on the album: told for the syncs that read the list after this one.
         if (toHub) com.xlollx.songport.shared.SharedGroups.tellPlaces(env, targetId, srcTracks.mapNotNull { s ->
             (presentLinks[s.id]?.let { dstById[it] } ?: addingLinks[s.id]?.let { toAdd[it] })?.let { s to it }
-        })
+        }, src.likeDates(env, srcPlaylistId, srcTracks))
         // #94: two songs of the source that end as one song of the target leave it one shorter than the
         // source ("42 of 50"): said, not left to be found out. (Different songs never share one, see above.)
         val shared = (presentLinks.toList() + addingLinks.toList()).filterNot { parts.shares(it.second) }.let { l -> l.size - l.mapTo(HashSet()) { it.second }.size }
@@ -1576,6 +1580,10 @@ class SyncEngine(
             ?: str("note_search_interrupted", searched, toSearch.size, interrupted)
         val blocked = blockedSource.size + (blockedFound - blockedSource).size
         notes += filterNotes(job, dst, blocked, noVersion.values)
+        if (leftOut.isNotEmpty()) {
+            notes += str("note_taken_out", leftOut.size)
+            env.log("engine", "${job.name}: ${leftOut.size} ${tracksWord(leftOut.size)} taken out of the target as they did not play, not added again: ${leftOut.values.take(10).joinToString(", ")}")
+        }
         if (unlistedAfterAdd.isNotEmpty()) {
             // Remembered as the tracks the service refuses as duplicates are: for a month, then tried
             // once more, so one the user removed on the target in the meantime comes back.
@@ -3697,7 +3705,8 @@ class SyncEngine(
             var blockWaits = 0
             // I "brani preferiti" mostrano per primo l'ultimo aggiunto: si aggiunge dall'ultimo al primo,
             // cosi' l'ordine dell'origine (il piu' recente in cima) si ritrova uguale nella destinazione.
-            val additions = if (MusicProvider.isLibrary(targetId)) toAdd.asReversed() else toAdd
+            // Likes by the day they were liked: see LikeOrder.
+            val additions = LikeOrder.additions(env, job, src, dst, targetId, toAdd, sources, plan.sourceOrder)
             // Keeping the order, a service that orders by the second of saving (Spotify's liked songs)
             // saves one track at a time; without it, in batches at full speed (MusicProvider.addsInOrder).
             kotlinx.coroutines.withContext(if (job.keepOrder) MusicProvider.OrderedAdds else kotlin.coroutines.EmptyCoroutineContext) {

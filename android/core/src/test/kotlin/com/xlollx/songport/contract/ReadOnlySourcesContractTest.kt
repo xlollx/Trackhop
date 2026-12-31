@@ -555,7 +555,9 @@ class ListenBrainzContractTest : ContractTest() {
             "track_metadata":{"artist_name":"Artist $i","release_name":"R","track_name":"Song $i","additional_info":{"duration_ms":1000}}}"""
         json("""{"count":100,"feedback":[${(0 until 100).joinToString(",") { fb(it) }}],"offset":0,"total_count":101}""")
         json("""{"count":1,"feedback":[${fb(100)},{"created":1,"recording_mbid":"x","score":1,"track_metadata":null}],"offset":100,"total_count":101}""")
-        assertEquals(101, lb.tracks(env, MusicProvider.LIKED_ID).size)
+        val loved = lb.tracks(env, MusicProvider.LIKED_ID)
+        assertEquals(101, loved.size)
+        assertEquals("the day of the love", setOf(1_700_000_000_000), loved.mapTo(HashSet()) { it.addedAt })
         val r = next()
         assertCall(r, "GET", host, "/1/feedback/user/rj%20%C3%BC/get-feedback")
         assertEquals("1", r.query("score")); assertEquals("true", r.query("metadata"))

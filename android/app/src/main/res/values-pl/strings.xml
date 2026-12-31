@@ -5800,7 +5800,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Nowości o twoich playlistach</string>
     <string name="notices_row">Co doszło, zniknęło lub zostało podmienione bez ciebie</string>
-    <string name="notices_about">Najwyżej jedno powiadomienie dziennie o wszystkim, co tu jest. Wpis zostaje przez %1$d dni.</string>
+    <string name="notices_about">O tym, co tu jest, dowiesz się najwyżej raz dziennie. Wpis zostaje przez %1$d dni.</string>
     <string name="notices_none">Nic nowego. Gdy na playliście coś zmieni się bez ciebie, znajdziesz to tutaj.</string>
     <string name="notices_kind_watched">Playlisty, na które masz oko</string>
     <string name="notices_kind_swapped">Utwory podmienione przez serwis</string>
@@ -5810,7 +5810,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">i jeszcze %1$d</string>
     <string name="notices_remove">Usuń z tej listy</string>
-    <string name="notices_channel_desc">Najwyżej jedno powiadomienie dziennie o wszystkich playlistach.</string>
+    <string name="notices_channel_desc">Najwyżej raz dziennie, o wszystkich playlistach.</string>
     <string name="notify_event_playlists">Nowości o twoich playlistach (utwory zniknięte, podmienione, nowe)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d nowy</item>
@@ -6124,11 +6124,34 @@
     <string name="whats_new_26_changed_body">Miej na oku playlistę, swoją, znajomego albo z linku: najwyżej jedno powiadomienie dziennie mówi, co przybyło i czego ubyło. Z własnym kluczem Spotify można czytać tylko swoje playlisty: to zasada Spotify. Wehikuł czasu pokazuje, jaka była playlista dawniej, i przywraca utwory, których ubyło; zaczyna się od teraz. Oba w Narzędziach.</string>
     <string name="whats_new_26_small_title">Mniejsze rzeczy</string>
     <string name="whats_new_26_small_body">Tekst, wyeksportowany czat albo twój własny czat Telegram staje się playlistą: w Narzędziach.\nDo poprawy ma wyszukiwanie i filtry.\nWyszukiwanie znajdzie playlistę także bez polskich znaków.\nKoel przyjmuje gwiazdki.\nKopia zapasowa zachowuje więcej niż dotąd, a duża konfiguracja potrzebuje mniej pamięci.</string>
-    <string name="whats_new_26_more_replaced">Nieodtwarzalne utwory: utwór już zastąpiony nie jest proponowany ponownie.</string>
+    <string name="whats_new_26_more_replaced">Nieodtwarzalne utwory: utwór już zastąpiony nie jest proponowany ponownie. Gdy zostawiony lub usunięty znów da się odtworzyć, Trackhop zapyta.</string>
     <string name="whats_new_26_more_titles">Długi tytuł można przeczytać w całości, a dopasowywany utwór otwiera się w swoim serwisie.</string>
     <string name="whats_new_26_more_file">Playlistę z pliku można zaktualizować nowszym plikiem i zostaje ona w swoich synchronizacjach.</string>
     <string name="whats_new_26_more_off">Wyłączona synchronizacja o nic nie prosi.</string>
     <string name="note_source_in_part">%1$s tym razem podał %2$d z %3$d utworów. Z powodu pozostałych nic nie usunięto: będą szukane ponownie przy następnej synchronizacji.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Utwory, które znów można odtworzyć</string>
+    <plurals name="notices_again">
+        <item quantity="one">Znów można odtworzyć %1$d utwór</item>
+        <item quantity="few">Znów można odtworzyć %1$d utwory</item>
+        <item quantity="many">Znów można odtworzyć %1$d utworów</item>
+        <item quantity="other">Znów można odtworzyć %1$d utworów</item>
+    </plurals>
+    <string name="again_song">„%1$s” (%2$s)</string>
+    <string name="again_put_back">%1$s: ten utwór znów można odtworzyć w %2$s. Dodać go z powrotem do „%3$s”?</string>
+    <string name="again_replace">%1$s: ten utwór znów można odtworzyć w %2$s, w innej wersji. Wstawić ją do „%3$s” w miejsce tej, której nie da się odtworzyć?</string>
+    <string name="again_plays">%1$s: ten utwór znów można odtworzyć w %2$s. Jest już w „%3$s”: nie trzeba nic robić.</string>
+    <string name="again_many">Te utwory z „%1$s” znów można odtworzyć w %2$s: %3$s. Zaktualizować playlistę?</string>
+    <string name="again_plays_many">Te utwory z „%1$s” znów można odtworzyć w %2$s: %3$s. Są już na playliście: nie trzeba nic robić.</string>
+    <string name="again_done">Utwory dodane z powrotem: %1$d.</string>
+    <string name="again_not_now">%1$s już tego nie odtwarza. Nic nie zmieniono, a Trackhop szuka dalej.</string>
+    <string name="again_yes_all">Tak dla wszystkich</string>
+    <string name="again_no_all">Nie dla wszystkich</string>
+    <string name="again_refused">Utwory, przy których wybrano „Nie”: %1$d</string>
+    <string name="again_switch">Powiadom mnie, gdy zostawiony lub usunięty utwór znów da się odtworzyć</string>
+    <string name="again_switch_desc">Raz w tygodniu Trackhop szuka ponownie utworów, których nie dało się odtworzyć, a które zostały zostawione lub usunięte. Bez twojej zgody nic się nie zmienia.</string>
+    <string name="note_taken_out">Niedodane ponownie: %1$d. Usunięto je, bo nie dało się ich odtworzyć.</string>
+    <string name="again_version">Wersja, którą można odtworzyć: %1$s</string>
     <string name="rules_file_open">Otwórz reguły z pliku</string>
     <string name="rules_file_save">Zapisz reguły do pliku</string>
     <string name="rules_file_note">Do użycia na innym telefonie lub serwerze albo dla znajomego: reguły i nazwy list, nigdy konto ani logowanie.</string>
@@ -6409,4 +6432,12 @@
     </plurals>
     <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
     <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
+    <string name="recipe_all_likes_title">Wszystkie moje polubione na playliście, według daty</string>
+    <string name="recipe_all_likes_desc">Polubione utwory ze wszystkich twoich serwisów na jednej playliście, najnowsze na górze, zawsze aktualne.</string>
+    <string name="recipe_all_likes_name">Moje polubione według daty</string>
+    <string name="likes_date_taken">%1$s przyjmuje dzień polubienia: utwory trafiają na swoje miejsce, według dnia, w którym je polubiono.</string>
+    <string name="likes_date_not_taken">%1$s nie pozwala aplikacjom podać, kiedy utwór polubiono: nowe polubienia trafiają nad te, które już tam są, w kolejności polubienia. Tego, co już tam lubisz, nic nie przesuwa.</string>
+    <string name="likes_date_make_desc">Aby mieć wszystkie według daty, Trackhop może utworzyć w %1$s playlistę z polubionymi ze wszystkich twoich serwisów i ją aktualizować. Twoje polubione utwory zostają bez zmian.</string>
+    <string name="likes_date_done">Trackhop tworzy „%1$s” z polubionych utworów twoich serwisów (%2$d) i będzie ją aktualizować (%3$s): częstotliwość zmienisz w jej synchronizacji, a serwisy w Narzędzia › %4$s.</string>
+    <string name="whats_new_26_more_likes">Polubienia trafiają od najstarszego do najnowszego, według dnia polubienia; „Wszystkie moje polubione na playliście, według daty” łączy te ze wszystkich twoich serwisów.</string>
 </resources>
