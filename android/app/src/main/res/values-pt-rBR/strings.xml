@@ -5962,6 +5962,33 @@
     <string name="ai_songs_look_again">Verifique primeiro as playlists.</string>
     <string name="ai_songs_not_moved">Nenhuma música pôde ser adicionada à outra playlist, então nenhuma foi removida.</string>
     <string name="whats_new_26_more_ai_songs">Músicas feitas com IA: quantas das suas músicas são de artistas de uma lista pública de música de IA.</string>
+    <string name="folder_all">Todas as pastas</string>
+    <string name="folder_full">Você já mantém %1$d pastas sincronizadas, o máximo. Pare uma primeiro.</string>
+    <string name="folder_kept_title">Pastas sincronizadas</string>
+    <string name="folder_kept_desc">Uma vez por dia cada pasta é lida. Uma playlist que você adicionou a ela, ou a uma pasta dentro dela, também ganha sua sincronização. Nada é removido quando uma sai da pasta.</string>
+    <string name="folder_kind_new">Playlists novas nas suas pastas</string>
+    <string name="folder_kind_wait">Playlists novas esperando você</string>
+    <string name="folder_stop">Parar de manter sincronizada</string>
+    <string name="folder_stopped">“%1$s” não é mais mantida sincronizada. As sincronizações já criadas ficam.</string>
+    <string name="folder_unread">%1$s deu uma resposta incompleta sobre esta pasta. Nada foi mudado: a próxima checagem é amanhã.</string>
+    <string name="folder_wait_desc">Muitas playlists chegaram a esta pasta de uma vez, então nenhuma foi iniciada. Quer que cada uma tenha sua sincronização, para uma playlist nova?</string>
+    <string name="folder_wait_yes">Sincronizar</string>
+    <string name="folder_wait_no">Deixar como estão</string>
+    <string name="transfer_folder_tick">Todas as playlists de “%1$s”, incluindo as pastas dentro dela</string>
+    <string name="transfer_folder_kept">mantida sincronizada</string>
+    <string name="transfer_folder_put">Colocar em pastas com os mesmos nomes</string>
+    <string name="transfer_folder_prefix">Escrever a pasta antes do nome</string>
+    <string name="transfer_folder_prefix_desc">Por exemplo: %1$s</string>
+    <string name="transfer_folder_keep">Manter a pasta sincronizada</string>
+    <string name="transfer_folder_keep_desc">Uma playlist que você adicionar depois a uma pasta marcada, ou a uma dentro dela, também ganha sua sincronização, para uma playlist nova. Nada é removido quando uma sai da pasta.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d playlist nova, com sua sincronização</item>
+        <item quantity="other">%1$d playlists novas, cada uma com sua sincronização</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d playlist nova espera sua resposta</item>
+        <item quantity="other">%1$d playlists novas esperam sua resposta</item>
+    </plurals>
     <string name="plugins26_list_unreachable">Não foi possível acessar a lista de plugins. Verifique a conexão e atualize.</string>
     <string name="plugins26_list_refused">O que chegou não é uma lista válida de plugins do Trackhop, então não é usado. Tente mais tarde.</string>
     <string name="fwatch_shorter">%1$s está mais curto que “%2$s” e só falta o fim: as músicas ficam até o arquivo ser lido igual de novo, alguns minutos depois.</string>

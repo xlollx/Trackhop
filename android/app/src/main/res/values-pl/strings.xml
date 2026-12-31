@@ -6355,6 +6355,37 @@
     <string name="ai_songs_look_again">Najpierw sprawdź playlisty.</string>
     <string name="ai_songs_not_moved">Żadnego utworu nie udało się dodać do drugiej playlisty, więc żadnego nie usunięto.</string>
     <string name="whats_new_26_more_ai_songs">Utwory stworzone przez AI: ile Twoich utworów jest od artystów z publicznej listy muzyki AI.</string>
+    <string name="folder_all">Wszystkie foldery</string>
+    <string name="folder_full">Synchronizujesz już %1$d folderów, więcej się nie da. Najpierw zrezygnuj z jednego.</string>
+    <string name="folder_kept_title">Synchronizowane foldery</string>
+    <string name="folder_kept_desc">Raz dziennie każdy folder jest sprawdzany. Playlista dodana do niego lub do folderu w środku też dostaje swoją synchronizację. Gdy któraś opuści folder, nic nie jest usuwane.</string>
+    <string name="folder_kind_new">Nowe playlisty w twoich folderach</string>
+    <string name="folder_kind_wait">Nowe playlisty, które na ciebie czekają</string>
+    <string name="folder_stop">Przestań synchronizować folder</string>
+    <string name="folder_stopped">„%1$s” nie jest już synchronizowany. Utworzone synchronizacje zostają.</string>
+    <string name="folder_unread">%1$s dał niepełną odpowiedź o tym folderze. Nic nie zostało zmienione: następne sprawdzenie jutro.</string>
+    <string name="folder_wait_desc">Do tego folderu trafiło naraz wiele playlist, więc żadna nie została uruchomiona. Czy każda ma dostać swoją synchronizację, do nowej playlisty?</string>
+    <string name="folder_wait_yes">Synchronizuj je</string>
+    <string name="folder_wait_no">Zostaw je</string>
+    <string name="transfer_folder_tick">Wszystkie playlisty z „%1$s”, także z folderów w środku</string>
+    <string name="transfer_folder_kept">synchronizowany</string>
+    <string name="transfer_folder_put">Umieść je w folderach o tych samych nazwach</string>
+    <string name="transfer_folder_prefix">Wpisz folder przed nazwą</string>
+    <string name="transfer_folder_prefix_desc">Na przykład: %1$s</string>
+    <string name="transfer_folder_keep">Utrzymuj synchronizację folderu</string>
+    <string name="transfer_folder_keep_desc">Playlista dodana później do zaznaczonego folderu lub do folderu w środku też dostaje swoją synchronizację, do nowej playlisty. Gdy któraś opuści folder, nic nie jest usuwane.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d nowa playlista, z własną synchronizacją</item>
+        <item quantity="few">%1$d nowe playlisty, każda z własną synchronizacją</item>
+        <item quantity="many">%1$d nowych playlist, każda z własną synchronizacją</item>
+        <item quantity="other">%1$d nowej playlisty, każda z własną synchronizacją</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d nowa playlista czeka na twoją odpowiedź</item>
+        <item quantity="few">%1$d nowe playlisty czekają na twoją odpowiedź</item>
+        <item quantity="many">%1$d nowych playlist czeka na twoją odpowiedź</item>
+        <item quantity="other">%1$d nowej playlisty czeka na twoją odpowiedź</item>
+    </plurals>
     <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
     <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
     <string name="fwatch_shorter">%1$s jest krótszy niż „%2$s” i brakuje tylko końca: utwory zostają, dopóki plik nie zostanie po kilku minutach odczytany tak samo.</string>

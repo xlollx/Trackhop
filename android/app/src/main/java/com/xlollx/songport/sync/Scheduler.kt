@@ -130,14 +130,14 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         // its thread (SyncState.checkpoint), and a few paused syncs would take every
                         // Default thread, so the others could never reach their own pause, and the
                         // notification, which follows them on Default, would stop updating.
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { engine.run(job, unattended = scheduled) { p ->
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.xlollx.songport.providers.MusicProvider.madeWhere(job) { engine.run(job, unattended = scheduled) { p ->
                             // The shared notification follows SyncState: this update reaches it too.
                             SyncState.progress(job.id, p)
                             // Pausa o stop chiesti dall'utente: qui, fra un passo e l'altro. L'attesa imposta
                             // dal servizio e' tempo che deve passare comunque: in pausa il conto alla rovescia
                             // continua, e' l'abbinamento che si ferma appena l'attesa finisce.
                             if (p.isWait) SyncState.stopCheck(ctx, job.id) else SyncState.checkpoint(ctx, job.id)
-                        } }
+                        } } }
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         // Fermato dal sistema, non dall'utente: WorkManager riprende il lavoro da solo e la
                         // cache degli abbinamenti evita di rifare le ricerche. Lo si annota, non e' un errore.
@@ -817,6 +817,12 @@ object Scheduler {
             .build()
         WorkManager.getInstance(ctx).enqueueUniqueWork("run-$jobId", ExistingWorkPolicy.KEEP, req)
         return true
+    }
+
+    /** Syncs just made and kept in the store ([FolderSyncs]): their schedule, and their first run, one after the other. [scheduled]: as [runInSequence]. */
+    fun startMade(ctx: Context, made: List<SyncJob>, scheduled: Boolean = false) {
+        made.forEach { apply(ctx, it) }
+        runInSequence(ctx, made.map { it.id }, scheduled = scheduled)
     }
 
     /**

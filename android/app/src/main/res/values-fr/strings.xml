@@ -5962,6 +5962,33 @@
     <string name="ai_songs_look_again">Vérifie d\'abord les playlists.</string>
     <string name="ai_songs_not_moved">Aucun titre n\'a pu être ajouté à l\'autre playlist, donc aucun n\'a été retiré.</string>
     <string name="whats_new_26_more_ai_songs">Titres faits par IA : combien de tes titres sont d\'artistes d\'une liste publique de musique IA.</string>
+    <string name="folder_all">Tous les dossiers</string>
+    <string name="folder_full">Tu gardes déjà %1$d dossiers synchronisés, le maximum. Enlèves-en un d\'abord.</string>
+    <string name="folder_kept_title">Dossiers gardés synchronisés</string>
+    <string name="folder_kept_desc">Une fois par jour, chaque dossier est lu. Une playlist que tu y as ajoutée, ou dans un dossier à l\'intérieur, reçoit elle aussi sa synchro. Rien n\'est retiré quand une playlist quitte le dossier.</string>
+    <string name="folder_kind_new">Nouvelles playlists dans tes dossiers</string>
+    <string name="folder_kind_wait">Nouvelles playlists qui t\'attendent</string>
+    <string name="folder_stop">Ne plus le garder synchronisé</string>
+    <string name="folder_stopped">« %1$s » n\'est plus gardé synchronisé. Les synchros déjà créées restent.</string>
+    <string name="folder_unread">%1$s a donné une réponse incomplète sur ce dossier. Rien n\'a été changé : le prochain contrôle est demain.</string>
+    <string name="folder_wait_desc">Beaucoup de playlists sont arrivées d\'un coup dans ce dossier, donc aucune n\'a été lancée. Veux-tu que chacune ait sa synchro, vers une nouvelle playlist ?</string>
+    <string name="folder_wait_yes">Les synchroniser</string>
+    <string name="folder_wait_no">Les laisser</string>
+    <string name="transfer_folder_tick">Toutes les playlists de « %1$s », dossiers à l\'intérieur compris</string>
+    <string name="transfer_folder_kept">gardé synchronisé</string>
+    <string name="transfer_folder_put">Les mettre dans des dossiers du même nom</string>
+    <string name="transfer_folder_prefix">Écrire le dossier avant le nom</string>
+    <string name="transfer_folder_prefix_desc">Par exemple : %1$s</string>
+    <string name="transfer_folder_keep">Garder le dossier synchronisé</string>
+    <string name="transfer_folder_keep_desc">Une playlist que tu ajoutes plus tard à un dossier coché, ou à un dossier à l\'intérieur, reçoit elle aussi sa synchro, vers une nouvelle playlist. Rien n\'est retiré quand une playlist quitte le dossier.</string>
+    <plurals name="folder_new">
+        <item quantity="one">%1$d nouvelle playlist, avec sa synchro</item>
+        <item quantity="other">%1$d nouvelles playlists, chacune avec sa synchro</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="one">%1$d nouvelle playlist attend ta réponse</item>
+        <item quantity="other">%1$d nouvelles playlists attendent ta réponse</item>
+    </plurals>
     <string name="plugins26_list_unreachable">La liste des plugins est injoignable. Vérifie la connexion et actualise.</string>
     <string name="plugins26_list_refused">Ce qui a été reçu n’est pas une liste valide des plugins de Trackhop : elle n’est pas utilisée. Réessaie plus tard.</string>
     <string name="fwatch_shorter">%1$s est plus court que « %2$s », seule la fin manque : les titres restent jusqu\'à ce que le fichier soit relu à l\'identique, quelques minutes plus tard.</string>
