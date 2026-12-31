@@ -159,9 +159,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
             }
             Spacer(Modifier.height(10.dp))
             if (profile == null && src != null && dst != null && srcId != dstId) {
-                PrefRow(null, stringResource(R.string.whole_title), stringResource(R.string.whole_desc, src.label(ctx)), Modifier.testTag("whole_account")) { account = true }
                 if (account) WholeAccountSheet(src, dst, schedule, { account = false }) { said -> account = false; scope.launch { snackbar.showSnackbar(said); onDone() } }
-                Spacer(Modifier.height(10.dp))
             }
 
             val all = lists
@@ -183,6 +181,10 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfi
                         TextButton(onClick = { checked = emptySet() }) { Text(stringResource(R.string.transfer_select_none)) }
                     }
                     LazyColumn(Modifier.weight(1f)) {
+                        // In the list, to scroll away with it: a small screen has little room above it.
+                        if (profile == null && src != null && dst != null && only == null) item(key = "whole:account") {
+                            PrefRow(null, stringResource(R.string.whole_title), stringResource(R.string.whole_desc, src.label(ctx)), Modifier.testTag("whole_account")) { account = true }
+                        }
                         // A profile is no folder among others: its name is above.
                         for ((g, inside) in if (profile != null) listOf(null to seen) else PlaylistFolders.shelves(seen)) {
                         // The folders around the one shown are not headings of their own.

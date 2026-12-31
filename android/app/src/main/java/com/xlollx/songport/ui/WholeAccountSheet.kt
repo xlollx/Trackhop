@@ -116,6 +116,7 @@ internal fun WholeStopSheet(k: KeptFolder, onClose: () -> Unit, onStop: () -> Un
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.whole_stop_desc))
+                Text(stringResource(R.string.whole_take_back), style = MaterialTheme.typography.titleSmall)
                 Text(pluralStringResource(R.plurals.whole_take_back_desc, n, n))
                 if (to?.canDeletePlaylists == true) Tick("whole_copies", stringResource(R.string.whole_copies), stringResource(R.string.whole_copies_desc), copies) { copies = it }
             }
