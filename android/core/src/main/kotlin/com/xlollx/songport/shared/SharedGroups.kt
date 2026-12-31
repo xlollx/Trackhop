@@ -299,6 +299,18 @@ object SharedGroups {
         else -> null
     }
 
+    /**
+     * [job] with the playlist its other half made. Who joins on a server gives a service and no playlist: the sync that
+     * brings the group's songs makes one at its first run, and the one that takes the member's songs to the group reads
+     * from there. Up to 2.5.0 it was never told, and every run of it ended in an error.
+     */
+    fun withPlaylist(env: Env, job: SyncJob): SyncJob {
+        if (!job.twin || job.source.playlistId != null || job.target.provider != SharedProvider.ID) return job
+        val made = job.linkedJobId?.let { env.store.job(it) }?.target?.takeIf { it.provider == job.source.provider && it.playlistId != null } ?: return job
+        env.store.changeJob(job.id) { if (it.source.playlistId == null && it.source.provider == made.provider) it.copy(source = made) else it }
+        return env.store.job(job.id) ?: job
+    }
+
     // ---------------------------------------------------------------- local state
 
     private fun stateFile(env: Env, id: String) = File(File(env.dataDir, "shared"), "$id.json")

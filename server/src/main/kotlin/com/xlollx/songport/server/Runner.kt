@@ -69,8 +69,9 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** Starts [job] now unless it is already running (checked and marked at once: posts come in parallel). */
     @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
     @Synchronized
-    fun start(job: SyncJob, scheduled: Boolean = false, confirmRemovals: Boolean = false) {
-        if (isRunning(job.id)) return
+    fun start(asked: SyncJob, scheduled: Boolean = false, confirmRemovals: Boolean = false) {
+        if (isRunning(asked.id)) return
+        val job = com.xlollx.songport.shared.SharedGroups.withPlaylist(env, asked)
         // A Stop or Pause posted after the previous run had ended must not reach this one.
         SyncState.finish(job.id)
         SyncState.start(job.id, scheduled)

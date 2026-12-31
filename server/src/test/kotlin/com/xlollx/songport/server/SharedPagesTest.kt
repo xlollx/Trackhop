@@ -179,6 +179,16 @@ class SharedPagesTest {
         assertEquals("only looked at", 1, groups().size)
         to(page("/tools/shared/join", mapOf("link" to link, "name" to "Ana", "service" to "csv", "do" to "join")))
         waitFor("the friend's songs") { here("Sunday") == setOf("Song 7") }
+        // The sync the other way knows the playlist the first one made: no error, and once a curator the songs go out.
+        waitFor("both ways") { env.store.job(groups().last().twinId)?.lastReportId != null }
+        assertEquals(emptyList<String?>(), env.store.data.reports.mapNotNull { it.error })
+        val ana = SharedGroups.members(theirs, SharedGroups.refresh(friend, theirs)).single { it.name == "Ana" }.id
+        SharedGroups.setCurator(friend, theirs, ana, true)
+        runBlocking { LocalFilesProvider.addTracks(env, "Sunday", listOf(song(8))) }
+        waitFor("Ana's song at the friend's") { ("Song 8" in heard(theirs)).also { if (!it) { page("/tools/shared/${theirs.id}", mapOf("do" to "run")); SharedGroups.refresh(friend, theirs) } } }
+        SharedGroups.setCurator(friend, theirs, ana, false)
+        page("/tools/shared/${theirs.id}", mapOf("do" to "run"))
+        waitFor("a follower again") { "name=\"mode\"" in page("/tools/shared/${theirs.id}").body() }
         val follower = page("/tools/shared/${theirs.id}").body()
         assertTrue("a follower chooses how the copy behaves, and feeds no chat", "name=\"mode\"" in follower && "/chat\"" !in follower)
     }
