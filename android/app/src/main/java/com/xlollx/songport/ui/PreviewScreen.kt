@@ -369,6 +369,13 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                                         toAdd = p.toAdd.filter { it.id != review.chosen.id } + chosen,
                                     ).also { Previews.settled(job.id, it) }
                                 },
+                                onReplaceSeveral = if (!com.xlollx.songport.sync.SongParts.offered(job)) null else { chosen ->
+                                    engine.rematchInPlan(job, review, chosen)
+                                    plan = p.copy(
+                                        uncertain = p.uncertain - review,
+                                        toAdd = p.toAdd.filter { t -> t.id != review.chosen.id && chosen.none { it.id == t.id } } + chosen,
+                                    ).also { Previews.settled(job.id, it) }
+                                },
                                 onError = { m -> scope.launch { snackbar.showSnackbar(m.ifBlank { ctx.getString(R.string.error_generic) }) } },
                                 why = whys[review].orEmpty(),
                             )

@@ -361,7 +361,7 @@ class WebTest {
             env.store.addReport(com.xlollx.songport.model.SyncReport(id = "rp", jobId = "jp", jobName = "Mix", startedEpoch = 1, durationMs = 1, unmatched = listOf(wanted.toString()), unmatchedTracks = listOf(wanted)))
             for (typed in listOf("Everybody (Backstreet's Back)", "Everybody", "Backstreet's", "Everybody (Backstreet’s Back) (extended version)")) {
                 val body = get("/syncs/jp/review/rp/search?track=w&mode=resolve&q=" + java.net.URLEncoder.encode(typed, "UTF-8")).body()
-                val order = Regex("<div class=\"card\"><div class=\"row\"><div><b>([^<]*)</b>").findAll(body).map { it.groupValues[1] }.toList()
+                val order = Regex("<div class=\"card\"><div class=\"row\">(?:<label class=\"check\"[^>]*><input[^>]*></label>)?<div(?: style=\"flex:1\")?><b>([^<]*)</b>").findAll(body).map { it.groupValues[1] }.toList()
                 assertEquals(typed, "Everybody (Backstreet’s Back) (extended version)", order.first())
                 assertEquals(typed, 16, order.size)
                 assertTrue(typed, order.subList(1, 11).all { it.startsWith("Tune") } && order.subList(11, 16).all { it.startsWith("Everybody") })
