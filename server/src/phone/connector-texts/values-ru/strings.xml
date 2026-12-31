@@ -75,4 +75,25 @@
     <string name="ios_verify_google">Что говорит Google</string>
     <string name="ios_connect_session">Trackhop хранит эту сессию на этом телефоне в зашифрованном виде (Keychain). Это не ограниченное разрешение: с ней можно делать всё, что вы можете делать на сайте.</string>
     <string name="ios_connect_token">Trackhop получает лишь ограниченное отзываемое разрешение, хранящееся на этом телефоне в зашифрованном виде (Keychain).</string>
+    <string name="ios_waits">Сервис просит подождать: %1$s с</string>
+    <string name="ios_reads">Чтение плейлистов</string>
+    <string name="ios_long_go">Продолжать вне Trackhop</string>
+    <string name="ios_long_go_about">Можно выйти из Trackhop или заблокировать iPhone: iOS даёт продолжиться синхронизации, которую вы запустили сами, показывает её ход и может остановить в любой момент. Остановленная синхронизация продолжится с того же места, и ничего не добавится дважды.</string>
+    <string name="ios_goes">Можно выйти</string>
+    <string name="ios_goes_about">Можно выйти из Trackhop или заблокировать iPhone: синхронизация идёт, пока разрешает iOS.</string>
+    <string name="ios_tell_song">Пауза на песне %1$s из %2$s. Нажмите, чтобы продолжить.</string>
+    <string name="ios_tell_early">Пауза до завершения. Нажмите, чтобы продолжить.</string>
+    <string name="ios_old_signer">На этом iPhone синхронизация не может идти вне Trackhop: обновите SideStore до версии 0.6.4 или новее и установите Trackhop заново. До тех пор не гасите экран.</string>
+    <string name="ios_refresh_off">Чтобы продолжать вне Trackhop, включите Настройки › Основные › Обновление контента › Trackhop.</string>
+    <string name="ios_daily">Не открывая Trackhop: в приложении Apple «Быстрые команды» создайте автоматизацию с действием Trackhop «Синхронизировать сейчас» (iOS 16 или новее). iOS даёт ей около полуминуты — достаточно, если изменилось немного. Остальное продолжится в следующий раз или когда вы откроете Trackhop.</string>
+    <string name="ios_short_none">Синхронизаций пока нет. Создайте её в Trackhop.</string>
+    <string name="ios_short_left">Не закончено: продолжится в следующий раз. Откройте Trackhop, чтобы закончить сейчас.</string>
+    <string name="ios_short_done">Всё синхронизировано.</string>
+    <string name="ios_short_front">Идёт синхронизация в Trackhop.</string>
+    <string name="ios_share_log">Поделиться журналом</string>
+    <string name="ios_fell">Trackhop неожиданно закрылся: поделиться журналом?</string>
+    <string name="ios_slow">Trackhop открывается дольше обычного.</string>
+    <string name="ios_blank">Страница не открылась.</string>
+    <string name="ios_expires">Срок действия Trackhop: %1$s. После этого он не откроется, если вы его ещё не продлили. Продлите его, не удаляйте.</string>
+    <string name="ios_asks">Если iOS спросит, продолжать ли, ответьте «да».</string>
 </resources>

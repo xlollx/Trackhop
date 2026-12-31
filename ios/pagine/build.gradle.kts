@@ -19,10 +19,13 @@ val pageFiles = tasks.register<Sync>("pageFiles") {
     from("../../server/src/phone") { into("phone") }
     val version = file("../../server/VERSION").readText().trim()
     val engine = Regex("versionName\\s+\"([^\"]+)\"").find(file("../../android/app/build.gradle").readText())!!.groupValues[1]
-    inputs.property("versions", "$version $engine")
+    // For the log people send. Only where GitHub builds it.
+    val commit = providers.environmentVariable("GITHUB_SHA").getOrElse("").take(9)
+    inputs.property("versions", "$version $engine $commit")
     doLast {
         destinationDir.resolve("songport-version.txt").writeText(version)
         destinationDir.resolve("engine-version.txt").writeText(engine)
+        destinationDir.resolve("commit.txt").writeText(commit)
     }
 }
 

@@ -65,6 +65,14 @@ class AppWindowTest {
         PhoneSettings.save(env, mapOf("long" to "made up"))
         assertFalse(env.store.data.settings.appLock)
         assertEquals("keep", PhoneSettings.longSync(env))
+        assertFalse(get("/settings", cookie).body().contains("Go on outside Trackhop"))
+        // iOS 26 and later: a sync goes on off the screen, so nothing is asked and nothing has to stop.
+        PhoneSettings.goesOn = true
+        try {
+            val page = get("/settings", cookie).body()
+            assertTrue(page.contains("Go on outside Trackhop") && page.contains("Keep the screen on"))
+            assertFalse(page.contains("Ask me each time") || page.contains("Stop when I leave Trackhop"))
+        } finally { PhoneSettings.goesOn = false }
         Auth.appRedirect = null
         assertFalse(get("/settings", cookie).body().contains("This iPhone"))
     }
@@ -94,6 +102,31 @@ class AppWindowTest {
         assertTrue(get("/settings", cookie).body().let { "Questo iPhone" in it && "Tieni lo schermo acceso" in it && "questo computer" !in it })
         Auth.appRedirect = null
         assertTrue(get("/settings", cookie).body().let { "Questo iPhone" !in it && "questo computer" in it })
+    }
+
+    /** The log the app sends: what its shell adds is cleaned as the rest, and the page leaves both ways of sending it to the app. */
+    @Test fun theLogToSendSaysNothingPrivate() {
+        env.tokens.set("navidrome", com.xlollx.songport.data.Tokens(accessToken = "hunter2-hunter2", userName = "maddalena", extra = mapOf("url" to "https://music.maddalena.example:4533")))
+        env.log("subsonic", "login of maddalena at https://music.maddalena.example:4533/rest/ping?u=maddalena&p=hunter2-hunter2 refused")
+        val phone = "iPhone: iPhone99,1, iOS 99.1\nSigned: for 7 days, 5 left\nWindow: failed(\"no answer from https://music.maddalena.example:4533, token=abcdefabcdefabcdef12, write to someone@mail.example\")"
+        val report = PhoneSettings.report(env, "9.9.9", phone)
+        for (told in listOf("Trackhop for iPhone 9.9.9", "iPhone99,1", "for 7 days, 5 left", "Connectors:", "refused")) assertTrue(told, told in report)
+        for (kept in listOf("hunter2", "maddalena", "music.", "abcdefabcdefabcdef12", "someone@")) assertFalse(kept + " in " + report, kept in report)
+        // Without the engine nobody knows the person by name, and what looks private goes all the same.
+        val bare = com.xlollx.songport.data.Redact.text(phone)
+        for (kept in listOf("music.maddalena", "abcdefabcdefabcdef12", "someone@")) assertFalse(kept, kept in bare)
+
+        val (short, cut) = PhoneSettings.issue(report)
+        assertTrue(short.startsWith("https://github.com/xlollx/Trackhop/issues/new?") && !cut)
+        repeat(300) { env.log("test", "a line of the log, number $it, long enough to fill a link") }
+        val (long, some) = PhoneSettings.issue(PhoneSettings.report(env, "9.9.9", phone))
+        assertTrue(some && long.length < 8_000 && "number+299" in long && "clipboard" in long)
+
+        val cookie = window()
+        val page = get("/log", cookie).body()
+        assertTrue(PhoneSettings.SHARE_LOG in page && PhoneSettings.REPORT_LOG in page && "github.com/xlollx/Trackhop/issues/new?" !in page)
+        Auth.appRedirect = null
+        assertTrue(get("/log", cookie).body().let { PhoneSettings.SHARE_LOG !in it && "github.com/xlollx/Trackhop/issues/new?" in it })
     }
 
     @Test fun whatOnlyAnotherDeviceCouldUseIsNotOffered() {

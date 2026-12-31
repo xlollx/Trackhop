@@ -329,7 +329,12 @@ class SyncNotificationFlowTest : FlowTest() {
     }
 
     /** Android takes some seconds to say that a phone plugged in again charges: unplugged before that, nothing changes for it, and it stops no work. */
-    private fun waitForCharging() = waitFor("a phone that charges", 60_000) { app.getSystemService(android.os.BatteryManager::class.java).isCharging }
+    private fun waitForCharging() {
+        val waited = runCatching { waitFor("a phone that charges", 60_000) { app.getSystemService(android.os.BatteryManager::class.java).isCharging } }
+        // A real phone of a test farm hangs on its charger with a full battery, and Android does not call that charging: nothing to try there.
+        if (android.os.Build.HARDWARE != "ranchu") org.junit.Assume.assumeTrue("this phone does not charge", waited.isSuccess)
+        waited.getOrThrow()
+    }
 
     /**
      * A sync paused for longer than Android lets its work last (ten minutes for a scheduled one): the work is stopped,
@@ -340,6 +345,7 @@ class SyncNotificationFlowTest : FlowTest() {
      */
     @Test
     fun aPausedRunThatAndroidStoppedGoesOnWhenResumed() {
+        waitForCharging()
         val job = SyncJob("job-long-pause", "Paused for long", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "long-pause", "Paused for long"))
         synchronized(FakeWorld) { FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist("long-pause", job.name, mutableListOf())) }
         instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
@@ -423,6 +429,7 @@ class SyncNotificationFlowTest : FlowTest() {
     /** The same of three syncs in one work ("Pause all" on a batch between the same two accounts): the two that wait do not start under the pause, and all three get there on Resume. */
     @Test
     fun aPausedBatchThatAndroidStoppedGoesOnWhenResumed() {
+        waitForCharging()
         val jobs = (1..3).map { i ->
             SyncJob("batch-pause-$i", "Batch paused $i", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "batch-pause-$i", "Batch paused $i"))
         }

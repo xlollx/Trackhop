@@ -1,30 +1,30 @@
-# iPhone: a che punto è l'alpha
+# iPhone: a che punto siamo
 
-*Aggiornato il 23/12/2026, dopo IP4 (la prima app). Le misure di partenza (IP0, 22/12) sono dai capitoli 3 in poi.*
+*Aggiornato il 30/12/2026. Ci sono due app: la **piccola alpha** (`app/`, schermate Swift, solo server Subsonic e liste), che ha aperto la
+strada e si ferma qui, e l'**app intera** (`app-intera/`, le pagine di Docker e Desktop dentro l'app), che è quella da distribuire.
+I capitoli 2–9 parlano della piccola alpha e delle misure di partenza.*
 
 ## 1. In breve
 
-- C'è un'**app per iPhone**, piccola e in inglese: server Navidrome/Subsonic (anche con due indirizzi), liste da un file o incollate,
-  sync lista → server e server → server, avanzamento, stop, risultato, brani non trovati, tutto ancora lì alla riapertura.
-- Il motore è **quello di Android**: 172 file (44 182 righe) letti da `android/core`, dove cambiano 13 righe in 2 file. Attorno ci sono
-  lo strato di compatibilità (2 333 righe), la facciata per l'app (`facade/`, 416 righe di Kotlin) e le schermate (`app/`, 716 di Swift).
-- **Mai provata su un iPhone vero.** @@SIM@@
-- Non è pubblicata da nessuna parte.
+- **La piccola alpha gira su un iPhone vero**: iPhone 18 Pro, iOS 27.2, 4 prove su 4, dal file senza firma (24/12, corsa 51666709006,
+  BrowserStack). Accesso al server, password sbagliata, lista → server, server → server, stop e ripresa, app chiusa e riaperta.
+- **L'app intera, con l'aspetto di Android, passa tutte le prove su quattro iPhone veri**: SE 2022 (iOS 15.4), 16 (18.6), 17 (26.5), 18 Pro
+  (27.2), corsa 51897802542. Mai provata l'installazione con SideStore. Tutto nel capitolo 10.
+- Niente è pubblicato.
 
-### Che cosa è girato davvero, e dove
+### Piccola alpha: che cosa è girato davvero, e dove
 
-| Parte | Su Linux | Simulatore iPhone | iPhone vero |
+| Parte | Su Linux | Simulatore (iOS 26.5) | iPhone 18 Pro (iOS 27.2) |
 |---|---|---|---|
-| Test del motore | 750 su 752 | 738 su 740 (prova 51439542795) | No |
-| Facciata dell'app contro due Navidrome veri (0.58.0) | 5 test su 5 | Usata dalle schermate | No |
-| Schermate | – | @@UI@@ | No |
-| Rete con NSURLSession, http | No (socket semplici) | @@NET@@ | No |
-| https | No | **No** | No |
-| Portachiavi | Finto | @@KEY@@ | No |
-| `.ipa` per telefono | – | @@IPA@@ | No |
+| Test del motore | 750 su 752 | 738 su 740 (corsa 51439542795) | No |
+| Facciata contro due Navidrome veri (0.58.0) | 5 su 5 | Usata dalle schermate | Usata dalle schermate |
+| Schermate | – | Tutte le prove (51518213363), anche scuro e testo massimo | 4 prove su 4 |
+| File scelto dall'app File | – | Sì; al primo uso su un simulatore nuovo la finestra di iOS resta aperta, causa non trovata | **No**: il nostro piano BrowserStack non mette file sul telefono |
+| Rete con NSURLSession, http | No (socket semplici) | Sì | Sì, verso lo stesso telefono (127.0.0.1) |
+| https; rete di casa, e la domanda che fa iOS | No | **No** | **No** |
+| Portachiavi | Finto | Sì, anche svuotato: chiede di nuovo la password | Sì: chiusa e riaperta, sincronizza senza chiedere |
+| `.ipa` senza firma | – | Costruito, 3,2 MB | Accettato e firmato da BrowserStack |
 | SideStore: installazione, rinnovo, aggiornamento | – | – | **No** |
-
-Versioni di iOS: @@IOS@@ L'app è compilata per iOS 15 e successivi, ma **sotto iOS 26.5 non è mai stata aperta**.
 
 ## 2. L'app
 
@@ -40,13 +40,7 @@ Versioni di iOS: @@IOS@@ L'app è compilata per iOS 15 e successivi, ma **sotto 
 
 ### Che cosa manca per un'alpha pubblica
 
-1. **Provarla su un iPhone vero**: apertura, rete locale (la domanda di iOS e che cosa succede se si rifiuta), un server in https,
-   passaggio casa/fuori, telefono bloccato durante una sync, memoria e durata con migliaia di brani.
-2. **SideStore**: installazione, rinnovo dopo 7 giorni, aggiornamento con i dati ancora lì (guida e controlli sul ramo `ios-alpha-kit`).
-3. **Un iOS vecchio**: 15–18 non provati. Se non si può, dichiarare come minimo quello provato.
-4. Decidere dove si pubblica e chi risponde alle segnalazioni. Le decisioni di pubblicazione restano dell'utente.
-
-Può aspettare: altri servizi, altre lingue, scegliere un abbinamento a mano, copertine, rimozioni e due versi.
+Vale per l'app intera, che è quella da dare alle persone: capitolo 10.
 
 ## 3. Le prove
 
@@ -162,7 +156,7 @@ Letta il 22/12/2026.
   ([immagini](https://github.com/actions/runner-images)). Per un iOS vecchio c'è `macos-15` (iOS 18), con altri Xcode.
 - **SideStore**: iOS 15 o successivo, codice di blocco, un computer per la prima installazione, LocalDevVPN e Wi-Fi
   ([requisiti](https://docs.sidestore.io/docs/installation/prerequisites)). Tre app compreso SideStore, rinnovo ogni 7 giorni
-  ([FAQ](https://docs.sidestore.io/docs/faq)). L'ultima versione stabile è la 0.6.3; la "Latest" è un'alpha, 0.7.0
+  ([FAQ](https://docs.sidestore.io/docs/faq)). Al 30/12/2026 la sua fonte dà come stabili la 0.6.4 (9/9/2026) e una 0.7.0
   ([versioni](https://github.com/SideStore/SideStore/releases)). **Su iOS 27 non ho trovato una conferma ufficiale.**
 - **Account Apple gratuito**: 10 App ID e profili validi 7 giorni, 3 dispositivi
   ([confronto](https://developer.apple.com/support/compare-memberships/)). Ha gruppi di app, portachiavi condiviso e lavoro in
@@ -188,3 +182,87 @@ Contro, da tenere presente:
 Per questo propongo di **fare prima solo file → Navidrome** e aggiungere Jellyfin dopo il punto 1. È una scelta di ordine, non un
 restringimento: Jellyfin passa dalla stessa rete. Fermarsi non è giustificato da questi numeri.
 
+## 10. Il rilascio dell'app intera, e gli iPhone veri
+
+- **Rilascio**: `.github/workflows/ios-release.yml`. A mano costruisce soltanto; con l'etichetta `ios-v<versione>` pubblica la pre-release e la
+  sorgente che SideStore legge. Tutto il resto è in `packaging/ios/README.md`, con l'elenco dei controlli in `CHECKLIST.md`.
+- **Prove per iPhone veri**: `app-intera/TrackhopUITests/PhoneUITests.swift`, con il suo server musicale finto dentro il programma delle prove
+  (nessun account, nessun servizio vero). Provano: avvio e sync, accesso, Portachiavi, una lista che arriva sul server, il mezzo minuto di
+  iOS, il blocco dell'app. Girano prima sul simulatore (`prove/telefono.sh`), poi su BrowserStack (`browserstack.yml`), che riporta video e
+  registri.
+- **Che cosa BrowserStack non può dire**: la firma di SideStore, il rinnovo dopo 7 giorni, Face ID, la rete di casa.
+
+### L'app intera sugli iPhone veri (26/12, corsa 51897802542: 28 prove su 28)
+
+Aspetto nuovo, quello di Android (le differenze rimaste: punto 6). File provato: `Trackhop-iphone-0.1.0.ipa` della corsa 51892074604 (commit 1f101e7f2). Parte dalla
+base `ios-whole` d6ee9d45a: le 12 lingue e i nuovi abbinamenti, arrivati dopo, **non** ci sono.
+
+| Prova | SE 2022, 15.4 | 16, 18.6 | 17, 26.5 | 18 Pro, 27.2 |
+|---|---|---|---|---|
+| Si apre e mostra le sync | Sì | Sì | Sì | Sì |
+| Accesso a un server, password sbagliata detta | Sì | Sì | Sì | Sì |
+| Portachiavi: chiusa e riaperta, l'accesso resta | Sì | Sì | Sì | Sì |
+| Una lista incollata arriva sul server (3 brani su 4, il quarto non esiste) | Sì | Sì | Sì | Sì |
+| Mezzo minuto fuori: iOS la ferma dopo 27–31 secondi, al ritorno riprende da sola e arriva in fondo | Sì | Sì | Sì | Sì |
+| I cinque schermi, una pagina lunga, una scheda con la tastiera, chiaro e scuro | Sì | Sì | Sì | Sì |
+| Blocco dell'app, su un telefono senza codice: resta aperta, giusto | Sì | Sì | Sì | Sì |
+
+L'avviso "Sync paused" c'è su tutti e quattro, nell'elenco delle notifiche; il riquadro che scende dall'alto non si è visto.
+
+**Difetti piccoli visti, nessuno blocca:**
+
+1. iOS 15: il campo dell'ora di una sync è troppo stretto e va a capo ("09:0 / 0").
+2. iPhone SE: durante una sync lunga la striscia in basso copre Cancel e Save della scheda.
+3. iOS 15: la posizione delle icone della barra detta a VoiceOver è spostata verso destra (`PhoneLook.kt`, `.tabs a:not(.on)>span`). Con il dito
+   funziona.
+4. Con la tastiera aperta la barra del titolo, con la freccia per tornare, non si vede.
+5. Impostazioni › Appearance › Save non dice "Saved."; la scheda "Home page" parla di schermi larghi, inutile su un iPhone.
+6. Strumenti e Impostazioni sono i due schermi più lontani da Android (altro ordine, altre icone). La tabella completa è nella memoria del
+   progetto, `ios/android-iphone-schermate-2026-12-25.md`.
+
+**Mai provato su un iPhone vero**: SideStore (installazione, rinnovo, aggiornamento, 7 giorni scaduti); un account vero di un servizio; ore
+con lo schermo nero e la sync che va; un telefono con il codice e Face ID; la rete di casa e la domanda di iOS; un server https; la pagina
+d'accesso di un servizio; un file scelto dall'app File; migliaia di brani; iOS 16; VoiceOver con una persona.
+
+**Prima di darla a qualcuno**: prendere int-260 dopo il blocco del 31/12, rifare le due corse (circa 50 e 15 minuti), poi un telefono solo
+con SideStore dall'inizio alla fine (`packaging/ios/CHECKLIST.md`).
+
+**BrowserStack salta le prove in silenzio**: trova una prova dal suo simbolo Swift, che l'ottimizzatore può togliere. Per questo le prove si
+compilano senza ottimizzazione e `prove/ipa.sh` controlla i simboli.
+
+Corse precedenti: 51722507853, 51747832292, 51785521293 (il difetto della sync che non riprendeva, corretto in 36059b167), 51821219779,
+51890227007.
+
+## 11. Una sync che continua fuori dallo schermo, e il log da mandare
+
+**La sync** (`app-intera/Trackhop/KeepGoing.swift`, `pagine/src/common/Onward.kt`):
+
+- **iOS 26 e successivi**: al tocco si chiede a iOS un `BGContinuedProcessingTask`, uno solo per tutte le sync del momento. L'avanzamento
+  si muove anche mentre un servizio fa aspettare e non è mai pieno prima della fine. Quando iOS, o la persona, lo ferma: ogni sync finisce
+  il brano a cui è e aspetta, si salva, una notifica dice a che brano, e al ritorno si riparte da lì. iOS non dice chi dei due l'ha fermata.
+- **Il nome del lavoro** nasce dall'identificativo vero dell'app. SideStore ci aggiunge il team. **La 0.6.3 non riscrive i nomi permessi, e
+  allora iOS non concede niente**: provato su due iPhone veri con un id allungato allo stesso modo (corsa 52742626010); il nome largo in `Info.plist`
+  non basta. L'app lo dice, chiede SideStore 0.6.4 e propone lo schermo acceso. Con i nomi riscritti (0.6.4, iloader): concesso su 3 telefoni su 4
+  (corse 52744734662 e 52746951489).
+- **iOS 15–18, o quando iOS rifiuta**: mezzo minuto e poi la pausa, oppure lo schermo acceso, nero e al minimo.
+- **Misurato su iPhone veri** (120 e 700 brani, server finto lento; corse 52769534639 e 52834040852): tasto Home, 592 s senza un vuoto su iOS 26.6, 26.6.1 e
+  27.2; bloccato davvero, circa 179 s su 26.6 e 26.6.1 (su 27.2 il tasto di blocco delle prove non fa niente: non misurato); fermata dal tasto di iOS: pausa,
+  notifica, ripresa. iOS 18.6: 29 s. **iOS 26.6 chiede sulla schermata di blocco "Do you want to continue running this task in the background?"**, dopo circa 4
+  minuti di sync lenta. Senza risposta è andata avanti per tutti i 21 minuti seguenti (iOS 26.6.1, un telefono, senza codice, corsa 52872290023). Spezzare la sync in
+  lavori brevi non serve: iOS prende la richiesta fatta fuori dallo schermo ma non fa mai partire il lavoro (14 su 14), e chiede già prima dei 4 minuti.
+- **Comandi Rapidi** (`Intents.swift`, iOS 16+): "Sincronizza ora" lavora circa 22 secondi, poi mette in pausa e lo dice.
+- Non coperti: i lavori degli Strumenti, che fuori dallo schermo hanno ancora mezzo minuto; le sync a orario, che non partono da un tocco.
+
+**Il log** (`Diary.swift`, `PhoneSettings.report`): "Condividi il log" e "Segnala su GitHub", nella pagina Log. Dentro c'è il rapporto di Android, con la
+stessa pulizia (`Redact`, `PrivateData`), più quello che sa solo l'app: modello, iOS, firma e giorni rimasti (mai il team, il nome o i
+telefoni scritti nel profilo), nomi permessi, risposte di iOS, memoria, com'è finita l'ultima volta, crash e blocchi secondo MetricKit.
+Se il motore non parte il pulsante c'è lo stesso: lì la pulizia va solo per forma, perché nessuno sa quali sono i server e i nomi della
+persona. Dopo una chiusura improvvisa con l'app sullo schermo, una riga in alto lo propone una volta. Niente parte senza un tocco.
+
+**La scadenza dei 7 giorni** (`Signing.swift`, `Expiry.swift`): data letta da `embedded.mobileprovision`; da due giorni prima una riga in alto, e una
+notifica solo a chi le ha già permesse. **Limite**: SideStore rinnova installando solo il profilo, senza toccare i file dell'app
+(`RefreshAppOperation.swift`, 0.6.3), quindi dopo un suo rinnovo l'app legge ancora la data vecchia. Per questo la frase dice "se non
+l'hai già rinnovato", la riga si chiude per quella data, e dalla seconda settimana l'app non sa più niente. Con iloader da solo ogni rinnovo
+reinstalla l'app e la data è giusta. Prove senza telefono: `prove/firma/main.swift`.
+
+Il log è diverso da Android in una cosa: nessuna domanda sul periodo (sempre gli ultimi 7 giorni, al massimo 2000 righe).

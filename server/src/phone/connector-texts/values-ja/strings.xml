@@ -75,4 +75,25 @@
     <string name="ios_verify_google">Google からのメッセージ</string>
     <string name="ios_connect_session">Trackhop はそのセッションをこの端末上で暗号化して保存します（Keychain）。限定的な権限ではなく、サイトであなたができることはすべてできます。</string>
     <string name="ios_connect_token">Trackhop が受け取るのは限定的で取り消し可能な権限のみで、この端末上で暗号化して保存されます（Keychain）。</string>
+    <string name="ios_waits">サービスから待つよう求められています：%1$s 秒</string>
+    <string name="ios_reads">プレイリストを読み込み中</string>
+    <string name="ios_long_go">Trackhop の外でも続ける</string>
+    <string name="ios_long_go_about">Trackhop を離れたり iPhone をロックしたりできます。自分で始めた同期は iOS が続けさせ、進み具合を表示しますが、いつでも止めることがあります。止まった同期は続きから再開し、同じ曲が二度追加されることはありません。</string>
+    <string name="ios_goes">離れても大丈夫</string>
+    <string name="ios_goes_about">Trackhop を離れたり iPhone をロックしたりできます。iOS が許す間は続きます。</string>
+    <string name="ios_tell_song">%2$s 曲中 %1$s 曲目で一時停止中。タップして続ける。</string>
+    <string name="ios_tell_early">終わる前に一時停止しました。タップして続ける。</string>
+    <string name="ios_old_signer">この iPhone では Trackhop の外で同期を続けられません。SideStore を 0.6.4 以降に更新し、Trackhop をもう一度インストールしてください。それまでは画面をつけたままにしてください。</string>
+    <string name="ios_refresh_off">Trackhop の外でも続けるには、設定 › 一般 › アプリのバックグラウンド更新 › Trackhop をオンにしてください。</string>
+    <string name="ios_daily">Trackhop を開かずに：Apple のショートカット App で、Trackhop のアクション「今すぐ同期」を使ったオートメーションを作成します（iOS 16 以降）。iOS がくれる時間は約30秒で、変更が少なければ足ります。残りは次回、または Trackhop を開いたときに続きます。</string>
+    <string name="ios_short_none">まだ同期がありません。Trackhop で作成してください。</string>
+    <string name="ios_short_left">まだ終わっていません。次回に続きます。今すぐ終わらせるには Trackhop を開いてください。</string>
+    <string name="ios_short_done">すべて同期しました。</string>
+    <string name="ios_short_front">Trackhop で同期中です。</string>
+    <string name="ios_share_log">ログを共有</string>
+    <string name="ios_fell">Trackhop が予期せず終了しました。ログを共有しますか？</string>
+    <string name="ios_slow">Trackhop を開くのにいつもより時間がかかっています。</string>
+    <string name="ios_blank">ページを開けませんでした。</string>
+    <string name="ios_expires">Trackhop の有効期限：%1$s。すでに更新していなければ、その後は開けなくなります。削除せずに更新してください。</string>
+    <string name="ios_asks">続けるかどうかを iOS に聞かれたら、続けるを選んでください。</string>
 </resources>

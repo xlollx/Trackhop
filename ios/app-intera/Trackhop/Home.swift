@@ -10,6 +10,15 @@ final class Home: NSObject, ObservableObject {
     @Published private(set) var state = State.starting
     /// A file the pages gave (a backup, a playlist): iOS asks where it goes.
     @Published var shared: SharedFile?
+    /// The last run ended all of a sudden: said once, in one line, with the log to share.
+    @Published var fell = false
+    /// Until when the app opens, when that is near: [Expiry].
+    @Published var expires: Date?
+    /// The first page takes so long that the person may want to do something about it.
+    @Published private(set) var slow = false
+    private var entered = Date()
+    /// When iOS last ended the pages' process: twice in a moment, and opening them again would go on for ever.
+    private var lost = Date.distantPast
     /// The colours of the page, at its foot and at its head: the strips of the screen it does not reach wear them too.
     @Published private(set) var ground = UIColor.systemBackground
     @Published private(set) var sky = UIColor.systemBackground
@@ -21,6 +30,8 @@ final class Home: NSObject, ObservableObject {
     @Published private(set) var theme: ColorScheme?
     let web: WKWebView
     let long = LongSync()
+    private let keep = KeepGoing()
+    private var saved = Date()
     let lock = Lock()
     private(set) var server: PhoneServer?
     private var signIn: ASWebAuthenticationSession?
@@ -59,8 +70,16 @@ final class Home: NSObject, ObservableObject {
         let about = WKWebViewConfiguration()
         // The owner's cookie lasts as long as the engine: nothing of the pages stays in the web view's own store.
         about.websiteDataStore = .nonPersistent()
+        about.userContentController.add(Errors(), name: "wrong")
+        about.userContentController.addUserScript(WKUserScript(source: """
+            { let n = 0; const tell = t => { if (n++ < 5) webkit.messageHandlers.wrong.postMessage(String(t).slice(0, 300)) };
+              addEventListener('error', e => tell(e.message + ' at ' + String(e.filename).replace(/^\\w+:\\/\\/[^/]+/, '').split('?')[0] + ':' + e.lineno));
+              addEventListener('unhandledrejection', e => tell(e.reason)) }
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: .zero, configuration: about)
         super.init()
+        fell = Diary.begin()
+        expires = Expiry.look()
         web.navigationDelegate = self
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = true
@@ -76,65 +95,134 @@ final class Home: NSObject, ObservableObject {
             w.evaluateJavaScript("!!document.querySelector('.sheet:target')") { is_, _ in self?.shaded = is_ as? Bool ?? false }
         }
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
+        keep.stopped = { [weak self] in self?.stopped() }
+        keep.over = { [weak self] in self?.over() }
         start()
     }
 
     func start() {
+        entered = Date()
         state = .starting
         if server == nil, let was = try? Data(contentsOf: kept) {
             before = try? PropertyListDecoder().decode(Before.self, from: was)
             try? FileManager.default.removeItem(at: kept)
         }
-        let pretend = pretend
-        DispatchQueue.global(qos: .userInitiated).async {
-            let support = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]
-            PhoneServer.companion.speak(languages: Locale.preferredLanguages)
-            if let pretend { PhoneServer.companion.pretend(at: pretend) }
-            do {
-                let s = try PhoneServer.companion.start(folder: support + "/Trackhop", languages: Locale.preferredLanguages,
-                                                              store: Bundle.main.object(forInfoDictionaryKey: "TrackhopEdition") as? String == "store")
-                DispatchQueue.main.async { self.server = s; self.lock.arrived(on: s.locked, first: true); self.enter() }
-            } catch {
-                DispatchQueue.main.async { self.state = .failed(error.localizedDescription) }
+        // Started before by Shortcuts, without a window: iOS may have closed its door meanwhile, and its syncs may be waiting.
+        let there = Engine.server != nil
+        if let pretend { PhoneServer.companion.pretend(at: pretend) }
+        Engine.start { [weak self] done in
+            guard let self else { return }
+            switch done {
+            case .failure(let e): self.state = .failed(e.localizedDescription)
+            case .success(let s):
+                if self.server == nil { s.whenSyncsChange { [weak self] in DispatchQueue.main.async { self?.follow() } } }
+                self.server = s
+                if there {
+                    do { try s.back() } catch { self.state = .failed(error.localizedDescription); return }
+                    s.goOn()
+                }
+                self.lock.arrived(on: s.locked, first: true); self.enter()
             }
         }
         watch?.invalidate()
         watch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
     }
 
-    private func tick() {
+    /// The time iOS 26 gives a sync off the screen: asked for as soon as one starts, and told how far it is.
+    private func follow() {
         guard let server else { return }
+        keep.follow(server, front: !slept)
+        if long.goes != keep.on { long.goes = keep.on }
+        // Granted a moment after the app had left: the half minute is not needed.
+        if keep.on, !waits { endBackground() }
+    }
+
+    private func tick() {
+        // Time off the screen is not waited by anybody.
+        if state != .starting || slept { entered = Date() }
+        let late = Date().timeIntervalSince(entered) > 15
+        if late != slow { slow = late; if late { Diary.note("no page after 15 s, the engine \(server == nil ? "is not there" : "is there")") } }
+        Diary.seen(front: UIApplication.shared.applicationState == .active, busy: server?.busy ?? false)
+        guard let server else { return }
+        follow()
         if !slept {
-            long.tick(server, shut: lock.closed)
-            // A sync goes on only while the app is on the screen, so the screen does not turn off by itself meanwhile.
+            long.tick(server, shut: lock.closed, keep: keep)
+            // Where a sync goes on only while the app is on the screen, the screen does not turn off by itself meanwhile.
             UIApplication.shared.isIdleTimerDisabled = server.busy && long.staysOn
             return
         }
-        guard background != .invalid else { return }
+        guard keep.on || background != .invalid else { return }
         long.tickAway(server)
+        if keep.on {
+            // iOS may also end the app without a word.
+            if Date().timeIntervalSince(saved) > 20 { saved = Date(); server.away() }
+            return
+        }
         let left = min(UIApplication.shared.backgroundTimeRemaining, given.map { $0 - Date().timeIntervalSince(since) } ?? .infinity)
-        if !server.busy { return endBackground() }
+        if !server.busy { long.awayOver(); return endBackground() }
         // Not at the last instant: the song at hand is answered first, and it may take several questions to a slow service.
-        if left < 16, !waits { waits = true; long.pause(server) }
-        if waits, server.still || left < 4 { server.away(); endBackground() }
+        if left < 16, !waits { wait() }
+    }
+
+    /// iOS is about to stop the app: every sync ends the song it is at and waits, and the last words are on the disk.
+    private func wait() {
+        guard let server, !waits else { return }
+        waits = true
+        long.pause(server)
+        settle(until: Date().addingTimeInterval(12))
+    }
+    private func settle(until end: Date) {
+        guard let server, waits, slept else { return }
+        // iOS wants its long task back in a few seconds; what is left of the half minute is for a service that answers slowly.
+        if server.still || Date() > end.addingTimeInterval(-9) { keep.finish(whole: false) }
+        if server.still || Date() > end || UIApplication.shared.backgroundTimeRemaining < 4 { server.away(); server.note(text: server.still ? "the syncs wait" : "the app stops with a question open"); return endBackground() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in self?.settle(until: end) }
+    }
+
+    /// iOS, or the person in iOS's own progress, ended the sync's time off the screen.
+    private func stopped() {
+        long.goes = false
+        guard slept else { return keep.finish(whole: false) }
+        // Before the task is given back: from then on there may be no time to ask for.
+        takeBackground()
+        wait()
+    }
+
+    /// The syncs that went on off the screen are over: said, and on the disk, before iOS may stop the app.
+    private func over() {
+        guard let server, slept else { return }
+        takeBackground()
+        long.tickAway(server)
+        long.awayOver()
+        server.away()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in if self?.server?.busy == false { self?.endBackground() } }
+    }
+
+    private func takeBackground() {
+        guard background == .invalid else { return }
+        background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.server?.away(); self?.endBackground() }
     }
 
     func moved(to phase: ScenePhase) {
+        Diary.seen(front: phase == .active, busy: server?.busy ?? false)
         guard let server else { return }
         switch phase {
         case .background:
+            // A tap a moment before: iOS still takes the request now.
+            follow()
             slept = true; waits = false; since = Date()
+            keep.moved(front: false)
             lock.left(on: server.locked)
-            long.left()
+            long.left(server)
             server.away()
             if let now = here(), let data = try? PropertyListEncoder().encode(now) { try? data.write(to: kept, options: .atomic) }
             // iOS gives about half a minute more: enough for a short sync to end, not for a long one.
-            if server.busy, background == .invalid {
-                background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.server?.away(); self?.endBackground() }
-            }
+            if server.busy, !keep.on { takeBackground() }
         case .active:
+            expires = Expiry.look()
             endBackground()
-            if slept { slept = false; lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server); refresh() }
+            if !keep.on { keep.finish(whole: false) }
+            if slept { slept = false; waits = false; keep.moved(front: true); lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server); follow(); refresh() }
         default: break
         }
     }
@@ -188,8 +276,9 @@ final class Home: NSObject, ObservableObject {
 
     /// "Try again": the engine is there once started, only its door may have to open again.
     func again() {
+        entered = Date(); state = .starting
         guard server != nil else { return start() }
-        reach { $0.web.reload() }
+        reach { if $0.here() == nil { $0.enter() } else { $0.web.reload() } }
     }
 
     /// The window's first page: it makes this window the owner's, once.
@@ -230,9 +319,10 @@ final class Home: NSObject, ObservableObject {
     /// A page outside: a service's sign-in opens in the system's own window, which gives back only the answer meant for the
     /// app; anything else is read in Safari's window, over the app (the app stays in front, so its engine goes on).
     private func outside(_ url: URL) {
+        if url.scheme == "songport", url.host == "log" { return url.path == "/share" ? shareLog() : reportLog() }
         let asks = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains { $0.name == "redirect_uri" || $0.name == "redirect_url" || $0.name == "cb" } ?? false
         guard asks else {
-            if url.scheme == "http" || url.scheme == "https" { top?.present(SFSafariViewController(url: url), animated: true) } else { UIApplication.shared.open(url) }
+            if url.scheme == "http" || url.scheme == "https" { read(url) } else { UIApplication.shared.open(url) }
             return
         }
         var at = url
@@ -246,6 +336,46 @@ final class Home: NSObject, ObservableObject {
         signIn?.presentationContextProvider = self
         signIn?.start()
     }
+}
+
+extension Home {
+    /// Safari's window over the app.
+    func read(_ url: URL) {
+        let window = SFSafariViewController(url: url)
+        window.delegate = Reader.shared
+        top?.present(window, animated: true)
+    }
+
+    /// The log as a file, for iOS's share sheet: Mail, Messages, Files. The person sees where it goes, and sends it.
+    func shareLog() {
+        fell = false
+        Diary.file(self) { [weak self] in self?.shared = $0 }
+    }
+    /// A new GitHub issue filled in with it: the person reads it, takes out what they like and sends it with their own account. A link
+    /// carries only so much: the whole is in the clipboard before the app is left, as on Android. In Safari itself, where the person may be
+    /// signed in to GitHub already; the window inside an app knows nothing of that, and on real iPhones the tests could not close it.
+    fileprivate func reportLog() {
+        Diary.text(self) { [weak self] all in
+            guard let self, let server = self.server, let at = URL(string: server.issue(report: all)) else { return }
+            UIPasteboard.general.string = all
+            UIApplication.shared.open(at) { if !$0 { self.read(at) } }
+        }
+    }
+}
+
+/// Safari's window closes by itself at its button. On real iPhones the tests' taps on that button did nothing (run 52769534639): written
+/// down when it says it is done, and closed from here if it is still there a second later.
+private final class Reader: NSObject, SFSafariViewControllerDelegate {
+    static let shared = Reader()
+    func safariViewControllerDidFinish(_ c: SFSafariViewController) {
+        Diary.note("Safari's window was closed")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if c.presentingViewController != nil, !c.isBeingDismissed { c.dismiss(animated: true) } }
+    }
+}
+
+/// What goes wrong in the pages' own scripts, for the log.
+private final class Errors: NSObject, WKScriptMessageHandler {
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) { Diary.note("in a page: \(m.body)") }
 }
 
 extension Home: ASWebAuthenticationPresentationContextProviding {
@@ -283,12 +413,18 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
             if was.base == server.base, let all = was.state { w.interactionState = all } else { w.load(URLRequest(url: URL(string: server.base + was.page)!)) }
         } else if state != .open {
             // Known is not drawn: the cover goes away when the page is there to be seen, not on a white window.
-            w.callAsyncJavaScript("await new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 1000) })", arguments: [:], in: nil, in: .page) { [weak self] _ in self?.state = .open }
+            w.callAsyncJavaScript("await new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 1000) }); return document.body ? document.body.innerText.trim().length : 0", arguments: [:], in: nil, in: .page) { [weak self] answer in
+                guard let self else { return }
+                if let n = (try? answer.get()) as? Int, n == 0 { return self.fail(say("ios_blank"), "the first page is empty") }
+                if self.state != .open { Diary.note("the first page is there") }
+                self.state = .open
+            }
         }
     }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
         // Not a failure: a page that became a download, or a sign-in opened outside.
         if (e as NSError).code == 102 || (e as NSError).code == NSURLErrorCancelled { return }
+        Diary.note("a page did not open: \((e as NSError).domain) \((e as NSError).code)")
         guard !retried else { return state = .failed(e.localizedDescription) }
         retried = true
         reach { home in
@@ -296,7 +432,14 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         }
     }
     /// The pages' process was ended by iOS while the app slept: the same page again.
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
+        let again = Date().timeIntervalSince(lost) < 10
+        lost = Date()
+        if again { return fail(say("ios_blank"), "iOS ended the pages' process twice in a moment") }
+        Diary.note("iOS ended the pages' process\(slept ? ", off the screen" : "")")
+        w.reload()
+    }
+    private func fail(_ words: String, _ why: String) { Diary.note(why); state = .failed(words) }
     /// target=_blank.
     func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = a.request.url { if ours(url) { w.load(a.request) } else { outside(url) } }

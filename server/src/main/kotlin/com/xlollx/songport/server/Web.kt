@@ -544,7 +544,7 @@ class Web(
         body.append(find)
         // A multi sync is one card, standing on its source's sync; its other syncs are behind it (as the app's list).
         val anchors = com.xlollx.songport.shared.Nway.anchors(env.store.data)
-        val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels, standsFor) { label(it) })
+        val shown = Labels.favoritesFirst(filter.select(listed, countedRuns(), running.keys, env.store.data.settings.labels, standsFor) { label(it) })
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
         multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }
@@ -1936,12 +1936,16 @@ ${colourFields(job)}
 
     private fun log(r: Req) {
         val lines = Log.recent().takeLast(500).reversed()
-        send(r.ex, 200, page(tx("tab_log"), """<div class="card row"><div><b>${th("web_something_wrong")}</b><br><span class="muted">${th("web_opens_a_report_on_github_with")}</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">${th("web_report_an_issue_on_github", communityButton())}</div>
+        // The iPhone app does both by itself (ios/app-intera, Diary.swift), with what only it knows: the pages only ask.
+        val report = if (Auth.appRedirect == null) """<div class="card row"><div><b>${th("web_something_wrong")}</b><br><span class="muted">${th("web_opens_a_report_on_github_with")}</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">${th("web_report_an_issue_on_github", communityButton())}</div>"""
+        else """<div class="card"><b>${th("web_something_wrong")}</b><p class="muted">${th("diag_read_first")}</p><div class="actions"><a class="button" href="${PhoneSettings.REPORT_LOG}">${th("report_issue")}</a> <a class="button secondary" href="${PhoneSettings.SHARE_LOG}">${th("ios_share_log")}</a>${communityButton()}</div></div>"""
+        send(r.ex, 200, page(tx("tab_log"), """$report
 <p class="muted">${th("web_newest_first_the_full_log_is")}${if (edition == Html.Edition.SERVER) ", ${th("web_and_docker_logs_shows_it_too")}" else ""}.</p><pre>${h(lines.joinToString("\n"))}</pre>"""))
     }
 
     /** A new GitHub issue with the version, the system and the log's last lines, short enough for a link. */
     internal fun issueUrl(): String {
+        if (Auth.appRedirect != null) return PhoneSettings.REPORT_LOG
         val head = "**${edition.product} $version**, ${System.getProperty("os.name")} ${System.getProperty("os.arch")}, Java ${System.getProperty("java.version")}\n\n" +
             "What happened, and what you expected:\n\n\n<details><summary>Log (last lines)</summary>\n\n```\n"
         val tail = "\n```\n</details>\n"

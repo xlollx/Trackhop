@@ -75,4 +75,25 @@
     <string name="ios_verify_google">Qué dice Google</string>
     <string name="ios_connect_session">Trackhop conserva esa sesión, cifrada en este teléfono (Keychain). No es un permiso limitado: puede hacer lo que tú puedes hacer en el sitio.</string>
     <string name="ios_connect_token">Trackhop solo recibe un permiso limitado y revocable, guardado cifrado en este teléfono (Keychain).</string>
+    <string name="ios_waits">El servicio pide esperar: %1$s s</string>
+    <string name="ios_reads">Leyendo las playlists</string>
+    <string name="ios_long_go">Seguir fuera de Trackhop</string>
+    <string name="ios_long_go_about">Puedes salir de Trackhop o bloquear el iPhone: iOS deja que siga una sincronización que has iniciado tú, muestra por dónde va y puede detenerla en cualquier momento. Una sincronización detenida sigue desde donde estaba, y nunca se añade nada dos veces.</string>
+    <string name="ios_goes">Puedes salir</string>
+    <string name="ios_goes_about">Puedes salir de Trackhop o bloquear el iPhone: sigue mientras iOS lo permita.</string>
+    <string name="ios_tell_song">En pausa en la canción %1$s de %2$s. Toca para seguir.</string>
+    <string name="ios_tell_early">En pausa antes del final. Toca para seguir.</string>
+    <string name="ios_old_signer">En este iPhone una sincronización no puede seguir fuera de Trackhop: actualiza SideStore a la 0.6.4 o posterior e instala Trackhop de nuevo. Hasta entonces, mantén la pantalla encendida.</string>
+    <string name="ios_refresh_off">Para seguir fuera de Trackhop, activa Ajustes › General › Actualización en segundo plano › Trackhop.</string>
+    <string name="ios_daily">Sin abrir Trackhop: en la app Atajos de Apple, crea una automatización con la acción «Sincronizar ahora» de Trackhop (iOS 16 o posterior). iOS le da medio minuto más o menos, suficiente si ha cambiado poco. El resto sigue la próxima vez, o cuando abras Trackhop.</string>
+    <string name="ios_short_none">Todavía no hay ninguna sincronización. Crea una en Trackhop.</string>
+    <string name="ios_short_left">Sin terminar: sigue la próxima vez. Abre Trackhop para terminarla ahora.</string>
+    <string name="ios_short_done">Todo sincronizado.</string>
+    <string name="ios_short_front">Sincronizando en Trackhop.</string>
+    <string name="ios_share_log">Compartir el registro</string>
+    <string name="ios_fell">Trackhop se cerró de forma inesperada: ¿compartir el registro?</string>
+    <string name="ios_slow">Trackhop tarda más de lo normal en abrirse.</string>
+    <string name="ios_blank">La página no se abrió.</string>
+    <string name="ios_expires">Trackhop caduca: %1$s. Después no se abre, salvo que ya lo hayas renovado. Renuévalo, no lo elimines.</string>
+    <string name="ios_asks">Si iOS pregunta si quieres continuar, di que sí.</string>
 </resources>
