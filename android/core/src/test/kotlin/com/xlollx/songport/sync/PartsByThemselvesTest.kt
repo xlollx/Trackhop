@@ -236,7 +236,7 @@ class PartsByThemselvesTest {
             takeOut(*gone.toTypedArray())
             val r = run()
             assertEquals("$gone $mirror", 0, r.added + r.removed); assertEquals(10 - gone.size, listB.size)
-            env.store.update { it.copy(pairStates = emptyMap()) }
+            env.store.update { it.copy(pairStates = emptyMap(), presentUnlisted = emptyMap(), reports = emptyList()) }
             val later = run()
             assertEquals("$gone $mirror, nothing known of the last run: ${ids(later.addedTracks)}", 0, later.added)
             assertTrue(later.notes.toString(), later.notes.any { "taken_out" in it || "taken out" in it })
