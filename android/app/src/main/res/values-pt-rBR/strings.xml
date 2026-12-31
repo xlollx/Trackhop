@@ -4844,11 +4844,11 @@
     <string name="plugins24_key_save">Salvar a chave</string>
     <string name="plugins24_catalog_old">Esta lista foi escrita há mais de 30 dias: aqui não se sabe o que saiu dela desde então.</string>
     <string name="plugins24_err_taken">Um plugin da lista com o mesmo id está instalado aqui: remova-o primeiro.</string>
-    <string name="plugins24_call_off">%1$s está desligado ou foi removido: veja Configurações › Plugins da web.</string>
-    <string name="plugins24_call_not_allowed">%1$s não tem permissão para fazer isso: veja Configurações › Plugins da web.</string>
-    <string name="plugins24_call_key">%1$s precisa da chave de novo: veja Configurações › Plugins da web.</string>
+    <string name="plugins24_call_off">%1$s está desligado ou foi removido: veja Ferramentas › Plugins da web.</string>
+    <string name="plugins24_call_not_allowed">%1$s não tem permissão para fazer isso: veja Ferramentas › Plugins da web.</string>
+    <string name="plugins24_call_key">%1$s precisa da chave de novo: veja Ferramentas › Plugins da web.</string>
     <string name="plugins24_unconfirmed">Restaurado de um backup: esperando a lista de plugins</string>
-    <string name="plugins24_restored">Plugins da web restaurados: %1$d. Eles ficam desligados até você ler o que cada um pode fazer e permitir: Configurações › Plugins da web.</string>
+    <string name="plugins24_restored">Plugins da web restaurados: %1$d. Eles ficam desligados até você ler o que cada um pode fazer e permitir: Ferramentas › Plugins da web.</string>
     <string name="diag_read_first">Leia antes de publicar. O Trackhop tira as chaves, os endereços e os nomes de contas que reconhece; os nomes de playlists, músicas e artistas ficam.</string>
     <string name="error_playlist_cut">%1$s parou de responder enquanto o Trackhop reescrevia a playlist: agora ela tem %2$d das suas %3$d músicas. As outras voltam sozinhas na próxima vez que o Trackhop a ler: execute a sincronização de novo.</string>
     <string name="first_group_key">Com uma chave gratuita sua</string>
@@ -5260,11 +5260,11 @@
     <string name="restore_missing_title">O que falta aqui</string>
     <string name="restore_missing_app">O plugin conector para %1$s não está instalado neste celular. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam por ele. Quando ele estiver aqui e você tiver entrado nesses serviços, elas continuam como antes.</string>
     <string name="restore_missing_sign_ins">Os logins da web do arquivo também precisam desse plugin: quando ele estiver aqui, restaure o mesmo arquivo de novo.</string>
-    <string name="restore_missing_web">O plugin da web %1$s não está neste celular. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você adicioná-lo em Configurações › Plugins da web.</string>
-    <string name="restore_missing_off">O plugin da web %1$s está desligado. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você ligá-lo em Configurações › Plugins da web.</string>
-    <string name="restore_missing_key">O plugin da web %1$s precisa da chave de novo. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você digitá-la em Configurações › Plugins da web.</string>
+    <string name="restore_missing_web">O plugin da web %1$s não está neste celular. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você adicioná-lo em Ferramentas › Plugins da web.</string>
+    <string name="restore_missing_off">O plugin da web %1$s está desligado. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você ligá-lo em Ferramentas › Plugins da web.</string>
+    <string name="restore_missing_key">O plugin da web %1$s precisa da chave de novo. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você digitá-la em Ferramentas › Plugins da web.</string>
     <string name="restore_missing_service">Esta versão não tem: %1$s. Sincronizações que precisam disso: %2$d. Elas são mantidas, mas não podem rodar aqui.</string>
-    <string name="restore_missing_community">%1$s estava em uso onde o arquivo foi salvo. Um backup nunca o adiciona: se você também o quiser aqui, adicione-o em Configurações › Plugins da web.</string>
+    <string name="restore_missing_community">%1$s estava em uso onde o arquivo foi salvo. Um backup nunca o adiciona: se você também o quiser aqui, adicione-o em Ferramentas › Plugins da web.</string>
     <string name="job_waits_plugin">Espera um plugin</string>
     <string name="unplayable_at_end">As novas versões estão no fim da playlist.</string>
     <string name="unplayable_at_end_quota">As novas versões estão no fim da playlist: no %1$s cada movimento usa parte da cota diária.</string>
@@ -6342,5 +6342,5 @@
     <string name="note_description_yours">A descrição no %1$s não é a que o Trackhop escreveu: ela fica como está e não segue mais a origem. Para recomeçar, apague-a lá e depois desligue e ligue a opção na sincronização.</string>
     <string name="whats_new_26_more_edition">Escolha qual edição de um álbum uma sincronização usa e, no YouTube, a música ou o vídeo.</string>
     <string name="whats_new_26_more_description">A descrição do destino pode seguir a da origem.</string>
-    <string name="whats_new_26_more_plugins">Plugins web, nas Configurações: músicas por ano ou país, trilhas de filmes, festivais e covers, como playlists que você pode sincronizar.</string>
+    <string name="whats_new_26_more_plugins">Plugins web, nas Ferramentas: músicas por ano ou país, trilhas de filmes, festivais e covers, como playlists que você pode sincronizar.</string>
 </resources>

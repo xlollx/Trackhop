@@ -232,8 +232,8 @@
     <string name="web_the_password_needs_at_least">Пароль должен содержать не менее %1$s символов.</string>
     <string name="web_client_secret">(client secret)</string>
     <string name="web_sign_ins_restored">Восстановлено входов: %1$s.</string>
-    <string name="web_the_web_plugin_is_off_syncs">Веб-плагин %1$s выключен. Синхронизаций, которым он нужен: %2$s. Они сохранены, а их расписания ждут, пока вы не включите его в разделе Настройки › Веб-плагины.</string>
-    <string name="web_the_web_plugin_needs_its_key">Веб-плагину %1$s снова нужен ключ. Синхронизаций, которым он нужен: %2$s. Они сохранены, а их расписания ждут, пока вы не введёте его в разделе Настройки › Веб-плагины.</string>
+    <string name="web_the_web_plugin_is_off_syncs">Веб-плагин %1$s выключен. Синхронизаций, которым он нужен: %2$s. Они сохранены, а их расписания ждут, пока вы не включите его в разделе Инструменты › Веб-плагины.</string>
+    <string name="web_the_web_plugin_needs_its_key">Веб-плагину %1$s снова нужен ключ. Синхронизаций, которым он нужен: %2$s. Они сохранены, а их расписания ждут, пока вы не введёте его в разделе Инструменты › Веб-плагины.</string>
     <string name="web_needs_you_to_sign_in_again">В %1$s нужно войти ещё раз. Синхронизаций, которым это нужно: %2$s. Они сохранены, а их расписания ждут.</string>
     <string name="web_playlists_shared_with_other_people_2">Общие с другими людьми плейлисты, которые остались на другом устройстве: %1$s. Присоединитесь к ним здесь снова по приглашению.</string>
     <string name="web_this_file_is_an_encrypted_backup">Этот файл — зашифрованная резервная копия со входами в аккаунты, созданная более новой функцией Trackhop. Этот Trackhop пока не может её прочитать: обновите его или используйте копию без входов.</string>
@@ -1164,9 +1164,9 @@
     <string name="web_this_servers_own_sign_ins_kept">Оставлены входы этого сервера: %1$s.</string>
     <string name="web_the_web_sign_ins_in_the">Веб-входы в файле — из Trackhop Bridge телефона (или здесь не разрешены) и не использованы: вставьте cookie этих сервисов снова.</string>
     <string name="web_the_connector_plugin_for_is_not">Плагин подключения для %1$s здесь не установлен. Он нужен синхронизациям: %2$s. Они сохранены, расписания его ждут.</string>
-    <string name="web_the_web_plugin_is_not_here">Веб-плагина %1$s здесь нет. Он нужен синхронизациям: %2$s. Они сохранены, расписания ждут, пока вы добавите его в Настройки › Веб-плагины.</string>
+    <string name="web_the_web_plugin_is_not_here">Веб-плагина %1$s здесь нет. Он нужен синхронизациям: %2$s. Они сохранены, расписания ждут, пока вы добавите его в Инструменты › Веб-плагины.</string>
     <string name="web_this_trackhop_does_not_have_syncs">В этом Trackhop нет: %1$s. Это нужно синхронизациям: %2$s. Они сохранены, но работать здесь не могут.</string>
-    <string name="web_web_plugins_restored_they_are_off">Восстановлены веб-плагины: %1$s. Они выключены, пока вы не прочтёте, что каждому можно: Настройки › Веб-плагины.</string>
+    <string name="web_web_plugins_restored_they_are_off">Восстановлены веб-плагины: %1$s. Они выключены, пока вы не прочтёте, что каждому можно: Инструменты › Веб-плагины.</string>
     <string name="web_automatic_backups_were_on_where_the">Там, откуда файл, автокопии были включены (%1$s). Файл их никогда не включает: выберите время в Инструменты › Копия и восстановление.</string>
     <string name="web_there_the_backups_were_also_copied">Там копии также складывались в папку: выберите папку здесь в Инструменты › Копия и восстановление.</string>
     <string name="web_a_webhook_was_set_where_the">Там, откуда файл, был задан вебхук. Его адрес есть только в зашифрованной копии: введите его снова в Инструменты › API.</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">Беспощадно</string>
     <string name="web_tick_all">Отметить все</string>
     <string name="web_for_safety_this_needs_trackhops_own">Для безопасности здесь нужно окно Trackhop: другие люди и программы на этом компьютере тоже открывают эти страницы. Откройте Trackhop по значку (или «Открыть Trackhop» в трее) и попробуйте там.</string>
-    <string name="web_restored_from_a_backup_it_comes">Восстановлен из копии: включится, когда вы прочтёте, что ему можно, и разрешите. Найдите его по id (Настройки › Веб-плагины, POST /plugins/find, trackhop plugins add &lt;id>).</string>
+    <string name="web_restored_from_a_backup_it_comes">Восстановлен из копии: включится, когда вы прочтёте, что ему можно, и разрешите. Найдите его по id (Инструменты › Веб-плагины, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">По этому токену ничего не ждёт: найдите плагин снова.</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">По этому токену ничего не ждёт (он действует 15 минут): найдите плагин снова.</string>
     <string name="web_not_added">Не добавлено.</string>

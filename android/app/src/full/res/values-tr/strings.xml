@@ -10,7 +10,7 @@
     <string name="plugins24_note_badge">Resmî değil</string>
     <string name="plugins24_unchecked">Trackhop eklenti listesinde yok: kendisi hakkında söyledikleri denetlenmedi.</string>
     <string name="onboarding_plugins_title">Eklentiler</string>
-    <string name="onboarding_plugins_text">Eklentiler Trackhop’ta olmayanları ekler: radyo çalma listeleri, topluluk listeleri, kendi sunucunuz. Her biri bir şey yapmadan önce sorar. İstediğiniz zaman Ayarlar › Web eklentileri bölümünden ekleyin.</string>
+    <string name="onboarding_plugins_text">Eklentiler Trackhop’ta olmayanları ekler: radyo çalma listeleri, topluluk listeleri, kendi sunucunuz. Her biri bir şey yapmadan önce sorar. İstediğiniz zaman Araçlar › Web eklentileri bölümünden ekleyin.</string>
     <!-- The do-it-yourself connector (this build and F-Droid's only). -->
     <string name="diy_cant_find">Servisinizi bulamadınız mı? Kendiniz ekleyin</string>
     <string name="diy_cant_find_desc">Dinlediğiniz web sitesinden. Deneysel.</string>

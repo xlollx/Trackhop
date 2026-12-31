@@ -232,8 +232,8 @@
     <string name="web_the_password_needs_at_least">비밀번호는 %1$s자 이상이어야 합니다.</string>
     <string name="web_client_secret">(client secret)</string>
     <string name="web_sign_ins_restored">복원된 로그인: %1$s개.</string>
-    <string name="web_the_web_plugin_is_off_syncs">웹 플러그인 %1$s이(가) 꺼져 있어요. 필요한 동기화: %2$s개. 동기화는 그대로 남고, 설정 › 웹 플러그인에서 켤 때까지 예약이 기다려요.</string>
-    <string name="web_the_web_plugin_needs_its_key">웹 플러그인 %1$s의 키가 다시 필요해요. 필요한 동기화: %2$s개. 동기화는 그대로 남고, 설정 › 웹 플러그인에서 입력할 때까지 예약이 기다려요.</string>
+    <string name="web_the_web_plugin_is_off_syncs">웹 플러그인 %1$s이(가) 꺼져 있어요. 필요한 동기화: %2$s개. 동기화는 그대로 남고, 도구 › 웹 플러그인에서 켤 때까지 예약이 기다려요.</string>
+    <string name="web_the_web_plugin_needs_its_key">웹 플러그인 %1$s의 키가 다시 필요해요. 필요한 동기화: %2$s개. 동기화는 그대로 남고, 도구 › 웹 플러그인에서 입력할 때까지 예약이 기다려요.</string>
     <string name="web_needs_you_to_sign_in_again">%1$s에 다시 로그인해야 해요. 필요한 동기화: %2$s개. 동기화는 그대로 남고, 로그인할 때까지 예약이 기다려요.</string>
     <string name="web_playlists_shared_with_other_people_2">다른 사람과 공유하는 플레이리스트 중 다른 기기에 남은 것: %1$s개. 초대를 받아 여기서 다시 참여하세요.</string>
     <string name="web_this_file_is_an_encrypted_backup">이 파일은 로그인이 포함된 암호화 백업으로, Trackhop의 새 기능으로 만들어졌습니다. 이 Trackhop은 아직 읽을 수 없습니다. 업데이트하거나 로그인이 없는 백업을 사용하세요.</string>
@@ -1164,9 +1164,9 @@
     <string name="web_this_servers_own_sign_ins_kept">이 서버의 로그인을 유지함: %1$s.</string>
     <string name="web_the_web_sign_ins_in_the">파일의 웹 로그인은 휴대폰의 Trackhop Bridge에서 온 것(또는 여기서 허용되지 않음)이라 쓰지 않았습니다. 그 서비스의 쿠키를 다시 붙여넣으세요.</string>
     <string name="web_the_connector_plugin_for_is_not">%1$s의 커넥터 플러그인이 여기 없습니다. 필요한 동기화: %2$s. 동기화는 남고 일정은 기다립니다.</string>
-    <string name="web_the_web_plugin_is_not_here">웹 플러그인 %1$s이(가) 없습니다. 필요한 동기화: %2$s. 동기화는 남고, 설정 › 웹 플러그인에서 추가할 때까지 일정이 기다립니다.</string>
+    <string name="web_the_web_plugin_is_not_here">웹 플러그인 %1$s이(가) 없습니다. 필요한 동기화: %2$s. 동기화는 남고, 도구 › 웹 플러그인에서 추가할 때까지 일정이 기다립니다.</string>
     <string name="web_this_trackhop_does_not_have_syncs">이 Trackhop에 없는 것: %1$s. 필요한 동기화: %2$s. 남지만 여기서는 실행되지 않습니다.</string>
-    <string name="web_web_plugins_restored_they_are_off">복원한 웹 플러그인: %1$s. 각각 무엇을 할 수 있는지 읽기 전까지 꺼져 있습니다: 설정 › 웹 플러그인.</string>
+    <string name="web_web_plugins_restored_they_are_off">복원한 웹 플러그인: %1$s. 각각 무엇을 할 수 있는지 읽기 전까지 꺼져 있습니다: 도구 › 웹 플러그인.</string>
     <string name="web_automatic_backups_were_on_where_the">파일이 온 곳에서는 자동 백업이 켜져 있었습니다(%1$s). 파일이 이를 켜지는 않습니다. 도구 › 백업 및 복원에서 시기를 고르세요.</string>
     <string name="web_there_the_backups_were_also_copied">그곳에서는 백업을 폴더에도 복사했습니다. 도구 › 백업 및 복원에서 폴더를 고르세요.</string>
     <string name="web_a_webhook_was_set_where_the">파일이 온 곳에는 웹훅이 있었습니다. 주소는 암호화된 백업에만 들어 있습니다. 도구 › API에서 다시 입력하세요.</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">가차 없이</string>
     <string name="web_tick_all">모두 선택</string>
     <string name="web_for_safety_this_needs_trackhops_own">안전을 위해 Trackhop의 창에서 해야 합니다. 이 컴퓨터의 다른 사람과 프로그램도 이 페이지를 열 수 있기 때문입니다. 아이콘(또는 트레이의 Trackhop 열기)으로 열어 그곳에서 다시 하세요.</string>
-    <string name="web_restored_from_a_backup_it_comes">백업에서 복원: 할 수 있는 일을 읽고 허용하면 켜집니다. ID로 찾으세요(설정 › 웹 플러그인, POST /plugins/find, trackhop plugins add &lt;id>).</string>
+    <string name="web_restored_from_a_backup_it_comes">백업에서 복원: 할 수 있는 일을 읽고 허용하면 켜집니다. ID로 찾으세요(도구 › 웹 플러그인, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">이 토큰으로 기다리는 것이 없습니다. 플러그인을 다시 찾으세요.</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">이 토큰으로 기다리는 것이 없습니다(15분 유효). 플러그인을 다시 찾으세요.</string>
     <string name="web_not_added">추가하지 않았습니다.</string>

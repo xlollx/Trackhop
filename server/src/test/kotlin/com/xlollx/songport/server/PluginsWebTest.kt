@@ -112,7 +112,7 @@ class PluginsWebTest {
     /** A set-up whose plugin is not here: said before and after, by the API, the command line and the page; its sync waits, and runs once the plugin is here. */
     @Test fun aRestoreSaysWhatIsMissingAndItsSyncsWaitForIt() {
         val text = Json.encodeToString(com.xlollx.songport.data.ConfigBackup.Snapshot.serializer(), setUp246().copy(pluginsUsed = listOf(com.xlollx.songport.plugins.UsedPlugin("web", "org.example.home", "Home music"))))
-        val said = "The web plugin Home music is not here. Syncs that need it: 1. They are kept, and their schedules wait until you add it in Settings › Web plugins."
+        val said = "The web plugin Home music is not here. Syncs that need it: 1. They are kept, and their schedules wait until you add it in Tools › Web plugins."
         assertEquals(listOf(said), api("POST", "config?dryRun=true", text).second["missing"]!!.jsonArray.map { it.jsonPrimitive.content })
         assertTrue(env.store.data.jobs.isEmpty())
         val f = tmp.newFile("x.trackhop").apply { writeText(text) }
@@ -140,7 +140,7 @@ class PluginsWebTest {
     @Test fun thePagesSayWhatIsMissingToo() {
         val s = setUp246()
         fun lines() = FullBackupServer.missingLines(com.xlollx.songport.plugins.PluginNeeds.missing(env, s))
-        assertEquals(listOf("The web plugin org.example.home is not here. Syncs that need it: 1. They are kept, and their schedules wait until you add it in Settings › Web plugins."), lines())
+        assertEquals(listOf("The web plugin org.example.home is not here. Syncs that need it: 1. They are kept, and their schedules wait until you add it in Tools › Web plugins."), lines())
         val body = "--b\r\nContent-Disposition: form-data; name=\"action\"\r\n\r\nread\r\n--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"x.trackhop\"\r\nContent-Type: application/json\r\n\r\n" +
             Json.encodeToString(com.xlollx.songport.data.ConfigBackup.Snapshot.serializer(), s) + "\r\n--b--\r\n"
         val read = client.send(
@@ -495,7 +495,10 @@ class PluginsWebTest {
             HttpResponse.BodyHandlers.ofString(),
         )
         fun get(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", basic).GET().build(), HttpResponse.BodyHandlers.ofString())
-        assertTrue(get("/settings").body().contains("/settings/plugins"))
+        // Among the tools, not in Settings, and Back goes there.
+        assertTrue(get("/tools").body().contains("href=\"/settings/plugins\""))
+        assertFalse(get("/settings").body().contains("/settings/plugins"))
+        assertTrue(get("/settings/plugins").body().contains("<a class=\"back\" href=\"/tools\">"))
         val found = post("action" to "find", "address" to pluginBase)
         assertTrue(found.statusCode() in 300..399)
         val consent = found.headers().firstValue("Location").get()

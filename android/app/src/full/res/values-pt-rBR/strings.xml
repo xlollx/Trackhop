@@ -10,7 +10,7 @@
     <string name="plugins24_note_badge">Não oficial</string>
     <string name="plugins24_unchecked">Não está na lista de plugins do Trackhop: o que ele diz sobre si não foi verificado.</string>
     <string name="onboarding_plugins_title">Plugins</string>
-    <string name="onboarding_plugins_text">Os plugins adicionam o que o Trackhop não inclui: playlists de rádios, listas da comunidade, o seu próprio servidor. Cada um pergunta antes de fazer qualquer coisa. Adicione quando quiser, em Configurações › Plugins da web.</string>
+    <string name="onboarding_plugins_text">Os plugins adicionam o que o Trackhop não inclui: playlists de rádios, listas da comunidade, o seu próprio servidor. Cada um pergunta antes de fazer qualquer coisa. Adicione quando quiser, em Ferramentas › Plugins da web.</string>
     <!-- The do-it-yourself connector (this build and F-Droid's only). -->
     <string name="diy_cant_find">Não encontra seu serviço? Adicione você mesmo</string>
     <string name="diy_cant_find_desc">Pelo site onde você ouve. Experimental.</string>

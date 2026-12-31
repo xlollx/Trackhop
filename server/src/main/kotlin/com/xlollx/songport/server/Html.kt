@@ -145,6 +145,8 @@ object Html {
             parts[0] == "syncs" && parts.size <= 2 -> "/"
             parts[0] == "syncs" && parts.size == 4 && parts[2] == "review" -> "/syncs/" + java.net.URLEncoder.encode(parts[1], Charsets.UTF_8)
             parts[0] == "tools" && parts.getOrNull(1) == "task" -> "/tools"
+            // Among the tools since 2.6; the address is the one it had.
+            path == "settings/plugins" -> "/tools"
             // Opened from the File playlists.
             "/$path" == NewPipeWeb.PAGE -> "/connectors/csv"
             parts[0] == "files" -> "/connectors/csv"
@@ -162,7 +164,7 @@ object Html {
             account?.let { "/account" to "👤 ${h(it.name)}" },
         )
         return links.joinToString("") { (href, label) ->
-            val on = if (href == "/") path.isEmpty() || path.startsWith("syncs") else path.startsWith(href.drop(1))
+            val on = if (href == "/") path.isEmpty() || path.startsWith("syncs") else (if (path.startsWith("settings/plugins")) "tools" else path).startsWith(href.drop(1))
             """<a href="$href"${if (on) " class=\"on\" aria-current=\"page\"" else ""}>$label</a>"""
         }
     }

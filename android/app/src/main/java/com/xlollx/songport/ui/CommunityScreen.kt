@@ -594,7 +594,7 @@ private fun Words(title: Int, vararg texts: Int) = PrefSection(stringResource(ti
 
 // ------------------------------------------------------------------ on the plugins page
 
-/** Its section in Settings › Web plugins: a line of the catalogue until it is added, then its switch and its pages. */
+/** Its section in Tools › Web plugins: a line of the catalogue until it is added, then its switch and its pages. */
 @Composable
 internal fun CommunitySection(version: Any?, offered: Boolean, onAdd: () -> Unit, onChanged: () -> Unit) {
     val ctx = LocalContext.current

@@ -10,7 +10,7 @@
     <string name="plugins24_note_badge">非官方</string>
     <string name="plugins24_unchecked">不在 Trackhop 插件列表中：它对自己的说明未经核实。</string>
     <string name="onboarding_plugins_title">插件</string>
-    <string name="onboarding_plugins_text">插件可以添加 Trackhop 没有的内容：电台播放列表、社区列表、你自己的服务器。每个插件在做任何事之前都会先询问。你可以随时在“设置 › 网页插件”中添加。</string>
+    <string name="onboarding_plugins_text">插件可以添加 Trackhop 没有的内容：电台播放列表、社区列表、你自己的服务器。每个插件在做任何事之前都会先询问。你可以随时在“工具 › 网页插件”中添加。</string>
     <!-- The do-it-yourself connector (this build and F-Droid's only). -->
     <string name="diy_cant_find">找不到你的服务？自己添加</string>
     <string name="diy_cant_find_desc">通过你听歌的网站添加。实验性功能。</string>

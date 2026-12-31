@@ -10,7 +10,7 @@
     <string name="plugins24_note_badge">Nieoficjalna</string>
     <string name="plugins24_unchecked">Nie ma jej na liście wtyczek Trackhop: tego, co mówi o sobie, nikt nie sprawdził.</string>
     <string name="onboarding_plugins_title">Wtyczki</string>
-    <string name="onboarding_plugins_text">Wtyczki dodają to, czego Trackhop nie zawiera: playlisty stacji radiowych, listy społeczności, twój własny serwer. Każda pyta, zanim coś zrobi. Dodasz je, kiedy zechcesz, w Ustawienia › Wtyczki internetowe.</string>
+    <string name="onboarding_plugins_text">Wtyczki dodają to, czego Trackhop nie zawiera: playlisty stacji radiowych, listy społeczności, twój własny serwer. Każda pyta, zanim coś zrobi. Dodasz je, kiedy zechcesz, w Narzędzia › Wtyczki internetowe.</string>
     <!-- The do-it-yourself connector (this build and F-Droid's only). -->
     <string name="diy_cant_find">Nie ma Twojego serwisu? Dodaj go samodzielnie</string>
     <string name="diy_cant_find_desc">Ze strony, na której go słuchasz. Funkcja eksperymentalna.</string>

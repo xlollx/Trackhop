@@ -190,7 +190,7 @@ private fun Web.onService(service: MusicProvider?): ToolGroup {
 
 /** The tools of every service, in the app's groups; [service] is the one Transfer starts from. */
 private fun Web.toolGroups(service: MusicProvider?): List<ToolGroup> {
-    return listOf(
+    return listOfNotNull(
         ToolGroup("music", tx("tools_section_music"), tx("tools_section_music_desc"), 2, listOfNotNull(
             Tool(SongFinderServer.PATH, tx("finder_label"), tx("finder_line"), tx("finder_about"), "search"),
             Tool(PLAYING_PATH, tx("play_title"), tx("play_row"), tx("play_how"), "queue_music"),
@@ -201,6 +201,7 @@ private fun Web.toolGroups(service: MusicProvider?): List<ToolGroup> {
             Tool("/tools/statistics", tx("web_stats_title"), tx("web_stats_tool_line"), tx("web_stats_tool_about"), "bar_chart"),
             if (edition == Html.Edition.SERVER && env.may(Permissions.ADMIN)) Tool("/tools/lyrics", tx("web_task_lyrics"), tx("web_lyrics_saved_next_to_your_servers"), tx("web_lyrics_for_the_music_files_of"), "mic") else null,
         )),
+        pluginsGroup(),
         ToolGroup("move", tx("tools_section_move"), tx("tools_section_move_desc"), 4, listOfNotNull(
             // It picks its two services itself; its page starts from the one chosen.
             Tool("/playlists" + (service?.let { "/${q(it.id)}?for=copy" } ?: ""), tx("tools_transfer_title"), tx("tools_row_transfer"), tx("web_see_a_services_playlists_and_their"), "swap_horiz", cannot = tx("tools_none").takeIf { service == null }),
