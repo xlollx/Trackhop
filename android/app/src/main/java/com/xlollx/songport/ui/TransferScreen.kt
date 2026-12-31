@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,9 +54,14 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.FolderSyncs
+import com.xlollx.songport.sync.KeptKind
 import com.xlollx.songport.sync.PlaylistFolders
+import com.xlollx.songport.sync.PublicProfile
+import com.xlollx.songport.sync.PublicProfiles
 import com.xlollx.songport.sync.Scheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 /**
@@ -64,23 +70,26 @@ import java.util.UUID
  * programmarla; le sync partono una dopo l'altra in un solo lavoro, per non far scattare i limiti
  * dei servizi tutte insieme. Una playlist che ha gia' una sync verso quel servizio non ne riceve
  * un'altra: si riesegue quella.
+ *
+ * With [profile], the source is that public profile: its playlists alone, all ticked, and the ones made later if it is followed.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
+fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit, profile: PublicProfiles.Ref? = null) {
     val ctx = LocalContext.current
     val store = remember { Store.get(ctx) }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     ScreenBackHandler(onClose)
 
+    var opened by remember(profile) { mutableStateOf<Pair<MusicProvider, PublicProfile>?>(null) }
     // Come nell'editor: i connettori collegati, piu' "File" (sempre disponibile) come destinazione.
     val connected = remember { Connections.connected(com.xlollx.songport.platform.AndroidEnv.of(ctx)) }
     val sources = connected.filter { it.requiresAuth }
-    val targets = (connected + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && it.canCreatePlaylists }
+    val targets = (connected + LocalFilesProvider).distinctBy { it.id }.filter { it.canWrite && it.canCreatePlaylists }.filter { profile == null || opened?.first?.id != it.id }
     var srcId by remember { mutableStateOf(sources.firstOrNull()?.id ?: "") }
     var dstId by remember { mutableStateOf(targets.firstOrNull { it.id != srcId }?.id ?: "") }
-    val src = sources.firstOrNull { it.id == srcId }
+    val src = if (profile != null) opened?.first else sources.firstOrNull { it.id == srcId }
     val dst = targets.firstOrNull { it.id == dstId }
 
     var lists by remember { mutableStateOf<List<Playlist>?>(null) }
@@ -92,8 +101,17 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
 
     var folder by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
-    LaunchedEffect(srcId, reload) {
+    LaunchedEffect(profile, if (profile == null) srcId else "", reload) {
         lists = null; error = null; checked = emptySet(); folder = null
+        if (profile != null) {
+            try {
+                val (p, of) = withContext(Dispatchers.IO) { PublicProfiles.open(com.xlollx.songport.platform.AndroidEnv.of(ctx), profile) }
+                opened = p to of; srcId = p.id
+                if (dstId == p.id) dstId = targets.firstOrNull { it.id != p.id }?.id ?: ""
+                lists = of.playlists; checked = of.playlists.map { it.id }.toSet()
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); lists = emptyList() }
+            return@LaunchedEffect
+        }
         val p = src ?: return@LaunchedEffect
         try {
             val base = p.playlists(ctx)
@@ -113,7 +131,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
     ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
-                title = { Text(stringResource(R.string.transfer_title)) },
+                title = { Text(stringResource(if (profile != null) R.string.profile_title else R.string.transfer_title)) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
                 actions = { HelpButton(Helps.transfer) },
             )
@@ -121,10 +139,14 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
-            Text(stringResource(R.string.transfer_from), style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
-            ServiceChips(sources, srcId) { srcId = it }
-            Spacer(Modifier.height(10.dp))
+            if (profile == null) {
+                Text(stringResource(R.string.transfer_from), style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(4.dp))
+                ServiceChips(sources, srcId) { srcId = it }
+                Spacer(Modifier.height(10.dp))
+            } else opened?.let { (p, of) ->
+                PrefRow(null, of.name, p.label(ctx) + " \u00b7 " + pluralStringResource(R.plurals.collection_playlists_n, of.playlists.size, of.playlists.size) + "\n" + stringResource(R.string.profile_lists, of.name), Modifier.testTag("profile_head"), leading = { ProviderBadge(p) }, chevron = false)
+            }
             Text(stringResource(R.string.transfer_to), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(4.dp))
             ServiceChips(targets, dstId) { dstId = it }
@@ -149,13 +171,14 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                     val seen = only?.playlists ?: all
                     val fits = { pl: Playlist -> dst?.supportsLibrary(pl.id, asTarget = true) != false }
                     val kept = remember(srcId, store.data.settings.keptFolders) { store.data.settings.keptFolders.filter { it.provider == srcId }.map { it.folderId }.toSet() }
-                    if (groups.isNotEmpty()) FolderChips(groups, only?.id) { folder = it }
+                    if (groups.isNotEmpty() && profile == null) FolderChips(groups, only?.id) { folder = it }
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         TextButton(onClick = { checked = checked + seen.filter(fits).map { it.id } }) { Text(stringResource(R.string.transfer_select_all)) }
                         TextButton(onClick = { checked = emptySet() }) { Text(stringResource(R.string.transfer_select_none)) }
                     }
                     LazyColumn(Modifier.weight(1f)) {
-                        for ((g, inside) in PlaylistFolders.shelves(seen)) {
+                        // A profile is no folder among others: its name is above.
+                        for ((g, inside) in if (profile != null) listOf(null to seen) else PlaylistFolders.shelves(seen)) {
                         // The folders around the one shown are not headings of their own.
                         if (g != null && (only == null || g.path.size >= only.path.size)) item(key = "folder:" + g.id) {
                             val inIt = g.playlists.filter(fits).map { it.id }
@@ -166,7 +189,7 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                             val allowed = fits(pl)
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth().padding(start = (16 * pl.folders.size).dp).clickable(enabled = allowed) { checked = if (on) checked - pl.id else checked + pl.id },
+                                modifier = Modifier.fillMaxWidth().padding(start = if (profile != null) 0.dp else (16 * pl.folders.size).dp).clickable(enabled = allowed) { checked = if (on) checked - pl.id else checked + pl.id },
                             ) {
                                 Checkbox(checked = on && allowed, enabled = allowed, onCheckedChange = { checked = if (it) checked + pl.id else checked - pl.id })
                                 Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
@@ -195,10 +218,11 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                         val reused = chosen.count { it.id in existing }
                         val fresh = chosen.size - reused
                         var startNow by remember { mutableStateOf(true) }
-                        val ways = remember(dstId) { FolderWays(dst) }
+                        val ways = remember(dstId) { FolderWays(dst, profile != null) }
                         // All of it is ticked; a folder inside one that is comes with it.
                         val whole = groups.filter { g -> g.playlists.all { it.id in checked } }.let { w -> w.filter { g -> w.none { it.id != g.id && it.path.size < g.path.size && g.path.any { f -> f.id == it.id } } } }
-                        val keep = ways.keep && whole.isNotEmpty()
+                        // A profile is followed also without the playlists left out: only what comes later is new.
+                        val keep = ways.keep && (whole.isNotEmpty() || profile != null)
                         val every = if (keep && schedule == Schedule.MANUAL) Schedule.DAILY else schedule
                         SheetDialog(
                             onDismissRequest = { confirm = false },
@@ -209,10 +233,10 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                                     if (fresh > 0) Text("• " + pluralStringResource(R.plurals.transfer_confirm_new, fresh, fresh))
                                     if (reused > 0) Text("• " + pluralStringResource(if (startNow) R.plurals.transfer_confirm_rerun else R.plurals.transfer_confirm_kept, reused, reused))
                                     if (fresh > 0) {
-                                        Text("• " + stringResource(R.string.editor_schedule) + ": " + scheduleLabel(every))
+                                        Text("• " + stringResource(R.string.editor_schedule) + ": " + scheduleLabel(every).let { if (every != schedule) stringResource(R.string.schedule_needed, it) else it })
                                         Text("• " + stringResource(R.string.transfer_confirm_adds_only, dst.label(ctx)))
                                     }
-                                    chosen.firstOrNull { it.folders.isNotEmpty() }?.let { FolderWaysTicks(ways, dst, it, whole.isNotEmpty()) }
+                                    chosen.firstOrNull { it.folders.isNotEmpty() }?.let { FolderWaysTicks(ways, dst, it, whole.isNotEmpty() || profile != null) }
                                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { startNow = !startNow }) {
                                         Checkbox(checked = startNow, onCheckedChange = { startNow = it })
                                         Text(stringResource(R.string.transfer_confirm_start_now))
@@ -236,7 +260,8 @@ fun TransferScreen(onClose: () -> Unit, onDone: () -> Unit) {
                                             ).also { store.upsertJob(it); Scheduler.apply(ctx, it) }
                                             job.id
                                         }
-                                        val full = keep && whole.any { g -> FolderSyncs.keep(com.xlollx.songport.platform.AndroidEnv.of(ctx), srcId, g.path, dstId, every, ways.placing, g.playlists.map { it.id }) == null }
+                                        val full = keep && if (opened != null) FolderSyncs.keep(com.xlollx.songport.platform.AndroidEnv.of(ctx), srcId, opened!!.second.shelf, dstId, every, ways.placing, all.map { it.id }, kind = KeptKind.PROFILE) == null
+                                            else whole.any { g -> FolderSyncs.keep(com.xlollx.songport.platform.AndroidEnv.of(ctx), srcId, g.path, dstId, every, ways.placing, g.playlists.map { it.id }) == null }
                                         if (run) {
                                             Scheduler.runInSequence(ctx, ids)
                                             snackbar.showSnackbar(ctx.getString(R.string.transfer_started, ids.size))

@@ -72,6 +72,21 @@ class ChromeFlowTest : FlowTest() {
         Thread.sleep(500)
     }
 
+    /** A language chosen in the app, the theme the phone's: it turns dark under an open screen, which follows (on Android 12 and older it stayed light). */
+    @Test
+    fun anOpenScreenInAChosenLanguageTurnsDarkWithThePhone() {
+        night(false)
+        store.updateSettings { it.copy(themeMode = "SYSTEM") }
+        setLocale("it")
+        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        waitText("Opzioni")
+        shell("cmd uimode night yes")
+        waitFor("the open screen dark") { resumed()?.resources?.configuration?.isNightModeActive == true }
+        waitText("Opzioni")
+        snapshot("dark-in-italian")
+        assertTrue("the status bar's icons stayed those of the light theme", !statusBarIconsDark())
+    }
+
     private fun seedJobs(n: Int) {
         val now = System.currentTimeMillis()
         val jobs = (1..n).map { i ->

@@ -53,6 +53,9 @@ object SoundCloudProvider : MusicProvider {
         runCatching { SoundCloudPublic.version(playlistId) }.getOrNull()
     override fun canRead(ctx: Env, playlistId: String) = !MusicProvider.isLibrary(playlistId)
 
+    override fun readsProfiles(ctx: Env): Boolean = true
+    override suspend fun publicProfile(ctx: Env, id: String) = reading(ctx) { SoundCloudPublic.profile(id) }
+
     /** Never a destination, so never searched. */
     override suspend fun search(ctx: Env, track: Track): List<Track> = emptyList()
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist = readOnly(ctx)
