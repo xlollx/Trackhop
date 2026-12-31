@@ -250,10 +250,12 @@ final class PhoneUITests: XCTestCase {
         for (theme, name) in [("Light", "20-light"), ("Dark", "30-dark")] {
             place("Settings")
             // A row that opens: the name of the theme of now is under its title.
-            tap(words("Theme", whole: true), "the theme's row")
-            tap(words(theme, whole: true), theme)
+            // WebKit says a row and the words in it as buttons, an open one's too.
+            tap(web.descendants(matching: .any).matching(NSPredicate(format: "label == 'Theme' OR label BEGINSWITH 'Theme '")).firstMatch, "the theme's row")
+            let choice = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", theme)).firstMatch
+            tap(choice, theme)
             // The page's new colours are the answer.
-            save(under: words(theme, whole: true), says: nil)
+            save(under: choice, says: nil)
             for (n, at) in ["Syncs", "Services", "Discover", "Tools", "Settings"].enumerated() {
                 place(at)
                 sleep(2)
@@ -266,6 +268,7 @@ final class PhoneUITests: XCTestCase {
             // A sync's page: its buttons stay at the foot, and the keyboard comes over them.
             place("Syncs")
             link("Typed list", part: true)
+            link("Edit")
             let field = web.textFields.matching(NSPredicate(format: "value == 'Typed list' OR label == 'Name'")).firstMatch
             tap(field, "the sync's name")
             sleep(1)
@@ -506,8 +509,8 @@ final class PhoneUITests: XCTestCase {
         // In its own row's menu, as in the app.
         tap(web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "More: " + name)).firstMatch, "the list's menu")
         link("Send to a service")
-        press("Next")
-        press("Create")
+        // One page, already filled in, with its button at the foot.
+        press("Save")
         XCTAssert(words("Sync created").waitForExistence(timeout: 30), "no sync was made")
     }
 
