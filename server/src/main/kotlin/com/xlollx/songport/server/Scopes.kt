@@ -66,7 +66,7 @@ internal object Scopes {
         "get_file_patterns" to READ, "try_file_patterns" to READ, "get_stats" to READ, "get_sync_statistics" to READ, "get_settings" to READ,
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "list_left_out_of_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
-        "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "list_sync_profiles" to READ, "test_service" to READ, "scan_library" to READ, "find_ai_made_songs" to READ, "find_songs_lost_with_files" to READ,
+        "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "list_sync_profiles" to READ, "test_service" to READ, "scan_library" to READ, "find_ai_made_songs" to READ, "find_songs_lost_with_files" to READ, "how_much_of_my_music_is_there" to READ,
         "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ, "list_kept_folders" to READ, "show_profile" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
@@ -101,7 +101,7 @@ internal object Scopes {
         // Look-ups sent as POST: they change nothing.
         "POST /convert" to READ, "POST /files/try" to READ, "POST /services/{}/test" to READ, "POST /tools/compatibility" to READ,
         "POST /rules/preview" to READ, "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/songs" to READ, "POST /tools/chat" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ, "POST /where/refresh" to READ,
-        "POST /services/{}/ai-songs" to READ, "POST /services/{}/ai-songs/stop" to READ, "POST /services/{}/moved" to READ, "POST /services/{}/moved/stop" to READ,
+        "POST /services/{}/ai-songs" to READ, "POST /services/{}/ai-songs/stop" to READ, "POST /services/{}/coverage" to READ, "POST /services/{}/coverage/stop" to READ, "POST /services/{}/moved" to READ, "POST /services/{}/moved/stop" to READ,
         // syncs.run
         "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/stop-all" to SYNCS_RUN, "POST /syncs/pause-all" to SYNCS_RUN, "POST /syncs/resume-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,

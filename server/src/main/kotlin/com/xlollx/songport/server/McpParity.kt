@@ -46,6 +46,10 @@ internal object McpParity {
             listOf(SERVICE, PLAYLIST.copy(required = false), Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
             Mcp.Call("ai-songs", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
         },
+        Mcp.Tool("how_much_of_my_music_is_there", "How much of my music another service has", "Before the user moves: looks for the songs of one connected service's playlists and liked songs on another connected one and says the share found, how many are in doubt and which are missing. An estimate as of today: say so. Read only on both services; it can take long with a large library, and one that was stopped goes on where it was.",
+            listOf(SERVICE, Mcp.Param("other", "string", "The service to look on."), Mcp.Param("playlist", "string", "Only this playlist, by name or id.", required = false), Mcp.Param("last", "boolean", "true: only the last look's result, nothing is asked of the services.", required = false)), readOnly = true) { a ->
+            Mcp.Call("coverage", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service"), a.need("other")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
+        },
         Mcp.Tool("find_songs_lost_with_files", "Find what the lists lost when files moved", "On the user's own server (Navidrome and the like, Jellyfin, Emby, Plex): the songs its playlists and favourites lost because their files were renamed, moved or converted, each with the same song as it is on the server now. Read only. Songs somebody took out are left alone. Before the files are touched, tell the user to make a copy first (Tools, After tidying your files).",
             listOf(SERVICE, Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
             Mcp.Call("moved", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")))

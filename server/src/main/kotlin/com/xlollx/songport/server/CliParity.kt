@@ -182,6 +182,15 @@ internal class CliParity(private val c: CliCommands) {
                     "now: only the songs they have at that moment; all: every song stays, and the new ones go at the end."),
             Cli.Cmd("scan", "Services and playlists", listOf("scan <service>"), "a service's whole library: songs in several of your playlists, liked songs in none",
                 "Read only. It reads every playlist once (on YouTube, as much quota as a full backup)."),
+            Cli.Cmd("coverage", "Services and playlists", listOf(
+                "coverage <service> <other service> [--playlist PLAYLIST] [--again]",
+                "coverage show <service> [<other service>]",
+                "coverage stop <service>",
+            ), "before you move: how much of one service's music another one has, and which songs it lacks",
+                "The songs of your playlists and liked songs are looked for there as a sync's preview does: nothing is written on either service.\n" +
+                    "It goes at the pace the other service allows; stopped, by you or by a limit, the same command goes on where it was (--again: from the start).\n" +
+                    "The numbers are an estimate, as of the day they were made. show: the last look, or all of them side by side.",
+                listOf("show", "stop")),
             Cli.Cmd("moved", "Services and playlists", listOf(
                 "moved copy <server>",
                 "moved <server> [--as-of COPY]",
@@ -319,6 +328,7 @@ internal class CliParity(private val c: CliCommands) {
         "scan" -> scan(p)
         "ai-songs" -> aiSongs(p, o)
         "moved" -> moved(p, o)
+        "coverage" -> coverage(p, o)
         "twins" -> twins(p, o)
         "add-link" -> addLink(p)
         "open-link" -> openLink(p, o)
@@ -1076,6 +1086,48 @@ internal class CliParity(private val c: CliCommands) {
         out.println("Liked, in no playlist: ${liked.size}")
         liked.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") }
         (r["notRead"] as? JsonArray).orEmpty().takeIf { it.isNotEmpty() }?.let { out.println("Not read: ${it.joinToString(", ") { e -> e.str().orEmpty() }}") }
+        return 0
+    }
+
+    // ------------------------------------------------------------------ how much of one service's music another has
+
+    private fun coverage(p: List<String>, o: Cli.Opts): Int {
+        val usage = "usage: trackhop coverage <service> <other service> | show <service> [<other service>] | stop <service>"
+        val verb = p.firstOrNull()?.takeIf { it == "show" || it == "stop" }
+        val rest = if (verb == null) p else p.drop(1)
+        if (rest.isEmpty() || rest.size > 2 || verb == null && rest.size < 2) throw Cli.Failure(2, usage)
+        val from = c.service(rest[0]).s("id"); val to = rest.getOrNull(1)?.let { c.service(it).s("id") }
+        val path = "services/${enc(from)}/coverage"
+        if (verb == "stop") { val r = api.post("$path/stop").jsonObject; if (c.asJson) print(r) else out.println("Stopped. What was found stays: trackhop coverage show $from"); return 0 }
+        if (verb == null) {
+            val playlist = o.value("playlist")?.let { c.playlist(from, it).s("id") }
+            val task = api.post(path, buildJsonObject { put("to", to); playlist?.let { put("playlist", it) }; if (o.has("again")) put("again", true) }).jsonObject.s("task")
+            if (!c.asJson) out.println("Looking for the songs of $from on $to, it only reads...")
+            var last = ""
+            while (true) {
+                val now = api.get(path).jsonObject
+                if (!now.b("running")) break
+                (now["now"] as? JsonObject)?.let { s -> "${s.s("name")}: ${s.n("lists") + 1} of ${s.n("allLists")}" }?.takeIf { it != last && !c.asJson }?.let { last = it; out.println("  $it") }
+                Thread.sleep(aiSongsPollMs)
+            }
+            api.get("tasks/${enc(task)}").jsonObject["error"]?.str()?.let { throw Cli.Failure(1, it) }
+        }
+        if (to == null) {
+            val all = api.get(path).jsonObject
+            if (c.asJson) return print(all).let { 0 }
+            val rows = all.list("results")
+            if (rows.isEmpty()) out.println("Not looked at yet: trackhop coverage $from <other service>")
+            rows.forEach { out.println("  about ${it.s("percent")}% on ${it.s("to")}: ${it.s("found")} of ${it.s("songs")} songs, ${it.s("missing")} missing, ${it.s("inDoubt")} in doubt (${date(maxOf(it.l("ended"), it.l("at")))})" + if (it.l("ended") == 0L) ", not finished" else "") }
+            return 0
+        }
+        val r = api.get("$path/${enc(to)}").jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        out.println("About ${r.s("percent")}% of the songs of $from are on $to: ${r.s("found")} of ${r.s("songs")}; ${r.s("missing")} missing, ${r.s("inDoubt")} perhaps in another version.")
+        out.println("An estimate, made on ${date(maxOf(r.l("ended"), r.l("at")))}.")
+        if (r.l("ended") == 0L) out.println("Not finished (${r.s("playlistsRead")} of ${r.s("playlists")} playlists)" + (r["stopped"]?.str()?.let { ": $it" } ?: ".") + " The same command goes on.")
+        r.list("notRead").forEach { out.println("Not read: ${it.s("name")}: ${it.s("why")}") }
+        r.list("missingSongs").forEach { out.println("  missing: ${it.s("artist")} - ${it.s("title")}") }
+        r.list("doubts").forEach { d -> val a = d["song"] as JsonObject; val b = d["there"] as JsonObject; out.println("  perhaps: ${a.s("artist")} - ${a.s("title")} -> ${b.s("artist")} - ${b.s("title")}") }
         return 0
     }
 

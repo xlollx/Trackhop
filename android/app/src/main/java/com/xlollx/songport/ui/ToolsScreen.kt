@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.FilterNone
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -140,6 +141,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
     AISONGS(Icons.Filled.SmartToy, R.string.ai_songs_title, R.string.ai_songs_row, true),
+    COVERAGE(Icons.Filled.TravelExplore, R.string.cover_title, R.string.cover_row, true),
     /** Only on a personal server: its songs change when their files move ([com.xlollx.songport.sync.MovedFiles]). */
     MOVED(Icons.Filled.DriveFileMove, R.string.moved_title, R.string.moved_row, true),
     MBTAGS(Icons.Filled.Sell, R.string.tools_mbtags_title, R.string.tools_row_mbtags, true),
@@ -334,6 +336,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.AISONGS -> provider?.let { AiSongsPage(it, local) }
+                        Tool.COVERAGE -> provider?.let { CoveragePage(it, local) }
                         Tool.MOVED -> on?.let { MovedFilesPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
                         Tool.TEXT -> SongsInTextPage(local, onSendTo)
