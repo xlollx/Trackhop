@@ -67,7 +67,7 @@ class LifetimeFlowTest : FlowTest() {
         openLifetime(R.string.lifetime_open)
         assertTrue(exists(s(R.string.lifetime_steps)))
         for (id in listOf(R.string.lifetime_how_spotify, R.string.lifetime_how_youtube, R.string.lifetime_how_deezer, R.string.lifetime_how_apple)) assertTrue(s(id), exists(s(id)))
-        assertEquals(4, count(s(R.string.lifetime_request)))
+        assertEquals(4, compose.onAllNodes(hasText(s(R.string.lifetime_request))).fetchSemanticsNodes().size)
         snapshot("lifetime-empty")
     }
 
