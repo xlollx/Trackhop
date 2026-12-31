@@ -523,17 +523,9 @@ fun SettingsScreen(
             )
         }
 
-        // ---------------------------------------------------------------- Web plugins (2.4)
-        // Every build: web plugins are data only (Trackhop reads their answers, never runs their code).
-        // The store builds list only their own list's (official, listed for them): see AppPlugins.
-        // Not there at all until plugins are switched on.
-        val webPlugins = com.xlollx.songport.plugins.PluginsSwitch.shown
-        if (webPlugins || DiyEntries.shown) PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK, description = if (webPlugins) stringResource(R.string.plugins24_section_desc) else null) {
-            var webPluginsOpen by rememberSaveable { mutableStateOf(false) }
-            if (webPlugins) PrefRow(Icons.Filled.Extension, stringResource(R.string.plugins24_open), stringResource(R.string.plugins24_open_desc)) { webPluginsOpen = true }
-            if (webPluginsOpen) PluginsDialog { webPluginsOpen = false }
-            DiyEntries.SettingsRow()
-        }
+        // ---------------------------------------------------------------- A service of one's own
+        // The web plugins are in Tools since 2.6.
+        if (DiyEntries.shown) PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK) { DiyEntries.SettingsRow() }
 
         // ---------------------------------------------------------------- Plugins
         // Play build only: the GitHub/F-Droid build carries the connectors inside. Neutral on

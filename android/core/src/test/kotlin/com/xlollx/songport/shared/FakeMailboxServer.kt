@@ -26,6 +26,8 @@ class FakeMailboxServer(private val apiToken: String, var page: Int = 1000) : Di
     val boxes = java.util.Collections.synchronizedMap(HashMap<String, Box>())
     @Volatile var reads = 0
     @Volatile var writes = 0
+    /** A mailbox that takes nothing more. */
+    @Volatile var full = false
 
     /** Puts [json] in [group]'s mailbox as one of [field] (cards, rosters, events), as anyone with the key could. */
     fun inject(group: String, field: String, json: String) = synchronized(boxes) {
@@ -52,6 +54,7 @@ class FakeMailboxServer(private val apiToken: String, var page: Int = 1000) : Di
                 boxes[id] = Box(key)
                 return answer(201, """{"group":"$id","key":"$key"}""")
             }
+            if (full && s.size == 5 && s[4] == "items" && request.method == "POST") return answer(507, """{"error":"Full"}""")
             val b = boxes[s.getOrNull(3)] ?: return answer(if (auth == apiToken) 404 else 401, """{"error":"No"}""")
             if (s.size == 4 && request.method == "DELETE" && auth == apiToken) { boxes.remove(s[3]); return answer(200, """{"deleted":true}""") }
             if (s.size == 5 && s[4] == "key" && request.method == "POST" && auth == apiToken) {

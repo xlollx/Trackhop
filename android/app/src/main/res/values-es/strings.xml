@@ -4844,11 +4844,11 @@
     <string name="plugins24_key_save">Guardar la clave</string>
     <string name="plugins24_catalog_old">Esta lista se escribió hace más de 30 días: aquí no se sabe qué se ha retirado desde entonces.</string>
     <string name="plugins24_err_taken">Aquí hay instalado un plugin de la lista con el mismo id: quítalo primero.</string>
-    <string name="plugins24_call_off">%1$s está apagado o se quitó: mira Ajustes › Plugins web.</string>
-    <string name="plugins24_call_not_allowed">%1$s no tiene permiso para hacer esto: mira Ajustes › Plugins web.</string>
-    <string name="plugins24_call_key">%1$s necesita su clave otra vez: mira Ajustes › Plugins web.</string>
+    <string name="plugins24_call_off">%1$s está apagado o se quitó: mira Herramientas › Plugins web.</string>
+    <string name="plugins24_call_not_allowed">%1$s no tiene permiso para hacer esto: mira Herramientas › Plugins web.</string>
+    <string name="plugins24_call_key">%1$s necesita su clave otra vez: mira Herramientas › Plugins web.</string>
     <string name="plugins24_unconfirmed">Restaurado de una copia: a la espera de la lista de plugins</string>
-    <string name="plugins24_restored">Plugins web restaurados: %1$d. Están apagados hasta que leas qué puede hacer cada uno y lo permitas: Ajustes › Plugins web.</string>
+    <string name="plugins24_restored">Plugins web restaurados: %1$d. Están apagados hasta que leas qué puede hacer cada uno y lo permitas: Herramientas › Plugins web.</string>
     <string name="diag_read_first">Léelo antes de publicarlo. Trackhop quita las claves, direcciones y nombres de cuentas que reconoce; los nombres de playlists, canciones y artistas se quedan.</string>
     <string name="error_playlist_cut">%1$s dejó de responder mientras Trackhop volvía a escribir la playlist: ahora tiene %2$d de sus %3$d canciones. Las demás vuelven solas la próxima vez que Trackhop la lea: ejecuta la sincronización de nuevo.</string>
     <string name="first_group_key">Con una clave tuya gratuita</string>
@@ -5127,6 +5127,7 @@
     <string name="songs_text_none">No se encontró ninguna canción en este texto. Los nombres se leen como Artista - Título, uno o más por línea.</string>
     <string name="songs_text_review">Desmarca lo que no quieras. Una línea que quizá no sea una canción queda sin marcar.</string>
     <string name="songs_text_unread">Enlaces que no se pudieron leer: %1$d</string>
+    <string name="songs_text_many_links">Este texto tiene más de %1$d enlaces de Trackhop: solo se leen los primeros %1$d. Pega los demás aparte.</string>
     <string name="songs_text_links">Leyendo los enlaces: %1$d de %2$d</string>
     <string name="songs_text_ai">Preguntar también a tu IA</string>
     <string name="songs_text_ai_note">También encuentra canciones nombradas en frases normales. El propio texto se envía a %1$s, con los nombres y las palabras de otras personas que contenga.</string>
@@ -5259,11 +5260,11 @@
     <string name="restore_missing_title">Lo que falta aquí</string>
     <string name="restore_missing_app">El plugin de conector para %1$s no está instalado en este teléfono. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios lo esperan. Cuando esté y hayas iniciado sesión en esos servicios, seguirán como antes.</string>
     <string name="restore_missing_sign_ins">Los inicios de sesión web del archivo también necesitan ese plugin: cuando esté, restaura otra vez el mismo archivo.</string>
-    <string name="restore_missing_web">El plugin web %1$s no está en este teléfono. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que lo añadas en Ajustes › Plugins web.</string>
-    <string name="restore_missing_off">El plugin web %1$s está apagado. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que lo enciendas en Ajustes › Plugins web.</string>
-    <string name="restore_missing_key">El plugin web %1$s necesita su clave otra vez. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que la escribas en Ajustes › Plugins web.</string>
+    <string name="restore_missing_web">El plugin web %1$s no está en este teléfono. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que lo añadas en Herramientas › Plugins web.</string>
+    <string name="restore_missing_off">El plugin web %1$s está apagado. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que lo enciendas en Herramientas › Plugins web.</string>
+    <string name="restore_missing_key">El plugin web %1$s necesita su clave otra vez. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios esperan a que la escribas en Herramientas › Plugins web.</string>
     <string name="restore_missing_service">Esta versión no tiene: %1$s. Sincronizaciones que lo necesitan: %2$d. Se conservan, pero aquí no pueden ejecutarse.</string>
-    <string name="restore_missing_community">%1$s se usaba donde se guardó el archivo. Una copia de seguridad nunca lo añade: si también lo quieres aquí, añádelo en Ajustes › Plugins web.</string>
+    <string name="restore_missing_community">%1$s se usaba donde se guardó el archivo. Una copia de seguridad nunca lo añade: si también lo quieres aquí, añádelo en Herramientas › Plugins web.</string>
     <string name="job_waits_plugin">Espera un plugin</string>
     <string name="unplayable_at_end">Las versiones nuevas están al final de la playlist.</string>
     <string name="unplayable_at_end_quota">Las versiones nuevas están al final de la playlist: en %1$s cada movimiento usa parte de la cuota diaria.</string>
@@ -5911,6 +5912,9 @@
     <string name="linkup_update_note">Solo se quitan canciones que llegaron con estos enlaces. Las que añadiste tú se quedan.</string>
     <string name="linkup_same">Tu copia de %1$s ya está al día.</string>
     <string name="linkup_missing">Este enlace solo lleva los últimos cambios de %1$s y falta lo que va antes. Pide la playlist entera a quien te lo envió.</string>
+    <string name="linkup_not_whole">%1$s no ha dado la playlist entera, así que no hay enlace: diría a los demás que quiten canciones.</string>
+    <string name="linkup_order_only">Las canciones son las mismas. Solo puede cambiar el orden.</string>
+    <string name="linkup_too_long">%1$s viene en %2$d enlaces. Trackhop puede juntar %3$d como máximo.</string>
     <string name="linkup_part">Esta playlist viene en %2$d enlaces y de momento han llegado %1$d. Abre también los demás, en cualquier orden.</string>
     <string name="undo_run">Dejarla como estaba antes de esta sincronización</string>
     <string name="undo_run_title">Antes de esta sincronización</string>
@@ -6338,5 +6342,5 @@
     <string name="note_description_yours">La descripción en %1$s no es la que escribió Trackhop: se queda como está y ya no sigue al origen. Para volver a empezar, vacíala allí y luego apaga y enciende la opción en la sincronización.</string>
     <string name="whats_new_26_more_edition">Elige qué edición de un álbum toma una sincronización, y en YouTube la canción o el vídeo.</string>
     <string name="whats_new_26_more_description">La descripción del destino puede seguir la del origen.</string>
-    <string name="whats_new_26_more_plugins">Plugins web, en Ajustes: canciones por año o país, música de cine, festivales y versiones, como playlists que puedes sincronizar.</string>
+    <string name="whats_new_26_more_plugins">Plugins web, en Herramientas: canciones por año o país, música de cine, festivales y versiones, como playlists que puedes sincronizar.</string>
 </resources>

@@ -4788,7 +4788,7 @@
     <string name="whats_new_24_chooser_title">A new service chooser</string>
     <string name="whats_new_24_chooser_body">First the kind of service, then the service. In a sync, an account you already connected is used, not added again.</string>
 
-    <!-- Web plugins (2.4): Settings › Web plugins, its consent sheet, and the welcome page about plugins (not shown in the store builds).
+    <!-- Web plugins (2.4): Tools › Web plugins, its consent sheet, and the welcome page about plugins (not shown in the store builds).
          Every build carries these: no other app and no unofficial service named here (store rules, StoreTextsTest). -->
     <string name="plugins24_title">Web plugins</string>
     <string name="plugins24_section_desc">Playlists, links and search from sources on the web. Trackhop never runs their code: it reads their answers, and asks you what each one may do.</string>
@@ -4846,11 +4846,11 @@
     <string name="plugins24_key_save">Save the key</string>
     <string name="plugins24_catalog_old">This list was written more than 30 days ago: what was taken out of it since is not known here.</string>
     <string name="plugins24_err_taken">A plugin of the list with the same id is installed here: remove it first.</string>
-    <string name="plugins24_call_off">%1$s is turned off or was removed: see Settings › Web plugins.</string>
-    <string name="plugins24_call_not_allowed">%1$s is not allowed to do this: see Settings › Web plugins.</string>
-    <string name="plugins24_call_key">%1$s needs its key again: see Settings › Web plugins.</string>
+    <string name="plugins24_call_off">%1$s is turned off or was removed: see Tools › Web plugins.</string>
+    <string name="plugins24_call_not_allowed">%1$s is not allowed to do this: see Tools › Web plugins.</string>
+    <string name="plugins24_call_key">%1$s needs its key again: see Tools › Web plugins.</string>
     <string name="plugins24_unconfirmed">Restored from a backup: waiting for the plugin list</string>
-    <string name="plugins24_restored">Web plugins restored: %1$d. They are off until you read what each one may do and allow it: Settings › Web plugins.</string>
+    <string name="plugins24_restored">Web plugins restored: %1$d. They are off until you read what each one may do and allow it: Tools › Web plugins.</string>
     <string name="diag_read_first">Read it before you post it. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay.</string>
     <string name="error_playlist_cut">%1$s stopped answering while Trackhop was writing the playlist again: %2$d of its %3$d songs are there now. The rest go back by themselves the next time Trackhop reads it: run the sync again.</string>
     <string name="first_group_key">With a free key of yours</string>
@@ -5130,6 +5130,7 @@
     <string name="songs_text_none">No song found in this text. Names are read as Artist - Title, one or more on a line.</string>
     <string name="songs_text_review">Untick what you do not want. A line that may not be a song is left unticked.</string>
     <string name="songs_text_unread">Links that could not be read: %1$d</string>
+    <string name="songs_text_many_links">This text has more than %1$d Trackhop links: only the first %1$d are read. Paste the others on their own.</string>
     <string name="songs_text_links">Reading the links: %1$d of %2$d</string>
     <string name="songs_text_ai">Ask your AI too</string>
     <string name="songs_text_ai_note">It finds songs named in plain sentences too. The text itself is sent to %1$s, with the names and words of other people in it.</string>
@@ -5262,11 +5263,11 @@
     <string name="restore_missing_title">Missing here</string>
     <string name="restore_missing_app">The connector plugin for %1$s is not installed on this phone. Syncs that need it: %2$d. They are kept, and their schedules wait for it. Once it is there and you are signed in to those services, they go on as they were.</string>
     <string name="restore_missing_sign_ins">The web sign-ins in the file need that plugin too: restore the same file again once it is there.</string>
-    <string name="restore_missing_web">The web plugin %1$s is not on this phone. Syncs that need it: %2$d. They are kept, and their schedules wait until you add it in Settings › Web plugins.</string>
-    <string name="restore_missing_off">The web plugin %1$s is off. Syncs that need it: %2$d. They are kept, and their schedules wait until you turn it on in Settings › Web plugins.</string>
-    <string name="restore_missing_key">The web plugin %1$s needs its key again. Syncs that need it: %2$d. They are kept, and their schedules wait until you type it in Settings › Web plugins.</string>
+    <string name="restore_missing_web">The web plugin %1$s is not on this phone. Syncs that need it: %2$d. They are kept, and their schedules wait until you add it in Tools › Web plugins.</string>
+    <string name="restore_missing_off">The web plugin %1$s is off. Syncs that need it: %2$d. They are kept, and their schedules wait until you turn it on in Tools › Web plugins.</string>
+    <string name="restore_missing_key">The web plugin %1$s needs its key again. Syncs that need it: %2$d. They are kept, and their schedules wait until you type it in Tools › Web plugins.</string>
     <string name="restore_missing_service">This version does not have: %1$s. Syncs that need it: %2$d. They are kept, but cannot run here.</string>
-    <string name="restore_missing_community">%1$s was in use where the file was saved. A backup never adds it: if you want it here too, add it in Settings › Web plugins.</string>
+    <string name="restore_missing_community">%1$s was in use where the file was saved. A backup never adds it: if you want it here too, add it in Tools › Web plugins.</string>
     <string name="job_waits_plugin">Waits for a plugin</string>
     <string name="unplayable_at_end">The new versions are at the end of the playlist.</string>
     <string name="unplayable_at_end_quota">The new versions are at the end of the playlist: on %1$s each move uses part of the daily quota.</string>
@@ -5919,6 +5920,9 @@
     <string name="linkup_update_note">Only songs that came with these links are taken out. The ones you added yourself stay.</string>
     <string name="linkup_same">Your copy of %1$s is already up to date.</string>
     <string name="linkup_missing">This link only carries the latest changes of %1$s, and what comes before them isn\'t here. Ask whoever sent it for the whole playlist.</string>
+    <string name="linkup_not_whole">%1$s didn\'t give the whole playlist just now, so no link was made: it would tell the others to take songs out.</string>
+    <string name="linkup_order_only">The songs are the same. Only their order may change.</string>
+    <string name="linkup_too_long">%1$s comes in %2$d links. Trackhop can put together %3$d at most.</string>
     <string name="linkup_part">This playlist comes in %2$d links and %1$d of them arrived so far. Open the others too, in any order.</string>
     <string name="undo_run">Put it back as it was before this sync</string>
     <string name="undo_run_title">Before this sync</string>
@@ -6346,5 +6350,5 @@
     <string name="note_description_yours">The description on %1$s is not the one Trackhop wrote: it stays as it is and no longer follows the source. To start again, empty it there, then turn the choice off and on in the sync.</string>
     <string name="whats_new_26_more_edition">Choose which edition of an album a sync takes, and on YouTube the song or its video.</string>
     <string name="whats_new_26_more_description">The destination\'s description can follow the source\'s.</string>
-    <string name="whats_new_26_more_plugins">Web plugins, in Settings: songs by year or country, film music, song contests and covers, as playlists you can sync.</string>
+    <string name="whats_new_26_more_plugins">Web plugins, in Tools: songs by year or country, film music, song contests and covers, as playlists you can sync.</string>
 </resources>

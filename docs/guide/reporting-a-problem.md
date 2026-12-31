@@ -23,7 +23,7 @@ those names out too, unless you ask for them. A name of one or two letters can s
 
 From version 2.6.0, in the app from GitHub or F-Droid, on Desktop and on Docker:
 
-1. Open *Settings → Web plugins* (*Settings → Plugins* on Desktop and Docker) and add **Trackhop Community**. Adding it sends nothing.
+1. Open *Tools → Web plugins* and add **Trackhop Community**. Adding it sends nothing.
 2. *Report a problem* is now in the log, in a sync's menu and on the card of a sync that failed.
 3. Read the text: it is exactly what leaves. *Points to look at* takes you to what may be personal; *Hide playlist names* and *Include the log* change it.
 4. *Approve and send*. You get a code, and the day the report deletes itself, less than 30 days away.

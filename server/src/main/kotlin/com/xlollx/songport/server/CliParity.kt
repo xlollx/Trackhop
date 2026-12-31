@@ -1365,14 +1365,16 @@ internal class CliParity(private val c: CliCommands) {
         when (r.s("state")) {
             "new" -> out.println("$name: ${r.n("songs")} songs. " + if (r.b("done")) "Your copy is being filled." else "Make your copy with --to SERVICE.")
             "update" -> {
+                if (r.list("add").isEmpty() && r.list("remove").isEmpty()) out.println("The songs are the same: only their order may change.")
                 r.list("add").forEach { out.println("+ ${song(it)}") }; r.list("remove").forEach { out.println("- ${song(it)}") }
                 out.println(if (r.b("done")) "$name: your copy is being updated." else "$name: update your copy with --yes.")
             }
             "missing" -> out.println("$name: only the latest changes, and what comes before them is not here. Ask for the whole playlist.")
             "part" -> out.println("$name: ${r.n("have")} of ${r.n("of")} links are here. Open the others too.")
+            "too_long" -> out.println("$name: in ${r.n("of")} links, and Trackhop puts together ${r.n("most")} at most.")
             else -> out.println("$name: your copy has this already.")
         }
-        return if (r.s("state") == "missing") 1 else 0
+        return if (r.s("state") in setOf("missing", "too_long")) 1 else 0
     }
 
     // ------------------------------------------------------------------ test
@@ -1416,6 +1418,7 @@ internal class CliParity(private val c: CliCommands) {
         printSongs(r)
         if (r.list("songs").isEmpty()) out.println("No songs found: names are read as Artist - Title, one or more on a line.")
         if (r.n("unreadLinks") > 0) out.println("Links that could not be read: ${r.n("unreadLinks")}")
+        if (r.n("readOwnLinks") > 0) out.println("Only the first ${r.n("readOwnLinks")} Trackhop links were read: send the others on their own.")
         if (r.n("readChars") > 0) out.println("The text is very long: only its first ${r.n("readChars")} characters were read.")
         if (r.n("aiReadChars") > 0) out.println("Your AI read only the first ${r.n("aiReadChars")} characters.")
         r["aiError"].str()?.let { out.println("Your AI did not answer: $it") }
@@ -1442,6 +1445,7 @@ internal class CliParity(private val c: CliCommands) {
         }
         if (r.list("songs").isEmpty()) out.println("No songs found in this chat.")
         if (r.n("unreadLinks") > 0) out.println("Links that could not be read: ${r.n("unreadLinks")}")
+        if (r.n("readOwnLinks") > 0) out.println("Only the first ${r.n("readOwnLinks")} Trackhop links were read: send the others on their own.")
         if (r.b("more")) out.println("The chat names more songs than these: only the first ${com.xlollx.songport.sync.ChatExport.MAX_SONGS} are taken.")
         if (name != null) out.println("Saved ${r.s("name")}: ${r.n("tracks")} songs")
         return 0

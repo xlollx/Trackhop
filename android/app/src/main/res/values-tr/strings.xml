@@ -4833,11 +4833,11 @@
     <string name="plugins24_key_save">Anahtarı kaydet</string>
     <string name="plugins24_catalog_old">Bu liste 30 günden daha önce yazıldı: o zamandan beri listeden neyin çıkarıldığı burada bilinmiyor.</string>
     <string name="plugins24_err_taken">Burada listeden aynı kimliğe sahip bir eklenti yüklü: önce onu kaldırın.</string>
-    <string name="plugins24_call_off">%1$s kapalı veya kaldırılmış: Ayarlar › Web eklentileri bölümüne bakın.</string>
-    <string name="plugins24_call_not_allowed">%1$s için buna izin verilmemiş: Ayarlar › Web eklentileri bölümüne bakın.</string>
-    <string name="plugins24_call_key">%1$s için anahtar yeniden gerekiyor: Ayarlar › Web eklentileri bölümüne bakın.</string>
+    <string name="plugins24_call_off">%1$s kapalı veya kaldırılmış: Araçlar › Web eklentileri bölümüne bakın.</string>
+    <string name="plugins24_call_not_allowed">%1$s için buna izin verilmemiş: Araçlar › Web eklentileri bölümüne bakın.</string>
+    <string name="plugins24_call_key">%1$s için anahtar yeniden gerekiyor: Araçlar › Web eklentileri bölümüne bakın.</string>
     <string name="plugins24_unconfirmed">Yedekten geri yüklendi: eklenti listesi bekleniyor</string>
-    <string name="plugins24_restored">Geri yüklenen web eklentileri: %1$d. Her birinin ne yapabileceğini okuyup izin verene kadar kapalıdırlar: Ayarlar › Web eklentileri.</string>
+    <string name="plugins24_restored">Geri yüklenen web eklentileri: %1$d. Her birinin ne yapabileceğini okuyup izin verene kadar kapalıdırlar: Araçlar › Web eklentileri.</string>
     <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
     <string name="error_playlist_cut">Trackhop çalma listesini yeniden yazarken %1$s yanıt vermeyi bıraktı: şu anda %3$d şarkısından %2$d tanesi var. Kalanlar, Trackhop listeyi bir daha okuduğunda kendiliğinden geri gelir: senkronizasyonu yeniden çalıştırın.</string>
     <string name="first_group_key">Kendi ücretsiz anahtarınla</string>
@@ -5116,6 +5116,7 @@
     <string name="songs_text_none">Bu metinde şarkı bulunamadı. Adlar Sanatçı - Başlık olarak, satırda bir veya daha çok okunur.</string>
     <string name="songs_text_review">İstemediklerinizin işaretini kaldırın. Şarkı olmayabilecek satırlar işaretsiz bırakılır.</string>
     <string name="songs_text_unread">Okunamayan bağlantılar: %1$d</string>
+    <string name="songs_text_many_links">Bu metinde %1$d adetten fazla Trackhop bağlantısı var: yalnızca ilk %1$d tanesi okunuyor. Diğerlerini ayrıca yapıştırın.</string>
     <string name="songs_text_links">Bağlantılar okunuyor: %1$d / %2$d</string>
     <string name="songs_text_ai">Yapay zekânıza da sorun</string>
     <string name="songs_text_ai_note">Düz cümlelerde geçen şarkıları da bulur. Metnin kendisi, içindeki başka kişilerin adları ve sözleriyle birlikte %1$s hizmetine gönderilir.</string>
@@ -5248,11 +5249,11 @@
     <string name="restore_missing_title">Burada eksik olanlar</string>
     <string name="restore_missing_app">%1$s için bağlayıcı eklentisi bu telefonda yüklü değil. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve zamanlamaları onu bekler. Eklenti geldiğinde ve bu hizmetlerde oturum açtığınızda eskisi gibi devam ederler.</string>
     <string name="restore_missing_sign_ins">Dosyadaki web oturumları da bu eklentiye ihtiyaç duyar: eklenti geldiğinde aynı dosyayı yeniden geri yükleyin.</string>
-    <string name="restore_missing_web">%1$s web eklentisi bu telefonda yok. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz onu Ayarlar › Web eklentileri bölümünden ekleyene kadar zamanlamaları bekler.</string>
-    <string name="restore_missing_off">%1$s web eklentisi kapalı. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz onu Ayarlar › Web eklentileri bölümünden açana kadar zamanlamaları bekler.</string>
-    <string name="restore_missing_key">%1$s web eklentisi için anahtar yeniden gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz anahtarı Ayarlar › Web eklentileri bölümünde yazana kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_web">%1$s web eklentisi bu telefonda yok. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz onu Araçlar › Web eklentileri bölümünden ekleyene kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_off">%1$s web eklentisi kapalı. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz onu Araçlar › Web eklentileri bölümünden açana kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_key">%1$s web eklentisi için anahtar yeniden gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz anahtarı Araçlar › Web eklentileri bölümünde yazana kadar zamanlamaları bekler.</string>
     <string name="restore_missing_service">Bu sürümde yok: %1$s. Buna ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ama burada çalışamazlar.</string>
-    <string name="restore_missing_community">%1$s, dosyanın kaydedildiği yerde kullanılıyordu. Yedek onu hiçbir zaman eklemez: burada da istiyorsanız Ayarlar › Web eklentileri bölümünden ekleyin.</string>
+    <string name="restore_missing_community">%1$s, dosyanın kaydedildiği yerde kullanılıyordu. Yedek onu hiçbir zaman eklemez: burada da istiyorsanız Araçlar › Web eklentileri bölümünden ekleyin.</string>
     <string name="job_waits_plugin">Bir eklenti bekliyor</string>
     <string name="unplayable_at_end">Yeni sürümler çalma listesinin sonunda.</string>
     <string name="unplayable_at_end_quota">Yeni sürümler çalma listesinin sonunda: %1$s üzerinde her taşıma günlük kotanın bir kısmını kullanır.</string>
@@ -5900,6 +5901,9 @@
     <string name="linkup_update_note">Yalnızca bu bağlantılarla gelen şarkılar çıkarılır. Kendi eklediğiniz şarkılar kalır.</string>
     <string name="linkup_same">%1$s kopyanız zaten güncel.</string>
     <string name="linkup_missing">Bu bağlantıda yalnızca %1$s listesinin son değişiklikleri var, öncekiler burada yok. Gönderenden listenin tamamını isteyin.</string>
+    <string name="linkup_not_whole">%1$s listenin tamamını vermedi, bu yüzden bağlantı yok: diğerlerine şarkı çıkarmalarını söylerdi.</string>
+    <string name="linkup_order_only">Şarkılar aynı. Yalnızca sıraları değişebilir.</string>
+    <string name="linkup_too_long">%1$s %2$d bağlantıyla geliyor. Trackhop en fazla %3$d tanesini birleştirebilir.</string>
     <string name="linkup_part">Bu liste %2$d bağlantıyla geliyor, şimdiye kadar %1$d tanesi ulaştı. Diğerlerini de istediğiniz sırayla açın.</string>
     <string name="undo_run">Bu eşitlemeden önceki hâline getir</string>
     <string name="undo_run_title">Bu eşitlemeden önce</string>
@@ -6327,5 +6331,5 @@
     <string name="note_description_yours">%1$s üzerindeki açıklama Trackhop\'un yazdığı değil: olduğu gibi kalıyor ve artık kaynağı izlemiyor. Yeniden başlamak için onu orada boşaltın, sonra eşitlemede bu seçeneği kapatıp açın.</string>
     <string name="whats_new_26_more_edition">Senkronizasyonun albümün hangi baskısını, YouTube\'da ise şarkıyı mı videoyu mu alacağını seçin.</string>
     <string name="whats_new_26_more_description">Hedefin açıklaması kaynağınkini izleyebilir.</string>
-    <string name="whats_new_26_more_plugins">Ayarlar’da web eklentileri: yıla veya ülkeye göre şarkılar, film müzikleri, şarkı yarışmaları ve cover’lar, eşitleyebileceğin çalma listeleri olarak.</string>
+    <string name="whats_new_26_more_plugins">Araçlar’da web eklentileri: yıla veya ülkeye göre şarkılar, film müzikleri, şarkı yarışmaları ve cover’lar, eşitleyebileceğin çalma listeleri olarak.</string>
 </resources>

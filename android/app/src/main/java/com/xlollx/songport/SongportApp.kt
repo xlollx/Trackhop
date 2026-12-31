@@ -33,6 +33,8 @@ class SongportApp : Application() {
         com.xlollx.songport.providers.AppleMusicProvider.fullListWrites = !BuildConfig.STORE_BUILD
         // Web plugins: not in the stores' builds, whose list has none yet.
         com.xlollx.songport.plugins.PluginsSwitch.storeBuild = BuildConfig.STORE_BUILD
+        // Google Play's Data safety form and AppGallery's do not name the reports yet: once they do, this line goes.
+        com.xlollx.songport.community.Community.declared = !BuildConfig.STORE_BUILD
         com.xlollx.songport.Features.preview = { com.xlollx.songport.data.Store.get(this).data.settings.preview2 }
         // The engine's platform: build-time credentials, resource names, and the connectors this build offers.
         com.xlollx.songport.platform.BuildDefaults.values = com.xlollx.songport.platform.AndroidEnv.buildDefaults()

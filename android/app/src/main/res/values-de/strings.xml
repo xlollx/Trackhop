@@ -4835,11 +4835,11 @@
     <string name="plugins24_key_save">Schlüssel speichern</string>
     <string name="plugins24_catalog_old">Diese Liste ist älter als 30 Tage: Was seitdem herausgenommen wurde, ist hier nicht bekannt.</string>
     <string name="plugins24_err_taken">Ein Plugin der Liste mit derselben ID ist hier installiert: Entferne es zuerst.</string>
-    <string name="plugins24_call_off">%1$s ist ausgeschaltet oder wurde entfernt: siehe Einstellungen › Web-Plugins.</string>
-    <string name="plugins24_call_not_allowed">%1$s darf das nicht: siehe Einstellungen › Web-Plugins.</string>
-    <string name="plugins24_call_key">%1$s braucht seinen Schlüssel noch einmal: siehe Einstellungen › Web-Plugins.</string>
+    <string name="plugins24_call_off">%1$s ist ausgeschaltet oder wurde entfernt: siehe Werkzeuge › Web-Plugins.</string>
+    <string name="plugins24_call_not_allowed">%1$s darf das nicht: siehe Werkzeuge › Web-Plugins.</string>
+    <string name="plugins24_call_key">%1$s braucht seinen Schlüssel noch einmal: siehe Werkzeuge › Web-Plugins.</string>
     <string name="plugins24_unconfirmed">Aus einer Sicherung wiederhergestellt: wartet auf die Plugin-Liste</string>
-    <string name="plugins24_restored">Wiederhergestellte Web-Plugins: %1$d. Sie sind aus, bis du gelesen hast, was jedes darf, und es erlaubst: Einstellungen › Web-Plugins.</string>
+    <string name="plugins24_restored">Wiederhergestellte Web-Plugins: %1$d. Sie sind aus, bis du gelesen hast, was jedes darf, und es erlaubst: Werkzeuge › Web-Plugins.</string>
     <string name="diag_read_first">Lies es, bevor du es veröffentlichst. Trackhop entfernt Schlüssel, Adressen und Kontonamen, die es erkennt; Namen von Playlists, Songs und Künstlern bleiben.</string>
     <string name="error_playlist_cut">%1$s hat nicht mehr geantwortet, während Trackhop die Playlist neu geschrieben hat: Jetzt sind %2$d ihrer %3$d Titel da. Die übrigen kommen von selbst zurück, sobald Trackhop sie wieder liest: Starte die Synchronisierung noch einmal.</string>
     <string name="first_group_key">Mit einem eigenen, kostenlosen Schlüssel</string>
@@ -5118,6 +5118,7 @@
     <string name="songs_text_none">In diesem Text wurde kein Song gefunden. Namen werden als Künstler - Titel gelesen, einer oder mehrere pro Zeile.</string>
     <string name="songs_text_review">Entferne die Häkchen bei dem, was du nicht willst. Zeilen, die vielleicht kein Song sind, haben kein Häkchen.</string>
     <string name="songs_text_unread">Links, die nicht gelesen werden konnten: %1$d</string>
+    <string name="songs_text_many_links">Dieser Text enthält mehr als %1$d Trackhop-Links: Nur die ersten %1$d werden gelesen. Füge die anderen extra ein.</string>
     <string name="songs_text_links">Links werden gelesen: %1$d von %2$d</string>
     <string name="songs_text_ai">Auch deine KI fragen</string>
     <string name="songs_text_ai_note">Sie findet auch Songs, die in normalen Sätzen genannt werden. Der Text selbst wird an %1$s gesendet, mit den Namen und Worten anderer Personen darin.</string>
@@ -5250,11 +5251,11 @@
     <string name="restore_missing_title">Was hier fehlt</string>
     <string name="restore_missing_app">Das Connector-Plugin für %1$s ist auf diesem Telefon nicht installiert. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten darauf. Sobald es da ist und du bei diesen Diensten angemeldet bist, laufen sie weiter wie zuvor.</string>
     <string name="restore_missing_sign_ins">Auch die Web-Anmeldungen in der Datei brauchen dieses Plugin: Stelle dieselbe Datei noch einmal wieder her, sobald es da ist.</string>
-    <string name="restore_missing_web">Das Web-Plugin %1$s ist nicht auf diesem Telefon. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du es unter Einstellungen › Web-Plugins hinzufügst.</string>
-    <string name="restore_missing_off">Das Web-Plugin %1$s ist aus. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du es unter Einstellungen › Web-Plugins einschaltest.</string>
-    <string name="restore_missing_key">Das Web-Plugin %1$s braucht seinen Schlüssel noch einmal. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du ihn unter Einstellungen › Web-Plugins eingibst.</string>
+    <string name="restore_missing_web">Das Web-Plugin %1$s ist nicht auf diesem Telefon. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du es unter Werkzeuge › Web-Plugins hinzufügst.</string>
+    <string name="restore_missing_off">Das Web-Plugin %1$s ist aus. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du es unter Werkzeuge › Web-Plugins einschaltest.</string>
+    <string name="restore_missing_key">Das Web-Plugin %1$s braucht seinen Schlüssel noch einmal. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du ihn unter Werkzeuge › Web-Plugins eingibst.</string>
     <string name="restore_missing_service">Diese Version hat nicht: %1$s. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, können hier aber nicht laufen.</string>
-    <string name="restore_missing_community">%1$s wurde dort benutzt, wo die Datei gespeichert wurde. Ein Backup fügt es nie hinzu: Wenn du es auch hier willst, füge es unter Einstellungen › Web-Plugins hinzu.</string>
+    <string name="restore_missing_community">%1$s wurde dort benutzt, wo die Datei gespeichert wurde. Ein Backup fügt es nie hinzu: Wenn du es auch hier willst, füge es unter Werkzeuge › Web-Plugins hinzu.</string>
     <string name="job_waits_plugin">Wartet auf ein Plugin</string>
     <string name="unplayable_at_end">Die neuen Versionen stehen am Ende der Playlist.</string>
     <string name="unplayable_at_end_quota">Die neuen Versionen stehen am Ende der Playlist: Bei %1$s verbraucht jede Verschiebung einen Teil des Tageskontingents.</string>
@@ -5902,6 +5903,9 @@
     <string name="linkup_update_note">Entfernt werden nur Songs, die mit diesen Links kamen. Was du selbst hinzugefügt hast, bleibt.</string>
     <string name="linkup_same">Deine Kopie von %1$s ist schon aktuell.</string>
     <string name="linkup_missing">Dieser Link enthält nur die letzten Änderungen von %1$s, und was davor kam, fehlt hier. Bitte um die ganze Playlist.</string>
+    <string name="linkup_not_whole">%1$s hat gerade nicht die ganze Playlist geliefert. Darum gibt es keinen Link: Er würde bei den anderen Songs entfernen.</string>
+    <string name="linkup_order_only">Die Songs sind dieselben. Nur ihre Reihenfolge kann sich ändern.</string>
+    <string name="linkup_too_long">%1$s kommt in %2$d Links. Trackhop kann höchstens %3$d zusammensetzen.</string>
     <string name="linkup_part">Diese Playlist kommt in %2$d Links, bisher sind %1$d da. Öffne auch die anderen, egal in welcher Reihenfolge.</string>
     <string name="undo_run">Auf den Stand vor diesem Sync zurücksetzen</string>
     <string name="undo_run_title">Vor diesem Sync</string>
@@ -6329,5 +6333,5 @@
     <string name="note_description_yours">Die Beschreibung auf %1$s ist nicht die, die Trackhop geschrieben hat: Sie bleibt, wie sie ist, und folgt der Quelle nicht mehr. Um neu zu beginnen, leere sie dort und schalte die Option im Sync aus und wieder ein.</string>
     <string name="whats_new_26_more_edition">Wähle, welche Ausgabe eines Albums ein Sync nimmt, und auf YouTube den Titel oder das Video.</string>
     <string name="whats_new_26_more_description">Die Beschreibung des Ziels kann der Quelle folgen.</string>
-    <string name="whats_new_26_more_plugins">Web-Plugins, in den Einstellungen: Songs nach Jahr oder Land, Filmmusik, Songwettbewerbe und Coverversionen als Playlists, die du synchronisieren kannst.</string>
+    <string name="whats_new_26_more_plugins">Web-Plugins, in den Werkzeugen: Songs nach Jahr oder Land, Filmmusik, Songwettbewerbe und Coverversionen als Playlists, die du synchronisieren kannst.</string>
 </resources>

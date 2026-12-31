@@ -232,8 +232,8 @@
     <string name="web_the_password_needs_at_least">密码至少需要 %1$s 个字符。</string>
     <string name="web_client_secret">（client secret）</string>
     <string name="web_sign_ins_restored">已恢复的登录：%1$s 个。</string>
-    <string name="web_the_web_plugin_is_off_syncs">网页插件 %1$s 已关闭。需要它的同步：%2$s 个。它们会保留，定时会等到你在“设置 › 网页插件”中开启它。</string>
-    <string name="web_the_web_plugin_needs_its_key">网页插件 %1$s 需要重新输入密钥。需要它的同步：%2$s 个。它们会保留，定时会等到你在“设置 › 网页插件”中输入密钥。</string>
+    <string name="web_the_web_plugin_is_off_syncs">网页插件 %1$s 已关闭。需要它的同步：%2$s 个。它们会保留，定时会等到你在“工具 › 网页插件”中开启它。</string>
+    <string name="web_the_web_plugin_needs_its_key">网页插件 %1$s 需要重新输入密钥。需要它的同步：%2$s 个。它们会保留，定时会等到你在“工具 › 网页插件”中输入密钥。</string>
     <string name="web_needs_you_to_sign_in_again">%1$s 需要你重新登录。需要它的同步：%2$s 个。它们会保留，定时会等到你登录。</string>
     <string name="web_playlists_shared_with_other_people_2">留在另一台设备上的与他人共享的歌单：%1$s 个。请通过邀请在这里重新加入。</string>
     <string name="web_this_file_is_an_encrypted_backup">此文件是包含登录信息的加密备份，由更新的 Trackhop 功能创建。此 Trackhop 还无法读取它：请更新，或使用不含登录信息的备份。</string>
@@ -1164,9 +1164,9 @@
     <string name="web_this_servers_own_sign_ins_kept">保留了此服务器自己的登录信息：%1$s。</string>
     <string name="web_the_web_sign_ins_in_the">文件中的网页登录来自手机的 Trackhop Bridge（或此处不允许），未使用：请重新粘贴这些服务的 Cookie。</string>
     <string name="web_the_connector_plugin_for_is_not">此处未安装 %1$s 的连接器插件。需要它的同步：%2$s。它们会保留，其定时会等待插件。</string>
-    <string name="web_the_web_plugin_is_not_here">此处没有网页插件 %1$s。需要它的同步：%2$s。它们会保留，其定时会等到你在 设置 › 网页插件 中添加它。</string>
+    <string name="web_the_web_plugin_is_not_here">此处没有网页插件 %1$s。需要它的同步：%2$s。它们会保留，其定时会等到你在 工具 › 网页插件 中添加它。</string>
     <string name="web_this_trackhop_does_not_have_syncs">此 Trackhop 没有：%1$s。需要它的同步：%2$s。它们会保留，但无法在此运行。</string>
-    <string name="web_web_plugins_restored_they_are_off">已恢复网页插件：%1$s。在你阅读每个插件的权限前保持关闭：设置 › 网页插件。</string>
+    <string name="web_web_plugins_restored_they_are_off">已恢复网页插件：%1$s。在你阅读每个插件的权限前保持关闭：工具 › 网页插件。</string>
     <string name="web_automatic_backups_were_on_where_the">文件来源处曾开启自动备份（%1$s）。文件不会自动开启它：请在 工具 › 备份与恢复 中选择运行时间。</string>
     <string name="web_there_the_backups_were_also_copied">那里的备份还会复制到文件夹：请在 工具 › 备份与恢复 中选择一个。</string>
     <string name="web_a_webhook_was_set_where_the">文件来源处设置过 Webhook。其地址只存在于加密备份中：请在 工具 › API 中重新输入。</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">毒舌</string>
     <string name="web_tick_all">全部勾选</string>
     <string name="web_for_safety_this_needs_trackhops_own">为安全起见，此操作需在 Trackhop 自己的窗口中进行：此电脑上的其他人和程序也能访问这些页面。请从图标（或托盘中的“打开 Trackhop”）打开后重试。</string>
-    <string name="web_restored_from_a_backup_it_comes">从备份恢复：在你阅读其权限并允许后才会开启。请按 ID 查找（设置 › 网页插件，POST /plugins/find，trackhop plugins add &lt;id>）。</string>
+    <string name="web_restored_from_a_backup_it_comes">从备份恢复：在你阅读其权限并允许后才会开启。请按 ID 查找（工具 › 网页插件，POST /plugins/find，trackhop plugins add &lt;id>）。</string>
     <string name="web_nothing_waits_find_the_plugin_again">此令牌下没有等待的内容：请重新查找插件。</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">此令牌下没有等待的内容（有效期 15 分钟）：请重新查找插件。</string>
     <string name="web_not_added">未添加。</string>

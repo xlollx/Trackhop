@@ -80,7 +80,7 @@ Before the first link Trackhop says what it means:
 - **Whoever has the link can read the playlist**, also if somebody passes it on: its songs and when
   each one came. The link is the key; send it to people, not to a public place, if the playlist is private.
 - **Only you can change it.** You don't see who follows it: they are listed only if they give a name,
-  and only to you. Your own name is optional too; whoever has the link sees it.
+  and only to you: the name is sealed with your key, so nobody else who has the link can read it. Your own name is optional too; whoever has the link sees it.
 - **The songs travel** encrypted through an [ntfy](https://ntfy.sh) server (ntfy.sh or one of yours), which
   sees when something is sent or read, how much, and from which internet address, never the songs; or
   through your own Trackhop server, where whoever runs it can read them.
@@ -107,7 +107,7 @@ Trackhop never sends a message, and asks for no permission to send SMS.
 
 Whoever opens the link with Trackhop 2.6.0 or later can make **their own copy** on their service. When the
 next link arrives and they open it, Trackhop shows what it would add and take out, and does it only after
-a yes. On Android the page's *Open in Trackhop* button does it; on Docker, Desktop and the iPhone paste the
+a yes, also when only the order is new. On Android the page's *Open in Trackhop* button does it; on Docker, Desktop and the iPhone paste the
 message in *Tools › Songs from a text*.
 
 - **Only songs that came with your links are ever taken out.** What they added to their copy stays, and a
@@ -117,7 +117,10 @@ message in *Tools › Songs from a text*.
   the same code; two playlists of yours have nothing in common.
 - **A playlist too long for one link** goes in several the first time, then only its changes. If somebody
   missed one, Trackhop says so and they ask you for the whole playlist, which is under *Send it to someone
-  on another service*.
+  on another service*. Trackhop puts together up to 200 links of one playlist (some 20,000 songs) and reads
+  the first 60 of one text: paste the others after, in any order.
+- **Only the whole playlist is sent.** When the service lists only a part of it, Trackhop makes no link and
+  offers to read it again: the others would take the missing songs for removed ones.
 - **Without Trackhop** the page shows what changed, and opens the songs one by one as always.
 
 Trackhop notices a change when it reads the playlist: during a sync that uses it, when you open it or

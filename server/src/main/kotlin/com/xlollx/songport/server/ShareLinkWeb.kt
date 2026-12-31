@@ -68,9 +68,11 @@ internal object ShareLink {
 internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist, tracks: List<Track>, back: String, open: Boolean = false): String {
     if (tracks.none { it.kind.isEmpty() && it.title.isNotBlank() }) return ""
     val asked = open || r.query["send"] == "1"
+    // Of a playlist whose changes are told: its link is numbered and signed, from a listing read again to be sure it is whole.
+    val sent = LinkUpdates.of(env, p.id, playlist.id)
     val some = LinkTwins.sameAs(env.store.data, p.id, playlist.id).any { LinkTwins.of(it.provider, it.playlistId) != null }
     val head = """<details class="card" id="send"${if (asked) " open" else ""}><summary><b>${h(env.text("send_title"))}</b></summary><p class="muted">${h(env.text("send_desc"))} ${th("web_the_songs_travel_in_the_link")}"""
-    if (some && !asked) return """$head</p><p><a class="button" href="$back?send=1#send">${h(env.text("discover_link_share"))}</a></p></details>"""
+    if ((some || sent != null) && !asked) return """$head</p><p><a class="button" href="$back?send=1#send">${h(env.text("discover_link_share"))}</a></p></details>"""
     val all = if (some) runBlocking { LinkTwins.candidates(env, p.id, playlist.id) } else emptyList()
     // "chosen" says the form was sent: a box left unticked is not in it.
     val chosen = r.query["chosen"] == "1"
@@ -80,8 +82,11 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     val follow = group?.takeIf { r.query["follow"] == "on" }
     val twins = all.filter(::on).map { it.twin }
     val invitation = follow?.let { PlaylistFollow.invitation(env, it) }.orEmpty()
-    // Of a playlist whose changes are told: numbered and signed, and counted as sent once it is shared or copied.
-    val message = LinkUpdates.of(env, p.id, playlist.id)?.let { LinkUpdates.prepare(env, it, tracks, twins) }
+    val choices = "${choicesHtml(all, ::on, back, group, follow != null)}${if (group == null && ShareLink.canFollow(p, playlist)) followStartHtml(back) else ""}${tellChoice(p, playlist.id, back, kept(r.query))}"
+    val whole = sent?.let { runBlocking { LinkUpdates.whole(env, it) } }
+    if (sent != null && whole == null) return """$head</p>$choices<p class="err">${h(env.text("linkup_not_whole", p.label(env)))}</p><p><a class="button" href="$back?send=1${h(kept(r.query))}#send">${h(env.text("diary_refresh"))}</a></p></details>"""
+    // It counts as sent once it is shared or copied.
+    val message = sent?.let { LinkUpdates.prepare(env, it, whole, twins) }
     val told = message?.let { h(toldScript(back, it)) }.orEmpty()
     val parts = message?.links(invitation) ?: ShareLink.parts(playlist.name, tracks, twins, invitation)
     val rows = parts.joinToString("") { b ->
@@ -90,7 +95,7 @@ internal fun Web.shareLinkCard(r: Web.Req, p: MusicProvider, playlist: Playlist,
     }
     // The songs make the link too long for a QR code: the invitation alone has room in one.
     val short = if (follow != null && parts.none { ShareLink.qrSvg(it.url) != null }) qrHtml(Invite.BASE + invitation) else ""
-    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>${choicesHtml(all, ::on, back, group, follow != null)}${if (group == null && ShareLink.canFollow(p, playlist)) followStartHtml(back) else ""}${tellChoice(p, playlist.id, back, kept(r.query))}$rows$short$SHARE_SCRIPT</details>"""
+    return """$head${if (parts.first().total > parts.sumOf { it.included }) " ${th("web_up_to_songs_in_each", UniversalLink.MAX_TRACKS)}" else ""}</p>$choices$rows$short$SHARE_SCRIPT</details>"""
 }
 
 /** What is ticked on the card, as the end of its address: kept by what else is touched there. */
@@ -104,11 +109,11 @@ internal const val SHARE_SCRIPT = """<script>if(navigator.share)document.querySe
 internal fun Web.linkRow(url: String, label: String, above: String, told: String = ""): String {
     val share = """<button type="button" class="share" style="display:none" data-text="${h(env.text("discover_link_message", label, url))}" onclick="${told}navigator.share({text:this.dataset.text}).catch(function(){})">${h(env.text("discover_link_share"))}</button>"""
     val copy = """<button type="button" class="secondary" onclick="${told}var i=this.closest('.row').querySelector('input');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='${th("setup_copied")}'">${h(env.text("discover_link_copy"))}</button>"""
-    return """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">$above<input type="text" readonly value="${h(url)}" aria-label="${th("web_the_link")}" onclick="this.select()"><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p>${qrHtml(url)}</div></div>"""
+    return """<div class="row" style="align-items:flex-start"><div style="flex:1 1 15em;min-width:0">$above<input type="text" readonly value="${h(url)}" aria-label="${th("web_the_link")}" onclick="this.select()"${if (told.isEmpty()) "" else """ oncopy="$told""""}><div class="actions" style="margin-top:8px">$share $copy</div><p><a href="${h(url)}" target="_blank" rel="noopener">${th("web_open_it")}</a></p>${qrHtml(url, told)}</div></div>"""
 }
 
 /** The QR code of [url], shown when asked for; "" when it is too long for one. */
-private fun qrHtml(url: String): String = ShareLink.qrSvg(url)?.let { "<details><summary>${th("web_show_qr")}</summary>$it</details>" }.orEmpty()
+private fun qrHtml(url: String, told: String = ""): String = ShareLink.qrSvg(url)?.let { "<details${if (told.isEmpty()) "" else """ ontoggle="if(this.open){$told}""""}><summary>${th("web_show_qr")}</summary>$it</details>" }.orEmpty()
 
 /** What can go as a link of its own from [t]: the song (or saved album, or followed artist), its album, its artist. A podcast cannot. */
 private fun ones(t: Track): List<Track> = if (t.kind == Track.KIND_PODCAST || t.title.isBlank()) emptyList() else listOf(t) + UniversalLink.around(t)
@@ -174,6 +179,7 @@ internal fun Web.shareLinkFollow(r: Web.Req, p: MusicProvider, playlist: Playlis
     val res = runCatching {
         if (on) {
             require(ShareLink.canFollow(p, playlist)) { tx("web_no_such_playlist") }
+            internalAddressProblem(r.form["server"])?.let { throw IllegalArgumentException(it) }
             followRun(ShareLink.follow(env, p, playlist, r.form["name"].orEmpty(), r.form["server"].orEmpty()))
         } else PlaylistFollow.of(env.store.data, p.id, playlist.id)?.let { SharedGroups.leave(env, it) }
         env.text(if (on) "follow_started" else "follow_stopped")
@@ -195,6 +201,7 @@ internal fun Web.apiFollow(method: String, rest: List<String>, body: () -> JsonO
         return true
     }
     val b = body() ?: JsonObject(emptyMap())
+    internalAddressProblem(b.text("server"))?.let { return true.also { _ -> error(403, it) } }
     val g = runCatching {
         val pl = runBlocking { p.playlists(env) }.firstOrNull { it.id == rest[3] } ?: return true.also { error(404, "${p.label(env)} has no playlist \"${rest[3]}\".") }
         if (!ShareLink.canFollow(p, pl)) return true.also { error(400, "Only a playlist of your own, on a service Trackhop can write to, can be followed.") }

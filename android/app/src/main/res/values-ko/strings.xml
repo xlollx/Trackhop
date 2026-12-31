@@ -4677,11 +4677,11 @@
     <string name="plugins24_key_save">키 저장</string>
     <string name="plugins24_catalog_old">이 목록은 작성된 지 30일이 넘었어요. 그 뒤로 목록에서 빠진 플러그인은 여기서 알 수 없어요.</string>
     <string name="plugins24_err_taken">목록에 있는 같은 ID의 플러그인이 설치되어 있어요. 먼저 그것을 삭제하세요.</string>
-    <string name="plugins24_call_off">%1$s이(가) 꺼져 있거나 삭제되었어요. 설정 › 웹 플러그인을 확인하세요.</string>
-    <string name="plugins24_call_not_allowed">%1$s에는 이 작업이 허용되지 않았어요. 설정 › 웹 플러그인을 확인하세요.</string>
-    <string name="plugins24_call_key">%1$s의 키가 다시 필요해요. 설정 › 웹 플러그인을 확인하세요.</string>
+    <string name="plugins24_call_off">%1$s이(가) 꺼져 있거나 삭제되었어요. 도구 › 웹 플러그인을 확인하세요.</string>
+    <string name="plugins24_call_not_allowed">%1$s에는 이 작업이 허용되지 않았어요. 도구 › 웹 플러그인을 확인하세요.</string>
+    <string name="plugins24_call_key">%1$s의 키가 다시 필요해요. 도구 › 웹 플러그인을 확인하세요.</string>
     <string name="plugins24_unconfirmed">백업에서 복원됨: 플러그인 목록을 기다리는 중</string>
-    <string name="plugins24_restored">복원한 웹 플러그인: %1$d개. 각각 무엇을 할 수 있는지 읽고 허용할 때까지 꺼져 있어요. 설정 › 웹 플러그인에서 확인하세요.</string>
+    <string name="plugins24_restored">복원한 웹 플러그인: %1$d개. 각각 무엇을 할 수 있는지 읽고 허용할 때까지 꺼져 있어요. 도구 › 웹 플러그인에서 확인하세요.</string>
     <string name="diag_read_first">게시하기 전에 내용을 읽어 보세요. Trackhop은 알아볼 수 있는 키, 주소, 계정 이름을 지우지만 플레이리스트, 곡, 아티스트 이름은 남습니다.</string>
     <string name="error_playlist_cut">Trackhop이 플레이리스트를 다시 쓰는 동안 %1$s이(가) 응답을 멈췄어요. 지금은 %3$d곡 중 %2$d곡이 있어요. 나머지는 다음에 Trackhop이 플레이리스트를 읽을 때 자동으로 돌아와요. 동기화를 다시 실행하세요.</string>
     <string name="first_group_key">내 무료 키로</string>
@@ -4955,6 +4955,7 @@
     <string name="songs_text_none">이 텍스트에서 노래를 찾지 못했습니다. 이름은 \"아티스트 - 제목\" 형식으로 한 줄에 하나 이상 읽습니다.</string>
     <string name="songs_text_review">원하지 않는 항목은 선택을 해제하세요. 노래가 아닐 수 있는 줄은 선택되어 있지 않습니다.</string>
     <string name="songs_text_unread">읽지 못한 링크: %1$d</string>
+    <string name="songs_text_many_links">이 텍스트에는 Trackhop 링크가 %1$d개보다 많아 처음 %1$d개만 읽습니다. 나머지는 따로 붙여 넣으세요.</string>
     <string name="songs_text_links">링크 읽는 중: %1$d / %2$d</string>
     <string name="songs_text_ai">내 AI에게도 묻기</string>
     <string name="songs_text_ai_note">일반 문장에 나온 노래도 찾습니다. 텍스트 자체가, 그 안에 있는 다른 사람의 이름과 말까지 함께 %1$s(으)로 전송됩니다.</string>
@@ -5086,11 +5087,11 @@
     <string name="restore_missing_title">여기에 없는 것</string>
     <string name="restore_missing_app">%1$s용 커넥터 플러그인이 이 휴대폰에 설치되어 있지 않아요. 필요한 동기화: %2$d개. 동기화는 그대로 남고 예약은 플러그인을 기다려요. 플러그인이 생기고 해당 서비스에 로그인하면 이전처럼 계속돼요.</string>
     <string name="restore_missing_sign_ins">파일에 있는 웹 로그인에도 이 플러그인이 필요해요. 플러그인이 생기면 같은 파일을 다시 복원하세요.</string>
-    <string name="restore_missing_web">웹 플러그인 %1$s이(가) 이 휴대폰에 없어요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 설정 › 웹 플러그인에서 추가할 때까지 예약이 기다려요.</string>
-    <string name="restore_missing_off">웹 플러그인 %1$s이(가) 꺼져 있어요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 설정 › 웹 플러그인에서 켤 때까지 예약이 기다려요.</string>
-    <string name="restore_missing_key">웹 플러그인 %1$s의 키가 다시 필요해요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 설정 › 웹 플러그인에서 입력할 때까지 예약이 기다려요.</string>
+    <string name="restore_missing_web">웹 플러그인 %1$s이(가) 이 휴대폰에 없어요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 도구 › 웹 플러그인에서 추가할 때까지 예약이 기다려요.</string>
+    <string name="restore_missing_off">웹 플러그인 %1$s이(가) 꺼져 있어요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 도구 › 웹 플러그인에서 켤 때까지 예약이 기다려요.</string>
+    <string name="restore_missing_key">웹 플러그인 %1$s의 키가 다시 필요해요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 도구 › 웹 플러그인에서 입력할 때까지 예약이 기다려요.</string>
     <string name="restore_missing_service">이 버전에 없는 것: %1$s. 필요한 동기화: %2$d개. 동기화는 그대로 남지만 여기서는 실행할 수 없어요.</string>
-    <string name="restore_missing_community">%1$s은(는) 파일을 저장한 곳에서 사용 중이었어요. 백업은 이것을 추가하지 않아요. 여기서도 쓰려면 설정 › 웹 플러그인에서 추가하세요.</string>
+    <string name="restore_missing_community">%1$s은(는) 파일을 저장한 곳에서 사용 중이었어요. 백업은 이것을 추가하지 않아요. 여기서도 쓰려면 도구 › 웹 플러그인에서 추가하세요.</string>
     <string name="job_waits_plugin">플러그인을 기다리는 중</string>
     <string name="unplayable_at_end">새 버전은 플레이리스트 맨 끝에 있어요.</string>
     <string name="unplayable_at_end_quota">새 버전은 플레이리스트 맨 끝에 있어요. %1$s에서는 이동할 때마다 일일 할당량을 사용하기 때문이에요.</string>
@@ -5725,6 +5726,9 @@
     <string name="linkup_update_note">이 링크들로 받은 곡만 제거됩니다. 직접 추가한 곡은 그대로 남습니다.</string>
     <string name="linkup_same">%1$s 사본은 이미 최신입니다.</string>
     <string name="linkup_missing">이 링크에는 %1$s의 최근 변경만 있고 그 이전 내용이 여기에 없습니다. 보낸 사람에게 전체 플레이리스트를 요청하세요.</string>
+    <string name="linkup_not_whole">%1$s에서 플레이리스트 전체를 받지 못해 링크를 만들지 않았습니다. 그대로 보내면 받은 사람의 곡이 제거됩니다.</string>
+    <string name="linkup_order_only">곡은 같습니다. 순서만 바뀔 수 있습니다.</string>
+    <string name="linkup_too_long">%1$s은(는) 링크 %2$d개로 옵니다. Trackhop이 합칠 수 있는 링크는 최대 %3$d개입니다.</string>
     <string name="linkup_part">이 플레이리스트는 링크 %2$d개로 오며 지금까지 %1$d개가 도착했습니다. 나머지도 순서에 상관없이 여세요.</string>
     <string name="undo_run">이 동기화 전 상태로 되돌리기</string>
     <string name="undo_run_title">이 동기화 전</string>
@@ -6129,5 +6133,5 @@
     <string name="note_description_yours">%1$s의 설명은 Trackhop이 쓴 것이 아니에요. 그대로 두고 더 이상 원본을 따르지 않아요. 다시 시작하려면 그곳에서 설명을 비운 뒤 동기화에서 이 옵션을 껐다가 켜세요.</string>
     <string name="whats_new_26_more_edition">동기화가 앨범의 어떤 에디션을 쓸지, YouTube에서는 곡과 동영상 중 무엇을 쓸지 고를 수 있어요.</string>
     <string name="whats_new_26_more_description">대상의 설명이 원본의 설명을 따라갈 수 있어요.</string>
-    <string name="whats_new_26_more_plugins">설정의 웹 플러그인: 연도나 나라별 곡, 영화 음악, 가요제, 커버곡을 동기화할 수 있는 플레이리스트로 만나요.</string>
+    <string name="whats_new_26_more_plugins">도구의 웹 플러그인: 연도나 나라별 곡, 영화 음악, 가요제, 커버곡을 동기화할 수 있는 플레이리스트로 만나요.</string>
 </resources>

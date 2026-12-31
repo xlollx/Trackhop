@@ -662,6 +662,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
         if (busy) ToolLoading(stringResource(R.string.loading))
         error?.let { ToolError(it, onRetry = { reads++ }) }
         if (tracks != null) LinkTwinsChoice(twins) { scope.launch { snackbar.showSnackbar(it) } }
+        if (update.notWhole) { LinkNotWhole(update); LinkUpdateChoice(update) }
         if (parts.isNotEmpty()) { FollowChoice(follow); LinkUpdateChoice(update) }
         // The link, ready to go: on the tool's colours, with its address and the two things to do with it.
         if (parts.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(ToolHeroShape).background(id.brush).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f))) {

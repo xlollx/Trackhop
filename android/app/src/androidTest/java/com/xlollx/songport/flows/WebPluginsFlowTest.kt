@@ -103,7 +103,7 @@ class WebPluginsFlowTest : FlowTest() {
     }
 
     private fun openPlugins() {
-        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        launch(tabIntent(MainActivity.TAB_TOOLS))
         waitListed(s(R.string.plugins24_open))
         click(s(R.string.plugins24_open))
         waitText(s(R.string.plugins24_catalog))

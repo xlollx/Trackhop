@@ -5161,11 +5161,11 @@
     <string name="plugins24_key_save">Zapisz klucz</string>
     <string name="plugins24_catalog_old">Ta lista powstała ponad 30 dni temu: nie wiadomo tu, co od tego czasu z niej usunięto.</string>
     <string name="plugins24_err_taken">Zainstalowana jest tu wtyczka z listy o tym samym identyfikatorze: najpierw ją usuń.</string>
-    <string name="plugins24_call_off">%1$s: wtyczka wyłączona lub usunięta. Zobacz Ustawienia › Wtyczki internetowe.</string>
-    <string name="plugins24_call_not_allowed">%1$s: wtyczka nie ma na to zgody. Zobacz Ustawienia › Wtyczki internetowe.</string>
-    <string name="plugins24_call_key">%1$s: wtyczka znów potrzebuje klucza. Zobacz Ustawienia › Wtyczki internetowe.</string>
+    <string name="plugins24_call_off">%1$s: wtyczka wyłączona lub usunięta. Zobacz Narzędzia › Wtyczki internetowe.</string>
+    <string name="plugins24_call_not_allowed">%1$s: wtyczka nie ma na to zgody. Zobacz Narzędzia › Wtyczki internetowe.</string>
+    <string name="plugins24_call_key">%1$s: wtyczka znów potrzebuje klucza. Zobacz Narzędzia › Wtyczki internetowe.</string>
     <string name="plugins24_unconfirmed">Przywrócona z kopii zapasowej: czeka na listę wtyczek</string>
-    <string name="plugins24_restored">Przywrócone wtyczki internetowe: %1$d. Są wyłączone, dopóki nie przeczytasz, co każda może robić, i na to nie zezwolisz: Ustawienia › Wtyczki internetowe.</string>
+    <string name="plugins24_restored">Przywrócone wtyczki internetowe: %1$d. Są wyłączone, dopóki nie przeczytasz, co każda może robić, i na to nie zezwolisz: Narzędzia › Wtyczki internetowe.</string>
     <string name="diag_read_first">Przeczytaj, zanim opublikujesz. Trackhop usuwa klucze, adresy i nazwy kont, które rozpozna; nazwy playlist, utworów i wykonawców zostają.</string>
     <string name="error_playlist_cut">%1$s przestał odpowiadać, gdy Trackhop zapisywał playlistę od nowa: jest w niej teraz %2$d z %3$d utworów. Pozostałe wrócą same, gdy Trackhop znów ją odczyta: uruchom synchronizację ponownie.</string>
     <string name="first_group_key">Z twoim własnym, darmowym kluczem</string>
@@ -5454,6 +5454,7 @@
     <string name="songs_text_none">W tym tekście nie znaleziono utworów. Nazwy są czytane jako Wykonawca - Tytuł, jedna lub więcej w wierszu.</string>
     <string name="songs_text_review">Odznacz to, czego nie chcesz. Wiersz, który może nie być utworem, nie jest zaznaczony.</string>
     <string name="songs_text_unread">Linki, których nie udało się odczytać: %1$d</string>
+    <string name="songs_text_many_links">Ten tekst ma więcej linków Trackhop niż %1$d: czytane są tylko pierwsze, w liczbie %1$d. Pozostałe wklej osobno.</string>
     <string name="songs_text_links">Odczytywanie linków: %1$d z %2$d</string>
     <string name="songs_text_ai">Zapytaj też swoją AI</string>
     <string name="songs_text_ai_note">Znajduje też utwory wymienione w zwykłych zdaniach. Sam tekst jest wysyłany do %1$s, razem z zawartymi w nim imionami i słowami innych osób.</string>
@@ -5588,11 +5589,11 @@
     <string name="restore_missing_title">Czego tu brakuje</string>
     <string name="restore_missing_app">Wtyczka łącznika dla: %1$s nie jest zainstalowana na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy na nią czekają. Gdy się pojawi i zalogujesz się do tych usług, będą działać dalej jak wcześniej.</string>
     <string name="restore_missing_sign_ins">Logowania webowe z pliku też potrzebują tej wtyczki: gdy się pojawi, przywróć ten sam plik jeszcze raz.</string>
-    <string name="restore_missing_web">Wtyczki internetowej %1$s nie ma na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż dodasz ją w Ustawienia › Wtyczki internetowe.</string>
-    <string name="restore_missing_off">Wtyczka internetowa %1$s jest wyłączona. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż włączysz ją w Ustawienia › Wtyczki internetowe.</string>
-    <string name="restore_missing_key">Wtyczka internetowa %1$s znów potrzebuje klucza. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż wpiszesz go w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_web">Wtyczki internetowej %1$s nie ma na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż dodasz ją w Narzędzia › Wtyczki internetowe.</string>
+    <string name="restore_missing_off">Wtyczka internetowa %1$s jest wyłączona. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż włączysz ją w Narzędzia › Wtyczki internetowe.</string>
+    <string name="restore_missing_key">Wtyczka internetowa %1$s znów potrzebuje klucza. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż wpiszesz go w Narzędzia › Wtyczki internetowe.</string>
     <string name="restore_missing_service">Ta wersja nie ma: %1$s. Synchronizacje, które tego potrzebują: %2$d. Zostają na miejscu, ale nie mogą tu działać.</string>
-    <string name="restore_missing_community">%1$s: wtyczka używana tam, gdzie zapisano plik. Kopia zapasowa nigdy jej nie dodaje: jeśli chcesz jej także tutaj, dodaj ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_community">%1$s: wtyczka używana tam, gdzie zapisano plik. Kopia zapasowa nigdy jej nie dodaje: jeśli chcesz jej także tutaj, dodaj ją w Narzędzia › Wtyczki internetowe.</string>
     <string name="job_waits_plugin">Czeka na wtyczkę</string>
     <string name="unplayable_at_end">Nowe wersje są na końcu playlisty.</string>
     <string name="unplayable_at_end_quota">Nowe wersje są na końcu playlisty: w %1$s każde przesunięcie zużywa część dziennego limitu.</string>
@@ -6286,6 +6287,9 @@
     <string name="linkup_update_note">Usuwane są tylko utwory, które przyszły z tymi linkami. Te dodane przez ciebie zostają.</string>
     <string name="linkup_same">Twoja kopia %1$s jest już aktualna.</string>
     <string name="linkup_missing">Ten link zawiera tylko ostatnie zmiany playlisty %1$s, a brakuje tego, co było przed nimi. Poproś nadawcę o całą playlistę.</string>
+    <string name="linkup_not_whole">%1$s nie podał całej playlisty, więc nie ma linku: kazałby innym usunąć utwory.</string>
+    <string name="linkup_order_only">Utwory są te same. Zmienić się może tylko ich kolejność.</string>
+    <string name="linkup_too_long">%1$s składa się z linków w liczbie %2$d. Trackhop może ich połączyć najwyżej %3$d.</string>
     <string name="linkup_part">Ta playlista składa się z linków w liczbie %2$d, dotarło ich na razie %1$d. Otwórz też pozostałe, w dowolnej kolejności.</string>
     <string name="undo_run">Przywróć stan sprzed tej synchronizacji</string>
     <string name="undo_run_title">Przed tą synchronizacją</string>
@@ -6759,5 +6763,5 @@
     <string name="note_description_yours">Opis w %1$s nie jest tym, który napisał Trackhop: zostaje bez zmian i nie podąża już za źródłem. Aby zacząć od nowa, usuń go tam, a potem wyłącz i włącz tę opcję w synchronizacji.</string>
     <string name="whats_new_26_more_edition">Wybierz, które wydanie albumu bierze synchronizacja, a na YouTube utwór lub film.</string>
     <string name="whats_new_26_more_description">Opis celu może podążać za opisem źródła.</string>
-    <string name="whats_new_26_more_plugins">Wtyczki internetowe w Ustawieniach: utwory według roku lub kraju, muzyka filmowa, konkursy i covery jako playlisty do synchronizacji.</string>
+    <string name="whats_new_26_more_plugins">Wtyczki internetowe w Narzędziach: utwory według roku lub kraju, muzyka filmowa, konkursy i covery jako playlisty do synchronizacji.</string>
 </resources>

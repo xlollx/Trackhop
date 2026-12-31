@@ -225,7 +225,9 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: ../.github/scripts/gradle-again.sh gradle bundlePlayRelease assembleAppgalleryRelease --stacktrace
+        # One after the other: side by side the two compiles ran out of memory (run 52930109892).
+        run: |
+          for t in bundlePlayRelease assembleAppgalleryRelease; do ../.github/scripts/gradle-again.sh gradle -Pkotlin.daemon.jvmargs=-Xmx6g $t --stacktrace || exit 1; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-store
@@ -277,7 +279,9 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: ../.github/scripts/gradle-again.sh gradle assembleFullRelease assembleFdroidRelease --stacktrace
+        # One after the other: side by side the two compiles ran out of memory (run 52930109892).
+        run: |
+          for t in assembleFullRelease assembleFdroidRelease; do ../.github/scripts/gradle-again.sh gradle -Pkotlin.daemon.jvmargs=-Xmx6g $t --stacktrace || exit 1; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-direct

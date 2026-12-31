@@ -34,10 +34,10 @@ L'elenco completo è nella [pagina dei plugin](/plugins) (in inglese).
 
 ## Aggiungerne uno
 
-**Nell'app:** *Opzioni › Plugin web*, scegline uno dall'elenco. Un foglio dice chi l'ha fatto, quale indirizzo
+**Nell'app:** *Strumenti › Plugin web*, scegline uno dall'elenco. Un foglio dice chi l'ha fatto, quale indirizzo
 risponde e cosa chiede: spunta quello che permetti e conferma.
 
-**In Desktop e Docker:** *Opzioni › Plugin*, *Aggiungi* accanto al nome; oppure da terminale
+**In Desktop e Docker:** *Strumenti › Plugin web*, *Aggiungi* accanto al nome; oppure da terminale
 `trackhop plugins add <id>`. Su un server usato da più persone li aggiunge solo l'amministratore.
 
 Poi crea una [nuova sincronizzazione](playlist-sincronizzate): il plugin è tra le sorgenti. Scegli una delle sue playlist e dove va.

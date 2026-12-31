@@ -41,8 +41,28 @@ class LinkUpdatesFlowTest : FlowTest() {
         waitText(s(R.string.linkup_switch), ms = 30_000)
         assertEquals(emptyList<Any>(), LinkUpdates.list(env))
         compose.onNodeWithTag("link_update").performSemanticsAction(SemanticsActions.OnClick)
-        compose.waitUntil(10_000) { LinkUpdates.list(env).size == 1 }
+        compose.waitUntil(10_000) { LinkUpdates.list(env).singleOrNull()?.number == 1 }
         snapshot("linkup-1-choice-light")
+    }
+
+    /** A service that gives half of what it counts: a link of that would tell everybody that the other songs left. */
+    @Test
+    fun noLinkOfAPlaylistThatDidNotComeWhole() {
+        LinkUpdates.start(env, "spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip")
+        FakeWorld.hidden += songs(0 until 4).map { it.id }
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.tools_manage_title))
+        click(s(R.string.tools_manage_title))
+        waitText("Road Trip", ms = 30_000)
+        clickDesc(s(R.string.more_actions))
+        waitText(s(R.string.send_title))
+        click(s(R.string.send_title))
+        waitText(s(R.string.linkup_not_whole, "Spotify"), ms = 30_000)
+        assertEquals(0, LinkUpdates.list(env).single().number)
+        snapshot("linkup-5-not-whole-light")
+        FakeWorld.hidden.clear()
+        click(s(R.string.artists_retry))
+        compose.waitUntil(30_000) { LinkUpdates.list(env).single().number == 1 }
     }
 
     @Test

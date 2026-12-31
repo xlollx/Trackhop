@@ -4678,11 +4678,11 @@
     <string name="plugins24_key_save">キーを保存</string>
     <string name="plugins24_catalog_old">このリストは 30 日以上前のものです。それ以降にリストから外されたものは、ここではわかりません。</string>
     <string name="plugins24_err_taken">同じ ID のリスト掲載プラグインがインストールされています。先にそれを削除してください。</string>
-    <string name="plugins24_call_off">%1$s はオフになっているか、削除されています。「設定 › ウェブプラグイン」を確認してください。</string>
-    <string name="plugins24_call_not_allowed">%1$s にはこの操作が許可されていません。「設定 › ウェブプラグイン」を確認してください。</string>
-    <string name="plugins24_call_key">%1$s のキーがもう一度必要です。「設定 › ウェブプラグイン」を確認してください。</string>
+    <string name="plugins24_call_off">%1$s はオフになっているか、削除されています。「ツール › ウェブプラグイン」を確認してください。</string>
+    <string name="plugins24_call_not_allowed">%1$s にはこの操作が許可されていません。「ツール › ウェブプラグイン」を確認してください。</string>
+    <string name="plugins24_call_key">%1$s のキーがもう一度必要です。「ツール › ウェブプラグイン」を確認してください。</string>
     <string name="plugins24_unconfirmed">バックアップから復元：プラグインリストを待っています</string>
-    <string name="plugins24_restored">復元したウェブプラグイン：%1$d 件。それぞれに何ができるかを確認して許可するまではオフです（設定 › ウェブプラグイン）。</string>
+    <string name="plugins24_restored">復元したウェブプラグイン：%1$d 件。それぞれに何ができるかを確認して許可するまではオフです（ツール › ウェブプラグイン）。</string>
     <string name="diag_read_first">公開する前に中身を確認してください。Trackhop は認識できたキー、アドレス、アカウント名を取り除きますが、プレイリスト、曲、アーティストの名前は残ります。</string>
     <string name="error_playlist_cut">Trackhop がプレイリストを書き直している間に %1$s が応答しなくなりました。現在、%3$d 曲中 %2$d 曲が入っています。残りは、次に Trackhop がプレイリストを読み込むときに自動で戻ります。同期をもう一度実行してください。</string>
     <string name="first_group_key">自分の無料キーを使う</string>
@@ -4956,6 +4956,7 @@
     <string name="songs_text_none">このテキストに曲は見つかりませんでした。曲名は「アーティスト - タイトル」の形で、1行に1つ以上読み取ります。</string>
     <string name="songs_text_review">不要なものはチェックを外してください。曲ではないかもしれない行にはチェックが付いていません。</string>
     <string name="songs_text_unread">読み取れなかったリンク: %1$d</string>
+    <string name="songs_text_many_links">このテキストにはTrackhopのリンクが%1$d個より多くあります。読むのは最初の%1$d個だけです。残りは別に貼り付けてください。</string>
     <string name="songs_text_links">リンクを読み取り中: %1$d / %2$d</string>
     <string name="songs_text_ai">自分のAIにも聞く</string>
     <string name="songs_text_ai_note">普通の文章に出てくる曲も見つけます。テキストそのものが、含まれているほかの人の名前や発言ごと %1$s に送信されます。</string>
@@ -5087,11 +5088,11 @@
     <string name="restore_missing_title">ここに足りないもの</string>
     <string name="restore_missing_app">%1$s 用のコネクタプラグインがこのスマートフォンにインストールされていません。必要とする同期：%2$d 件。同期は残り、スケジュールはプラグインを待ちます。プラグインが入り、それらのサービスにサインインすると、以前と同じように続きます。</string>
     <string name="restore_missing_sign_ins">ファイル内の Web サインインにもこのプラグインが必要です。プラグインが入ったら、同じファイルをもう一度復元してください。</string>
-    <string name="restore_missing_web">ウェブプラグイン %1$s はこのスマートフォンにありません。必要とする同期：%2$d 件。同期は残り、「設定 › ウェブプラグイン」で追加するまでスケジュールは待ちます。</string>
-    <string name="restore_missing_off">ウェブプラグイン %1$s はオフです。必要とする同期：%2$d 件。同期は残り、「設定 › ウェブプラグイン」でオンにするまでスケジュールは待ちます。</string>
-    <string name="restore_missing_key">ウェブプラグイン %1$s のキーがもう一度必要です。必要とする同期：%2$d 件。同期は残り、「設定 › ウェブプラグイン」で入力するまでスケジュールは待ちます。</string>
+    <string name="restore_missing_web">ウェブプラグイン %1$s はこのスマートフォンにありません。必要とする同期：%2$d 件。同期は残り、「ツール › ウェブプラグイン」で追加するまでスケジュールは待ちます。</string>
+    <string name="restore_missing_off">ウェブプラグイン %1$s はオフです。必要とする同期：%2$d 件。同期は残り、「ツール › ウェブプラグイン」でオンにするまでスケジュールは待ちます。</string>
+    <string name="restore_missing_key">ウェブプラグイン %1$s のキーがもう一度必要です。必要とする同期：%2$d 件。同期は残り、「ツール › ウェブプラグイン」で入力するまでスケジュールは待ちます。</string>
     <string name="restore_missing_service">このバージョンにないもの：%1$s。必要とする同期：%2$d 件。同期は残りますが、ここでは実行できません。</string>
-    <string name="restore_missing_community">%1$s は、ファイルを保存した場所で使われていました。バックアップが追加することはありません。ここでも使う場合は「設定 › ウェブプラグイン」で追加してください。</string>
+    <string name="restore_missing_community">%1$s は、ファイルを保存した場所で使われていました。バックアップが追加することはありません。ここでも使う場合は「ツール › ウェブプラグイン」で追加してください。</string>
     <string name="job_waits_plugin">プラグイン待ち</string>
     <string name="unplayable_at_end">新しいバージョンはプレイリストの最後にあります。</string>
     <string name="unplayable_at_end_quota">新しいバージョンはプレイリストの最後にあります。%1$s では並べ替えのたびに毎日の割り当て量を消費するためです。</string>
@@ -5726,6 +5727,9 @@
     <string name="linkup_update_note">削除されるのは、これらのリンクで届いた曲だけです。自分で追加した曲は残ります。</string>
     <string name="linkup_same">%1$sのコピーはすでに最新です。</string>
     <string name="linkup_missing">このリンクには%1$sの最新の変更だけが入っていて、その前の分がここにありません。送ってくれた人にプレイリスト全体を頼んでください。</string>
+    <string name="linkup_not_whole">%1$sからプレイリスト全体を取得できなかったため、リンクは作られていません。このまま送ると、相手側で曲が削除されてしまいます。</string>
+    <string name="linkup_order_only">曲は同じです。変わるのは順番だけです。</string>
+    <string name="linkup_too_long">%1$sは%2$d個のリンクに分かれています。Trackhopがまとめられるのは最大%3$d個です。</string>
     <string name="linkup_part">このプレイリストは%2$d個のリンクに分かれていて、これまでに%1$d個届いています。残りも開いてください。順番は自由です。</string>
     <string name="undo_run">この同期の前の状態に戻す</string>
     <string name="undo_run_title">この同期の前</string>
@@ -6130,5 +6134,5 @@
     <string name="note_description_yours">%1$s の説明文は Trackhop が書いたものではありません。そのまま残し、今後は元に合わせません。もう一度始めるには、そこで説明文を空にしてから、同期のこの設定をオフにしてオンにしてください。</string>
     <string name="whats_new_26_more_edition">同期で使うアルバムの版と、YouTubeでは曲か動画かを選べます。</string>
     <string name="whats_new_26_more_description">同期先の説明文を、同期元に合わせて更新できます。</string>
-    <string name="whats_new_26_more_plugins">設定の Web プラグイン：年や国ごとの曲、映画音楽、歌のコンテスト、カバー曲を、同期できるプレイリストとして使えます。</string>
+    <string name="whats_new_26_more_plugins">ツールの Web プラグイン：年や国ごとの曲、映画音楽、歌のコンテスト、カバー曲を、同期できるプレイリストとして使えます。</string>
 </resources>

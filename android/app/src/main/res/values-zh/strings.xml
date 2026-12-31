@@ -4678,11 +4678,11 @@
     <string name="plugins24_key_save">保存密钥</string>
     <string name="plugins24_catalog_old">此列表写于 30 多天前：这里不知道此后有哪些插件被移出。</string>
     <string name="plugins24_err_taken">这里已安装列表中 ID 相同的插件：请先将其移除。</string>
-    <string name="plugins24_call_off">%1$s 已关闭或已被移除：请查看“设置 › 网页插件”。</string>
-    <string name="plugins24_call_not_allowed">%1$s 未获准执行此操作：请查看“设置 › 网页插件”。</string>
-    <string name="plugins24_call_key">%1$s 需要重新输入密钥：请查看“设置 › 网页插件”。</string>
+    <string name="plugins24_call_off">%1$s 已关闭或已被移除：请查看“工具 › 网页插件”。</string>
+    <string name="plugins24_call_not_allowed">%1$s 未获准执行此操作：请查看“工具 › 网页插件”。</string>
+    <string name="plugins24_call_key">%1$s 需要重新输入密钥：请查看“工具 › 网页插件”。</string>
     <string name="plugins24_unconfirmed">从备份恢复：正在等待插件列表</string>
-    <string name="plugins24_restored">已恢复的网页插件：%1$d 个。在你阅读并允许每个插件可以做的事之前，它们处于关闭状态：设置 › 网页插件。</string>
+    <string name="plugins24_restored">已恢复的网页插件：%1$d 个。在你阅读并允许每个插件可以做的事之前，它们处于关闭状态：工具 › 网页插件。</string>
     <string name="diag_read_first">发布前请先看一遍。Trackhop 会去掉它能识别的密钥、地址和账号名；播放列表、歌曲和艺人的名称会保留。</string>
     <string name="error_playlist_cut">Trackhop 重写歌单时 %1$s 停止了响应：目前歌单中有 %3$d 首歌曲中的 %2$d 首。其余歌曲会在 Trackhop 下次读取歌单时自动补回：请再次运行同步。</string>
     <string name="first_group_key">使用你自己的免费密钥</string>
@@ -4956,6 +4956,7 @@
     <string name="songs_text_none">此文本中未找到歌曲。名称按“艺人 - 歌名”读取，每行一个或多个。</string>
     <string name="songs_text_review">取消勾选不需要的内容。可能不是歌曲的行默认不勾选。</string>
     <string name="songs_text_unread">无法读取的链接：%1$d</string>
+    <string name="songs_text_many_links">这段文本中的 Trackhop 链接超过 %1$d 个：只读取前 %1$d 个。其余的请单独粘贴。</string>
     <string name="songs_text_links">正在读取链接：%1$d / %2$d</string>
     <string name="songs_text_ai">同时询问你的 AI</string>
     <string name="songs_text_ai_note">它也能找出普通句子里提到的歌曲。文本本身会发送给 %1$s，包括其中其他人的名字和话语。</string>
@@ -5087,11 +5088,11 @@
     <string name="restore_missing_title">此处缺少的内容</string>
     <string name="restore_missing_app">这部手机上没有安装用于 %1$s 的连接器插件。需要它的同步：%2$d 个。它们会保留，定时会等待该插件。插件就绪并登录这些服务后，它们会照常继续。</string>
     <string name="restore_missing_sign_ins">文件中的网页登录也需要该插件：插件就绪后，请再次恢复同一个文件。</string>
-    <string name="restore_missing_web">这部手机上没有网页插件 %1$s。需要它的同步：%2$d 个。它们会保留，定时会等到你在“设置 › 网页插件”中添加它。</string>
-    <string name="restore_missing_off">网页插件 %1$s 已关闭。需要它的同步：%2$d 个。它们会保留，定时会等到你在“设置 › 网页插件”中开启它。</string>
-    <string name="restore_missing_key">网页插件 %1$s 需要重新输入密钥。需要它的同步：%2$d 个。它们会保留，定时会等到你在“设置 › 网页插件”中输入密钥。</string>
+    <string name="restore_missing_web">这部手机上没有网页插件 %1$s。需要它的同步：%2$d 个。它们会保留，定时会等到你在“工具 › 网页插件”中添加它。</string>
+    <string name="restore_missing_off">网页插件 %1$s 已关闭。需要它的同步：%2$d 个。它们会保留，定时会等到你在“工具 › 网页插件”中开启它。</string>
+    <string name="restore_missing_key">网页插件 %1$s 需要重新输入密钥。需要它的同步：%2$d 个。它们会保留，定时会等到你在“工具 › 网页插件”中输入密钥。</string>
     <string name="restore_missing_service">此版本没有：%1$s。需要它的同步：%2$d 个。它们会保留，但无法在此运行。</string>
-    <string name="restore_missing_community">保存该文件的设备上使用过 %1$s。备份绝不会自动添加它：如果这里也想用，请在“设置 › 网页插件”中添加。</string>
+    <string name="restore_missing_community">保存该文件的设备上使用过 %1$s。备份绝不会自动添加它：如果这里也想用，请在“工具 › 网页插件”中添加。</string>
     <string name="job_waits_plugin">等待插件</string>
     <string name="unplayable_at_end">新版本位于歌单末尾。</string>
     <string name="unplayable_at_end_quota">新版本位于歌单末尾：在 %1$s 上，每次移动都会占用一部分每日配额。</string>
@@ -5726,6 +5727,9 @@
     <string name="linkup_update_note">只会移除随这些链接来的歌曲，你自己添加的会保留。</string>
     <string name="linkup_same">你的%1$s副本已是最新。</string>
     <string name="linkup_missing">这个链接只包含%1$s最近的变化，缺少之前的内容。请向发送者索取完整歌单。</string>
+    <string name="linkup_not_whole">%1$s这次没有给出完整歌单，因此没有生成链接：否则会让对方移除歌曲。</string>
+    <string name="linkup_order_only">歌曲相同，只有顺序可能改变。</string>
+    <string name="linkup_too_long">%1$s分为 %2$d 个链接，Trackhop 最多能合并 %3$d 个。</string>
     <string name="linkup_part">这个歌单分为 %2$d 个链接，目前收到 %1$d 个。请把其余的也打开，顺序不限。</string>
     <string name="undo_run">恢复到这次同步之前的样子</string>
     <string name="undo_run_title">这次同步之前</string>
@@ -6130,5 +6134,5 @@
     <string name="note_description_yours">%1$s 上的简介不是 Trackhop 写的：它保持原样，不再跟随来源。要重新开始，请先在那里清空简介，再在同步中关闭并重新打开此选项。</string>
     <string name="whats_new_26_more_edition">可以选择同步采用专辑的哪个版本，在 YouTube 上选歌曲还是视频。</string>
     <string name="whats_new_26_more_description">目标的简介可以跟随来源的简介。</string>
-    <string name="whats_new_26_more_plugins">设置中的网页插件：按年份或国家/地区分类的歌曲、电影音乐、歌唱比赛和翻唱，都是可以同步的歌单。</string>
+    <string name="whats_new_26_more_plugins">工具中的网页插件：按年份或国家/地区分类的歌曲、电影音乐、歌唱比赛和翻唱，都是可以同步的歌单。</string>
 </resources>

@@ -193,7 +193,7 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   https://developers.google.com/ml-kit/terms.
 
 - **Web plugins (optional)**: the list of plugins is a file on GitHub Pages, asked for when you open
-  *Settings › Web plugins* and once a day while you have one; GitHub sees your internet address. A plugin you add is asked at its own address for its
+  *Tools › Web plugins* and once a day while you have one; GitHub sees your internet address. A plugin you add is asked at its own address for its
   playlists; if you allow it, it also gets the links you paste for it or the title and artists of a song you look for, and a key
   you gave for it. It never gets your accounts or your other playlists. Trackhop's own plugins are files on GitHub Pages too.
 
@@ -423,7 +423,7 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   playlist), secondo i termini di Google: https://developers.google.com/ml-kit/terms.
 
 - **Plugin web (facoltativi)**: l'elenco dei plugin è un file su GitHub Pages, chiesto quando apri
-  *Opzioni › Plugin web* e una volta al giorno finché ne hai uno; GitHub vede il tuo indirizzo internet. A un plugin che aggiungi si chiedono le sue
+  *Strumenti › Plugin web* e una volta al giorno finché ne hai uno; GitHub vede il tuo indirizzo internet. A un plugin che aggiungi si chiedono le sue
   playlist, al suo indirizzo; se lo permetti riceve anche i link che incolli per lui o il titolo e gli artisti di un brano che cerchi, e la chiave
   che gli hai dato. Non riceve mai i tuoi account né le tue altre playlist. Anche i plugin di Trackhop sono file su GitHub Pages.
 

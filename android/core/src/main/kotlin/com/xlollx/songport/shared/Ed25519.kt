@@ -139,6 +139,14 @@ object Ed25519 {
         return verifyHere(publicKey, message, signature)
     }
 
+    /**
+     * What the holders of two private keys both know: the point [seed] and [publicKey] make together, the same as
+     * [publicKey]'s own seed makes with [seed]'s public key. Only to derive a key from (see [SealedName]); null for a
+     * key that is no usable point. In Kotlin, so the same on every device.
+     */
+    fun shared(seed: ByteArray, publicKey: ByteArray): ByteArray? =
+        decompress(publicKey)?.takeIf { !smallOrder(it) }?.let { compress(mul(expand(seed).first, it)) }
+
     /** [publicKey] is a canonically encoded point of the curve, not of small order ([8]A is not the neutral point). */
     fun usableKey(publicKey: ByteArray): Boolean = decompress(publicKey)?.let { !smallOrder(it) } ?: false
 

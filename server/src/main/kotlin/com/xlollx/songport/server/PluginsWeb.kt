@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Web plugins on Desktop and Docker: the page /settings/plugins, the API's /plugins and `trackhop
- * plugins`, over the same engine as the app's Settings › Plugins (android/core/.../plugins).
+ * plugins`, over the same engine as the app's Tools › Web plugins (android/core/.../plugins).
  *
  * The rules are the app's: the Microsoft Store package ([storeRules], like the Play build) lists the
  * official web plugins listed for the stores, the other packages the whole list (web plugins: app plugins
@@ -439,11 +439,13 @@ private fun capabilityText(c: Capability, m: com.xlollx.songport.plugins.PluginM
     Capability.REPORT -> tx("web_receive_the_problem_reports_you")
 }
 
-/** The settings page's row that leads to the plugins. */
-internal fun Web.pluginsRow(): String {
-    if (!PluginsSwitch.shown || !env.may(Permissions.ADMIN)) return ""
+/** The Tools page's group of the plugins; null where there are none, or who looks may not add any. */
+internal fun Web.pluginsGroup(): ToolGroup? {
+    if (!PluginsSwitch.shown || !env.may(Permissions.ADMIN)) return null
     val n = ServerPlugins.store(env).all().size
-    return SettingsRows.link("/settings/plugins", "extension", tx("plugins_title"), if (n == 0) tx("web_none_installed") else tx("web_installed", n))
+    return ToolGroup("plugins", tx("plugins24_title"), tx("plugins24_section_desc"), 3, listOf(
+        Tool("/settings/plugins", tx("plugins24_open"), if (n == 0) tx("plugins24_open_desc") else tx("web_installed", n), tx("plugins24_open_desc"), "extension"),
+    ))
 }
 
 // ---------------------------------------------------------------------------------------- API

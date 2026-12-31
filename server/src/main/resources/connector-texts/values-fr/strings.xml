@@ -232,8 +232,8 @@
     <string name="web_the_password_needs_at_least">Le mot de passe doit comporter au moins %1$s caractères.</string>
     <string name="web_client_secret">(client secret)</string>
     <string name="web_sign_ins_restored">Connexions restaurées : %1$s.</string>
-    <string name="web_the_web_plugin_is_off_syncs">Le plugin web %1$s est désactivé. Synchronisations qui en ont besoin : %2$s. Elles sont conservées et leurs horaires attendent que tu l\'actives dans Réglages › Plugins web.</string>
-    <string name="web_the_web_plugin_needs_its_key">Le plugin web %1$s a de nouveau besoin de sa clé. Synchronisations qui en ont besoin : %2$s. Elles sont conservées et leurs horaires attendent que tu la saisisses dans Réglages › Plugins web.</string>
+    <string name="web_the_web_plugin_is_off_syncs">Le plugin web %1$s est désactivé. Synchronisations qui en ont besoin : %2$s. Elles sont conservées et leurs horaires attendent que tu l\'actives dans Outils › Plugins web.</string>
+    <string name="web_the_web_plugin_needs_its_key">Le plugin web %1$s a de nouveau besoin de sa clé. Synchronisations qui en ont besoin : %2$s. Elles sont conservées et leurs horaires attendent que tu la saisisses dans Outils › Plugins web.</string>
     <string name="web_needs_you_to_sign_in_again">%1$s a besoin que tu te reconnectes. Synchronisations qui en ont besoin : %2$s. Elles sont conservées et leurs horaires l\'attendent.</string>
     <string name="web_playlists_shared_with_other_people_2">Playlists partagées avec d\'autres personnes restées sur l\'autre appareil : %1$s. Rejoins-les ici avec une invitation.</string>
     <string name="web_this_file_is_an_encrypted_backup">Ce fichier est une sauvegarde chiffrée avec des connexions, créée par une fonction plus récente de Trackhop. Ce Trackhop ne peut pas encore la lire : mettez-le à jour, ou utilisez une sauvegarde sans connexions.</string>
@@ -1164,9 +1164,9 @@
     <string name="web_this_servers_own_sign_ins_kept">Connexions propres à ce serveur gardées : %1$s.</string>
     <string name="web_the_web_sign_ins_in_the">Les connexions web du fichier viennent du Trackhop Bridge d\'un téléphone (ou ne sont pas permises ici) et n\'ont pas été utilisées : recollez les cookies de ces services.</string>
     <string name="web_the_connector_plugin_for_is_not">Le plugin connecteur pour %1$s n\'est pas installé ici. Synchros qui en ont besoin : %2$s. Elles sont gardées, et leurs horaires l\'attendent.</string>
-    <string name="web_the_web_plugin_is_not_here">Le plugin web %1$s n\'est pas ici. Synchros qui en ont besoin : %2$s. Elles sont gardées, et leurs horaires attendent que vous l\'ajoutiez dans Réglages › Plugins web.</string>
+    <string name="web_the_web_plugin_is_not_here">Le plugin web %1$s n\'est pas ici. Synchros qui en ont besoin : %2$s. Elles sont gardées, et leurs horaires attendent que vous l\'ajoutiez dans Outils › Plugins web.</string>
     <string name="web_this_trackhop_does_not_have_syncs">Ce Trackhop n\'a pas : %1$s. Synchros qui en ont besoin : %2$s. Elles sont gardées, mais ne peuvent pas tourner ici.</string>
-    <string name="web_web_plugins_restored_they_are_off">Plugins web restaurés : %1$s. Ils restent désactivés tant que vous n\'avez pas lu ce que chacun peut faire : Réglages › Plugins web.</string>
+    <string name="web_web_plugins_restored_they_are_off">Plugins web restaurés : %1$s. Ils restent désactivés tant que vous n\'avez pas lu ce que chacun peut faire : Outils › Plugins web.</string>
     <string name="web_automatic_backups_were_on_where_the">Les sauvegardes automatiques étaient activées là d\'où vient le fichier (%1$s). Un fichier ne les active jamais : choisissez quand elles tournent ici dans Outils › Sauvegarde et restauration.</string>
     <string name="web_there_the_backups_were_also_copied">Là-bas, les sauvegardes étaient aussi copiées dans un dossier : choisissez-en un ici dans Outils › Sauvegarde et restauration.</string>
     <string name="web_a_webhook_was_set_where_the">Un webhook était réglé là d\'où vient le fichier. Son adresse n\'est que dans une sauvegarde chiffrée : saisissez-la à nouveau dans Outils › API.</string>
@@ -2101,7 +2101,7 @@
     <string name="web_roast_savage">Sans pitié</string>
     <string name="web_tick_all">Tout cocher</string>
     <string name="web_for_safety_this_needs_trackhops_own">Par sécurité, il faut ici la fenêtre de Trackhop : d\'autres personnes et programmes de cet ordinateur accèdent aussi à ces pages. Ouvrez Trackhop par son icône (ou Ouvrir Trackhop dans la barre système) et réessayez là.</string>
-    <string name="web_restored_from_a_backup_it_comes">Restauré d\'une sauvegarde : il s\'active une fois que vous avez lu ce qu\'il peut faire et l\'avez autorisé. Trouvez-le par son id (Réglages › Plugins web, POST /plugins/find, trackhop plugins add &lt;id>).</string>
+    <string name="web_restored_from_a_backup_it_comes">Restauré d\'une sauvegarde : il s\'active une fois que vous avez lu ce qu\'il peut faire et l\'avez autorisé. Trouvez-le par son id (Outils › Plugins web, POST /plugins/find, trackhop plugins add &lt;id>).</string>
     <string name="web_nothing_waits_find_the_plugin_again">Rien n\'attend sous ce jeton : cherchez à nouveau le plugin.</string>
     <string name="web_nothing_waits_it_lasts_15_minutes">Rien n\'attend sous ce jeton (il dure 15 minutes) : cherchez à nouveau le plugin.</string>
     <string name="web_not_added">Non ajouté.</string>

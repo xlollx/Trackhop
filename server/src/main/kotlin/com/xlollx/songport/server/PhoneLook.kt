@@ -92,7 +92,7 @@ internal object PhoneLook {
         "connectors", "files" -> "/connectors"
         "discover" -> "/discover"
         "tools" -> if (("/" + path.split('/').take(2).joinToString("/")) in DISCOVER) "/discover" else "/tools"
-        "settings", "log", "users", "account" -> "/settings"
+        "settings", "log", "users", "account" -> if (path.startsWith("settings/plugins")) "/tools" else "/settings"
         else -> null
     }
 
@@ -109,7 +109,7 @@ internal object PhoneLook {
     }
 
     /** The tools the app opens over the whole screen, without its bar. */
-    private val WHOLE = setOf("backup", "copies", "stats", "scan", "unplayable", "shared", "transfers")
+    private val WHOLE = setOf("backup", "copies", "stats", "scan", "unplayable", "shared", "transfers", "plugins")
 
     /** As in the app, the bar is on the five places and stays on the pages opened inside Tools and Discover; everything else has the screen for itself. */
     internal fun hasBar(path: String): Boolean = PLACES.any { it.href == "/$path" } ||

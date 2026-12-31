@@ -9,7 +9,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 
 /**
- * The registry's list of plugins as this build shows it ("Settings › Plugins" in the app, the page
+ * The registry's list of plugins as this build shows it ("Tools › Web plugins" in the app, the page
  * and `trackhop plugins` on Desktop and Docker): read from the signed index ([SignedFile]), each
  * entry checked on its own ([PluginManifests.parse]) and kept only when it belongs to this build.
  *

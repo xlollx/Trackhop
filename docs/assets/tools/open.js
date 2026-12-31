@@ -10,9 +10,26 @@ export function b64(s) {
   return out;
 }
 
+// What a link's text is at most, in bytes and in lines, as in UniversalLink.kt: a few characters can unpack to a book.
+const MAX_TEXT = 256 * 1024;
+const MAX_LINES = 2000;
+
 export async function inflate(bytes) {
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new TextDecoder('utf-8').decode(await new Response(stream).arrayBuffer());
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const pieces = [];
+  let size = 0, lines = 1;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    for (const b of value) if (b === 10) lines++;
+    if (size > MAX_TEXT || lines > MAX_LINES) { reader.cancel().catch(() => {}); throw new Error('too long'); }
+    pieces.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const p of pieces) { all.set(p, at); at += p.length; }
+  return new TextDecoder('utf-8').decode(all);
 }
 
 // The same playlist on streaming services (2.6.0): a link says service=id, and the address is built here, from

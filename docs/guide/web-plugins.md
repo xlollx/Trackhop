@@ -33,10 +33,10 @@ The whole list is on the [plugins page](/plugins).
 
 ## Add one
 
-**In the app:** *Settings › Web plugins*, choose one from the list. A sheet says who made it, which address answers and
+**In the app:** *Tools › Web plugins*, choose one from the list. A sheet says who made it, which address answers and
 what it asks for: tick what you allow, then *Allow*.
 
-**On Desktop and Docker:** *Settings › Plugins*, *Add* next to its name; or in a terminal
+**On Desktop and Docker:** *Tools › Web plugins*, *Add* next to its name; or in a terminal
 `trackhop plugins add <id>`. On a server used by several people only the admin adds plugins.
 
 Then make a [new sync](sync-playlists): the plugin is among the sources. Choose one of its playlists, and where it goes.

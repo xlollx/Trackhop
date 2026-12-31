@@ -19,12 +19,12 @@ Plugins add playlists, links and search to Trackhop from sources it does not inc
 is an address on the web that answers a small, open interface: Trackhop reads its answers and never
 runs its code, and before it adds one it shows what the plugin asks to do and lets you choose.
 
-**To add one:** in Trackhop, open Settings › Web plugins and pick it from the list. On Desktop and
-Docker: Settings › Plugins, or `trackhop plugins add <id>`. From version 2.6.0; the versions from Google Play, AppGallery
+**To add one:** in Trackhop, open Tools › Web plugins and pick it from the list. On Desktop and
+Docker: Tools › Web plugins, or `trackhop plugins add <id>`. From version 2.6.0; the versions from Google Play, AppGallery
 and the Microsoft Store list the official ones, and take any other by its address. [The guide](/guide/web-plugins) has the rest.
 
 <div id="plugin-list" aria-live="polite"><p>Loading the plugin list…</p></div>
-<noscript><p>The plugin list needs JavaScript. In Trackhop, Settings › Web plugins shows the same list.</p></noscript>
+<noscript><p>The plugin list needs JavaScript. In Trackhop, Tools › Web plugins shows the same list.</p></noscript>
 
 <p id="plugins-show-all" hidden><a class="button" href="/plugins">Show all plugins</a></p>
 
@@ -110,7 +110,7 @@ plugin and the checks a plugin goes through before it is listed are in the
     })
     .catch(function () {
       box.textContent = '';
-      box.appendChild(el('p', 'The plugin list is not available right now. In Trackhop, Settings › Web plugins shows it too.'));
+      box.appendChild(el('p', 'The plugin list is not available right now. In Trackhop, Tools › Web plugins shows it too.'));
     });
 })();
 </script>

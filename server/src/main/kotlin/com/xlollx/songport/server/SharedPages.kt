@@ -345,7 +345,7 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
     if (group.follow) {
         val named = members.filter { !it.me && !it.left && it.name.isNotBlank() }
         if (group.createdHere) body.append(SettingsRows.section(tx("follow_who"), listOf("""<p class="muted" style="margin:6px 16px">${th("follow_who_desc")}</p>""") +
-            if (named.isEmpty()) listOf("""<p style="margin:10px 16px">${th("follow_who_none")}</p>""") else named.map { """<div class="gline">${SettingsRows.icon("person")}<span><b>${h(it.name)}</b><small>${h(it.service)}</small></span></div>""" }, 2))
+            if (named.isEmpty()) listOf("""<p style="margin:10px 16px">${th("follow_who_none")}</p>""") else named.map { """<div class="gline">${SettingsRows.icon("person")}<span><b>${h(it.name)}</b></span></div>""" }, 2))
     } else body.append("""<div id="members"></div>""" + SettingsRows.section(tx("shared_members"), listOf("""<p class="muted" style="margin:6px 16px">${th("shared_roles_desc")}</p>""") + members.map { m ->
         val role = tx(when { m.left -> "shared_left"; m.curator -> "shared_role_curator"; else -> "shared_role_follower" })
         val about = listOfNotNull(role, tx("shared_you").takeIf { m.me }, tx("shared_creator").takeIf { m.creator }, m.service.takeIf { it.isNotBlank() }).joinToString(" · ")
