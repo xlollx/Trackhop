@@ -99,8 +99,11 @@ internal fun Web.marksPage(r: Web.Req) {
     }
     val intro = notice(r) + """<p class="muted">${th("marks_intro")}</p>"""
     if (!MarksServer.offered(env)) return send(r.ex, 200, page(title, intro + """<div class="card">${th("marks_need_two")}<p><a class="button" href="/connectors">${th("tools_go_accounts")}</a></p></div>"""))
-    val dst = targets.firstOrNull { it.id == f["to"] && it.id != f["from"] } ?: targets.firstOrNull { t -> t.id != f["from"] && sources.any { it.id != t.id } } ?: targets.first()
-    val src = sources.firstOrNull { it.id == f["from"] && it.id != dst.id } ?: sources.first { it.id != dst.id }
+    // The same server chosen on both sides: the side touched last keeps it, the other takes the next one.
+    val from = f["from"].takeUnless { it == f["to"] && f["turn"] == "to" }
+    val asked = targets.firstOrNull { it.id == f["to"] && it.id != from }
+    val src = sources.firstOrNull { s -> s.id == from && targets.any { it.id != s.id } } ?: asked?.let { d -> sources.firstOrNull { it.id != d.id } } ?: MarksCopy.first(sources, targets)!!
+    val dst = asked?.takeIf { it.id != src.id } ?: targets.first { it.id != src.id }
     val can = SongMarks.of(dst)!!
     val rule = MarksServer.rule(f["existing"]) ?: MarksCopy.Rule.KEEP
     if (r.method == "POST") {
@@ -117,7 +120,7 @@ internal fun Web.marksPage(r: Web.Req) {
         else """<label class="check"><input type="checkbox" name="plays" disabled> ${th("marks_plays")} <span class="muted">${h(tx("marks_no_plays", dst.label(env)))}</span></label>"""
     send(r.ex, 200, page(title, intro + """<form method="post" action="${MarksServer.PATH}" class="card"><input type="hidden" name="from" value="${h(src.id)}"><input type="hidden" name="to" value="${h(dst.id)}">
 <h3>${th("transfer_from")}</h3>${serviceMarks(sources, src, "${MarksServer.PATH}?to=${q(dst.id)}", "from")}
-<h3>${th("transfer_to")}</h3>${serviceMarks(targets, dst, "${MarksServer.PATH}?from=${q(src.id)}", "to")}
+<h3>${th("transfer_to")}</h3>${serviceMarks(targets, dst, "${MarksServer.PATH}?turn=to&from=${q(src.id)}", "to")}
 <label class="check"><input type="checkbox" name="stars"${if (can.setsStars) " checked" else " disabled"}> ${th("marks_stars")}${if (can.setsStars && can.starsUnseen) """ <span class="muted">${h(tx("marks_stars_unseen", dst.label(env)))}</span>""" else ""}</label>$plays
 <h3>${th("marks_own")}</h3>$rules<p><button>${th("marks_look")}</button></p></form>"""))
 }

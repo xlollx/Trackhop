@@ -103,6 +103,8 @@ class MarksCopyTest : ContractTest() {
         assertFalse(MarksCopy.offered(env, all))
         env.tokens.set("jellyfin", Tokens("t", userId = "u", extra = mapOf("url" to "https://home.example.org")))
         assertTrue(MarksCopy.offered(env, all))
+        assertEquals("the first that has another to write to", listOf("jellyfin", "emby", null), listOf(listOf(JellyfinProvider(), EmbyProvider(), SubsonicProvider()), listOf(EmbyProvider(), JellyfinProvider()), listOf(JellyfinProvider()))
+            .map { l -> MarksCopy.first(l, l.filter { it !is EmbyProvider })?.id })
         assertFalse("one server, nowhere to copy from", MarksCopy.offered(env, listOf(JellyfinProvider())))
     }
 

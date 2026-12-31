@@ -63,8 +63,8 @@ fun MarksPage(connected: List<MusicProvider>) {
     val kept = MarksKept
     val sources = remember(connected) { MarksCopy.sources(ctx.env, connected) }
     val targets = remember(connected) { MarksCopy.targets(ctx.env, connected) }
-    var toId by rememberSaveable { mutableStateOf(kept.plan?.to ?: targets.firstOrNull { t -> sources.any { it.id != t.id } }?.id) }
-    var fromId by rememberSaveable { mutableStateOf(kept.plan?.from ?: sources.firstOrNull { it.id != toId }?.id) }
+    var fromId by rememberSaveable { mutableStateOf(kept.plan?.from ?: MarksCopy.first(sources, targets)?.id) }
+    var toId by rememberSaveable { mutableStateOf(kept.plan?.to ?: targets.firstOrNull { it.id != fromId }?.id) }
     var stars by rememberSaveable { mutableStateOf(kept.plan?.choice?.stars ?: true) }
     var plays by rememberSaveable { mutableStateOf(kept.plan?.choice?.plays ?: false) }
     var rule by rememberSaveable { mutableStateOf(kept.plan?.choice?.rule ?: MarksCopy.Rule.KEEP) }

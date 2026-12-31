@@ -42,6 +42,9 @@ object MarksCopy {
     /** Whether there is a pair to copy between: what shows the tool. */
     fun offered(env: Env, connectors: List<MusicProvider>): Boolean = targets(env, connectors).let { t -> t.isNotEmpty() && (sources(env, connectors) + t).distinctBy { it.id }.size > 1 }
 
+    /** Where it starts from when nobody chose: the first server that has another one to write to. */
+    fun first(sources: List<MusicProvider>, targets: List<MusicProvider>): MusicProvider? = sources.firstOrNull { s -> targets.any { it.id != s.id } }
+
     private fun connected(env: Env, p: MusicProvider) = runCatching { p.isConnected(env) }.getOrDefault(false)
 
     suspend fun plan(env: Env, src: MusicProvider, dst: MusicProvider, choice: Choice, onProgress: (MusicProvider, Int) -> Unit = { _, _ -> }): Plan {

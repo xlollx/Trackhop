@@ -91,6 +91,13 @@ class MarksServerTest {
         assertTrue(send("GET", "/tools").body().contains("href=\"/tools/marks\""))
         val page = send("GET", "/tools/marks").body()
         assertTrue(page, page.contains("name=\"from\" value=\"emby\"") && page.contains("name=\"to\" value=\"jellyfin\"") && page.contains("value=\"keep\" checked") && page.contains("marks_stars_unseen"))
+        // Emby cannot be written to; the server chosen on one side leaves the other.
+        env.tokens.set("subsonic", Tokens(accessToken = "pw", userName = "me", extra = mapOf("url" to "http://127.0.0.1:9")))
+        env.store.updateSettings { it.copy(connectors = it.connectors + "subsonic") }
+        fun pair(q: String) = send("GET", "/tools/marks$q").body().let { b -> listOf("from", "to").map { Regex("name=\"$it\" value=\"([a-z]+)\"").find(b)!!.groupValues[1] } }
+        assertEquals(listOf("jellyfin", "subsonic"), pair("?to=jellyfin&from=jellyfin"))
+        assertEquals(listOf("emby", "jellyfin"), pair("?turn=to&from=jellyfin&to=jellyfin"))
+        assertEquals(listOf("subsonic", "jellyfin"), pair("?turn=to&from=subsonic&to=jellyfin"))
         val preview = ended(form("from" to "emby", "to" to "jellyfin", "stars" to "on", "plays" to "on", "existing" to "keep").also { assertTrue(it, it.startsWith("/tools/task/")) })
         assertTrue(preview, preview.contains("Slow Harbour") && preview.contains("Nowhere Else"))
         assertTrue("$written", written.isEmpty())
