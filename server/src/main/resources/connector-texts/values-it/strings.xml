@@ -2175,4 +2175,9 @@
     <string name="web_fwatch_minute">Guardata ogni minuto.</string>
     <string name="web_fwatch_own_folder">Il server è condiviso: usa una cartella tua, che si chiama come il tuo nome utente, per esempio /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop installato con Flatpak non vede %1$s. Se la cartella c\'è, aprila a Trackhop, in sola lettura, con questo comando, poi riavvia Trackhop: %2$s</string>
+    <string name="web_prof_see">Vedi che cosa cambia</string>
+    <string name="web_prof_saved">Profilo «%1$s» salvato. Nessuna sync è cambiata.</string>
+    <string name="web_prof_deleted">Profilo eliminato. Le sync che l’hanno ricevuto tengono le loro opzioni.</string>
+    <string name="web_prof_needs">Dai al profilo un nome e almeno un’opzione.</string>
+    <string name="web_prof_yes_first">Non è cambiato niente: questo profilo permette solo alle sync di togliere brani, e per questo serve la tua spunta.</string>
 </resources>

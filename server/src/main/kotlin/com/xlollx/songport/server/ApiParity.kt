@@ -21,6 +21,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     fun body(): JsonObject? = apiJson(ex)
     if (apiToFix(method, rest, query, ::body, json, error)) return true
     if (apiSchedules(method, rest, ::body, json, error)) return true
+    if (apiProfiles(method, rest, ::body, json, error)) return true
     if (apiBlocklist(method, rest, ::body, json, error)) return true
     if (apiPlugins(method, rest, query, ::body, json, error)) return true
     if (apiDiy(ex, method, rest, query, ::body, json, error)) return true

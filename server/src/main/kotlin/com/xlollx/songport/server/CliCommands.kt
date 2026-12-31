@@ -708,11 +708,14 @@ internal class CliCommands(
             })
             syncFields(o)
             tagsField(o, null)?.let { put("tags", it) }
+            // The options of a profile, under those named here; its removals only with a yes (trackhop sync-profiles).
+            o.value("profile")?.let { put("profile", it); if (o.has("allow-removals")) put("profileRemovals", true) }
         }
         val r = api.send("POST", "syncs", body).jsonObject
         if (asJson) return print(r).let { 0 }
         out.println("Made \"${r.s("name")}\" (${r.s("id")}): ${route(r)}, ${r.s("timing")}${pair(r)}")
         r["warning"].str()?.let { out.println("Note: $it") }
+        if (r["profileNote"].str() != null) out.println("The profile's removals were left out: add --allow-removals to let the sync remove songs.")
         return 0
     }
 

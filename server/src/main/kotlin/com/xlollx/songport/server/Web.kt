@@ -355,6 +355,7 @@ class Web(
             path == listOf("settings", "notifications") -> notificationsPage(r)
             path == listOf("notifications") -> notificationHistoryPage(r)
             path == listOf("settings", "schedules") -> schedulesPage(r)
+            path == listOf("settings", "profiles") -> profilesPage(r)
             path == listOf("settings", "blocklist") -> blocklistPage(r)
             path == listOf("settings", "plugins") && com.xlollx.songport.plugins.PluginsSwitch.shown -> pluginsPage(r)
             path.take(3) == listOf("settings", "plugins", "community") && communityPages(r, path.drop(3)) -> Unit
@@ -1827,7 +1828,8 @@ if (location.hash.length > 1) {
         val sent = typed.map
         val pick = "/syncs/new/pick"
         // A form shown before, refused or gone and come back: as it was sent. One that only ran as a multi sync's: its timing.
-        val was = if (!before) null else typedJob(r, typed, null, src, dst)
+        val started = profileStart(r, typed, if (!before) null else typedJob(r, typed, null, src, dst), src, dst)
+        val was = started.job
         val source = sourceEnd(src, typed)
         val none = typed["dstPlaylist"] == NewSyncForm.NONE
         fun hidden(name: String, value: String) = if (value.isEmpty()) "" else """<input type="hidden" name="$name" value="${h(value)}">"""
@@ -1835,7 +1837,7 @@ if (location.hash.length > 1) {
         val ends = hidden("src", src?.id.orEmpty()) + hidden("dst", dst?.id.orEmpty()) +
             if (step1) hidden("srcPlaylist", source.id) + hidden("srcLink", source.link) + hidden("dstPlaylist", typed["dstPlaylist"]) + (if (dst == null) "" else wasTarget(typed["dstPlaylist"]))
             else if (src != null && !onlyLinks(src) && !alsoLinks(src)) hidden("srcLink", source.link) else ""
-        val options = """<label><span class="wd">${th("web_name_of_the_sync_optional")}</span><span class="ph">${th("editor_name")}</span></label><input type="text" name="name" value="${h(sent["name"].orEmpty())}" placeholder="${h(source.name.orEmpty())}">
+        val options = """${started.html}<label><span class="wd">${th("web_name_of_the_sync_optional")}</span><span class="ph">${th("editor_name")}</span></label><input type="text" name="name" value="${h(sent["name"].orEmpty())}" placeholder="${h(source.name.orEmpty())}">
 ${lookFields(if ("tagged" in sent) typedLook(typed, null) else null)}${scheduleFields(was ?: typedTiming(typed), every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
 ${optionFields(was, src, dst, new = true, pair = sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") }, first = if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${matchingFields(was, order = false)}"""
         // The one card of a wide window; its three parts are a phone's three cards.

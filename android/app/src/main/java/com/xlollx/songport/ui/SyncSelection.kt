@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlaylistRemove
@@ -233,7 +234,7 @@ fun SelectionHeader(count: Int, allShown: Boolean, onClose: () -> Unit, onToggle
 @Composable
 fun SelectionBar(
     onSchedule: () -> Unit, onRemovals: () -> Unit, onOnOff: () -> Unit, onRun: () -> Unit, onColor: () -> Unit, onDelete: () -> Unit,
-    modifier: Modifier = Modifier, onRatings: (() -> Unit)? = null, onOptions: (() -> Unit)? = null,
+    modifier: Modifier = Modifier, onRatings: (() -> Unit)? = null, onOptions: (() -> Unit)? = null, onProfile: (() -> Unit)? = null,
 ) {
     var more by remember { mutableStateOf(false) }
     Surface(
@@ -246,7 +247,7 @@ fun SelectionBar(
             BarAction(Icons.Outlined.PowerSettingsNew, stringResource(R.string.bulk_on_off), Modifier.weight(1f), onOnOff)
             BarAction(Icons.Filled.PlayArrow, stringResource(R.string.run_now), Modifier.weight(1f), onRun)
             Box(Modifier.weight(1f)) {
-                BarAction(Icons.Filled.MoreVert, stringResource(R.string.more_actions), Modifier.fillMaxWidth()) { more = true }
+                BarAction(Icons.Filled.MoreVert, stringResource(R.string.more_actions), Modifier.fillMaxWidth().testTag("bulk_more")) { more = true }
                 DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.bulk_color)) }, leadingIcon = { Icon(Icons.Outlined.Palette, null) },
@@ -261,6 +262,11 @@ fun SelectionBar(
                     if (onOptions != null) DropdownMenuItem(
                         text = { Text(stringResource(R.string.bulk_options)) }, leadingIcon = { Icon(Icons.Outlined.Tune, null) },
                         onClick = { more = false; onOptions() }, modifier = Modifier.testTag("bulk_more_options"),
+                    )
+                    // A set of options kept under a name (ui/SyncProfiles).
+                    if (onProfile != null) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.prof_apply)) }, leadingIcon = { Icon(Icons.Outlined.Bookmarks, null) },
+                        onClick = { more = false; onProfile() }, modifier = Modifier.testTag("bulk_more_profile"),
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
@@ -304,7 +310,7 @@ private fun FieldHead(label: String, state: String?, strong: Boolean = false) {
 }
 
 @Composable
-private fun SheetHead(title: String, count: Int) {
+internal fun SheetHead(title: String, count: Int) {
     Column {
         Text(title, style = MaterialTheme.typography.titleLarge)
         Text(pluralStringResource(R.plurals.bulk_for_n, count, count), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -312,11 +318,11 @@ private fun SheetHead(title: String, count: Int) {
 }
 
 @Composable
-private fun SheetButtons(count: Int, enabled: Boolean, onCancel: () -> Unit, onApply: () -> Unit) {
+internal fun SheetButtons(count: Int, enabled: Boolean, onCancel: () -> Unit, one: String? = null, onApply: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.cancel)) }
         Button(onClick = onApply, enabled = enabled, modifier = Modifier.weight(1f).height(52.dp).testTag("bulk_apply")) {
-            Text(pluralStringResource(R.plurals.bulk_apply_n, count, count), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(one?.takeIf { count == 1 } ?: pluralStringResource(R.plurals.bulk_apply_n, count, count), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

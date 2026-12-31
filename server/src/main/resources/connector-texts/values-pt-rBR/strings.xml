@@ -2175,4 +2175,9 @@
     <string name="web_fwatch_minute">Verificada a cada minuto.</string>
     <string name="web_fwatch_own_folder">O servidor é compartilhado: use uma pasta sua, com o mesmo nome do seu usuário, como /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">O Trackhop instalado com Flatpak não vê %1$s. Se a pasta existe, abra-a para o Trackhop, só para leitura, com este comando e inicie o Trackhop de novo: %2$s</string>
+    <string name="web_prof_see">Ver o que muda</string>
+    <string name="web_prof_saved">Perfil “%1$s” salvo. Nenhuma sincronização mudou.</string>
+    <string name="web_prof_deleted">Perfil excluído. As sincronizações que o receberam mantêm suas opções.</string>
+    <string name="web_prof_needs">Dê ao perfil um nome e pelo menos uma opção.</string>
+    <string name="web_prof_yes_first">Nada mudou: este perfil só permite que as sincronizações removam músicas, e isso precisa da sua marcação.</string>
 </resources>

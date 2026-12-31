@@ -2175,4 +2175,9 @@
     <string name="web_fwatch_minute">每分钟查看一次。</string>
     <string name="web_fwatch_own_folder">服务器是共享的：请使用你自己的文件夹，文件夹名要和你的用户名相同，例如 /lists/%1$s。</string>
     <string name="web_fwatch_flatpak">用 Flatpak 安装的 Trackhop 看不到 %1$s。如果文件夹存在，请用这条命令以只读方式向 Trackhop 开放它，然后重新启动 Trackhop：%2$s</string>
+    <string name="web_prof_see">查看会改变什么</string>
+    <string name="web_prof_saved">配置“%1$s”已保存。没有同步被更改。</string>
+    <string name="web_prof_deleted">配置已删除。已应用过它的同步会保留各自的选项。</string>
+    <string name="web_prof_needs">请为配置填写名称并至少设置一个选项。</string>
+    <string name="web_prof_yes_first">没有更改：此配置只是允许同步移除歌曲，需要你勾选同意。</string>
 </resources>

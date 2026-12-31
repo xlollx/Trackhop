@@ -202,8 +202,11 @@ object Mcp {
                 Param("source_playlist", "string", "The source playlist's name or id (list_playlists), or a link to it."),
                 Param("target_service", "string", "The destination's service."),
                 Param("target_playlist", "string", "The destination playlist's name or id; leave out for a new playlist.", required = false),
+                Param("profile", "string", "Start from this profile's options (list_sync_profiles), under those given here.", required = false),
+                Param("allow_removals", "boolean", "With profile: true, only after the user said yes, lets the sync remove songs as the profile says.", required = false),
             ) + SYNC_OPTIONS, readOnly = false) { a ->
-            Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti())
+            Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues() + a.values("profile"),
+                flags = a.syncFlags() + setOfNotNull("allow-removals".takeIf { a.flag("allow_removals") && a.opt("profile") != null }), multi = a.syncMulti())
         },
         Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, matching rules, order, ratings, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },

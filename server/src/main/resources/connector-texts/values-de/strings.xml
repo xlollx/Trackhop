@@ -2175,4 +2175,9 @@
     <string name="web_fwatch_minute">Wird jede Minute angesehen.</string>
     <string name="web_fwatch_own_folder">Der Server wird geteilt: Nimm einen eigenen Ordner, der wie dein Benutzername heißt, zum Beispiel /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Das mit Flatpak installierte Trackhop sieht %1$s nicht. Gibt es den Ordner, öffne ihn für Trackhop mit diesem Befehl, nur zum Lesen, und starte Trackhop neu: %2$s</string>
+    <string name="web_prof_see">Zeigen, was sich ändert</string>
+    <string name="web_prof_saved">Profil „%1$s“ gespeichert. Kein Sync wurde geändert.</string>
+    <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
+    <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
+    <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
 </resources>

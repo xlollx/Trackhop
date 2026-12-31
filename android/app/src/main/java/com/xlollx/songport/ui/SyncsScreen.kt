@@ -873,6 +873,7 @@ fun SyncsScreen(
             onColor = { bulkSheet = "color" }, onDelete = { bulkSheet = "delete" },
             onRatings = { bulkSheet = "ratings" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesRatings(it) } },
             onOptions = { bulkSheet = "options" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesMatching(it) } },
+            onProfile = { bulkSheet = "profile" },
             modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = LocalBottomBarInset.current + 12.dp).widthIn(max = 560.dp),
         )
     }
@@ -882,9 +883,9 @@ fun SyncsScreen(
         val picked = com.xlollx.songport.sync.BulkEdit.selected(stored, selected)
         val ids = picked.mapTo(LinkedHashSet()) { it.id }
         val closeSheet = { bulkSheet = null }
-        fun change(fn: (StoreData) -> StoreData) {
+        fun change(n: Int = ids.size, fn: (StoreData) -> StoreData) {
             val outcome = ManyChange.apply(ctx, fn)
-            onMessage(ManyChange.problem(ctx, outcome) ?: ctx.resources.getQuantityString(R.plurals.bulk_done, ids.size, ids.size))
+            onMessage(ManyChange.problem(ctx, outcome) ?: ctx.resources.getQuantityString(R.plurals.bulk_done, n, n))
             // Not saved: the sheet stays, with what was chosen, to try again.
             if (outcome != ManyChange.Outcome.NOT_SAVED) bulkSheet = null
         }
@@ -896,6 +897,11 @@ fun SyncsScreen(
             "removals" -> BulkRemovalsSheet(picked, closeSheet) { mirror -> change { com.xlollx.songport.sync.BulkEdit.removals(it, ids, mirror) } }
             "ratings" -> BulkRatingsSheet(picked, closeSheet) { r -> change { com.xlollx.songport.sync.BulkEdit.ratings(it, ids, r) } }
             "options" -> BulkOptionsSheet(picked, closeSheet) { c -> change { com.xlollx.songport.sync.BulkEdit.options(it, ids, c) } }
+            "profile" -> ProfileSheet(stored, picked, closeSheet) { p, yes ->
+                val weekday = java.time.LocalDate.now().dayOfWeek.value
+                val n = com.xlollx.songport.sync.SyncProfiles.plan(stored, ids, p, yes, weekday).changed.size
+                change(n) { com.xlollx.songport.sync.SyncProfiles.plan(it, ids, p, yes, weekday).after }
+            }
             "onoff" -> BulkEnabledSheet(picked, closeSheet) { on -> change { com.xlollx.songport.sync.BulkEdit.enabled(it, ids, on) } }
             "color" -> BulkColorSheet(data, picked, closeSheet) { pick -> change { com.xlollx.songport.sync.BulkEdit.color(it, ids, pick) } }
             "delete" -> BulkDeleteDialog(SyncSelection.deleteNames(stored, ids), closeSheet) {
@@ -2780,6 +2786,9 @@ fun SyncEditorScreen(
     var blocklistMode by rememberSaveable { mutableStateOf(job.blocklistMode) }
     var aiFilterMode by rememberSaveable { mutableStateOf(job.aiFilterMode) }
     var blocklistDialog by rememberSaveable { mutableStateOf(false) }
+    // A new sync started from a profile (ui/SyncProfiles), and the yes to the removals it brings.
+    var profileId by rememberSaveable { mutableStateOf<String?>(null) }
+    var profileRemovals by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     // Everything the user can change, as one line: back or the arrow with a line other than the one
@@ -3377,6 +3386,30 @@ fun SyncEditorScreen(
             }
 
             EditorStep(3, stringResource(R.string.editor_step_options)) {
+                if (isNew && !radioMode) ProfileChooser(
+                    storeNow, profileId, profileRemovals, mirror,
+                    onUse = { p ->
+                        profileId = p.id; profileRemovals = false
+                        com.xlollx.songport.sync.SyncProfiles.timing(storeNow, p)?.let { t ->
+                            scheduleId = com.xlollx.songport.sync.SyncProfiles.schedule(storeNow, p)?.id; scheduleSaved = scheduleId != null
+                            everyM = t.everyMinutes; schedule = com.xlollx.songport.sync.Timing.legacy(t.everyMinutes); atStr = t.at ?: "09:00"; daysCsv = t.days.joinToString(",")
+                        }
+                        p.wifiOnly?.let { wifiOnly = it }
+                        // Removing waits for its tick; what removes less is done at once.
+                        p.changes?.let { c -> archive = c == com.xlollx.songport.sync.ProfileChanges.ARCHIVE; mirror = false; follows = false; if (archive) keepOrder = false }
+                        if (p.renews == false) follows = false
+                        p.keepOrder?.let { keepOrder = it && !archive }
+                        policy = p.matching.applyTo(policy)
+                        p.blocklist?.let { blocklistMode = it }; p.aiFilter?.let { aiFilterMode = it }
+                        p.copyCover?.let { copyCover = it }
+                        p.ratings?.let { copyRatings = it != com.xlollx.songport.sync.BulkEdit.Ratings.OFF; copyComputed = it == com.xlollx.songport.sync.BulkEdit.Ratings.ALL }
+                    },
+                    onRemovals = { p, yes ->
+                        profileRemovals = yes
+                        if (p.changes == com.xlollx.songport.sync.ProfileChanges.MIRROR) { mirror = yes; if (yes) { archive = false; bidirectional = false } }
+                        if (p.renews == true) follows = yes
+                    },
+                )
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.editor_name)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text(radioName ?: srcPlaylist?.let { playlistDisplayName(it.id, it.name) } ?: "") })

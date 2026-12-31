@@ -2175,4 +2175,9 @@
     <string name="web_fwatch_minute">Проверяется каждую минуту.</string>
     <string name="web_fwatch_own_folder">Сервер общий: используй свою папку, названную твоим именем пользователя, например /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop, установленный через Flatpak, не видит %1$s. Если папка есть, открой её для Trackhop только для чтения этой командой и запусти Trackhop снова: %2$s</string>
+    <string name="web_prof_see">Посмотреть, что изменится</string>
+    <string name="web_prof_saved">Профиль «%1$s» сохранён. Ни одна синхронизация не изменилась.</string>
+    <string name="web_prof_deleted">Профиль удалён. Синхронизации, которые его получили, сохранят свои настройки.</string>
+    <string name="web_prof_needs">Дайте профилю название и хотя бы одну настройку.</string>
+    <string name="web_prof_yes_first">Ничего не изменилось: этот профиль только разрешает удалять треки, а для этого нужна ваша отметка.</string>
 </resources>

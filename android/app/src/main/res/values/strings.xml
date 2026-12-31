@@ -5848,6 +5848,69 @@
     <string name="fwatch_looked">Added: %1$d · Updated: %2$d · To look at: %3$d</string>
     <string name="fwatch_phone">Looked at before each scheduled sync, and when you open this page.</string>
     <string name="whats_new_26_more_watch">A folder of playlist files can be watched: a file that changes updates its File playlist by itself.</string>
+    <string name="prof_title">Sync profiles</string>
+    <string name="prof_settings_desc">Options saved once, to give to any sync</string>
+    <string name="prof_intro">A profile is a set of sync options with a name. A sync you give it to takes a copy: change or delete the profile later and no sync changes.</string>
+    <string name="prof_empty">No profiles yet. Make one here, or select one sync and save its options.</string>
+    <string name="prof_new">New profile</string>
+    <string name="prof_edit">Edit profile</string>
+    <string name="prof_name">Profile name</string>
+    <string name="prof_name_taken">Another profile has this name.</string>
+    <string name="prof_editor_intro">What stays at “Leave as is” is not part of the profile: each sync keeps its own. A profile never holds playlists, services or accounts.</string>
+    <string name="prof_set">Set</string>
+    <string name="prof_renews">The source renews itself</string>
+    <string name="prof_removes_later">You are asked again before a sync gets this.</string>
+    <string name="prof_where_taken">Only where the destination takes it</string>
+    <string name="prof_delete">Delete profile</string>
+    <string name="prof_delete_keep">The syncs that were given it keep their options.</string>
+    <string name="prof_more">and %1$d more</string>
+    <string name="prof_can_remove">Can remove songs</string>
+    <string name="prof_apply">Apply a profile</string>
+    <string name="prof_from_sync">Save this sync\'s options as a profile</string>
+    <string name="prof_what_changes">What changes</string>
+    <plurals name="prof_row_waits">
+        <item quantity="one">%d sync, after your yes below</item>
+        <item quantity="other">%d syncs, after your yes below</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="one">%d sync has it already</item>
+        <item quantity="other">%d syncs have it already</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="one">%1$d sync keeps its own: %2$s</item>
+        <item quantity="other">%1$d syncs keep their own: %2$s</item>
+    </plurals>
+    <string name="prof_why_multi">part of a multi sync or a shared playlist</string>
+    <string name="prof_why_radio">radio syncs have rules of their own</string>
+    <string name="prof_why_two_way">two-way, set in its own editor</string>
+    <string name="prof_why_archive">an archive never removes or reorders</string>
+    <string name="prof_why_no_mirror">it only counts with Mirror removals on</string>
+    <string name="prof_why_order">the destination cannot be put in order</string>
+    <string name="prof_why_cover">the destination takes no cover</string>
+    <string name="prof_why_stars">not a playlist file going to a server that takes stars</string>
+    <string name="prof_n_set">%1$d set</string>
+    <string name="prof_removals_yes">Yes, let them remove songs</string>
+    <string name="prof_without_yes">Without this tick their removals stay as they are and the rest is applied.</string>
+    <string name="prof_nothing">Nothing to change: these syncs already have these options, or keep their own.</string>
+    <string name="prof_nothing_else">Without your yes there is nothing else to change.</string>
+    <string name="prof_copy_note">The syncs take a copy. Change the profile later and they stay as they are.</string>
+    <string name="prof_start_from">Start from a profile</string>
+    <string name="prof_used">Its options are filled in below. You can still change each one.</string>
+    <string name="prof_new_removes">This profile also removes songs: what leaves the source leaves the target too.</string>
+    <string name="prof_new_removes_freely">Even large removals are made without asking you.</string>
+    <plurals name="prof_row_changes">
+        <item quantity="one">%d sync changes</item>
+        <item quantity="other">%d syncs change</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="one">%1$d sync would start to remove songs (%2$s): what leaves its source leaves its target too.</item>
+        <item quantity="other">%1$d syncs would start to remove songs (%2$s): what leaves their source leaves their target too.</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="one">%1$d sync would make even large removals without asking you (%2$s).</item>
+        <item quantity="other">%1$d syncs would make even large removals without asking you (%2$s).</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">Sync profiles (Settings › Sync profiles): options with a name, to give to many syncs at once.</string>
     <string name="ai_songs_title">AI-made songs</string>
     <string name="ai_songs_row">How many of your songs are by artists listed as AI-made.</string>
     <string name="ai_songs_note">Trackhop looks for artists on a public community list: it does not judge a song by its sound. So the number is a minimum, and the list can be wrong.</string>

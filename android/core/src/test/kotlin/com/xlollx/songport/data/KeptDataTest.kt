@@ -156,6 +156,7 @@ class KeptDataTest {
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
         "playHistory" to FILE,
+        "syncProfiles" to JOINED, // the options kept under a name
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
         "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
@@ -178,6 +179,7 @@ class KeptDataTest {
         "radioStations" to ("""{"radio":{"station":"A","stream":"https://a.example.org"}}""" to """{"radio@2":{"station":"B","stream":"https://b.example.org"}}"""),
         "labels" to ("""[{"id":"l1","color":"#112233","name":"A"}]""" to """[{"id":"l2","color":"#445566","name":"B"}]"""),
         "savedSchedules" to ("""[{"id":"s1","everyMinutes":60}]""" to """[{"id":"s2","everyMinutes":120}]"""),
+        "syncProfiles" to ("""[{"id":"p1","name":"A","wifiOnly":true}]""" to """[{"id":"p2","name":"B","wifiOnly":true}]"""),
         "blocklist" to ("""[{"artist":"A"}]""" to """[{"artist":"B"}]"""), "followedArtists" to ("""[{"name":"A"}]""" to """[{"name":"B"}]"""),
         "followedVenues" to ("""[{"id":"tm:1","name":"A"}]""" to """[{"id":"tm:2","name":"B"}]"""),
         "discogsWantAlerts" to ("""{"1":{"newCopy":true}}""" to """{"2":{"newCopy":true}}"""),

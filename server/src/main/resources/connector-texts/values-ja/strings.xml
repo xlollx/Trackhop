@@ -2175,4 +2175,9 @@
     <string name="web_fwatch_minute">1分ごとに確認します。</string>
     <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
     <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
+    <string name="web_prof_see">変わる内容を見る</string>
+    <string name="web_prof_saved">プロファイル「%1$s」を保存しました。同期は変わっていません。</string>
+    <string name="web_prof_deleted">プロファイルを削除しました。適用済みの同期のオプションはそのままです。</string>
+    <string name="web_prof_needs">プロファイルに名前と、少なくとも 1 つのオプションを設定してください。</string>
+    <string name="web_prof_yes_first">変更はありません。このプロファイルの内容は曲の削除を許可することだけで、チェックが必要です。</string>
 </resources>

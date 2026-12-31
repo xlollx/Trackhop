@@ -5831,6 +5831,69 @@
     <string name="fwatch_looked">Hinzugefügt: %1$d · Aktualisiert: %2$d · Anzusehen: %3$d</string>
     <string name="fwatch_phone">Wird vor jeder geplanten Synchronisierung und beim Öffnen dieser Seite angesehen.</string>
     <string name="whats_new_26_more_watch">Ein Ordner mit Playlist-Dateien lässt sich beobachten: Ändert sich eine Datei, wird ihre Datei-Playlist von selbst aktualisiert.</string>
+    <string name="prof_title">Sync-Profile</string>
+    <string name="prof_settings_desc">Einmal gespeicherte Optionen für jeden Sync</string>
+    <string name="prof_intro">Ein Profil ist ein Satz Sync-Optionen mit einem Namen. Ein Sync, dem du es gibst, bekommt eine Kopie: Änderst oder löschst du das Profil später, ändert sich kein Sync.</string>
+    <string name="prof_empty">Noch keine Profile. Lege hier eines an oder wähle einen Sync aus und speichere seine Optionen.</string>
+    <string name="prof_new">Neues Profil</string>
+    <string name="prof_edit">Profil bearbeiten</string>
+    <string name="prof_name">Name des Profils</string>
+    <string name="prof_name_taken">Ein anderes Profil heißt schon so.</string>
+    <string name="prof_editor_intro">Was auf „So lassen“ steht, gehört nicht zum Profil: Jeder Sync behält seine eigene Einstellung. Ein Profil enthält nie Playlists, Dienste oder Konten.</string>
+    <string name="prof_set">Festlegen</string>
+    <string name="prof_renews">Die Quelle erneuert sich selbst</string>
+    <string name="prof_removes_later">Bevor ein Sync das bekommt, wirst du noch einmal gefragt.</string>
+    <string name="prof_where_taken">Nur wo das Ziel es annimmt</string>
+    <string name="prof_delete">Profil löschen</string>
+    <string name="prof_delete_keep">Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
+    <string name="prof_more">und %1$d weitere</string>
+    <string name="prof_can_remove">Kann Titel entfernen</string>
+    <string name="prof_apply">Profil anwenden</string>
+    <string name="prof_from_sync">Optionen dieses Syncs als Profil speichern</string>
+    <string name="prof_what_changes">Was sich ändert</string>
+    <plurals name="prof_row_waits">
+        <item quantity="one">%d Sync, nach deinem Ja unten</item>
+        <item quantity="other">%d Syncs, nach deinem Ja unten</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="one">%d Sync hat es schon</item>
+        <item quantity="other">%d Syncs haben es schon</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="one">%1$d Sync behält das Eigene: %2$s</item>
+        <item quantity="other">%1$d Syncs behalten das Eigene: %2$s</item>
+    </plurals>
+    <string name="prof_why_multi">Teil eines Multi-Syncs oder einer geteilten Playlist</string>
+    <string name="prof_why_radio">Radio-Syncs haben eigene Regeln</string>
+    <string name="prof_why_two_way">Zwei-Wege-Sync, wird im eigenen Editor eingestellt</string>
+    <string name="prof_why_archive">ein Archiv entfernt und sortiert nie</string>
+    <string name="prof_why_no_mirror">gilt nur mit „Entfernungen spiegeln“</string>
+    <string name="prof_why_order">das Ziel lässt sich nicht sortieren</string>
+    <string name="prof_why_cover">das Ziel nimmt kein Cover an</string>
+    <string name="prof_why_stars">keine Playlist-Datei zu einem Server, der Sterne annimmt</string>
+    <string name="prof_n_set">%1$d festgelegt</string>
+    <string name="prof_removals_yes">Ja, sie dürfen Titel entfernen</string>
+    <string name="prof_without_yes">Ohne diesen Haken bleibt das Entfernen, wie es ist, und der Rest wird angewendet.</string>
+    <string name="prof_nothing">Nichts zu ändern: Diese Syncs haben diese Optionen schon oder behalten ihre eigenen.</string>
+    <string name="prof_nothing_else">Ohne dein Ja gibt es sonst nichts zu ändern.</string>
+    <string name="prof_copy_note">Die Syncs bekommen eine Kopie. Änderst du das Profil später, bleiben sie, wie sie sind.</string>
+    <string name="prof_start_from">Mit einem Profil beginnen</string>
+    <string name="prof_used">Seine Optionen sind unten eingetragen. Du kannst jede noch ändern.</string>
+    <string name="prof_new_removes">Dieses Profil entfernt auch Titel: Was die Quelle verlässt, verlässt auch das Ziel.</string>
+    <string name="prof_new_removes_freely">Auch große Entfernungen geschehen, ohne dich zu fragen.</string>
+    <plurals name="prof_row_changes">
+        <item quantity="one">%d Sync ändert sich</item>
+        <item quantity="other">%d Syncs ändern sich</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="one">%1$d Sync würde anfangen, Titel zu entfernen (%2$s): Was seine Quelle verlässt, verlässt auch sein Ziel.</item>
+        <item quantity="other">%1$d Syncs würden anfangen, Titel zu entfernen (%2$s): Was ihre Quelle verlässt, verlässt auch ihr Ziel.</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="one">%1$d Sync würde auch viele Titel auf einmal entfernen, ohne dich zu fragen (%2$s).</item>
+        <item quantity="other">%1$d Syncs würden auch viele Titel auf einmal entfernen, ohne dich zu fragen (%2$s).</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">Sync-Profile (Einstellungen › Sync-Profile): Optionen mit einem Namen, für viele Syncs auf einmal.</string>
     <string name="ai_songs_title">KI-Songs</string>
     <string name="ai_songs_row">Wie viele deiner Songs von Künstlern stammen, die als KI gelistet sind.</string>
     <string name="ai_songs_note">Trackhop sucht nach Künstlern auf einer öffentlichen Community-Liste und beurteilt keinen Song nach dem Klang. Die Zahl ist also ein Mindestwert, und die Liste kann falsch liegen.</string>

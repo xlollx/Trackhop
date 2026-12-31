@@ -5840,6 +5840,69 @@
     <string name="fwatch_looked">Ajoutées : %1$d · Mises à jour : %2$d · À regarder : %3$d</string>
     <string name="fwatch_phone">Regardé avant chaque synchronisation programmée et à l\'ouverture de cette page.</string>
     <string name="whats_new_26_more_watch">Un dossier de fichiers de playlist peut être surveillé : un fichier qui change met à jour tout seul sa playlist Fichier.</string>
+    <string name="prof_title">Profils de synchro</string>
+    <string name="prof_settings_desc">Des options enregistrées une fois, pour toute synchro</string>
+    <string name="prof_intro">Un profil est un ensemble d’options de synchro avec un nom. La synchro à laquelle tu le donnes en prend une copie : modifie ou supprime le profil plus tard, aucune synchro ne change.</string>
+    <string name="prof_empty">Aucun profil pour l’instant. Crée-en un ici, ou sélectionne une synchro et enregistre ses options.</string>
+    <string name="prof_new">Nouveau profil</string>
+    <string name="prof_edit">Modifier le profil</string>
+    <string name="prof_name">Nom du profil</string>
+    <string name="prof_name_taken">Un autre profil porte déjà ce nom.</string>
+    <string name="prof_editor_intro">Ce qui reste sur « Laisser tel quel » ne fait pas partie du profil : chaque synchro garde le sien. Un profil ne contient jamais de playlists, de services ni de comptes.</string>
+    <string name="prof_set">Définir</string>
+    <string name="prof_renews">La source se renouvelle seule</string>
+    <string name="prof_removes_later">On te le redemande avant de le donner à une synchro.</string>
+    <string name="prof_where_taken">Seulement si la destination l’accepte</string>
+    <string name="prof_delete">Supprimer le profil</string>
+    <string name="prof_delete_keep">Les synchros qui l’ont reçu gardent leurs options.</string>
+    <string name="prof_more">et %1$d de plus</string>
+    <string name="prof_can_remove">Peut retirer des titres</string>
+    <string name="prof_apply">Appliquer un profil</string>
+    <string name="prof_from_sync">Enregistrer les options de cette synchro comme profil</string>
+    <string name="prof_what_changes">Ce qui change</string>
+    <plurals name="prof_row_waits">
+        <item quantity="one">%d synchro, après ton accord ci-dessous</item>
+        <item quantity="other">%d synchros, après ton accord ci-dessous</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="one">%d synchro l’a déjà</item>
+        <item quantity="other">%d synchros l’ont déjà</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="one">%1$d synchro garde son réglage : %2$s</item>
+        <item quantity="other">%1$d synchros gardent leur réglage : %2$s</item>
+    </plurals>
+    <string name="prof_why_multi">dans une sync multiple ou une playlist partagée</string>
+    <string name="prof_why_radio">les synchros radio ont leurs propres règles</string>
+    <string name="prof_why_two_way">bidirectionnelle, se règle dans son éditeur</string>
+    <string name="prof_why_archive">une archive ne retire et ne réordonne jamais</string>
+    <string name="prof_why_no_mirror">ne compte qu’avec « Refléter les retraits »</string>
+    <string name="prof_why_order">la destination ne peut pas être ordonnée</string>
+    <string name="prof_why_cover">la destination n’accepte pas de pochette</string>
+    <string name="prof_why_stars">pas un fichier de playlist vers un serveur qui accepte les étoiles</string>
+    <string name="prof_n_set">%1$d définis</string>
+    <string name="prof_removals_yes">Oui, les laisser retirer des titres</string>
+    <string name="prof_without_yes">Sans cette case, les retraits restent tels quels et le reste est appliqué.</string>
+    <string name="prof_nothing">Rien à changer : ces synchros ont déjà ces options ou gardent les leurs.</string>
+    <string name="prof_nothing_else">Sans ton accord, il n’y a rien d’autre à changer.</string>
+    <string name="prof_copy_note">Les synchros en prennent une copie. Modifie le profil plus tard, elles restent telles quelles.</string>
+    <string name="prof_start_from">Partir d’un profil</string>
+    <string name="prof_used">Ses options sont remplies ci-dessous. Tu peux encore changer chacune.</string>
+    <string name="prof_new_removes">Ce profil retire aussi des titres : ce qui quitte la source quitte aussi la cible.</string>
+    <string name="prof_new_removes_freely">Même les gros retraits se font sans te demander.</string>
+    <plurals name="prof_row_changes">
+        <item quantity="one">%d synchro change</item>
+        <item quantity="other">%d synchros changent</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="one">%1$d synchro commencerait à retirer des titres (%2$s) : ce qui quitte sa source quitte aussi sa cible.</item>
+        <item quantity="other">%1$d synchros commenceraient à retirer des titres (%2$s) : ce qui quitte leur source quitte aussi leur cible.</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="one">%1$d synchro ferait même de gros retraits sans te demander (%2$s).</item>
+        <item quantity="other">%1$d synchros feraient même de gros retraits sans te demander (%2$s).</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">Profils de synchro (Réglages › Profils de synchro) : des options avec un nom, à donner à plusieurs synchros d’un coup.</string>
     <string name="ai_songs_title">Titres faits par IA</string>
     <string name="ai_songs_row">Combien de tes titres sont d\'artistes répertoriés comme IA.</string>
     <string name="ai_songs_note">Trackhop cherche les artistes d\'une liste publique de la communauté : il ne juge pas un titre à l\'oreille. Le nombre est donc un minimum, et la liste peut se tromper.</string>

@@ -246,6 +246,8 @@ data class Settings(
     val synologyWriteAck: Boolean = false,
     /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
     val playHistory: Boolean = true,
+    /** The sets of options kept under a name, to give to any sync (sync/SyncProfiles). */
+    val syncProfiles: List<com.xlollx.songport.sync.SyncProfile> = emptyList(),
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */
