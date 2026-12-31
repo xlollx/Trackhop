@@ -5,7 +5,10 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.Demo
@@ -201,6 +204,49 @@ class UnplayableFlowTest : FlowTest() {
         waitText(plural(R.plurals.unplayable_apply, 2, 2), ms = 20_000)
         waitGone(s(R.string.unplayable_fine, 1))
         assertEquals("nothing touched", 2, dead())
+    }
+
+    /** Of all the playlists at once: undone with one press too, from the page opened again; and what was said does not follow to other pages. */
+    @Test
+    fun allMyPlaylistsHaveOneUndo() {
+        val chill = FakeWorld.playlist("spotify", "Chill Evening")!!.tracks
+        val chillTitles = chill.map { it.title }
+        chill[1] = chill[1].let { it.copy(id = it.id + "x", available = false) }
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.tools_unplayable_title))
+        click(s(R.string.tools_unplayable_title))
+        waitText(s(R.string.unplayable_all_playlists))
+        click(s(R.string.unplayable_scan))
+        apply(3)
+        waitText(s(R.string.unplayable_done, 3, 0), ms = 20_000)
+        // Said with its own undo, also of several playlists.
+        waitText(s(R.string.unplayable_undo))
+        waitText(s(R.string.unplayable_undo_last, 3))
+        snapshot("unplayable-6-undo-all")
+        back()
+        waitText(s(R.string.tools_unplayable_title))
+        click(s(R.string.tools_unplayable_title))
+        waitText(s(R.string.unplayable_undo_last, 3))
+        compose.mainClock.advanceTimeBy(500)
+        assertTrue("what was said stayed on the page it was said on", !exists(s(R.string.unplayable_done, 3, 0)))
+        click(s(R.string.unplayable_undo_last, 3))
+        waitText(plural(R.plurals.unplayable_undone, 3, 3), ms = 20_000)
+        assertEquals(2, dead())
+        assertEquals(1, chill.count { it.available == false })
+        assertEquals(titles to chillTitles, old.map { it.title } to chill.map { it.title })
+        waitGone(s(R.string.unplayable_undo_last, 3))
+    }
+
+    /** The line goes with a tap on anything else, which does what it does. */
+    @Test
+    fun whatWasSaidGoesWithATapOnThePage() {
+        lookAt()
+        apply(2)
+        waitText(s(R.string.unplayable_done, 2, 0), ms = 20_000)
+        waitText(s(R.string.unplayable_undo_last, 2))
+        compose.onNodeWithText(s(R.string.tools_unplayable_desc)).performTouchInput { click() }
+        waitGone(s(R.string.unplayable_done, 2, 0), ms = 3_000)
+        waitText(s(R.string.unplayable_undo_last, 2))
     }
 
     /** What went in does not play either: said on the entry, still in the list, and not put in once more. */

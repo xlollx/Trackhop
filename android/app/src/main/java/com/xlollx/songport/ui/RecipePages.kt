@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LibraryMusic
@@ -60,6 +61,7 @@ internal fun recipeIcon(kind: RuleRecipes.Kind): ImageVector = when (kind) {
     RuleRecipes.Kind.LAST_DAYS -> Icons.Filled.Favorite
     RuleRecipes.Kind.NOT_ARTISTS -> Icons.Filled.Block
     RuleRecipes.Kind.CLEAN -> Icons.Filled.ChildCare
+    RuleRecipes.Kind.ALL_LIKES -> Icons.Filled.CalendarMonth
 }
 
 /** From this many on, a list of playlists to choose from has a search field over it. */

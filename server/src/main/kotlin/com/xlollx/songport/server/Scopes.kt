@@ -67,13 +67,14 @@ internal object Scopes {
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "list_left_out_of_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ, "find_ai_made_songs" to READ,
-        "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ,
+        "vanished_songs" to READ, "list_playlist_versions" to READ, "list_playlist_news" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "list_own_services" to READ, "playlist_link" to READ, "list_playlist_recipes" to READ, "where_is_song" to READ, "list_watched_playlists" to READ, "list_kept_folders" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "pause_multi_sync" to SYNCS_RUN, "resume_multi_sync" to SYNCS_RUN, "pause_all_syncs" to SYNCS_RUN, "resume_all_syncs" to SYNCS_RUN,
         "resume_sync" to SYNCS_RUN, "review_tracks" to SYNCS_RUN, "fix_songs" to SYNCS_RUN,
         // The syncs themselves, and the File playlists they read.
         "save_playlist_rules" to SYNCS_MANAGE, "make_playlist_from_recipe" to SYNCS_MANAGE, "merge_playlists" to SYNCS_MANAGE, "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
+        "keep_folder_in_sync" to SYNCS_MANAGE, "answer_folder_playlists" to SYNCS_MANAGE, "stop_keeping_folder" to SYNCS_MANAGE,
         "set_sync_enabled" to SYNCS_MANAGE, "set_sync_continues" to SYNCS_MANAGE, "spread_syncs" to SYNCS_MANAGE, "delete_files" to SYNCS_MANAGE, "set_file_patterns" to SYNCS_MANAGE,
         // Playlists on the services.
         "restore_playlist_version" to PLAYLISTS, "answer_playlist_news" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS, "remove_song_from_playlist" to PLAYLISTS, "add_song_where_missing" to PLAYLISTS, "watch_playlist" to PLAYLISTS, "stop_watching_playlist" to PLAYLISTS,
@@ -106,7 +107,7 @@ internal object Scopes {
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,
         "POST /multi/{}/run" to SYNCS_RUN, "POST /multi/{}/stop" to SYNCS_RUN, "POST /multi/{}/pause" to SYNCS_RUN, "POST /multi/{}/resume" to SYNCS_RUN, "POST /tofix" to SYNCS_RUN,
         // syncs.manage
-        "POST /rules/merge" to SYNCS_MANAGE, "POST /rules" to SYNCS_MANAGE, "PATCH /rules/{}" to SYNCS_MANAGE, "DELETE /rules/{}" to SYNCS_MANAGE,
+        "POST /rules/merge" to SYNCS_MANAGE, "POST /rules/likes" to SYNCS_MANAGE, "POST /rules" to SYNCS_MANAGE, "PATCH /rules/{}" to SYNCS_MANAGE, "DELETE /rules/{}" to SYNCS_MANAGE,
         "POST /syncs" to SYNCS_MANAGE, "PATCH /syncs/{}" to SYNCS_MANAGE, "DELETE /syncs/{}" to SYNCS_MANAGE, "POST /syncs/bulk" to SYNCS_MANAGE,
         "POST /syncs/{}/enable" to SYNCS_MANAGE, "POST /syncs/{}/disable" to SYNCS_MANAGE, "POST /syncs/{}/move" to SYNCS_MANAGE,
         "POST /labels" to SYNCS_MANAGE, "PATCH /labels/{}" to SYNCS_MANAGE, "DELETE /labels/{}" to SYNCS_MANAGE,
@@ -125,6 +126,7 @@ internal object Scopes {
         "POST /backup" to PLAYLISTS, "POST /tracks/link" to PLAYLISTS, "POST /transfers" to PLAYLISTS, "DELETE /transfers/{}" to PLAYLISTS, "POST /hopback/{}/playlist" to PLAYLISTS,
         "POST /copies/{}/restore" to PLAYLISTS, "PATCH /copies" to PLAYLISTS, "DELETE /copies/{}" to PLAYLISTS,
         "POST /where/remove" to PLAYLISTS, "POST /where/add" to PLAYLISTS, "POST /watched" to PLAYLISTS, "POST /watched/look" to PLAYLISTS, "DELETE /watched/{}/{}" to PLAYLISTS,
+        "POST /folders" to SYNCS_MANAGE, "POST /folders/look" to SYNCS_MANAGE, "POST /folders/{}/answer" to SYNCS_MANAGE, "DELETE /folders/{}" to SYNCS_MANAGE,
         "PATCH /timemachine" to PLAYLISTS, "DELETE /timemachine/{}/{}" to PLAYLISTS, "POST /timemachine/{}/{}/{}/restore" to PLAYLISTS,
         "POST /plex/{}/playlists/{}/copy" to PLAYLISTS, "POST /tools/ai/extend" to PLAYLISTS, "POST /listens" to PLAYLISTS,
         "POST /tools/unplayable/weekly/run" to PLAYLISTS, "POST /playlist-notices/seen" to PLAYLISTS, "POST /playlist-notices/{}/answer" to PLAYLISTS, "DELETE /playlist-notices/{}" to PLAYLISTS,

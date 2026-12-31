@@ -33,14 +33,14 @@ class RuleRecipesTest {
 
     @Test fun whereDiscoverWeeklyCanBeReadItComesFirst() {
         connected(env, Service("spotify_bridge"))
-        assertEquals(listOf(Kind.WEEKLY_NEW, Kind.TOGETHER, Kind.LAST_DAYS, Kind.NOT_ARTISTS, Kind.CLEAN), kinds())
+        assertEquals(listOf(Kind.WEEKLY_NEW, Kind.TOGETHER, Kind.LAST_DAYS, Kind.ALL_LIKES, Kind.NOT_ARTISTS, Kind.CLEAN), kinds())
         assertNull(RuleRecipes.offered(env).first().problem)
     }
 
     /** Spotify's own rule for its official connection: said on the card, last, before anything is chosen. */
     @Test fun whereItCannotItIsLastAndSaysWhy() = runBlocking {
         val sp = Service("spotify"); connected(env, sp)
-        assertEquals(listOf(Kind.TOGETHER, Kind.LAST_DAYS, Kind.NOT_ARTISTS, Kind.CLEAN, Kind.WEEKLY_NEW), kinds())
+        assertEquals(listOf(Kind.TOGETHER, Kind.LAST_DAYS, Kind.ALL_LIKES, Kind.NOT_ARTISTS, Kind.CLEAN, Kind.WEEKLY_NEW), kinds())
         val r = RuleRecipes.offered(env).last()
         assertEquals("spotify_own_playlists_note", r.problem)
         assertEquals("the line of the card is the reason", r.problem, RuleRecipes.line(env, r))
@@ -92,4 +92,24 @@ class RuleRecipesTest {
         assertFalse(RuleRecipes.unwritten(RuleRecipes.rules(env, recipe(Kind.CLEAN), one, "x")))
         assertFalse(RuleRecipes.unwritten(RuleRecipes.rules(env, recipe(Kind.TOGETHER), one + RuleInput(sp.id, "q", "Q"), "x")))
     }
+
+    /** Every service's likes in one, by the day of the like: a copy a sync made later does not move the song. */
+    @Test fun allLikesByTheDayTheyWereLiked() = runBlocking {
+        class Dated(id: String) : Service2(id) { override fun likeDates(ctx: com.xlollx.songport.platform.Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks) }
+        val a = Dated("tidal"); val b = Dated("deezer"); val files = Service2("jellyfin")
+        connected(env, a, b, files)
+        val day = 1_767_000_000_000
+        a.lists[MusicProvider.LIKED_ID] = mutableListOf(t(2, addedAt = day + 5), t(3, addedAt = day + 3), t(1, addedAt = day + 1))
+        b.lists[MusicProvider.LIKED_ID] = mutableListOf(t(2, addedAt = day + 2), t(4, addedAt = day + 4))
+        // A media server's day is that of the file, not of the like: no day here.
+        files.lists[MusicProvider.LIKED_ID] = mutableListOf(t(5, addedAt = day + 9))
+        val r = recipe(Kind.ALL_LIKES)
+        assertTrue("nothing to choose", r.ready)
+        val l = RuleRecipes.rules(env, r, emptyList(), "x")
+        assertEquals(listOf("tidal", "deezer", "jellyfin"), l.from.map { it.provider })
+        assertEquals(listOf(4, 3, 2, 1, 5), RulesProvider.evaluate(env, l).result.tracks.map { it.title.removePrefix("Song ").toInt() })
+        assertEquals(listOf(5, 1, 2, 3, 4), RulesProvider.evaluate(env, l.copy(order = RuleList.Order.ADDED_OLD)).result.tracks.map { it.title.removePrefix("Song ").toInt() })
+    }
+
+    open class Service2(id: String) : MemoryService(id) { override val requiresAuth = true; override val supportsLikedSongs = true }
 }

@@ -56,7 +56,7 @@ class MenuFindTest {
     private val dom = """
         function Node(t){this.tag=t;this.kids=[];this.on={};this.style={};this.attr={};this.value0='';this.hidden=false}
         Node.prototype={appendChild:function(n){this.kids.push(n);n.parentNode=this;return n},removeChild:function(n){this.kids.splice(this.kids.indexOf(n),1);if(this.tag==='select'&&!this.multiple&&n.selected){n.selected=false;if(this.kids[0])this.kids[0].selected=true}},
-          insertBefore:function(n,b){var i=this.kids.indexOf(b);this.kids.splice(i<0?0:i,0,n);n.parentNode=this},addEventListener:function(e,f){this.on[e]=f},setAttribute:function(k,v){this.attr[k]=v},focus:function(){document.at=this},
+          insertBefore:function(n,b){var i=this.kids.indexOf(b);this.kids.splice(i<0?0:i,0,n);n.parentNode=this},addEventListener:function(e,f){this.on[e]=f},setAttribute:function(k,v){this.attr[k]=v},getAttribute:function(k){return this.attr[k]||null},focus:function(){document.at=this},
           setCustomValidity:function(s){this.invalid=s},get firstChild(){return this.kids[0]||null},get options(){return this.kids},
           get value(){if(this.tag!=='select')return this.value0;var s=this.kids.filter(function(o){return o.selected})[0];return s?s.value:''},set value(v){if(this.tag!=='select'){this.value0=v;return}var done=false;this.kids.forEach(function(o){o.selected=!done&&o.value===v;done=done||o.selected})},
           querySelectorAll:function(){return this.rows||[]},querySelector:function(q){return q==='b'?this.name:this.tick&&this.tick.checked?this.tick:null}};

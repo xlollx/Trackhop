@@ -1590,6 +1590,7 @@ if (location.hash.length > 1) {
             rest == listOf("pause-all") -> { if (r.method == "POST") runner.pauseAll(); redirect(r.ex, "/") }
             rest == listOf("resume-all") -> { if (r.method == "POST") runner.resumeAll(); redirect(r.ex, "/") }
             // The home page's Select: several syncs run, turned on or off, or deleted at once (BulkSyncs.kt).
+            rest == listOf("likes-by-date") -> if (r.method == "POST") likesByDatePost(r) else redirect(r.ex, "/syncs/new")
             rest == listOf("bulk") -> if (r.method == "POST") bulkSyncs(r) else redirect(r.ex, "/?select=1")
             rest.isEmpty() && r.method == "POST" -> createSync(r)
             rest.isEmpty() -> redirect(r.ex, "/")
@@ -1839,7 +1840,7 @@ if (location.hash.length > 1) {
             else if (src != null && !onlyLinks(src) && !alsoLinks(src)) hidden("srcLink", source.link) else ""
         val options = """<label><span class="wd">${th("web_name_of_the_sync_optional")}</span><span class="ph">${th("editor_name")}</span></label><input type="text" name="name" value="${h(sent["name"].orEmpty())}" placeholder="${h(source.name.orEmpty())}">
 ${lookFields(if ("tagged" in sent) typedLook(typed, null) else null)}${scheduleFields(was ?: typedTiming(typed), every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
-${optionFields(was, src, dst, new = true, pair = sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") }, first = if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${matchingFields(was, order = false)}"""
+${optionFields(was, src, dst, new = true, pair = sent.takeIf { before }?.let { (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") }, first = if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add", likes = if (step1) bothLikes(typed) else null)}${matchingFields(was, order = false)}"""
         // The one card of a wide window; its three parts are a phone's three cards.
         return """<div class="steps"><form method="post" action="/syncs">${NewSyncForm.ENTER}${newSyncKinds("classic")}<div class="card">${typed.hidden { !NewSyncForm.ofMulti(it) }}
 $ends${sourceStep(source, pick, from)}${targetStep(targetEnd(dst, typed), none, pick, typed["newName"], source.name, into)}${synologyField(dst, acked = sent["synologyAck"] == "on")}

@@ -8,6 +8,8 @@ import com.xlollx.songport.sync.Wrapped
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -112,8 +114,14 @@ data class Settings(
     val unplayableCheck: Boolean = false,
     /** Once a day, say what came and went in the playlists kept an eye on (sync/PlaylistNotices). */
     val watchNotices: Boolean = true,
+    /** Look, now and then, whether a song that did not play and that the person kept or took out plays again, and ask (sync/PlaysAgain). */
+    val playsAgain: Boolean = true,
     /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
     val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
+    /** The folders of playlists kept in sync (sync/FolderSyncs): a playlist added to one gets its sync too. */
+    val keptFolders: List<com.xlollx.songport.sync.KeptFolder> = emptyList(),
+    /** By a File playlist's name, the folders it was in where it came from, the outermost first (LocalFilesProvider). */
+    val fileFolders: Map<String, List<String>> = emptyMap(),
     /** Sync che ha fatto scattare la richiesta di contributo, finche' l'utente non risponde. */
     val supportPromptReport: String? = null,
     /** Richiesta di contributo gia' mostrata e chiusa: non torna piu'. */
@@ -255,6 +263,7 @@ data class Settings(
 data class QuotaDay(val day: String, val units: Long)
 
 @Serializable
+@OptIn(ExperimentalSerializationApi::class)
 data class StoreData(
     /** Every job, the one-off transfers ([SyncJob.oneOff]) included: what the user calls syncs are [syncs]. */
     val jobs: List<SyncJob> = emptyList(),
@@ -326,6 +335,8 @@ data class StoreData(
      * caches' key: what is shared with the user's own server (sync/ReviewDecisions), the newest one winning.
      */
     val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
+    /** Songs that a search recognised as several tracks on the other service, offered in the review (sync/PartsOffers). */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val partsOffers: Map<String, com.xlollx.songport.sync.PartsOffer> = emptyMap(),
     /**
      * Pairs of songs of two services that read alike and are two, by the person's word ([FileStore.twoKey]), with when it was
      * said (epoch ms): never matched to each other, either way, unless the person chose one for the other since.
@@ -425,6 +436,7 @@ data class WantedMark(
  * Like [LastWrites] it belongs to the device that ran the syncs: a configuration file leaves it
  * out, so a pair imported elsewhere starts by noting the state, and removes nothing on that run.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class PairState(
     /** The two playlists ("service|playlist"), [a] on the left of [links] and [b] on the right. */
@@ -455,7 +467,23 @@ data class PairState(
      * until they are back in the playlist or the user lets them go. Each with whether a run has said it.
      */
     val lost: Map<String, Map<String, Boolean>> = emptyMap(),
-)
+    /**
+     * Links that [links] has no room for: a song of [a] that is several tracks on [b] ([com.xlollx.songport.sync.SongParts]) while another of
+     * [b] is several on [a]. Only then: one alone turns the two sides round, and [links] holds them all.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val more: Map<String, List<String>> = emptyMap(),
+    /** The tracks of such songs that were taken off one side, the song staying on the other: a run has said it of these. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val partsTold: Set<String> = emptySet(),
+) {
+    /** Every link, [a]'s track first. */
+    val pairs: List<Pair<String, String>> get() = if (more.isEmpty()) links.toList() else links.toList() + more.flatMap { (x, all) -> all.map { x to it } }
+
+    /** Only the links that [keep] says (of [a]'s track and [b]'s). */
+    fun only(keep: (String, String) -> Boolean): PairState = copy(
+        links = links.filter { (x, y) -> keep(x, y) },
+        more = if (more.isEmpty()) more else more.mapValues { (x, all) -> all.filter { keep(x, it) } }.filterValues { it.isNotEmpty() },
+    )
+}
 
 /**
  * The target ids one run of a sync added and removed on [targetId]. The next run compares them with
@@ -953,20 +981,51 @@ open class FileStore(val dir: File) {
     /** Review choices made now, by cache key ([cacheKey]): kept for the server, the oldest dropped past a bound. */
     fun recordDecisions(entries: Map<String, com.xlollx.songport.sync.ReviewDecision>) {
         if (entries.isEmpty()) return
-        update { d -> d.copy(reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(d.reviewDecisions + entries)) }
+        update { d -> d.copy(reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(d.reviewDecisions + entries.mapValues { (k, c) -> com.xlollx.songport.sync.SongParts.after(d.reviewDecisions[k], c) })) }
     }
 
     /** The user settled this match in the review (kept it, or chose another): it is theirs. */
     fun hasDecision(srcProvider: String, srcTrackId: String, dstProvider: String): Boolean =
         data.reviewDecisions.containsKey(cacheKey(srcProvider, srcTrackId, dstProvider))
 
-    /** The source tracks (of [srcProvider]) whose match on [dstProvider] is [dstTrackId]. */
+    /** The source tracks (of [srcProvider]) whose match on [dstProvider] is [dstTrackId], or has it among its tracks. */
     fun sourcesMatchedTo(srcProvider: String, dstProvider: String, dstTrackId: String): List<String> {
         val prefix = family(srcProvider) + ":"
         val suffix = ">" + family(dstProvider)
-        return data.matchCache.entries
+        val d = data
+        val several = com.xlollx.songport.sync.SongParts.between(d, srcProvider, dstProvider).filterValues { l -> l.any { it.id == dstTrackId } }.keys
+        return (d.matchCache.entries
             .filter { (k, v) -> v == dstTrackId && k.startsWith(prefix) && k.endsWith(suffix) }
-            .map { it.key.substring(prefix.length, it.key.length - suffix.length) }
+            .map { it.key.substring(prefix.length, it.key.length - suffix.length) } + several).distinct()
+    }
+
+    /** The tracks that [srcTrackId] is on [dstProvider], in order, where it is several ([com.xlollx.songport.sync.SongParts]). */
+    fun partsOf(srcProvider: String, srcTrackId: String, dstProvider: String): List<com.xlollx.songport.sync.SongPart> =
+        com.xlollx.songport.sync.SongParts.of(data, cacheKey(srcProvider, srcTrackId, dstProvider))
+
+    /** The songs under these keys are still the tracks the person chose, which their server now has under these ids and names. */
+    fun offerParts(found: Map<String, com.xlollx.songport.sync.PartsOffer?>) {
+        if (found.all { (k, o) -> data.partsOffers[k].let { was -> was?.refused == true || was?.copy(at = 0) == o?.copy(at = 0) } }) return
+        update { d -> d.copy(partsOffers = com.xlollx.songport.sync.PartsOffers.with(d.partsOffers, found)) }
+    }
+
+    /** The offer [key] is settled: taken, or ([refused]) not to be made again. */
+    fun settleOffer(key: String, refused: Boolean) = update { d ->
+        val o = d.partsOffers[key] ?: return@update d
+        d.copy(partsOffers = if (refused) d.partsOffers + (key to o.copy(refused = true)) else d.partsOffers - key)
+    }
+
+    fun renewParts(tracks: Map<String, List<com.xlollx.songport.sync.SongPart>>) {
+        if (tracks.isEmpty()) return
+        update { d ->
+            val now = tracks.filter { (k, l) -> d.reviewDecisions[k]?.tracks?.size == l.size }
+            val first = now.mapValues { it.value.first().id }
+            d.copy(
+                reviewDecisions = d.reviewDecisions + now.mapValues { (k, l) -> d.reviewDecisions.getValue(k).copy(track = l.first().id, tracks = l) },
+                matchCache = d.matchCache - first.filterValues { it.isBlank() }.keys + first.filterValues { it.isNotBlank() },
+                autoMatches = d.autoMatches - first.keys, missCache = d.missCache - first.keys,
+            )
+        }
     }
 
     /**
@@ -979,7 +1038,9 @@ open class FileStore(val dir: File) {
      */
     fun putMatches(entries: Map<String, String>, auto: Boolean = false, now: Long = System.currentTimeMillis()) {
         if (entries.isEmpty()) return
+        val given = entries
         update { d ->
+            val entries = com.xlollx.songport.sync.SongParts.firsts(d, given)
             val merged = d.matchCache + entries
             val (cache, used) = leastUsedOut(merged, markedUsed(d.matchUsed, entries.keys, day(now)))
             var autos = if (auto) d.autoMatches + entries.filter { (k, v) -> d.matchCache[k] != v }.mapValues { (_, v) -> "${Matcher.REVISION}|$v" }
@@ -1058,13 +1119,13 @@ open class FileStore(val dir: File) {
         val sides = setOf(family(srcProvider), family(dstProvider))
         update { d ->
             val gone = pairs.flatMap { (s, t) -> listOf(cacheKey(srcProvider, s, dstProvider) to t, cacheKey(dstProvider, t, srcProvider) to s) }
-                .filter { (k, id) -> d.matchCache[k] == id || d.reviewDecisions[k]?.track == id }.mapTo(HashSet()) { it.first }
+                .filter { (k, id) -> d.matchCache[k] == id || d.reviewDecisions[k]?.let { c -> c.track == id || c.tracks.any { it.id == id } } == true }.mapTo(HashSet()) { it.first }
             fun one(a: String, b: String) = pairs.any { (s, t) -> (a == s && b == t) || (a == t && b == s) }
             d.copy(
                 twoSongs = bounded(d.twoSongs + pairs.map { (s, t) -> twoKey(srcProvider, s, dstProvider, t) to now }),
                 matchCache = d.matchCache - gone, autoMatches = d.autoMatches - gone, matchUsed = d.matchUsed - gone, reviewDecisions = d.reviewDecisions - gone,
                 pairStates = d.pairStates.mapValues { (_, st) ->
-                    if (setOf(family(st.a.substringBefore('|')), family(st.b.substringBefore('|'))) != sides) st else st.copy(links = st.links.filterNot { (a, b) -> one(a, b) })
+                    if (setOf(family(st.a.substringBefore('|')), family(st.b.substringBefore('|'))) != sides) st else st.only { a, b -> !one(a, b) }
                 },
                 reports = d.reports.map { r -> if (r.reviewTracks.none { one(it.source.id, it.chosen.id) }) r else r.copy(reviewTracks = r.reviewTracks.filterNot { one(it.source.id, it.chosen.id) }) },
             )
@@ -1179,11 +1240,15 @@ open class FileStore(val dir: File) {
         var gone = 0
         update { d ->
             val keys = d.matchCache.filter { (k, v) -> to(k) && (lostIds == null || v in lostIds) }.keys
-            val decisions = d.reviewDecisions.filter { (k, v) -> to(k) && v.kind != com.xlollx.songport.sync.DecisionKind.IGNORE && (lostIds == null || k in keys || v.track in lostIds) }.keys
+            val chosen = d.reviewDecisions.filter { (k, v) -> to(k) && v.kind != com.xlollx.songport.sync.DecisionKind.IGNORE }
+            // A song that is several tracks stays so, without the ids that went: the next run looks for those tracks by their own names.
+            val several = chosen.filter { (_, v) -> v.tracks.size > 1 && (lostIds == null || v.tracks.any { it.id in lostIds }) }
+                .mapValues { (_, v) -> com.xlollx.songport.sync.SongParts.without(v, lostIds) }
+            val decisions = chosen.filter { (k, v) -> v.tracks.size < 2 && (lostIds == null || k in keys || v.track in lostIds) }.keys
             gone = keys.size
-            if (keys.isEmpty() && decisions.isEmpty() && (lostIds != null || d.missCache.keys.none(::to))) return@update d
+            if (keys.isEmpty() && decisions.isEmpty() && several.isEmpty() && (lostIds != null || d.missCache.keys.none(::to))) return@update d
             d.copy(
-                matchCache = d.matchCache - keys, autoMatches = d.autoMatches - keys, matchUsed = d.matchUsed - keys, reviewDecisions = d.reviewDecisions - decisions,
+                matchCache = d.matchCache - keys, autoMatches = d.autoMatches - keys, matchUsed = d.matchUsed - keys, reviewDecisions = d.reviewDecisions - decisions + several,
                 missCache = if (lostIds == null) d.missCache.filterKeys { !to(it) } else d.missCache,
                 idChecks = if (lostIds == null) d.idChecks.filterKeys { family(it) != service } else d.idChecks,
             )

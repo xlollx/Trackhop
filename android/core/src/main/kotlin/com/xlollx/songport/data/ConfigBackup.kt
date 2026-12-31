@@ -60,6 +60,8 @@ object ConfigBackup {
         val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
         /** As [StoreData.twoSongs]; left out when none (and unknown to 2.5.0 and older). */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val twoSongs: Map<String, Long> = emptyMap(),
+        /** Of [StoreData.partsOffers] those with a "Not this"; the others are found again. Left out when none. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val partsOffers: Map<String, com.xlollx.songport.sync.PartsOffer> = emptyMap(),
         val settings: Settings = Settings(),
         /** File playlists: name (without .csv) -> the CSV's text. */
         val files: Map<String, String> = emptyMap(),
@@ -110,6 +112,8 @@ object ConfigBackup {
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFiles: Map<String, Set<String>> = emptyMap(),
         /** As [StoreData.ownFilesRemovals]: what the syncs that [jobs] says only add remove as well, for 2.6.0 and later. Left out when there are none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFilesRemovals: Map<String, com.xlollx.songport.sync.OwnFiles.Removes> = emptyMap(),
+        /** The songs that did not play and were kept or taken out, to be looked for again ([com.xlollx.songport.sync.PlaysAgain]). Left out when there are none. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val playsAgain: List<com.xlollx.songport.sync.PlaysAgain.Song> = emptyList(),
         /** The versions "Unplayable tracks" put in the place of songs that do not play ([com.xlollx.songport.sync.PutIn]), song ids only. Left out when there are none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val putIn: Map<String, String> = emptyMap(),
     )
@@ -253,7 +257,7 @@ object ConfigBackup {
         return Snapshot(
             writtenBy = writtenBy, writtenAt = now, groups = own, jobs = jobs, ownFilesRemovals = removals,
             reports = if (history) d.reports else emptyList(),
-            matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions, twoSongs = d.twoSongs,
+            matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions, twoSongs = d.twoSongs, partsOffers = d.partsOffers.filterValues { it.refused },
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(), playCounts = com.xlollx.songport.sync.PlayHistory.forBackup(env),
             putIn = com.xlollx.songport.sync.PutIn.forBackup(env),
@@ -266,6 +270,7 @@ object ConfigBackup {
             added = com.xlollx.songport.sync.UsageStats.added(d), language = language,
             pages = env.keyValues("ui").let { ui -> PAGES.mapNotNull { k -> ui[k]?.takeIf { it.isNotEmpty() }?.let { k to it } }.toMap() },
             serverLeft = env.keyValues("api").let { api -> listOf("webhook", "token").filter { !api[it].isNullOrEmpty() } },
+            playsAgain = com.xlollx.songport.sync.PlaysAgain.forBackup(env),
         )
     }
 
@@ -385,11 +390,12 @@ object ConfigBackup {
                 autoMatches = d.autoMatches - matches.keys + s.autoMatches.filterKeys { it in matches },
                 ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
                 reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(choices),
+                partsOffers = com.xlollx.songport.sync.PartsOffers.with(d.partsOffers, s.partsOffers.filterValues { it.refused }),
                 // Together with those known here: what is held for a file is never removed for it.
                 ownFiles = d.ownFiles + s.ownFiles.filterKeys { it in ids }.mapValues { (id, held) -> held + d.ownFiles[id].orEmpty() },
                 settings = merged(d.settings, chosen(d.settings, Looks.migrated(s.settings), s.writtenBy)),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
-            ).let { FileStore.settled(it, s.twoSongs) }
+            ).let { com.xlollx.songport.sync.SongParts.healed(FileStore.settled(it, s.twoSongs)) }
         }
         if (s.pages.isNotEmpty()) env.keyValues("ui").let { ui -> s.pages.forEach { (k, v) -> if (k in PAGES) ui[k] = v } }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)
@@ -401,6 +407,7 @@ object ConfigBackup {
         env.store.update { d -> d.copy(pluginWaits = d.jobs.mapTo(HashSet()) { it.id }.let { ids -> (d.pluginWaits - s.jobs.map { it.id }.toSet() + waiting).filterTo(LinkedHashSet()) { it in ids } }) }
         if (waiting.isNotEmpty()) env.log("config", "${waiting.size} of the syncs brought in wait for a plugin that is not here")
         com.xlollx.songport.sync.PlayHistory.restore(env, s.playCounts)
+        com.xlollx.songport.sync.PlaysAgain.restore(env, s.playsAgain)
         com.xlollx.songport.sync.PutIn.restore(env, s.putIn)
         // What the file leaves out of Hopback goes from those made here too.
         if (s.settings.hopbackLeftOut.isNotEmpty()) com.xlollx.songport.sync.HopbackMonth.redo(env)
@@ -501,6 +508,9 @@ object ConfigBackup {
         musicChats = incoming.musicChats + current.musicChats.filter { c -> incoming.musicChats.none { it.channel == c.channel } },
         // The watched playlists of both; past the most there can be, this device's are the ones left out.
         watched = (incoming.watched + current.watched).distinctBy { it.ref }.take(com.xlollx.songport.sync.WatchedPlaylists.MAX),
+        // The folders kept in sync of both: one folder to one service once, this device's list of what it has done kept.
+        keptFolders = (current.keptFolders + incoming.keptFolders).groupBy { it.key }.values.map { l -> l[0].copy(known = l.flatMap { it.known }.distinct()) }.take(com.xlollx.songport.sync.FolderSyncs.MAX),
+        fileFolders = current.fileFolders + incoming.fileFolders,
         deviceId = current.deviceId,
     )
 
