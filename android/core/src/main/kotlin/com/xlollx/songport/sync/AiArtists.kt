@@ -50,6 +50,12 @@ object AiArtists {
             byName = names.filterValues { it.size == 1 }.mapValues { it.value[0] }
         }
 
+        /** The entry with this Spotify artist id. */
+        internal fun byId(id: String): Item? = byId[id]
+
+        /** The one entry with this normalised name ([key]); null for a short name, or one several entries have. */
+        internal fun byKey(key: String): Item? = byName[key]
+
         /** The list's entry [t] is by (a guest too), unless the user said it is not AI; null if none. */
         fun find(t: Track, notAi: Set<String>): Item? {
             val item = if (t.artistIds.isNotEmpty()) t.artistIds.firstNotNullOfOrNull { byId[it] }
@@ -67,24 +73,30 @@ object AiArtists {
         private set
     @Volatile private var cacheLoaded = false
 
+    /** Another list in use from now on: for the tests and their pictures, whose artists are invented. */
+    fun use(list: Listing) { cacheLoaded = true; current = list }
+
     /** The key a "Not AI" exception is kept under for [name]. */
     fun key(name: String): String = Blocklist.artistKey(name)
 
     /** True when the switch is on and the list was last downloaded a week or more ago. */
-    fun due(s: Settings, now: Long): Boolean = s.skipAiArtists && now - s.aiListAt >= REFRESH_MS
+    fun due(s: Settings, now: Long): Boolean = s.skipAiArtists && old(s, now)
+
+    private fun old(s: Settings, now: Long) = now - s.aiListAt >= REFRESH_MS
 
     /**
      * With the switch on: uses the copy downloaded earlier (once per start) and, at most once a
-     * week, downloads a newer one. Off, it does nothing. A failed download keeps what is in use.
+     * week, downloads a newer one. Off, it does nothing, unless it is [asked] for (the tool "AI-made
+     * songs"). A failed download keeps what is in use.
      */
-    suspend fun ensure(store: FileStore, now: Long = System.currentTimeMillis()) {
-        if (!store.data.settings.skipAiArtists) return
+    suspend fun ensure(store: FileStore, now: Long = System.currentTimeMillis(), asked: Boolean = false) {
+        if (!asked && !store.data.settings.skipAiArtists) return
         val cache = File(store.dir, CACHE)
         if (!cacheLoaded) {
             cacheLoaded = true
             runCatching { if (cache.exists()) parse(cache.readText())?.takeIf { it.updated >= current.updated && it.size > 0 }?.let { current = it } }
         }
-        if (!due(store.data.settings, now)) return
+        if (!old(store.data.settings, now)) return
         val r = runCatching { Http.send("GET", URL) }.getOrNull()?.takeIf { it.ok } ?: return
         val l = parse(r.body)?.takeIf { it.size >= MIN_LIST } ?: return
         runCatching { AtomicFiles.write(cache, r.body) }

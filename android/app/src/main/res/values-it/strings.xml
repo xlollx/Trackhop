@@ -5834,4 +5834,68 @@
     <string name="fwatch_looked">Aggiunte: %1$d · Aggiornate: %2$d · Da guardare: %3$d</string>
     <string name="fwatch_phone">Guardata prima di ogni sync programmata e quando apri questa pagina.</string>
     <string name="whats_new_26_more_watch">Si può seguire una cartella di file di playlist: un file che cambia aggiorna da solo la sua playlist File.</string>
+    <string name="ai_songs_title">Brani fatti con l\'AI</string>
+    <string name="ai_songs_row">Quanti dei tuoi brani sono di artisti elencati come AI.</string>
+    <string name="ai_songs_note">Trackhop cerca gli artisti presenti in un elenco pubblico della comunità: non giudica un brano dal suono. Quindi il numero è un minimo, e l\'elenco può sbagliare.</string>
+    <string name="ai_songs_list">Vedi l\'elenco</string>
+    <string name="ai_songs_all">Tutte le mie playlist e i brani preferiti</string>
+    <string name="ai_songs_reading">Leggo “%1$s”. Playlist lette: %2$d di %3$d</string>
+    <string name="ai_songs_share">Almeno %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d di %2$d brano</item>
+        <item quantity="other">%1$d di %2$d brani</item>
+    </plurals>
+    <string name="ai_songs_half">Fermato. Playlist lette finora: %1$d di %2$d</string>
+    <string name="ai_songs_none">Nessun brano trovato di un artista nell\'elenco.</string>
+    <string name="ai_songs_why_id">Artista nell\'elenco della comunità</string>
+    <string name="ai_songs_why_name">Artista nell\'elenco della comunità, riconosciuto dal nome</string>
+    <string name="ai_songs_same_title">Stesso nome di un artista in elenco</string>
+    <string name="ai_songs_same_note">Spesso è qualcun altro: non contati.</string>
+    <string name="ai_songs_guest_title">Con un artista in elenco come ospite</string>
+    <string name="ai_songs_guest_note">L\'artista principale non è nell\'elenco: non contati.</string>
+    <string name="ai_songs_why_guest">Con %1$s, nell\'elenco della comunità</string>
+    <string name="ai_songs_move">Sposta in una playlist</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">Rimuovere %1$d brano?</item>
+        <item quantity="other">Rimuovere %1$d brani?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">Sposta %1$d brano in</item>
+        <item quantity="other">Sposta %1$d brani in</item>
+    </plurals>
+    <string name="ai_songs_where">Da queste playlist su %1$s: %2$s</string>
+    <string name="ai_songs_undo_note">Puoi annullare da questa pagina.</string>
+    <string name="ai_songs_block_too">Blocca anche questi artisti, così le sync non aggiungono di nuovo i loro brani</string>
+    <string name="ai_songs_block">Blocca nelle sync</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d artista bloccato nelle sync</item>
+        <item quantity="other">%1$d artisti bloccati nelle sync</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">%1$d brano rimosso</item>
+        <item quantity="other">%1$d brani rimossi</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d brano spostato in “%2$s”</item>
+        <item quantity="other">%1$d brani spostati in “%2$s”</item>
+    </plurals>
+    <string name="ai_songs_left">Non fatti: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Annulla l\'ultima modifica: %1$d brano</item>
+        <item quantity="other">Annulla l\'ultima modifica: %1$d brani</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">%1$d brano rimesso al suo posto</item>
+        <item quantity="other">%1$d brani rimessi al loro posto</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Non è AI</string>
+    <string name="ai_songs_report">Segnala un artista che manca</string>
+    <string name="ai_songs_report_note">Si apre il modulo pubblico dell\'elenco della comunità su GitHub, con il nome già scritto. Non viene inviato nulla finché non lo invii lì.</string>
+    <string name="ai_songs_report_name">Nome dell\'artista</string>
+    <string name="ai_songs_start_again">Ricomincia</string>
+    <string name="ai_songs_working">Modifico le playlist…</string>
+    <string name="ai_songs_no_playlist">Quella playlist non c\'è più.</string>
+    <string name="ai_songs_look_again">Prima controlla le playlist.</string>
+    <string name="ai_songs_not_moved">Nessun brano è entrato nell\'altra playlist, quindi non ne è stato rimosso nessuno.</string>
+    <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
 </resources>

@@ -318,6 +318,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .pin>.secondary:not(.save){order:-1;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ring)}
 §§ .pin>.save{background:var(--btn-tex);color:var(--accent-ink);box-shadow:var(--btn-sh)}
 §§.typing .pin{position:static}
+@supports selector(:has(*)){§§ .ticking:has(li input:checked)>.actions{position:sticky;z-index:20;bottom:0;margin:0 -16px;padding:10px 16px calc(92px + env(safe-area-inset-bottom));background:var(--bg)}}
 §§ .bar .pin{position:static;padding-bottom:10px}
 §§ .link-note{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content}
 §§ .dash{grid-template-columns:minmax(0,1fr)}
@@ -449,6 +450,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .tabs a{flex:0 0 auto;flex-direction:column;height:48px;margin:0 6px;border-radius:16px}
 §§ .tabs a.on{min-width:0}§§ .tabs a>span,§§ .tabs a.on>span{max-width:100%;font-size:11px;line-height:14px}§§ .tabs a>span.long{font-size:8px}
 §§ .fab{left:calc(12px + env(safe-area-inset-left));top:8px;z-index:31;gap:0;width:56px;padding:0 16px;font-size:0;border-radius:16px}
+§§ .ticking>.actions{padding-bottom:10px!important}
 §§ body.in.bar{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 §§ .link-note{bottom:16px}
 §§.typing .tabs{visibility:visible}
