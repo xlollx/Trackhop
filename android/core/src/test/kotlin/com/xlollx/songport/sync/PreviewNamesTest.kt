@@ -40,7 +40,7 @@ class PreviewNamesTest {
 
     @After fun tearDown() { Providers.testDoubles = emptyList() }
 
-    private fun job(target: String? = "t", ignored: Set<String> = emptySet()) =
+    private fun job(target: String? = "t", ignored: List<String> = emptyList()) =
         SyncJob("j", "Evening", PlaylistRef("msrc", "p", "p"), PlaylistRef("mdst", target, "t"), ignoredSourceIds = ignored).also { env.store.upsertJob(it) }
     private suspend fun preview(j: SyncJob) = engine.plan(env.store.job(j.id)!!, createTarget = false, interactive = true)
 
@@ -74,7 +74,7 @@ class PreviewNamesTest {
     }
 
     @Test fun theIgnoredSongsAreNamedAndLetInAgain() = runBlocking {
-        val j = job(ignored = setOf("s3"))
+        val j = job(ignored = listOf("s3"))
         val p = preview(j)
         assertEquals(1, p.ignored)
         assertEquals(listOf("Quiet Engines"), p.keptOut.map { it.track.title })
