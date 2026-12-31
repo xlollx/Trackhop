@@ -5948,7 +5948,7 @@
     <string name="watch_count">Masz na oku %1$d z %2$d</string>
     <string name="watch_add">Miej na oku kolejną playlistę</string>
     <string name="watch_add_desc">Twoją, znajomego albo z linku</string>
-    <string name="watch_link">Link do playlisty</string>
+    <string name="watch_link">Link do playlisty lub profilu</string>
     <string name="watch_look">Sprawdź teraz</string>
     <string name="watch_nothing">Nic się nie zmieniło.</string>
     <string name="watch_last">Ostatnie sprawdzenie: %1$s</string>
@@ -6558,15 +6558,15 @@
     <string name="review_parts_head">Ścieżki tego utworu, po kolei</string>
     <string name="review_parts_next">Zaznacz też następną: od dwóch liczą się jako jeden utwór.</string>
     <string name="folder_all">Wszystkie foldery</string>
-    <string name="folder_full">Synchronizujesz już %1$d folderów, więcej się nie da. Najpierw zrezygnuj z jednego.</string>
-    <string name="folder_kept_title">Synchronizowane foldery</string>
-    <string name="folder_kept_desc">Raz dziennie każdy folder jest sprawdzany. Playlista dodana do niego lub do folderu w środku też dostaje swoją synchronizację. Gdy któraś opuści folder, nic nie jest usuwane.</string>
-    <string name="folder_kind_new">Nowe playlisty w twoich folderach</string>
+    <string name="folder_full">Synchronizujesz już %1$d takich pozycji, więcej się nie da. Najpierw zrezygnuj z jednej.</string>
+    <string name="folder_kept_title">Zawsze zsynchronizowane, także nowe playlisty</string>
+    <string name="folder_kept_desc">Raz dziennie wszystko tutaj jest sprawdzane. Nowa playlista też dostaje swoją synchronizację. Gdy któraś zniknie, nic nie jest usuwane.</string>
+    <string name="folder_kind_new">Nowe playlisty, już synchronizowane</string>
     <string name="folder_kind_wait">Nowe playlisty, które na ciebie czekają</string>
     <string name="folder_stop">Przestań synchronizować folder</string>
     <string name="folder_stopped">„%1$s” nie jest już synchronizowany. Utworzone synchronizacje zostają.</string>
-    <string name="folder_unread">%1$s dał niepełną odpowiedź o tym folderze. Nic nie zostało zmienione: następne sprawdzenie jutro.</string>
-    <string name="folder_wait_desc">Do tego folderu trafiło naraz wiele playlist, więc żadna nie została uruchomiona. Czy każda ma dostać swoją synchronizację, do nowej playlisty?</string>
+    <string name="folder_unread">%1$s dał niepełną odpowiedź. Nic nie zostało zmienione: następne sprawdzenie jutro.</string>
+    <string name="folder_wait_desc">Pojawiło się naraz wiele playlist, więc żadna nie została uruchomiona. Czy każda ma dostać swoją synchronizację, do nowej playlisty?</string>
     <string name="folder_wait_yes">Synchronizuj je</string>
     <string name="folder_wait_no">Zostaw je</string>
     <string name="transfer_folder_tick">Wszystkie playlisty z „%1$s”, także z folderów w środku</string>
@@ -6624,4 +6624,12 @@
     <string name="ai_songs_why_same">Ta sama nazwa co artysta z listy, może to ktoś inny</string>
     <string name="ai_songs_sync_removes">Ta synchronizacja usunęłaby je także w %1$s: %2$s</string>
     <string name="ai_songs_sync_back">Ta synchronizacja dodałaby je z powrotem: %1$s</string>
+    <string name="profile_title">Obserwuj profil</string>
+    <string name="profile_lists">Playlisty, które %1$s ma na swoim profilu i pokazuje wszystkim. Każda zaznaczona jest kopiowana do nowej playlisty.</string>
+    <string name="profile_keep">Obserwuj ten profil</string>
+    <string name="profile_keep_desc">Playlista dodana później też zostanie skopiowana. Gdy któraś zniknie z profilu, nic nie jest usuwane.</string>
+    <string name="profile_spotify">Spotify nie mówi Trackhopowi, jakie playlisty ma cudzy profil. Miej je na oku pojedynczo, z ich własnych linków.</string>
+    <string name="profile_empty">„%1$s” nie pokazuje innym żadnych playlist albo nie ma takiego profilu.</string>
+    <string name="schedule_needed">%1$s, potrzebne, by śledzić nowości</string>
+    <string name="notices_unseen">Nowość</string>
 </resources>

@@ -18,6 +18,7 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PublicProfile
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -170,10 +171,20 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
         return out
     }
 
-    override suspend fun playlists(ctx: Env): List<Playlist> {
-        val uid = me(ctx)
+    override suspend fun playlists(ctx: Env): List<Playlist> = listed(ctx, me(ctx)).also { ConnectorLog.listed(ctx, this, "playlists", it.size) }
+
+    override fun readsProfiles(ctx: Env): Boolean = isConnected(ctx)
+
+    /** By the name in the profile's address (GET /users/handle/{handle}), then the playlists of that user (GET /users/{id}/playlists). */
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile {
+        val u = api(ctx, "GET", url("/users/handle/${Http.enc(id)}"))["data"]
+        val uid = u["id"].str ?: throw ProviderException(ctx.text("profile_empty", id))
+        return PublicProfile(u["handle"].str ?: id, u["name"].str?.takeIf { it.isNotBlank() } ?: id, listed(ctx, uid).filter { it.isPublic != false })
+    }
+
+    private suspend fun listed(ctx: Env, uid: String): List<Playlist> {
         val rows = paged(ctx, "/users/$uid/playlists")
-        val out = rows.filter { it["is_album"].bool != true }.mapNotNull { p ->
+        return rows.filter { it["is_album"].bool != true }.mapNotNull { p ->
             Playlist(
                 id = p["id"].str ?: return@mapNotNull null,
                 name = p["playlist_name"].str ?: "",
@@ -183,8 +194,6 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
                 isPublic = p["is_private"].bool?.not(),
             )
         }
-        ConnectorLog.listed(ctx, this, "playlists", out.size)
-        return out
     }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {

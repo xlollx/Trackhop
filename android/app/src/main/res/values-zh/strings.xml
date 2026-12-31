@@ -5423,7 +5423,7 @@
     <string name="watch_count">已关注 %1$d / %2$d</string>
     <string name="watch_add">关注另一个歌单</string>
     <string name="watch_add_desc">你的、朋友的，或来自链接</string>
-    <string name="watch_link">歌单链接</string>
+    <string name="watch_link">歌单或个人主页链接</string>
     <string name="watch_look">立即查看</string>
     <string name="watch_nothing">没有变化。</string>
     <string name="watch_last">上次查看：%1$s</string>
@@ -5947,15 +5947,15 @@
     <string name="review_parts_head">这首歌的各条音轨（按顺序）</string>
     <string name="review_parts_next">请再勾选下一条：两条起即可当作一首歌。</string>
     <string name="folder_all">所有文件夹</string>
-    <string name="folder_full">你已让 %1$d 个文件夹保持同步，已达上限。请先取消一个。</string>
-    <string name="folder_kept_title">保持同步的文件夹</string>
-    <string name="folder_kept_desc">每天查看一次各文件夹。你添加到其中或其子文件夹的歌单也会有自己的同步任务。歌单离开文件夹时，不会删除任何内容。</string>
-    <string name="folder_kind_new">文件夹中的新歌单</string>
+    <string name="folder_full">你已让 %1$d 项保持同步，已达上限。请先取消一项。</string>
+    <string name="folder_kept_title">保持同步，包括新歌单</string>
+    <string name="folder_kept_desc">每天各查看一次。新出现的歌单也会有自己的同步任务。歌单消失时，不会删除任何内容。</string>
+    <string name="folder_kind_new">已开始同步的新歌单</string>
     <string name="folder_kind_wait">等待你确认的新歌单</string>
     <string name="folder_stop">不再保持同步</string>
     <string name="folder_stopped">“%1$s”不再保持同步。已创建的同步任务会保留。</string>
-    <string name="folder_unread">%1$s 对此文件夹的回应不完整。未做任何更改，明天会再次查看。</string>
-    <string name="folder_wait_desc">一次有很多歌单加入此文件夹，因此都没有开始。要为每个歌单创建同步任务，同步到新歌单吗？</string>
+    <string name="folder_unread">%1$s 的回应不完整。未做任何更改，明天会再次查看。</string>
+    <string name="folder_wait_desc">一次出现了很多歌单，因此都没有开始。要为每个歌单创建同步任务，同步到新歌单吗？</string>
     <string name="folder_wait_yes">同步它们</string>
     <string name="folder_wait_no">保持原样</string>
     <string name="transfer_folder_tick">“%1$s”中的所有歌单，包括子文件夹</string>
@@ -6001,4 +6001,12 @@
     <string name="ai_songs_why_same">与名单中的艺术家同名，可能是另一个人</string>
     <string name="ai_songs_sync_removes">此同步也会在 %1$s 上移除它们：%2$s</string>
     <string name="ai_songs_sync_back">此同步会把它们放回去：%1$s</string>
+    <string name="profile_title">关注个人主页</string>
+    <string name="profile_lists">%1$s 创建并公开的歌单。你勾选的每个歌单都会复制到各自的新歌单。</string>
+    <string name="profile_keep">关注此主页</string>
+    <string name="profile_keep_desc">以后新增的歌单也会复制。歌单从主页消失时，不会删除任何内容。</string>
+    <string name="profile_spotify">Spotify 不会告诉 Trackhop 他人主页上有哪些歌单。请用各歌单自己的链接逐个关注。</string>
+    <string name="profile_empty">“%1$s”没有向他人公开歌单，或者没有这个主页。</string>
+    <string name="schedule_needed">%1$s（跟进新增内容所需）</string>
+    <string name="notices_unseen">新</string>
 </resources>

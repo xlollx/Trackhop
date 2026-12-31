@@ -77,6 +77,9 @@ abstract class SoundCloudAccountProvider(override val slot: String = "") : Music
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
         if (isPage(playlistId) && readsLinksItself) SoundCloudProvider.tracks(ctx, playlistId) else accountTracks(ctx, playlistId)
 
+    override fun readsProfiles(ctx: Env): Boolean = readsLinksItself
+    override suspend fun publicProfile(ctx: Env, id: String) = SoundCloudProvider.publicProfile(ctx, id)
+
     override fun webSearchUrl(ctx: Env, query: String): String = "${SoundCloudPublic.SITE}/search/sounds?q=${Http.enc(query)}"
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
