@@ -39,7 +39,7 @@ on:
         type: boolean
         default: false
       only:
-        description: With whole, "ways" for the sign-ins alone, with a look at the first page of the real sites too
+        description: With whole, one part alone - "app", "tour" (the newer pages) or "ways" (the sign-ins, and the first page of the real sites too)
         type: string
         default: ""
       release:
@@ -139,7 +139,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.only == 'ways' && '["real"]' || '["app", "ways"]') }}
+        part: ${{ fromJSON(inputs.only == 'ways' && '["real"]' || inputs.only == 'app' && '["app"]' || inputs.only == 'tour' && '["tour"]' || '["app", "ways"]') }}
     runs-on: macos-26
     timeout-minutes: 90
     steps:

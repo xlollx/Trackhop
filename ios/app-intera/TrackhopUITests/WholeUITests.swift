@@ -287,7 +287,7 @@ final class WholeUITests: XCTestCase {
         func page(_ path: String, _ name: String, down: Int = 1) {
             app.terminate()
             let there = try? PropertyListSerialization.data(fromPropertyList: ["page": path, "base": "another"], format: .xml, options: 0)
-            try? there?.write(to: URL(fileURLWithPath: data).deletingLastPathComponent().appendingPathComponent("last-page"))
+            do { try there?.write(to: support(data).appendingPathComponent("last-page")) } catch { XCTFail("the page to open was not written: \(error)") }
             open(language: "en"); sleep(2)
             shot("60-" + name)
             for n in 0..<down { app.swipeUp(); sleep(1); shot("60-\(name)-\(n + 2)") }
@@ -359,6 +359,15 @@ final class WholeUITests: XCTestCase {
         page("/syncs/small/edit", "edit", down: 0)
         let field = web.textFields.firstMatch
         if field.waitForExistence(timeout: 5) { tap(field, "a field"); sleep(2); shot("61-keyboard"); XCTAssert(field.isHittable, "the field is under the keyboard") } else { print("TOUR no field to write in") }
+    }
+    /// The app's Application Support as it is now: [data] was its folder before Xcode put the app on the phone again, at another address.
+    private func support(_ data: String) -> URL {
+        let old = URL(fileURLWithPath: data).deletingLastPathComponent(), apps = old.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        for one in (try? FileManager.default.contentsOfDirectory(at: apps, includingPropertiesForKeys: nil)) ?? [] {
+            let said = NSDictionary(contentsOf: one.appendingPathComponent(".com.apple.mobile_container_manager.metadata.plist"))
+            if said?["MCMMetadataIdentifier"] as? String == "com.xlollx.trackhop.whole" { return one.appendingPathComponent("Library/Application Support") }
+        }
+        return old
     }
     /// [file], from Trackhop's place in Files, for the page's first field that wants one.
     private func choose(_ file: String) {
@@ -473,6 +482,7 @@ final class WholeUITests: XCTestCase {
     private func press(_ name: String) { tap(web.buttons[name].firstMatch, name) }
     private func tap(_ e: XCUIElement, _ name: String) {
         XCTAssert(e.waitForExistence(timeout: 20), "no \(name) on the page")
+        guard e.exists else { return } // The tour goes on with its next page.
         for _ in 0..<8 where !e.isHittable { app.swipeUp() }
         // Said to be in reach also under the bar that floats at the foot of the page: a tap there is the bar's.
         for _ in 0..<4 where e.frame.midY > app.frame.maxY - 130 && web.links["Settings"].firstMatch.exists && e.frame.height < 60 { app.swipeUp() }
