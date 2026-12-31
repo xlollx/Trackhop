@@ -218,6 +218,64 @@ class LinkUpdatesTest {
         assertEquals("where the last copy went", "deezer", LinkUpdates.service(env, listOf("deezer", "spotify")))
     }
 
+    /** Copied by hand, scanned, opened: no button says that a link was taken. */
+    @Test fun aLinkTakenWithoutTheButtonsIsFollowedByANewNumber() {
+        fun shown(vararg n: Int) = LinkUpdates.prepare(from, sent(), songs(*n))!!
+        run(keep(shown(0, 1).texts().single()))
+        val next = shown(0, 1, 2)
+        assertEquals(2, next.number)
+        assertEquals(listOf(titles[2]), (LinkUpdates.read(to, next.texts().single()) as LinkUpdates.Got.Update).add.map { it.title })
+        assertEquals("the same list drawn again is the same message", 2, shown(0, 1, 2).number)
+        update(next.texts().single())
+        assertEquals("as it was at first: still a list to update to", 3, shown(0, 1).number)
+        assertEquals(listOf(titles[2]), (LinkUpdates.read(to, shown(0, 1).texts().single()) as LinkUpdates.Got.Update).remove.map { it.title })
+    }
+
+    /** Its changes alone are told from the last message known to be sent, whatever was only shown since. */
+    @Test fun theChangesAloneFollowTheLastMessageSent() {
+        val many = (100..1099).map(::t)
+        LinkUpdates.keep(to, LinkUpdates.read(to, send(many)) as LinkUpdates.Got.New, PlaylistRef("mem", "Road trip", "Road trip"))
+        LinkUpdates.prepare(from, sent(), many + t(1))
+        val third = LinkUpdates.prepare(from, sent(), many + t(1) + t(2))!!
+        assertEquals(3, third.number)
+        assertEquals(1, UniversalLink.IN_TEXT.findAll(third.texts().joinToString("\n")).count())
+        val got = LinkUpdates.read(to, third.texts().single()) as LinkUpdates.Got.Update
+        assertEquals(listOf(titles[1], titles[2]), got.add.map { it.title })
+    }
+
+    /** Two answers open at once, the older one said yes to last. */
+    @Test fun anAnswerThatCameLateTakesNothingBack() {
+        run(keep(send(songs(0, 1))))
+        val second = LinkUpdates.read(to, send(songs(0, 1, 2))) as LinkUpdates.Got.Update
+        update(send(songs(0, 1, 2, 3)))
+        assertEquals(emptyList<Any>(), LinkUpdates.apply(to, second))
+        assertEquals(3, LinkUpdates.copies(to).single().number)
+        update(send(songs(0, 1, 2)))
+        assertEquals("the song of the third message can still leave", names(0, 1, 2), there)
+    }
+
+    /** A few characters can hold a book: nothing a link of ours never holds is unpacked. */
+    @Test fun aLinkHoldsNoMoreThanOursDo() {
+        fun link(text: String): String {
+            val d = java.util.zip.Deflater(9, true).apply { setInput(text.toByteArray()); finish() }
+            val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(4096)
+            while (!d.finished()) out.write(buf, 0, d.deflate(buf))
+            return UniversalLink.BASE + "#" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(out.toByteArray())
+        }
+        val bomb = link("1\tP\t900000\tMix" + "\na".repeat(900_000))
+        assertTrue("${bomb.length}", bomb.length < 6000)
+        assertNull(UniversalLink.parse(bomb))
+        assertNull(UniversalLink.parse(link("1\tP\t2001\tMix" + "\na".repeat(2001))))
+        assertEquals(300, UniversalLink.parse(link("1\tP\t300\tMix" + "\na\tb".repeat(300)))!!.items.size)
+        // Ours always open, also with the longest names there are.
+        val long = (1..700).map { Track(id = "$it", title = "la ".repeat(400) + it, artists = listOf("na ".repeat(200))) }
+        val parts = UniversalLink.buildParts("Mix", long)
+        assertEquals(700, parts.sumOf { UniversalLink.parse(it.url)!!.items.size })
+        // One text: as many links as a person sends.
+        val one = UniversalLink.build("Mix", songs(0)).url
+        assertEquals(60, SongsInText.ownLinks((1..100).joinToString("\n") { one }).second.size)
+    }
+
     @Test fun anOrdinaryLinkIsLeftToTheOthers() {
         assertNull(LinkUpdates.read(to, UniversalLink.build("Road trip", songs(0, 1)).url))
         assertNull(LinkUpdates.read(to, "no link at all"))

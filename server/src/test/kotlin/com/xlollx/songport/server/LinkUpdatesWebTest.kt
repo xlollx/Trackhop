@@ -46,6 +46,9 @@ class LinkUpdatesWebTest {
     private fun t(n: Int) = Track("s$n", titles[n], listOf("Paper Owls"), album = "Night Lanterns")
     private val lists = java.util.concurrent.ConcurrentHashMap<String, CopyOnWriteArrayList<Track>>()
 
+    /** How many songs the service counts and does not list. */
+    @Volatile private var short = 0
+
     /** An account with playlists, invented. */
     private inner class Fake : MusicProvider {
         override val serviceId = "deezer"
@@ -60,7 +63,7 @@ class LinkUpdatesWebTest {
         override fun startAuth(ctx: Env) {}
         override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
         override fun disconnect(ctx: Env) {}
-        override suspend fun playlists(ctx: Env) = lists.map { (id, l) -> Playlist(id, if (id == "10") "Mix" else id, l.size, ownedByMe = true) }
+        override suspend fun playlists(ctx: Env) = lists.map { (id, l) -> Playlist(id, if (id == "10") "Mix" else id, l.size + short, ownedByMe = true) }
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId, lists[playlistId]?.size ?: 0)
         override suspend fun tracks(ctx: Env, playlistId: String) = lists.getValue(playlistId).toList()
         override suspend fun search(ctx: Env, track: Track) = titles.indices.map(::t).filter { it.title == track.title }
@@ -155,5 +158,68 @@ class LinkUpdatesWebTest {
         // "Only its songs": the page of any text.
         assertFalse(post("/tools/songs", "text" to second, "step" to "look").body().contains("name=\"step\" value=\"update\""))
         assertNotNull(LinkUpdates.copies(env).single())
+    }
+
+    /** What the page's buttons send, as the page has it. */
+    private fun told(html: String): Array<Pair<String, String>> {
+        val script = html.replace("&#39;", "'").substringAfter("new URLSearchParams({").substringBefore("})")
+        return Regex("(\\w+):'([^']*)'").findAll(script).map { it.groupValues[1] to it.groupValues[2] }.toList().toTypedArray()
+    }
+
+    /** The playlist changed between the page and the click: what went out is what the page showed. */
+    @Test fun whatCountsAsSentIsWhatThePageShowed() {
+        fun n(i: Int) = Track("n$i", "Number $i of the long list", listOf("Paper Owls $i"))
+        lists["10"] = CopyOnWriteArrayList((1..600).map(::n))
+        post(page, "action" to "tell")
+        val card = get("$page?send=1")
+        lists.getValue("10").apply { removeIf { it.id == "n1" }; add(n(601)) }
+        assertEquals(200, post(page, *told(card)).statusCode())
+        lists.getValue("10").add(n(602))
+        val m = api("GET", updates).second
+        assertEquals("both that came and the one that went", 2 to 1, m.getValue("came").jsonArray.size to m.getValue("went").jsonArray.size)
+    }
+
+    /** Copied with the keyboard, or scanned: the next list has another number all the same. */
+    @Test fun anAddressCopiedByHandIsFollowedByANewNumber() {
+        post(page, "action" to "tell")
+        assertEquals(1, update(get("$page?send=1"))!!.number)
+        lists.getValue("10").add(t(2))
+        assertEquals(2, update(get("$page?send=1"))!!.number)
+    }
+
+    /** A service that lists less than it counts: a link of that would tell everybody that songs left. */
+    @Test fun aPlaylistNotGivenWholeMakesNoMessage() {
+        val before = com.xlollx.songport.sync.shrinkRereadMs
+        com.xlollx.songport.sync.shrinkRereadMs = 0
+        try {
+            post(page, "action" to "tell")
+            short = 40
+            val card = get("$page?send=1")
+            assertFalse("no link of it", card.contains(UniversalLink.BASE + "#"))
+            assertTrue(card.contains("href=\"$page?send=1#send\""))
+            assertEquals(502, api("GET", updates).first)
+            short = 0
+            assertEquals(1, update(get("$page?send=1"))!!.number)
+        } finally { com.xlollx.songport.sync.shrinkRereadMs = before }
+    }
+
+    /** The same songs in another order: that is asked too. */
+    @Test fun onlyTheOrderIsAskedToo() {
+        val from = ServerEnv(tmp.newFolder("other"), Strings.load(null), "http://127.0.0.1")
+        fun send(vararg n: Int): String = LinkUpdates.prepare(from, LinkUpdates.of(from, "x", "p") ?: LinkUpdates.start(from, "x", "p", "Mix"), n.map(::t))!!.also { LinkUpdates.commit(from, it) }.texts().single()
+        val first = send(0, 1)
+        Providers.configure(emptyMap(), connectors = listOf("deezer"))
+        post("/tools/songs", "text" to first, "step" to "keep", "to" to "deezer")
+        awaitSongs(0, 1)
+        // The person had it already: nothing to add.
+        com.xlollx.songport.providers.LocalFilesProvider.let { f -> val c = LinkUpdates.copies(env).single(); f.update(env, f.planUpdate(env, c.file, "Mix", com.xlollx.songport.sync.FileUpdate.Read(f.songs(env, c.file) + t(2)))) }
+        val second = send(0, 1, 2)
+        val asks = post("/tools/songs", "text" to second).body()
+        assertEquals("looking changes nothing", 1, LinkUpdates.copies(env).single().number)
+        assertTrue(asks.contains("name=\"step\" value=\"update\""))
+        assertEquals("update" to "false", api("POST", "links", """{"link":${kotlinx.serialization.json.JsonPrimitive(second)}}""").second.let { it.s("state") to it.s("done") })
+        assertEquals(1, LinkUpdates.copies(env).single().number)
+        post("/tools/songs", "text" to second, "step" to "update")
+        assertEquals(2, LinkUpdates.copies(env).single().number)
     }
 }

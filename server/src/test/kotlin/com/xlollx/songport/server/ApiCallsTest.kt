@@ -1033,6 +1033,26 @@ class ApiCallsTest {
         }
     }
 
+    /** An invitation can name any address: who is not the admin of a shared server does not make it call itself. */
+    @Test fun anInviteNeverLeadsToTheServerItselfForWhoIsNotTheAdmin() {
+        Features.v2 = true
+        val shared = Web(env, Runner(env), Auth(env), "sekret", "test", sharedRoot = data.parentFile).start(0)
+        val own = base
+        val creator = com.xlollx.songport.shared.Identity.create().id
+        fun invite(at: String) = com.xlollx.songport.shared.Invite("0123456789abcdef", "Mix", creator, transport = "ntfy", server = at, key = "A".repeat(43), follow = true).link()
+        fun join(at: String) = call("POST", "shared", """{"link": "${invite(at)}", "service": "csv"}""")
+        try {
+            base = "http://127.0.0.1:${shared.address.port}"
+            for (at in listOf("http://127.0.0.1:9", "http://169.254.169.254", "http://localhost:9")) join(at).let { assertEquals("$at ${it.text}", 403, it.code) }
+            base = own
+            join("http://127.0.0.1:9").let { assertEquals(it.text, 502, it.code) }
+        } finally {
+            base = own
+            shared.stop(0)
+            Features.v2 = Features.START
+        }
+    }
+
     /** #135: a personal server's extra headers through the API: the answer names them, never shows their values. */
     @Test fun extraHeadersThroughTheApi() {
         try {
