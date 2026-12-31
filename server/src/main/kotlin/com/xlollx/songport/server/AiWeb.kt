@@ -5,6 +5,7 @@ import com.xlollx.songport.ai.AiMatch
 import com.xlollx.songport.ai.ArtistMix
 import com.xlollx.songport.ai.ArtistMixSource
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.LibraryTools
@@ -71,76 +72,73 @@ internal fun Web.aiTool(r: Web.Req) {
             }
         }
     }
-    // The two ways to a playlist and the AI's own settings, each a row that opens; the app's chips do the same.
+    // Two ways to a playlist, as the app's two chips: open music data with no key, or the user's own AI. What was typed comes
+    // back in the address from the chips and from the page where a playlist is chosen; "action" says whose fields they are.
+    val ready = config?.complete == true
+    val own = when (r.query["with"] ?: r.query["action"]) { "mix" -> false; "ai", "generate" -> true; else -> ready }
+    val extending = r.query["action"] == "extend"
+    if (ToolPick.answered(this, r, if (extending) extendPick() else mixPick())) return
     val body = StringBuilder(notice(r)).append(ToolLook.STYLE).append("""<div class="wt">""")
-    val mix = StringBuilder().also { mixForm(r, it) }
-    body.append(ToolLook.fold("mix", "people", env.text("lb_mode_keyless"), "MusicBrainz · ListenBrainz", mix.toString(), open = config?.complete != true || r.query["mixfrom"] != null))
-    if (config?.complete == true) {
-        val targets = aiTargets().joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append(ToolLook.fold("own", "discover", env.text("lb_mode_ai"), "${config.vendor.label} · ${config.model}",
-            """<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="generate">
-<label>${th("web_describe_the_playlist_2")}</label><textarea name="description" rows="3" required placeholder="${th("web_rainy_sunday_morning_acoustic")}"></textarea>
-<label>${th("web_how_many_tracks")}</label><input type="text" name="count" value="30" inputmode="numeric">
-<label>${th("sched_name")}</label><input type="text" name="name">
-<label>${th("web_create_it_on")}</label><select name="target">$targets</select>
-<p class="wt-do"><button>${th("web_write_the_playlist")}</button></p><p class="muted">${th("web_only_your_description_goes_to_its", h(config.vendor.label), h(config.host))}</p></form>""",
-            open = r.query["mixfrom"] == null && r.query["extend"] == null,
-        ))
+    body.append("""<div class="chips wt-many">${ToolLook.chip(!own, "/tools/ai?with=mix", env.text("lb_mode_keyless"))}${ToolLook.chip(own, "/tools/ai?with=ai", env.text("lb_mode_ai"))}</div>""")
+    if (extending) body.append(aiExtendCard(r, config))
+    if (!own) body.append(mixForm(r))
+    else if (config != null && ready) {
+        fun typed(name: String) = r.query[name].orEmpty().takeIf { r.query["action"] == "generate" }.orEmpty()
+        body.append("""<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="generate">
+<label for="description">${th("web_describe_the_playlist_2")}</label><textarea id="description" name="description" rows="3" required placeholder="${th("web_rainy_sunday_morning_acoustic")}">${h(typed("description"))}</textarea>
+<label for="count">${th("web_how_many_tracks")}</label><input type="text" id="count" name="count" value="${h(typed("count").ifEmpty { "30" })}" inputmode="numeric">
+${serviceRadios("target", tx("web_create_it_on"), aiTargets(), typed("target"))}
+<label for="name">${th("sched_name")}</label><input type="text" id="name" name="name" value="${h(typed("name"))}">
+<p class="wt-do"><button>${th("web_write_the_playlist")}</button></p><p class="muted">${th("web_only_your_description_goes_to_its", h(config.vendor.label), h(config.host))}</p></form>""")
     }
-    body.append(aiExtendCard(r, config))
-    val vendors = AiClient.Vendor.entries.joinToString("") { v ->
-        """<option value="${v.name}"${if (v == (config?.vendor ?: AiClient.Vendor.OPENROUTER)) " selected" else ""}>${h(v.label)}${if (v.freeTier) " ${th("web_free_tier")}" else ""}</option>"""
-    }
+    if (own && !extending) body.append(aiExtendCard(r, config))
+    val vendors = AiClient.Vendor.entries.map { v -> v.name to v.label + if (v.freeTier) " ${tx("web_free_tier")}" else "" }
     val forget = if (config == null) "" else Html.postButton("/tools/ai", tx("web_forget_my_ai_settings"), "danger", fields = mapOf("action" to "forget"))
     body.append(ToolLook.fold("setup", "settings", tx("ai_setup_title"), config?.vendor?.label ?: tx("ai_setup"),
         """<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="settings">
 <p class="muted">${th("web_trackhop_has_no_ai_of_its", """<a href="https://openrouter.ai/keys">""", """<a href="https://console.groq.com/keys">""", """<a href="https://aistudio.google.com/apikey">""", """<a href="https://trackhop.org/guide/docker#ai-playlists">""")}</p>
-<label>${th("editor_provider")}</label><select name="vendor">$vendors</select>
+${ToolLook.choices("vendor", tx("editor_provider"), vendors, (config?.vendor ?: AiClient.Vendor.OPENROUTER).name)}
 <label>${th("web_key")}${if (config?.apiKey?.isNotBlank() == true) " ${th("web_saved_leave_empty_to_keep_it_2")}" else ""}</label><input type="password" name="key" autocomplete="off">
 <label>${th("ai_model")}</label><input type="text" name="model" value="${h(config?.model)}" placeholder="${th("web_for_example", "meta-llama/llama-3.3-70b-instruct:free, llama-3.3-70b-versatile, gemini-2.0-flash, llama3.2")}">
 <label>${th("web_address_only_for_openai_compatible")}</label><input type="text" name="base" value="${h(config?.baseUrl)}" placeholder="http://ollama:11434/v1">
 <p class="wt-do"><button class="secondary">${th("web_save_and_test")}</button></p></form>${if (forget.isEmpty()) "" else "<p>$forget</p>"}""",
         // What went wrong with the settings is put right here.
-        open = config != null && !config.complete,
+        open = !ready && (own || config != null),
     ))
     send(r.ex, 200, page(tx("web_ai_playlist"), body.append(ToolLook.OPEN).append("</div>").toString()))
 }
+
+/** The playlist the keyless generator starts from. */
+private fun Web.mixPick() = ToolPick("/tools/ai", mixSources(), fits = { _, p -> !MusicProvider.isLibrary(p.id) })
 
 /** Playlists the keyless generator can start from: any service that lists playlists, File included. */
 private fun Web.mixSources() = Providers.connectors()
     .filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
 
-/** "No key needed": seed artists (or a playlist of mine, its service chosen first), length, leaning, destination. */
-private fun Web.mixForm(r: Web.Req, body: StringBuilder) {
+/** "No key needed": seed artists or a playlist of mine, length, leaning, destination. */
+private fun Web.mixForm(r: Web.Req): String {
     val sources = mixSources()
-    val from = r.query["mixfrom"]?.let { id -> sources.firstOrNull { it.id == id } }
-    val playlists = from?.let { s -> runCatching { runBlocking { s.playlists(env) } } }
-    playlists?.exceptionOrNull()?.let { body.append("""<div class="card err">${h(from.label(env))}: ${h(it.message)}</div>""") }
-    val targets = aiTargets().joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-    val lengths = ArtistMix.LENGTHS.joinToString("") { """<option value="$it"${if (it == 25) " selected" else ""}>$it</option>""" }
-    val leanings = listOf(ArtistMix.Leaning.FAMILIAR to "lb_familiar", ArtistMix.Leaning.BALANCED to "lb_balanced", ArtistMix.Leaning.DISCOVERY to "lb_discovery")
-        .joinToString("") { (l, k) -> """<option value="${l.name}"${if (l == ArtistMix.Leaning.BALANCED) " selected" else ""}>${h(env.text(k))}</option>""" }
-    body.append("""<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="mix">""")
-    if (from != null) {
-        val opts = playlists?.getOrNull().orEmpty().joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-        body.append("""<input type="hidden" name="service" value="${h(from.id)}">
-<label>${h(env.text("lb_seed_from_playlist"))}: ${h(from.label(env))}</label><select name="playlist" data-find required>$opts</select>
-<p class="muted">${h(env.text("lb_playlist_hint"))} <a href="/tools/ai">${h(env.text("lb_seed_from_artists"))}</a></p>""")
-    } else {
-        body.append("""<label>${h(env.text("lb_seed_artists"))}</label><textarea name="artists" rows="2" required placeholder="${th("web_radiohead_bj_rk_massive_attack")}"></textarea>
-<p class="muted">${h(env.text("lb_seed_artists_hint"))}</p>""")
+    fun typed(name: String) = r.query[name].orEmpty().takeIf { r.query["action"] == "mix" }.orEmpty()
+    val source = sources.firstOrNull { it.id == typed("service") }
+    val fromPlaylist = sources.isNotEmpty() && (typed("seed").ifEmpty { if (source != null) "playlist" else "artists" }) == "playlist"
+    val lists = if (source == null || !fromPlaylist) null else runCatching { runBlocking { shelf.lists(env, source, PlaylistShelf.KEEP) } }
+    val playlist = lists?.getOrNull()?.from?.firstOrNull { it.id == typed("playlist") }
+    /** A chip that opens the page again with the other start: what is typed goes with it. */
+    fun seed(of: String, text: String) = (of == "playlist").let { it == fromPlaylist }.let { on ->
+        """<button class="chip${if (on) " on" else ""}" formmethod="get" formnovalidate name="seed" value="$of"${if (on) " aria-current=\"true\"" else ""}>${h(env.text(text))}</button>"""
     }
-    body.append("""<label>${h(env.text("lb_length"))}</label><select name="count">$lengths</select>
-<label>${h(env.text("lb_leaning"))}</label><select name="leaning">$leanings</select>
-<p class="muted">${h(env.text("lb_leaning_hint"))}</p>
-<label>${th("sched_name")}</label><input type="text" name="name">
-<label>${th("web_create_it_on")}</label><select name="target">$targets</select>
-<p class="wt-do"><button>${h(env.text("ai_generate"))}</button></p><p class="muted">${h(env.text("lb_desc"))}</p></form>""")
-    if (from == null && sources.isNotEmpty()) {
-        val opts = sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/ai" class="card wt-form"><label>${h(env.text("lb_seed_from_playlist"))}</label><select name="mixfrom">$opts</select>
-<p class="wt-do"><button class="secondary">${h(env.text("lb_playlist_pick"))}</button></p></form>""")
-    }
+    val seeds = if (sources.isEmpty()) "" else """<div class="chips wt-many">${seed("artists", "lb_seed_from_artists")}${seed("playlist", "lb_seed_from_playlist")}</div>"""
+    val start = if (fromPlaylist) """<input type="hidden" name="seed" value="playlist"><input type="hidden" name="artists" value="${h(typed("artists"))}">$seeds${toolField(mixPick(), source, playlist)}<p class="muted wt-help">${h(env.text("lb_playlist_hint"))}</p>"""
+    else """$seeds<label for="artists">${h(env.text("lb_seed_artists"))}</label><textarea id="artists" name="artists" rows="2" required placeholder="${th("web_radiohead_bj_rk_massive_attack")}">${h(typed("artists"))}</textarea>
+<p class="muted wt-help">${h(env.text("lb_seed_artists_hint"))}</p>"""
+    val leanings = listOf(ArtistMix.Leaning.FAMILIAR to "lb_familiar", ArtistMix.Leaning.BALANCED to "lb_balanced", ArtistMix.Leaning.DISCOVERY to "lb_discovery").map { (l, k) -> l.name to env.text(k) }
+    return (lists?.exceptionOrNull()?.let { pickFailed(source!!, it.message, "/tools/ai?with=mix") }.orEmpty()) +
+        """<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="mix">$start
+${ToolLook.choices("count", env.text("lb_length"), ArtistMix.LENGTHS.map { "$it" to "$it" }, typed("count").ifEmpty { "25" })}
+${ToolLook.choices("leaning", env.text("lb_leaning"), leanings, typed("leaning").ifEmpty { ArtistMix.Leaning.BALANCED.name }, env.text("lb_leaning_hint"))}
+${serviceRadios("target", tx("web_create_it_on"), aiTargets(), typed("target"))}
+<label for="name">${th("sched_name")}</label><input type="text" id="name" name="name" value="${h(typed("name"))}">
+<p class="wt-do"><button${if (fromPlaylist && playlist == null) " disabled" else ""}>${h(env.text("ai_generate"))}</button></p><p class="muted">${h(env.text("lb_desc"))}</p></form>"""
 }
 
 /** The keyless generator's run: the mix, searched on the destination, created there (or saved into File). */
@@ -150,7 +148,7 @@ private fun Web.mixGenerate(r: Web.Req): Unit {
     val source = r.form["service"]?.let { id -> mixSources().firstOrNull { it.id == id } }
     val playlistId = r.form["playlist"].orEmpty().takeIf { source != null }.orEmpty()
     val typed = ArtistMix.parseSeeds(r.form["artists"].orEmpty())
-    if (playlistId.isEmpty() && typed.isEmpty()) return redirect(r.ex, "/tools/ai?err=${q(env.text("lb_seed_needed"))}")
+    if (playlistId.isEmpty() && typed.isEmpty()) return redirect(r.ex, "/tools/ai?with=mix&err=${q(env.text("lb_seed_needed"))}")
     val target = Providers.byId(r.form["target"].orEmpty())?.takeIf { it in aiTargets() }
         ?: return redirect(r.ex, "/tools/ai?err=${q(tx("web_pick_where_to_create_it"))}")
     val typedName = r.form["name"].orEmpty().trim()

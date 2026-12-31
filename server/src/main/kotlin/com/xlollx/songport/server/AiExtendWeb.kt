@@ -56,28 +56,27 @@ internal object AiExtend {
     }
 }
 
-/** The generator page's "Extend a playlist" card: a service first, then its playlist, the words and how many. */
+/** The playlist to extend: one that can grow. */
+internal fun Web.extendPick() = ToolPick("/tools/ai", Providers.connectors().filter { AiExtend.canExtend(env, it) }, writes = true, fits = { _, p -> !MusicProvider.isLibrary(p.id) })
+
+/** The generator page's "Extend a playlist" card: the playlist, the words and how many. */
 internal fun Web.aiExtendCard(r: Web.Req, config: AiClient.Config?): String {
     if (config?.complete != true) return ""
-    val services = Providers.connectors().filter { AiExtend.canExtend(env, it) }
-    if (services.isEmpty()) return ""
-    val chosen = r.query["extend"]?.let { id -> services.firstOrNull { it.id == id } }
-    if (chosen == null) {
-        val opts = services.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        return extendRow("""<form method="get" action="/tools/ai#extend" class="card wt-form"><label>${th("editor_provider")}</label><select name="extend">$opts</select><p class="wt-do"><button class="secondary">${th("diy_next")}</button></p></form>""", open = false)
-    }
-    val lists = runCatching { runBlocking { chosen.playlists(env).filter { it.ownedByMe } } }.getOrElse {
-        return extendRow("""<div class="card err">${h(chosen.label(env))}: ${h(it.message)}</div>""", open = true)
-    }
-    val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
-    return extendRow("""<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="extend"><input type="hidden" name="service" value="${h(chosen.id)}">
-<label>${th("web_playlist_on", h(chosen.label(env)))}</label><select name="playlist" data-find required>$opts</select>
-<label>${th("web_what_to_add_optional")}</label><textarea name="description" rows="2" placeholder="${th("web_leave_empty_for_more_of_the")}"></textarea>
-<label>${th("web_how_many_songs")}</label><input type="text" name="count" value="10" inputmode="numeric">
-<label class="check"><input type="radio" name="into" value="end" checked> ${th("web_add_them_at_the_end_of")}</label>
-${if (chosen.canCreatePlaylists) """<label class="check"><input type="radio" name="into" value="new"> ${th("web_into_a_new_playlist")}</label>""" else ""}
-<p class="wt-do"><button>${th("web_extend")}</button> <a class="button secondary" href="/tools/ai#extend">${th("web_another_service")}</a></p>
-<p class="muted">${th("web_the_names_of_the_songs_already", h(config.vendor.label), h(chosen.label(env)))}</p></form>""", open = true)
+    val pick = extendPick()
+    if (pick.services.isEmpty()) return ""
+    val here = r.query["action"] == "extend"
+    fun typed(name: String) = r.query[name].orEmpty().takeIf { here }.orEmpty()
+    val service = pick.services.firstOrNull { it.id == typed("service") }
+    val lists = service?.let { s -> runCatching { runBlocking { s.playlists(env).filter { it.ownedByMe } } } }
+    val playlist = lists?.getOrNull()?.firstOrNull { it.id == typed("playlist") }
+    val new = typed("into") == "new" && service?.canCreatePlaylists != false
+    return extendRow(lists?.exceptionOrNull()?.let { pickFailed(service, it.message, "/tools/ai?action=extend") }.orEmpty() +
+        """<form method="post" action="/tools/ai" class="card wt-form"><input type="hidden" name="action" value="extend">${toolField(pick, service, playlist)}
+<label for="ext-words">${th("web_what_to_add_optional")}</label><textarea id="ext-words" name="description" rows="2" placeholder="${th("web_leave_empty_for_more_of_the")}">${h(typed("description"))}</textarea>
+<label for="ext-count">${th("web_how_many_songs")}</label><input type="text" id="ext-count" name="count" value="${h(typed("count").ifEmpty { "10" })}" inputmode="numeric">
+<label class="check"><input type="radio" name="into" value="end"${if (new) "" else " checked"}> ${th("web_add_them_at_the_end_of")}</label>
+${if (service?.canCreatePlaylists != false) """<label class="check"><input type="radio" name="into" value="new"${if (new) " checked" else ""}> ${th("web_into_a_new_playlist")}</label>""" else ""}
+<p class="wt-do"><button${if (playlist == null) " disabled" else ""}>${th("web_extend")}</button></p>${if (service == null) "" else """<p class="muted">${th("web_the_names_of_the_songs_already", h(config.vendor.label), h(service.label(env)))}</p>"""}</form>""", open = here)
 }
 
 private fun extendRow(card: String, open: Boolean): String =
