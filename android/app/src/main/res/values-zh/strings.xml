@@ -5732,6 +5732,70 @@
     <string name="hopback_left_whole">所有歌曲</string>
     <string name="whats_new_26_more_leftout">在 Hopback 和历年统计中，一首歌只占一行，单曲和专辑的播放次数会相加。不想出现在那里的歌曲和艺人（儿歌、助眠声音）可以从该行的菜单中排除。</string>
     <string name="lifetime_left_out_note">整个文件的总数仍包含你排除的内容。</string>
+    <string name="prof_title">同步配置</string>
+    <string name="prof_settings_desc">保存一次的选项，可用于任何同步</string>
+    <string name="prof_intro">配置是一组带名称的同步选项。应用到同步时会复制一份：之后修改或删除配置，同步都不会改变。</string>
+    <string name="prof_empty">还没有配置。可以在这里新建，或选中一个同步并保存它的选项。</string>
+    <string name="prof_new">新建配置</string>
+    <string name="prof_edit">编辑配置</string>
+    <string name="prof_name">配置名称</string>
+    <string name="prof_name_taken">已有同名配置。</string>
+    <string name="prof_editor_intro">保持“保持不变”的选项不属于配置：每个同步保留自己的设置。配置从不包含播放列表、服务或账号。</string>
+    <string name="prof_set">设置</string>
+    <string name="prof_renews">源会自行更新</string>
+    <string name="prof_removes_later">应用到同步之前会再次询问你。</string>
+    <string name="prof_where_taken">仅在目标支持时</string>
+    <string name="prof_delete">删除配置</string>
+    <string name="prof_delete_keep">已应用过它的同步会保留各自的选项。</string>
+    <string name="prof_more">另有 %1$d 项</string>
+    <string name="prof_can_remove">可能会移除歌曲</string>
+    <string name="prof_apply">应用配置</string>
+    <string name="prof_from_sync">将此同步的选项保存为配置</string>
+    <string name="prof_what_changes">会改变什么</string>
+    <plurals name="prof_row_waits">
+        <item quantity="other">%d 个同步，在你于下方同意之后</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="other">%d 个同步已是如此</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="other">%1$d 个同步保留自己的设置：%2$s</item>
+    </plurals>
+    <string name="prof_why_multi">属于多目标同步或共享歌单</string>
+    <string name="prof_why_radio">电台同步有自己的规则</string>
+    <string name="prof_why_two_way">双向同步，在其编辑页中设置</string>
+    <string name="prof_why_archive">存档从不移除也不重新排序</string>
+    <string name="prof_why_no_mirror">仅在开启“同步删除”时有效</string>
+    <string name="prof_why_order">目标无法排序</string>
+    <string name="prof_why_cover">目标不接受封面</string>
+    <string name="prof_why_stars">不是发往支持星级的服务器的歌单文件</string>
+    <string name="prof_n_set">已设置 %1$d 项</string>
+    <string name="prof_removals_yes">是，允许它们移除歌曲</string>
+    <string name="prof_without_yes">不勾选时，移除设置保持不变，其余照常应用。</string>
+    <string name="prof_nothing">没有可更改的内容：这些同步已有这些选项，或保留自己的。</string>
+    <string name="prof_nothing_else">如果你不同意，就没有其他可更改的内容。</string>
+    <string name="prof_copy_note">同步会复制一份。之后修改配置，它们保持不变。</string>
+    <string name="prof_start_from">从配置开始</string>
+    <string name="prof_used">其选项已填在下方，你仍可逐项修改。</string>
+    <string name="prof_new_removes">此配置还会移除歌曲：从源中消失的歌曲也会从目标中移除。</string>
+    <string name="prof_new_removes_freely">即使大量移除也不会询问你。</string>
+    <plurals name="prof_row_changes">
+        <item quantity="other">%d 个同步会改变</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="other">%1$d 个同步将开始移除歌曲（%2$s）：从源中消失的歌曲也会从目标中移除。</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="other">%1$d 个同步即使大量移除也不会询问你（%2$s）。</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">同步配置（设置 › 同步配置）：带名称的选项，可一次应用到多个同步。</string>
+    <string name="stars_loved_note">在 %1$s 上，五星也表示“喜欢”：得到五星的歌曲会进入那里的喜欢的歌曲。</string>
+    <string name="stars_replace">替换我在 %1$s 上给的星级</string>
+    <string name="stars_replace_desc">关闭：你在那里评过的保持你的星级，只有其余的才得到文件中的星级。对所有同步到 %1$s 的同步都生效。</string>
+    <plurals name="stars_replace_others">
+        <item quantity="other">这也会影响另外 %1$d 个同步到 %2$s 的同步：%3$s。</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">iTunes 资料库的星级也可以复制到 Plex；你在 Plex 上给的星级会保留，除非你另行选择。</string>
     <string name="ai_songs_title">AI 制作的歌曲</string>
     <string name="ai_songs_row">你的歌曲中有多少出自名单上标为 AI 的艺术家。</string>
     <string name="ai_songs_note">Trackhop 查找的是公开社区名单上的艺术家，并不根据声音判断歌曲。因此这个数字是最小值，名单也可能有误。</string>

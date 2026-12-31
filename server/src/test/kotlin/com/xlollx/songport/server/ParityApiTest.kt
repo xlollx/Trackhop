@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -178,6 +179,43 @@ class ParityApiTest {
         assertEquals(360, env.store.job(id)!!.everyMinutes)
         assertEquals(404, call("POST", "syncs/bulk", """{"syncs":["nope"]}""").code)
         assertEquals("1", call("DELETE", "schedules/Mornings").let { call("GET", "schedules").arr.size + 1 }.toString())
+    }
+
+    @Test fun profilesForSyncsThroughTheApi() {
+        val id = newSync().s("id")!!
+        assertEquals(400, call("POST", "profiles", """{"name":"Empty"}""").code)
+        // A word that is no option is refused, not saved as "leave as is"; so is anything of a playlist or an account.
+        for (wrong in listOf("mirror\":true", "source\":{}", "changes\":\"all\"", "every\":7", "keepOrder\":\"maybe\"")) assertEquals(wrong, 400, call("POST", "profiles", "{\"name\":\"X\",\"$wrong}").code)
+        val made = call("POST", "profiles", """{"name":"Nightly","every":1440,"at":"3:30","changes":"mirror","strictness":"strict","blocklist":"always"}""").also { assertEquals(it.text, 201, it.code) }.obj
+        assertEquals("03:30", made.s("at")); assertEquals("true", made.s("canRemove")); assertFalse("keepOrder" in made)
+        assertEquals(400, call("POST", "profiles", """{"name":"nightly","copyCover":true}""").code)
+        // Looked at first: nothing is saved.
+        val dry = call("POST", "profiles/Nightly/apply", """{"syncs":["$id"],"dryRun":true}""").also { assertEquals(it.text, 200, it.code) }.obj
+        assertEquals("false", dry.s("applied")); assertEquals(id, dry["startRemoving"]!!.jsonArray.single().jsonObject.s("id")); assertEquals(0, env.store.job(id)!!.policy.strictness)
+        // Without the yes the removals are left out and said.
+        val done = call("POST", "profiles/${made.s("id")}/apply", """{"syncs":["$id"]}""").obj
+        assertTrue(done.s("note")!!.contains("removals")); assertEquals(1, env.store.job(id)!!.policy.strictness); assertFalse(env.store.job(id)!!.mirrorRemovals)
+        call("POST", "profiles/Nightly/apply", """{"syncs":["$id"],"removals":true}""")
+        assertTrue(env.store.job(id)!!.mirrorRemovals)
+        assertEquals(404, call("POST", "profiles/Nightly/apply", """{"syncs":["$id","nope"]}""").code)
+        // null takes an option out.
+        val less = call("PATCH", "profiles/Nightly", """{"every":null,"changes":null,"sameAlbum":true}""").obj
+        assertFalse("every" in less || "changes" in less); assertEquals("strict", less.s("strictness")); assertEquals("true", less.s("sameAlbum"))
+        val copied = call("POST", "profiles", """{"name":"As that sync","sync":"$id","strictness":"loose"}""").obj
+        assertEquals("mirror", copied.s("changes")); assertEquals("loose", copied.s("strictness")); assertFalse("source" in copied || "target" in copied)
+        assertEquals(2, call("GET", "profiles").arr.size)
+        assertEquals(200, call("DELETE", "profiles/Nightly").code); assertEquals(404, call("GET", "profiles/Nightly").code)
+    }
+
+    @Test fun aNewSyncFromAProfileThroughTheApi() {
+        call("POST", "profiles", """{"name":"Mirrored","changes":"mirror","strictness":"strict","studioOnly":true}""")
+        val held = newSync(""","profile":"mirrored","policy":{"strictness":"lenient"}""")
+        // What the call says itself wins; the removals wait for their yes.
+        assertEquals("lenient", held.o("policy").s("strictness")); assertEquals("true", held.o("policy").s("studioOnly"))
+        assertFalse(env.store.job(held.s("id")!!)!!.mirrorRemovals); assertTrue(held.s("profileNote")!!.contains("profileRemovals"))
+        val yes = newSync(""","profile":"Mirrored","profileRemovals":true""")
+        assertTrue(env.store.job(yes.s("id")!!)!!.mirrorRemovals); assertNull(yes["profileNote"])
+        assertEquals(400, call("POST", "syncs", """{"source":{"service":"csv","playlist":"In"},"target":{"service":"csv","playlist":"Out"},"profile":"None"}""").code)
     }
 
     @Test fun everyPerSyncOptionThroughTheBulkApi() {
