@@ -116,7 +116,7 @@ internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
     if (songs.isNotEmpty()) {
         val services = transferTargets().map { it.id to it.label(env) } + (LocalFilesProvider.id to label(LocalFilesProvider.id))
         // One only: nothing to pick, as in the app.
-        val tiles = services.joinToString("") { (id, name) -> """<label class="tile-s"><input class="sr" type="radio" name="to" value="${h(id)}" required${if (services.size == 1) " checked" else ""}>${logo(id, 48)}<span>${h(name)}</span></label>""" }
+        val tiles = services.joinToString("") { (id, name) -> """<label class="tile-s"><input class="sr" type="radio" name="to" value="${h(id)}" required${if (services.size == 1) " checked" else ""}>${logo(id, 48)}<i class="tk" aria-hidden="true">${PhoneLook.icon("check")}</i><span>${h(name)}</span></label>""" }
         append("""<div class="card" id="hb-songs"><h3>${th("hopback_songs_title")}</h3><p class="muted">${thp("hopback_songs_desc", songs.size, songs.size)}</p>""")
         append("""<form method="post" action="${at}playlist"><div class="strip" role="radiogroup" aria-label="${th("web_make_it_a_playlist_on")}">$tiles</div><button class="hb-go">${th("setlists_make_go")}</button></form></div>$TILES_CSS""")
     } else if (HopbackMonth.tooOld(env, w)) append("""<p class="muted">${th("hopback_songs_old")}</p>""")
@@ -125,7 +125,7 @@ internal fun Web.hopbackMore(w: Wrapped.Saved): String = buildString {
 }
 
 /** The services as round tiles, as the app's ServicePicker: the one picked has its ring and its tick. */
-private const val TILES_CSS = "<style>.strip .tile-s{position:relative;cursor:pointer}.tile-s input:checked~.logo{outline:3px solid var(--accent);outline-offset:2px}.tile-s input:checked~span{font-weight:700}.tile-s:has(input:focus-visible){outline:3px solid var(--link);outline-offset:-2px}.hb-go{width:100%;min-height:52px}</style>"
+private const val TILES_CSS = "<style>.strip .tile-s{position:relative;cursor:pointer}.tile-s input:checked~.logo{outline:3px solid var(--accent);outline-offset:2px}.tile-s input:checked~span{font-weight:700}.tile-s input:focus-visible~.logo{outline:3px solid var(--link);outline-offset:2px}.tile-s .tk{display:none;position:absolute;top:0;right:8px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg)}.tile-s input:checked~.tk{display:flex;align-items:center;justify-content:center}.tk .mi{width:14px;height:14px}.hb-go.hb-go{width:100%;min-height:52px;background:#6b4bd8;color:#fff}</style>"
 
 internal const val ROWS_CSS = "<style>.hb-rows{list-style:none;margin:0;padding:0}.hb-rows li{display:flex;align-items:center;gap:10px;padding:6px 0;min-height:44px}.hb-rows li>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}</style>"
 

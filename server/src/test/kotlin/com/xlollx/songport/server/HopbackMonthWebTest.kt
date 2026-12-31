@@ -52,7 +52,7 @@ class HopbackMonthWebTest {
         data = tmp.newFolder("data")
         installServerConnectors()
         BuildDefaults.values = emptyMap()
-        env = ServerEnv(data, Strings(emptyMap()), "http://127.0.0.1")
+        env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
         token = Api.newToken(env)
@@ -244,7 +244,12 @@ class HopbackMonthWebTest {
         val to = post("/tools/lifetime", "action" to "playlist").headers().firstValue("Location").get()
         val file = files().single().removeSuffix(".csv")
         assertEquals("/syncs/new?src=csv&srcPlaylist=" + URLEncoder.encode(file, Charsets.UTF_8), to)
-        assertTrue(page(to), file in page(to))
+        val home = object : com.xlollx.songport.providers.SubsonicProvider() { override fun isConnected(ctx: com.xlollx.songport.platform.Env) = true }
+        try {
+            com.xlollx.songport.providers.Providers.install(emptyList(), singletons = listOf(home, LocalFilesProvider))
+            env.store.updateSettings { it.copy(connectors = listOf(home.id), connectorsInit = true) }
+            assertTrue(page(to), file in page(to))
+        } finally { installServerConnectors() }
         assertEquals(listOf("Rain", "Sun <3"), runBlocking { LocalFilesProvider.tracks(env, file) }.map { it.title })
         assertTrue(post("/tools/lifetime", "action" to "forget").headers().firstValue("Location").get().startsWith("/tools/lifetime?ok="))
         assertTrue("""class="lt-note"""" in page("/tools/lifetime"))

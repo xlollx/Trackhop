@@ -101,7 +101,7 @@ class LifetimeFlowTest : FlowTest() {
         waitText("2026")
         title(R.string.lifetime_year_songs)
         snapshot("lifetime-years")
-        title(R.string.hopback_left_title)
+        title(R.string.lifetime_to_hopback)
         snapshot("lifetime-left-out")
         tap(scrollTo(compose.onAllNodes(hasClickAction() and hasText(s(R.string.hopback_left_back))).onFirst()), "put back")
         waitFor("put back") { store.data.settings.hopbackLeftOut.isEmpty() }
@@ -124,10 +124,10 @@ class LifetimeFlowTest : FlowTest() {
         aLifetime()
         openLifetime()
         snapshot("lifetime-200")
-        title(R.string.lifetime_top_artists)
+        menuOf("Northern Static")
         snapshot("lifetime-200-artists")
         waitText("Sleep Sounds of the Rain")
-        title(R.string.lifetime_playlist)
+        title(R.string.lifetime_forget)
         snapshot("lifetime-200-buttons")
     }
 

@@ -114,6 +114,7 @@ internal fun Web.lifetimePage(r: Web.Req, rest: List<String> = emptyList()) {
         return redirect(r.ex, back)
     }
     val body = StringBuilder(LIFETIME_CSS).append(notice(r))
+        .append("""<div class="lt-intro"><span aria-hidden="true">${PhoneLook.icon("bars")}</span><p class="muted">${th("web_your_whole_listening_history_added")}</p></div>""")
     val s = ListeningExport.kept(env)?.let { HopbackLeftOut.stats(it, HopbackLeftOut.rule(env)) }
     if (s == null) {
         body.append("""<div class="lt-note">${PhoneLook.icon("info")}<span>${th("lifetime_steps").replace("\n", "<br>")}</span></div><ul class="lt-how">""")
@@ -183,12 +184,12 @@ private fun Web.lifetimeOpen(label: String, style: String): String =
 internal fun Web.discoverLink(href: String, name: String, icon: String, text: String): String =
     """<div class="card lt-link"><a class="irow" href="$href"><span class="mk-s">${PhoneLook.icon(icon)}</span><span><b>${h(name)}</b><small>${h(text)}</small></span><i class="open" aria-hidden="true"></i></a></div>"""
 
-private const val LIFETIME_CSS = "<style>.lt-note{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:14px;line-height:1.45}.lt-note .mi{flex:none;width:18px;height:18px}" +
+private const val LIFETIME_CSS = "<style>.lt-intro{display:flex;align-items:center;gap:12px;margin:0 0 14px}.lt-intro span{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;color:#fff;background:linear-gradient(135deg,#0d47a1,#1565c0 55%,#6a1b9a)}.lt-intro .mi{width:22px;height:22px}.lt-intro p{margin:0}.lt-note{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:14px;line-height:1.45}.lt-note .mi{flex:none;width:18px;height:18px}" +
     ".lt-how{list-style:none;margin:0 0 14px;padding:0}.lt-how a{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;color:var(--ink);text-decoration:none}.lt-how span{flex:1;min-width:0;overflow-wrap:anywhere}.lt-how b{color:var(--link);font-weight:600;font-size:14px;text-align:end}" +
-    ".lt-open{margin:0 0 12px}.lt-open .lt-go:not(.secondary){width:100%;min-height:52px}.lt-since{margin:0 0 12px;font-size:17px}" +
+    ".lt-open{position:relative;margin:0 0 12px}.lt-open .sr.sr{width:1px;min-width:0;height:1px;min-height:0;padding:0}.lt-open .lt-go:not(.secondary){width:100%;min-height:52px;background:#1565c0;color:#fff}.lt-since{margin:0 0 12px;font-size:17px}" +
     ".lt-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 12px}.lt-tiles p{margin:0;padding:12px 6px;border-radius:18px;background:var(--surface);text-align:center;min-width:0}.lt-tiles b{display:block;font-size:24px;line-height:1.3;overflow-wrap:anywhere}.lt-tiles span{font-size:12px;color:var(--ink-3)}" +
-    ".lt-clock{display:flex;align-items:flex-end;gap:2px;height:72px;margin:10px 0 4px}.lt-clock i{flex:1;border-radius:3px;background:var(--accent)}.lt-hours{display:flex;justify-content:space-between;font-size:11px}" +
-    ".lt-bars{list-style:none;margin:0;padding:0}.lt-bars li{display:flex;align-items:center;gap:8px;min-height:44px}.lt-bars b{flex:0 0 38%;max-width:220px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lt-bar{flex:1;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}.lt-bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}" +
+    ".lt-clock{display:flex;align-items:flex-end;gap:2px;height:72px;margin:10px 0 4px}.lt-clock i{flex:1;border-radius:3px;background:#1565c0}.lt-hours{display:flex;justify-content:space-between;font-size:11px}" +
+    ".lt-bars{list-style:none;margin:0;padding:0}.lt-bars li{display:flex;align-items:center;gap:8px;min-height:44px}.lt-bars b{flex:0 0 38%;max-width:220px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lt-bar{flex:1;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}.lt-bar i{display:block;height:100%;border-radius:5px;background:#1565c0}" +
     ".lt-more>summary{display:flex;align-items:center;min-height:48px;font-weight:600;cursor:pointer}.lt-more>ul{list-style:none;margin:0;padding:0}.lt-more li{display:flex;align-items:center;gap:8px;min-height:36px}.lt-more li>span{flex:1;min-width:0;overflow-wrap:anywhere}" +
     ".lt-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}.lt-two form,.lt-two .button,.lt-two button{width:100%;margin:0;box-sizing:border-box;text-align:center}.lt-end{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.lt-end form{margin:0}.lt-niche{margin:0 0 12px}.lt-niche form{margin:0 0 4px}.lt-niche .muted{font-size:13px}</style>"
 
