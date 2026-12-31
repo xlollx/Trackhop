@@ -2,7 +2,7 @@
 
 *Scritto dal codice, non a memoria. "Prima" = ramo `ios-whole`, 7babec60e (30/12/2026). "Ora" = ramo `ios-connectors`. Android: `installConnectors()` (`providers/Connectors.kt`), `android/bridge`, `android/ytm`, `android/yandex`. iPhone: `installServerConnectors()` (`server/…/Main.kt`) dentro `ios/pagine`.*
 
-**Prove.** Nessuna riga è provata con un account vero. Corse del 30 e 31/12: simulatore 52871330498 (13 accessi su 13, setlist.fm, e le 14 prove solite dell'app), 52760358376 (cartella, prime pagine vere), motore nel simulatore 52760222581, Linux 52760226165.
+**Prove.** Nessuna riga è provata con un account vero. Corse del 30 e 31/12: simulatore 52914854711 (13 accessi su 13, cartella dopo un riavvio, setlist.fm), 52879771804 (le 14 prove solite dell'app), motore nel simulatore 52760222581, Linux 52912305616 (ramo `ios-260`: pagine, accessi, rinnovo, secondo account, profili, TicketOne).
 - **S** = cliccato nel simulatore, in WebKit, contro un sito finto (`WaysInTests`).
 - **L** = cliccato su Linux: il programma dell'app, un Chrome al posto delle viste web, siti finti (`ios/prove/accessi.py`, `cartelle.py`).
 - **M** = le prove del motore per quel servizio passano nel simulatore contro server finti (corsa 51872683065, prima di questo ramo).
@@ -71,6 +71,7 @@ Resta, piegato sotto, "incolla la sessione di un browser".
 - **iOS può fermare l'app fuori dallo schermo**, e con lei le pagine nascoste: quei servizi lavorano con l'app aperta.
 - **iOS 15 e 16**: l'archivio dei cookie per account vive finché l'app è aperta; al riavvio la pagina riceve i cookie salvati con l'account.
 - **Le richieste fatte da un worker della pagina non si vedono**: se Spotify, Qobuz o Anghami chiedessero il gettone da lì, l'accesso non si chiuderebbe. Solo un account vero lo dice.
+- **Prime pagine vere a volte ancora bianche dopo 15 secondi** nel simulatore: SoundCloud nella corsa 52909658480, YouTube Music e Apple Music nella 52914854711; nelle altre si aprono (quella di Google in 4 corse su 5). La causa non è accertata: da guardare su un iPhone vero.
 - **Pagine vere mai aperte nelle prove**, perché il loro robots.txt non lo permette: Spotify, Audiomack, LiveOne, Qobuz, Amazon.
 
 ## 7. Schermate: Android e iPhone
