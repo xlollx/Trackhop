@@ -127,6 +127,7 @@ internal object Dates {
     private fun names(days: Boolean, short: Boolean, language: String): List<String> =
         if (language.isEmpty() || language.startsWith("en")) (if (days) DAYS else MONTHS).map { if (short) it.take(3) else it } else calendarNames(days, short, language)
     fun dayName(d: Int, short: Boolean, language: String): String = names(true, short, language)[d]
+    fun monthName(m: Int, short: Boolean, language: String): String = names(false, short, language)[m]
 
     fun format(pattern: String, p: Parts, language: String = "en"): String = PIECE.replace(pattern) { m ->
         val letters = m.value

@@ -185,6 +185,7 @@ open class LinkedHashMap<K, V>(size: Int = 16, load: Float = 0.75f, private val 
     /** Java has one of these two; Kotlin lets who writes it for Java say either. */
     protected open fun removeEldestEntry(eldest: Map.Entry<K, V>?): Boolean = false
     protected open fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>): Boolean = false
+    protected open fun removeEldestEntry(eldest: Map.Entry<K, V>): Boolean = false
     override val size: Int get() = map.size
     override fun containsKey(key: K): Boolean = map.containsKey(key)
     override fun get(key: K): V? {
@@ -196,7 +197,7 @@ open class LinkedHashMap<K, V>(size: Int = 16, load: Float = 0.75f, private val 
         val new = !map.containsKey(key)
         val old = if (byUse) map.remove(key) else null
         val was = map.put(key, value) ?: old
-        if (new) { val eldest = map.entries.first(); if (removeEldestEntry(eldest) || removeEldestEntry(eldest as MutableMap.MutableEntry<K, V>?) || removeEldestEntry(eldest as Map.Entry<K, V>?)) map.remove(eldest.key) }
+        if (new) { val eldest = map.entries.first(); if (removeEldestEntry(eldest) || removeEldestEntry(eldest as MutableMap.MutableEntry<K, V>?) || removeEldestEntry(eldest as Map.Entry<K, V>?) || removeEldestEntry(eldest as Map.Entry<K, V>)) map.remove(eldest.key) }
         return was
     }
     override fun remove(key: K): V? = map.remove(key)

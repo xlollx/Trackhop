@@ -41,5 +41,11 @@ class NumberFormat private constructor(private val language: String) {
         val said = (all / one).toString() + if (part.isEmpty() || maximumFractionDigits == 0) "" else (if (language in setOf("en", "ja", "ko", "zh")) "." else ",") + part
         return when (language) { "tr" -> "%$said"; "de", "es", "fr", "ru" -> "$said\u00A0%"; else -> "$said%" }
     }
-    companion object { fun getPercentInstance(l: Locale) = NumberFormat(l.language) }
+    /** A whole number, its thousands apart as the language writes them. */
+    fun format(n: Long): String {
+        val apart = when (language) { "en", "ja", "ko", "zh" -> ","; "fr" -> "\u202F"; "pl", "ru" -> "\u00A0"; else -> "." }
+        return (if (n < 0) "-" else "") + n.toString().removePrefix("-").reversed().chunked(3).joinToString(apart.reversed()).reversed()
+    }
+    fun format(n: Int): String = format(n.toLong())
+    companion object { fun getPercentInstance(l: Locale) = NumberFormat(l.language); fun getIntegerInstance(l: Locale) = NumberFormat(l.language) }
 }

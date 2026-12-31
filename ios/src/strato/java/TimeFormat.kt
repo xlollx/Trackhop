@@ -4,7 +4,7 @@ import com.xlollx.songport.ios.Dates
 
 class DateTimeParseException(message: String? = null) : RuntimeException(message)
 enum class FormatStyle { SHORT, MEDIUM, LONG, FULL }
-enum class TextStyle { SHORT, FULL }
+enum class TextStyle { SHORT, FULL, SHORT_STANDALONE, FULL_STANDALONE }
 /** By a [pattern], or in the way each language writes a date ([style]). */
 class DateTimeFormatter private constructor(val pattern: String, private val zone: java.time.ZoneId? = null, private val locale: java.util.Locale? = null, private val style: FormatStyle? = null) {
     fun format(t: java.time.TemporalAccessor): String {

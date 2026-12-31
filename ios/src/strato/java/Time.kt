@@ -238,7 +238,14 @@ class OffsetDateTime private constructor(private val local: LocalDateTime, val o
         }
     }
 }
+enum class Month { JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER;
+    val value: Int get() = ordinal + 1
+    fun getDisplayName(s: java.time.format.TextStyle, l: java.util.Locale): String =
+        com.xlollx.songport.ios.Dates.monthName(ordinal, s == java.time.format.TextStyle.SHORT || s == java.time.format.TextStyle.SHORT_STANDALONE, l.toLanguageTag())
+}
+
 class YearMonth private constructor(val year: Int, val monthValue: Int) : Comparable<YearMonth> {
+    val month: Month get() = Month.entries[monthValue - 1]
     fun plusMonths(n: Long): YearMonth = (year * 12L + monthValue - 1 + n).let { YearMonth(it.floorDiv(12L).toInt(), it.mod(12L).toInt() + 1) }
     fun minusMonths(n: Long) = plusMonths(-n)
     fun atDay(d: Int): LocalDate = LocalDate.of(year, monthValue, d)
@@ -246,5 +253,5 @@ class YearMonth private constructor(val year: Int, val monthValue: Int) : Compar
     override fun equals(other: Any?): Boolean = other is YearMonth && compareTo(other) == 0
     override fun hashCode(): Int = year * 12 + monthValue
     override fun toString(): String = "${year.toString().padStart(4, '0')}-${monthValue.toString().padStart(2, '0')}"
-    companion object { fun of(y: Int, m: Int) = YearMonth(y, m); fun from(d: LocalDate) = YearMonth(d.year, d.monthValue); fun from(d: OffsetDateTime) = from(d.toLocalDate()) }
+    companion object { fun of(y: Int, m: Int) = YearMonth(y, m); fun from(d: LocalDate) = YearMonth(d.year, d.monthValue); fun from(d: OffsetDateTime) = from(d.toLocalDate()); fun from(d: LocalDateTime) = from(d.toLocalDate()); fun from(d: ZonedDateTime) = from(d.toLocalDate()) }
 }
