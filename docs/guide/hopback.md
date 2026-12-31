@@ -110,7 +110,7 @@ its first card and on the label ("From Spotify (4 playlists) and YouTube Music")
 A Hopback made **from your listening** keeps its songs, up to fifty, the most played first. On its page, under the
 story, **Its songs as a playlist** makes a new playlist of them: pick the service and tap **Create the playlist**. It
 is made once and nothing else on the service changes; the songs not found there are listed for you to review. On
-Desktop and Docker *File* in the same menu keeps them as a File playlist only. A Hopback made before Trackhop 2.6 has
+Desktop and Docker *File*, among the same round tiles, keeps them as a File playlist only. A Hopback made before Trackhop 2.6 has
 no songs kept: make a new one.
 
 A Hopback of the **last month** also says how it compares with the month before: how many plays, more or fewer, and
@@ -139,6 +139,19 @@ made from them, also in the Hopbacks you already have. Nothing changes on any se
 - With something left out, a month is not compared with the one before: nobody says how many of those plays were theirs.
 - The list is part of the backup of your settings.
 - In *Lifetime stats* the lists change; the totals stay those of your file.
+
+## A reminder once a month
+
+Under *Make Hopback*, **Remind me of my Hopback every month** is off until you turn it on. Then, in the first days of each
+month, one notice says that the month is over and its Hopback can be made; a tap opens Hopback. If you already made one in the new month,
+nothing is said. The notice reads nothing and asks no service: that happens only when you make the Hopback.
+
+- On Android it is a notification, with a channel of its own in Android's settings, and it stays in the bell.
+- On Desktop and Docker it is on the *Notifications* page. It also goes to your notification channels (Telegram, ntfy…), as it does in the app,
+  unless you untick it there.
+- On an iPhone, Trackhop works only while it is open: the notice comes when you open it.
+
+It starts with the month after the one you turn it on in, and the choice is part of the backup of your settings.
 
 ## Your server's counts, month by month
 

@@ -228,6 +228,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
             val counts = b.flag("playHistory")
+            b.flag("hopbackNotice")?.let { com.xlollx.songport.sync.HopbackNotice.turn(env, it) }
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
@@ -557,6 +558,7 @@ private fun Web.settingsJson() = buildJsonObject {
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
     put("playHistory", s.playHistory)
+    put("hopbackNotice", s.hopbackNotice)
     put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
     LidarrSettings.putInto(env, this)

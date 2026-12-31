@@ -300,7 +300,7 @@ class Web(
         val type = ex.requestHeaders.getFirst("Content-Type").orEmpty()
         // A playlist file goes to disk as it arrives, never whole into memory (#67): a library can be big.
         if (method == "POST" && path == listOf("files") && type.startsWith("multipart/form-data")) return uploadToDisk(ex, type)
-        // A listening history export: big too (Tools › All-time stats).
+        // A listening history export: big too (Discover › Lifetime stats).
         if (method == "POST" && path == listOf("tools", "lifetime") && type.startsWith("multipart/form-data")) return lifetimeUpload(ex, type)
         // An exported chat: read as it arrives, kept nowhere (Tools › Songs from a text).
         if (method == "POST" && path == listOf("tools", "chat") && type.startsWith("multipart/form-data")) return chatUpload(ex, type)

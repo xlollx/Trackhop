@@ -565,6 +565,14 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 playHistory = scope.launch(Texts.going()) { guarded("play counts") { com.xlollx.songport.sync.PlayHistory.look(env, today) } }
             }
         }
+        // "Last month's Hopback can be made", once a month where it was turned on; in the background, as it may go to a chat.
+        guarded("hopback notice") {
+            val at = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(now), java.time.ZoneId.systemDefault())
+            com.xlollx.songport.sync.HopbackNotice.due(env, at)?.let { month ->
+                com.xlollx.songport.sync.HopbackNotice.markTold(env, at)
+                scope.launch(Texts.going()) { guarded("hopback notice") { ServerHopbackMonth.tell(env, month) } }
+            }
+        }
         guarded("long runs") { warnLongRuns(now) }
         // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check. In the
         // background: GitHub out of reach never holds the scheduled syncs.

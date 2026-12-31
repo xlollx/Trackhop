@@ -830,7 +830,6 @@
     <string name="web_latest_setlists_of_a_playlists">Últimos setlists dos artistas de uma playlist</string>
     <string name="web_the_latest_setlists_of_a_playlists">Os últimos setlists dos artistas de uma playlist, do setlist.fm: escolha um show e faça dele uma playlist em qualquer serviço.</string>
     <string name="web_stats">Estatísticas</string>
-    <string name="web_all_time_stats">Estatísticas de sempre</string>
     <string name="web_your_whole_listening_history_added">Todo o seu histórico de audição, somado</string>
     <string name="web_your_services_export_of_your">A exportação do seu histórico, somada: horas, músicas, artistas, ano a ano; enviada ao ListenBrainz se quiser.</string>
     <string name="web_tracks_your_syncs_moved_time_saved">Músicas movidas pelas sincronizações, tempo poupado</string>
@@ -1470,19 +1469,11 @@
     <string name="web_choose_your_exports_file">Escolha o arquivo da sua exportação.</string>
     <string name="web_read_listens">Lido: %1$s audições.</string>
     <string name="web_no_listening_history_in_this_file">Nenhum histórico de audição neste arquivo: envie o .zip (ou os .json) da exportação do serviço.</string>
-    <string name="web_all_time_top_songs">Músicas mais ouvidas de sempre</string>
     <string name="web_connect_listenbrainz_with_your_user">Conecte primeiro o ListenBrainz com seu token de usuário.</string>
     <string name="web_upload_the_export_again_its_listens">Envie a exportação de novo: as audições não são mantidas quando o Trackhop reinicia.</string>
     <string name="web_sent_of">Enviadas %1$s de %2$s</string>
     <string name="web_already_sending">O envio já está em andamento.</string>
-    <string name="web_ask_your_service_for_your_data">Peça seus dados ao serviço (Spotify: Privacidade › Histórico de streaming estendido; YouTube: Google Takeout, histórico do YouTube e YouTube Music; Deezer: Meus dados pessoais; Apple Music: privacy.apple.com, informações do Apple Media Services), depois envie o que receber: o .zip, ou os .json ou .csv. Aqui ficam só as somas; as audições não são gravadas em lugar nenhum.</string>
     <string name="web_your_export_zip_json_xlsx_or">Sua exportação (.zip, .json, .xlsx ou .csv)</string>
-    <string name="web_read_it">Ler</string>
-    <string name="web_since">%1$s, desde %2$s</string>
-    <string name="web_played">de audição</string>
-    <string name="web_save_the_top_songs_as_a">Salvar as mais ouvidas como playlist de Arquivo</string>
-    <string name="web_send_the_listens_to_listenbrainz">Enviar as audições ao ListenBrainz</string>
-    <string name="web_send_every_listen_of_the_export">Enviar todas as audições da exportação à sua conta do ListenBrainz?</string>
     <string name="web_say_what_was_listened_to_an">Diga o que ouviu: um álbum, uma playlist ou uma lista.</string>
     <string name="web_no_songs_to_mark">Nenhuma música para marcar.</string>
     <string name="web_last_fm_is_not_connected">O Last.fm não está conectado.</string>
@@ -2178,4 +2169,10 @@
     <string name="web_event_signin_expired">Um login expirou</string>
     <string name="web_event_removals_held">Remoções aguardam a sua confirmação</string>
     <string name="web_event_songs_notfound">Músicas não são encontradas pela primeira vez</string>
+    <string name="web_lifetime_private">Fica no seu Trackhop. Se quiser, também pode enviar as reproduções ao ListenBrainz.</string>
+    <string name="web_lifetime_reading">Lendo o arquivo…</string>
+    <string name="web_lifetime_niche_ask">Quão de nicho é a minha música?</string>
+    <string name="web_lifetime_niche_from">Pergunta ao MusicBrainz e ao ListenBrainz quantas pessoas ouvem seus principais artistas.</string>
+    <string name="web_hopback_notice_where">Fica na página Notificações e vai para seus canais de notificação.</string>
+    <string name="web_hopback_notice_iphone">No iPhone ele chega quando você abre o Trackhop: o iOS não deixa um app fechado trabalhar. Fica na página Notificações e vai para seus canais de notificação.</string>
 </resources>

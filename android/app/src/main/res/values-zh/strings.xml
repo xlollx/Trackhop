@@ -5767,4 +5767,8 @@
     <string name="ai_songs_look_again">请先检查播放列表。</string>
     <string name="ai_songs_not_moved">没有歌曲能添加到另一个播放列表，因此未移除任何歌曲。</string>
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
+    <string name="notify_event_hopback">可以制作上个月的 Hopback（仅在开启每月提醒时）</string>
+    <string name="hopback_notice_title">每月提醒我制作 Hopback</string>
+    <string name="hopback_notice_note">每月初提醒一次，告诉你可以制作上个月的 Hopback。在你制作之前不会读取任何内容。</string>
+    <string name="hopback_notice_text">这个月结束了：可以制作它的 Hopback，看看你听得最多的歌曲和艺人。</string>
 </resources>

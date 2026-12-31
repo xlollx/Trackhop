@@ -248,6 +248,8 @@ data class Settings(
     val synologyWriteAck: Boolean = false,
     /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
     val playHistory: Boolean = true,
+    /** Once a month, in its first days, a notice that last month's Hopback can be made (sync/HopbackNotice); off by default. */
+    val hopbackNotice: Boolean = false,
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

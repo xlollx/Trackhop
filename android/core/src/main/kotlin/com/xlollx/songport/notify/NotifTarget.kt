@@ -22,6 +22,8 @@ sealed class NotifTarget {
     data class Wanted(val syncId: String?) : NotifTarget()
     /** Discover › Followed artists. */
     data object Followed : NotifTarget()
+    /** Discover › Hopback (sync/HopbackNotice). */
+    data object Hopback : NotifTarget()
     /** A web page (a concert's tickets, a record for sale): http(s) only. */
     data class Link(val url: String) : NotifTarget()
     /** A service's card in Accounts (Services on the server): sign in again. */
@@ -46,6 +48,7 @@ sealed class NotifTarget {
         is Unplayable -> "unplayable:${e(providerId.orEmpty())}"
         is Wanted -> "wanted:${e(syncId.orEmpty())}"
         Followed -> "followed"
+        Hopback -> "hopback"
         is Link -> "link:${e(url)}"
         is Account -> "account:${e(connectorId)}"
         PlaylistNews -> "playlist-news"
@@ -85,6 +88,7 @@ sealed class NotifTarget {
                 "unplayable" -> Unplayable(one()?.ifEmpty { null })
                 "wanted" -> Wanted(one()?.ifEmpty { null })
                 "followed" -> Followed
+                "hopback" -> Hopback
                 "link" -> one()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { Link(it) }
                 "account" -> one()?.takeIf { it.isNotEmpty() }?.let { Account(it) }
                 "playlist-news" -> PlaylistNews

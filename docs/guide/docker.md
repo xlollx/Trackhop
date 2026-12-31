@@ -1131,7 +1131,7 @@ choices (how close a match must be, explicit versions, same album, studio versio
 source's order), the weekly check for **Unplayable tracks**, **Repeats across playlists**, **Duplicate playlists**,
 **Add a song from a link**, **Recent transfers**, **Vanished songs**, **Two subscriptions**,
 **Compatibility**, **Roast my playlist**, extending a playlist with your AI, **Mark as listened**,
-**All-time stats**, **My records** (Discogs), **Venues** and the **Concert diary**, **Shared
+**Lifetime stats**, **My records** (Discogs), **Venues** and the **Concert diary**, **Shared
 playlists** (joining one as a member) and, on a playlist's page, a new playlist from it (copy,
 merge, split, sort, shuffle), its universal link and its cover. The Services page has a search and
 the app's filters, and each connected service a **Test the connection** button.
@@ -1608,7 +1608,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Or from the playlists and liked songs of one or more music services: `{"source": "qobuz"}`, `{"source": "library:spotify,ytmusic"}`, or with the playlists picked, `{"libraries": [{"service": "spotify", "playlists": ["id1", "id2"], "liked": false}, {"service": "ytmusic"}]}` (`playlists` left out: every one you made; the same song on two services counts once). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
 | `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
 | `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. `change`, for a month whose plays Last.fm's API or ListenBrainz count: its `plays`, `playsBefore` (the month before), the `difference` and `topArtistBefore`; `null` otherwise. `covered`: what the figures are of, in words (the service, from when to when, plays counted or a ranking). |
-| `GET /api/v1/hopback/left-out` | The songs and artists left out of Hopback and of the all-time stats' lists: `leftOut`, each with `id`, `artist` and `title` (null: the artist, with every song). |
+| `GET /api/v1/hopback/left-out` | The songs and artists left out of Hopback and of the lifetime stats' lists: `leftOut`, each with `id`, `artist` and `title` (null: the artist, with every song). |
 | `POST /api/v1/hopback/left-out` | Leave one out: `{"artist": "Sleep Sounds"}`, or with a `title` only that song. The Hopbacks already made change too; nothing does on any service. |
 | `DELETE /api/v1/hopback/left-out/{entry}` | Put one back, by its `id`. |
 | `GET /api/v1/hopback/{hopback}/songs` | The songs of a Hopback made from plays, the most played first (`title`, `artists`, `album`, `isrc`), and the `name` its playlist would have. |
@@ -1618,9 +1618,9 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/followed` | The artists you follow, what each is checked for (`releases`, `concerts`, `merch`, `records`) and whether `muted`; whether the look runs on a schedule (`enabled`, `every` day or week), the concerts' `country`, how many notification `channels` take the news, and the `latest` news. |
 | `PATCH /api/v1/followed` | Turn the scheduled look on or off, every day or week: `{"enabled": true, "every": "week"}`. |
 | `POST /api/v1/listens` | Mark as listened: an album (`album`, a Deezer album id, with `albumTitle` and `albumArtist`), a playlist (`service`, `playlist`) or a list (`text`) sent to Last.fm and ListenBrainz (`lastfm`, `listenbrainz`; both connected ones by default) as listens, one song after the other, ending at `at` (`2026-11-24T21:00` or epoch ms; now by default; starting then with `"finished": false`). Last.fm takes the last 14 days only. |
-| `GET /api/v1/tools/lifetime` | All-time stats, as last read from your service's export of your listening history: `sources`, `from`, `to`, `plays`, `ms`, `timed`, `artists`, `tracks`, `clock`, `topArtists`, `topTracks`, `years`; `null` when none was read. |
+| `GET /api/v1/tools/lifetime` | Lifetime stats, as last read from your service's export of your listening history: `sources`, `from`, `to`, `plays`, `ms`, `timed`, `artists`, `tracks`, `clock`, `topArtists`, `topTracks`, `years`; `null` when none was read. |
 | `PUT /api/v1/tools/lifetime` | Read an export of your listening history (Spotify's extended streaming history, YouTube's Takeout, Deezer's export, Apple Music's Play Activity: the `.zip`, a `.json`, the `.xlsx` or the `.csv`) sent as the body; only the sums are kept. |
-| `DELETE /api/v1/tools/lifetime` | Forget the all-time stats. |
+| `DELETE /api/v1/tools/lifetime` | Forget the lifetime stats. |
 | `POST /api/v1/followed` | Follow an artist: `{"name": "Muse", "merch": false}` (your defaults for what is left out). |
 | `PATCH /api/v1/followed/{artist}` | Mute an artist (still followed, nothing said) or turn it on again, or change what it is checked for: `{"muted": true}`, `{"records": false}`. |
 | `DELETE /api/v1/followed/{artist}` | Stop following an artist. |
@@ -1702,7 +1702,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, watchedFolder (since 2.6.0: a folder whose playlist files become [File playlists](export-playlist-csv#watched-folder) and update them when they change; only read, empty stops it; `GET` says how each file stands in `watchedFolderState`), updatesCheck, playHistory, hopbackNotice (since 2.6.0: once a month, in its first days, a [notice](hopback#a-reminder-once-a-month) that last month's Hopback can be made; off by default), and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 

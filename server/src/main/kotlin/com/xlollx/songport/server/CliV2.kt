@@ -37,6 +37,7 @@ internal class CliV2(private val c: CliCommands) {
                     "hopback left-out",
                     "hopback leave-out <artist> [<song title>]",
                     "hopback put-back <entry>",
+                    "hopback notice [on|off]",
                 ), "your Hopback from what you really played: top artists and songs, musical age, as a card",
                     "Made from a listening service connected here: Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server's\n" +
                         "play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music's recent plays; any other music service connected\n" +
@@ -47,8 +48,9 @@ internal class CliV2(private val c: CliCommands) {
                         "service:liked (its liked songs) or service:<playlist id>; only your own playlists count. Each Hopback is kept:\n" +
                         "list and show read them back (<hopback> is its id, or latest), card saves its card as a PNG image. One made from\n" +
                         "plays keeps its songs: songs lists them, playlist makes a new playlist of them on a service (trackhop transfers says\n" +
-                        "how it went), or a File playlist without --to.",
-                    listOf("new", "list", "show", "card", "songs", "playlist")),
+                        "how it went), or a File playlist without --to. notice on tells you once a month, in its first days, that last month's Hopback\n" +
+                        "can be made (on the Notifications page and through your channels); off unless you turn it on.",
+                    listOf("new", "list", "show", "card", "songs", "playlist", "notice")),
                 Cli.Cmd("poster", "Discover", listOf("poster <service> <playlist> [--layout classic|minimal|bold]"), "a playlist poster's songs (those you play most first), artists and colours",
                     "The songs you play most come from the playlist's own server, else the first listening service connected. The page draws the\n" +
                         "poster (Tools, Playlist poster); --json gives everything to draw it yourself: palette, lineup, songs, header, the words for an image AI."),
@@ -201,7 +203,17 @@ internal class CliV2(private val c: CliCommands) {
             leftOut(api.post("hopback/left-out", buildJsonObject { put("artist", artist); p.getOrNull(2)?.let { put("title", it) } }).jsonObject)
         }
         "put-back" -> leftOut(api.send("DELETE", "hopback/left-out/${enc(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback put-back <entry>"))}").jsonObject)
-        else -> throw Cli.Failure(2, "usage: trackhop hopback [new|list|show|card|songs|playlist|left-out|leave-out|put-back]. See: trackhop help hopback")
+        "notice" -> {
+            when (p.getOrNull(1)) {
+                null -> {}
+                "on", "off" -> api.send("PATCH", "settings", buildJsonObject { put("hopbackNotice", p[1] == "on") })
+                else -> throw Cli.Failure(2, "usage: trackhop hopback notice [on|off]")
+            }
+            val on = api.get("settings").jsonObject.b("hopbackNotice")
+            if (c.asJson) print(buildJsonObject { put("hopbackNotice", on) }) else out.println("A notice once a month that last month's Hopback can be made: ${if (on) "on" else "off"}.")
+            0
+        }
+        else -> throw Cli.Failure(2, "usage: trackhop hopback [new|list|show|card|songs|playlist|left-out|leave-out|put-back|notice]. See: trackhop help hopback")
     }
 
     private fun leftOut(r: JsonObject): Int {

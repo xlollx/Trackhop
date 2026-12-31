@@ -230,3 +230,26 @@ internal fun ToolLink(to: DiscoverCard, text: String, onClick: () -> Unit) {
         }
     }
 }
+
+/** The switch of the monthly notice ([com.xlollx.songport.sync.HopbackNotice]), off until it is turned on. */
+@Composable
+internal fun HopbackNoticeChoice() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val data by remember { Store.get(ctx) }.state.collectAsState()
+    val on = data.settings.hopbackNotice
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).toggleable(on, role = Role.Switch) { v ->
+            com.xlollx.songport.sync.HopbackNotice.turn(ctx.env, v)
+            scope.launch(Dispatchers.IO) { com.xlollx.songport.sync.Scheduler.applyHopbackNotice(ctx.applicationContext, ask = v) }
+        }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.hopback_notice_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.hopback_notice_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = on, onCheckedChange = null, colors = themedSwitchColors())
+    }
+}

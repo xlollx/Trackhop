@@ -43,7 +43,7 @@ internal object McpV2 {
                     Mcp.Param("service", "string", "The service the playlist goes to, by name or id, as list_services shows them.", required = false),
                     Mcp.Param("name", "string", "The playlist's name; left out: Hopback, the period and the day it was made.", required = false),
                 ), readOnly = false) { a -> Mcp.Call("hopback", listOf("playlist", a.opt("hopback") ?: "latest"), values = a.values("name") + (a.opt("service")?.let { mapOf("to" to it) } ?: emptyMap())) },
-            Mcp.Tool("list_left_out_of_hopback", "List what is left out of Hopback", "The songs and artists the user left out of their Hopback and all-time stats (children's songs, sleep sounds), each with its entry id.",
+            Mcp.Tool("list_left_out_of_hopback", "List what is left out of Hopback", "The songs and artists the user left out of their Hopback and lifetime stats (children's songs, sleep sounds), each with its entry id.",
                 emptyList(), readOnly = true) { Mcp.Call("hopback", listOf("left-out")) },
             Mcp.Tool("leave_out_of_hopback", "Leave a song or an artist out of Hopback", "Leaves a song (artist and title), or an artist with every song (artist alone), out of the user's Hopback figures, pictures and the playlists made from them, those already made too. Changes nothing on any service.",
                 listOf(Mcp.Param("artist", "string", "The artist's name, as get_hopback shows it."), Mcp.Param("title", "string", "The song's title; left out: the whole artist.", required = false)),

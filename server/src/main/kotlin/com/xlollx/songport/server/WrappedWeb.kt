@@ -743,6 +743,10 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         return send(r.ex, code, body.toString(), "application/json; charset=utf-8")
     }
     if (rest == listOf("left-out") && r.method == "POST") return leftOutAction(r)
+    if (rest == listOf("notice") && r.method == "POST") {
+        com.xlollx.songport.sync.HopbackNotice.turn(env, r.form["notice"] == "on")
+        return redirect(r.ex, "/tools/hopback?ok=${q(tx("web_lidarr_saved"))}#hb-notice")
+    }
     rest.firstOrNull()?.let { id ->
         val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">${th("web_no_such_hopback_hopback", """<a href="/tools/hopback">""")}</div>"""))
         val at = "/tools/hopback/${q(w.id)}/"
@@ -801,7 +805,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
     val libraries = ServerWrapped.libraries(env)
     body.append("""<p class="muted">${th("web_your_top_artists_and_songs_your_2")}</p>""")
     if (sources.isEmpty() && libraries.isEmpty()) body.append("""<div class="card">${h(ServerWrapped.NO_SOURCE)} <a href="/connectors">${th("discover_wrapped_services")}</a></div>""")
-    else body.append(ServerWrapped.form(env, sources, libraries))
+    else body.append(ServerWrapped.form(env, sources, libraries)).append(hopbackNoticeCard())
     val history = ServerWrapped.history(env)
     if (history.isNotEmpty()) {
         body.append("""<h2>${th("web_made_before")}</h2><div class="card"><ul>""")

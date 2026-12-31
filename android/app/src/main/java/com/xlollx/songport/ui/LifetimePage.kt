@@ -76,10 +76,6 @@ internal object LifetimeKept {
     var scoring by mutableStateOf(false)
 }
 
-private const val HOW_SPOTIFY = "https://www.spotify.com/account/privacy/"
-private const val HOW_YOUTUBE = "https://takeout.google.com/"
-private const val HOW_DEEZER = "https://www.deezer.com/account/"
-private const val HOW_APPLE = "https://privacy.apple.com/"
 
 /**
  * Discover › Lifetime stats: the export file a service sends on request, opened with the system's
@@ -101,10 +97,10 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
     k.work.error?.let { ToolError(it.ifBlank { stringResource(R.string.error_generic) }) }
     if (stats == null) {
         ToolNote(stringResource(R.string.lifetime_steps))
-        HowRow(stringResource(R.string.lifetime_how_spotify), HOW_SPOTIFY)
-        HowRow(stringResource(R.string.lifetime_how_youtube), HOW_YOUTUBE)
-        HowRow(stringResource(R.string.lifetime_how_deezer), HOW_DEEZER)
-        HowRow(stringResource(R.string.lifetime_how_apple), HOW_APPLE)
+        HowRow(stringResource(R.string.lifetime_how_spotify), ListeningExport.HOW_SPOTIFY)
+        HowRow(stringResource(R.string.lifetime_how_youtube), ListeningExport.HOW_YOUTUBE)
+        HowRow(stringResource(R.string.lifetime_how_deezer), ListeningExport.HOW_DEEZER)
+        HowRow(stringResource(R.string.lifetime_how_apple), ListeningExport.HOW_APPLE)
         ToolPrimaryButton(stringResource(R.string.lifetime_open), onClick = { open.launch(arrayOf("*/*")) })
         Text(stringResource(R.string.lifetime_private), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
@@ -135,6 +131,17 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
         val top = lists.topArtists.take(8)
         val max = top.maxOfOrNull { stats.weight(it) }?.coerceAtLeast(1) ?: 1
         top.forEach { a -> BarRow(a.name, stats.weight(a).toFloat() / max, amount(stats, a.ms, a.plays)) { LeaveOutMenu(a.name, "") { leaveOutOfHopback(ctx, scope, snackbar, it) } } }
+    }
+    if (lists.topTracks.isNotEmpty()) ToolSection(stringResource(R.string.discover_wrapped_top_tracks)) {
+        lists.topTracks.take(10).forEach { t ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(t.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(t.artist + " · " + amount(stats, t.ms, t.plays), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                LeaveOutMenu(t.artist, t.title) { leaveOutOfHopback(ctx, scope, snackbar, it) }
+            }
+        }
     }
     var yearsOpen by rememberSaveable { mutableStateOf(false) }
     var songsOpen by rememberSaveable { mutableStateOf(false) }

@@ -5953,4 +5953,8 @@
     <string name="ai_songs_look_again">Prüfe zuerst die Playlists.</string>
     <string name="ai_songs_not_moved">Kein Song kam in die andere Playlist, also wurde keiner entfernt.</string>
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
+    <string name="notify_event_hopback">Das Hopback des letzten Monats ist möglich (nur mit eingeschaltetem Monatshinweis)</string>
+    <string name="hopback_notice_title">Jeden Monat an mein Hopback erinnern</string>
+    <string name="hopback_notice_note">Ein Hinweis in den ersten Tagen des Monats, wenn das Hopback des letzten Monats möglich ist. Gelesen wird erst, wenn du es erstellst.</string>
+    <string name="hopback_notice_text">Der Monat ist vorbei: Du kannst sein Hopback erstellen, mit deinen meistgehörten Songs und Künstlern.</string>
 </resources>

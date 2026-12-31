@@ -5970,4 +5970,8 @@
     <string name="ai_songs_look_again">Check the playlists first.</string>
     <string name="ai_songs_not_moved">No song could be added to the other playlist, so none was removed.</string>
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
+    <string name="notify_event_hopback">Last month\'s Hopback can be made (only with the monthly notice on)</string>
+    <string name="hopback_notice_title">Remind me of my Hopback every month</string>
+    <string name="hopback_notice_note">One notice in the first days of the month, when last month\'s Hopback can be made. Nothing is read until you make it.</string>
+    <string name="hopback_notice_text">The month is over: you can make its Hopback, with the songs and artists you played most.</string>
 </resources>

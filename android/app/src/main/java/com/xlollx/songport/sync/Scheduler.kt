@@ -397,6 +397,21 @@ class PluginListWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
     }
 }
 
+/** The daily look whether the month's Hopback is to be told of ([HopbackNotice]): there only while its switch is on, and it asks nobody anything. */
+class HopbackNoticeWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val ctx = applicationContext
+        val now = java.time.LocalDateTime.now()
+        val month = HopbackNotice.due(ctx.env, now) ?: return Result.success()
+        // Marked first: told once at most, even if Android stops the work halfway.
+        HopbackNotice.markTold(ctx.env, now)
+        val m = HopbackNotice.message(ctx.env, month, ctx.resources.configuration.locales[0])
+        com.xlollx.songport.Notifications.hopback(ctx, m)
+        com.xlollx.songport.notify.Notify.sendAll(ctx.env, HopbackNotice.channels(ctx.env), m, HopbackNotice.KIND, HopbackNotice.TARGET)
+        return Result.success()
+    }
+}
+
 /** The daily look for a dated copy of the personal servers' play counts ([PlayHistory]): nothing to do on most days. A server out of reach is asked again some hours later, three times a day at most: the phone may be away from home at the hour of the look. */
 class PlayHistoryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
@@ -431,6 +446,7 @@ object Scheduler {
     private const val UPDATE_WORK = "app-update-check"
     private const val PLUGIN_LIST_WORK = "plugin-list"
     private const val PLAY_HISTORY_WORK = "play-history"
+    private const val HOPBACK_NOTICE_WORK = "hopback-notice"
     private const val ALERTS_WORK = "artist-alerts"
     private const val ALERTS_MORE_WORK = "artist-alerts-more"
     private const val KEEP_ALIVE_WORK = "session-keep-alive"
@@ -530,6 +546,21 @@ object Scheduler {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         wm.enqueueUniquePeriodicWork(PLUGIN_LIST_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** The daily look of the monthly notice of Hopback ([HopbackNoticeWorker]) while its switch is on, in the late morning; else nothing. */
+    fun applyHopbackNotice(ctx: Context, ask: Boolean = false): Unit = synchronized(lock) {
+        val wm = WorkManager.getInstance(ctx)
+        if (!HopbackNotice.on(ctx.env)) {
+            wm.cancelUniqueWork(HOPBACK_NOTICE_WORK)
+            return@synchronized
+        }
+        if (ask) com.xlollx.songport.NotificationAsk.onUse()
+        val now = java.time.LocalDateTime.now()
+        val at = now.toLocalDate().atTime(HopbackNotice.FROM_HOUR + 1, 0).let { if (it.isAfter(now)) it else it.plusDays(1) }
+        val req = PeriodicWorkRequestBuilder<HopbackNoticeWorker>(1, TimeUnit.DAYS)
+            .setInitialDelay(java.time.Duration.between(now, at).toMinutes(), TimeUnit.MINUTES).build()
+        wm.enqueueUniquePeriodicWork(HOPBACK_NOTICE_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
     /** The daily look for a copy of the servers' play counts ([PlayHistoryWorker]) while its switch is on and such a server is connected. */
@@ -760,6 +791,7 @@ object Scheduler {
         applyUpdateCheck(ctx)
         applyPluginList(ctx)
         applyPlayHistory(ctx)
+        applyHopbackNotice(ctx)
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         GroupNewsWorker.apply(ctx)
