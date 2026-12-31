@@ -1411,7 +1411,9 @@ $removals"""
                 is AppleWebServerProvider -> "<code>media-user-token</code>"
                 is SoundCloudWebServerProvider -> "<code>oauth_token</code>"
                 is SpotifyWebServerProvider -> th("web_cookie_and_when_listed", "<code>sp_dc</code>", "<code>sp_key</code>", "<code>sp_t</code>")
-                else -> "<code>arl</code>"
+                is DeezerWebServerProvider -> "<code>arl</code>"
+                // Tunefind: the names of its cookies are not known, the whole header is taken.
+                else -> "<code>cookie:</code>"
             }
             """<p class="muted">${th("web_in_a_desktop_browser_signed_in", h(p.cookieSite), cookie, """<a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">""")}</p>"""
         }
@@ -1426,21 +1428,23 @@ $removals"""
         val stage = if (p.alpha || p.beta) """ <span class="alpha">${th("alpha")}</span>""" else ""
         // In the app, Android's own words about it.
         if (BrowserEngine.place?.phone == true) return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p><p>${h(env.appText(p.noteName))}</p>"""
-        if (p.pasteHelp != null) {
+        if (p is LiveOneWebServerProvider) {
             return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p>
 <p>${th("web_through_its_own_web_player_no", h(p.familyName))}</p>
 """
         }
-        // Signed in on the service's own page only: nothing to copy.
-        if (!p.pastes) return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p><p>${h(env.text(p.noteName))}</p>"""
+        // Signed in on the service's own page only: nothing to copy. Audiomack's and Tunefind's own notes say all of it too.
+        if (!p.pastes || p is AudiomackWebServerProvider || p is TunefindWebServerProvider) return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p><p>${h(env.text(p.noteName))}</p>"""
         val (service, about) = when (p) {
             // The app's own notes, which say all of it.
             is AppleWebServerProvider, is SoundCloudWebServerProvider -> null to env.text(p.noteName)
             is SpotifyWebServerProvider -> "Spotify" to tx("web_spotify_without_a_developer_key")
-            else -> "Deezer" to tx("web_deezer_without_an_app_id_deezer")
+            is DeezerWebServerProvider -> "Deezer" to tx("web_deezer_without_an_app_id_deezer")
+            // Their own notes end with how to copy a session, which here is said below, in the fold.
+            else -> null to tx("web_not_an_official_api_against_s", p.familyName)
         }
         return """<div class="card"><p><span class="badge">${th("web_unofficial")}</span>$stage</p>
-<p>${h(about)}${if (steps) " ${th("web_signed_in_with_the_cookies_of_2")}" else ""}${if (service != null) " ${th("web_not_an_official_api_against_s", service)}" else ""}</p>
+<p>${h(about)}${if (steps && p.pasteHelp == null) " ${th("web_signed_in_with_the_cookies_of_2")}" else ""}${if (service != null) " ${th("web_not_an_official_api_against_s", service)}" else ""}</p>
 """
     }
 
