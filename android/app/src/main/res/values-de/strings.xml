@@ -5955,4 +5955,6 @@
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
+    <string name="fwatch_shorter">%1$s ist kürzer als „%2$s“, nur das Ende fehlt: Die Songs bleiben, bis die Datei einige Minuten später noch genauso gelesen wird.</string>
+    <string name="fwatch_is_watched">Trackhop beobachtet diesen Ordner auf Playlist-Dateien: Wähle einen anderen oder beende zuerst das Beobachten.</string>
 </resources>

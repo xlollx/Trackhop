@@ -5972,4 +5972,6 @@
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <string name="fwatch_shorter">%1$s is shorter than “%2$s”, with only the end gone: the songs stay until the file is read the same again, some minutes later.</string>
+    <string name="fwatch_is_watched">Trackhop watches this folder for playlist files: choose another one, or stop watching it first.</string>
 </resources>

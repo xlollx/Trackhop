@@ -2172,9 +2172,10 @@
     <string name="web_wanted_lidarr_too">aussi vers Lidarr</string>
     <string name="web_update_the_link">Mettre à jour le lien</string>
     <string name="web_fwatch_minute">Regardé chaque minute.</string>
-    <string name="web_fwatch_own_folder">Le serveur est partagé : utilise un dossier à toi, qui porte ton nom d\'utilisateur, par exemple /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">Le serveur est partagé : le seul dossier que tu peux surveiller est %1$s. L\'administrateur peut le créer pour toi.</string>
     <string name="web_fwatch_flatpak">Trackhop installé avec Flatpak ne voit pas %1$s. Si le dossier existe, ouvre-le à Trackhop, en lecture seule, avec cette commande, puis relance Trackhop : %2$s</string>
     <string name="web_event_signin_expired">Une connexion a expiré</string>
     <string name="web_event_removals_held">Des suppressions attendent votre confirmation</string>
     <string name="web_event_songs_notfound">Des titres sont introuvables pour la première fois</string>
+    <string name="web_fwatch_admin_only">Le serveur est partagé et son administrateur n\'a pas prévu d\'endroit pour le dossier de chacun : seul l\'administrateur peut en surveiller un.</string>
 </resources>

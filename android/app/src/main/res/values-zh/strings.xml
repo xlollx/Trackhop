@@ -5769,4 +5769,6 @@
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
     <string name="plugins26_list_unreachable">无法连接到插件列表。请检查网络，然后刷新。</string>
     <string name="plugins26_list_refused">收到的内容不是有效的 Trackhop 插件列表，因此不会使用。请稍后再试。</string>
+    <string name="fwatch_shorter">%1$s 比“%2$s”短，只少了结尾：几分钟后再次读到相同内容之前，歌曲都会保留。</string>
+    <string name="fwatch_is_watched">Trackhop 正在监视这个文件夹里的歌单文件：请选择别的文件夹，或先停止监视。</string>
 </resources>

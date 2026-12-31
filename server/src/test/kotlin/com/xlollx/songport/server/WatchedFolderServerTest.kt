@@ -47,7 +47,7 @@ class WatchedFolderServerTest {
         token = Api.newToken(env)
     }
 
-    @After fun stop() { server.stop(0) }
+    @After fun stop() { WatchedFolderServer.base = null; server.stop(0) }
 
     private fun m3u(songs: Iterable<Int>) = "#EXTM3U\n" + songs.joinToString("") { "#EXTINF:200,Band $it - Song $it\nMusic/Band $it/Song $it.mp3\n" }
     private fun songs(name: String) = CsvCodec.parse(File(data, "csv/$name.csv").readText()).map { it.title.removePrefix("Song ").toInt() }
@@ -208,7 +208,13 @@ class WatchedFolderServerTest {
         val ana = person("ana", Permissions.FOLDERS); val bob = person("bob"); val boss = person("boss", Permissions.FOLDERS, Permissions.ADMIN)
         val hers = File(lists, "ana").apply { mkdirs() }; val his = File(lists, "bob").apply { mkdirs() }
         File(his, "Private.m3u8").writeText(m3u(1..3)); File(hers, "Road.m3u8").writeText(m3u(1..3))
+        // No place set by the admin: folders are the admin's only, and what is there is not said.
+        for (f in listOf(hers, his, File(lists, "none"))) assertTrue(f.path, WatchedFolderServer.problem(ana, f.path)!!.contains("only the admin"))
+        WatchedFolderServer.base = lists
         assertEquals(null, WatchedFolderServer.problem(ana, hers.path))
+        // A folder that only happens to be called like her.
+        for (f in listOf(File(tmp.root, "ana").apply { mkdirs() }, File(hers, "ana").apply { mkdirs() }, File(lists, "none")))
+            assertTrue(f.path, WatchedFolderServer.problem(ana, f.path)!!.contains(File(lists, "ana").path))
         for (f in listOf(his, lists, File(hers, "../bob"), File(root, "users/bob"), File(root, "users/bob/ana").apply { mkdirs() }, File(root, "users/ana/csv").apply { mkdirs() }))
             assertTrue(f.path, WatchedFolderServer.problem(ana, f.path) != null)
         // A name that is also a folder's on the way to somebody else's.
@@ -224,6 +230,47 @@ class WatchedFolderServerTest {
         bob.store.updateSettings { it.copy(watchedFolder = his.path) }
         WatchedFolderServer.look(bob, now); WatchedFolderServer.look(bob, now + 60_000)
         assertEquals(emptyList<String>(), File(bob.dataDir, "csv").list().orEmpty().toList())
+    }
+
+    @Test fun aTokenStaysInsideTheBaseAndAnAssistantNeedsOne() {
+        fun assistant(folder: String) = Mcp.run(Cli.connect(base, token) { data }, Mcp.callFor("change_setting", kotlinx.serialization.json.buildJsonObject { put("key", kotlinx.serialization.json.JsonPrimitive("watchedFolder")); put("value", kotlinx.serialization.json.JsonPrimitive(folder)) }))
+        val inside = File(folder, "mine").apply { mkdirs() }; val out = tmp.newFolder("elsewhere")
+        val refused = assistant(folder.path)
+        assertFalse(refused.second, refused.first); assertTrue(refused.second, refused.second.contains("TRACKHOP_WATCH_BASE"))
+        assertEquals("", env.store.data.settings.watchedFolder)
+        assertEquals("the owner's own token", 200, api("PATCH", "settings", """{"watchedFolder":"${out.path}"}""").first)
+        assertEquals(200, api("PATCH", "settings", """{"watchedFolder":""}""").first)
+        WatchedFolderServer.base = folder
+        Files.createSymbolicLink(File(folder, "way out").toPath(), out.toPath())
+        for (f in listOf(out.path, File(folder, "way out").path, File(folder, "../elsewhere").path)) {
+            assertEquals(f, 400, api("PATCH", "settings", """{"watchedFolder":"$f"}""").first)
+            assertFalse(f, assistant(f).first)
+        }
+        assertEquals("", env.store.data.settings.watchedFolder)
+        assertTrue(assistant(inside.path).first); assertEquals(inside.path, env.store.data.settings.watchedFolder)
+        assertEquals(200, api("PATCH", "settings", """{"watchedFolder":"${folder.path}"}""").first)
+        assertTrue(api("GET", "settings").second.contains("\"watchedFolderBase\":\"${folder.path}\""))
+        // The person on the page chooses any.
+        assertTrue(watch(out).contains("ok="))
+    }
+
+    @Test fun aWatchedFolderIsNotTakenForWhatTrackhopWrites() {
+        watch()
+        val link = File(tmp.root, "link"); Files.createSymbolicLink(link.toPath(), folder.toPath())
+        for (key in listOf("backupFolder", "wantedFolder", "gamesFolder")) for (f in listOf(folder, link)) {
+            val (code, text) = api("PATCH", "settings", """{"$key":"${f.path}"}""")
+            assertEquals("$key $text", 400, code); assertTrue(text, text.contains("watches this folder"))
+        }
+        assertTrue(said(post("/tools/backup", "action" to "settings", "schedule" to "MANUAL", "folder" to link.path)).contains("watches this folder"))
+        // Both in one go.
+        val other = tmp.newFolder("both")
+        assertEquals(400, api("PATCH", "settings", """{"watchedFolder":"${other.path}","backupFolder":"${other.path}"}""").first)
+        assertEquals("", env.store.data.settings.backupFolder)
+        // A set-up that has it all the same says why nothing is read.
+        env.store.updateSettings { it.copy(kodiFolder = link.path) }
+        File(folder, "Road.m3u8").writeText(m3u(1..3)); settle()
+        assertEquals(emptyList<String>(), files())
+        assertTrue(get("/connectors/csv").contains("Trackhop writes its own files in this folder"))
     }
 
     @Test fun byTheApiAndTheCommandLine() {

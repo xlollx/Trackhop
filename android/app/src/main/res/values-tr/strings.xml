@@ -5953,4 +5953,6 @@
     <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="fwatch_shorter">%1$s, “%2$s” listesinden daha kısa ve yalnızca sonu eksik: dosya birkaç dakika sonra yine aynı okunana kadar şarkılar kalır.</string>
+    <string name="fwatch_is_watched">Trackhop bu klasörü çalma listesi dosyaları için izliyor: başka bir klasör seç ya da önce izlemeyi bırak.</string>
 </resources>

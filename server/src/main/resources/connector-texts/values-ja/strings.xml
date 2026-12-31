@@ -2172,9 +2172,10 @@
     <string name="web_wanted_lidarr_too">Lidarr にも</string>
     <string name="web_update_the_link">リンクを更新</string>
     <string name="web_fwatch_minute">1分ごとに確認します。</string>
-    <string name="web_fwatch_own_folder">サーバーは共有されています。自分のユーザー名と同じ名前の自分用のフォルダを使ってください（例: /lists/%1$s）。</string>
+    <string name="web_fwatch_own_folder">サーバーは共有されています。監視できるのは%1$sだけです。管理者に作成してもらえます。</string>
     <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
     <string name="web_event_signin_expired">サインインの期限が切れた</string>
     <string name="web_event_removals_held">削除が確認を待っている</string>
     <string name="web_event_songs_notfound">初めて見つからない曲が出た</string>
+    <string name="web_fwatch_admin_only">サーバーは共有されていて、管理者が各自のフォルダの場所を決めていません。フォルダを監視できるのは管理者だけです。</string>
 </resources>

@@ -5958,4 +5958,6 @@
     <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
+    <string name="fwatch_shorter">%1$s è più corto di “%2$s” e manca solo la fine: i brani restano finché il file non viene riletto uguale, qualche minuto dopo.</string>
+    <string name="fwatch_is_watched">Trackhop segue questa cartella per i file di playlist: scegline un\'altra, o prima smetti di seguirla.</string>
 </resources>

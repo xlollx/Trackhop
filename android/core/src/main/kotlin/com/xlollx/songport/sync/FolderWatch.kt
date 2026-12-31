@@ -6,7 +6,9 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.io.File
 import java.io.InputStream
+import java.util.zip.CRC32
 
 /**
  * The watched folder (#267): the playlist files of one folder the person chose become File playlists, and a file that
@@ -31,6 +33,8 @@ object FolderWatch {
         TAKEN, ANOTHER, FEWER, CHANGED_HERE,
         /** Nothing to take from the file as it is. */
         EMPTY, CUT_SHORT, UNREADABLE, SEVERAL, TOO_BIG,
+        /** Shorter than its playlist, with only the end gone: maybe not whole yet, so read again after [SHORTER_MS]. */
+        SHORTER,
         /** The file is no longer there; or its playlist was deleted here. */
         GONE, DELETED;
 
@@ -40,12 +44,13 @@ object FolderWatch {
     /**
      * What is remembered of a file. [seen]: its size and date at the last look, unchanged since [since]; [done]: those it was
      * last read at. [id]: the playlist it feeds ("" = none yet), and [version] what that held when the file was last taken in.
-     * [missing]: since when it is not there.
+     * [missing]: since when it is not there. [shorter]: the songs of a list that lost its end ([Why.SHORTER]), first read so at [shorterAt].
      */
     @Serializable
     data class Seen(
         val seen: String = "", val since: Long = 0, val done: String = "", val id: String = "", val version: String = "",
         val why: Why? = null, val about: String = "", val missing: Long = 0,
+        val shorter: String = "", val shorterAt: Long = 0,
     )
 
     /** [folder]: which one this speaks of. [lost]: since when it cannot be read, [lostTold] once that was said. [more]: files over [MAX_FILES]. */
@@ -64,6 +69,8 @@ object FolderWatch {
     const val QUIET_MS = 5_000L
     /** A file or the whole folder that is away for less is no news: programs write a file anew, network folders come and go. */
     const val AWAY_MS = 10 * 60_000L
+    /** A list that lost only its end takes no song away until it was read just the same for this long. */
+    const val SHORTER_MS = 3 * 60_000L
     const val MAX_FILES = 500
     /** Read with nobody watching, on a phone too: far more than a playlist needs, and no library of everything. */
     const val MAX_BYTES = 16L * 1024 * 1024
@@ -87,7 +94,27 @@ object FolderWatch {
     private fun save(env: Env, s: State) { env.keyValues(KV)["state"] = json.encodeToString(State.serializer(), s) }
 
     /** The folders Trackhop writes in itself: watching one would take its own files for new ones. */
-    fun writesIn(s: Settings, folder: String): Boolean = folder.trimEnd('/') in listOf(s.backupFolder, s.wantedFolder, s.gamesFolder, s.kodiFolder).map { it.trimEnd('/') }.filter { it.isNotEmpty() }
+    fun writesIn(s: Settings, folder: String): Boolean = listOf(s.backupFolder, s.wantedFolder, s.gamesFolder, s.kodiFolder).any { sameFolder(it, folder) }
+
+    /** Whether [folder] is the one watched: nothing of Trackhop's own may be written there. */
+    fun isWatched(s: Settings, folder: String): Boolean = sameFolder(s.watchedFolder, folder)
+
+    /** One folder under two names too: through a link, "..", or a disk that does not tell capitals. Android's are addresses, the same or not. */
+    private fun sameFolder(a: String, b: String): Boolean {
+        if (a.isBlank() || b.isBlank()) return false
+        if (a.trimEnd('/') == b.trimEnd('/')) return true
+        val (x, y) = File(a) to File(b)
+        if (!x.isAbsolute || !y.isAbsolute) return false
+        return runCatching { x.canonicalFile == y.canonicalFile }.getOrDefault(false) || runCatching { java.nio.file.Files.isSameFile(x.toPath(), y.toPath()) }.getOrDefault(false)
+    }
+
+    /** Why the folder [s] speaks of gives nothing at all, or null. [reached]: whether the platform finds it. */
+    fun trouble(env: Env, s: State, reached: Boolean): String? = when {
+        s.folder.isBlank() -> null
+        writesIn(env.store.data.settings, s.folder) -> env.text("fwatch_own")
+        !reached || s.lost > 0 -> env.text("fwatch_lost")
+        else -> null
+    }
 
     /** A playlist file by its name; not a hidden or half-made one, the second copy Syncthing keeps of two changes at once, a list Trackhop wrote, or one of its dated backups. */
     fun isOne(name: String): Boolean = !name.startsWith(".") && !name.startsWith("~") && ".sync-conflict-" !in name && name.substringAfterLast('.', "").lowercase() in EXTENSIONS &&
@@ -107,8 +134,8 @@ object FolderWatch {
             val lost = if (s.lost in 1..now) s.lost else now
             val tell = !s.lostTold && now - lost >= AWAY_MS
             save(env, s.copy(lost = lost, lostTold = s.lostTold || tell, at = now))
-            if (tell) env.log("folder", "the watched folder cannot be read")
-            return Result(notice = if (tell) Notice(env.text("fwatch_title"), listOf(env.text("fwatch_lost")), NotifTarget.WatchedFile(null)) else null)
+            if (tell) env.log("folder", "the watched folder cannot be read, or Trackhop writes in it")
+            return Result(notice = if (tell) Notice(env.text("fwatch_title"), listOfNotNull(trouble(env, s, reached = false)), NotifTarget.WatchedFile(null)) else null)
         }
         // Those followed already come first: a new file never pushes one out.
         val here = all.filter { isOne(it.name) }.distinctBy { it.name }.sortedWith(compareBy({ it.name !in s.files }, { it.name.lowercase() }))
@@ -122,7 +149,8 @@ object FolderWatch {
             if (f.why == Why.GONE) f = f.copy(why = null, about = "", done = "")
             val m = mark(e)
             if (m != f.seen || f.since > now) f = f.copy(seen = m, since = now)
-            if (f.done != m) {
+            // A list that lost its end is read a second time, once its wait is over.
+            if (f.done != m || f.why == Why.SHORTER && now - f.shorterAt !in 0 until SHORTER_MS) {
                 if (now - f.since >= QUIET_MS) {
                     f = take(env, source!!, e, f, now, added, updated)
                     // Said once, however often the file changes until it is answered.
@@ -152,7 +180,7 @@ object FolderWatch {
     }
 
     /** A new file that is no good is only shown on the page; what touches a playlist, or needs an answer, is told. */
-    private fun told(f: Seen) = f.id.isNotEmpty() && f.why != Why.DELETED || f.why == Why.TAKEN || f.why == Why.SEVERAL
+    private fun told(f: Seen) = f.id.isNotEmpty() && f.why != Why.DELETED && f.why != Why.SHORTER || f.why == Why.TAKEN || f.why == Why.SEVERAL
 
     /** [e], still by now, taken in where nothing has to be asked. */
     private fun take(env: Env, source: Source, e: Entry, f: Seen, now: Long, added: MutableList<String>, updated: MutableList<String>): Seen {
@@ -178,6 +206,12 @@ object FolderWatch {
             if (plan.doubt != null) return stays(if (plan.doubt == FileUpdate.Doubt.ANOTHER) Why.ANOTHER else Why.FEWER)
             // Songs that a sync or the person put there since would go: theirs to say.
             if (plan.version != f.version) return stays(Why.CHANGED_HERE)
+            // Only the end is gone: perhaps a copy that stopped half way. The same songs, read again later, are what the file says.
+            if (plan.endGone) {
+                val songs = CRC32().apply { read.tracks.forEach { update((it.id + "\n").toByteArray()) } }.value.toString() + "|" + read.tracks.size
+                val first = if (f.shorter == songs && f.shorterAt in 1..now) f.shorterAt else now
+                if (now - first < SHORTER_MS) return stays(Why.SHORTER).copy(shorter = songs, shorterAt = first)
+            }
             LocalFilesProvider.update(env, plan)
             updated += f.id
             return linked(env, f, m, f.id)
@@ -231,7 +265,7 @@ object FolderWatch {
         name.substringAfterLast('.').lowercase() !in setOf("txt", "json", "xml", "csv", "tsv") || read.tracks.count { t -> t.artists.any { it.isNotBlank() } } * 2 >= read.tracks.size
 
     private fun linked(env: Env, f: Seen, mark: String, id: String) =
-        f.copy(done = mark, id = id, version = LocalFilesProvider.contentVersion(env, id).orEmpty(), why = null, about = "")
+        f.copy(done = mark, id = id, version = LocalFilesProvider.contentVersion(env, id).orEmpty(), why = null, about = "", shorter = "", shorterAt = 0)
 
     /** What the question about [name] is about: the playlist it would update, or null when it would make a new one. */
     class Question(val name: String, val mark: String, val playlistId: String?, val taken: Boolean, val read: FileUpdate.Read)
@@ -273,6 +307,7 @@ object FolderWatch {
             Why.UNREADABLE -> if (id.isEmpty()) env.text("fwatch_none", name) else env.text("fileup_unreadable", name, id)
             Why.SEVERAL -> env.text("fwatch_several", name)
             Why.TOO_BIG -> env.text("fwatch_big", name)
+            Why.SHORTER -> env.text("fwatch_shorter", name, id)
             Why.GONE -> env.text("fwatch_gone", name, id)
             Why.DELETED -> env.text("fwatch_deleted", name, id)
         }

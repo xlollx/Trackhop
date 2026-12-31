@@ -5769,4 +5769,6 @@
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <string name="fwatch_shorter">%1$sは「%2$s」より短く、末尾だけがなくなっています。数分後にもう一度同じ内容で読めるまで、曲はそのまま残ります。</string>
+    <string name="fwatch_is_watched">Trackhopはこのフォルダのプレイリストファイルを監視しています。別のフォルダを選ぶか、先に監視をやめてください。</string>
 </resources>

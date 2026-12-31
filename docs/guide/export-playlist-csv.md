@@ -75,9 +75,13 @@ them (since 2.6): *File playlists → Watched folder*. It is off until you choos
   that has none of the playlist's songs, or that would take many out, waits for your answer: a notice
   opens the same page that shows what would change. So does a new file named like a playlist you
   already have, and a file whose playlist was changed here in the meantime, by you or by a sync.
+- **A file that lost only its end** may be a copy that stopped half way, so the songs do not go at once:
+  they leave the playlist when the file is read again just the same, three minutes later or more (on
+  Android, at the next look). A song taken from the middle, moved or added is taken in at the first
+  reading. In a hurry, use *Update from file*.
 - A file is read only once it has stopped changing for a few seconds. A file that is gone is told once,
   and its playlist stays. A playlist you delete does not come back when its file changes.
-- The folder is only read, never written to. Folders inside it, links, hidden files,
+- The folder is only read, never written to. Folders inside it, links, zips, hidden files,
   the `.sync-conflict-` copies of Syncthing, files over 16 MB,
   the lists Trackhop itself writes and libraries with several playlists are left out: import those by
   hand. Up to 500 files are followed.
@@ -92,7 +96,9 @@ computer, looked at every minute; with Docker, mount it first, read-only is enou
 (`-v /srv/playlists:/playlists:ro`), then write `/playlists` on the page. With the **Flatpak**, open the folder to
 Trackhop first, only for reading, and start it again: `flatpak override --user
 --filesystem=/path/of/the/folder:ro io.github.xlollx.Trackhop`. On a server shared by several
-people, each may watch only a folder named like their own user name (`/playlists/anna`). The
+people, each may watch only the folder
+with their user name in the place the admin set (`TRACKHOP_WATCH_BASE=/playlists`: `/playlists/anna`);
+without that place, only the admin watches folders. The
 **iPhone** app cannot: iOS lets no app look at a folder of yours by itself. Use *Update from file* there,
 or a watched folder on your own server or computer.
 

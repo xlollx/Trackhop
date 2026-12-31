@@ -39,14 +39,28 @@ internal object WatchedFolderServer {
         }
     }
 
-    /** Whether this person may have [folder] watched: with folders allowed, and on a shared server only one called like them, unless they manage it. */
+    /** Where a shared server keeps each person's folder to watch, `<base>/<user name>` (TRACKHOP_WATCH_BASE); null: only its admin watches folders. */
+    @Volatile internal var base: File? = System.getenv(BASE)?.trim()?.takeIf { it.isNotEmpty() }?.let(::File)?.takeIf { it.isAbsolute }
+
+    const val BASE = "TRACKHOP_WATCH_BASE"
+
+    /** The one folder this person may have watched on a shared server; null where the admin set no place for it. */
+    fun own(env: ServerEnv): File? = base?.let { File(runCatching { it.canonicalFile }.getOrDefault(it), env.dataDir.name) }
+
+    /** Whether this person chooses among the server's folders: nobody shares it, or they manage it. */
+    fun chooses(env: ServerEnv) = env.permissions == null || env.may(Permissions.ADMIN)
+
+    /** Whether [folder] is the [base] or in it, links followed: as far as a token or an assistant may point. */
+    fun inBase(folder: String): Boolean = base.let { b -> b != null && runCatching { File(folder).canonicalFile.startsWith(b.canonicalFile) }.getOrDefault(false) }
+
+    /** Whether this person may have [folder] watched: with folders allowed, and on a shared server only their [own], unless they manage it. */
     private fun allowed(env: ServerEnv, folder: File): Boolean {
         if (!env.may(Permissions.FOLDERS)) return false
         if (env.permissions == null) return true
         val real = runCatching { folder.canonicalFile }.getOrNull() ?: return false
         // The others' Trackhops are beside this person's: root/users/<name>.
         val root = env.dataDir.canonicalFile.parentFile?.parentFile ?: return false
-        return !real.startsWith(root) && (env.may(Permissions.ADMIN) || real.name == env.dataDir.name)
+        return !real.startsWith(root) && (chooses(env) || real == own(env))
     }
 
     fun source(env: ServerEnv): FolderWatch.Source? =
@@ -57,21 +71,24 @@ internal object WatchedFolderServer {
         val dir = File(folder)
         return when {
             !env.may(Permissions.FOLDERS) -> tx("web_folders_on_the_server_are_not")
+            // Before anything is said of what there is on the server.
+            !chooses(env) && !allowed(env, dir) -> notTheirs(env)
             // The closed package sees none of the person's folders until they open it one.
             dir.isAbsolute && !dir.isDirectory && vars["FLATPAK_ID"] != null ->
                 tx("web_fwatch_flatpak", folder, "flatpak override --user --filesystem='${folder.replace("'", "'\\''")}:ro' ${vars["FLATPAK_ID"]}")
             !dir.isAbsolute || !dir.isDirectory -> tx("web_is_not_a_folder_here_create", folder)
-            !allowed(env, dir) -> tx("web_fwatch_own_folder", env.dataDir.name)
-            // Trackhop's own data is no place for files of others.
-            dir.canonicalFile.startsWith(env.dataDir.canonicalFile) || writesIn(env, dir) -> tx("fwatch_own")
+            // Trackhop's own data, this person's or another's, is no place for files of others.
+            !allowed(env, dir) || dir.canonicalFile.startsWith(env.dataDir.canonicalFile) || FolderWatch.writesIn(env.store.data.settings, folder) -> tx("fwatch_own")
             runCatching { Dir(dir).files() }.isFailure -> tx("fwatch_lost")
             else -> null
         }
     }
 
-    private fun writesIn(env: ServerEnv, dir: File): Boolean = env.store.data.settings.let { s ->
-        listOf(s.backupFolder, s.wantedFolder, s.gamesFolder, s.kodiFolder).any { it.isNotBlank() && runCatching { File(it).canonicalFile == dir.canonicalFile }.getOrDefault(false) }
-    }
+    /** Which folder is theirs, or that the admin set none. */
+    fun notTheirs(env: ServerEnv): String = own(env)?.let { tx("web_fwatch_own_folder", it.path) } ?: tx("web_fwatch_admin_only")
+
+    /** Why Trackhop's own files cannot go to [folder], or null: its lists would come back as playlists, over and over. */
+    fun taken(env: ServerEnv, folder: String): String? = if (FolderWatch.isWatched(env.store.data.settings, folder)) tx("fwatch_is_watched") else null
 
     /** One look, and what it leaves to answer said on the Notifications page. */
     fun look(env: ServerEnv, now: Long = System.currentTimeMillis()): FolderWatch.Result {
@@ -103,12 +120,13 @@ internal fun Web.watchedFolderCard(): String {
     if (Auth.appRedirect != null || !env.may(Permissions.FOLDERS)) return ""
     val s = FolderWatch.state(env)
     val on = s.folder.isNotBlank()
-    val lost = on && (WatchedFolderServer.source(env) == null || s.lost > 0)
+    val theirs = WatchedFolderServer.chooses(env) || WatchedFolderServer.own(env) != null
+    val lost = if (!theirs) WatchedFolderServer.notTheirs(env) else FolderWatch.trouble(env, s, WatchedFolderServer.source(env) != null)
     val said = if (!on) emptyList() else s.files.entries.mapNotNull { (name, f) -> FolderWatch.words(env, name, f)?.let { Triple(name, f, it) } }.sortedByDescending { it.second.why?.asks == true }
     // One line, as on the phone, that is open by itself while there is something to read in it.
-    val sb = StringBuilder("""<details class="card" id="watched"${if (lost || said.isNotEmpty()) " open" else ""}><summary><b>${th("fwatch_title")}</b> <span class="muted">${if (on) h(s.folder) else th("wanted_folder_none")}</span></summary><p class="muted">${th("fwatch_desc")} ${if (on) th("web_fwatch_minute") else ""}</p>""")
+    val sb = StringBuilder("""<details class="card" id="watched"${if (on && lost != null || said.isNotEmpty()) " open" else ""}><summary><b>${th("fwatch_title")}</b> <span class="muted">${if (on) h(s.folder) else th("wanted_folder_none")}</span></summary><p class="muted">${th("fwatch_desc")} ${if (on) th("web_fwatch_minute") else ""}</p>""")
+    if (lost != null) sb.append("""<p class="warn">⚠️ ${h(lost)}</p>""")
     if (on) {
-        if (lost) sb.append("""<p class="warn">⚠️ ${th("fwatch_lost")}</p>""")
         sb.append("<p>${th("fwatch_following", s.files.values.count { it.id.isNotEmpty() && it.why != FolderWatch.Why.GONE && it.why != FolderWatch.Why.DELETED })}")
         s.files.values.count { it.why == null && it.done != it.seen && it.missing == 0L }.takeIf { it > 0 }?.let { sb.append("<br>${th("fwatch_waiting", it)}") }
         if (s.more > 0) sb.append("<br>${th("fwatch_more", s.more)}")
@@ -117,7 +135,9 @@ internal fun Web.watchedFolderCard(): String {
             "<li>${h(words)}" + (if (f.why?.asks == true) """ <a href="$WATCHED?name=${q(name)}">${th("fileup_look")}</a>""" else "") + "</li>"
         })
     }
-    sb.append("""<form method="post" action="$WATCHED"><label for="watchfolder">${th("web_folder")}</label><input type="text" id="watchfolder" name="folder" value="${h(s.folder)}" placeholder="/playlists" autocapitalize="off" autocorrect="off" spellcheck="false">""")
+    // With no folder of theirs to choose, what is left is to stop.
+    if (!theirs && !on) return sb.append("</details>").toString()
+    sb.append("""<form method="post" action="$WATCHED"><label for="watchfolder">${th("web_folder")}</label><input type="text" id="watchfolder" name="folder" value="${h(s.folder)}" placeholder="${h(if (WatchedFolderServer.chooses(env)) "/playlists" else WatchedFolderServer.own(env)?.path.orEmpty())}" autocapitalize="off" autocorrect="off" spellcheck="false">""")
     sb.append("""<p class="muted">${if (edition == Html.Edition.DESKTOP) th("web_leave_it_empty_to_stop") else th("web_with_docker_mount_a_volume_for")}</p>""")
     sb.append("""<p><button name="action" value="save">${th("web_lidarr_save")}</button>${if (on) """ <button class="secondary" name="action" value="look">${th("notices_check_now")}</button>""" else ""}</p></form></details>""")
     return sb.toString()

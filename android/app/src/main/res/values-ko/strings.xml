@@ -5768,4 +5768,6 @@
     <string name="whats_new_26_more_ai_songs">AI로 만든 곡: 공개된 AI 음악 목록에 있는 아티스트의 곡이 얼마나 있는지.</string>
     <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
     <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
+    <string name="fwatch_shorter">%1$s 파일이 “%2$s”보다 짧고 끝부분만 없어요. 몇 분 뒤 다시 똑같이 읽힐 때까지 곡은 그대로 있어요.</string>
+    <string name="fwatch_is_watched">Trackhop이 플레이리스트 파일을 찾으려고 지켜보는 폴더예요. 다른 폴더를 고르거나 먼저 지켜보기를 멈추세요.</string>
 </resources>

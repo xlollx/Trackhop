@@ -42,6 +42,7 @@ internal fun Web.wantedToFilePlaylist(query: Map<String, String>, name: String?)
 /** Why [folder] cannot take the list's files (the page's and the API's checks), or null when it can. */
 internal fun Web.wantedFolderProblem(folder: String): String? {
     if (!env.may(Permissions.FOLDERS)) return tx("web_folders_on_the_server_are_not")
+    WatchedFolderServer.taken(env, folder)?.let { return it }
     return WantedFolderServer.wantedProblem(folder, env.dataDir, docker = WantedFolderServer.dockerCheck()) ?: sharedRootProblem(folder)
 }
 

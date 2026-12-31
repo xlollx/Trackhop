@@ -2172,9 +2172,10 @@
     <string name="web_wanted_lidarr_too">также в Lidarr</string>
     <string name="web_update_the_link">Обновить ссылку</string>
     <string name="web_fwatch_minute">Проверяется каждую минуту.</string>
-    <string name="web_fwatch_own_folder">Сервер общий: используй свою папку, названную твоим именем пользователя, например /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">Сервер общий: отслеживать можно только папку %1$s. Администратор может её создать.</string>
     <string name="web_fwatch_flatpak">Trackhop, установленный через Flatpak, не видит %1$s. Если папка есть, открой её для Trackhop только для чтения этой командой и запусти Trackhop снова: %2$s</string>
     <string name="web_event_signin_expired">Срок входа истёк</string>
     <string name="web_event_removals_held">Удаления ждут вашего подтверждения</string>
     <string name="web_event_songs_notfound">Треки не найдены впервые</string>
+    <string name="web_fwatch_admin_only">Сервер общий, и администратор не указал место для папок каждого: отслеживать папку может только администратор.</string>
 </resources>

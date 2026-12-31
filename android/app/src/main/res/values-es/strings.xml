@@ -5964,4 +5964,6 @@
     <string name="whats_new_26_more_ai_songs">Canciones hechas con IA: cuántas de tus canciones son de artistas de una lista pública de música IA.</string>
     <string name="plugins26_list_unreachable">No se puede acceder a la lista de plugins. Comprueba la conexión y actualiza.</string>
     <string name="plugins26_list_refused">Lo que se ha recibido no es una lista válida de plugins de Trackhop, así que no se usa. Inténtalo más tarde.</string>
+    <string name="fwatch_shorter">%1$s es más corto que “%2$s” y solo falta el final: las canciones se quedan hasta que el archivo se lea igual unos minutos después.</string>
+    <string name="fwatch_is_watched">Trackhop vigila esta carpeta en busca de archivos de playlist: elige otra o deja antes de vigilarla.</string>
 </resources>

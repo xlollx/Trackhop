@@ -2172,9 +2172,10 @@
     <string name="web_wanted_lidarr_too">Lidarr too</string>
     <string name="web_update_the_link">Update the link</string>
     <string name="web_fwatch_minute">Looked at every minute.</string>
-    <string name="web_fwatch_own_folder">The server is shared: use a folder of your own, named like your user name, such as /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">The server is shared: the only folder you can watch is %1$s. The admin can make it for you.</string>
     <string name="web_fwatch_flatpak">Trackhop installed with Flatpak does not see %1$s. If the folder is there, open it to Trackhop, only for reading, with this command, then start Trackhop again: %2$s</string>
     <string name="web_event_signin_expired">A sign-in has expired</string>
     <string name="web_event_removals_held">Removals wait for your confirmation</string>
     <string name="web_event_songs_notfound">Songs are not found for the first time</string>
+    <string name="web_fwatch_admin_only">The server is shared, and its admin has not set a place for each person\'s folder: only the admin can watch one.</string>
 </resources>

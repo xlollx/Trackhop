@@ -2172,9 +2172,10 @@
     <string name="web_wanted_lidarr_too">也发送到 Lidarr</string>
     <string name="web_update_the_link">更新链接</string>
     <string name="web_fwatch_minute">每分钟查看一次。</string>
-    <string name="web_fwatch_own_folder">服务器是共享的：请使用你自己的文件夹，文件夹名要和你的用户名相同，例如 /lists/%1$s。</string>
+    <string name="web_fwatch_own_folder">服务器是共享的：你只能监视 %1$s。管理员可以为你创建它。</string>
     <string name="web_fwatch_flatpak">用 Flatpak 安装的 Trackhop 看不到 %1$s。如果文件夹存在，请用这条命令以只读方式向 Trackhop 开放它，然后重新启动 Trackhop：%2$s</string>
     <string name="web_event_signin_expired">登录已过期</string>
     <string name="web_event_removals_held">移除操作等待你确认</string>
     <string name="web_event_songs_notfound">首次出现找不到的歌曲</string>
+    <string name="web_fwatch_admin_only">服务器是共享的，管理员还没有为每个人的文件夹指定位置：只有管理员可以监视文件夹。</string>
 </resources>

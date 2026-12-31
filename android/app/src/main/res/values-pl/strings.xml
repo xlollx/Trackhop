@@ -6357,4 +6357,6 @@
     <string name="whats_new_26_more_ai_songs">Utwory stworzone przez AI: ile Twoich utworów jest od artystów z publicznej listy muzyki AI.</string>
     <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
     <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
+    <string name="fwatch_shorter">%1$s jest krótszy niż „%2$s” i brakuje tylko końca: utwory zostają, dopóki plik nie zostanie po kilku minutach odczytany tak samo.</string>
+    <string name="fwatch_is_watched">Trackhop obserwuje ten folder w poszukiwaniu plików playlist: wybierz inny albo najpierw przestań go obserwować.</string>
 </resources>
