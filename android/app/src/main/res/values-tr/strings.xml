@@ -5980,4 +5980,5 @@
     </plurals>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="match_view_names">%1$s üzerindeki bazı şarkıların adı, çalma listesi okunana kadar burada görünmez.</string>
 </resources>

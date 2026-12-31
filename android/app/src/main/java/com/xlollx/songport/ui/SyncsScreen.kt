@@ -1255,8 +1255,8 @@ private fun JobMenuHost(
             if (v2 && !onServer && sharedGroup == null && group == null && SharedUi.canShare(job)) MenuAction(stringResource(R.string.shared_share_from_sync), {
                 SharedUi.request.value = SharedUi.Request.Create(job.target, job.target.playlistName.ifBlank { job.name })
             }, icon = Icons.Outlined.GroupAdd) else null,
-            // Its songs one by one, with their matches (a multi sync's services are looked at one by one on its page).
-            if (group == null && job.radio == null) MenuAction(stringResource(R.string.match_view_menu), { MatchViewFocus.request.value = job.id }, icon = Icons.Outlined.SwapHoriz) else null,
+            // Its songs one by one, with their matches; a multi sync's, one of its playlists at a time.
+            if (job.radio == null) MenuAction(stringResource(R.string.match_view_menu), { MatchViewFocus.request.value = job.id }, icon = Icons.Outlined.SwapHoriz) else null,
             if (onServer) null
             else if (job.enabled) MenuAction(stringResource(R.string.sync_menu_disable), { onToggleEnabled(job) }, icon = Icons.Outlined.PauseCircle)
             else MenuAction(stringResource(R.string.sync_menu_enable), { onToggleEnabled(job) }, icon = Icons.Outlined.PlayCircle),

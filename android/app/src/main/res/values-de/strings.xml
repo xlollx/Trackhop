@@ -5982,4 +5982,5 @@
     </plurals>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
+    <string name="match_view_names">Einige Titel auf %1$s haben hier keinen Namen, bis die Playlist gelesen wird.</string>
 </resources>

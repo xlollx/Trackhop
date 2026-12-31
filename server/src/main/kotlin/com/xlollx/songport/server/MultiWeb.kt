@@ -10,6 +10,7 @@ import com.xlollx.songport.providers.roleOf
 import com.xlollx.songport.providers.serviceRole
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.shared.KeptOut
+import com.xlollx.songport.shared.MultiMatches
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayChanges
 import com.xlollx.songport.shared.NwayEdit
@@ -339,6 +340,7 @@ private fun Web.multiMenu(group: SharedGroup, anchor: SyncJob?, home: String): S
         """<div class="only-small">${cardButton("$page/run", home, tx("run_now"), "play", "")}</div>""",
         menuLink(page, tx("nway_open_group"), "folder"),
         menuLink("$page/edit", tx("edit"), "edit"),
+        menuLink("$page/matches", tx("match_view_menu"), "swap"),
         Nway.jobsOf(env.store.data, group.id).any { it.enabled }.let { on -> cardButton("$page/toggle", home, tx(if (on) "sync_menu_disable" else "sync_menu_enable"), if (on) "pause" else "play", "") },
         anchor?.let { cardButton("$page/favorite", home, tx(if (it.favorite) "sync_menu_unfavorite" else "sync_menu_favorite"), "star", "") },
         anchor?.let { menuLink("$page/style", tx("job_style"), "palette") },
@@ -444,6 +446,8 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
     when (rest.getOrNull(1)) {
         null -> multiPage(r, group)
         "edit" -> multiEditPage(r, group)
+        // Its songs with their matches, on the playlist asked for or its first (MatchViewWeb.kt).
+        "matches" -> MultiMatches.members(env, group).let { l -> l.firstOrNull { it.down.id == member } ?: l.firstOrNull() }?.let { redirect(r.ex, "/syncs/${q(it.down.id)}/matches") } ?: redirect(r.ex, "$back?err=${q(NOT_THERE)}")
         "added", "removed" -> multiChanges(r, group, rest[1] == "added")
         // What the last sync did on one of its playlists, and the runs before it; one run of the whole.
         "last" -> multiMembers(group).firstOrNull { it.down.id == member }?.let { memberLastPage(r, group, it) } ?: redirect(r.ex, "$back?err=${q(NOT_THERE)}")
@@ -905,7 +909,7 @@ private fun Web.multiHead(group: SharedGroup, members: List<Nway.Member>, run: N
     val button = if (run != null) """<span class="muted">${if (runner.isGroupPaused(group.id)) th("sync_paused") else th("widget_running")}</span>""" else Html.postButton("/multi/$id/run", tx("shared_sync_now"))
     return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><h2 class="nway-what"><span aria-hidden="true">${if (NwayKind.of(members) == NwayKind.FROM_ONE) "→" else "⇄"}</span> ${h(multiLine(members))}</h2>
 <p>$status</p><p class="muted">${h(anchor?.let { timingSaid(it) }.orEmpty())}${if (paused) " <span class=\"badge\">${th("web_paused")}</span>" else ""}$next</p>${if (run == null) continuesLine(jobs, "/multi/$id/continue") else ""}
-<div class="actions">$button</div></div>"""
+<div class="actions">$button <a class="button secondary wd" href="/multi/$id/matches">${th("match_view_menu")}</a></div></div>"""
 }
 
 /** What waits for the person, above the playlists: a line and a button for each, and nothing when nothing does. */

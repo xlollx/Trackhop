@@ -5999,4 +5999,5 @@
     </plurals>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <string name="match_view_names">Some songs on %1$s have no name here until its playlist is read.</string>
 </resources>

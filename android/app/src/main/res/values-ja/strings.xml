@@ -5794,4 +5794,5 @@
     </plurals>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <string name="match_view_names">%1$s の一部の曲は、プレイリストを読み込むまで曲名が表示されません。</string>
 </resources>

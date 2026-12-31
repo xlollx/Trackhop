@@ -6388,4 +6388,5 @@
     </plurals>
     <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
     <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
+    <string name="match_view_names">Niektóre utwory w %1$s nie mają tu nazwy, dopóki playlista nie zostanie odczytana.</string>
 </resources>

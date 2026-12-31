@@ -5793,4 +5793,5 @@
     </plurals>
     <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
     <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
+    <string name="match_view_names">%1$s의 일부 곡은 플레이리스트를 읽기 전까지 이름이 표시되지 않습니다.</string>
 </resources>

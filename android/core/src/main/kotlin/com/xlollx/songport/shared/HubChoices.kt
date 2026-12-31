@@ -89,7 +89,7 @@ internal object HubChoices {
      * The list's ids -> the ids of the same songs on [m]'s playlist: from their common state, or, for a
      * main member that has none yet (a run that stopped half way), from the matches that brought its songs to the list.
      */
-    private fun idsOn(d: StoreData, m: Nway.Member): Map<String, List<String>> {
+    fun idsOn(d: StoreData, m: Nway.Member): Map<String, List<String>> {
         val hub = FileStore.sideKey(SharedProvider.ID, m.down.source.playlistId)
         val state = FileStore.pairState(d, m.down)
         if (state != null) return state.links.entries.groupBy({ if (state.a == hub) it.key else it.value }, { if (state.a == hub) it.value else it.key })

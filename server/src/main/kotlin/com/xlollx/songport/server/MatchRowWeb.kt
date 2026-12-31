@@ -18,7 +18,7 @@ import kotlinx.coroutines.runBlocking
  */
 
 /** The page's address with what it shows now ([filter], the search), and [more] after it. */
-private fun Web.matchesAt(job: SyncJob, from: Map<String, String>, more: String = ""): String {
+internal fun Web.matchesAt(job: SyncJob, from: Map<String, String>, more: String = ""): String {
     val kept = listOf("filter", "q").mapNotNull { k -> from[k]?.takeIf { it.isNotBlank() }?.let { "$k=${q(it)}" } } + listOf(more).filter { it.isNotEmpty() }
     return "/syncs/${q(job.id)}/matches" + if (kept.isEmpty()) "" else kept.joinToString("&", "?")
 }
@@ -28,7 +28,7 @@ private fun Web.changeAt(job: SyncJob, row: MatchView.Row, from: Map<String, Str
 
 /** On a phone the whole row opens the match, as in the app. */
 internal fun Web.rowOpens(job: SyncJob, row: MatchView.Row, from: Map<String, String>): String =
-    if (Providers.byId(job.target.provider)?.let { usable(it) } != true) "" else """<a class="ph over-row" href="${h(changeAt(job, row, from))}" aria-label="${th("match_view_change")} ${h(row.source.title.ifBlank { row.source.id })}"></a>"""
+    if (row.there || Providers.byId(job.target.provider)?.let { usable(it) } != true) "" else """<a class="ph over-row" href="${h(changeAt(job, row, from))}" aria-label="${th("match_view_change")} ${h(row.source.title.ifBlank { row.source.id })}"></a>"""
 
 internal fun Web.matchRowMenu(job: SyncJob, row: MatchView.Row, from: Map<String, String>): String {
     val fields = mapOf("track" to row.source.id) + listOf("filter", "q").mapNotNull { k -> from[k]?.takeIf { it.isNotBlank() }?.let { k to it } }
@@ -38,7 +38,7 @@ internal fun Web.matchRowMenu(job: SyncJob, row: MatchView.Row, from: Map<String
     val site = dst?.webSearchUrl(env, listOf(row.source.artistLine, row.source.title).filter { it.isNotBlank() }.joinToString(" "))?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
     val title = row.source.title.ifBlank { row.source.id }
     val items = listOfNotNull(
-        menuLink(changeAt(job, row, from), tx("match_view_change"), "swap").takeIf { dst != null },
+        menuLink(changeAt(job, row, from), tx("match_view_change"), "swap").takeIf { dst != null && !row.there },
         post("forget", tx("match_view_forget"), "bin").takeIf { row.entry.keys.isNotEmpty() },
         post("block", tx("blacklist_track"), "block").takeIf { Blocklist.entryFor(row.source, artistOnly = false) != null && row.source.title.isNotBlank() },
         post("block", tx("blacklist_artist"), "block", mapOf("artist" to "1")).takeIf { Blocklist.entryFor(row.source, artistOnly = true) != null && row.source.title.isNotBlank() },
@@ -75,7 +75,7 @@ internal fun Web.matchRowAction(r: Web.Req, job: SyncJob) {
 }
 
 private fun Web.matchRow(job: SyncJob, track: String?): MatchView.Row? =
-    track?.let { id -> matchReads.of(job).let { read -> env.store.data.let { d -> MatchView.rows(d, job, savedNames(d) + read?.names.orEmpty(), read?.members) } }.firstOrNull { it.source.id == id } }
+    track?.let { id -> matchRows(job).rows.firstOrNull { it.source.id == id } }
 
 /** "Change match…": the song looked for on the destination, each result with a button that makes it the match. */
 internal fun Web.changeMatchPage(r: Web.Req, job: SyncJob) {

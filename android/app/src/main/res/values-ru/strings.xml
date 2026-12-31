@@ -6386,4 +6386,5 @@
     </plurals>
     <string name="plugins26_list_unreachable">Список плагинов недоступен. Проверь подключение и обнови.</string>
     <string name="plugins26_list_refused">Полученный файл не является действительным списком плагинов Trackhop, поэтому он не используется. Попробуй позже.</string>
+    <string name="match_view_names">Некоторые песни в %1$s показаны без названия, пока плейлист не прочитан.</string>
 </resources>

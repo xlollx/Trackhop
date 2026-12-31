@@ -5991,4 +5991,5 @@
     </plurals>
     <string name="plugins26_list_unreachable">No se puede acceder a la lista de plugins. Comprueba la conexión y actualiza.</string>
     <string name="plugins26_list_refused">Lo que se ha recibido no es una lista válida de plugins de Trackhop, así que no se usa. Inténtalo más tarde.</string>
+    <string name="match_view_names">Algunas canciones de %1$s aparecen sin nombre hasta que se lea su playlist.</string>
 </resources>
