@@ -5731,6 +5731,70 @@
     <string name="hopback_left_whole">모든 노래</string>
     <string name="whats_new_26_more_leftout">Hopback과 전체 기간 통계에서 노래는 한 줄로 표시되고, 싱글과 앨범의 재생 횟수가 합산됩니다. 거기에 원하지 않는 노래와 아티스트(동요, 수면 소리)는 해당 줄의 메뉴에서 제외할 수 있습니다.</string>
     <string name="lifetime_left_out_note">파일 전체의 합계에는 제외한 항목도 계속 포함됩니다.</string>
+    <string name="prof_title">동기화 프로필</string>
+    <string name="prof_settings_desc">한 번 저장해 어떤 동기화에든 쓰는 옵션</string>
+    <string name="prof_intro">프로필은 이름을 붙인 동기화 옵션 모음입니다. 적용한 동기화는 사본을 갖습니다. 나중에 프로필을 바꾸거나 삭제해도 동기화는 바뀌지 않습니다.</string>
+    <string name="prof_empty">아직 프로필이 없습니다. 여기서 만들거나, 동기화 하나를 선택해 옵션을 저장하세요.</string>
+    <string name="prof_new">새 프로필</string>
+    <string name="prof_edit">프로필 편집</string>
+    <string name="prof_name">프로필 이름</string>
+    <string name="prof_name_taken">같은 이름의 프로필이 있습니다.</string>
+    <string name="prof_editor_intro">‘그대로 두기’인 항목은 프로필에 들어가지 않으며 각 동기화의 설정이 유지됩니다. 프로필에는 플레이리스트, 서비스, 계정이 들어가지 않습니다.</string>
+    <string name="prof_set">설정</string>
+    <string name="prof_renews">원본이 스스로 바뀜</string>
+    <string name="prof_removes_later">동기화에 적용하기 전에 다시 묻습니다.</string>
+    <string name="prof_where_taken">대상이 지원할 때만</string>
+    <string name="prof_delete">프로필 삭제</string>
+    <string name="prof_delete_keep">이미 적용한 동기화의 옵션은 그대로 유지됩니다.</string>
+    <string name="prof_more">외 %1$d개</string>
+    <string name="prof_can_remove">곡을 삭제할 수 있음</string>
+    <string name="prof_apply">프로필 적용</string>
+    <string name="prof_from_sync">이 동기화의 옵션을 프로필로 저장</string>
+    <string name="prof_what_changes">바뀌는 내용</string>
+    <plurals name="prof_row_waits">
+        <item quantity="other">동기화 %d개, 아래에서 허용한 뒤</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="other">동기화 %d개는 이미 같습니다</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="other">동기화 %1$d개는 그대로 유지: %2$s</item>
+    </plurals>
+    <string name="prof_why_multi">멀티 동기화나 공유 플레이리스트의 일부</string>
+    <string name="prof_why_radio">라디오 동기화는 자체 규칙을 따름</string>
+    <string name="prof_why_two_way">양방향이라 해당 편집기에서 설정</string>
+    <string name="prof_why_archive">보관용은 삭제도 정렬도 하지 않음</string>
+    <string name="prof_why_no_mirror">‘삭제도 반영’이 켜져 있을 때만 적용</string>
+    <string name="prof_why_order">대상은 순서를 바꿀 수 없음</string>
+    <string name="prof_why_cover">대상은 커버를 받지 않음</string>
+    <string name="prof_why_stars">별점을 받는 서버로 가는 플레이리스트 파일이 아님</string>
+    <string name="prof_n_set">%1$d개 설정됨</string>
+    <string name="prof_removals_yes">예, 곡 삭제를 허용합니다</string>
+    <string name="prof_without_yes">체크하지 않으면 삭제 설정은 그대로 두고 나머지만 적용합니다.</string>
+    <string name="prof_nothing">바꿀 것이 없습니다. 이 동기화들은 이미 같은 옵션이거나 자기 설정을 유지합니다.</string>
+    <string name="prof_nothing_else">허용하지 않으면 바꿀 것이 없습니다.</string>
+    <string name="prof_copy_note">동기화는 사본을 갖습니다. 나중에 프로필을 바꿔도 그대로입니다.</string>
+    <string name="prof_start_from">프로필로 시작</string>
+    <string name="prof_used">옵션을 아래에 채웠습니다. 각각 바꿀 수 있습니다.</string>
+    <string name="prof_new_removes">이 프로필은 곡도 삭제합니다. 원본에서 빠진 곡은 대상에서도 빠집니다.</string>
+    <string name="prof_new_removes_freely">많은 곡을 삭제할 때도 묻지 않습니다.</string>
+    <plurals name="prof_row_changes">
+        <item quantity="other">동기화 %d개가 바뀝니다</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="other">동기화 %1$d개가 곡을 삭제하기 시작합니다(%2$s). 원본에서 빠진 곡은 대상에서도 빠집니다.</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="other">동기화 %1$d개가 많은 곡을 삭제할 때도 묻지 않습니다(%2$s).</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">동기화 프로필(설정 › 동기화 프로필): 이름을 붙인 옵션을 여러 동기화에 한 번에 적용할 수 있습니다.</string>
+    <string name="stars_loved_note">%1$s에서 별 5개는 ‘좋아요’도 뜻합니다. 별 5개를 받은 곡은 그곳의 좋아요 표시한 곡에 들어갑니다.</string>
+    <string name="stars_replace">%1$s에서 내가 준 별점 바꾸기</string>
+    <string name="stars_replace_desc">끔: 그곳에서 평가한 항목은 내 별점을 유지하고, 나머지만 파일의 별점을 받습니다. %1$s(으)로 가는 모든 동기화에 적용됩니다.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="other">%2$s(으)로 가는 다른 동기화 %1$d개에도 적용됩니다: %3$s</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">iTunes 보관함의 별점을 Plex에도 복사할 수 있습니다. Plex에서 준 별점은 따로 정하지 않는 한 그대로입니다.</string>
     <string name="ai_songs_title">AI로 만든 곡</string>
     <string name="ai_songs_row">AI로 등재된 아티스트의 곡이 얼마나 있는지.</string>
     <string name="ai_songs_note">Trackhop은 공개된 커뮤니티 목록에 있는 아티스트를 찾으며, 소리로 곡을 판단하지 않습니다. 따라서 숫자는 최솟값이고 목록이 틀릴 수도 있습니다.</string>
@@ -5849,6 +5913,8 @@
     <string name="profile_keep_desc">나중에 추가되는 플레이리스트도 복사됩니다. 프로필에서 빠져도 아무것도 제거되지 않습니다.</string>
     <string name="profile_spotify">Spotify는 다른 사람의 프로필에 어떤 플레이리스트가 있는지 Trackhop에 알려 주지 않습니다. 각 플레이리스트의 링크로 하나씩 지켜보세요.</string>
     <string name="profile_empty">“%1$s”에 공개된 플레이리스트가 없거나 그런 프로필이 없습니다.</string>
+    <string name="schedule_needed">%1$s, 추가분을 따라가는 데 필요</string>
+    <string name="notices_unseen">새 소식</string>
     <string name="whole_title">계정 전체</string>
     <string name="whole_desc">%1$s에 있는 내 플레이리스트 전부(나중에 만드는 것 포함)와, 두 서비스에 모두 있으면 좋아요 표시한 곡, 앨범, 아티스트도 복사합니다.</string>
     <string name="whole_see">복사될 내용 보기</string>

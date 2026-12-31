@@ -5927,6 +5927,77 @@
     <string name="hopback_left_whole">every song</string>
     <string name="whats_new_26_more_leftout">In Hopback and Lifetime stats a song is one row, with the plays of its single and its album added up. Songs and artists you don\'t want there (children\'s songs, sleep sounds) can be left out, from the row\'s menu.</string>
     <string name="lifetime_left_out_note">The totals of the whole file still count what you left out.</string>
+    <string name="prof_title">Sync profiles</string>
+    <string name="prof_settings_desc">Options saved once, to give to any sync</string>
+    <string name="prof_intro">A profile is a set of sync options with a name. A sync you give it to takes a copy: change or delete the profile later and no sync changes.</string>
+    <string name="prof_empty">No profiles yet. Make one here, or select one sync and save its options.</string>
+    <string name="prof_new">New profile</string>
+    <string name="prof_edit">Edit profile</string>
+    <string name="prof_name">Profile name</string>
+    <string name="prof_name_taken">Another profile has this name.</string>
+    <string name="prof_editor_intro">What stays at “Leave as is” is not part of the profile: each sync keeps its own. A profile never holds playlists, services or accounts.</string>
+    <string name="prof_set">Set</string>
+    <string name="prof_renews">The source renews itself</string>
+    <string name="prof_removes_later">You are asked again before a sync gets this.</string>
+    <string name="prof_where_taken">Only where the destination takes it</string>
+    <string name="prof_delete">Delete profile</string>
+    <string name="prof_delete_keep">The syncs that were given it keep their options.</string>
+    <string name="prof_more">and %1$d more</string>
+    <string name="prof_can_remove">Can remove songs</string>
+    <string name="prof_apply">Apply a profile</string>
+    <string name="prof_from_sync">Save this sync\'s options as a profile</string>
+    <string name="prof_what_changes">What changes</string>
+    <plurals name="prof_row_waits">
+        <item quantity="one">%d sync, after your yes below</item>
+        <item quantity="other">%d syncs, after your yes below</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="one">%d sync has it already</item>
+        <item quantity="other">%d syncs have it already</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="one">%1$d sync keeps its own: %2$s</item>
+        <item quantity="other">%1$d syncs keep their own: %2$s</item>
+    </plurals>
+    <string name="prof_why_multi">part of a multi sync or a shared playlist</string>
+    <string name="prof_why_radio">radio syncs have rules of their own</string>
+    <string name="prof_why_two_way">two-way, set in its own editor</string>
+    <string name="prof_why_archive">an archive never removes or reorders</string>
+    <string name="prof_why_no_mirror">it only counts with Mirror removals on</string>
+    <string name="prof_why_order">the destination cannot be put in order</string>
+    <string name="prof_why_cover">the destination takes no cover</string>
+    <string name="prof_why_stars">not a playlist file going to a server that takes stars</string>
+    <string name="prof_n_set">%1$d set</string>
+    <string name="prof_removals_yes">Yes, let them remove songs</string>
+    <string name="prof_without_yes">Without this tick their removals stay as they are and the rest is applied.</string>
+    <string name="prof_nothing">Nothing to change: these syncs already have these options, or keep their own.</string>
+    <string name="prof_nothing_else">Without your yes there is nothing else to change.</string>
+    <string name="prof_copy_note">The syncs take a copy. Change the profile later and they stay as they are.</string>
+    <string name="prof_start_from">Start from a profile</string>
+    <string name="prof_used">Its options are filled in below. You can still change each one.</string>
+    <string name="prof_new_removes">This profile also removes songs: what leaves the source leaves the target too.</string>
+    <string name="prof_new_removes_freely">Even large removals are made without asking you.</string>
+    <plurals name="prof_row_changes">
+        <item quantity="one">%d sync changes</item>
+        <item quantity="other">%d syncs change</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="one">%1$d sync would start to remove songs (%2$s): what leaves its source leaves its target too.</item>
+        <item quantity="other">%1$d syncs would start to remove songs (%2$s): what leaves their source leaves their target too.</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="one">%1$d sync would make even large removals without asking you (%2$s).</item>
+        <item quantity="other">%1$d syncs would make even large removals without asking you (%2$s).</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">Sync profiles (Settings › Sync profiles): options with a name, to give to many syncs at once.</string>
+    <string name="stars_loved_note">On %1$s, five stars also means “loved”: a song that gets them is among your liked songs there.</string>
+    <string name="stars_replace">Replace the stars I gave on %1$s</string>
+    <string name="stars_replace_desc">Off: what you rated there keeps your stars, and only the rest gets those of the file. It counts for every sync to %1$s.</string>
+    <plurals name="stars_replace_others">
+        <item quantity="one">This reaches %1$d other sync to %2$s too: %3$s.</item>
+        <item quantity="other">This reaches %1$d other syncs to %2$s too: %3$s.</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">The stars of an iTunes library can be copied to Plex too; those you gave on Plex stay, unless you say otherwise.</string>
     <string name="ai_songs_title">AI-made songs</string>
     <string name="ai_songs_row">How many of your songs are by artists listed as AI-made.</string>
     <string name="ai_songs_note">Trackhop looks for artists on a public community list: it does not judge a song by its sound. So the number is a minimum, and the list can be wrong.</string>
@@ -6055,6 +6126,8 @@
     <string name="profile_keep_desc">A playlist added to it later gets its copy too. Nothing is removed when one leaves the profile.</string>
     <string name="profile_spotify">Spotify does not tell Trackhop which playlists somebody else\'s profile has. Keep an eye on them one by one, from their own links.</string>
     <string name="profile_empty">“%1$s” shows no playlists to others, or there is no such profile.</string>
+    <string name="schedule_needed">%1$s, needed to follow it</string>
+    <string name="notices_unseen">New</string>
     <string name="whole_title">The whole account</string>
     <string name="whole_desc">Every playlist of your own on %1$s, the ones you make later too, and your liked songs, albums and artists where both services have them.</string>
     <string name="whole_see">See what would be copied</string>

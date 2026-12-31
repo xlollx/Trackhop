@@ -5732,6 +5732,70 @@
     <string name="hopback_left_whole">すべての曲</string>
     <string name="whats_new_26_more_leftout">Hopback とこれまでの統計では、1 曲は 1 行になり、シングルとアルバムの再生回数が合計されます。入れたくない曲やアーティスト（子どもの歌、睡眠用の音）は、行のメニューから外せます。</string>
     <string name="lifetime_left_out_note">ファイル全体の合計には、除外したものも引き続き含まれます。</string>
+    <string name="prof_title">同期プロファイル</string>
+    <string name="prof_settings_desc">一度保存すれば、どの同期にも使えるオプション</string>
+    <string name="prof_intro">プロファイルは、名前を付けた同期オプションのセットです。適用した同期にはコピーが入ります。あとでプロファイルを変更・削除しても、同期は変わりません。</string>
+    <string name="prof_empty">プロファイルはまだありません。ここで作るか、同期を 1 つ選んでそのオプションを保存してください。</string>
+    <string name="prof_new">新しいプロファイル</string>
+    <string name="prof_edit">プロファイルを編集</string>
+    <string name="prof_name">プロファイル名</string>
+    <string name="prof_name_taken">同じ名前のプロファイルがあります。</string>
+    <string name="prof_editor_intro">「そのままにする」の項目はプロファイルに含まれず、各同期の設定が残ります。プロファイルにプレイリスト、サービス、アカウントは含まれません。</string>
+    <string name="prof_set">設定する</string>
+    <string name="prof_renews">同期元が自動で入れ替わる</string>
+    <string name="prof_removes_later">同期に適用する前に、もう一度確認します。</string>
+    <string name="prof_where_taken">同期先が対応している場合のみ</string>
+    <string name="prof_delete">プロファイルを削除</string>
+    <string name="prof_delete_keep">適用済みの同期のオプションはそのまま残ります。</string>
+    <string name="prof_more">ほか %1$d 件</string>
+    <string name="prof_can_remove">曲を削除することがあります</string>
+    <string name="prof_apply">プロファイルを適用</string>
+    <string name="prof_from_sync">この同期のオプションをプロファイルとして保存</string>
+    <string name="prof_what_changes">変わる内容</string>
+    <plurals name="prof_row_waits">
+        <item quantity="other">%d 件の同期：下で許可したあと</item>
+    </plurals>
+    <plurals name="prof_row_same">
+        <item quantity="other">%d 件の同期はすでにこの設定です</item>
+    </plurals>
+    <plurals name="prof_row_keeps">
+        <item quantity="other">%1$d 件の同期は変わりません：%2$s</item>
+    </plurals>
+    <string name="prof_why_multi">マルチ同期または共有プレイリストの一部です</string>
+    <string name="prof_why_radio">ラジオの同期には独自のルールがあります</string>
+    <string name="prof_why_two_way">双方向の同期で、専用のエディタで設定します</string>
+    <string name="prof_why_archive">アーカイブは削除も並べ替えもしません</string>
+    <string name="prof_why_no_mirror">「削除も反映」がオンのときだけ有効です</string>
+    <string name="prof_why_order">同期先は並べ替えできません</string>
+    <string name="prof_why_cover">同期先はカバーを設定できません</string>
+    <string name="prof_why_stars">星に対応したサーバーへのプレイリストファイルではありません</string>
+    <string name="prof_n_set">%1$d 件設定済み</string>
+    <string name="prof_removals_yes">はい、曲の削除を許可します</string>
+    <string name="prof_without_yes">チェックしない場合、削除の設定は今のままで、ほかの内容だけを適用します。</string>
+    <string name="prof_nothing">変更はありません。これらの同期はすでに同じ設定か、対象外です。</string>
+    <string name="prof_nothing_else">許可しない場合、ほかに変更する内容はありません。</string>
+    <string name="prof_copy_note">同期にはコピーが入ります。あとでプロファイルを変えても、同期はそのままです。</string>
+    <string name="prof_start_from">プロファイルから始める</string>
+    <string name="prof_used">オプションを下に入力しました。それぞれ変更できます。</string>
+    <string name="prof_new_removes">このプロファイルは曲も削除します。同期元からなくなった曲は、同期先からも削除されます。</string>
+    <string name="prof_new_removes_freely">大量の削除も確認なしで行われます。</string>
+    <plurals name="prof_row_changes">
+        <item quantity="other">%d 件の同期が変わります</item>
+    </plurals>
+    <plurals name="prof_start_removing">
+        <item quantity="other">%1$d 件の同期が曲を削除するようになります（%2$s）。同期元からなくなった曲は、同期先からも削除されます。</item>
+    </plurals>
+    <plurals name="prof_remove_freely">
+        <item quantity="other">%1$d 件の同期が、大量の削除も確認なしで行うようになります（%2$s）。</item>
+    </plurals>
+    <string name="whats_new_26_more_profiles">同期プロファイル（設定 › 同期プロファイル）：名前を付けたオプションを、多くの同期に一度に適用できます。</string>
+    <string name="stars_loved_note">%1$s では星 5 つは「お気に入り」も意味します。5 つ付いた曲は、そこのお気に入りの曲に入ります。</string>
+    <string name="stars_replace">%1$s で自分が付けた星を置き換える</string>
+    <string name="stars_replace_desc">オフ：そこで評価済みのものは自分の星のままで、残りだけにファイルの星が付きます。%1$s へのすべての同期に適用されます。</string>
+    <plurals name="stars_replace_others">
+        <item quantity="other">%2$s へのほかの %1$d 件の同期にも適用されます：%3$s</item>
+    </plurals>
+    <string name="whats_new_26_more_stars">iTunes ライブラリの星を Plex にもコピーできます。Plex で付けた星は、指定しない限りそのままです。</string>
     <string name="ai_songs_title">AI製の曲</string>
     <string name="ai_songs_row">AIとしてリストに載っているアーティストの曲がどれだけあるか。</string>
     <string name="ai_songs_note">Trackhopは公開されているコミュニティのリストに載っているアーティストを探します。曲を音で判断するわけではありません。そのため数字は最小値で、リストが間違っていることもあります。</string>
@@ -5850,6 +5914,8 @@
     <string name="profile_keep_desc">あとから追加されたプレイリストもコピーされます。プロフィールからなくなっても、何も削除されません。</string>
     <string name="profile_spotify">Spotify は、ほかの人のプロフィールにあるプレイリストの一覧を Trackhop に教えません。それぞれのリンクからひとつずつ見守ってください。</string>
     <string name="profile_empty">「%1$s」には公開されているプレイリストがないか、プロフィールが存在しません。</string>
+    <string name="schedule_needed">%1$s（追加を追うために必要）</string>
+    <string name="notices_unseen">新着</string>
     <string name="whole_title">アカウント全体</string>
     <string name="whole_desc">%1$s にある自分のプレイリストすべて（あとで作るものも含む）と、両方のサービスにある場合はお気に入りの曲、アルバム、アーティスト。</string>
     <string name="whole_see">コピーされる内容を見る</string>
