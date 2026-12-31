@@ -2,6 +2,7 @@ package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpExchange
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
@@ -41,7 +42,8 @@ internal object DjKept {
     fun get(id: String?, owner: String): DjExport.Found? = id?.let { kept[it] }?.takeIf { it.owner == owner && System.currentTimeMillis() - it.at <= KEEP_MS }?.found
 }
 
-private fun Web.djSources() = Providers.connectors().filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
+/** What a playlist can be taken from: File always, added to the services or not. */
+private fun Web.djSources() = (Providers.connectors() + LocalFilesProvider).distinctBy { it.id }.filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
 
 /** The files of the songs of [playlist] (its id or name) on [p]; IllegalArgumentException for what the caller got wrong. */
 private suspend fun Web.djLook(p: MusicProvider, playlist: String, servers: List<MusicProvider>, onProgress: (Int, Int) -> Unit = { _, _ -> }): DjExport.Found {

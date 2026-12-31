@@ -58,7 +58,7 @@ class DjExportWebTest {
 
     /** The page of what was found for Friday. */
     private fun found(): String {
-        val to = call("POST", "/tools/dj", "service=csv&playlist=Friday.csv").headers().firstValue("Location").get()
+        val to = call("POST", "/tools/dj", "service=csv&playlist=Friday").headers().firstValue("Location").get()
         repeat(200) { val p = text(call("GET", to)); if ("With a file" in p) return p; Thread.sleep(50) }
         error("nothing found: " + text(call("GET", to)))
     }
