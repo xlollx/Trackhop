@@ -85,7 +85,18 @@ class GuidesWebTest {
         val told = Regex("R\\.string\\.(whats_new_26_[a-z_]+)").findAll(source.substringAfter("\"2.6\",").substringBefore("Release(")).map { it.groupValues[1] }.toList()
         val items = WhatsNew.releases.first().items
         assertEquals("a highlight of the app's that WhatsNewWeb.kt lacks", told.filter { it.endsWith("_title") }, items.filter { !it.own }.map { "whats_new_${it.key}_title" })
-        assertEquals(told.filter { "_more_" in it }.toSet() - "whats_new_26_more_titles" + "whats_new_26_more_anghami", items.flatMap { WhatsNew.more(it) }.toSet())
+        val ours = told.filter { "_more_" in it }.toSet() - "whats_new_26_more_titles" - "whats_new_26_more_late"
+        val own = Regex("whats_new_26_more_[a-z_]+").findAll(File("../android/app/src/full/java/com/xlollx/songport/ui/OwnWhatsNew.kt").readText()).map { it.value }.toSet()
+        fun here() = items.flatMap { WhatsNew.more(it) }.toSet()
+        try {
+            showPlugins(false)
+            assertEquals("no word of the plugins while they are off", ours + own - "whats_new_26_more_plugins", here())
+            showPlugins(true)
+            assertEquals(ours + own, here())
+            showPlugins(false)
+        } finally { showPlugins(null) }
+        ServerPlugins.storeRules = true
+        assertEquals("the store's package says what the Play build does", ours, here())
         val texts = Strings.english
         for (item in WhatsNew.releases.first().items) for (key in listOf("whats_new_${item.key}_title", "whats_new_${item.key}_body") + WhatsNew.more(item)) assertTrue(key, texts.has(key))
     }

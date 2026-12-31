@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.server.Html.h
 
 /**
@@ -28,11 +29,13 @@ internal object WhatsNew {
         )),
     )
     private val APP_ONLY = setOf("whats_new_26_more_titles")
-    /** Services whose connection is not an official one: not where only those are. */
+    /** What the app's Play build does not say either (ui/OwnWhatsNew.kt): not where only the official connectors are. */
     private val OWN = setOf("whats_new_26_more_anghami")
+    /** Nothing says a word of the plugins while they are switched off. */
+    private const val PLUGINS = "whats_new_26_more_plugins"
 
-    /** The short lines of [item]'s release, all those the app has: one added there is told here too. */
-    fun more(item: Item): List<String> = if (!item.more) emptyList() else "whats_new_${item.key.substringBefore('_')}_more_".let { start -> Strings.english.names.filter { it.startsWith(start) && it !in APP_ONLY && (it !in OWN || !ServerPlugins.storeRules) } }
+    /** The short lines of [item]'s release, all those the app has: one added there is told here too, unless it speaks of Android. */
+    fun more(item: Item): List<String> = if (!item.more) emptyList() else "whats_new_${item.key.substringBefore('_')}_more_".let { start -> Strings.english.names.filter { it.startsWith(start) && it !in APP_ONLY && "Android" !in Strings.english.text(it) && (it !in OWN || !ServerPlugins.storeRules) && (it != PLUGINS || PluginsSwitch.shown) }.sorted() }
 
     val newest: String get() = releases.first().version
 
