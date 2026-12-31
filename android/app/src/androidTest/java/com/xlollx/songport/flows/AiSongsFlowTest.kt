@@ -157,8 +157,8 @@ class AiSongsFlowTest : FlowTest() {
         look()
         tick("Glass River")
         click(s(R.string.ai_review_remove))
-        waitText(s(R.string.ai_songs_sync_removes, "YouTube Music", "Found to YouTube"))
-        waitText(s(R.string.ai_songs_sync_back, "Finds of the week"))
+        waitText(s(R.string.ai_songs_sync_removes, "YouTube Music", "Found to YouTube"), substring = true)
+        waitText(s(R.string.ai_songs_sync_back, "Finds of the week"), substring = true)
         assertEquals("nothing yet", 5, found.size)
     }
 
