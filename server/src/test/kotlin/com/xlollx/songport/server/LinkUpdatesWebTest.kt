@@ -136,6 +136,8 @@ class LinkUpdatesWebTest {
         val from = ServerEnv(tmp.newFolder("other"), Strings.load(null), "http://127.0.0.1")
         fun send(vararg n: Int): String = LinkUpdates.prepare(from, LinkUpdates.of(from, "x", "p") ?: LinkUpdates.start(from, "x", "p", "Mix"), n.map(::t))!!.also { LinkUpdates.commit(from, it) }.texts().single()
         val first = send(0, 1)
+        // The services added are one list for the process: the other Trackhop's store has just emptied it.
+        env.store.updateSettings { it.copy(connectors = listOf("deezer")) }
         val asks = post("/tools/songs", "text" to first).body()
         assertTrue(asks, asks.contains("name=\"step\" value=\"keep\"") && asks.contains("<option value=\"deezer\" selected>"))
         assertTrue("nothing yet", env.store.data.jobs.isEmpty())

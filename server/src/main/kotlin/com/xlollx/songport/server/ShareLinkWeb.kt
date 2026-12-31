@@ -142,7 +142,7 @@ private fun Web.choicesHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candi
             LinkTwins.Reach.NOBODY -> env.text("link_twins_private")
             LinkTwins.Reach.UNKNOWN -> env.text("link_twins_unknown", c.twin.name)
         }
-        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}" value="1" $touch${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"}> <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;vertical-align:middle;max-width:calc(100% - 28px)">${logo(c.twin.service, 28)}<span style="flex:1 1 6em"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></span></label>""" +
+        """<label class="check"><input type="checkbox" name="with_${h(c.twin.service)}" value="1"${if (on(c)) " checked" else ""}${if (c.fits) "" else " disabled"} $touch> <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;vertical-align:middle;max-width:calc(100% - 28px)">${logo(c.twin.service, 28)}<span style="flex:1 1 6em"><b>${h(c.twin.name)}</b><br><span class="muted">${h(who)}</span></span></span></label>""" +
             if (c.canOpen) """<p style="margin:0 0 8px"><button form="open_${h(c.twin.service)}" class="secondary">${h(env.text(if (c.byLinkOnly) "link_twins_make_by_link" else "link_twins_make_public", c.twin.name))}</button></p>""" else ""
     }
     // Forms do not nest: the one of each button above, which changes a playlist, comes after the one of the choice.
@@ -151,7 +151,7 @@ private fun Web.choicesHtml(all: List<LinkTwins.Candidate>, on: (LinkTwins.Candi
     }
     val title = if (all.size == 1) env.text("link_twins_switch_one", all[0].twin.name) else env.text("link_twins_switch")
     val twins = if (all.isEmpty()) "" else """<p><b>${h(title)}</b><br><span class="muted">${h(env.text("link_twins_switch_desc"))}</span></p>$rows"""
-    val invite = if (group == null) "" else """<label class="check" id="follow"><input type="checkbox" name="follow" $touch${if (follow) " checked" else ""}> <span><b>${h(env.text("follow_switch"))}</b><br><span class="muted">${h(env.text("follow_switch_desc"))}</span></span></label>"""
+    val invite = if (group == null) "" else """<div id="follow"><label class="check"><input type="checkbox" name="follow" $touch${if (follow) " checked" else ""}> <span><b>${h(env.text("follow_switch"))}</b><br><span class="muted">${h(env.text("follow_switch_desc"))}</span></span></label></div>"""
     val stop = if (group == null) "" else (if (follow) """<p class="err">${h(env.text("follow_key_note"))}</p>""" else "") +
         """<div class="actions" style="margin-bottom:16px">${Html.postButton(back, env.text("follow_stop"), "danger", mapOf("action" to "unfollow"), confirm = env.text("follow_stop_confirm"))}</div>"""
     return """<form method="get" action="$back#send"><input type="hidden" name="send" value="1"><input type="hidden" name="chosen" value="1">$twins$invite<noscript><p><button class="secondary">${th("web_update_the_link")}</button></p></noscript></form>$open$stop"""

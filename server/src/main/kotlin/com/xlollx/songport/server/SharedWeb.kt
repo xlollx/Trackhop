@@ -100,7 +100,7 @@ private fun Web.followedHtml(g: SharedGroup, s: GroupState, back: String): Strin
         fun songs(k: String, all: List<com.xlollx.songport.model.Track>) = PlaylistNews.songs(env, env.text(k), all.take(8), (all.size - 8).coerceAtLeast(0))
         """<p class="muted">${h(Html.date(c.at))}</p>""" + (if (c.first > 0) "<p>${say("follow_first", c.first)}</p>" else "") + songs("notices_came_list", c.came) + songs("notices_went_list", c.went)
     }
-    return """$mode<details class="log"><summary>${say("follow_log")}</summary>$log</details>"""
+    return """$mode<details class="log" style="margin-bottom:12px"><summary>${say("follow_log")}</summary>$log</details>"""
 }
 
 /** GET /shared, POST /shared (join), DELETE /shared/{group} (leave). */
