@@ -5768,4 +5768,5 @@
     <string name="whats_new_26_more_ai_songs">AI로 만든 곡: 공개된 AI 음악 목록에 있는 아티스트의 곡이 얼마나 있는지.</string>
     <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
     <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
+    <string name="ai_songs_not_read_back">곡이 들어갔는지 확인하려고 “%1$s”을(를) 다시 읽지 못해서 아무 곡도 제거하지 않았습니다. 지금은 두 플레이리스트에 모두 있을 수 있습니다.</string>
 </resources>

@@ -422,7 +422,7 @@ object LibraryTools {
         } + gone.map { UnplayableSwap(it.track, null, it.index) }).map { it.copy(noted = SongSwaps.notedGone(ctx, provider.id, playlist.id, it.removed.id)) }
         val fix = UnplayableFix(provider.id, playlist.id, playlist.name, maxOf(System.currentTimeMillis(), (lastUnplayableFix(ctx, provider, playlist.id, tool)?.at ?: 0) + 1), swaps, tool)
         keepFix(ctx, fix)
-        ctx.log(tool.ifEmpty { "unplayable" }, "${provider.displayName} / ${playlist.name}: ${applied.size} replaced, ${gone.size} removed" +
+        ctx.log(tool.substringBefore(':').ifEmpty { "unplayable" }, "${provider.displayName} / ${playlist.name}: ${applied.size} replaced, ${gone.size} removed" +
             if (why != null) ", ${stays.size} still there: ${why.message?.take(160)}" else "")
         // Put right: the playlists' news has nothing more to say of it, unless another copy is still there.
         for (s in swaps) {
@@ -553,6 +553,9 @@ object LibraryTools {
         return withContext(NonCancellable) { undoWrite(ctx, provider, fix, out, gone, seen, onProgress) }
     }
 
+    /** The way back of [tool]'s last change to [playlistId] is given up. */
+    internal fun forgetFix(ctx: Env, provider: MusicProvider, playlistId: String, tool: String) { fixes(ctx)[fixKey(provider.id, playlistId, tool)] = "" }
+
     /** What [undoUnplayable] writes, once it knows the entries to take [out]. */
     private suspend fun undoWrite(ctx: Env, provider: MusicProvider, fix: UnplayableFix, out: List<Track>, gone: List<String>, seen: Set<String>, onProgress: (Progress) -> Unit): UnplayableUndone {
         val swaps = fix.swaps.sortedBy { it.index }
@@ -641,17 +644,18 @@ object LibraryTools {
             wentIn(ctx, provider, playlist.id, tracks, missing, filled.failed, filled.sure)
         }
 
-    /** [added]: the songs that were not there before; [there]: the ids of all that are now; [failed]: the others, each with why. */
-    internal class PutInto(val added: List<Track>, val there: Set<String>, val failed: List<String>)
+    /** [added]: the songs that were not there before; [there]: the ids of all that are now; [failed]: the others, each with why; [unseen]: the playlist could not be read back, so what went in is not known. */
+    internal class PutInto(val added: List<Track>, val there: Set<String>, val failed: List<String>, val unseen: Boolean = false)
 
     /** After an add of [missing]: with a failure in it, only what the playlist lists now is in; where that is not known, nothing is. */
     internal suspend fun wentIn(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, missing: List<Track>, failed: List<String>, sure: Boolean): PutInto {
+        val seen = if (sure) notListed(ctx, provider, playlistId, missing) else missing
         val absent = when {
-            !sure -> missing
-            failed.isEmpty() -> notListed(ctx, provider, playlistId, missing)
-            else -> notListed(ctx, provider, playlistId, missing).ifEmpty { missing }
+            seen == null -> missing
+            sure && failed.isNotEmpty() -> seen.ifEmpty { missing }
+            else -> seen
         }.mapTo(HashSet()) { it.id }
-        return PutInto(missing.filter { it.id !in absent }, tracks.mapNotNullTo(LinkedHashSet()) { t -> t.id.takeIf { it !in absent } }, failed)
+        return PutInto(missing.filter { it.id !in absent }, tracks.mapNotNullTo(LinkedHashSet()) { t -> t.id.takeIf { it !in absent } }, failed, unseen = seen == null)
     }
 
     /** One entry of each of [tracks] taken out of [playlistId] again, for the undo of an add; those no longer there are not looked for. */
@@ -690,7 +694,7 @@ object LibraryTools {
         val meant = if (tracks.isEmpty()) null else Unfinished.HalfMade(provider.id, pl.id, pl.name.ifBlank { name }, tracks, System.currentTimeMillis())
         if (meant != null) runCatching { Unfinished.halfMade.change(ctx) { it + meant } }
         val (added, failed, sure) = addInOrder(ctx, provider, pl.id, tracks, onProgress, emptyList())
-        val absent = if (sure && failed.isEmpty()) notListed(ctx, provider, pl.id, tracks) else emptyList()
+        val absent = if (sure && failed.isEmpty()) notListed(ctx, provider, pl.id, tracks).orEmpty() else emptyList()
         if (meant != null && sure && absent.isEmpty()) runCatching { Unfinished.halfMade.change(ctx) { it - meant } }
         return Created(pl, added - absent.size, failed + absent.map { "$it (${ctx.text("tools_make_not_listed", provider.displayName)})" })
     }
@@ -699,9 +703,9 @@ object LibraryTools {
      * Of [tracks], just added to the new playlist [playlistId] with a yes for each, those the service does not list: some
      * answer "done" and leave a song out. A sync finds out at its next run; a playlist made once has none, so it is read
      * back here, and again after a moment where the listing is late. Still absent, the playlist stays among the half made
-     * and "Continue" adds them. A playlist that cannot be read says nothing.
+     * and "Continue" adds them. Null: the playlist cannot be read, and that says nothing.
      */
-    private suspend fun notListed(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>): List<Track> {
+    private suspend fun notListed(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>): List<Track>? {
         if (tracks.isEmpty() || provider.serviceId == LocalFilesProvider.serviceId) return emptyList()
         // Once each: a service may keep one copy of a song.
         val once = tracks.distinctBy { it.id }
@@ -718,7 +722,7 @@ object LibraryTools {
             throw e
         } catch (e: Exception) {
             ctx.log("tools", "${provider.displayName}: the new playlist could not be read back (${e.message?.take(160)})")
-            return emptyList()
+            return null
         }
         if (absent.isNotEmpty()) ctx.log("tools", "${provider.displayName}: ${absent.size} of ${once.size} songs added to a new playlist are not listed there")
         return absent

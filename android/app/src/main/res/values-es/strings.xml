@@ -5964,4 +5964,5 @@
     <string name="whats_new_26_more_ai_songs">Canciones hechas con IA: cuántas de tus canciones son de artistas de una lista pública de música IA.</string>
     <string name="plugins26_list_unreachable">No se puede acceder a la lista de plugins. Comprueba la conexión y actualiza.</string>
     <string name="plugins26_list_refused">Lo que se ha recibido no es una lista válida de plugins de Trackhop, así que no se usa. Inténtalo más tarde.</string>
+    <string name="ai_songs_not_read_back">Trackhop no pudo volver a leer «%1$s» para ver si las canciones están en ella, así que no quitó ninguna. Puede que ahora estén en las dos listas.</string>
 </resources>

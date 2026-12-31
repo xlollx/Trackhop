@@ -319,4 +319,78 @@ class AiSongsTest {
         assertEquals("New Name", AiSongs.artist(AiSongs.judge(t("1", "New Name", ids = listOf("id1")), list)!!))
         assertEquals("Velvet Echoes", AiSongs.artist(AiSongs.judge(t("1", "Real Singer", "Velvet Echoes"), list)!!))
     }
+
+    // ---------------------------------------------------------------- what the review of 31/12 found
+
+    @Test fun twoArtistsInOneFieldAreNotAnArtistWithBothNames() {
+        val luna = AiArtists.parse("""{"updated":"1","artists":[{"spotify":"l","name":"Luna Nova"},{"spotify":"m","name":"Amber, Slate & Co"}]}""")!!
+        fun j(vararg a: String) = AiSongs.judge(t("1", *a), luna)?.why
+        for (two in listOf("Luna, Nova", "Luna & Nova", "Luna / Nova", "Luna; Nova")) { assertNull(two, j(two)); assertNull("$two, a guest", j("Real Singer", two)) }
+        assertEquals(Why.NAME, j("Luna Nova"))
+        assertEquals("a name that has the comma itself", Why.NAME, j("amber, slate & co"))
+    }
+
+    @Test fun whatIsDoneIsKeptAfterEachPlaylistForItsUndo() {
+        val s = service(); s.look()
+        val kept = ArrayList<List<String>>()
+        s.onRead = { kept += AiSongs.last(env, s)!!.change?.taken.orEmpty().map { it.id } }
+        s.out(mapOf("A" to setOf("ai1"), "B" to setOf("ai1", "ai2")))
+        assertTrue("$kept: cut off in B, what left A has its undo", kept.last().contains("A"))
+    }
+
+    @Test fun theUndoCountsOnlyWhatCameBack() {
+        val s = service(); s.look()
+        s.out(mapOf("A" to setOf("ai1"), "B" to setOf("ai2")))
+        // Put back by another hand: that of A has nothing left to undo.
+        env.keyValues("unplayable_fixes").let { kv -> kv.keys.filter { "|A|" in it }.forEach { kv[it] = "" } }
+        assertEquals(1, s.undo())
+        assertEquals(listOf("a1", "a2", "g1"), s.ids("A"))
+    }
+
+    @Test fun movedWhereItCannotBeSeenNothingIsRemoved() {
+        for (new in listOf(true, false)) {
+            val s = service(); s.look()
+            var wrote = false
+            val into = object : Service() {
+                override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { super.addTracks(ctx, playlistId, tracks); wrote = true }
+                override suspend fun tracks(ctx: Env, playlistId: String): List<Track> { if (wrote && playlistId !in setOf("A", "B")) throw ProviderException("not now"); return super.tracks(ctx, playlistId) }
+            }.apply { lists.putAll(s.lists) }
+            val before = into.ids("B")
+            try { into.out(mapOf("B" to setOf("ai1", "ai2")), if (new) AiSongs.Target.New("Apart") else AiSongs.Target.Existing(Playlist("C", "C"))); fail("it says so") }
+            catch (e: ProviderException) { assertEquals("ai_songs_not_read_back", e.message!!.substringBefore("(")) }
+            assertEquals("what did not surely arrive stays where it was", before, into.ids("B"))
+        }
+    }
+
+    @Test fun severalChangesAreUndoneOneByOneTheLastFirst() {
+        val s = service(); val before = s.lists.mapValues { it.value.map(Track::id) }
+        s.look()
+        s.out(mapOf("A" to setOf("ai1")))
+        s.out(mapOf("A" to setOf("g1")))
+        assertEquals(listOf("a1", "a2"), s.ids("A"))
+        assertEquals(1, s.undo())
+        assertEquals(listOf("a1", "a2", "g1"), s.ids("A"))
+        assertEquals(1, s.undo())
+        assertEquals(before["A"], s.ids("A"))
+        assertEquals(0, s.undo())
+    }
+
+    @Test fun onlyTheLastFewChangesAreKept() {
+        val s = Service().apply { lists["A"] = (0..6).mapTo(ArrayList()) { t("x$it", "Velvet Echoes") } }
+        s.look()
+        for (i in 0..6) s.out(mapOf("A" to setOf("x$i")))
+        assertEquals(AiSongs.KEPT, AiSongs.last(env, s)!!.changes.size)
+        repeat(AiSongs.KEPT) { assertEquals(1, s.undo()) }
+        assertEquals(0, s.undo())
+        assertEquals((2..6).map { "x$it" }, s.ids("A"))
+        assertEquals("nothing of the others is left behind", 0, env.keyValues("unplayable_fixes").let { kv -> kv.keys.count { !kv[it].isNullOrEmpty() } })
+    }
+
+    @Test fun aRemovalThatFailsLeavesNothingToUndo() {
+        val s = object : Service() { override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) = throw ProviderException("not now") }.apply { lists.putAll(service().lists) }
+        s.look()
+        val r = s.out(mapOf("A" to setOf("ai1")))
+        assertEquals(0, r.done); assertEquals(1, r.left)
+        assertNull(AiSongs.last(env, s)!!.change)
+    }
 }

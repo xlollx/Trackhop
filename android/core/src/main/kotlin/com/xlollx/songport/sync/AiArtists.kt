@@ -56,10 +56,17 @@ object AiArtists {
         /** The one entry with this normalised name ([key]); null for a short name, or one several entries have. */
         internal fun byKey(key: String): Item? = byName[key]
 
+        /**
+         * The one entry whose name is the whole of [field], an artist as the service writes it. "Luna, Nova" are two people and not
+         * the one called "Luna Nova": a field that holds a sign that parts names is only the entry written with the same sign.
+         */
+        internal fun byField(field: String): Item? =
+            byKey(Blocklist.artistKey(field))?.takeIf { !Matcher.partsNames(field) || it.name.trim().equals(field.trim(), ignoreCase = true) }
+
         /** The list's entry [t] is by (a guest too), unless the user said it is not AI; null if none. */
         fun find(t: Track, notAi: Set<String>): Item? {
             val item = if (t.artistIds.isNotEmpty()) t.artistIds.firstNotNullOfOrNull { byId[it] }
-            else (t.artists.map { Blocklist.artistKey(it) } + Matcher.people(t)).firstNotNullOfOrNull { k -> if (' ' in k) byName[k] else null }
+            else (t.artists.map(::byField) + (Matcher.people(t) - t.artists.map(Blocklist::artistKey).toSet()).map(::byKey)).firstOrNull { it != null && ' ' in key(it.name) }
             return item?.takeIf { Blocklist.artistKey(it.name) !in notAi }
         }
     }

@@ -5769,4 +5769,5 @@
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <string name="ai_songs_not_read_back">曲が入ったかを確かめるために「%1$s」を読み直せなかったので、1曲も削除していません。今は両方のプレイリストにあるかもしれません。</string>
 </resources>

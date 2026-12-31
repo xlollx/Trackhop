@@ -5964,4 +5964,5 @@
     <string name="whats_new_26_more_ai_songs">Titres faits par IA : combien de tes titres sont d\'artistes d\'une liste publique de musique IA.</string>
     <string name="plugins26_list_unreachable">La liste des plugins est injoignable. Vérifie la connexion et actualise.</string>
     <string name="plugins26_list_refused">Ce qui a été reçu n’est pas une liste valide des plugins de Trackhop : elle n’est pas utilisée. Réessaie plus tard.</string>
+    <string name="ai_songs_not_read_back">Trackhop n\'a pas pu relire « %1$s » pour voir si les titres y sont : il n\'en a retiré aucun. Ils sont peut-être maintenant dans les deux playlists.</string>
 </resources>

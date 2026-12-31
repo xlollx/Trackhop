@@ -5972,4 +5972,5 @@
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <string name="ai_songs_not_read_back">Trackhop could not read “%1$s” back to see whether the songs are in it, so it removed none. They may now be in both playlists.</string>
 </resources>

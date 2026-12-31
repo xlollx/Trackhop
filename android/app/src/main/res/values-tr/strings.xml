@@ -5953,4 +5953,5 @@
     <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="ai_songs_not_read_back">Trackhop, şarkıların içinde olup olmadığını görmek için “%1$s” listesini yeniden okuyamadı; bu yüzden hiçbirini çıkarmadı. Şimdi iki listede de olabilirler.</string>
 </resources>

@@ -91,4 +91,13 @@ class AiArtistsTest {
         assertTrue(u.contains("A%20%26%20B"))
         assertTrue(u.contains("open.spotify.com%2Fartist%2Fabc"))
     }
+
+    @Test fun twoArtistsInOneFieldAreNotAnArtistWithBothNames() {
+        val luna = AiArtists.parse("""{"updated":"1","artists":[{"spotify":"l","name":"Luna Nova"},{"spotify":"m","name":"Amber, Slate & Co"}]}""")!!
+        for (two in listOf("Luna, Nova", "Luna & Nova", "Luna; Nova")) assertNull(two, luna.find(t(two), emptySet()))
+        assertNotNull(luna.find(t("Luna Nova"), emptySet()))
+        assertNotNull(luna.find(t("Somebody", "Luna Nova"), emptySet()))
+        assertNotNull(luna.find(t("Somebody feat. Luna Nova"), emptySet()))
+        assertNotNull("a name that has the comma itself", luna.find(t("amber, slate & co"), emptySet()))
+    }
 }

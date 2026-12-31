@@ -55,9 +55,9 @@ object AiSongs {
     @Serializable
     data class Taken(val id: String, val name: String, val songs: List<Song>)
 
-    /** The last change made from the tool, for its undo. [to]: where the songs were moved, "" for a removal; [added]: those not there before. */
+    /** A change made from the tool, for its undo: made at [at] to the songs of the [look] of then. [to]: where the songs were moved, "" for a removal; [added]: those not there before. */
     @Serializable
-    data class Change(val at: Long, val taken: List<Taken>, val to: String = "", val toName: String = "", val added: List<Track> = emptyList()) {
+    data class Change(val at: Long, val look: Long, val taken: List<Taken>, val to: String = "", val toName: String = "", val added: List<Track> = emptyList()) {
         val songs: Int get() = taken.sumOf { it.songs.size }
     }
 
@@ -69,8 +69,11 @@ object AiSongs {
     data class Look(
         val provider: String, val playlist: String? = null, val playlistName: String = "", val lists: Int = 0,
         val parts: List<Part> = emptyList(), val notRead: List<NotRead> = emptyList(),
-        val at: Long = 0, val ended: Long = 0, val list: String = "", val stopped: String = "", val change: Change? = null,
+        val at: Long = 0, val ended: Long = 0, val list: String = "", val stopped: String = "", val changes: List<Change> = emptyList(),
     ) {
+        /** The change an undo takes back: the last, of the [KEPT] there are. */
+        val change: Change? get() = changes.lastOrNull()
+
         /** Every song once, in however many playlists it is. */
         val songs: Int get() = parts.flatMapTo(HashSet()) { it.ids }.size
 
@@ -97,11 +100,13 @@ object AiSongs {
             }
             return null
         }
-        val whole = AiArtists.key(t.artists.firstOrNull().orEmpty())
+        // Each field whole, then the people it names one by one: never two of them read as one name.
+        val fields = t.artists.map(AiArtists::key)
         val people = Matcher.people(t)
-        (list.byKey(whole) ?: people.firstOrNull()?.let(list::byKey))?.let { return song(it, if (' ' in AiArtists.key(it.name)) Why.NAME else Why.SAME_NAME) }
+        (t.artists.firstOrNull()?.let(list::byField) ?: people.firstOrNull()?.takeIf { it !in fields }?.let(list::byKey))?.let { return song(it, if (' ' in AiArtists.key(it.name)) Why.NAME else Why.SAME_NAME) }
         // A guest known only by a name of one word says nothing of the song.
-        return (people.drop(1) + t.artists.drop(1).map(AiArtists::key)).firstNotNullOfOrNull { k -> if (' ' in k) list.byKey(k) else null }?.let { song(it, Why.GUEST) }
+        return (people.drop(1).filter { it !in fields }.map(list::byKey) + t.artists.drop(1).map(list::byField))
+            .firstOrNull { it != null && ' ' in AiArtists.key(it.name) }?.let { song(it, Why.GUEST) }
     }
 
     /** [part] of [of] in per cent, never more than it is: whole from 10 on, two digits below. "0%" only for none. */
@@ -141,7 +146,7 @@ object AiSongs {
         val ids = lists.mapTo(HashSet()) { it.id }
         var now = Look(
             provider.id, playlist, if (playlist == null) "" else lists.first().name, lists.size,
-            parts = going?.parts.orEmpty().filter { it.id in ids }, at = going?.at ?: System.currentTimeMillis(), list = list.updated, change = before?.change,
+            parts = going?.parts.orEmpty().filter { it.id in ids }, at = going?.at ?: System.currentTimeMillis(), list = list.updated, changes = before?.changes.orEmpty(),
         )
         save(ctx, provider, now)
         var saved = System.currentTimeMillis()
@@ -192,6 +197,10 @@ object AiSongs {
 
     /** The name of the undo of this tool's changes ([com.xlollx.songport.model.UnplayableFix.tool]). */
     private const val TOOL = "ai-songs"
+    /** So many changes can be undone, the last one first. */
+    const val KEPT = 5
+    /** Each change has its own way back in a playlist, so that one does not take the place of another's. */
+    private fun tool(change: Long) = "$TOOL:$change"
 
     /** Where songs are moved: a playlist there is, or a new one of this name. */
     sealed interface Target {
@@ -204,7 +213,8 @@ object AiSongs {
 
     /**
      * Takes the songs [picks] names (playlist id to song ids, as the last look found them) out of their playlists, every
-     * copy; with [to], once they are in that one: a song that did not get there stays where it was. An undo is kept.
+     * copy; with [to], once they are seen in that one: a song that did not surely get there stays where it was. The undo is
+     * kept as it goes, playlist by playlist: cut off half way, what was done can be undone all the same.
      */
     suspend fun takeOut(ctx: Env, provider: MusicProvider, picks: Map<String, Set<String>>, to: Target? = null, onProgress: (Progress) -> Unit = {}): Outcome {
         val look = last(ctx, provider) ?: throw ProviderException(ctx.text("ai_songs_look_again"))
@@ -215,6 +225,7 @@ object AiSongs {
         }
         if (asked.isEmpty()) return Outcome(0, 0)
         val total = asked.sumOf { it.songs.size }
+        val at = maxOf(System.currentTimeMillis(), (look.change?.at ?: 0) + 1)
         var there: Set<String>? = null
         var added = emptyList<Track>()
         var dest: Playlist? = null
@@ -228,32 +239,33 @@ object AiSongs {
                 }
             }
             there = went.there; added = went.added
-            if (there.isEmpty()) throw ProviderException(went.failed.firstOrNull() ?: ctx.text("ai_songs_not_moved"))
+            if (there.isEmpty()) throw ProviderException(went.failed.firstOrNull() ?: if (went.unseen) ctx.text("ai_songs_not_read_back", dest!!.name) else ctx.text("ai_songs_not_moved"))
         }
         val taken = ArrayList<Taken>()
+        /** What is done so far, with [more] about to be; the songs [gone] from a playlist are no longer shown in it. */
+        fun keep(more: Taken? = null, gone: Pair<String, Set<String>>? = null, moved: List<Song> = emptyList()) = change(ctx, provider) { l ->
+            val all = taken + listOfNotNull(more)
+            val changes = l.changes.filter { it.at != at } + listOfNotNull(Change(at, l.at, all, dest?.id.orEmpty(), dest?.name.orEmpty(), added).takeIf { all.isNotEmpty() || added.isNotEmpty() })
+            changes.dropLast(KEPT).forEach { c -> c.taken.forEach { LibraryTools.forgetFix(ctx, provider, it.id, tool(c.at)) } }
+            l.copy(parts = l.parts.map { p -> if (p.id == gone?.first) p.without(gone.second) else if (p.id == dest?.id) p.with(moved) else p }, changes = changes.takeLast(KEPT))
+        }
+        if (added.isNotEmpty()) keep(moved = asked.flatMap { it.songs }.filter { s -> added.any { it.id == s.track.id } })
         // Out of the list shown: those taken out, and those found gone already, by another hand, with nothing to undo.
         val out = HashMap<String, Set<String>>()
         var why: Exception? = null
-        try {
-            for (t in asked) {
-                val go = t.songs.filter { there == null || it.track.id in there }
-                if (go.isEmpty()) continue
-                val r = try { LibraryTools.takeOut(ctx, provider, Playlist(t.id, t.name), go.mapTo(HashSet()) { it.track.id }, TOOL, onProgress) }
-                catch (e: CancellationException) { throw e } catch (e: Exception) { why = e; break }
-                val gone = r?.fix?.swaps.orEmpty().mapTo(HashSet()) { it.removed.id }
-                val stay = r?.stays.orEmpty().mapTo(HashSet()) { it.track.id }
-                go.filter { it.track.id in gone }.takeIf { it.isNotEmpty() }?.let { taken += Taken(t.id, t.name, it) }
-                out[t.id] = go.map { it.track.id }.toSet() - stay
-                if (r?.why != null) { why = r.why; if (r.stopped) break }
-            }
-        } finally {
-            if (out.isNotEmpty() || added.isNotEmpty()) change(ctx, provider) { l ->
-                l.copy(
-                    parts = l.parts.map { p -> out[p.id]?.let { p.without(it) } ?: p }
-                        .map { p -> if (p.id == dest?.id) p.with(asked.flatMap { it.songs }.filter { s -> added.any { it.id == s.track.id } }) else p },
-                    change = if (taken.isEmpty() && added.isEmpty()) l.change else Change(System.currentTimeMillis(), taken, dest?.id.orEmpty(), dest?.name.orEmpty(), added),
-                )
-            }
+        for (t in asked) {
+            val go = t.songs.filter { there == null || it.track.id in there }
+            if (go.isEmpty()) continue
+            // Written down before the service is asked: an undo of what did not go puts nothing back.
+            keep(more = Taken(t.id, t.name, go))
+            val r = try { LibraryTools.takeOut(ctx, provider, Playlist(t.id, t.name), go.mapTo(HashSet()) { it.track.id }, tool(at), onProgress) }
+            catch (e: CancellationException) { throw e } catch (e: Exception) { why = e; keep(); break }
+            val gone = r?.fix?.swaps.orEmpty().mapTo(HashSet()) { it.removed.id }
+            val stay = r?.stays.orEmpty().mapTo(HashSet()) { it.track.id }
+            go.filter { it.track.id in gone }.takeIf { it.isNotEmpty() }?.let { taken += Taken(t.id, t.name, it) }
+            out[t.id] = go.map { it.track.id }.toSet() - stay
+            keep(gone = t.id to out.getValue(t.id))
+            if (r?.why != null) { why = r.why; if (r.stopped) break }
         }
         val done = taken.sumOf { it.songs.size }
         ctx.log("ai-songs", "${provider.displayName}: $done of $total songs taken out of ${taken.size} playlists" + (if (dest == null) "" else ", ${added.size} added to another") + (why?.let { ", then: ${it.message?.take(160)}" } ?: ""))
@@ -265,22 +277,27 @@ object AiSongs {
 
     /**
      * Puts the songs of the last change back where they were, and takes them out of the playlist they were moved to; a playlist
-     * made for them stays, empty. How many came back; 0 when there is nothing to undo. Stopped, it can be asked again.
+     * made for them stays, empty. How many did come back; 0 when there was nothing to undo. The change before it is then the
+     * last. Stopped, it can be asked again.
      */
     suspend fun undo(ctx: Env, provider: MusicProvider, onProgress: (Progress) -> Unit = {}): Int {
         val undone = last(ctx, provider)?.change ?: return 0
         var back = 0
         for (t in undone.taken) {
-            LibraryTools.lastUnplayableFix(ctx, provider, t.id, TOOL)?.let { LibraryTools.undoUnplayable(ctx, provider, it, onProgress) }
-            back += t.songs.size
+            val fix = LibraryTools.lastUnplayableFix(ctx, provider, t.id, tool(undone.at))
+            val came = if (fix != null && LibraryTools.undoUnplayable(ctx, provider, fix, onProgress).back > 0) fix.swaps.mapTo(HashSet()) { it.removed.id } else emptySet()
+            back += came.size
             change(ctx, provider) { l ->
-                l.copy(parts = l.parts.map { p -> if (p.id == t.id) p.with(t.songs) else p }, change = l.change?.let { c -> c.copy(taken = c.taken.filter { it.id != t.id }) })
+                l.copy(
+                    parts = l.parts.map { p -> if (p.id == t.id) p.with(t.songs.filter { it.track.id in came }) else p },
+                    changes = l.changes.map { c -> if (c.at == undone.at) c.copy(taken = c.taken.filter { it.id != t.id }) else c },
+                )
             }
         }
         if (undone.to.isNotEmpty()) LibraryTools.takeBack(ctx, provider, undone.to, undone.added, onProgress)
         change(ctx, provider) { l ->
             val out = undone.added.mapTo(HashSet()) { it.id }
-            l.copy(parts = l.parts.map { p -> if (p.id == undone.to) p.without(out) else p }, change = null)
+            l.copy(parts = l.parts.map { p -> if (p.id == undone.to) p.without(out) else p }, changes = l.changes.filter { it.at != undone.at })
         }
         ctx.log("ai-songs", "${provider.displayName}: undone, $back songs back")
         return back

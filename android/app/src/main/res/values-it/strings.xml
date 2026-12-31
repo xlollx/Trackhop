@@ -5958,4 +5958,5 @@
     <string name="whats_new_26_more_ai_songs">Brani fatti con l\'AI: quanti dei tuoi brani sono di artisti in un elenco pubblico di musica AI.</string>
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
+    <string name="ai_songs_not_read_back">Trackhop non è riuscito a rileggere “%1$s” per vedere se i brani ci sono, quindi non ne ha rimosso nessuno. Ora potrebbero essere in entrambe le playlist.</string>
 </resources>
