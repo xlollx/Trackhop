@@ -66,13 +66,46 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     fun isRunning(jobId: String) = jobId in SyncState.running.value
 
-    /** Starts [job] now unless it is already running (checked and marked at once: posts come in parallel). */
-    @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
+    /** A run asked for while the one before it was only closing: it starts as that one is over. [stopped]: that one had been asked to stop already. */
+    private class Again(val confirmRemovals: Boolean, val stopped: Boolean)
+    private val again = ConcurrentHashMap<String, Again>()
+
+    /** Called once a run has its report and before it is over, for the tests that ask for the next one right then. */
+    internal var closing: ((SyncJob) -> Unit)? = null
+
+    /**
+     * True when the run of [jobId] under way has done all it had to and its result is there to be seen: what is left is
+     * telling the channels, the webhook and the log. Whoever asks for a sync now has seen the result and means a new one.
+     */
+    private fun isClosing(jobId: String): Boolean =
+        runBegan[jobId]?.let { began -> env.store.data.reports.any { it.jobId == jobId && !it.partial && it.startedEpoch >= began } } == true
+
+    /**
+     * Starts [job] now unless it is already running (checked and marked at once: posts come in parallel). Asked for by hand
+     * while its last run is closing ([isClosing]), it starts as soon as that one is over. False when it was running already.
+     */
     @Synchronized
-    fun start(job: SyncJob, scheduled: Boolean = false, confirmRemovals: Boolean = false) {
-        if (isRunning(job.id)) return
-        // A Stop or Pause posted after the previous run had ended must not reach this one.
-        SyncState.finish(job.id)
+    fun start(job: SyncJob, scheduled: Boolean = false, confirmRemovals: Boolean = false): Boolean {
+        if (isRunning(job.id)) {
+            if (scheduled || !isClosing(job.id)) return false
+            return again.putIfAbsent(job.id, Again(confirmRemovals, job.id in SyncState.stopping.value)) == null
+        }
+        begin(job, scheduled, confirmRemovals)
+        return true
+    }
+
+    /** The run of [jobId] is over: free to start again, or started again at once where that was asked for meanwhile ([again]), never seen as still in between. */
+    @Synchronized
+    private fun over(jobId: String) {
+        runBegan.remove(jobId); runMoved.remove(jobId); runNoted.remove(jobId); warnedRuns.remove(jobId)
+        val next = again.remove(jobId)?.takeIf { it.stopped || jobId !in SyncState.stopping.value }
+        val job = next?.let { env.store.job(jobId) }
+        if (job != null) begin(job, false, next.confirmRemovals) else SyncState.finish(jobId)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
+    private fun begin(job: SyncJob, scheduled: Boolean, confirmRemovals: Boolean) {
+        // A Stop or Pause posted after the previous run had ended must not reach this one: the start clears them.
         SyncState.start(job.id, scheduled)
         // A run by hand is written down while it lasts: cut short by a restart of the server, the next
         // start says so and offers Retry (RunMarks). A scheduled one comes back by its schedule; either
@@ -87,7 +120,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 slots.withPermit { began = true; ParallelRuns.noted(job, env) { run(job, scheduled, confirmRemovals && !scheduled) } }
             } finally {
                 // Cancelled while it waited for its turn (the person's engine stopped): not a restart's doing, and it runs no more.
-                if (!began) { env.marks.end(RunMarks.SYNC, job.id); SyncState.finish(job.id) }
+                if (!began) { env.marks.end(RunMarks.SYNC, job.id); again.remove(job.id); SyncState.finish(job.id) }
             }
         }
     }
@@ -126,6 +159,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
             }
             ended = report
+            closing?.invoke(job)
             // Its numbers in the run history (Tools › Statistics): never failing the run.
             runCatching { RunHistory.of(env).record(report) }.onFailure { env.log("history", "${job.name}: run not kept in ${RunHistory.FILE}: ${it.message}") }
             env.log(
@@ -164,11 +198,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             // No report, so the plan to go on after the day's limit has not moved: not again at the next minute.
             runCatching { env.store.update { DailyResume.postponed(it, job.id, System.currentTimeMillis() + RETRY_MS) } }
         } finally {
-            runBegan.remove(job.id); runMoved.remove(job.id); runNoted.remove(job.id); warnedRuns.remove(job.id)
             // Ended, failed or stopped by the person: no longer something a restart could cut short.
             // Before the sync is free to start again, so the mark of a next run is never the one taken away.
             env.marks.end(RunMarks.SYNC, job.id)
-            SyncState.finish(job.id)
+            over(job.id)
             env.store.flush()
         }
         return ended

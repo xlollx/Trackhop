@@ -679,8 +679,9 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     val retry = b.flag("retryNotFound") ?: (query["retryNotFound"] == "true")
                     if (already && retry) return error(409, "${job.name} is running: search its not found again when it has ended.")
                     val retried = if (retry) env.store.forgetLastMisses(job) else 0
-                    runner.start(job, confirmRemovals = confirm)
-                    json(202, buildJsonObject { put("started", !already); put("running", true); if (confirm || ids != null) put("removalsConfirmed", true); if (retry) put("retriedNotFound", retried) })
+                    // Asked for right after a result came, while that run still closes: it starts as that one is over.
+                    val started = runner.start(job, confirmRemovals = confirm)
+                    json(202, buildJsonObject { put("started", started); put("running", true); if (confirm || ids != null) put("removalsConfirmed", true); if (retry) put("retriedNotFound", retried) })
                 }
                 else -> error(404, "Unknown call.")
             }
