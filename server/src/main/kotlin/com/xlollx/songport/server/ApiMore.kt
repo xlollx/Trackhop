@@ -346,6 +346,14 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             env.log("auth", "${p.id}: extra headers ${if (p.extraHeaders(env) == null) "taken away" else "set"} through the API")
             json(200, serviceJson(p))
         }
+        // Writing never tried on a real account: {"on": true} once the person has read what it means (newWritesNote).
+        rest.size == 3 && rest[0] == "services" && rest[2] == "new-writes" && (method == "PUT" || method == "PATCH") -> {
+            val p = connected(rest[1], error) ?: return true
+            if (!p.hasNewWrites) return true.also { error(400, "Nothing in writing to ${p.label(env)} waits to be turned on.") }
+            val on = (body() ?: return true.also { badJson() }).flag("on") ?: return true.also { error(400, "Send JSON: {\"on\": true}.") }
+            com.xlollx.songport.providers.NewWrites.allow(env, p, on)
+            json(200, serviceJson(p))
+        }
         rest.size == 3 && rest[0] == "services" && rest[2] == "search" && method == "GET" -> {
             val p = connected(rest[1], error) ?: return true
             val q = query["q"]?.trim().orEmpty().ifEmpty { return true.also { error(400, "Say what to look for: ?q=Artist - Title (or a link).") } }
@@ -510,6 +518,8 @@ internal fun Web.serviceJson(p: MusicProvider) = buildJsonObject {
     put("canDeletePlaylists", p.canDeletePlaylists && !links); put("canRemoveTracks", p.canRemoveTracks && !links); put("linkOnly", links); put("canSetCover", p.canSetCover && !links)
     // YouTube (official API): the day's quota this Trackhop used.
     quotaJson(p)?.let { put("quota", it) }
+    // Writing never tried on a real account: whether it is on here, and what it means.
+    if (p.hasNewWrites) { put("newWrites", com.xlollx.songport.providers.NewWrites.allowed(env, p)); put("newWritesNote", env.text("new_writes_note", p.displayName)) }
     // A personal server's addresses (2.2): the second one, away from home, and the one requests go to now.
     if (p is com.xlollx.songport.providers.CredentialsProvider && p.offersSecondAddress && p.isConnected(env)) {
         put("awayAddress", p.awayAddress(env)?.let { JsonPrimitive(it) } ?: JsonNull)

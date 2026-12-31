@@ -338,6 +338,7 @@ class KeptDataTest {
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again
         "automation" to DEVICE, "ytm_profiles" to DEVICE, "amazon_region" to DEVICE, "bridge_consent" to DEVICE, "ytm_verification" to DEVICE,
         "backup_state" to DEVICE, "wanted_folder" to DEVICE, "wanted_folder_state" to DEVICE, "folder_watch" to DEVICE, "wanted_sent" to DEVICE, "wanted_server" to DEVICE, "games_\$service" to DEVICE, // what was written in this device's folders, or sent to its server
+        "new_writes" to DEVICE, // read and turned on again there
         "destination_copy_ok" to DEVICE, "subsonic_rewrites" to DEVICE, "running" to DEVICE, "offline_queue" to DEVICE, "auth_pending" to DEVICE, "key_steps" to DEVICE, "plex_signin" to DEVICE, // under way
         "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "playlist_news" to DEVICE, "webhooknews" to DEVICE, "radio" to DEVICE, "opened" to DEVICE, // when, and what was told
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
@@ -351,7 +352,7 @@ class KeptDataTest {
         "diy_web" to DEVICE, // which of the browser's profiles holds each one's sign-in
 
         "artist_alerts" to AGAIN, "concert_alerts" to AGAIN, // what was seen: the first look says nothing
-        "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "known_gaps" to AGAIN, "freshness" to AGAIN,
+        "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "ibroadcast_liked" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "known_gaps" to AGAIN, "freshness" to AGAIN,
         "artist_ids" to AGAIN, "artist_suggest" to AGAIN, "concerts" to AGAIN, "discogs_tracks" to AGAIN, "isrc_oracle" to AGAIN, "itunes_podcasts" to AGAIN, "lastfm-web" to AGAIN,
         "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
         "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,

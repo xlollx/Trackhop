@@ -1043,6 +1043,12 @@ $removals"""
                 env.log("auth", "${c.id}: extra headers ${if (c.extraHeaders(env) == null) "taken away" else "set"}")
                 redirect(r.ex, "$back?ok=${q(tx("web_lidarr_saved"))}")
             }
+            // Writing never tried on a real account (iBroadcast's likes and stars): on or off, by the person.
+            "newwrites" -> {
+                if (!provider.hasNewWrites) return send(r.ex, 404, errorPage(404))
+                com.xlollx.songport.providers.NewWrites.allow(env, provider, r.form["on"] == "1")
+                redirect(r.ex, "$back?ok=${q(tx("web_lidarr_saved"))}")
+            }
             // A personal server's two addresses tried one after the other: what each did.
             "tryaddresses" -> {
                 val c = provider as? CredentialsProvider
@@ -1228,6 +1234,7 @@ $removals"""
                         (if (ended) "" else Html.postButton("/connectors/${q(p.id)}/reconnect", h(env.text("account_reconnect")), "secondary") + " ") +
                         Html.postButton("/connectors/${q(p.id)}/disconnect", tx("disconnect"), "secondary", confirm = tx("web_disconnect_its_syncs_stop_until_you", p.label(env))) + "</div></div>" + quotaCard(p),
                 )
+                if (p.hasNewWrites) body.append(newWritesCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }

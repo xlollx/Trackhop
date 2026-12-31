@@ -5794,4 +5794,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">无法连接到插件列表。请检查网络，然后刷新。</string>
     <string name="plugins26_list_refused">收到的内容不是有效的 Trackhop 插件列表，因此不会使用。请稍后再试。</string>
+    <string name="new_writes_title">向 %1$s 写入喜欢和星级</string>
+    <string name="new_writes_note">新功能，尚未在真实的 %1$s 账号上试过：它按照 %1$s 的官方文档实现。关闭时，喜欢的歌曲、专辑和艺人只会读取。开启后，喜欢的歌曲会得到一个赞，专辑或艺人会得到五颗星。请先用几首歌试试，并告诉我们结果。</string>
+    <string name="new_writes_turn_on">开启</string>
+    <string name="new_writes_turn_off">关闭</string>
+    <string name="new_writes_off">%1$s：写入喜欢、专辑和艺人是新功能，目前仍为关闭。要开启，请打开“账号”，查看 %1$s 的卡片。</string>
+    <string name="role_why_new_writes_off">向 %1$s 写入此列表是新功能，目前仍为关闭：可在“账号”中它的卡片上开启。</string>
 </resources>

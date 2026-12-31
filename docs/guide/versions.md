@@ -60,6 +60,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
 - **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.
 - **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).
+- **iBroadcast**: liked songs, albums and artists read, and written once you turn it on; that writing is new and not tried on a real account yet ([guide](ibroadcast)).
 - **Lighter backups that keep more**. On Desktop and Docker, old copies in the backup folder can be deleted by themselves, if you choose for how long to keep them.
 - **Smaller things**: a search and filters in *To fix*, star ratings on Koel, a File playlist updated from a newer file, long titles read whole, the song to match opened on its own service, and nothing asked for a sync that is off.
 

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
@@ -711,6 +712,7 @@ private fun ProviderCard(
                 Spacer(Modifier.height(8.dp))
                 PageNote(stringResource(if (p.experimental) p.experimentalNoteRes else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
+            if (p.hasNewWrites && connected) NewWritesSection(p)
             if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
             else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
             else if (p is com.xlollx.songport.providers.KodiProvider) KodiFolderSection()
@@ -1149,6 +1151,25 @@ private fun SpotifyChartsOptions() {
         confirmButton = { MainButton(onClick = { sc.acceptTerms(env); on = true; asking = false }) { Text(stringResource(R.string.charts_spotify_terms_accept)) } },
         dismissButton = { QuietButton(onClick = { asking = false }) { Text(stringResource(R.string.charts_spotify_terms_decline)) } },
     )
+}
+
+/** Writing to [p] that was never tried on a real account: what it means, and the switch that lets it ([com.xlollx.songport.providers.NewWrites]). */
+@Composable
+private fun NewWritesSection(p: MusicProvider) {
+    val env = LocalContext.current.env
+    var on by remember(p.id) { mutableStateOf(com.xlollx.songport.providers.NewWrites.allowed(env, p)) }
+    Spacer(Modifier.height(10.dp))
+    Row(
+        Modifier.fillMaxWidth().toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { on = it; com.xlollx.songport.providers.NewWrites.allow(env, p, it) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.new_writes_title, p.displayName), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.new_writes_note, p.displayName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(8.dp))
+        androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
+    }
 }
 
 internal fun displayName(ctx: android.content.Context, uri: Uri): String {

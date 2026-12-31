@@ -5980,4 +5980,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="new_writes_title">Beğenileri ve yıldızları %1$s hesabına yaz</string>
+    <string name="new_writes_note">Yeni ve henüz gerçek bir %1$s hesabında denenmedi: %1$s belgelerine göre yapıldı. Kapalıyken beğenilen şarkılar, albümler ve sanatçılar yalnızca okunur. Açıkken beğenilen şarkı beğeni işareti, albüm veya sanatçı beş yıldız alır. Önce birkaç şarkıyla dene ve nasıl gittiğini bize anlat.</string>
+    <string name="new_writes_turn_on">Aç</string>
+    <string name="new_writes_turn_off">Kapat</string>
+    <string name="new_writes_off">%1$s: beğenileri, albümleri ve sanatçıları yazmak yeni ve hâlâ kapalı. Açmak için Hesaplar\'a gir ve %1$s kartına bak.</string>
+    <string name="role_why_new_writes_off">Bu listeyi %1$s hesabına yazmak yeni ve hâlâ kapalı: Hesaplar\'da, kartından açabilirsin.</string>
 </resources>

@@ -97,6 +97,13 @@ internal fun Web.addressCard(p: CredentialsProvider): String {
         if (away != null) """<form method="post" action="/connectors/${q(p.id)}/tryaddresses"><button class="secondary">${h(env.text("account_try_both"))}</button></form>""" else ""
 }
 
+/** What is new in writing to [p] and not tried yet, with the button that turns it on or off ([com.xlollx.songport.providers.NewWrites]). */
+internal fun Web.newWritesCard(p: MusicProvider): String {
+    val on = com.xlollx.songport.providers.NewWrites.allowed(env, p)
+    return """<div class="card row"><div><h3>${h(env.text("new_writes_title", p.displayName))}</h3><p class="muted">${h(env.text("new_writes_note", p.displayName))}</p></div>""" +
+        Html.postButton("/connectors/${q(p.id)}/newwrites", env.text(if (on) "new_writes_turn_off" else "new_writes_turn_on"), if (on) "secondary" else "", fields = mapOf("on" to if (on) "0" else "1")) + "</div>"
+}
+
 /**
  * Why the sign-in to a personal server failed, for the page. A server that never answered: which address,
  * and in a container that localhost is not the computer. All the rest in the words it came with.

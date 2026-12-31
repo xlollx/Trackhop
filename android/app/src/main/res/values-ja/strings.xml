@@ -5794,4 +5794,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <string name="new_writes_title">%1$s に「いいね」と星を書き込む</string>
+    <string name="new_writes_note">新機能です。%1$s の実際のアカウントではまだ試しておらず、%1$s の公式ドキュメントに沿って作っています。オフの間は、お気に入りの曲・アルバム・アーティストは読み取りだけです。オンにすると、お気に入りの曲には高評価、アルバムとアーティストには星 5 つが付きます。まず数曲で試して、結果を教えてください。</string>
+    <string name="new_writes_turn_on">オンにする</string>
+    <string name="new_writes_turn_off">オフにする</string>
+    <string name="new_writes_off">%1$s：お気に入り・アルバム・アーティストの書き込みは新機能で、まだオフです。オンにするには「アカウント」を開き、%1$s のカードを見てください。</string>
+    <string name="role_why_new_writes_off">%1$s へのこのリストの書き込みは新機能で、まだオフです。「アカウント」のカードでオンにできます。</string>
 </resources>

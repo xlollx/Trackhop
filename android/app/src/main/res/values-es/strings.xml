@@ -5991,4 +5991,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">No se puede acceder a la lista de plugins. Comprueba la conexión y actualiza.</string>
     <string name="plugins26_list_refused">Lo que se ha recibido no es una lista válida de plugins de Trackhop, así que no se usa. Inténtalo más tarde.</string>
+    <string name="new_writes_title">Escribir me gusta y estrellas en %1$s</string>
+    <string name="new_writes_note">Nuevo, y aún sin probar en una cuenta real de %1$s: sigue la documentación de %1$s. Mientras está apagado, las canciones que te gustan, los álbumes y los artistas solo se leen. Encendido, una canción que te gusta recibe un pulgar arriba, y un álbum o un artista cinco estrellas. Pruébalo primero con pocas canciones y cuéntanos cómo fue.</string>
+    <string name="new_writes_turn_on">Encender</string>
+    <string name="new_writes_turn_off">Apagar</string>
+    <string name="new_writes_off">%1$s: escribir me gusta, álbumes y artistas es nuevo y sigue apagado. Para encenderlo, abre Cuentas y mira la tarjeta de %1$s.</string>
+    <string name="role_why_new_writes_off">Escribir esta lista en %1$s es nuevo y sigue apagado: puedes encenderlo en Cuentas, en su tarjeta.</string>
 </resources>

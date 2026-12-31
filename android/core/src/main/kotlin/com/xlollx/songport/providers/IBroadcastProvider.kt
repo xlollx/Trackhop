@@ -36,6 +36,11 @@ import java.util.concurrent.ConcurrentHashMap
  * library (kept a minute in memory). Playlists are written on api.ibroadcast.com: createplaylist,
  * appendplaylist, updateplaylist (name, and the whole list of tracks to keep), playlistorder,
  * deleteplaylist, makeplaylistpublic and revokeplaylistpublic.
+ *
+ * Likes: a track is rated 0 (no thumb), 1 (thumbs down) or 5 (thumbs up) with ratetrack; an album
+ * and an artist 0 to 5 stars with ratealbum and rateartist. Liked songs are the thumbs up, saved
+ * albums and followed artists the ones with five stars (as on Plex). Writing them was never tried on
+ * a real account: it waits for the person ([NewWrites]).
  */
 class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
     override val serviceId = SERVICE
@@ -50,6 +55,16 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
     override val canReorder: Boolean get() = true
     override val reorderWritesWhole: Boolean get() = true
     override val canSetVisibility: Boolean get() = true
+    override val supportsLikedSongs = true
+    override val supportsLikedTarget = true
+    /** The whole library comes in one answer. */
+    override val likesComeWhole = true
+    override val supportsAlbums = true
+    override val supportsArtists = true
+    override val hasNewWrites: Boolean get() = true
+
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits =
+        if (MusicProvider.isLibrary(playlistId) && !NewWrites.allowed(ctx, this)) PlaylistLimits(write = Why.NEW_WRITES_OFF) else PlaylistLimits.NONE
 
     override val setupGuide = SetupGuide(
         dashboardUrl = "https://media.ibroadcast.com/",
@@ -130,7 +145,14 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
 
     internal class PlaylistRow(val id: String, val name: String, val trackIds: List<String>, val description: String, val system: Boolean, val publicId: String?)
 
-    internal class Library(val tracks: Map<String, Track>, val playlists: Map<String, PlaylistRow>) {
+    /** [ratings]: what each song, album and artist is rated (0 to 5), by [Rated]'s key. */
+    internal class Library(
+        val tracks: Map<String, Track>, val playlists: Map<String, PlaylistRow>,
+        val albums: Map<String, Track>, val artists: Map<String, Track>, val ratings: Map<String, Int>,
+    ) {
+        fun of(kind: Rated): Map<String, Track> = when (kind) { Rated.TRACK -> tracks; Rated.ALBUM -> albums; Rated.ARTIST -> artists }
+        fun rating(kind: Rated, id: String): Int = ratings[kind.key(id)] ?: 0
+
         /** Tracks by their title as the matcher folds it (and bare), for the search a locker without one needs. */
         val byTitle: Map<String, List<Track>> by lazy {
             val m = HashMap<String, MutableList<Track>>()
@@ -141,9 +163,23 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /** What can be rated, with its mode and the field its id goes in (JSON API, "Rate Track", "Rate Album", "Rate Artist"). */
+    internal enum class Rated(val libraryId: String, val mode: String, val field: String) {
+        TRACK(MusicProvider.LIKED_ID, "ratetrack", "track_id"),
+        ALBUM(MusicProvider.ALBUMS_ID, "ratealbum", "album_id"),
+        ARTIST(MusicProvider.ARTISTS_ID, "rateartist", "artist_id");
+
+        fun key(id: String) = "${name.lowercase()}:$id"
+
+        companion object { fun of(libraryId: String): Rated? = entries.firstOrNull { it.libraryId == libraryId } }
+    }
+
     internal fun parseLibrary(root: JsonElement?): Library {
         val j = root["library"] ?: root
-        val artists = table(j["artists"]).let { t -> t.rows.mapValues { (_, r) -> t.field(r, "name").str.orEmpty() } }
+        val ratings = HashMap<String, Int>()
+        fun rated(kind: Rated, id: String, t: Table, r: List<JsonElement>) { t.field(r, "rating").int?.takeIf { it > 0 }?.let { ratings[kind.key(id)] = it } }
+        val ars = table(j["artists"])
+        val artists = ars.rows.mapValues { (_, r) -> ars.field(r, "name").str.orEmpty() }
         val at = table(j["albums"])
         val albums = at.rows.mapValues { (_, r) -> at.field(r, "name").str.orEmpty() }
         val tt = table(j["tracks"])
@@ -152,6 +188,7 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
             if (tt.field(r, "trashed").bool == true) continue
             val artist = artists[tt.field(r, "artist_id").str]?.takeIf { it.isNotBlank() }
             val album = at.rows[tt.field(r, "album_id").str]
+            rated(Rated.TRACK, id, tt, r)
             tracks[id] = Track(
                 id = id,
                 title = tt.field(r, "title").str.orEmpty(),
@@ -177,7 +214,21 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
                 publicId = pt.field(r, "public_id").str?.takeIf { it.isNotBlank() },
             )
         }
-        return Library(tracks, playlists)
+        val albumRows = LinkedHashMap<String, Track>()
+        for ((id, r) in at.rows) {
+            val name = albums[id].orEmpty()
+            if (name.isBlank() || at.field(r, "trashed").bool == true) continue
+            rated(Rated.ALBUM, id, at, r)
+            albumRows[id] = Track(id = id, title = name, artists = listOfNotNull(artists[at.field(r, "artist_id").str]?.takeIf { it.isNotBlank() }), kind = Track.KIND_ALBUM)
+        }
+        val artistRows = LinkedHashMap<String, Track>()
+        for ((id, r) in ars.rows) {
+            val name = artists[id].orEmpty()
+            if (name.isBlank() || ars.field(r, "trashed").bool == true) continue
+            rated(Rated.ARTIST, id, ars, r)
+            artistRows[id] = Track(id = id, title = name, artists = listOf(name), kind = Track.KIND_ARTIST)
+        }
+        return Library(tracks, playlists, albumRows, artistRows, ratings)
     }
 
     /** The library kept when it was read less than [maxAge] ago, else read again: a listing wants it as it is now, a search does not. */
@@ -199,18 +250,23 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         val lib = library(ctx, LISTING_MS)
+        Rated.of(playlistId)?.let { kind -> return lib.of(kind).values.filter { lib.rating(kind, it.id) == LOVED } }
         val p = lib.playlists[playlistId] ?: throw ProviderException("$displayName: playlist not found", code = 404)
         return p.trackIds.mapNotNull { lib.tracks[it] }
     }
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist =
-        library(ctx, LISTING_MS).playlists[playlistId]?.let { Playlist(it.id, it.name, it.trackIds.size, ownedByMe = !it.system, description = it.description, isPublic = it.publicId != null) }
+        if (MusicProvider.isLibrary(playlistId)) super.playlistInfo(ctx, playlistId) else library(ctx, LISTING_MS).playlists[playlistId]?.let { Playlist(it.id, it.name, it.trackIds.size, ownedByMe = !it.system, description = it.description, isPublic = it.publicId != null) }
             ?: Playlist(playlistId, playlistId)
 
     /** No search call exists: the locker's own library, by title, then the artist and the matcher decide. */
     override suspend fun search(ctx: Env, track: Track): List<Track> {
-        if (track.kind.isNotEmpty()) return emptyList()
         val lib = library(ctx)
+        if (track.kind.isNotEmpty()) {
+            val kind = when (track.kind) { Track.KIND_ALBUM -> Rated.ALBUM; Track.KIND_ARTIST -> Rated.ARTIST; else -> return emptyList() }
+            return lib.of(kind).values.map { it to Matcher.score(track, it) }.filter { it.second >= Matcher.REVIEW_THRESHOLD }
+                .sortedByDescending { it.second }.take(5).map { it.first }
+        }
         val found = LinkedHashMap<String, Track>()
         for (term in Matcher.titleTerms(track.title)) lib.byTitle[term.trim().lowercase()]?.forEach { found.putIfAbsent(it.id, it) }
         if (found.isEmpty()) return emptyList()
@@ -237,7 +293,58 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         return Playlist(id, name, 0, description = description, isPublic = false)
     }
 
+    // ---- likes: a rating of five
+
+    /** What Trackhop rated five on this account, each with the rating it had before: `track:123=0`, one a line. */
+    private fun given(ctx: Env): MutableMap<String, Int> = ctx.keyValues(GIVEN)[id].orEmpty().lines().filter { '=' in it }
+        .associateTo(LinkedHashMap()) { it.substringBefore('=') to (it.substringAfter('=').toIntOrNull() ?: 0) }
+    private fun saveGiven(ctx: Env, given: Map<String, Int>) { ctx.keyValues(GIVEN)[id] = given.entries.joinToString("\n") { "${it.key}=${it.value}" } }
+
+    private suspend fun rate(ctx: Env, kind: Rated, itemId: String, rating: Int) {
+        call(ctx, API, kind.mode, mapOf(kind.field to (itemId.toLongOrNull() ?: throw ProviderException("$displayName: ${kind.name.lowercase()} not found")), "rating" to rating))
+        forget(ctx)
+    }
+
+    private suspend fun freshLibrary(ctx: Env): Library = kotlinx.coroutines.withContext(MusicProvider.FreshRead) { library(ctx) }
+
+    private suspend fun like(ctx: Env, kind: Rated, tracks: List<Track>) {
+        NewWrites.check(ctx, this)
+        val lib = freshLibrary(ctx)
+        val given = given(ctx)
+        for (t in tracks) {
+            val before = lib.rating(kind, t.id)
+            // The person's own already: a like as it is, and theirs to take away.
+            if (before == LOVED) continue
+            rate(ctx, kind, t.id, LOVED)
+            given[kind.key(t.id)] = before
+            saveGiven(ctx, given)
+        }
+    }
+
+    /**
+     * A like taken away gives back the rating the song, album or artist had before Trackhop's; one the
+     * person gave stays, said as kept. One they changed since is no longer a like, and is not touched.
+     */
+    override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
+        val kind = Rated.of(playlistId) ?: return super.removeTracksReportingKept(ctx, playlistId, tracks)
+        NewWrites.check(ctx, this)
+        val lib = freshLibrary(ctx)
+        val given = given(ctx)
+        val kept = HashSet<String>()
+        for (t in tracks) {
+            val before = given[kind.key(t.id)]
+            if (lib.rating(kind, t.id) == LOVED) {
+                if (before == null) { kept += t.id; continue }
+                rate(ctx, kind, t.id, before)
+            }
+            if (given.remove(kind.key(t.id)) != null) saveGiven(ctx, given)
+        }
+        if (kept.isNotEmpty()) ctx.log(id, "${kept.size} like(s) given outside Trackhop left as they are")
+        return kept
+    }
+
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        Rated.of(playlistId)?.let { return like(ctx, it, tracks) }
         // A track already in the playlist is not added again: the service says so for us.
         ids(tracks).chunked(ADD_CHUNK).forEach { chunk ->
             call(ctx, API, "appendplaylist", mapOf("playlist_id" to playlistId.toLongOrNull(), "tracks" to jsonArr(chunk)))
@@ -247,7 +354,8 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
 
     /** `updateplaylist` takes the whole list of tracks to keep: the playlist as read now, less the removed ones. */
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        val lib = kotlinx.coroutines.withContext(MusicProvider.FreshRead) { library(ctx) }
+        if (Rated.of(playlistId) != null) { removeTracksReportingKept(ctx, playlistId, tracks); return }
+        val lib = freshLibrary(ctx)
         val p = editable(ctx, lib, playlistId)
         val gone = tracks.mapTo(HashSet()) { it.id }
         val keep = p.trackIds.filter { it !in gone }
@@ -300,6 +408,9 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         /** How old a library may be for a playlist's tracks and count: a change made since the last sync is seen. */
         private const val LISTING_MS = 15_000L
         private const val ADD_CHUNK = 200
+        /** A thumbs up, and an album's or an artist's five stars. */
+        private const val LOVED = 5
+        private const val GIVEN = "ibroadcast_liked"
         private val cache = ConcurrentHashMap<String, Pair<Long, Library>>()
 
         /** For tests: the time the age of a kept library is told by. */

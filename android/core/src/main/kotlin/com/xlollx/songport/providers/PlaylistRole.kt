@@ -25,6 +25,8 @@ enum class Why {
     REFUSED_FOR_ACCOUNT,
     /** Only read until the account is signed in fully (a password, a token). */
     NEEDS_SIGN_IN,
+    /** Writing there is new and the user has not turned it on ([NewWrites]). */
+    NEW_WRITES_OFF,
     /** Liked songs whose list leaves some likes out: a missing one would look taken back. */
     LIKES_NOT_ALL_LISTED,
     /** Liked songs the service never counts: a list it cut short cannot be told from songs taken back ([MusicProvider.likesComeWhole]). */

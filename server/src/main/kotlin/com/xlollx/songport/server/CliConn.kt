@@ -25,6 +25,8 @@ internal class CliConn(private val c: CliCommands) {
                 "Tried when the first one does not answer; the one that worked last is tried first next time. Without <url> it shows both."),
             Cli.Cmd("headers", "Services and playlists", listOf("headers <service> [\"Name: value\" ... | none]"), "a personal server's extra HTTP headers, for a server behind an authenticating proxy",
                 "Sent with every request to the server (Cloudflare Access, Pangolin, Authelia…). One header per argument; they replace the ones before. Without any it shows their names, never their values."),
+            Cli.Cmd("new-writes", "Services and playlists", listOf("new-writes <service> [on | off]"), "iBroadcast: whether likes, albums, artists and stars may be written",
+                "New, and never tried on a real account: off until you turn it on, and they are only read. Without on or off it says how it is and what it means.", listOf("on", "off")),
             Cli.Cmd("why", "Syncs", listOf("why <sync> \"Artist - Title\""), "why a track was not matched: the closest candidates, their score and its parts"),
             Cli.Cmd("plex", "Discover", listOf(
                 "plex signin [--pick \"<server>\"] [--service plex@2] [--header \"Name: value\"]",
@@ -52,6 +54,7 @@ internal class CliConn(private val c: CliCommands) {
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? = when (command) {
         "address" -> address(p)
         "headers" -> headers(p)
+        "new-writes" -> newWrites(p)
         "why" -> why(p)
         "plex" -> plex(p, o)
         else -> null
@@ -77,6 +80,18 @@ internal class CliConn(private val c: CliCommands) {
         if (c.asJson) return print(r).let { 0 }
         val names = (r["extraHeaders"] as? JsonArray ?: throw Cli.Failure(1, "${s.s("name")} is not a connected personal server reached at an address")).mapNotNull { it.str() }
         out.println("Extra headers: ${if (names.isEmpty()) "none" else names.joinToString(", ")}")
+        return 0
+    }
+
+    private fun newWrites(p: List<String>): Int {
+        val usage = "usage: trackhop new-writes <service> [on | off]"
+        if (p.isEmpty() || p.size > 2 || p.getOrNull(1).let { it != null && it != "on" && it != "off" }) throw Cli.Failure(2, usage)
+        val s = c.service(p[0])
+        val r = if (p.size > 1) api.send("PUT", "services/${enc(s.s("id"))}/new-writes", buildJsonObject { put("on", p[1] == "on") }).jsonObject
+            else api.get("services/${enc(s.s("id"))}").jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        out.println("${s.s("name")}: ${if (!r.containsKey("newWrites")) "nothing in writing to it waits to be turned on" else if (r.s("newWrites") == "true") "on" else "off"}")
+        r["newWritesNote"].str()?.let { out.println(it) }
         return 0
     }
 

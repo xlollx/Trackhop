@@ -9,8 +9,11 @@ import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.IBroadcastProvider
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.NewWrites
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.ServiceCatalog
+import com.xlollx.songport.providers.Why
+import com.xlollx.songport.providers.roleOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -225,6 +228,88 @@ class IBroadcastContractTest : ContractTest() {
         json("""{"result":false,"message":"Playlist not found"}""")
         val e = runCatching { ib.deletePlaylist(env, "1") }.exceptionOrNull()
         assertEquals("iBroadcast: Playlist not found", e?.message)
+    }
+
+    // ---- likes, albums, artists: ratings (Rate Track, Rate Album, Rate Artist)
+
+    /** The documentation's library with ratings: the song a thumbs up and [second] for the other, an album of five stars and one of [album], an artist of five. */
+    private fun rated(second: Int = 1, album: Int = 3): String {
+        fun row(title: String, a: Int, artist: Int, rating: Int) = """[1,2013,${q(title)},"Pop",105,$a,160155,$artist,0,"2021-02-17",false,2573544,"","",$rating,0,"/x","audio/mpeg3","-7.9","18:42:39"]"""
+        return """{"artists":{"22917502":["Zoe.LeelA",[211504300],false,5],"22917503":["Måneskin",[211504301],false,0],"map":{"name":0,"tracks":1,"trashed":2,"rating":3}},
+          "tracks":{"211504300":${row("Pop Up", 78903103, 22917502, 5)},"211504301":${row("Zitti e buoni", 78903104, 22917503, second)},$tracksMap},"playlists":{"map":{}},
+          "albums":{"78903103":["Digital Guilt",[211504300],22917502,false,5,0,2013],"78903104":["Teatro d'ira",[211504301],22917503,false,$album,0,2021],"map":{"rating":4,"artist_id":2,"year":6,"tracks":1,"disc":5,"trashed":3,"name":0}},
+          "status":{"result":true}}"""
+    }
+    private val ok = """{"result":true,"message":"ok"}"""
+    private val zitti = Track(id = "211504301", title = "Zitti e buoni")
+
+    @Test fun likesAreTheThumbsUpAlbumsAndArtistsTheOnesWithFiveStars() = runBlocking {
+        json(rated())
+        assertEquals(listOf("Pop Up"), ib.tracks(env, MusicProvider.LIKED_ID).map { it.title })
+        val albums = ib.tracks(env, MusicProvider.ALBUMS_ID)
+        assertEquals(listOf("Digital Guilt" to listOf("Zoe.LeelA")), albums.map { it.title to it.artists })
+        assertEquals(Track.KIND_ALBUM, albums.single().kind)
+        assertEquals(listOf("Zoe.LeelA" to Track.KIND_ARTIST), ib.tracks(env, MusicProvider.ARTISTS_ID).map { it.title to it.kind })
+        // One library read for the three, and reading waits for nothing.
+        next(); noMoreRequests()
+    }
+
+    @Test fun findsAnAlbumAndAnArtistOfTheLibrary() = runBlocking {
+        json(rated())
+        assertEquals(listOf("78903104"), ib.search(env, Track("x", "Teatro d'ira", listOf("Måneskin"), kind = Track.KIND_ALBUM)).map { it.id })
+        assertEquals(listOf("22917503"), ib.search(env, Track("x", "Måneskin", listOf("Måneskin"), kind = Track.KIND_ARTIST)).map { it.id })
+        assertTrue(ib.search(env, Track("x", "Another Record", listOf("Nobody"), kind = Track.KIND_ALBUM)).isEmpty())
+    }
+
+    @Test fun writingLikesIsOffUntilThePersonTurnsItOn() = runBlocking {
+        for (list in listOf(MusicProvider.LIKED_ID, MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID)) {
+            assertEquals("new_writes_off(iBroadcast)", runCatching { ib.addTracks(env, list, listOf(zitti)) }.exceptionOrNull()?.message)
+            assertEquals("new_writes_off(iBroadcast)", runCatching { ib.removeTracks(env, list, listOf(zitti)) }.exceptionOrNull()?.message)
+        }
+        noMoreRequests()
+        assertEquals(Why.NEW_WRITES_OFF, roleOf(ib, MusicProvider.LIKED_ID, env).noReceive)
+        assertNull("read all the same", roleOf(ib, MusicProvider.LIKED_ID, env).noGive)
+        assertNull("playlists are written as before", roleOf(ib, "329378", env, owned = true).noReceive)
+        NewWrites.allow(env, ib, true)
+        assertNull(roleOf(ib, MusicProvider.LIKED_ID, env).noEqual)
+        assertFalse("each account by itself", NewWrites.allowed(env, IBroadcastProvider("2")))
+        NewWrites.allow(env, ib, false)
+        assertFalse(NewWrites.allowed(env, ib))
+    }
+
+    @Test fun aLikeIsAThumbsUpAndGoesBackToWhatItWas() = runBlocking {
+        NewWrites.allow(env, ib, true)
+        json(rated()); json(ok)
+        // The song the person had liked already is not written, nor taken for Trackhop's.
+        ib.addTracks(env, MusicProvider.LIKED_ID, listOf(Track(id = "211504300", title = "Pop Up"), zitti))
+        next()
+        val r = next().jsonBody()
+        assertEquals(listOf("ratetrack", "211504301", "5"), listOf(r["mode"].str, r["track_id"].toString(), r["rating"].toString()))
+        noMoreRequests()
+        json(rated(second = 5)); json(ok)
+        val kept = ib.removeTracksReportingKept(env, MusicProvider.LIKED_ID, listOf(Track(id = "211504300", title = "Pop Up"), zitti))
+        assertEquals("the person's own like stays", setOf("211504300"), kept)
+        next()
+        assertEquals("the thumbs down it had", "1", next().jsonBody()["rating"].toString())
+        noMoreRequests()
+    }
+
+    @Test fun anAlbumAndAnArtistGetFiveStarsAndOneChangedSinceIsNotTouched() = runBlocking {
+        NewWrites.allow(env, ib, true)
+        json(rated()); json(ok)
+        ib.addTracks(env, MusicProvider.ALBUMS_ID, listOf(Track(id = "78903104", title = "Teatro d'ira", kind = Track.KIND_ALBUM)))
+        next()
+        val a = next().jsonBody()
+        assertEquals(listOf("ratealbum", "78903104", "5"), listOf(a["mode"].str, a["album_id"].toString(), a["rating"].toString()))
+        json(rated()); json(ok)
+        ib.addTracks(env, MusicProvider.ARTISTS_ID, listOf(Track(id = "22917503", title = "Måneskin", kind = Track.KIND_ARTIST)))
+        next()
+        val b = next().jsonBody()
+        assertEquals(listOf("rateartist", "22917503", "5"), listOf(b["mode"].str, b["artist_id"].toString(), b["rating"].toString()))
+        // Four stars given meanwhile on iBroadcast: no like any more, nothing to write.
+        json(rated(album = 4))
+        assertEquals(emptySet<String>(), ib.removeTracksReportingKept(env, MusicProvider.ALBUMS_ID, listOf(Track(id = "78903104", title = "Teatro d'ira", kind = Track.KIND_ALBUM))))
+        next(); noMoreRequests()
     }
 
     @Test fun searchesTheLibraryByTitleThenArtist() = runBlocking {

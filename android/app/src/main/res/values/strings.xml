@@ -5999,4 +5999,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <string name="new_writes_title">Write likes and stars to %1$s</string>
+    <string name="new_writes_note">New, and not tried on a real %1$s account yet: it follows %1$s\'s own documentation. While it is off, liked songs, albums and artists are only read. When it is on, a liked song gets a thumbs up, an album or an artist five stars. Try it with a few songs first, and tell us how it went.</string>
+    <string name="new_writes_turn_on">Turn it on</string>
+    <string name="new_writes_turn_off">Turn it off</string>
+    <string name="new_writes_off">%1$s: writing likes, albums and artists is new and still off. To turn it on, open Accounts and look at the %1$s card.</string>
+    <string name="role_why_new_writes_off">Writing this list to %1$s is new and still off: you can turn it on in Accounts, on its card.</string>
 </resources>

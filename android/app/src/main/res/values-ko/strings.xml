@@ -5793,4 +5793,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
     <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
+    <string name="new_writes_title">%1$s에 좋아요와 별점 쓰기</string>
+    <string name="new_writes_note">새 기능이며 실제 %1$s 계정에서는 아직 시험하지 않았습니다. %1$s의 공식 문서를 따라 만들었습니다. 꺼져 있으면 좋아요 표시한 곡, 앨범, 아티스트를 읽기만 합니다. 켜면 좋아요 표시한 곡에는 \'좋아요\'가, 앨범이나 아티스트에는 별 다섯 개가 붙습니다. 먼저 몇 곡으로 시험해 보고 결과를 알려 주세요.</string>
+    <string name="new_writes_turn_on">켜기</string>
+    <string name="new_writes_turn_off">끄기</string>
+    <string name="new_writes_off">%1$s: 좋아요, 앨범, 아티스트 쓰기는 새 기능이며 아직 꺼져 있습니다. 켜려면 계정을 열고 %1$s 카드를 확인하세요.</string>
+    <string name="role_why_new_writes_off">%1$s에 이 목록을 쓰는 기능은 새 기능이며 아직 꺼져 있습니다. 계정의 해당 카드에서 켤 수 있습니다.</string>
 </resources>

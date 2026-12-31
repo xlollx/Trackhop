@@ -5991,4 +5991,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">La liste des plugins est injoignable. Vérifie la connexion et actualise.</string>
     <string name="plugins26_list_refused">Ce qui a été reçu n’est pas une liste valide des plugins de Trackhop : elle n’est pas utilisée. Réessaie plus tard.</string>
+    <string name="new_writes_title">Écrire les j\'aime et les étoiles sur %1$s</string>
+    <string name="new_writes_note">Nouveau, et pas encore essayé sur un vrai compte %1$s : cela suit la documentation de %1$s. Tant que c\'est éteint, titres likés, albums et artistes sont seulement lus. Une fois activé, un titre liké reçoit un pouce levé, un album ou un artiste cinq étoiles. Essaie d\'abord avec quelques titres et dis-nous comment ça s\'est passé.</string>
+    <string name="new_writes_turn_on">Activer</string>
+    <string name="new_writes_turn_off">Désactiver</string>
+    <string name="new_writes_off">%1$s : l\'écriture des j\'aime, des albums et des artistes est nouvelle et encore désactivée. Pour l\'activer, ouvre Comptes et regarde la carte de %1$s.</string>
+    <string name="role_why_new_writes_off">L\'écriture de cette liste sur %1$s est nouvelle et encore désactivée : tu peux l\'activer dans Comptes, sur sa carte.</string>
 </resources>

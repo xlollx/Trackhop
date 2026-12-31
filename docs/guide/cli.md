@@ -134,6 +134,7 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop catalog [words] [--category regional]` | Every service you can add, with its category; words also match other names (`trackhop catalog navidrome` finds Subsonic). |
 | `trackhop address <service> [<url> \| none]` | A personal server's second address, for away from home: tried when the first one does not answer, the one that worked last first. Without `<url>` it shows both. |
 | `trackhop headers <service> ["Name: value" ... \| none]` | A personal server's extra HTTP headers, for a server behind an authenticating proxy (Cloudflare Access, Pangolin, Authelia…): one per argument, replacing the ones before. Without any it shows their names, never their values. |
+| `trackhop new-writes <service> [on \| off]` | iBroadcast: whether likes, albums, artists and stars may be written. New, and never tried on a real account: off until you turn it on, and they are only read. |
 | `trackhop playlists <service>` | A service's playlists, with their ids. |
 | `trackhop tracks <service> <playlist>` | A playlist's tracks. |
 | `trackhop add <service> <playlist> <track>…` | Adds tracks. A track is `"Artist - Title"` (searched and matched as a sync does), a link from any service, or its id on that service. Tracks already there are not added again. |

@@ -5985,4 +5985,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
+    <string name="new_writes_title">Scrivi mi piace e stelle su %1$s</string>
+    <string name="new_writes_note">Nuovo, e non ancora provato su un vero account %1$s: segue la documentazione di %1$s. Finché è spento, brani preferiti, album e artisti si possono solo leggere. Quando è acceso, un brano preferito riceve un pollice in su, un album o un artista cinque stelle. Provalo prima con pochi brani e dicci com\'è andata.</string>
+    <string name="new_writes_turn_on">Accendi</string>
+    <string name="new_writes_turn_off">Spegni</string>
+    <string name="new_writes_off">%1$s: la scrittura di mi piace, album e artisti è nuova e ancora spenta. Per accenderla, apri Account e guarda la scheda di %1$s.</string>
+    <string name="role_why_new_writes_off">La scrittura di questo elenco su %1$s è nuova e ancora spenta: puoi accenderla in Account, sulla sua scheda.</string>
 </resources>

@@ -5991,4 +5991,10 @@
     </plurals>
     <string name="plugins26_list_unreachable">Não foi possível acessar a lista de plugins. Verifique a conexão e atualize.</string>
     <string name="plugins26_list_refused">O que chegou não é uma lista válida de plugins do Trackhop, então não é usado. Tente mais tarde.</string>
+    <string name="new_writes_title">Gravar curtidas e estrelas no %1$s</string>
+    <string name="new_writes_note">Novo, e ainda não testado em uma conta real do %1$s: segue a documentação do %1$s. Enquanto está desligado, músicas curtidas, álbuns e artistas são apenas lidos. Ligado, uma música curtida recebe um polegar para cima, e um álbum ou artista cinco estrelas. Teste primeiro com poucas músicas e conte como foi.</string>
+    <string name="new_writes_turn_on">Ligar</string>
+    <string name="new_writes_turn_off">Desligar</string>
+    <string name="new_writes_off">%1$s: gravar curtidas, álbuns e artistas é novo e ainda está desligado. Para ligar, abra Contas e veja o cartão do %1$s.</string>
+    <string name="role_why_new_writes_off">Gravar esta lista no %1$s é novo e ainda está desligado: você pode ligar em Contas, no cartão dele.</string>
 </resources>

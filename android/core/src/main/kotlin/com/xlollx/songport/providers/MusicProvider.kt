@@ -104,6 +104,8 @@ interface MusicProvider {
     val experimental: Boolean get() = false
     /** Not on a public API of the service, though its sign-in is not a web page's: said, and listed, with the web connectors. */
     val unofficial: Boolean get() = false
+    /** Some of its writing follows the service's documentation and was never tried on a real account: off until turned on ([NewWrites]). */
+    val hasNewWrites: Boolean get() = false
     /** Name of the string that says what [experimental] means for this service, where it is shown. */
     val experimentalNoteName: String get() = "experimental_note"
 
