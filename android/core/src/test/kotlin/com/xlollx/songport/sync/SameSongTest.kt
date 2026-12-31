@@ -211,7 +211,7 @@ class SameSongTest {
                     src.lists["p"] = mutableListOf(whole, song)
                     val j = SyncJob("j", "J", PlaylistRef("msrc", "p", "p"), PlaylistRef("mdst", null, "t"), policy = MatchPolicy(edition = wish))
                     env.store.upsertJob(j)
-                    return runBlocking { engine.plan(j, interactive = true) }.toAdd.map { it.id }
+                    return runBlocking { engine.plan(j, createTarget = false, interactive = true) }.toAdd.map { it.id }
                 }
                 val today = got(null)
                 assertTrue("$today", "l" in today && part.id in today)
