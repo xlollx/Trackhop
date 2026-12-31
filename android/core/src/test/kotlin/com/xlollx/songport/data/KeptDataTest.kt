@@ -162,7 +162,7 @@ class KeptDataTest {
         "connectors" to JOINED, "connectorNames" to JOINED, "connectorColors" to JOINED, "radioStations" to JOINED, "extraAccounts" to JOINED, "clientIds" to JOINED,
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED, "hopbackLeftOut" to JOINED,
-        "playHistory" to FILE,
+        "playHistory" to FILE, "hopbackNotice" to FILE,
         "edition" to FILE, "media" to FILE, // which of the tracks that are the same recording is taken, for the syncs that say nothing themselves
         "syncProfiles" to JOINED, // the options kept under a name
         "starsReplace" to FILE, // the Plex accounts whose own stars a sync may change
@@ -356,6 +356,7 @@ class KeptDataTest {
         "destination_copy_ok" to DEVICE, "subsonic_rewrites" to DEVICE, "running" to DEVICE, "offline_queue" to DEVICE, "auth_pending" to DEVICE, "key_steps" to DEVICE, "plex_signin" to DEVICE, // under way
         "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "playlist_news" to DEVICE, "webhooknews" to DEVICE, "radio" to DEVICE, "opened" to DEVICE, // when, and what was told
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
+        "hopback_notice" to DEVICE, // the last month told of
         "play_history" to DEVICE, // the day a server was last asked in vain for its play counts
         "crash_log" to DEVICE, "host_log" to DEVICE,
         "late_runs" to DEVICE, // how late this phone started the scheduled syncs, and "Not now"

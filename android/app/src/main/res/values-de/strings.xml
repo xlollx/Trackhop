@@ -6206,6 +6206,10 @@
     <string name="profile_empty">„%1$s“ zeigt anderen keine Playlists, oder das Profil gibt es nicht.</string>
     <string name="schedule_needed">%1$s, nötig, um dranzubleiben</string>
     <string name="notices_unseen">Neu</string>
+    <string name="notify_event_hopback">Das Hopback des letzten Monats ist möglich (nur mit eingeschaltetem Monatshinweis)</string>
+    <string name="hopback_notice_title">Jeden Monat an mein Hopback erinnern</string>
+    <string name="hopback_notice_note">Ein Hinweis in den ersten Tagen des Monats, wenn das Hopback des letzten Monats möglich ist. Gelesen wird erst, wenn du es erstellst.</string>
+    <string name="hopback_notice_text">Der Monat ist vorbei: Du kannst sein Hopback erstellen, mit deinen meistgehörten Songs und Künstlern.</string>
     <string name="policy_edition">Albumausgabe</string>
     <string name="policy_edition_desc">Für einen Titel, der auf mehreren Ausgaben seines Albums ist, wenn es dieselbe Aufnahme ist. Nie stattdessen ein Livemitschnitt, ein Remix oder eine Compilation. Titel, die schon in der Playlist sind, bleiben, wie sie sind.</string>
     <string name="edition_any">Was gefunden wird</string>

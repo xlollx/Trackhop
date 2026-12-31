@@ -120,6 +120,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     return@run
                 }
                 atWork[job.id] = id
+                closing -= job.id
                 var cut = false
                 com.xlollx.songport.widget.Widgets.refresh(ctx)
                 val engine = SyncEngine(ctx)
@@ -148,6 +149,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         cut = true
                         throw e
                     }
+                    if (batch == null && jobId == job.id) closing += job.id
                     Diagnostics.log(ctx, "sync", "end ${job.name}: ${SyncLog.end(report)}")
                     batchId?.let { SyncState.batchDone(it, job.id, SyncLog.result(report)) }
                     // Una sync programmata morta per mancanza di rete non ha "fallito": WorkManager la
@@ -240,6 +242,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         }
         com.xlollx.songport.widget.Widgets.refresh(ctx)
         runCatching { Unopened.check(ctx) }
+        beforeEnd?.invoke(jobId)
         return Result.success()
     }
 
@@ -263,6 +266,16 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         private val owed: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         /** The syncs the person stopped after Android had stopped their work, by that work: its next start passes over them. */
         private val passed = java.util.concurrent.ConcurrentHashMap<java.util.UUID, Set<String>>()
+        /**
+         * The syncs whose run by itself has its report while its work may still be closing (the notices, the widgets, the
+         * state on the disk): to WorkManager that work still runs, and one asked for now under the same name would be dropped,
+         * though the person sees the last one over. Until the next run of the sync starts.
+         */
+        private val closing: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+        /** Takes the turn after a run of [jobId] that is closing: true for the first who asks, and the next one waits in line already. */
+        internal fun turnAfter(jobId: String): Boolean = closing.remove(jobId)
+        /** Called with the work's sync just before the work ends, for the tests that ask for a run right then. */
+        @androidx.annotation.VisibleForTesting internal var beforeEnd: ((String) -> Unit)? = null
         /** The start of the work each batch's record belongs to, by the batch's id: the last one. */
         private val records = java.util.concurrent.ConcurrentHashMap<String, SyncWorker>()
 
@@ -388,6 +401,21 @@ class PluginListWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
     }
 }
 
+/** The daily look whether the month's Hopback is to be told of ([HopbackNotice]): there only while its switch is on, and it asks nobody anything. */
+class HopbackNoticeWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val ctx = applicationContext
+        val now = java.time.LocalDateTime.now()
+        val month = HopbackNotice.due(ctx.env, now) ?: return Result.success()
+        // Marked first: told once at most, even if Android stops the work halfway.
+        HopbackNotice.markTold(ctx.env, now)
+        val m = HopbackNotice.message(ctx.env, month, ctx.resources.configuration.locales[0])
+        com.xlollx.songport.Notifications.hopback(ctx, m)
+        com.xlollx.songport.notify.Notify.sendAll(ctx.env, HopbackNotice.channels(ctx.env), m, HopbackNotice.KIND, HopbackNotice.TARGET)
+        return Result.success()
+    }
+}
+
 /** The daily look for a dated copy of the personal servers' play counts ([PlayHistory]): nothing to do on most days. A server out of reach is asked again some hours later, three times a day at most: the phone may be away from home at the hour of the look. */
 class PlayHistoryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
@@ -422,6 +450,7 @@ object Scheduler {
     private const val UPDATE_WORK = "app-update-check"
     private const val PLUGIN_LIST_WORK = "plugin-list"
     private const val PLAY_HISTORY_WORK = "play-history"
+    private const val HOPBACK_NOTICE_WORK = "hopback-notice"
     private const val ALERTS_WORK = "artist-alerts"
     private const val ALERTS_MORE_WORK = "artist-alerts-more"
     private const val KEEP_ALIVE_WORK = "session-keep-alive"
@@ -521,6 +550,21 @@ object Scheduler {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         wm.enqueueUniquePeriodicWork(PLUGIN_LIST_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** The daily look of the monthly notice of Hopback ([HopbackNoticeWorker]) while its switch is on, in the late morning; else nothing. */
+    fun applyHopbackNotice(ctx: Context, ask: Boolean = false): Unit = synchronized(lock) {
+        val wm = WorkManager.getInstance(ctx)
+        if (!HopbackNotice.on(ctx.env)) {
+            wm.cancelUniqueWork(HOPBACK_NOTICE_WORK)
+            return@synchronized
+        }
+        if (ask) com.xlollx.songport.NotificationAsk.onUse()
+        val now = java.time.LocalDateTime.now()
+        val at = now.toLocalDate().atTime(HopbackNotice.FROM_HOUR + 1, 0).let { if (it.isAfter(now)) it else it.plusDays(1) }
+        val req = PeriodicWorkRequestBuilder<HopbackNoticeWorker>(1, TimeUnit.DAYS)
+            .setInitialDelay(java.time.Duration.between(now, at).toMinutes(), TimeUnit.MINUTES).build()
+        wm.enqueueUniquePeriodicWork(HOPBACK_NOTICE_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
     /** The daily look for a copy of the servers' play counts ([PlayHistoryWorker]) while its switch is on and such a server is connected. */
@@ -751,6 +795,7 @@ object Scheduler {
         applyUpdateCheck(ctx)
         applyPluginList(ctx)
         applyPlayHistory(ctx)
+        applyHopbackNotice(ctx)
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         GroupNewsWorker.apply(ctx)
@@ -819,7 +864,9 @@ object Scheduler {
             .setInputData(workDataOf(SyncWorker.KEY_JOB to jobId, SyncWorker.KEY_SCHEDULED to false))
             .addTag("sync")
             .build()
-        WorkManager.getInstance(ctx).enqueueUniqueWork("run-$jobId", ExistingWorkPolicy.KEEP, req)
+        // Asked again while it runs or waits: that one is enough. Right after it ended: a new run, once the last one's work has closed.
+        val policy = if (SyncWorker.turnAfter(jobId)) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP
+        WorkManager.getInstance(ctx).enqueueUniqueWork("run-$jobId", policy, req)
         return true
     }
 

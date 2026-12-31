@@ -50,6 +50,12 @@ import kotlin.math.roundToInt
  * The file is read as a stream, one listen at a time ([read]); [Builder] adds them up into [Stats].
  */
 object ListeningExport {
+    /** Where each service takes the request for the file: the same links in the app and on the server's page. */
+    const val HOW_SPOTIFY = "https://www.spotify.com/account/privacy/"
+    const val HOW_YOUTUBE = "https://takeout.google.com/"
+    const val HOW_DEEZER = "https://www.deezer.com/account/"
+    const val HOW_APPLE = "https://privacy.apple.com/"
+
     enum class Source(val label: String, val site: String) {
         SPOTIFY("Spotify", "spotify.com"), YOUTUBE("YouTube Music", "music.youtube.com"), DEEZER("Deezer", "deezer.com"), APPLE("Apple Music", "music.apple.com"),
     }

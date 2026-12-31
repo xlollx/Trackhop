@@ -183,6 +183,30 @@ class SyncNotificationFlowTest : FlowTest() {
         jobs.forEach { j -> assertTrue("${j.name} ran", store.data.reports.any { it.jobId == j.id && it.ok }) }
     }
 
+    /** Sync now tapped while the work of the last run is still closing: WorkManager took it for the same one, and it never ran. */
+    @Test
+    fun askedForAgainWhileTheLastRunClosesItRunsOnceMore() {
+        val job = SyncJob("job-again", "Asked again", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", null, "Road Trip again"))
+        instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText(job.name)
+        fun runs() = store.data.reports.count { it.jobId == job.id && !it.partial }
+        var asked = false
+        SyncWorker.beforeEnd = { id ->
+            if (id == job.id && !asked) {
+                asked = true
+                assertFalse("the last run is over", job.id in SyncState.running.value)
+                repeat(3) { Scheduler.runNow(app, job.id) }
+            }
+        }
+        try {
+            Scheduler.runNow(app, job.id)
+            waitFor("the second run", 60_000) { runs() == 2 && SyncState.running.value.isEmpty() }
+            Thread.sleep(1_500)
+            assertEquals("three taps, one run", 2, runs())
+        } finally { SyncWorker.beforeEnd = null }
+    }
+
     /**
      * Stop while paused: one sync, paused from its card while it reads (Pausing), parked at its next
      * step (Paused, a still bar, Resume on the card), then stopped from the card. It ends.

@@ -232,8 +232,8 @@ class PlaylistNoticesTest {
         env.keyValues("notify")["channels"] = """[{"id":"a","kind":"gotify","name":"A","enabled":true,"events":["review"],"settings":{"server":"https://a.example","token":"x"}},
             {"id":"b","kind":"gotify","name":"B","enabled":true,"events":["failed"],"settings":{"server":"https://b.example","token":"x"}}]"""
         val (a, b) = Notify.channels(env)
-        assertEquals(setOf(Notify.Event.REVIEW, Notify.Event.PLAYLISTS), a.events)
-        assertEquals(setOf(Notify.Event.FAILED), b.events)
+        assertEquals(setOf(Notify.Event.REVIEW, Notify.Event.PLAYLISTS, Notify.Event.HOPBACK), a.events)
+        assertEquals(setOf(Notify.Event.FAILED, Notify.Event.HOPBACK), b.events)
         // Turned off since: it stays off.
         Notify.put(env, a.copy(events = setOf(Notify.Event.REVIEW)))
         assertEquals(setOf(Notify.Event.REVIEW), Notify.channel(env, "a")!!.events)

@@ -237,6 +237,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
             val counts = b.flag("playHistory")
+            b.flag("hopbackNotice")?.let { com.xlollx.songport.sync.HopbackNotice.turn(env, it) }
             // The Plex accounts whose own star ratings a sync may change (StarsWeb.kt).
             if (b.containsKey("replaceStars")) {
                 val ids = (b["replaceStars"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("replaceStars").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -575,6 +576,7 @@ private fun Web.settingsJson() = buildJsonObject {
     put("edition", s.edition)
     put("media", s.media)
     put("playHistory", s.playHistory)
+    put("hopbackNotice", s.hopbackNotice)
     put("replaceStars", buildJsonArray { s.starsReplace.sorted().forEach { add(it) } })
     put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).

@@ -6009,6 +6009,10 @@
     <string name="profile_empty">「%1$s」には公開されているプレイリストがないか、プロフィールが存在しません。</string>
     <string name="schedule_needed">%1$s（追加を追うために必要）</string>
     <string name="notices_unseen">新着</string>
+    <string name="notify_event_hopback">先月の Hopback を作れるお知らせ（毎月のお知らせがオンのときだけ）</string>
+    <string name="hopback_notice_title">毎月 Hopback を知らせる</string>
+    <string name="hopback_notice_note">月の初めに一度だけ、先月の Hopback を作れることをお知らせします。作るまで何も読み込みません。</string>
+    <string name="hopback_notice_text">1か月が終わりました。いちばん聴いた曲とアーティストで、その月の Hopback を作れます。</string>
     <string name="policy_edition">アルバムの版</string>
     <string name="policy_edition_desc">同じ録音の曲がアルバムの複数の版にあるときの選び方です。ライブ、リミックス、コンピレーションに置き換わることはありません。すでにプレイリストにある曲はそのままです。</string>
     <string name="edition_any">見つかったもの</string>

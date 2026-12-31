@@ -829,7 +829,6 @@
     <string name="web_latest_setlists_of_a_playlists">Dernières setlists des artistes d\'une playlist</string>
     <string name="web_the_latest_setlists_of_a_playlists">Les dernières setlists des artistes d\'une playlist, d\'après setlist.fm : choisissez un concert et faites-en une playlist sur n\'importe quel service.</string>
     <string name="web_stats">Statistiques</string>
-    <string name="web_all_time_stats">Statistiques de toujours</string>
     <string name="web_your_whole_listening_history_added">Tout votre historique d\'écoute, additionné</string>
     <string name="web_your_services_export_of_your">L\'export de votre historique d\'écoute, additionné : heures, titres, artistes, année par année ; envoyé à ListenBrainz si vous voulez.</string>
     <string name="web_tracks_your_syncs_moved_time_saved">Titres déplacés par vos synchros, temps gagné</string>
@@ -1469,19 +1468,11 @@
     <string name="web_choose_your_exports_file">Choisissez le fichier de votre export.</string>
     <string name="web_read_listens">Lu : %1$s écoutes.</string>
     <string name="web_no_listening_history_in_this_file">Pas d\'historique d\'écoute dans ce fichier : envoyez le .zip (ou les fichiers .json) de l\'export du service.</string>
-    <string name="web_all_time_top_songs">Titres les plus écoutés de toujours</string>
     <string name="web_connect_listenbrainz_with_your_user">Connectez d\'abord ListenBrainz avec votre jeton utilisateur.</string>
     <string name="web_upload_the_export_again_its_listens">Envoyez à nouveau l\'export : ses écoutes ne sont pas gardées quand Trackhop redémarre.</string>
     <string name="web_sent_of">%1$s envoyés sur %2$s</string>
     <string name="web_already_sending">Envoi déjà en cours.</string>
-    <string name="web_ask_your_service_for_your_data">Demandez vos données au service (Spotify : Confidentialité › Historique de streaming étendu ; YouTube : Google Takeout, historique YouTube et YouTube Music ; Deezer : Mes données personnelles ; Apple Music : privacy.apple.com, informations Apple Media Services), puis envoyez ce que vous recevez : le .zip, ou les fichiers .json ou .csv. Seules les sommes sont gardées ici ; les écoutes ne sont écrites nulle part.</string>
     <string name="web_your_export_zip_json_xlsx_or">Votre export (.zip, .json, .xlsx ou .csv)</string>
-    <string name="web_read_it">Le lire</string>
-    <string name="web_since">%1$s, depuis le %2$s</string>
-    <string name="web_played">d\'écoute</string>
-    <string name="web_save_the_top_songs_as_a">Enregistrer les titres les plus écoutés en playlist Fichier</string>
-    <string name="web_send_the_listens_to_listenbrainz">Envoyer les écoutes à ListenBrainz</string>
-    <string name="web_send_every_listen_of_the_export">Envoyer toutes les écoutes de l\'export à votre compte ListenBrainz ?</string>
     <string name="web_say_what_was_listened_to_an">Dites ce que vous avez écouté : un album, une playlist ou une liste.</string>
     <string name="web_no_songs_to_mark">Aucun titre à marquer.</string>
     <string name="web_last_fm_is_not_connected">Last.fm n\'est pas connecté.</string>
@@ -2206,4 +2197,10 @@
     <string name="web_server_locks_desc">Cet ordinateur et ton serveur Trackhop (Docker) écrivent à tour de rôle dans chaque playlist : une sync qui tourne sur les deux n\'ajoute jamais un titre deux fois. Si le serveur est injoignable, les syncs se font comme d\'habitude.</string>
     <string name="web_server_locks_unreachable">Pas de réponse du serveur. Vérifie l\'adresse et que cet ordinateur peut le joindre.</string>
     <string name="web_fwatch_admin_only">Le serveur est partagé et son administrateur n\'a pas prévu d\'endroit pour le dossier de chacun : seul l\'administrateur peut en surveiller un.</string>
+    <string name="web_lifetime_private">Il reste sur ton Trackhop. Si tu veux, tu peux aussi envoyer les écoutes à ListenBrainz.</string>
+    <string name="web_lifetime_reading">Lecture du fichier…</string>
+    <string name="web_lifetime_niche_ask">Ma musique est-elle de niche ?</string>
+    <string name="web_lifetime_niche_from">Demande à MusicBrainz et ListenBrainz combien de personnes écoutent tes artistes préférés.</string>
+    <string name="web_hopback_notice_where">Il est sur la page Notifications et part vers tes canaux de notification.</string>
+    <string name="web_hopback_notice_iphone">Sur iPhone il arrive quand tu ouvres Trackhop : iOS ne laisse pas travailler une app fermée. Il est sur la page Notifications et part vers tes canaux de notification.</string>
 </resources>

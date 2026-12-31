@@ -6204,6 +6204,10 @@
     <string name="profile_empty">“%1$s” başkalarına çalma listesi göstermiyor ya da böyle bir profil yok.</string>
     <string name="schedule_needed">%1$s, yenilikleri takip etmek için gerekli</string>
     <string name="notices_unseen">Yeni</string>
+    <string name="notify_event_hopback">Geçen ayın Hopback\'i yapılabilir (yalnızca aylık bildirim açıksa)</string>
+    <string name="hopback_notice_title">Hopback\'imi her ay hatırlat</string>
+    <string name="hopback_notice_note">Ayın ilk günlerinde, geçen ayın Hopback\'i yapılabildiğinde tek bir bildirim. Sen yapana kadar hiçbir şey okunmaz.</string>
+    <string name="hopback_notice_text">Ay bitti: en çok dinlediğin şarkılar ve sanatçılarla o ayın Hopback\'ini yapabilirsin.</string>
     <string name="policy_edition">Albüm baskısı</string>
     <string name="policy_edition_desc">Aynı kayıt albümün birkaç baskısında bulunduğunda hangisinin alınacağı. Yerine asla bir konser kaydı, remix ya da derleme alınmaz. Zaten listede olan şarkılar olduğu gibi kalır.</string>
     <string name="edition_any">Ne bulunursa</string>

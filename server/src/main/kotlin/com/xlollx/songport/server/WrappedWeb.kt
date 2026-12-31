@@ -501,7 +501,7 @@ internal object ServerWrapped {
 .hb-sec{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 6px}.hb-sec h3{margin:0;font-size:1em;color:var(--accent)}.hb-sec span{font-size:.85em;opacity:.7}
 .hb-periods{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 6px}
 .hb-periods label{flex:1;text-align:center;cursor:pointer}.hb-periods input{position:absolute;opacity:0;pointer-events:none}
-.hb-periods span{display:block;padding:9px 6px}.hb-periods input:checked+span{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.hb-periods span{display:block;padding:9px 6px;border-radius:999px}.hb-periods input:checked+span{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .hb-periods input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-3px}
 .hb-make.hb-libs .hb-periods{opacity:.5}
 .hb-row{display:flex;align-items:center;gap:14px;padding:8px 2px;cursor:pointer;font-weight:400}.hb-txt{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -743,6 +743,10 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
         return send(r.ex, code, body.toString(), "application/json; charset=utf-8")
     }
     if (rest == listOf("left-out") && r.method == "POST") return leftOutAction(r)
+    if (rest == listOf("notice") && r.method == "POST") {
+        com.xlollx.songport.sync.HopbackNotice.turn(env, r.form["notice"] == "on")
+        return redirect(r.ex, "/tools/hopback?ok=${q(tx("web_lidarr_saved"))}#hb-notice")
+    }
     rest.firstOrNull()?.let { id ->
         val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">${th("web_no_such_hopback_hopback", """<a href="/tools/hopback">""")}</div>"""))
         val at = "/tools/hopback/${q(w.id)}/"
@@ -801,7 +805,7 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
     val libraries = ServerWrapped.libraries(env)
     body.append("""<p class="muted">${th("web_your_top_artists_and_songs_your_2")}</p>""")
     if (sources.isEmpty() && libraries.isEmpty()) body.append("""<div class="card">${h(ServerWrapped.NO_SOURCE)} <a href="/connectors">${th("discover_wrapped_services")}</a></div>""")
-    else body.append(ServerWrapped.form(env, sources, libraries))
+    else body.append(ServerWrapped.form(env, sources, libraries)).append(hopbackNoticeCard())
     val history = ServerWrapped.history(env)
     if (history.isNotEmpty()) {
         body.append("""<h2>${th("web_made_before")}</h2><div class="card"><ul>""")

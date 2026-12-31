@@ -266,6 +266,8 @@ data class Settings(
     val synologyWriteAck: Boolean = false,
     /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
     val playHistory: Boolean = true,
+    /** Once a month, in its first days, a notice that last month's Hopback can be made (sync/HopbackNotice); off by default. */
+    val hopbackNotice: Boolean = false,
     /** The sets of options kept under a name, to give to any sync (sync/SyncProfiles). */
     val syncProfiles: List<com.xlollx.songport.sync.SyncProfile> = emptyList(),
     /** The Plex accounts (connector ids) whose own star ratings a sync that copies stars may change; the others keep theirs (RatingWriter.replaces). */

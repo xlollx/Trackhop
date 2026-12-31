@@ -6209,6 +6209,10 @@
     <string name="profile_empty">“%1$s” non mostra playlist agli altri, oppure il profilo non esiste.</string>
     <string name="schedule_needed">%1$s, serve per seguire le novità</string>
     <string name="notices_unseen">Nuovo</string>
+    <string name="notify_event_hopback">L\'Hopback del mese scorso si può fare (solo con l\'avviso mensile acceso)</string>
+    <string name="hopback_notice_title">Ricordami il mio Hopback ogni mese</string>
+    <string name="hopback_notice_note">Un avviso nei primi giorni del mese, quando si può fare l\'Hopback del mese scorso. Non viene letto nulla finché non lo fai.</string>
+    <string name="hopback_notice_text">Il mese è finito: puoi fare il suo Hopback, con i brani e gli artisti che hai ascoltato di più.</string>
     <string name="policy_edition">Edizione dell\'album</string>
     <string name="policy_edition_desc">Per un brano che sta in più edizioni del suo album, quando sono la stessa registrazione. Mai un live, un remix o una raccolta al suo posto. I brani già nella playlist restano come sono.</string>
     <string name="edition_any">Quello che si trova</string>

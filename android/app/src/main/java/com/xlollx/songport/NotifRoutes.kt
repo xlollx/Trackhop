@@ -25,6 +25,8 @@ data class NotifRoute(
     val wanted: String? = null,
     /** Discover › Followed artists. */
     val followed: Boolean = false,
+    /** Discover › Hopback. */
+    val hopback: Boolean = false,
     /** A service's card on the Accounts tab (ConnectorFocus). */
     val connector: String? = null,
     /** The log, over Settings. */
@@ -50,6 +52,7 @@ object NotifRoutes {
         is NotifTarget.Unplayable -> NotifRoute(MainActivity.TAB_TOOLS, unplayable = true, unplayableProvider = t.providerId)
         is NotifTarget.Wanted -> NotifRoute(MainActivity.TAB_TOOLS, wanted = t.syncId.orEmpty())
         NotifTarget.Followed -> NotifRoute(MainActivity.TAB_DISCOVER, followed = true)
+        NotifTarget.Hopback -> NotifRoute(MainActivity.TAB_DISCOVER, hopback = true)
         is NotifTarget.Link -> NotifRoute(-1, link = t.url)
         is NotifTarget.Account -> NotifRoute(MainActivity.TAB_ACCOUNTS, connector = t.connectorId)
         NotifTarget.PlaylistNews -> NotifRoute(MainActivity.TAB_TOOLS, playlistNews = true)

@@ -6630,6 +6630,10 @@
     <string name="profile_empty">«%1$s» не показывает другим плейлисты, или такого профиля нет.</string>
     <string name="schedule_needed">%1$s, нужно, чтобы следить за новым</string>
     <string name="notices_unseen">Новое</string>
+    <string name="notify_event_hopback">Можно сделать Hopback за прошлый месяц (только если включено ежемесячное уведомление)</string>
+    <string name="hopback_notice_title">Напоминать о Hopback каждый месяц</string>
+    <string name="hopback_notice_note">Одно уведомление в первые дни месяца, когда можно сделать Hopback за прошлый. До этого ничего не читается.</string>
+    <string name="hopback_notice_text">Месяц закончился: можно сделать его Hopback с песнями и артистами, которых вы слушали чаще всего.</string>
     <string name="policy_edition">Издание альбома</string>
     <string name="policy_edition_desc">Для песни, которая есть на нескольких изданиях своего альбома, когда это одна и та же запись. Вместо неё никогда не берётся концертная версия, ремикс или сборник. Песни, которые уже есть в плейлисте, остаются как есть.</string>
     <string name="edition_any">То, что найдётся</string>

@@ -1093,6 +1093,7 @@ private fun MainScreen(
         if (r.playlistNews) newsAsked = true
         r.watchedFile?.let { filesOpen = true; if (it.isNotEmpty()) com.xlollx.songport.ui.FileUpdates.watched(ctx, it) }
         if (r.followed) followedAsked = true
+        if (r.hopback) wrappedAsked = true
         r.connector?.let { com.xlollx.songport.ui.ConnectorFocus.request.value = it }
         if (r.log) logOpen = true
     }

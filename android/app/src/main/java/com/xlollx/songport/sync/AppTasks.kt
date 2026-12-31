@@ -93,6 +93,7 @@ object AppTasks {
         Scheduler.applyUnplayable(app)
         Scheduler.applyKeepAlive(app)
         Scheduler.applyPlayHistory(app)
+        Scheduler.applyHopbackNotice(app)
     }
 
     /** What [resumePutBacks] put back at this start, for the card in Settings; null once read. */

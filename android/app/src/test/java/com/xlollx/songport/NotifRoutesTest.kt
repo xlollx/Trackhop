@@ -99,6 +99,10 @@ class NotifRoutesTest {
         assertEquals(NotifRoute(MainActivity.TAB_DISCOVER, followed = true), tap(MainActivity.legacyTarget(MainActivity.TOOL_FOLLOWED)!!))
     }
 
+    @Test fun theMonthlyNoticeOpensHopback() {
+        assertEquals(NotifRoute(MainActivity.TAB_DISCOVER, hopback = true), tap(NotifTarget.Hopback))
+    }
+
     @Test fun concertsAndRecordsOpenTheirPage() {
         assertEquals(NotifRoute(-1, link = "https://www.ticketmaster.it/event/1"), tap(NotifTarget.Link("https://www.ticketmaster.it/event/1")))
         assertEquals(NotifRoute(-1, link = "https://www.discogs.com/sell/release/1"), tap(NotifTarget.Link("https://www.discogs.com/sell/release/1")))

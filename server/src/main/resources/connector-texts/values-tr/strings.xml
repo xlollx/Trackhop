@@ -829,7 +829,6 @@
     <string name="web_latest_setlists_of_a_playlists">Bir listedeki sanatçıların son setlist\'leri</string>
     <string name="web_the_latest_setlists_of_a_playlists">Bir listedeki sanatçıların son setlist\'leri, setlist.fm\'den: bir konser seçip herhangi bir hizmette liste yapın.</string>
     <string name="web_stats">İstatistikler</string>
-    <string name="web_all_time_stats">Tüm zamanların istatistikleri</string>
     <string name="web_your_whole_listening_history_added">Tüm dinleme geçmişiniz, toplanmış</string>
     <string name="web_your_services_export_of_your">Hizmetinizin dinleme geçmişi dışa aktarımı, toplanmış: saatler, şarkılar, sanatçılar, yıl yıl; isterseniz ListenBrainz\'e gönderilir.</string>
     <string name="web_tracks_your_syncs_moved_time_saved">Senkronizasyonların taşıdığı parçalar, kazanılan zaman</string>
@@ -1469,19 +1468,11 @@
     <string name="web_choose_your_exports_file">Dışa aktarımınızın dosyasını seçin.</string>
     <string name="web_read_listens">Okundu: %1$s dinleme.</string>
     <string name="web_no_listening_history_in_this_file">Bu dosyada dinleme geçmişi yok: hizmetinizin dışa aktarımındaki .zip\'i (ya da .json dosyalarını) yükleyin.</string>
-    <string name="web_all_time_top_songs">Tüm zamanların en çok dinlenenleri</string>
     <string name="web_connect_listenbrainz_with_your_user">Önce ListenBrainz\'i kullanıcı belirtecinizle bağlayın.</string>
     <string name="web_upload_the_export_again_its_listens">Dışa aktarımı yeniden yükleyin: Trackhop yeniden başlayınca dinlemeler saklanmaz.</string>
     <string name="web_sent_of">%1$s / %2$s gönderildi</string>
     <string name="web_already_sending">Zaten gönderiliyor.</string>
-    <string name="web_ask_your_service_for_your_data">Hizmetten verilerinizi isteyin (Spotify: Gizlilik › Genişletilmiş dinleme geçmişi; YouTube: Google Takeout, YouTube ve YouTube Music geçmişi; Deezer: Kişisel verilerim; Apple Music: privacy.apple.com, Apple Media Services bilgileri), sonra gelenleri yükleyin: .zip ya da .json veya .csv dosyaları. Burada yalnızca toplamlar kalır; dinlemeler hiçbir yere yazılmaz.</string>
     <string name="web_your_export_zip_json_xlsx_or">Dışa aktarımınız (.zip, .json, .xlsx veya .csv)</string>
-    <string name="web_read_it">Oku</string>
-    <string name="web_since">%1$s, %2$s tarihinden beri</string>
-    <string name="web_played">dinleme</string>
-    <string name="web_save_the_top_songs_as_a">En çok dinlenenleri Dosya listesi olarak kaydet</string>
-    <string name="web_send_the_listens_to_listenbrainz">Dinlemeleri ListenBrainz\'e gönder</string>
-    <string name="web_send_every_listen_of_the_export">Dışa aktarımdaki tüm dinlemeler ListenBrainz hesabınıza gönderilsin mi?</string>
     <string name="web_say_what_was_listened_to_an">Ne dinlediğinizi söyleyin: bir albüm, çalma listesi ya da liste.</string>
     <string name="web_no_songs_to_mark">İşaretlenecek şarkı yok.</string>
     <string name="web_last_fm_is_not_connected">Last.fm bağlı değil.</string>
@@ -2206,4 +2197,10 @@
     <string name="web_server_locks_desc">Bu bilgisayar ve Trackhop sunucunuz (Docker) her çalma listesine sırayla yazar; böylece ikisinde de çalışan bir senkronizasyon bir parçayı asla iki kez eklemez. Sunucuya ulaşılamazsa senkronizasyonlar her zamanki gibi çalışır.</string>
     <string name="web_server_locks_unreachable">Sunucudan yanıt yok. Adresi ve bu bilgisayarın sunucuya ulaşabildiğini kontrol edin.</string>
     <string name="web_fwatch_admin_only">Sunucu paylaşılıyor ve yönetici herkesin klasörü için bir yer belirlemedi: yalnızca yönetici klasör izleyebilir.</string>
+    <string name="web_lifetime_private">Senin Trackhop\'unda kalır. İstersen dinlemeleri ListenBrainz\'e de gönderebilirsin.</string>
+    <string name="web_lifetime_reading">Dosya okunuyor…</string>
+    <string name="web_lifetime_niche_ask">Müziğim ne kadar niş?</string>
+    <string name="web_lifetime_niche_from">En çok dinlediğin sanatçıları kaç kişinin dinlediğini MusicBrainz ve ListenBrainz\'e sorar.</string>
+    <string name="web_hopback_notice_where">Bildirimler sayfasında yer alır ve bildirim kanallarına gider.</string>
+    <string name="web_hopback_notice_iphone">iPhone\'da Trackhop\'u açtığında gelir: iOS kapalı uygulamaların çalışmasına izin vermez. Bildirimler sayfasında yer alır ve bildirim kanallarına gider.</string>
 </resources>

@@ -6223,6 +6223,10 @@
     <string name="profile_empty">“%1$s” shows no playlists to others, or there is no such profile.</string>
     <string name="schedule_needed">%1$s, needed to follow it</string>
     <string name="notices_unseen">New</string>
+    <string name="notify_event_hopback">Last month\'s Hopback can be made (only with the monthly notice on)</string>
+    <string name="hopback_notice_title">Remind me of my Hopback every month</string>
+    <string name="hopback_notice_note">One notice in the first days of the month, when last month\'s Hopback can be made. Nothing is read until you make it.</string>
+    <string name="hopback_notice_text">The month is over: you can make its Hopback, with the songs and artists you played most.</string>
     <string name="policy_edition">Album edition</string>
     <string name="policy_edition_desc">For a song that is on several editions of its album, when they are the same recording. Never a live, a remix or a compilation instead. Songs already in the playlist stay as they are.</string>
     <string name="edition_any">Whatever is found</string>

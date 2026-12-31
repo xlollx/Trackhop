@@ -444,6 +444,7 @@ internal fun WrappedPage(
             }
             if (failed != null) ToolError(failed, onRetry = if (!busy) ({ run() }) else null)
             else if (empty) ToolError(stringResource(R.string.discover_wrapped_empty), onRetry = if (!busy) ({ run() }) else null)
+            HopbackNoticeChoice()
         }
         if (history.isNotEmpty()) ToolSection(stringResource(R.string.discover_wrapped_history)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
