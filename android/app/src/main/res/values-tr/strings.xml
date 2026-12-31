@@ -5931,4 +5931,6 @@
     <string name="koito_top_month">Son bir ayın en çok dinlenenleri</string>
     <string name="koito_top_month_desc">Koito sunucunda son bir ayda en çok dinlediğin 100 parça</string>
     <string name="koito_needs_key">Bu Koito oturum açılmasını istiyor: bir API anahtarı gir. Koito\'da, ayarlarda, API Keys altında bulunur.</string>
+    <string name="whats_new_26_more_dj">DJ\'ler için: yalnızca kendi dosyalarından rekordbox, Serato ya da Traktor için çalma listesi; onların listeleri de çaldığın sırayla okunur.</string>
+    <string name="whats_new_26_more_koito">Koito, kendi scrobble sunucun, kaynak olarak (önizleme).</string>
 </resources>

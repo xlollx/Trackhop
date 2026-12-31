@@ -5933,4 +5933,6 @@
     <string name="koito_top_month">Am meisten gehört im letzten Monat</string>
     <string name="koito_top_month_desc">Deine 100 meistgehörten Titel des letzten Monats auf deinem Koito-Server</string>
     <string name="koito_needs_key">Dieses Koito verlangt eine Anmeldung: Gib einen API-Schlüssel ein. Du findest ihn in Koito in den Einstellungen unter API Keys.</string>
+    <string name="whats_new_26_more_dj">Für DJs: eine Playlist für rekordbox, Serato oder Traktor, nur aus deinen eigenen Dateien, und deren Listen in der gespielten Reihenfolge gelesen.</string>
+    <string name="whats_new_26_more_koito">Koito, dein eigener Scrobble-Server, als Quelle (Vorschau).</string>
 </resources>

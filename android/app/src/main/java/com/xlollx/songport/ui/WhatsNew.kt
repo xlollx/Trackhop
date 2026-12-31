@@ -176,6 +176,8 @@ object WhatsNew {
                             R.string.whats_new_26_more_watch,
                             R.string.whats_new_26_more_off,
                             R.string.whats_new_26_more_ai_songs,
+                            R.string.whats_new_26_more_dj,
+                            R.string.whats_new_26_more_koito,
                         ) + ownMore("2.6"),
                     ),
                 ),

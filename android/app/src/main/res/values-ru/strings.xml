@@ -6329,4 +6329,6 @@
     <string name="koito_top_month">Самое прослушиваемое за последний месяц</string>
     <string name="koito_top_month_desc">Ваши 100 самых прослушиваемых треков за последний месяц на сервере Koito</string>
     <string name="koito_needs_key">Этот Koito требует входа: введите ключ API. Он есть в Koito, в настройках, в разделе API Keys.</string>
+    <string name="whats_new_26_more_dj">Для диджеев: плейлист для rekordbox, Serato или Traktor только из ваших файлов, а их списки читаются в том порядке, в котором вы играли.</string>
+    <string name="whats_new_26_more_koito">Koito, ваш собственный сервер скробблов, как источник (предварительная версия).</string>
 </resources>

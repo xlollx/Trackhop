@@ -5950,4 +5950,6 @@
     <string name="koito_top_month">Most played in the last month</string>
     <string name="koito_top_month_desc">Your 100 most played tracks of the last month on your Koito server</string>
     <string name="koito_needs_key">This Koito asks for a sign-in: enter an API key. You find it in Koito, in the settings, under API Keys.</string>
+    <string name="whats_new_26_more_dj">For DJs: a playlist for rekordbox, Serato or Traktor, made only of your own files, and their lists read in the order you played.</string>
+    <string name="whats_new_26_more_koito">Koito, your own scrobble server, as a source (preview).</string>
 </resources>

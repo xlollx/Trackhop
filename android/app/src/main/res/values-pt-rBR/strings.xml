@@ -5942,4 +5942,6 @@
     <string name="koito_top_month">Mais ouvidas do último mês</string>
     <string name="koito_top_month_desc">Suas 100 músicas mais ouvidas do último mês no seu servidor Koito</string>
     <string name="koito_needs_key">Este Koito pede login: digite uma chave de API. Ela está no Koito, nas configurações, em API Keys.</string>
+    <string name="whats_new_26_more_dj">Para DJs: uma playlist para rekordbox, Serato ou Traktor, feita só com os seus arquivos, e as listas deles lidas na ordem em que você tocou.</string>
+    <string name="whats_new_26_more_koito">Koito, seu próprio servidor de scrobbles, como origem (prévia).</string>
 </resources>

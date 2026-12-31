@@ -5748,4 +5748,6 @@
     <string name="koito_top_month">최근 한 달간 가장 많이 들은 곡</string>
     <string name="koito_top_month_desc">내 Koito 서버에서 최근 한 달간 가장 많이 들은 곡 100곡</string>
     <string name="koito_needs_key">이 Koito는 로그인이 필요합니다. API 키를 입력하세요. Koito 설정의 API Keys에 있습니다.</string>
+    <string name="whats_new_26_more_dj">DJ를 위해: 내 파일로만 만드는 rekordbox, Serato, Traktor용 플레이리스트. 그 프로그램의 목록도 튼 순서대로 읽어요.</string>
+    <string name="whats_new_26_more_koito">내 스크로블 서버 Koito를 소스로 사용(미리보기).</string>
 </resources>

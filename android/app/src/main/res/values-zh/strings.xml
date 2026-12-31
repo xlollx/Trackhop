@@ -5749,4 +5749,6 @@
     <string name="koito_top_month">最近一个月播放最多</string>
     <string name="koito_top_month_desc">你的 Koito 服务器上最近一个月播放最多的 100 首曲目</string>
     <string name="koito_needs_key">这个 Koito 需要登录：请输入 API 密钥。它在 Koito 设置的 API Keys 中。</string>
+    <string name="whats_new_26_more_dj">给 DJ：只用你自己的文件为 rekordbox、Serato 或 Traktor 生成歌单，也能按播放顺序读取它们的列表。</string>
+    <string name="whats_new_26_more_koito">把你自己的 scrobble 服务器 Koito 作为来源（预览版）。</string>
 </resources>

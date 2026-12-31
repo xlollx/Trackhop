@@ -5749,4 +5749,6 @@
     <string name="koito_top_month">直近 1 か月によく聴いた曲</string>
     <string name="koito_top_month_desc">Koito サーバーで直近 1 か月によく聴いた上位 100 曲</string>
     <string name="koito_needs_key">この Koito はログインが必要です。API キーを入力してください。Koito の設定の「API Keys」にあります。</string>
+    <string name="whats_new_26_more_dj">DJ 向け：自分のファイルだけで作る rekordbox、Serato、Traktor 用のプレイリスト。各ソフトのリストも、かけた順に読み込みます。</string>
+    <string name="whats_new_26_more_koito">自分のスクロブルサーバー Koito をソースに（プレビュー版）。</string>
 </resources>
