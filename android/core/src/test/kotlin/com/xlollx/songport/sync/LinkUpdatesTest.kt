@@ -274,6 +274,21 @@ class LinkUpdatesTest {
         // One text: as many links as a person sends.
         val one = UniversalLink.build("Mix", songs(0)).url
         assertEquals(60, SongsInText.ownLinks((1..100).joinToString("\n") { one }).second.size)
+        fun found(n: Int) = kotlinx.coroutines.runBlocking { SongsInText.find(to, (1..n).joinToString("\n") { one }) }
+        assertEquals("said when some are left out", false to true, found(60).tooManyLinks to found(61).tooManyLinks)
+    }
+
+    /** The longest list the guide promises goes in and comes out, a text of links at a time. */
+    @Test fun aVeryLongPlaylistArrivesInSeveralTexts() {
+        val many = (1..20_000).map { Track("n$it", "Number $it of the long list", listOf("Paper Owls $it")) }
+        val links = LinkUpdates.prepare(from, sent(), many)!!.links().map { it.url }
+        assertTrue("${links.size}", links.size in 61..LinkUpdates.MAX_PARTS)
+        val texts = links.chunked(UniversalLink.MAX_LINKS).map { it.joinToString("\n") }
+        for (t in texts.dropLast(1)) assertTrue(LinkUpdates.read(to, t) is LinkUpdates.Got.Part)
+        assertEquals(many.size, (LinkUpdates.read(to, texts.last()) as LinkUpdates.Got.New).tracks.size)
+        // Longer than that is said, not waited for.
+        val more = LinkUpdates.prepare(from, sent(), (1..70_000).map { Track("m$it", "Number $it of a longer list", listOf("Paper Owls $it")) })!!.links()
+        assertEquals(more.size, (LinkUpdates.read(to, more.first().url) as LinkUpdates.Got.TooLong).of)
     }
 
     @Test fun anOrdinaryLinkIsLeftToTheOthers() {

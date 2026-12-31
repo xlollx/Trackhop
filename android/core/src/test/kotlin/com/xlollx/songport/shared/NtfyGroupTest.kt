@@ -261,6 +261,11 @@ class NtfyGroupTest {
                 .announce(cleoCard, NtfyMove(cleo.groupId, "https://ntfy.example.org", now + 5, false).signed(cleoMe))
 
             hours(1)
+            // On a server of several people a word on the channel does not make it call itself.
+            ben.env.closed = setOf(address2)
+            ben.refresh()
+            assertEquals(address, ben.group.folder)
+            ben.env.closed = emptySet()
             ben.refresh()
             assertEquals(address2, ben.group.folder)
             assertEquals(listOf("1", "2"), ben.songs)

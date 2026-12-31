@@ -32,7 +32,8 @@ class PlaylistFollowTest {
     private val address = channel.url("/").toString()
     // Built at run time: nothing shaped like a real secret in the sources.
     private val apiToken = "th_" + "a".repeat(32)
-    private val box = MockWebServer().apply { dispatcher = FakeMailboxServer(apiToken); start() }
+    private val mailboxes = FakeMailboxServer(apiToken)
+    private val box = MockWebServer().apply { dispatcher = mailboxes; start() }
     private val boxAddress = box.url("/").toString().trimEnd('/')
 
     private class Member(val name: String) {
@@ -153,6 +154,17 @@ class PlaylistFollowTest {
             val kept = File(mallory.env.dataDir, "shared").walk().filter { it.isFile }.joinToString("\n") { it.readText() }
             for (c in cards) assertFalse("$way: the card of another follower is kept", c in kept)
         }
+    }
+
+    /** A mailbox full of names, or one of a server from before them: the songs come all the same, and the name when it can. */
+    @Test fun aNameThatCannotBeSaidHoldsUpNothing() {
+        val message = share(Invite.SERVER, "1")
+        mailboxes.full = true
+        follow(cleo, message, "Cleo")
+        assertEquals(listOf("1"), cleo.songs)
+        mailboxes.full = false
+        cleo.refresh(); ana.refresh()
+        assertEquals(listOf("", "Cleo"), ana.seen)
     }
 
     /** Somebody else's sealed name on one's own card says nothing. */
