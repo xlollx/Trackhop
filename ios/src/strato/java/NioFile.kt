@@ -56,6 +56,8 @@ object Files {
     val temporary: java.io.File get() = java.io.File((getenv("TMPDIR")?.toKString() ?: "/tmp").trimEnd('/'))
     fun exists(p: Path, vararg how: LinkOption): Boolean = p.file.exists()
     fun isWritable(p: Path): Boolean = p.file.canWrite()
+    /** By the paths without their links: another name of the same data (a hard link) is not known as such. */
+    fun isSameFile(a: Path, b: Path): Boolean = listOf(a, b).map { p -> if (p.file.exists()) p.file.canonicalFile.path else throw NoSuchFileException(p.toString()) }.let { (x, y) -> x == y }
     fun isDirectory(p: Path, vararg how: LinkOption): Boolean = p.file.isDirectory
     fun isRegularFile(p: Path, vararg how: LinkOption): Boolean = p.file.isFile
     /** `remove` of the system: a link goes as a link, a folder only when it is empty. */
