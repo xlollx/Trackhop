@@ -128,6 +128,7 @@ class ContractEnv : Env {
         override fun ids(): Set<String> = vault.keys.toSet()
     }
     override val redirectUri = "songport://callback"
+    override var onServer = false
     val logs: MutableList<String> = Collections.synchronizedList(ArrayList())
     override fun text(name: String, vararg args: Any) = name + if (args.isEmpty()) "" else args.joinToString(",", "(", ")")
     override fun log(tag: String, message: String) { logs += "[$tag] $message" }

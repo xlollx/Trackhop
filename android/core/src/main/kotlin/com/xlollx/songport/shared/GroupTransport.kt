@@ -87,7 +87,7 @@ object SharedTransports {
         Invite.NTFY -> NtfyTransport(env, group.id, group.folder, groupKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)), ntfyAuth(env, group), relays = !group.follow)
         Invite.SERVER -> ServerGroupTransport(env, group.id, group.folder, mailboxKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)))
         Invite.CLOUD -> CloudFileTransport(env, group, group.folder, keyOf(env, group), SharedGroups.identity(env, group), group.cloudFile)
-        Invite.DAV -> FolderGroupTransport(SealedFolder(DavFolder(group.folder, linkPassword(env, group), own = group.createdHere), keyOf(env, group), group.id), group.id, linked = true)
+        Invite.DAV -> FolderGroupTransport(SealedFolder(DavFolder(group.folder, linkPassword(env, group), own = group.createdHere && env.homeAddresses), keyOf(env, group), group.id), group.id, linked = true)
         Invite.LOCAL -> LocalGroupTransport
         else -> FolderGroupTransport(SharedFolders.open(group.folder), group.id)
     }

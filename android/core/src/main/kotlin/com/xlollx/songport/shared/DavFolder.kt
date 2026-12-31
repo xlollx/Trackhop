@@ -103,19 +103,19 @@ class DavFolder(link: String, private val password: String = "", own: Boolean = 
             folder.resolve(m.groupValues[1].trim().replace("&amp;", "&"))?.pathSegments?.takeIf { it.size == folder.pathSize }?.last()
         }.filter { it.isNotEmpty() && '/' !in it }.distinct().toList()
 
-        /** Why the folder at [link] cannot serve a group, or null: it is listed, written and read back, as every member will do. */
-        fun trouble(link: String, password: String): IOException? = try {
-            val f = DavFolder(link, password, own = true)
+        /** Why the folder at [link] cannot serve a group, or null: it is listed, written and read back, as every member will do. [home]: as in [CloudFiles.check]. */
+        fun trouble(link: String, password: String, home: Boolean = true): IOException? = try {
+            val f = DavFolder(link, password, own = home)
             f.list()
-            f.write(TRIAL, TRIAL.toByteArray())
-            val back = f.read(TRIAL, 1024)?.toString(Charsets.UTF_8)
+            // A name nobody can guess: never a file that is there already.
+            val trial = "trackhop-can-write-${NtfyWire.newSnap()}.txt"
+            f.write(trial, trial.toByteArray())
+            val back = f.read(trial, 1024)?.toString(Charsets.UTF_8)
             // Taken away again where the link lets: some let write and not delete, and nothing here needs to.
-            runCatching { f.call(f.place(), TRIAL, "DELETE").close() }
-            if (back == TRIAL) null else Closed("what was written is not read back")
+            runCatching { f.call(f.place(), trial, "DELETE").close() }
+            if (back == trial) null else Closed("what was written is not read back")
         } catch (e: IOException) {
             e
         }
-
-        private const val TRIAL = "trackhop-can-write.txt"
     }
 }

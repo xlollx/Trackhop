@@ -172,6 +172,13 @@ class CloudPagesTest {
         assertTrue("Ben" in page(at).body())
     }
 
+    @Test fun anAddressAtHomeIsForTheAdminOfASharedServer() {
+        assertTrue(env.homeAddresses)
+        val texts = Strings.load(null)
+        assertFalse(ServerEnv(tmp.newFolder("guest"), texts, "http://127.0.0.1", permissions = setOf(Permissions.FOLDERS)).homeAddresses)
+        assertTrue(ServerEnv(tmp.newFolder("admin"), texts, "http://127.0.0.1", permissions = setOf(Permissions.ADMIN)).homeAddresses)
+    }
+
     @Test fun aFollowerMakesAFileOfTheirOwnOnThePage() {
         val anas = File(drive, "ana.trackhop").path
         CloudWays.prepare(friend, anas)

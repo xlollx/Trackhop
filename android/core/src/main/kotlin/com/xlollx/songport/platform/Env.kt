@@ -72,6 +72,9 @@ interface Env {
     /** The engine runs on the user's server (Docker, Desktop), not on the phone: "no internet" is the server's. */
     val onServer: Boolean get() = false
 
+    /** The addresses this person gives may be in the home network: not on a server shared with others, but for its admin. */
+    val homeAddresses: Boolean get() = true
+
     companion object {
         /** The redirect of the Android app, also the one shown in the setup guides. */
         const val APP_REDIRECT_URI = "songport://callback"

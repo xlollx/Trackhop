@@ -117,13 +117,13 @@ object CloudFiles {
         doc.write(CloudBundle.new().text())
     }
 
-    /** Whether [link] gives the file at [ref] to anyone, tried as somebody who follows would. */
-    fun check(ref: String, link: String): Link {
+    /** Whether [link] gives the file at [ref] to anyone, tried as somebody who follows would. [home]: the address may be at home ([Env.homeAddresses]). */
+    fun check(ref: String, link: String, home: Boolean = true): Link {
         if (!CloudLinks.valid(link.trim())) return Link.INVALID
         val mine = CloudDocuments.open(ref).read(CloudBundle.MAX_BYTES)?.let(CloudBundle::parse) ?: return Link.OTHER_FILE
         val direct = CloudLinks.direct(link.trim()) ?: return Link.INVALID
         val got = try {
-            CloudNet(direct).get(direct, CloudBundle.MAX_BYTES)
+            CloudNet(direct.takeIf { home }).get(direct, CloudBundle.MAX_BYTES)
         } catch (e: CloudNet.Status) {
             return if (e.code in 500..599 || e.code == 429) Link.UNREACHABLE else Link.NOT_OPEN
         } catch (e: IOException) {
@@ -135,17 +135,28 @@ object CloudFiles {
 
     private val locks = ConcurrentHashMap<String, Any>()
 
-    /** One group's entry in the file at [ref] changed, the others' left as they are. */
-    internal fun update(ref: String, groupId: String, sealed: String) = synchronized(locks.getOrPut(ref) { Any() }) {
+    /** One group's entry in the file at [ref] changed, the others' left as they are. Answers whether the file had to be begun again. */
+    internal fun update(ref: String, groupId: String, sealed: String): Boolean = synchronized(locks.getOrPut(ref) { Any() }) {
         val doc = CloudDocuments.open(ref)
         // Unreadable now: begun again; the other groups see their entry missing and write it with their next sync.
         val there = doc.read(CloudBundle.MAX_BYTES)
         // Something else has come in its place, under the same name: that is the user's, and is left alone.
         if (if (there == null) !doc.empty() else !CloudBundle.ours(there)) throw IOException("the file holds something else")
-        val old = there?.let(CloudBundle::parse) ?: CloudBundle.new()
+        val had = there?.let(CloudBundle::parse)
+        val old = had ?: CloudBundle.new()
         val bytes = old.copy(groups = old.groups + (groupId to sealed)).text()
         if (bytes.size > CloudBundle.MAX_BYTES) throw IOException("the file would be larger than ${CloudBundle.MAX_BYTES / 1024 / 1024} MB")
         doc.write(bytes)
+        had == null
+    }
+
+    /** The entry of [groupId] in the file at [ref], or null: no such file, not Trackhop's, or nothing of the group in it. */
+    internal fun entry(ref: String, groupId: String): String? = CloudDocuments.open(ref).read(CloudBundle.MAX_BYTES)?.let(CloudBundle::parse)?.groups?.get(groupId)
+
+    /** What the file at [now] says of the group goes into the one at [before] too, when that is still there: who holds its link finds the new one. */
+    internal fun forward(before: String, now: String, groupId: String) {
+        if (before.isBlank() || before == now || entry(before, groupId) == null) return
+        update(before, groupId, entry(now, groupId) ?: return)
     }
 }
 
@@ -166,8 +177,16 @@ data class CloudState(
     val cards: Map<String, MemberCard> = emptyMap(),
     /** The links that could not be read last time, with why: [GONE], [OLD], [CLOSED]. */
     val trouble: Map<String, String> = emptyMap(),
+    /** Since when a link gives an [OLD] copy, by link. */
+    val oldSince: Map<String, Long> = emptyMap(),
+    /** When this member's file had to be begun again on a server, until its link was seen to give the new one; 0: it has not. */
+    val begun: Long = 0,
 ) {
+    /** The links to tell the user about: an older copy is a cloud's delay for the first day. */
+    fun toSay(now: Long = SharedGroups.clock()): Set<String> = trouble.filter { (url, why) -> why != OLD || now - (oldSince[url] ?: now) > OLD_MS }.keys
+
     companion object {
+        private const val OLD_MS = 24 * 60 * 60 * 1000L
         const val GONE = "gone"
         const val OLD = "old"
         const val CLOSED = "closed"
@@ -182,7 +201,7 @@ class CloudFileTransport(
 ) : GroupTransport {
     private val groupId = group.id
     private val key = NtfyKey.of(groupKey) ?: throw IOException("not a group key")
-    private var state = load(env, groupId)
+    private var state = load(env, groupId).let { if (ref.isBlank() || it.own.isNotEmpty()) it else fromOwnFile(it) }
     /** This member's own file is what could not be written. */
     private var ownFile = false
 
@@ -198,6 +217,14 @@ class CloudFileTransport(
         return (entry to body).takeIf { body.file.format >= 1 && body.file.card.groupId == groupId && body.file.card.member == entry.by && body.file.events.size <= FolderTransport.MAX_EVENTS }
     }
 
+    /** [s], the state gone, with what this member's own file still says: their link and the others'. */
+    private fun fromOwnFile(s: CloudState): CloudState {
+        val (entry, body) = runCatching { CloudFiles.entry(ref, groupId)?.let(::open) }.getOrNull()?.takeIf { it.first.by == me.id } ?: return s
+        val links = body.links.take(MAX_FILES).filter { it.good(groupId) }.associateBy { it.member } + s.links
+        // Only the creator's own link is the group's address: another member's is the one they signed.
+        return s.copy(links = links, own = if (group.createdHere) address else links[me.id]?.url.orEmpty(), seq = maxOf(s.seq, entry.seq))
+    }
+
     override fun readAll(first: Set<String>): List<MemberFile> {
         val out = ArrayList<MemberFile>()
         val links = HashMap(state.links)
@@ -208,13 +235,19 @@ class CloudFileTransport(
         val done = HashSet<String>()
         if (state.own.isNotEmpty()) done += state.own
         var read = 0
-        // The curators' files before the others'; a link learned on the way is read in the same go.
+        val log = GroupLog(groupId, group.creator)
+        var roster = log.roster(listOf(SharedGroups.load(env, groupId).roster))
+        fun take(l: CloudLink) { if (l.at > (links[l.member]?.at ?: 0) && l.good(groupId)) links[l.member] = l }
+        var others = 0
+        // The curators' files before the others', and few of those: anybody with the invite can make one. A link learned on the way is read in the same go.
         while (done.size <= MAX_FILES) {
             val url = given.firstOrNull { it !in done }
-                ?: links.values.filter { it.member != me.id && it.url !in done }.minWithOrNull(compareBy<CloudLink> { it.member !in first }.thenBy { it.member })?.url ?: break
+                ?: links.values.filter { it.member != me.id && it.url !in done && (it.member in roster.curators || others < MAX_OTHERS) }
+                    .minWithOrNull(compareBy<CloudLink> { it.member !in roster.curators }.thenBy { it.member !in first }.thenBy { it.member })
+                    ?.also { if (it.member !in roster.curators) others++ }?.url ?: break
             done += url
             val bundle = try {
-                fetch(url, mine = group.createdHere && url == address)
+                fetch(url, mine = group.createdHere && url == address && env.homeAddresses)
             } catch (e: IOException) {
                 trouble[url] = if (e is CloudNet.Status) CloudState.GONE else e.message.orEmpty().take(80)
                 env.log("shared", "${group.name}: a file at ${CloudLinks.service(url)} not read: ${e.message?.take(120)}")
@@ -223,29 +256,39 @@ class CloudFileTransport(
             if (bundle == null) { trouble[url] = CloudState.CLOSED; continue }
             val (entry, body) = bundle.groups[groupId]?.let(::open) ?: run { trouble[url] = CloudState.GONE; null } ?: continue
             read++
-            if (entry.by == me.id) continue
+            if (entry.by == me.id) {
+                body.links.take(MAX_FILES).forEach(::take)
+                continue
+            }
             if (entry.seq < (seen[entry.by] ?: 0)) {
-                trouble[url] = CloudState.OLD
+                // Not where they had their file before: nothing new is written there.
+                if ((links[entry.by]?.url ?: url) == url) trouble[url] = CloudState.OLD
                 env.log("shared", "${group.name}: ${CloudLinks.service(url)} gave an older copy, left out")
                 continue
             }
             seen[entry.by] = entry.seq
             out += body.file
             body.cards.filter { it.groupId == groupId && it.wellFormed() }.take(SharedGroups.MAX_MEMBERS).forEach { c -> if (c.at > (cards[c.member]?.at ?: 0) && c.verifies()) cards[c.member] = c }
-            (body.links.take(MAX_FILES)).forEach { l -> if (l.member != me.id && l.at > (links[l.member]?.at ?: 0) && l.good(groupId)) links[l.member] = l }
-            // Whose it is is known now: their own signed word takes its place.
-            if (links[entry.by]?.url == url) given.remove(url)
+            roster = log.roster(listOf(roster, body.file.roster))
+            // A curator says where everybody's file is; anybody else, their own and the curators'.
+            body.links.take(MAX_FILES).filter { it.member == entry.by || it.member == me.id || entry.by in roster.curators || it.member in roster.curators }.forEach(::take)
         }
         // The creator, or whoever has a file, goes on with what they have; for who only reads, none read is no answer.
         if (read == 0 && trouble.isNotEmpty() && !group.createdHere) throw IOException("none of ${trouble.size} files read")
-        val kept = links.values.sortedWith(compareBy<CloudLink> { it.member !in first }.thenByDescending { it.at }).take(MAX_FILES).associateBy { it.member }
-        state = state.copy(links = kept, given = given.filter { it != address }.take(MAX_FILES), seen = seen, cards = cards, trouble = trouble)
+        val (writers, rest) = links.values.partition { it.member == me.id || it.member in roster.curators }
+        val kept = (writers.sortedByDescending { it.at } + rest.sortedWith(compareBy<CloudLink> { it.member !in state.links }.thenByDescending { it.at }).take(MAX_OTHERS)).take(MAX_FILES).associateBy { it.member }
+        // The creator's file moved, and is read where it is now: the first one may go.
+        if (links[group.creator]?.url.let { it != null && it != address && it in done && it !in trouble }) trouble.remove(address)
+        // Once whose it is is known, their own signed word takes the place of a link given by hand.
+        state = state.copy(links = kept, given = given.filter { u -> u != address && kept.values.none { it.url == u } }.take(MAX_FILES), seen = seen, cards = cards, trouble = trouble,
+            oldSince = trouble.filterValues { it == CloudState.OLD }.mapValues { (url, _) -> state.oldSince[url] ?: SharedGroups.clock() })
         return out + cards.values.map { MemberFile(card = it) }
     }
 
     override fun publish(member: String, file: MemberFile, written: Int): Int {
         if (ref.isBlank()) return written.also { keep() }
-        val own = state.own.ifBlank { address }
+        ownFile = true
+        val own = state.own.ifBlank { if (group.createdHere) address else state.links[me.id]?.url ?: throw IOException("the link of this member's file is not known") }
         val mine = state.links[me.id]?.takeIf { it.url == own } ?: CloudLink(me.id, own, maxOf(SharedGroups.clock(), (state.links[me.id]?.at ?: 0) + 1)).signed(groupId, me)
         val links = state.links + (me.id to mine)
         // A playlist no longer shared: its songs go from the file, only the word that it ended stays.
@@ -255,18 +298,30 @@ class CloudFileTransport(
             CloudBody(FolderTransport.bounded(said), if (group.follow) emptyList() else state.cards.values.filter { it.member != me.id }.sortedBy { it.member }, links.values.sortedBy { it.member }),
         )
         val print = B64.encode(MessageDigest.getInstance("SHA-256").digest(body.toByteArray(Charsets.UTF_8)))
-        ownFile = true
         val there = print == state.wrote && CloudDocuments.open(ref).read(CloudBundle.MAX_BYTES)?.let(CloudBundle::parse)?.groups?.containsKey(groupId) == true
         if (!there) {
             // From the clock, so that a device put back from an old copy of its data goes on above what the others have read.
             val seq = maxOf(state.seq + 1, SharedGroups.clock() / 1000)
-            CloudFiles.update(ref, groupId, seal(CloudEntry(me.id, seq, body).signed(groupId, me)))
-            state = state.copy(seq = seq, wrote = print)
+            val again = CloudFiles.update(ref, groupId, seal(CloudEntry(me.id, seq, body).signed(groupId, me)))
+            state = state.copy(seq = seq, wrote = print, begun = if (again && env.onServer) SharedGroups.clock() else state.begun)
         }
-        ownFile = false
         state = state.copy(links = links, own = own)
         save(env, groupId, state)
+        if (state.begun > 0) sameLink(own)
+        ownFile = false
         return written
+    }
+
+    /**
+     * The file was begun again: its cloud may have given it another link, and nobody would read what is written.
+     * A link that opens nothing is said at once; one that gives the file of before has an hour to change.
+     */
+    private fun sameLink(own: String) {
+        when (val now = CloudFiles.check(ref, own, env.homeAddresses)) {
+            CloudFiles.Link.OK -> { state = state.copy(begun = 0); save(env, groupId, state) }
+            CloudFiles.Link.UNREACHABLE -> {}
+            else -> if (now != CloudFiles.Link.OTHER_FILE || SharedGroups.clock() - state.begun > CHANGES_MS) throw IOException("the link of this member's file gives $now since the file was begun again")
+        }
     }
 
     override fun keep() = save(env, groupId, state)
@@ -277,6 +332,9 @@ class CloudFileTransport(
     companion object {
         /** The files read in one go at most. */
         const val MAX_FILES = 20
+        /** Of those, the ones of members who are no curators. */
+        internal const val MAX_OTHERS = 3
+        private const val CHANGES_MS = 60 * 60 * 1000L
         private const val MAX_ENTRY = 16 * 1024 * 1024
         /** The same file is not asked for again within this: a collection's playlists share one. */
         private const val FRESH_MS = 30_000L
@@ -287,18 +345,34 @@ class CloudFileTransport(
         /** The bundle at [link]; null: something answers that is not one (a page to sign in). [mine]: the user's own address. */
         private fun fetch(link: String, mine: Boolean): CloudBundle? {
             val now = System.nanoTime() / 1_000_000
-            recent[link]?.takeIf { now - it.at < FRESH_MS && !CloudNet.testing }?.let { return it.bundle }
+            val asked = "$mine|$link"
+            recent[asked]?.takeIf { now - it.at < FRESH_MS && !CloudNet.testing }?.let { return it.bundle }
             val direct = CloudLinks.direct(link) ?: throw IOException("not an address")
             val got = CloudBundle.parse(CloudNet(if (mine) direct else null).get(direct, CloudBundle.MAX_BYTES))
             recent.values.removeIf { now - it.at >= FRESH_MS }
-            recent[link] = Read(now, got)
+            recent[asked] = Read(now, got)
             return got
         }
 
         private fun file(env: Env, groupId: String) = File(File(File(env.dataDir, "shared"), "cloud"), "$groupId.json")
 
-        fun load(env: Env, groupId: String): CloudState =
-            runCatching { CloudBundle.codec.decodeFromString(CloudState.serializer(), file(env, groupId).readText()) }.getOrNull() ?: CloudState()
+        /**
+         * What is known of the group's files. A state that is there and cannot be read, twice, is set aside and said, as the
+         * group's own is ([SharedGroups.load]): the next sync finds the files again from this member's and the group's address.
+         */
+        fun load(env: Env, groupId: String): CloudState {
+            val file = file(env, groupId)
+            if (!file.exists()) return CloudState()
+            return SharedGroups.readTwice { CloudBundle.codec.decodeFromString(CloudState.serializer(), file.readText()) }.getOrElse {
+                val kept = SharedGroups.setAside(file)
+                SharedGroups.unreadable[groupId] = kept ?: file
+                env.log("shared", "${SharedGroups.group(env, groupId)?.name ?: groupId}: what was known of the group's files could not be read" + (kept?.let { k -> "; kept aside as ${k.name}" } ?: "") + ", found again at the next sync")
+                CloudState()
+            }
+        }
+
+        /** The services whose file is not read, as the group's page says it ([CloudState.toSay]). */
+        fun troubled(env: Env, groupId: String): String = load(env, groupId).toSay().map(CloudLinks::service).distinct().joinToString(", ")
 
         internal fun save(env: Env, groupId: String, s: CloudState) = AtomicFiles.write(file(env, groupId), CloudBundle.codec.encodeToString(CloudState.serializer(), s))
 
@@ -331,14 +405,14 @@ object CloudWays {
         if (!CloudLinks.valid(at)) no("shared_cloud_err_link")
         if (transport == Invite.DAV) {
             if (CloudLinks.url(at)?.let(CloudLinks::shareToken) == null) no("shared_dav_err")
-            DavFolder.trouble(at, password)?.let { e ->
+            DavFolder.trouble(at, password, env.homeAddresses)?.let { e ->
                 env.log("shared", "a folder on ${CloudLinks.service(at)} not taken: ${e.message?.take(160)}")
                 if (e is DavFolder.Closed) no("shared_dav_err") else no("shared_error_dav", CloudLinks.service(at))
             }
             return at
         }
         prepare(env, ref)
-        when (CloudFiles.check(ref, at).also { env.log("shared", "the link of the user's file on ${CloudLinks.service(at)}: $it") }) {
+        when (CloudFiles.check(ref, at, env.homeAddresses).also { env.log("shared", "the link of the user's file on ${CloudLinks.service(at)}: $it") }) {
             CloudFiles.Link.OK -> return at
             CloudFiles.Link.INVALID -> no("shared_cloud_err_link")
             CloudFiles.Link.NOT_OPEN -> no("shared_cloud_err_closed", CloudLinks.service(at))

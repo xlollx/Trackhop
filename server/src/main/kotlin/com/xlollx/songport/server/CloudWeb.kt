@@ -3,7 +3,6 @@ package com.xlollx.songport.server
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.shared.CloudFileTransport
 import com.xlollx.songport.shared.CloudLinks
-import com.xlollx.songport.shared.CloudState
 import com.xlollx.songport.shared.CloudWays
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.SharedGroup
@@ -36,8 +35,7 @@ internal object CloudServer {
     /** Where a new group meets: the link given, tried first. [file]: checked by [make]; blank for a folder by its link. */
     fun ready(web: Web, transport: String, file: String, link: String, password: String = ""): String {
         if (link.isBlank()) throw IllegalArgumentException(if (transport == Invite.DAV) tx("shared_missing", tx("shared_dav_link")) else tx("web_cloud_made", file))
-        web.internalAddressProblem(link)?.let { throw IllegalArgumentException(it) }
-        return try { CloudWays.ready(web.env, transport, file, link, password) } catch (e: com.xlollx.songport.model.ProviderException) { throw IllegalArgumentException(e.message, e) }
+        return try { CloudWays.ready(web.env, transport, file, SharedServer.checked(web, link), password) } catch (e: com.xlollx.songport.model.ProviderException) { throw IllegalArgumentException(e.message, e) }
     }
 
     /** This member's own link in [g], for the group's creator; null when they have no file. */
@@ -45,8 +43,7 @@ internal object CloudServer {
         if (g.cloudFile.isBlank()) null else CloudFileTransport.load(env, g.id).own.ifBlank { g.folder.takeIf { g.createdHere }.orEmpty() }.ifBlank { null }
 
     /** The services whose file could not be read the last time. */
-    fun trouble(env: ServerEnv, g: SharedGroup): String =
-        CloudFileTransport.load(env, g.id).trouble.filterValues { it != CloudState.OLD }.keys.map(CloudLinks::service).distinct().joinToString(", ")
+    fun trouble(env: ServerEnv, g: SharedGroup): String = CloudFileTransport.troubled(env, g.id)
 }
 
 /** "A file in your cloud", on a form of its own or a new group's: where it is, the button that makes it, and its link. [act]: what the button sends. */

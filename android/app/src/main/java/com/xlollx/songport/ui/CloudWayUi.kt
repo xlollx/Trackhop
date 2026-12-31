@@ -43,7 +43,6 @@ import com.xlollx.songport.R
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.shared.CloudLinks
-import com.xlollx.songport.shared.CloudState
 import com.xlollx.songport.shared.CloudFileTransport
 import com.xlollx.songport.shared.CloudWays
 import com.xlollx.songport.shared.Invite
@@ -223,7 +222,6 @@ internal fun CloudFriendDialog(group: SharedGroup, onDismiss: () -> Unit, onDone
 }
 
 /** The services whose file could not be read the last time, for the group's page. */
-internal fun cloudTrouble(ctx: Context, group: SharedGroup): String =
-    CloudFileTransport.load(ctx.env, group.id).trouble.filterValues { it != CloudState.OLD }.keys.map(CloudLinks::service).distinct().joinToString(", ")
+internal fun cloudTrouble(ctx: Context, group: SharedGroup): String = CloudFileTransport.troubled(ctx.env, group.id)
 
 private const val FILE_NAME = "Trackhop.trackhop"

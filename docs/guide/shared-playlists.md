@@ -47,7 +47,9 @@ made.
    to sign in, or the link leads to another file, you are told before the group is made.
 
 What is in the file is encrypted with the group's key, which only the invite holds: the cloud, and whoever finds
-the link, see scrambled text. The cloud does see that the file is read, and from which internet addresses. One file is
+the link, see scrambled text. The cloud does see that the file is read, and from which internet addresses; and in the
+file, how many groups it serves, the random code of each, how large each part is and when it changes. Whoever has left
+the group still holds its key, and can go on reading until you make a new group. One file is
 enough for all your groups. Don't edit, move or delete it: its link would stop working, and you would have to make
 another on the group's page (*Your file*). On an iPhone Trackhop can read such a file, not make one: to start a
 group there, take *Automatic* or a Nextcloud folder.

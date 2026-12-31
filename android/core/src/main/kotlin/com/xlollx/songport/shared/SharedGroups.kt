@@ -307,8 +307,25 @@ object SharedGroups {
     fun withPlaylist(env: Env, job: SyncJob): SyncJob {
         if (!job.twin || job.source.playlistId != null || job.target.provider != SharedProvider.ID) return job
         val made = job.linkedJobId?.let { env.store.job(it) }?.target?.takeIf { it.provider == job.source.provider && it.playlistId != null } ?: return job
-        env.store.changeJob(job.id) { if (it.source.playlistId == null && it.source.provider == made.provider) it.copy(source = made) else it }
+        // It ran before, in vain: what the member did meanwhile takes songs away only once they say so ([removalsWait]).
+        env.store.changeJob(job.id) { if (it.source.playlistId == null && it.source.provider == made.provider) it.copy(source = made, unconfirmedExact = it.lastReportId != null) else it }
         return env.store.job(job.id) ?: job
+    }
+
+    /**
+     * Whether what [job], one half of a shared playlist, would remove waits for the user: the two halves began to work
+     * together late ([withPlaylist]), and what the member did until then would all be carried out at once. From the member's
+     * playlist to the group that is a curator's matter: a follower's removals are put back, never sent.
+     */
+    fun removalsWait(env: Env, job: SyncJob): Boolean {
+        val now = env.store.job(job.id) ?: job
+        val group = groupOf(env, now)?.takeIf { now.unconfirmedExact && it.transport != Invite.LOCAL } ?: return false
+        return now.target.provider != SharedProvider.ID || role(group, load(env, group.id)) == Role.CURATOR
+    }
+
+    /** A run of [job] that read all of both sides found nothing to ask about: its later removals wait no more. */
+    fun removalsSettled(env: Env, job: SyncJob) {
+        if (env.store.job(job.id)?.unconfirmedExact == true && groupOf(env, job)?.let { it.transport != Invite.LOCAL } == true) env.store.changeJob(job.id) { it.copy(unconfirmedExact = false) }
     }
 
     // ---------------------------------------------------------------- local state
@@ -331,22 +348,31 @@ object SharedGroups {
     /** An action of this member dated this little ahead of the clock is one of the block written just before ([change]). */
     private const val BLOCKS_APART_MS = 10_000L
 
+    /** A passing error (the disk, the memory) must not cost a saved state: read twice before it is given up. */
+    internal fun <T> readTwice(read: () -> T): Result<T> {
+        // A run being stopped may interrupt the wait: that is no reason to give the file up either.
+        fun wait() = try { Thread.sleep(READ_AGAIN_MS) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }
+        return runCatching(read).recoverCatching { wait(); read() }
+    }
+
+    /** [file], not readable, taken aside under another name before a save writes over it; the last few are kept. */
+    internal fun setAside(file: File): File? {
+        val keep = File(file.parentFile, "${file.name}.damaged-${System.currentTimeMillis()}")
+        val kept = runCatching { com.xlollx.songport.data.AtomicFiles.copy(file, keep); file.delete(); keep }.getOrNull()
+        runCatching {
+            file.parentFile?.listFiles { f -> f.name.startsWith("${file.name}.damaged-") }?.sortedByDescending { it.name }?.drop(MAX_DAMAGED)?.forEach { it.delete() }
+        }
+        return kept
+    }
+
     fun load(env: Env, id: String): GroupState = synchronized(lockOf(id)) {
         val file = stateFile(env, id)
         if (!file.exists()) return@synchronized startedAnew(env, id) ?: GroupState()
-        fun read() = runCatching { codec.decodeFromString(GroupState.serializer(), readState(file)) }
-        // Read twice before it is given up: a passing error (the disk, the memory) must not cost the list.
-        // A run being stopped may interrupt the wait: that is no reason to give the file up either.
-        fun wait() = try { Thread.sleep(READ_AGAIN_MS) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }
-        read().recoverCatching { wait(); read().getOrThrow() }.getOrElse {
+        readTwice { codec.decodeFromString(GroupState.serializer(), readState(file)) }.getOrElse {
             // Not readable: taken aside under another name before a save writes over it, and said. The
             // state starts empty and the next refresh builds it again from the members' files; until
             // then this member signs nothing, since the number of their last action went with the state.
-            val keep = File(file.parentFile, "${file.name}.damaged-${System.currentTimeMillis()}")
-            val kept = runCatching { com.xlollx.songport.data.AtomicFiles.copy(file, keep); file.delete(); keep }.getOrNull()
-            runCatching {
-                file.parentFile?.listFiles { f -> f.name.startsWith("${file.name}.damaged-") }?.sortedByDescending { it.name }?.drop(MAX_DAMAGED)?.forEach { it.delete() }
-            }
+            val kept = setAside(file)
             unreadable[id] = kept ?: file
             toRebuild += id
             val name = group(env, id)?.name ?: id
@@ -573,7 +599,7 @@ object SharedGroups {
         fun store(g: SharedGroup) = env.store.update { d ->
             d.copy(groups = d.groups.map { if (it.id == g.id) g else it }, collections = d.collections.map { if (it.list.id == g.id) it.copy(list = g) else it })
         }
-        CloudFileTransport.save(env, group.id, before.copy(own = link, wrote = ""))
+        CloudFileTransport.save(env, group.id, before.copy(own = link, wrote = "", begun = 0))
         store(mine)
         try {
             refresh(env, mine)
@@ -582,6 +608,8 @@ object SharedGroups {
             store(group)
             throw e
         }
+        // Who holds the old link finds the new file from there.
+        runCatching { CloudFiles.forward(group.cloudFile, ref, group.id) }.onFailure { env.log("shared", "${group.name}: the new file not said in the old one: ${it.message?.take(120)}") }
         mine
     }
 
@@ -785,7 +813,10 @@ object SharedGroups {
                     env.log("shared", "${group.name}: following as an exact copy, ${tracks.size} ${if (op == SharedEvent.ADD) "additions are taken out again" else "removals are put back"}")
                     // A track the last run brought in and the member took out at once would read, to
                     // the group's sync, as one their service hides from its listing: forgotten there, so it comes back.
-                    if (op == SharedEvent.REMOVE) {
+                    if (op == SharedEvent.ADD) {
+                        // Added while the two syncs did not work together: not before the member agrees.
+                        if (env.store.job(group.twinId)?.unconfirmedExact == true) env.store.changeJob(group.jobId) { it.copy(unconfirmedExact = true) }
+                    } else {
                         val job = env.store.job(group.jobId)
                         val last = env.store.lastWrites(group.jobId)
                         if (job != null && last != null) {

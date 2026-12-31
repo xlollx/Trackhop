@@ -41,6 +41,8 @@ class ServerEnv(
     /** True when this person may use [permission] ([Permissions]). */
     fun may(permission: String) = permissions == null || permission in permissions
 
+    override val homeAddresses: Boolean get() = may(Permissions.ADMIN)
+
     /** Who this is among the people of a shared server: each has their own data folder. */
     val owner: String get() = dataDir.absolutePath
     /** Whose background runs ([Tasks]) this person sees: their own, or everyone's (null) for an admin. */

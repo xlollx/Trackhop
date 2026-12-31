@@ -210,6 +210,135 @@ class CloudFileTest {
         assertTrue(ben.cloud.trouble.isEmpty())
     }
 
+    @Test fun anOlderCopyIsSaidAfterADay() {
+        val invite = create(ana)
+        ana.add(1)
+        val old = ana.file.readBytes()
+        ana.add(2)
+        ben.join(invite)
+        instead["/f/ana"] = { MockResponse().setBody(Buffer().write(old)) }
+        ben.refresh()
+        assertEquals("", CloudFileTransport.troubled(ben.env, ben.groupId))
+        now += 25 * 60 * 60 * 1000L
+        ben.refresh()
+        assertEquals(CloudLinks.service(ana.link), CloudFileTransport.troubled(ben.env, ben.groupId))
+        instead.clear()
+        ben.refresh()
+        assertEquals("", CloudFileTransport.troubled(ben.env, ben.groupId))
+    }
+
+    /** Ben, who follows, with a file of his own that Ana was given the link of; a curator when [curator]. */
+    private fun withFile(m: Member, invite: Invite, curator: Boolean) {
+        m.join(invite)
+        CloudFiles.prepare(m.file.path)
+        SharedGroups.setCloudFile(m.env, m.group, m.file.path, m.link)
+        assertTrue(SharedGroups.addCloudLink(ana.env, ana.group, m.link))
+        if (curator) { SharedGroups.setCurator(ana.env, ana.group, m.group.me, true); m.refresh() }
+    }
+
+    private fun stateFile(m: Member) = File(File(File(m.env.dataDir, "shared"), "cloud"), "${m.groupId}.json")
+
+    @Test fun aStateThatCannotBeReadIsKeptAsideAndFoundAgain() {
+        val invite = create(ana)
+        ana.add(1)
+        withFile(ben, invite, curator = true)
+        ana.refresh()
+        for (m in listOf(ana, ben)) {
+            stateFile(m).writeText("""{"links":{"""")
+            assertEquals("", m.cloud.own)
+            val aside = stateFile(m).parentFile.listFiles { f -> ".damaged-" in f.name }!!
+            assertEquals("""{"links":{"""", aside.single().readText())
+            assertNotNull(SharedGroups.unreadable[m.groupId])
+            assertTrue(m.env.logs.any { "could not be read" in it })
+            SharedGroups.unreadable.remove(m.groupId)
+        }
+        // Ben's own link is his, never the address the group came with; and each still leads to the other.
+        ben.add(2)
+        assertEquals(ben.link, ben.cloud.own)
+        assertEquals(ben.link, ben.cloud.links[ben.group.me]!!.url)
+        ana.refresh()
+        assertEquals(ana.link, ana.cloud.own)
+        assertEquals(setOf("1", "2"), ana.songs)
+        cleo.join(invite)
+        assertEquals(setOf("1", "2"), cleo.songs)
+        // Nothing left that says it: not guessed, and the user makes the file again.
+        stateFile(ben).writeText("no"); ben.cloud
+        ben.file.delete(); ana.file.delete()
+        instead["/f/ana"] = { MockResponse().setResponseCode(503) }
+        try { ben.add(3); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.startsWith("shared_error_cloud_")) }
+        assertFalse("not Ana's address as Ben's", ben.cloud.own == ana.link)
+    }
+
+    @Test fun whoHoldsTheOldLinkFindsTheNewFile() {
+        val invite = create(ana)
+        ana.add(1)
+        ben.join(invite)
+        val other = Member("Elsewhere")
+        CloudFiles.prepare(other.file.path)
+        SharedGroups.setCloudFile(ana.env, ana.group, other.file.path, other.link)
+        ana.add(2)
+        ben.refresh()
+        assertEquals(setOf("1", "2"), ben.songs)
+        cleo.join(invite)
+        assertEquals("the old invite too", setOf("1", "2"), cleo.songs)
+        // The old file is not one that has stopped: nothing to say of it, also once it is gone.
+        now += 48 * 60 * 60 * 1000L
+        ben.refresh(); now += 48 * 60 * 60 * 1000L; ben.refresh()
+        assertEquals("", CloudFileTransport.troubled(ben.env, ben.groupId))
+        ana.file.delete()
+        ana.add(3)
+        assertFalse("not made again", ana.file.exists())
+        ben.refresh()
+        assertEquals(setOf("1", "2", "3"), ben.songs)
+        assertEquals("", CloudFileTransport.troubled(ben.env, ben.groupId))
+    }
+
+    @Test fun membersWhoAreNoCuratorsTakeLittleRoom() {
+        val invite = create(ana)
+        ana.add(1)
+        withFile(ben, invite, curator = true)
+        withFile(cleo, invite, curator = true)
+        ana.refresh()
+        // Cleo is no curator any more, and her file names many others, all of them later than anybody's.
+        SharedGroups.setCurator(ana.env, ana.group, cleo.group.me, false)
+        val many = (1..30).associate { n -> Identity.create().let { it.id to CloudLink(it.id, server.url("/f/none$n").toString(), now + 1_000_000 + n).signed(ana.groupId, it) } }
+        CloudFileTransport.save(cleo.env, cleo.groupId, cleo.cloud.copy(links = many + cleo.cloud.links, wrote = ""))
+        val key = SharedGroups.identity(cleo.env, cleo.group)
+        CloudFileTransport(cleo.env, cleo.group, cleo.group.folder, SharedTransports.groupKey(cleo.env, cleo.group)!!, key, cleo.file.path)
+            .publish(key.id, MemberFile(card = MemberCard(cleo.groupId, key.id, "Cleo", "", now).signed(key), roster = cleo.state.roster, events = cleo.state.events), 0)
+        val dan = Member("Dan").apply { join(invite) }
+        asked.clear()
+        dan.refresh(); ana.refresh()
+        assertTrue(asked.joinToString { it.path!! }, asked.none { "/f/none" in it.path!! })
+        for (m in listOf(ana, dan)) assertTrue(m.cloud.links.keys.containsAll(listOf(ben.group.me)) && m.cloud.links.keys.none { it in many })
+        ben.add(2)
+        dan.refresh()
+        assertEquals(setOf("1", "2"), dan.songs)
+        // Named by a curator's file, a few at most.
+        CloudFileTransport.save(ana.env, ana.groupId, ana.cloud.copy(links = ana.cloud.links + many, wrote = ""))
+        asked.clear()
+        ana.refresh(); dan.refresh()
+        assertTrue(asked.count { "/f/none" in it.path!! } <= 2 * CloudFileTransport.MAX_OTHERS)
+        assertTrue(ben.group.me in dan.cloud.links && ben.group.me in ana.cloud.links)
+    }
+
+    @Test fun aFileBegunAgainOnAServerHasItsLinkTried() {
+        ana.env.onServer = true
+        val invite = create(ana)
+        ana.add(1)
+        ben.join(invite)
+        ana.file.delete()
+        instead["/f/ana"] = { MockResponse().setResponseCode(404) }
+        try { ana.add(2); fail() } catch (e: ProviderException) { assertEquals("shared_error_cloud_own(Road trip)", e.message) }
+        try { ana.refresh(); fail() } catch (e: ProviderException) { assertEquals("shared_error_cloud_own(Road trip)", e.message) }
+        // The cloud's program caught up, or the file kept its link after all.
+        instead.clear()
+        ana.refresh()
+        assertEquals(0L, ana.cloud.begun)
+        ben.refresh()
+        assertEquals(setOf("1", "2"), ben.songs)
+    }
+
     @Test fun aDeviceRestoredFromAnOldBackupIsStillHeard() {
         val invite = create(ana)
         val then = ana.cloud
