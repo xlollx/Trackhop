@@ -119,6 +119,8 @@ data class Settings(
     val unplayableCheck: Boolean = false,
     /** Once a day, say what came and went in the playlists kept an eye on (sync/PlaylistNotices). */
     val watchNotices: Boolean = true,
+    /** Look, now and then, whether a song that did not play and that the person kept or took out plays again, and ask (sync/PlaysAgain). */
+    val playsAgain: Boolean = true,
     /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
     val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
     /** The folders of playlists kept in sync (sync/FolderSyncs): a playlist added to one gets its sync too. */
@@ -259,6 +261,10 @@ data class Settings(
     val synologyWriteAck: Boolean = false,
     /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
     val playHistory: Boolean = true,
+    /** The sets of options kept under a name, to give to any sync (sync/SyncProfiles). */
+    val syncProfiles: List<com.xlollx.songport.sync.SyncProfile> = emptyList(),
+    /** The Plex accounts (connector ids) whose own star ratings a sync that copies stars may change; the others keep theirs (RatingWriter.replaces). */
+    val starsReplace: Set<String> = emptySet(),
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

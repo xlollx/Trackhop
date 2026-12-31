@@ -31,6 +31,7 @@ import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.RatingWriter
 import com.xlollx.songport.providers.label
 import com.xlollx.songport.sync.LibraryStars
 import com.xlollx.songport.sync.Scheduler
@@ -51,6 +52,7 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
     // Kept across a rotation, like every dialog: the server picked and the switch.
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     var computed by rememberSaveable { mutableStateOf(false) }
+    var replace by rememberSaveable(picked) { mutableStateOf<Boolean?>(null) }
     val list = targets
     val chosen = list?.firstOrNull { it.id == picked } ?: list?.singleOrNull()
     // Asked again for the same server: its sync keeps the album-derived choice it had.
@@ -80,6 +82,7 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
                             }
                         }
                         SwitchRow(stringResource(R.string.editor_copy_computed_ratings), stringResource(R.string.editor_copy_computed_ratings_desc), computed) { computed = it }
+                        chosen?.let { p -> StarsKept(Store.get(ctx).data, p, setOf(LibraryStars.jobId(p.id)), replace ?: RatingWriter.replaces(Store.get(ctx).data, p)) { replace = it } }
                     }
                 }
             }
@@ -94,6 +97,7 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
                     sourceName = ctx.getString(R.string.library_stars_source),
                     targetName = ctx.getString(R.string.library_stars_target),
                 )
+                replace?.let { yes -> store.update { d -> RatingWriter.replaces(d, target, yes) } }
                 store.upsertJob(job)
                 Scheduler.runNow(ctx, job.id)
                 onStarted()

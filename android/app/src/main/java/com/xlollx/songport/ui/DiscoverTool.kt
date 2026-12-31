@@ -341,8 +341,8 @@ internal fun ToolSegmented(options: List<String>, selected: Int, modifier: Modif
                     .padding(4.dp).clip(CircleShape).background(if (on) fill else Color.Transparent).padding(horizontal = 10.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    label, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, textAlign = TextAlign.Center,
+                WholeWords(
+                    label, style = MaterialTheme.typography.labelLarge.copy(textAlign = TextAlign.Center), fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
                     color = if (on) onFill else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
@@ -566,8 +566,8 @@ internal fun ToolStat(value: String, label: String, modifier: Modifier = Modifie
     Surface(modifier.semantics(mergeDescendants = true) {}, shape = RoundedCornerShape(18.dp), color = color) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             top?.invoke()
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = valueColor, maxLines = 1)
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            WholeWords(value, style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center), fontWeight = FontWeight.Bold, color = valueColor)
+            WholeWords(label, style = MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }

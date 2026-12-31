@@ -50,10 +50,11 @@ object BulkEdit {
      * What the Schedule sheet changes; a null field was not touched. [scheduleId] links the syncs to
      * that saved schedule; [every] (one of [FREQUENCIES]) or [at] set by hand give each sync a timing
      * of its own, started from the schedule picked when there is one. [wifiOnly] is each sync's own.
+     * [whole] is a timing given entire, days included (a profile's): nothing of the sync's own is kept.
      */
-    data class ScheduleChange(val scheduleId: String? = null, val every: Int? = null, val at: String? = null, val wifiOnly: Boolean? = null) {
-        val isEmpty: Boolean get() = scheduleId == null && every == null && at == null && wifiOnly == null
-        val byHand: Boolean get() = every != null || at != null
+    data class ScheduleChange(val scheduleId: String? = null, val every: Int? = null, val at: String? = null, val wifiOnly: Boolean? = null, val whole: Schedules.Spec? = null) {
+        val isEmpty: Boolean get() = scheduleId == null && every == null && at == null && wifiOnly == null && whole == null
+        val byHand: Boolean get() = every != null || at != null || whole != null
     }
 
     /** A sync that runs by a schedule: a radio sync runs by its window instead. */
@@ -80,7 +81,7 @@ object BulkEdit {
                         change.every >= 10080 -> base.days.takeIf { it.size == 1 } ?: listOf(weekday.coerceIn(1, 7))
                         else -> emptyList()
                     }
-                    val t = Schedules.spec(every, change.at ?: base.at, days)
+                    val t = change.whole ?: Schedules.spec(every, change.at ?: base.at, days)
                     if (t != Schedules.specOf(j)) n = Timing.apply(n, t.everyMinutes, t.at, t.days).copy(scheduleId = null)
                 }
             }
@@ -171,11 +172,14 @@ object BulkEdit {
     data class MatchingChange(
         val strictness: Int? = null, val explicit: Int? = null, val sameAlbum: Boolean? = null,
         val studioOnly: Boolean? = null, val artistsMayDiffer: Boolean? = null,
+        /** With [explicit]: only that version, or no longer only it. */
+        val explicitOnly: Boolean? = null,
     ) {
-        val isEmpty: Boolean get() = strictness == null && explicit == null && sameAlbum == null && studioOnly == null && artistsMayDiffer == null
+        val isEmpty: Boolean get() = strictness == null && explicit == null && sameAlbum == null && studioOnly == null && artistsMayDiffer == null && explicitOnly == null
         fun applyTo(p: com.xlollx.songport.model.MatchPolicy) = p.copy(
             strictness = strictness ?: p.strictness, explicit = explicit ?: p.explicit, sameAlbum = sameAlbum ?: p.sameAlbum,
             studioOnly = studioOnly ?: p.studioOnly, artistsMayDiffer = artistsMayDiffer ?: p.artistsMayDiffer,
+            explicitOnly = explicitOnly ?: p.explicitOnly,
         )
     }
 

@@ -246,6 +246,11 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val signature = b.flag("descriptionSignature")
             val askParts = b.flag("askParts")
             val counts = b.flag("playHistory")
+            // The Plex accounts whose own star ratings a sync may change (StarsWeb.kt).
+            if (b.containsKey("replaceStars")) {
+                val ids = (b["replaceStars"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("replaceStars").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                try { env.store.update { replaceStars(it, ids) } } catch (e: IllegalArgumentException) { return true.also { error(400, e.message.orEmpty()) } }
+            }
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
@@ -576,6 +581,7 @@ private fun Web.settingsJson() = buildJsonObject {
     put("isrcLookup", s.isrcLookup)
     put("askParts", s.askParts)
     put("playHistory", s.playHistory)
+    put("replaceStars", buildJsonArray { s.starsReplace.sorted().forEach { add(it) } })
     put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
     LidarrSettings.putInto(env, this)

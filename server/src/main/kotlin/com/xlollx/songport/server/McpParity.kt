@@ -17,7 +17,7 @@ internal object McpParity {
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
     private val VERSION = Mcp.Param("version", "string", "The version's id, as list_playlist_versions shows it.")
 
-    val tools: List<Mcp.Tool> get() = BASE + diyTools
+    val tools: List<Mcp.Tool> get() = BASE + McpProfiles.tools + diyTools
 
     private val BASE: List<Mcp.Tool> = listOf(
         Mcp.Tool("list_to_fix", "List the songs to fix", "Every song the last run of every sync that is on could not find or matched loosely, once per pair of services, each with its key and the suggestion when there is one. Nothing is changed.",
@@ -52,11 +52,11 @@ internal object McpParity {
         },
         Mcp.Tool("vanished_songs", "List vanished songs", "The songs that left the user's playlists, from the backups' dated copies and what mirror syncs removed.",
             emptyList(), readOnly = true) { Mcp.Call("vanished") },
-        Mcp.Tool("list_playlist_news", "List the news about the playlists", "What changed in the user's playlists without them: songs that came or went in the ones they keep an eye on, songs a service put another version in the place of (was: the user's, now: the one there today; why \"unsure\": perhaps the user changed it), songs that no longer play. Each notice has its id, each song its id.",
+        Mcp.Tool("list_playlist_news", "List the news about the playlists", "What changed in the user's playlists without them: songs that came or went in the ones they keep an eye on, songs a service put another version in the place of (was: the user's, now: the one there today; why \"unsure\": perhaps the user changed it), songs that no longer play, and songs the user kept or removed as they did not play and that play again (again). Each notice has its id, each song its id.",
             emptyList(), readOnly = true) { Mcp.Call("news") },
-        Mcp.Tool("answer_playlist_news", "Answer about a song swapped or gone", "Ask the user first. mine: the version the user had goes back in the place of the one the service put there, if the service still has it. fine: the song stays as it is today and is not brought up again; it changes nothing in the playlist.",
-            listOf(Mcp.Param("answer", "string", "mine or fine."), Mcp.Param("notice", "string", "The notice's id, as list_playlist_news shows it."), Mcp.Param("song", "string", "The id of the song that was: swapped[].was.id, or went[].id.")), readOnly = false) { a ->
-            Mcp.Call("news", listOf(a.need("answer").also { if (it != "mine" && it != "fine") throw Cli.Failure(2, "\"answer\" is mine or fine") }, a.need("notice"), a.need("song")))
+        Mcp.Tool("answer_playlist_news", "Answer about a song swapped, gone or playing again", "Ask the user first. mine: the version the user had goes back in the place of the one the service put there, if the service still has it. fine: the song stays as it is today and is not brought up again; it changes nothing in the playlist. For a song that plays again (kind again): yes puts one the user removed back in its place, or the version that plays in the place of one they kept; no changes nothing and it is never asked again.",
+            listOf(Mcp.Param("answer", "string", "mine or fine; yes or no for a song that plays again."), Mcp.Param("notice", "string", "The notice's id, as list_playlist_news shows it."), Mcp.Param("song", "string", "The id of the song that was: swapped[].was.id, went[].id or again[].was.id.")), readOnly = false) { a ->
+            Mcp.Call("news", listOf(a.need("answer").also { if (it !in setOf("mine", "fine", "yes", "no")) throw Cli.Failure(2, "\"answer\" is mine, fine, yes or no") }, a.need("notice"), a.need("song")))
         },
         Mcp.Tool("list_playlist_versions", "List a playlist's versions", "How playlists were at earlier dates (the playlist time machine): without arguments, the playlists that have versions; with service and playlist, that one's versions with their ids, newest first.",
             listOf(SERVICE.copy(required = false), PLAYLIST.copy(required = false)), readOnly = true) { a -> if (a.opt("playlist") == null) Mcp.Call("timemachine") else Mcp.Call("timemachine", listOf("show", a.need("service"), a.need("playlist"))) },
@@ -106,7 +106,7 @@ internal object McpParity {
             Mcp.Call("chats", listOf("set", a.need("chat")), values = listOf("listen", "commands").mapNotNull { k -> a.opt(k)?.let { k to it } }.toMap(),
                 flags = setOfNotNull("no-diary".takeIf { diary != null && diary.isEmpty() }), multi = if (diary.isNullOrEmpty()) emptyMap() else mapOf("diary" to diary))
         },
-        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
+        Mcp.Tool("list_playlist_recipes", "List the ready-made playlists by rules", "Playlists that make themselves, for the services connected now: Discover Weekly without what the user has, several playlists in one, the likes of the last months, all the likes of every service by date (all_likes), a playlist without some artists or without explicit songs. Each with its id and what playlists it asks for; one that cannot be used says why.",
             emptyList(), readOnly = true) { Mcp.Call("rules", listOf("recipes")) },
         Mcp.Tool("make_playlist_from_recipe", "Make a ready-made playlist by rules", "Fills in one of list_playlist_recipes with the user's playlists and saves the rules. It writes nothing on a service: preview_playlist_rules shows what it gives, create_sync with the source service \"rules\" keeps a playlist filled with it.",
             listOf(
