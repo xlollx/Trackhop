@@ -166,6 +166,26 @@ class FlavorFlowTest : FlowTest() {
         assertEquals(full, com.xlollx.songport.providers.BridgePlugin.builtIn)
     }
 
+    /** The public links of LINE MUSIC, AWA and Migu Music are read by the other builds only, and there as a source only. */
+    @Test
+    fun theLinkSourcesAreOnlyInTheFullBuild() {
+        installConnectors()
+        val links = listOf(
+            "https://music.line.me/webapp/playlist/upi0000000000",
+            "https://s.awa.fm/playlist/aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "https://music.migu.cn/v3/music/playlist/100000001",
+        ).map { com.xlollx.songport.sync.PlaylistLinks.parse(it)!! }
+        for (link in links) {
+            val reader = com.xlollx.songport.providers.linkProvider(app, link.providerId)
+            assertEquals(link.providerId, full, reader != null)
+            if (reader != null) {
+                assertTrue(reader.canRead(app.env, link.playlistId))
+                assertFalse(reader.canWrite)
+                assertFalse(reader.requiresAuth)
+            }
+        }
+    }
+
     @Test
     fun aboutSaysTheAppIsFree() {
         installConnectors()
