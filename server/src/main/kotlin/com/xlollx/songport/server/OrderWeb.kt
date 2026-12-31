@@ -49,11 +49,12 @@ internal fun Web.orderPage(r: Web.Req, service: MusicProvider, playlist: Playlis
     val params = if (r.method == "POST") r.form else r.query
     val by = OrderServer.by(params["by"])
     val backwards = params["back"] in setOf("1", "on")
-    val seed = params["seed"]?.toLongOrNull() ?: OrderServer.newSeed()
+    val look = runCatching { OrderServer.look(env, service, playlist) }
+    // One that stopped goes on with its own number.
+    val seed = params["seed"]?.toLongOrNull() ?: look.getOrNull()?.seed ?: OrderServer.newSeed()
     fun link(b: PlaylistOrder.By?, round: Boolean = backwards, s: Long? = null) =
         here + if (b == null) "" else "?by=${b.name.lowercase()}" + (if (round && b != PlaylistOrder.By.SHUFFLE) "&back=1" else "") + (if (b == PlaylistOrder.By.SHUFFLE && s != null) "&seed=$s" else "")
     fun err(why: String?): Unit = link(by, s = seed).let { redirect(r.ex, it + (if ('?' in it) "&" else "?") + "err=${q(why ?: tx("web_error"))}") }
-    val look = runCatching { OrderServer.look(env, service, playlist) }
     if (r.method == "POST") {
         val l = look.getOrElse { return err(it.message) }
         val undo = r.form["action"] == "undo"
@@ -62,7 +63,7 @@ internal fun Web.orderPage(r: Web.Req, service: MusicProvider, playlist: Playlis
         if (undo && l.undo == null) return err(env.text("order_undo_none"))
         // The page showed what would come out of the songs as they were: with others it is shown again.
         if (plan != null && r.form["seen"] != plan.shown) return err(env.text("order_changed"))
-        val task = OrderServer.start(env, l, here, plan, pause = r.form["pause"] == "on") ?: return err(env.text("order_running"))
+        val task = OrderServer.start(env, l, if (undo) here else link(by, s = seed), plan, pause = r.form["pause"] == "on") ?: return err(env.text("order_running"))
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val name = service.label(env)
@@ -132,8 +133,8 @@ internal fun Web.apiOrder(method: String, rest: List<String>, query: Map<String,
     val look = runCatching { OrderServer.look(env, p, playlist) }.getOrElse { return true.also { _ -> error(502, "${p.label(env)}: ${it.message ?: it.javaClass.simpleName}") } }
     val b = if (method == "POST") body() ?: JsonObject(emptyMap()) else JsonObject(emptyMap())
     fun flag(k: String) = (b[k] as? JsonPrimitive)?.booleanOrNull == true
-    val back = "/playlists/${q(p.id)}/${q(playlist.id)}/order"
     fun begin(plan: PlaylistOrder.Plan?) {
+        val back = "/playlists/${q(p.id)}/${q(playlist.id)}/order" + if (plan == null) "" else "?by=${plan.by.name.lowercase()}" + (if (plan.backwards) "&back=1" else "") + (if (plan.by == PlaylistOrder.By.SHUFFLE) "&seed=${plan.seed}" else "")
         val task = OrderServer.start(env, look, back, plan, flag("pause")) ?: return error(409, "A playlist is being put in order already.")
         json(202, buildJsonObject { put("task", task.id); if (plan != null) { put("moves", plan.moves); if (plan.by == PlaylistOrder.By.SHUFFLE) put("seed", plan.seed) } })
     }
@@ -146,7 +147,7 @@ internal fun Web.apiOrder(method: String, rest: List<String>, query: Map<String,
     val asked = if (method == "POST") b.text("by") else query["by"]
     val by = OrderServer.by(asked)
     if (by == null && (method == "POST" || asked != null)) return true.also { error(400, "\"by\" is one of ${PlaylistOrder.By.entries.joinToString(", ") { it.name.lowercase() }}.") }
-    val seed = (if (method == "POST") (b["seed"] as? JsonPrimitive)?.longOrNull else query["seed"]?.toLongOrNull()) ?: OrderServer.newSeed()
+    val seed = (if (method == "POST") (b["seed"] as? JsonPrimitive)?.longOrNull else query["seed"]?.toLongOrNull()) ?: look.seed ?: OrderServer.newSeed()
     val plan = by?.let { look.plan(env, it, if (method == "POST") flag("backwards") else query["backwards"] == "true", seed) }
     if (method == "POST") {
         plan!!.problem?.let { return true.also { _ -> error(409, it) } }

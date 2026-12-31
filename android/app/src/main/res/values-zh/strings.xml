@@ -6066,4 +6066,5 @@
     <string name="time_machine_from_order">整理顺序前的副本</string>
     <string name="order_running">正在整理歌曲顺序…</string>
     <string name="whats_new_26_more_order">可以直接在播放列表所在的服务上排序，也可以恢复原来的顺序。</string>
+    <string name="order_late">%1$s：%2$s 已接受新顺序，但仍显示原来的顺序。可能只是延迟，请过几分钟再看。没有歌曲丢失，仍然可以撤销。</string>
 </resources>

@@ -33,6 +33,16 @@ class PlaylistOrderTest {
         var alone = false
         var quota = false
         var can = true
+        /** How many readings after a write still show the list of before it. */
+        var late = 0
+        private var stale: List<Track>? = null
+        /** What somebody else does right before a reading. */
+        var beforeRead: () -> Unit = {}
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+            beforeRead()
+            stale?.let { if (late-- > 0) return it else stale = null }
+            return super.tracks(ctx, playlistId)
+        }
         /** What somebody else does while the songs are moved. */
         var meanwhile: () -> Unit = {}
         override val canReorder get() = can
@@ -44,6 +54,7 @@ class PlaylistOrderTest {
         override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
             if (!MusicProvider.addsInOrder()) throw Reorder.Skipped("outside OrderedAdds")
             calls++
+            if (late > 0) stale = lists[playlistId]!!.toList()
             if (whole) { lists[playlistId] = ordered.toMutableList(); return }
             for ((from, to) in Reorder.moves(current.map { it.id }, ordered.map { it.id })) {
                 if (moves >= stopAfter) throw ProviderException("the service said no")
@@ -170,8 +181,124 @@ class PlaylistOrderTest {
         svc.stopAfter = Int.MAX_VALUE
         assertTrue(run(By.TITLE).done)
         assertEquals(before.asReversed(), svc.lists["p"]!!.map { it.id })
-        undo(); undo()
+        assertEquals("the order it had before the first try, and no other", 1, RunCopies.of(env, "mov", "p").size)
+        assertTrue(undo().done)
+        assertEquals("one Undo", before, svc.lists["p"]!!.map { it.id })
+        assertNull(look().undo)
+    }
+
+    /** Stopped, and stopped again, and then another order chosen: the order to go back to is still the first. */
+    @Test fun everyStopKeepsTheFirstOrder() {
+        svc.lists["p"] = (1..30).map { t("s$it", "Song ${(99 - it)}", "Band ${it % 7}") }.toMutableList()
+        val before = svc.lists["p"]!!.map { it.id }
+        svc.stopAfter = 3; run(By.TITLE)
+        svc.stopAfter = 5; run(By.TITLE)
+        svc.stopAfter = svc.moves; assertFalse("nothing moved this time: the copy stays", run(By.TITLE).moved)
+        svc.stopAfter = Int.MAX_VALUE; assertTrue(run(By.ARTIST).done)
+        assertTrue(undo().done)
         assertEquals(before, svc.lists["p"]!!.map { it.id })
+        // An undo that stops is gone on with too.
+        run(By.TITLE); svc.stopAfter = svc.moves + 4
+        assertFalse(undo().done)
+        svc.stopAfter = Int.MAX_VALUE; run(By.ARTIST); undo()
+        assertEquals(before, svc.lists["p"]!!.map { it.id })
+    }
+
+    @Test fun anotherSongSinceTheStopIsAnotherList() {
+        svc.stopAfter = 1; run(By.TITLE); svc.stopAfter = Int.MAX_VALUE
+        svc.lists["p"]!!.add(t("n", "New"))
+        val now = ids()
+        assertTrue(run(By.TITLE).done)
+        undo()
+        assertEquals(now, ids())
+    }
+
+    @Test fun withTheCopiesOffTwoOrdersGoBackOneByOne() {
+        DestinationCopies.setKeep(env, 0)
+        twoOrdersGoBackOneByOne()
+        run(By.TITLE)
+        DestinationCopies.setKeep(env, 1); DestinationCopies.setKeep(env, 0)
+        assertNotNull("turning the syncs' copies off is about those", look().undo)
+    }
+
+    /** The syncs' copies, and the room they are given, take none of these away. */
+    @Test fun theCopiesOfTheSyncsPushNoOrderOut() {
+        DestinationCopies.setKeep(env, 1)
+        run(By.TITLE)
+        svc.lists["q"] = four.toMutableList(); svc.names["q"] = "Other"
+        fun sync(list: String, n: Int) {
+            other.lists[list] = (four + (0..n).map { t("n$n-$it", "New $n $it") }).toMutableList(); other.names[list] = "Mix"
+            svc.catalogue += other.lists[list]!!
+            env.store.upsertJob(SyncJob(id = list, name = list, source = PlaylistRef("oth", list, "Mix"), target = PlaylistRef("mov", list, "Mix")))
+            assertNull(runBlocking { SyncEngine(env).run(env.store.job(list)!!) }.error)
+            PlaylistHistory.settle()
+        }
+        repeat(3) { sync("p", it) }
+        assertEquals(listOf(true, false), RunCopies.of(env, "mov", "p").map { it.ofOrder })
+        RunCopies.maxBytes = 1
+        sync("q", 7)
+        assertEquals("only the order's is left", listOf(true), RunCopies.of(env, "mov", "p").map { it.ofOrder })
+        assertEquals("cadb", ids(RunCopies.lists(env, "mov", "p").single().second))
+    }
+
+    /** The service took the order and still lists the old one: not the same as a refusal. */
+    @Test fun aServiceThatListsLateKeepsTheCopyAndThePause() {
+        other.lists["p"] = four.toMutableList()
+        job("back", other, svc, keep = true)
+        svc.late = 3
+        val r = run(By.TITLE, pause = true)
+        assertFalse(r.done)
+        assertEquals(listOf(env.text("order_late", "Mix", "mov"), env.text("undo_paused", "back")), PlaylistOrder.words(env, r))
+        assertFalse(env.store.job("back")!!.enabled)
+        assertEquals("Mix", env.store.data.undoPauses.single().playlist)
+        assertEquals("abcd", ids())
+        assertNotNull(look().undo)
+        // It was done after all: the next order has a copy of its own.
+        run(By.ARTIST); undo()
+        assertEquals("abcd", ids())
+        undo()
+        assertEquals("cadb", ids())
+    }
+
+    @Test fun anOlderCopyIsFoundWhenTheNewestIsWhatIsThere() {
+        run(By.TITLE); run(By.ARTIST)
+        // Back by hand, or by another app: the newest copy has nothing to bring back.
+        svc.lists["p"] = "abcd".map { c -> four.first { it.id == "$c" } }.toMutableList()
+        assertTrue(undo().done)
+        assertEquals("cadb", ids())
+        assertNull("the newer one went with it", look().undo)
+    }
+
+    @Test fun nothingLeftToMoveTheSyncsAreOnAgain() {
+        other.lists["p"] = four.toMutableList()
+        run(By.TITLE)
+        job("back", other, svc, keep = true)
+        val look = look()
+        svc.lists["p"] = four.toMutableList()
+        val r = runBlocking { PlaylistOrder.undo(env, look, pause = true) }
+        assertTrue(r.toString(), r.done && !r.moved && r.paused.isEmpty())
+        assertTrue(env.store.job("back")!!.enabled)
+    }
+
+    /** One call names every song: what came since the plan would leave the playlist, or be put where nobody asked. */
+    @Test fun anOrderInOneCallIsNotSentWhenTheListChangedMeanwhile() {
+        svc.whole = true; svc.alone = true
+        val plan = look().plan(env, By.TITLE)
+        // The list was read and copied; then somebody adds a song.
+        svc.beforeRead = { if (RunCopies.of(env, "mov", "p").isNotEmpty() && svc.lists["p"]!!.size == 4) svc.lists["p"]!!.add(t("n", "New")) }
+        val e = assertThrows(ProviderException::class.java) { runBlocking { PlaylistOrder.run(env, plan) } }
+        assertEquals(env.text("order_changed"), e.message)
+        assertEquals("cadbn", ids()); assertEquals(0, svc.calls)
+        assertTrue(RunCopies.of(env, "mov", "p").isEmpty())
+    }
+
+    @Test fun theLanguageOfThePersonOrders() {
+        val l = listOf(t("z", "Zebra"), t("a", "Ärger"), t("b", "Bar"))
+        assertEquals("abz", ids(PlaylistOps.order(l, By.TITLE, false, java.util.Locale.GERMAN)))
+        assertEquals("bza", ids(PlaylistOps.order(l, By.TITLE, false, java.util.Locale("sv"))))
+        svc.lists["p"] = l.toMutableList()
+        env.locale = java.util.Locale("sv")
+        assertEquals("bza", ids(look().plan(env, By.TITLE).wanted))
     }
 
     @Test fun refusedAtOnceNothingMovedAndNothingToUndo() {

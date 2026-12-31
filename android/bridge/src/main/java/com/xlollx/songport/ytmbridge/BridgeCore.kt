@@ -348,11 +348,14 @@ object BridgeCore {
                 "spotify.delete" -> { val id = arg ?: return err("missing playlist id"); try { SpotifyWebClient(ctx, slot).deletePlaylist(id) } finally { invalidateSpotify(id, slot) }; Bundle() }
                 "spotify.setCover" -> { SpotifyWebClient(ctx, slot).setCover(arg ?: return err("missing playlist id"), extras?.getByteArray(COVER) ?: return err("missing image")); Bundle() }
                 "spotify.visibility" -> { SpotifyWebClient(ctx, slot).setPublic(arg ?: return err("missing playlist id"), extras?.getBoolean("public") ?: false); Bundle() }
-                "spotify.reorder" -> {
+                // Both move songs by their places in the list of tracks. `spotify.move` comes with that list (extra `ids`): a
+                // connector before 2.6 took the places for those of the whole playlist, files and episodes counted, and
+                // answers "unknown method" to it.
+                "spotify.reorder", "spotify.move" -> {
                     val pid = arg ?: return err("missing playlist id")
                     val from = extras?.getIntArray("from") ?: IntArray(0)
                     val to = extras?.getIntArray("to") ?: IntArray(0)
-                    try { SpotifyWebClient(ctx, slot).moveItems(pid, from.indices.map { from[it] to to[it] }) } finally { invalidateSpotify(pid, slot) }
+                    try { SpotifyWebClient(ctx, slot).moveListed(pid, from.indices.map { from[it] to to[it] }, extras?.getStringArray("ids")?.toList()) } finally { invalidateSpotify(pid, slot) }
                     Bundle()
                 }
                 "spotify.token" -> {

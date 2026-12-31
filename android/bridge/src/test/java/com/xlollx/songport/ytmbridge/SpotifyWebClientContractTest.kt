@@ -338,6 +338,42 @@ class SpotifyWebClientContractTest {
         "artists":{"items":[{"profile":{"name":"Artist $i"}}]},"albumOfTrack":{"name":"Album","date":{"year":2020}},"playability":{"playable":${i != 7}},
         "contentRating":{"label":"NONE"}}}}"""
 
+    /** Places in the list of tracks become places in the playlist, over two pages, and only where every entry is known. */
+    @Test fun movesCountEveryEntryOfThePlaylist() {
+        fun content(total: Int, items: List<String>) = """{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":$total,"items":[${items.joinToString(",")}]}}}}"""
+        // A file first, an episode at 50, a track without a name at 100: t1..t100 are at 1..49, 51..99, 101..102.
+        val all = (0 until 103).map { i ->
+            when (i) {
+                0 -> entry(900, "spotify:local:a:b:c:180", "LocalTrack")
+                50 -> entry(901, "spotify:episode:e1", "Episode")
+                100 -> """{"uid":"u902","itemV2":{"_uri":"spotify:track:gone","data":{"__typename":"NotFound"}}}"""
+                else -> entry(i)
+            }
+        }
+        val ids = all.indices.filter { it !in setOf(0, 50, 100) }.map { "t$it" }
+        fun pages(total: Int = 103, last: List<String> = all.drop(100)) { answer(content(total, all.take(100))); answer(content(total, last)) }
+        fun moved(r: RecordedRequest) = r.json()["deltas"][0]["ops"].arr.map { it["mov"]["fromIndex"].long to it["mov"]["toIndex"].long }
+        pages(); answer("{}")
+        // The last to the front, the first (now second) to the end, the 50th before the 49th.
+        web.moveListed("A", listOf(99 to 0, 1 to 100, 49 to 48), ids)
+        assertEquals(listOf(102L to 1L, 2L to 103L, 51L to 49L), moved(call(2)))
+        assertEquals(listOf(0L, 100L), (0..1).map { call(it).json()["variables"]["offset"].long })
+
+        // From a Trackhop that sends no list: the same places.
+        pages(); answer("{}")
+        web.moveListed("A", listOf(99 to 0), null)
+        assertEquals(listOf(102L to 1L), moved(call(5)))
+
+        fun refused(said: String, act: () -> Unit) {
+            val calls = BridgeMock.calls.size
+            try { act(); fail() } catch (e: BridgeException) { assertTrue(e.message, said in e.message!!) }
+            assertEquals("read, not written", calls + 2, BridgeMock.calls.size)
+        }
+        pages(total = 104); refused("103 of the 104") { web.moveListed("A", listOf(99 to 0), ids) }
+        pages(); refused("changed") { web.moveListed("A", listOf(99 to 0), ids.asReversed()) }
+        pages(); refused("changed") { web.moveListed("A", listOf(100 to 0), null) }
+    }
+
     @Test fun playlistReadByHundredsStopsAtAFullLastPage() {
         answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")
         answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[

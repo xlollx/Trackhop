@@ -1022,6 +1022,44 @@ class SpotifyWebClient(private val host: Host) {
         }
     }
 
+    /**
+     * Every entry of playlist [id] in its place: a track's id, null for what [playlist] does not list as one (a file of
+     * the owner's, an episode, an entry that cannot be read). An error where Spotify counts more than it sends, however
+     * little: then nobody can say where the others are.
+     */
+    private fun places(id: String): MutableList<String?> {
+        val out = ArrayList<String?>()
+        while (true) {
+            val content = gql("fetchPlaylist", jsonObj("uri" to "spotify:playlist:$id", "offset" to out.size, "limit" to 100, "enableWatchFeedEntrypoint" to false))["data"]["playlistV2"]["content"]
+            val items = content["items"].arr
+            val total = content["totalCount"].long?.toInt() ?: throw BridgeException("Spotify: the playlist's length was not in its answer, nothing was moved")
+            items.mapTo(out) { trackDto(it["itemV2"]["data"] ?: it["item"]["data"], it["uid"].str, null, it["itemV2"]["_uri"].str ?: it["item"]["_uri"].str)?.id }
+            if (out.size == total) return out
+            if (items.size < 100 || out.size > total) throw BridgeException("Spotify: listed ${out.size} of the $total entries it counts in this playlist, so the places of its songs are not known and nothing was moved")
+        }
+    }
+
+    /**
+     * [moves] as [moveItems] takes them, but by the places in the list of tracks alone, as [playlist] gives it: here they
+     * become those of the whole playlist, where files, episodes and unreadable entries count too and stay between the
+     * same songs' places. [ids]: that list, as the caller saw it; another one there now, and nothing is moved. Null from
+     * a Trackhop before 2.6, which does not say it.
+     */
+    fun moveListed(id: String, moves: List<Pair<Int, Int>>, ids: List<String>?) {
+        if (moves.isEmpty()) return
+        val all = places(id)
+        val listed = all.filterNotNull()
+        if (ids != null && listed != ids || moves.any { (from, to) -> from !in listed.indices || to !in 0..listed.size }) throw BridgeException("Spotify: the playlist changed while it was being reordered, nothing was moved")
+        moveItems(id, moves.map { (from, to) ->
+            val at = all.indices.filter { all[it] != null }
+            val start = at[from]
+            val before = at.getOrNull(to) ?: (at.last() + 1)
+            val moved = all.removeAt(start)
+            all.add(if (before > start) before - 1 else before, moved)
+            start to before
+        })
+    }
+
     /** Moves "item at from, inserted before to", applied in order: the store's MOV op, a hundred per request. */
     fun moveItems(id: String, moves: List<Pair<Int, Int>>) {
         moves.chunked(100).forEach { chunk ->

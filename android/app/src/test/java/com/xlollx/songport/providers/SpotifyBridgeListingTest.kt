@@ -50,6 +50,33 @@ class SpotifyBridgeListingTest {
         assertEquals(null, spotify.playlistFolders(NoEnv))
     }
 
+    /** The list goes with the moves; a plugin from before is asked its own way only where every entry is a listed song. */
+    @Test fun movesNameTheListAndAnOlderPluginMovesOnlyWhatItCanPlace() = runBlocking {
+        val asked = ArrayList<String>()
+        var old = false
+        var entries = 3
+        fun spotify() = SpotifyBridgeProvider().apply {
+            moveCall = { _, method, _, from, to, ids ->
+                if (old && method == "spotify.move") "unknown method spotify.move" else null.also { asked += "$method ${from.toList()} ${to.toList()} $ids" }
+            }
+            entryCount = { _, _ -> entries }
+        }
+        val now = listOf("a", "b", "c").map { com.xlollx.songport.model.Track(it, it, listOf("Band")) }
+        val wanted = listOf(now[1], now[2], now[0])
+        BridgePlugin.forgetUnknownMethods()
+        try {
+            spotify().reorderTracks(NoEnv, "PL", now, wanted)
+            assertEquals(listOf("spotify.move [0] [3] [a, b, c]"), asked); asked.clear()
+            old = true
+            spotify().reorderTracks(NoEnv, "PL", now, wanted)
+            assertEquals(listOf("spotify.reorder [0] [3] null"), asked); asked.clear()
+            entries = 4
+            val e = runCatching { spotify().reorderTracks(NoEnv, "PL", now, wanted) }.exceptionOrNull()
+            assertEquals(true, e is com.xlollx.songport.model.ProviderException && "4 entries and 3" in e.message.orEmpty())
+            assertEquals(emptyList<String>(), asked)
+        } finally { BridgePlugin.forgetUnknownMethods() }
+    }
+
     @Test fun aListingThatStartsOverForgetsItsFiles() = runBlocking {
         val asked = ArrayList<Int>()
         // The second page is of another fetch (2): from there on every page is of that one.

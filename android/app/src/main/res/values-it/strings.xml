@@ -6266,4 +6266,5 @@
     <string name="time_machine_from_order">Copia prima di metterla in ordine</string>
     <string name="order_running">Metto in ordine i brani…</string>
     <string name="whats_new_26_more_order">Una playlist si può mettere in ordine sul suo servizio, e si può tornare indietro.</string>
+    <string name="order_late">%1$s: %2$s ha accettato il nuovo ordine ma mostra ancora quello di prima. Forse è solo in ritardo: guarda di nuovo tra qualche minuto. Nessun brano è andato perso e puoi ancora annullare.</string>
 </resources>

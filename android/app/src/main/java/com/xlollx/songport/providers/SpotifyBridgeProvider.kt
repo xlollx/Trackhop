@@ -209,13 +209,33 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         val moves = com.xlollx.songport.sync.Reorder.moves(current.map { it.id }, ordered.map { it.id })
         if (moves.isEmpty()) return
+        val from = moves.map { it.first }.toIntArray()
+        val to = moves.map { (from, to) -> com.xlollx.songport.sync.Reorder.insertBefore(from, to) }.toIntArray()
         withContext(Dispatchers.IO) {
-            call(ctx, "spotify.reorder", playlistId, Bundle().apply {
-                putIntArray("from", moves.map { it.first }.toIntArray())
-                putIntArray("to", moves.map { (from, to) -> com.xlollx.songport.sync.Reorder.insertBefore(from, to) }.toIntArray())
-            })
+            if (BridgePlugin.knows(MOVE)) {
+                val e = moveCall(ctx, MOVE, playlistId, from, to, current.map { it.id }) ?: return@withContext
+                if (!BridgePlugin.refusedAsUnknown(MOVE, e)) throw ProviderException("Spotify (web): $e")
+            }
+            // A plugin from before takes the places for those of the whole playlist: right only where every entry is a listed song.
+            val counted = entryCount(ctx, playlistId)
+            if (counted != current.size) throw ProviderException("Spotify (web): the playlist has ${if (counted < 0) "an unknown number of" else "$counted"} entries and ${current.size} of them are listed songs; the others are files of yours, episodes or songs Spotify lost. The connector plugin installed here can't tell their places: update it to change the order")
+            moveCall(ctx, "spotify.reorder", playlistId, from, to, null)?.let { throw ProviderException("Spotify (web): $it") }
         }
     }
+
+    /** Asks the connectors to move songs, and answers their error; a test answers in their place (an app unit test has no real Bundle). */
+    internal var moveCall: (ctx: Env, method: String, playlistId: String, from: IntArray, to: IntArray, ids: List<String>?) -> String? = { ctx, method, playlistId, from, to, ids ->
+        if (!BridgePlugin.installed(ctx)) throw ProviderException(ctx.text("ytm_not_installed"))
+        val extras = Bundle().apply { putIntArray("from", from); putIntArray("to", to); ids?.let { putStringArray("ids", it.toTypedArray()) } }
+        try {
+            BridgePlugin.call(ctx, method, playlistId, extras, slot)
+        } catch (e: Exception) {
+            throw ProviderException("Connector plugin: ${e.message ?: e.javaClass.simpleName}")
+        }.let { b -> if (b == null) "no answer" else b.also { com.xlollx.songport.sync.SessionKeepAlive.noticeAnswer(ctx, id, familyName, method, it) }.getString("error") }
+    }
+
+    /** How many entries Spotify counts in a playlist, those that are no listed songs too; -1: it does not say. */
+    internal var entryCount: suspend (ctx: Env, playlistId: String) -> Int = { ctx, playlistId -> playlistInfo(ctx, playlistId).trackCount }
 
     override val canSetVisibility: Boolean get() = true
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
@@ -332,6 +352,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
 
     companion object {
         const val SERVICE = "spotify_bridge"
+        private const val MOVE = "spotify.move"
         const val LOGIN_ACTION = "com.xlollx.songport.ytmbridge.SPOTIFY_LOGIN"
         /** The status call of this service, which says whether the connectors take extra accounts. */
         const val STATUS = "spotify.status"

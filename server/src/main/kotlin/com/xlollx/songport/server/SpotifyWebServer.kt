@@ -200,7 +200,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         val moves = Reorder.moves(current.map { it.id }, ordered.map { it.id })
         if (moves.isEmpty()) return
-        io(ctx) { it.moveItems(playlistId, moves.map { (from, to) -> from to Reorder.insertBefore(from, to) }) }
+        io(ctx) { it.moveListed(playlistId, moves.map { (from, to) -> from to Reorder.insertBefore(from, to) }, current.map { t -> t.id }) }
     }
 
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) { io(ctx) { it.setPublic(playlistId, public) } }

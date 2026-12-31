@@ -6066,4 +6066,5 @@
     <string name="time_machine_from_order">並べ替える前のコピー</string>
     <string name="order_running">曲を並べ替えています…</string>
     <string name="whats_new_26_more_order">プレイリストをそのサービス上で並べ替え、元の順番に戻せます。</string>
+    <string name="order_late">%1$s：%2$s は新しい順序を受け付けましたが、まだ以前の順序を表示しています。反映が遅れているだけかもしれません。数分後にもう一度確認してください。曲は失われておらず、元に戻すこともできます。</string>
 </resources>

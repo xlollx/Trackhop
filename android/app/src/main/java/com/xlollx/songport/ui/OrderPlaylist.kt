@@ -120,7 +120,8 @@ internal fun OrderPlaylistPage(provider: MusicProvider, playlist: Playlist, onCh
     // What was chosen is still so after a rotation.
     var by by rememberSaveable { mutableStateOf<PlaylistOrder.By?>(null) }
     var backwards by rememberSaveable { mutableStateOf(false) }
-    var seed by rememberSaveable { mutableStateOf(kotlin.random.Random.nextLong()) }
+    var asked by rememberSaveable { mutableStateOf<Long?>(null) }
+    val drawn = rememberSaveable { kotlin.random.Random.nextLong() }
     var asking by rememberSaveable { mutableStateOf(false) }
     var undoing by rememberSaveable { mutableStateOf(false) }
     var said by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
@@ -143,6 +144,8 @@ internal fun OrderPlaylistPage(provider: MusicProvider, playlist: Playlist, onCh
         } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); look = null }
     }
     val l = look
+    // A shuffle that stopped goes on with its own number, also when the page was closed meanwhile.
+    val seed = asked ?: l?.seed ?: drawn
     val plan = remember(l, by, backwards, seed) { by?.let { l?.plan(env, it, backwards, seed) } }
     fun start(block: suspend () -> PlaylistOrder.Result, undone: Boolean) {
         val app = ctx.applicationContext
@@ -150,8 +153,8 @@ internal fun OrderPlaylistPage(provider: MusicProvider, playlist: Playlist, onCh
         OrderRun.run.start {
             val store = Store.get(app)
             val was = store.data
-            val r = block()
-            if (r.paused.isNotEmpty()) Scheduler.applyChanges(app, was, store.data)
+            // Also when it is cut short: the syncs turned off stay off once a song may have moved.
+            val r = try { block() } finally { if (store.data.jobs != was.jobs) Scheduler.applyChanges(app, was, store.data) }
             OrderRun.Outcome(key, PlaylistOrder.words(app.env, r, undone), r.done)
         }
     }
@@ -209,7 +212,7 @@ internal fun OrderPlaylistPage(provider: MusicProvider, playlist: Playlist, onCh
                         }
                         if (plan != null && l?.problem == null && !running && error == null) {
                             if (plan.by == PlaylistOrder.By.SHUFFLE) PrefSection(null, accent = JobColor.BLUE) {
-                                PrefRow(Icons.Filled.Shuffle, stringResource(R.string.order_again), chevron = false) { seed = kotlin.random.Random.nextLong() }
+                                PrefRow(Icons.Filled.Shuffle, stringResource(R.string.order_again), chevron = false) { asked = kotlin.random.Random.nextLong() }
                             } else PrefSection(null, accent = JobColor.BLUE) {
                                 PrefSwitch(Icons.Filled.SwapVert, stringResource(R.string.order_backwards), stringResource(R.string.order_backwards_desc), backwards) { backwards = it }
                             }

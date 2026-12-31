@@ -6272,4 +6272,5 @@
     <string name="time_machine_from_order">Copie avant la mise en ordre</string>
     <string name="order_running">Mise en ordre des titres…</string>
     <string name="whats_new_26_more_order">Une playlist peut être mise en ordre sur son propre service, et on peut revenir en arrière.</string>
+    <string name="order_late">%1$s : %2$s a accepté le nouvel ordre mais affiche encore l’ancien. C’est peut-être un simple retard : regardez de nouveau dans quelques minutes. Aucun titre n’est perdu et vous pouvez toujours annuler.</string>
 </resources>

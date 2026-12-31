@@ -29,6 +29,9 @@ interface Env {
     /** The form of the user-facing plural [name] for [count], in the user's language; [args] fill it as in [text]. */
     fun plural(name: String, count: Int, vararg args: Any): String = text(name, *args)
 
+    /** The user's language, for what is sorted by name; on a server not the machine's own. */
+    val locale: java.util.Locale get() = java.util.Locale.getDefault()
+
     /** One line in the diagnostic log. */
     fun log(tag: String, message: String)
 

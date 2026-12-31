@@ -84,7 +84,7 @@ object DestinationCopies {
     /** How many are kept from now on, one of [KEEP_CHOICES]; 0 also deletes the copies made before each sync ([RunCopies]). */
     fun setKeep(env: Env, n: Int) {
         env.store.updateSettings { it.copy(destinationCopies = n) }
-        if (n == 0) RunCopies.clear(env)
+        if (n == 0) RunCopies.clearSyncs(env)
     }
 
     private val locks = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()

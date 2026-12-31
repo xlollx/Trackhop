@@ -130,6 +130,7 @@ class ContractEnv : Env {
     override val redirectUri = "songport://callback"
     val logs: MutableList<String> = Collections.synchronizedList(ArrayList())
     override fun text(name: String, vararg args: Any) = name + if (args.isEmpty()) "" else args.joinToString(",", "(", ")")
+    override var locale: java.util.Locale = java.util.Locale.getDefault()
     override fun log(tag: String, message: String) { logs += "[$tag] $message" }
     override fun startAuth(provider: MusicProvider, mode: AuthMode) = Unit
     private val kv = HashMap<String, KeyValues>()

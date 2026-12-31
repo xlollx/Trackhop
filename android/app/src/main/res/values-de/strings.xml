@@ -6263,4 +6263,5 @@
     <string name="time_machine_from_order">Kopie vor dem Ordnen</string>
     <string name="order_running">Titel werden geordnet…</string>
     <string name="whats_new_26_more_order">Eine Playlist lässt sich auf ihrem eigenen Dienst ordnen und wieder zurücksetzen.</string>
+    <string name="order_late">%1$s: %2$s hat die neue Reihenfolge angenommen, zeigt aber noch die alte. Vielleicht dauert es nur etwas: Sieh in ein paar Minuten noch einmal nach. Kein Titel ist weg, und du kannst es weiterhin rückgängig machen.</string>
 </resources>

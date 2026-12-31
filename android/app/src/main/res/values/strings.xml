@@ -6280,4 +6280,5 @@
     <string name="time_machine_from_order">Copy before it was put in order</string>
     <string name="order_running">Putting the songs in order…</string>
     <string name="whats_new_26_more_order">A playlist can be put in order on its own service, and back.</string>
+    <string name="order_late">%1$s: %2$s took the new order but still lists the old one. It may just be late: look again in a few minutes. No song is gone, and Undo stays.</string>
 </resources>

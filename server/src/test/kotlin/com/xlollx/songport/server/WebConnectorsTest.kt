@@ -215,6 +215,89 @@ class WebConnectorsTest {
         assertEquals("Bearer BQ-web", q.headers["authorization"])
     }
 
+    /**
+     * A playlist that also holds what no listing hands over: a file of the person's own, an episode and an entry the
+     * catalogue lost. Its places count them all, and the store's moves are done on it as Spotify does them.
+     */
+    private inner class Mixed(vararg uris: String) {
+        val entries = uris.toMutableList()
+        /** What Spotify counts beyond the entries it sends. */
+        var more = 0
+        val songs get() = entries.filter { it.startsWith("spotify:track:") && it != LOST }.joinToString("") { it.substringAfterLast(':') }
+        val others get() = entries.withIndex().filter { !it.value.startsWith("spotify:track:") || it.value == LOST }.map { it.value }
+        private fun item(uri: String): String {
+            val id = uri.substringAfterLast(':')
+            return if (!uri.startsWith("spotify:track:") || uri == LOST) """{"uid":"u$id","itemV2":{"_uri":"$uri","data":{"__typename":"Other"}}}"""
+            else """{"uid":"u$id","itemV2":{"_uri":"$uri","data":{"__typename":"Track","uri":"$uri","name":"Song $id","artists":{"items":[{"profile":{"name":"Band"}}]},"albumOfTrack":{"name":"Album"}}}}"""
+        }
+        init {
+            val rest = spotify()
+            answer = { r ->
+                when {
+                    r.host == "api-partner.spotify.com" && "fetchPlaylist" in r.body && playlistHash in r.body -> synchronized(entries) {
+                        val v = kotlinx.serialization.json.Json.parseToJsonElement(r.body).let { it as kotlinx.serialization.json.JsonObject }["variables"] as kotlinx.serialization.json.JsonObject
+                        fun n(k: String) = v[k].toString().toInt()
+                        Answer("""{"data":{"playlistV2":{"__typename":"Playlist","name":"Mine","ownerV2":{"data":{"username":"spuser"}},"content":{"totalCount":${entries.size + more},"items":[${entries.drop(n("offset")).take(n("limit")).joinToString(",", transform = ::item)}]}}}}""")
+                    }
+                    r.path.endsWith("/playlist/A/changes") -> synchronized(entries) {
+                        Regex(""""fromIndex":(\d+),"length":1,"toIndex":(\d+)""").findAll(r.body).forEach { m ->
+                            val (from, to) = m.destructured.let { (a, b) -> a.toInt() to b.toInt() }
+                            val e = entries.removeAt(from)
+                            entries.add(if (to > from) to - 1 else to, e)
+                        }
+                        Answer("{}")
+                    }
+                    else -> rest(r)
+                }
+            }
+        }
+    }
+
+    /** Local files, episodes and lost entries have a place too: put in order by the person, and by a sync that keeps the order. */
+    @Test fun spotifyMovesByThePlacesOfEveryEntry() {
+        val file = "spotify:local:Me:Demos:My+demo:180"; val episode = "spotify:episode:e1"
+        fun mixed() = Mixed(file, "spotify:track:c", "spotify:track:a", episode, "spotify:track:d", LOST, "spotify:track:b")
+        val env = env()
+        val p = SpotifyWebServerProvider()
+        val far = object : MusicProvider by p {
+            override val serviceId = "far"
+            override val id get() = "far"
+            override fun isConnected(ctx: com.xlollx.songport.platform.Env) = true
+            override suspend fun playlists(ctx: com.xlollx.songport.platform.Env) = listOf(com.xlollx.songport.model.Playlist("S", "Source", 4))
+            override suspend fun tracks(ctx: com.xlollx.songport.platform.Env, playlistId: String) = "dbca".map { com.xlollx.songport.model.Track("$it", "Song $it", listOf("Band"), "Album") }
+            override suspend fun playlistVersion(ctx: com.xlollx.songport.platform.Env, playlistId: String): String? = null
+        }
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(p, far)
+        try {
+            val m = mixed()
+            runBlocking { p.connect(env, "sp_dc=dc1", null) }
+            fun look() = runBlocking { com.xlollx.songport.sync.PlaylistOrder.look(env, p, p.playlistInfo(env, "A")) }
+            val r = runBlocking { com.xlollx.songport.sync.PlaylistOrder.run(env, look().plan(env, com.xlollx.songport.sync.PlaylistOrder.By.TITLE)) }
+            assertTrue(r.toString(), r.done)
+            assertEquals("abcd", m.songs)
+            assertEquals("nothing else was moved", listOf(file, episode, LOST), m.others)
+            assertTrue(runBlocking { com.xlollx.songport.sync.PlaylistOrder.undo(env, look()) }.done)
+            assertEquals("cadb", m.songs)
+
+            val s = mixed()
+            env.store.putMatches("abcd".associate { com.xlollx.songport.data.FileStore.cacheKey("far", "$it", p.id) to "$it" })
+            env.store.upsertJob(com.xlollx.songport.model.SyncJob("j", "Keeps", com.xlollx.songport.model.PlaylistRef("far", "S", "Source"), com.xlollx.songport.model.PlaylistRef(p.id, "A", "Mine"), keepOrder = true))
+            val done = runBlocking { com.xlollx.songport.sync.SyncEngine(env).run(env.store.job("j")!!) }
+            assertNull(done.error)
+            assertEquals(done.toString(), "dbca", s.songs)
+            assertEquals(listOf(file, episode, LOST), s.others)
+
+            // Two entries Spotify counts and does not send: nobody can say where they are.
+            val short = mixed().apply { more = 2 }
+            val now = runBlocking { p.tracks(env, "A") }
+            val e = failure { p.reorderTracks(env, "A", now, now.asReversed()) }
+            assertTrue("$e", e is ProviderException && "7 of the 9 entries" in e.message.orEmpty())
+            assertEquals("cadb", short.songs)
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
+    }
+
+    private val LOST = "spotify:track:lost"
+
     // ------------------------------------------------------------------ Deezer
 
     private fun deezer(userId: String = "42", profileError: String? = null): (Seen) -> Answer? = { r ->

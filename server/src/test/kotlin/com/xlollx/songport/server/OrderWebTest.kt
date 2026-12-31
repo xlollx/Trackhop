@@ -63,8 +63,10 @@ class OrderWebTest {
         override suspend fun createPlaylist(ctx: Env, name: String, description: String) = throw IllegalStateException()
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { writes++ }
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { writes++ }
+        /** Moves the service still makes before it says no. */
+        var left = Int.MAX_VALUE
         override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) = synchronized(lists) {
-            Reorder.moves(current.map { it.id }, ordered.map { it.id }).forEach { (from, to) -> lists[playlistId]!!.let { it.add(to, it.removeAt(from)) } }
+            Reorder.moves(current.map { it.id }, ordered.map { it.id }).forEach { (from, to) -> if (left-- <= 0) throw IllegalStateException("no more"); lists[playlistId]!!.let { it.add(to, it.removeAt(from)) } }
         }
     }
 
@@ -196,6 +198,24 @@ class OrderWebTest {
         mcp("order_playlist", """{"service":"mem","playlist":"a/b","by":"title"}""")
         until("MCP did not put it in order") { ids() == "abcd" }
         assertEquals(2, cli("order", "mem").first)
+    }
+
+    /** Stopped half way, the shuffle that goes on is the same one: from the page, the API and the command line, and one Undo is enough. */
+    @Test fun aShuffleThatStoppedGoesOnWithItsOwnNumber() {
+        mem.lists["a/b"] = (0 until 12).map { t("s$it", "Song $it") }.toMutableList()
+        val before = ids()
+        mem.left = 2
+        val (_, said) = cli("order", "mem", "a/b", "shuffle", "--yes", "--wait")
+        val seed = Regex("--seed (\\d+)").find(said)!!.groupValues[1]
+        assertTrue(ids() != before)
+        assertEquals(seed, api("GET", "services/mem/playlists/a%2Fb/order?by=shuffle").second.s("seed"))
+        assertTrue("name=\"seed\" value=\"$seed\"" in page("$here?by=shuffle").body())
+        mem.left = Int.MAX_VALUE
+        assertTrue("--seed $seed" in cli("order", "mem", "a/b", "shuffle", "--yes", "--wait").second)
+        assertEquals("0", api("GET", "services/mem/playlists/a%2Fb/order?by=shuffle&seed=$seed").second.s("moves"))
+        assertTrue("done: the next one draws its own", api("GET", "services/mem/playlists/a%2Fb/order?by=shuffle").second.s("seed") != seed)
+        assertEquals(0, cli("order", "mem", "a/b", "undo", "--wait").first)
+        assertEquals(before, ids())
     }
 
     @Test fun aSyncThatWouldPutItsOrderBackIsSaidAndTurnedOffWhenAsked() {

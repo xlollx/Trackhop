@@ -167,7 +167,7 @@ object PlaylistOps {
      * round (Z first, the newest first), not what is inside it: an album keeps its songs as they were. The songs
      * without a year, a date... go last either way; songs alike keep their order.
      */
-    fun order(tracks: List<Track>, by: PlaylistOrder.By, backwards: Boolean, locale: Locale = Locale.getDefault()): List<Track> {
+    fun order(tracks: List<Track>, by: PlaylistOrder.By, backwards: Boolean, locale: Locale): List<Track> {
         val c = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
         val title = Comparator<Track> { a, b -> c.compare(a.title, b.title) }
         val artist = Comparator<Track> { a, b -> c.compare(a.artists.firstOrNull().orEmpty(), b.artists.firstOrNull().orEmpty()) }

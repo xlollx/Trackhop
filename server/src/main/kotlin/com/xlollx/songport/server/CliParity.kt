@@ -684,9 +684,10 @@ internal class CliParity(private val c: CliCommands) {
         val pl = c.playlist(s, p[1])
         val path = "services/${enc(s)}/playlists/${enc(pl.s("id"))}/order"
         val by = p.getOrNull(2)
-        fun done(task: String, what: String): Int {
+        fun done(task: String, what: String, seed: Long? = null): Int {
+            if (seed != null && !c.asJson) out.println("The shuffle is --seed $seed: the same order again, should it stop before the end.")
             if (o.has("wait")) return waitTask(task, what)
-            if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("$what: trackhop task $task shows how it went.")
+            if (c.asJson) print(buildJsonObject { put("task", task); seed?.let { put("seed", it) } }) else out.println("$what: trackhop task $task shows how it went.")
             return 0
         }
         if (by == "undo") return done(api.post("$path/undo", buildJsonObject { if (o.has("pause")) put("pause", true) }).jsonObject.s("task"), "Going back to the order of before")
@@ -715,7 +716,7 @@ internal class CliParity(private val c: CliCommands) {
             if (by == "shuffle") put("seed", r.l("seed"))
             if (o.has("pause")) put("pause", true)
         }).jsonObject
-        return done(t.s("task"), "Putting ${pl.s("name")} in order")
+        return done(t.s("task"), "Putting ${pl.s("name")} in order", if (by == "shuffle") r.l("seed") else null)
     }
 
     /** SERVICE:PLAYLIST, by names or ids, as the API's {"service", "playlist"}. */

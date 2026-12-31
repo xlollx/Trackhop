@@ -6261,4 +6261,5 @@
     <string name="time_machine_from_order">Sıralanmadan önceki kopya</string>
     <string name="order_running">Şarkılar sıralanıyor…</string>
     <string name="whats_new_26_more_order">Bir çalma listesi kendi hizmetinde sıraya konabilir ve eski sırasına döndürülebilir.</string>
+    <string name="order_late">%1$s: %2$s yeni sırayı kabul etti ama hâlâ eskisini gösteriyor. Yalnızca gecikmiş olabilir: birkaç dakika sonra yeniden bak. Hiçbir şarkı kaybolmadı ve yine de geri alabilirsin.</string>
 </resources>

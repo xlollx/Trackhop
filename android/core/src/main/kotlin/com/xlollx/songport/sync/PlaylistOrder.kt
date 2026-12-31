@@ -13,6 +13,7 @@ import com.xlollx.songport.shared.SharedGroups
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Puts a playlist of the person's in order on the service itself: by title, artist, album, date added,
@@ -56,10 +57,12 @@ object PlaylistOrder {
     class Look internal constructor(
         val provider: MusicProvider, val playlist: Playlist, val now: List<Track>, val problem: String?,
         val off: Map<By, String>, val syncs: List<Concern>, val undo: Undo?,
+        /** Of a shuffle that stopped before its end: the number to go on with; null: none did. */
+        val seed: Long? = null,
     ) {
         /** [seed]: the same number shuffles the same songs the same way, whatever order they are in when it starts. */
         fun plan(env: Env, by: By, backwards: Boolean = false, seed: Long = 0): Plan {
-            val wanted = if (by == By.SHUFFLE) shuffled(now, seed) else PlaylistOps.order(now, by, backwards)
+            val wanted = if (by == By.SHUFFLE) shuffled(now, seed) else PlaylistOps.order(now, by, backwards, env.locale)
             val moves = Reorder.moves(now.map { it.id }, wanted.map { it.id }).size
             return Plan(this, by, backwards && by != By.SHUFFLE, if (by == By.SHUFFLE) seed else 0, wanted, moves, if (by == By.SHUFFLE) 0 else now.count { !PlaylistOps.has(it, by) },
                 problem ?: off[by] ?: tooMany(env, provider, moves))
@@ -79,14 +82,19 @@ object PlaylistOrder {
     /**
      * [done]: the playlist, read again, is in the order asked for. Otherwise [why] says what happened, and [came] and
      * [went] count the songs somebody else added or took out meanwhile. [moved]: whether anything changed at all.
+     * [late], the service's name: it took the order and lists the old one all the same, so far.
      */
-    data class Result(val name: String, val songs: Int, val done: Boolean, val moved: Boolean, val why: String? = null, val came: Int = 0, val went: Int = 0, val paused: List<String> = emptyList())
+    data class Result(
+        val name: String, val songs: Int, val done: Boolean, val moved: Boolean, val why: String? = null, val came: Int = 0, val went: Int = 0,
+        val paused: List<String> = emptyList(), val late: String? = null,
+    )
 
     /** [Result] in words, a line each. */
     fun words(env: Env, r: Result, undone: Boolean = false): List<String> = listOfNotNull(
         when {
             r.done -> env.text(if (undone) "order_undone" else "order_done", r.name)
             r.came + r.went > 0 -> env.text("order_changed_meanwhile", r.name, r.came, r.went)
+            r.late != null -> env.text("order_late", r.name, r.late)
             r.moved -> env.text("order_part", r.name)
             else -> env.text("order_not_moved", r.name)
         },
@@ -164,13 +172,11 @@ object PlaylistOrder {
         if (read.whole) PlaylistHistory.record(env, provider, playlist.id, playlist.name, now, own = true)
         val off = if (now.isEmpty()) emptyMap() else By.entries.filter { it != By.SHUFFLE && now.none { t -> PlaylistOps.has(t, it) } }
             .associateWith { env.text("order_off_" + if (it == By.TITLE || it == By.ARTIST) "names" else it.name.lowercase(), provider.label(env)) }
-        return Look(provider, playlist, now, problem, off, syncs(env, provider.id, playlist.id), if (problem == null) before(env, provider, playlist.id, now) else null)
-    }
-
-    /** The copy of the last time, while going back to it would still move something. */
-    private fun before(env: Env, provider: MusicProvider, playlistId: String, now: List<Track>): Undo? {
-        val (c, songs) = RunCopies.lists(env, provider.id, playlistId).lastOrNull { (c, _) -> c.ofOrder } ?: return null
-        return Undo(c.at, c.run, songs).takeIf { back(songs, now).map { t -> t.id } != now.map { t -> t.id } }
+        val orders = if (problem == null) RunCopies.lists(env, provider.id, playlist.id).filter { (c, _) -> c.ofOrder } else emptyList()
+        // The last copy that going back to would still move something.
+        val undo = orders.lastOrNull { (_, songs) -> back(songs, now).map { it.id } != now.map { it.id } }?.let { (c, songs) -> Undo(c.at, c.run, songs) }
+        val seed = orders.lastOrNull()?.first?.takeIf { it.seed != 0L && it.unfinished(now) }?.seed
+        return Look(provider, playlist, now, problem, off, syncs(env, provider.id, playlist.id), undo, seed)
     }
 
     /** The syncs that are on and have to do with the order of [playlistId]. */
@@ -217,14 +223,15 @@ object PlaylistOrder {
     /**
      * Puts the playlist in [plan]'s order. It is read again first: one that is no longer as [plan] saw it is left as
      * it is, and the person looks again. [pause]: the scheduled syncs that would undo the order or take it elsewhere
-     * are turned off first, and on again when nothing was moved.
+     * are turned off first, and on again when nothing was moved. One that stopped is gone on with by calling this
+     * once more: the copy stays the one of the order before the first try.
      */
     suspend fun run(env: Env, plan: Plan, pause: Boolean = false, onProgress: (Progress) -> Unit = {}): Result {
         plan.problem?.let { throw ProviderException(it) }
         val look = plan.look
         if (plan.moves == 0) return Result(look.playlist.name, look.now.size, done = true, moved = false)
-        return paused(env, look, pause) {
-            write(env, look, onProgress, copy = true) { now ->
+        return paused(env, look, pause) { sent ->
+            write(env, look, onProgress, sent, seed = plan.seed) { now ->
                 if (now.map { it.id } != look.now.map { it.id }) throw ProviderException(env.text("order_changed"))
                 back(plan.wanted, now)
             }
@@ -235,21 +242,23 @@ object PlaylistOrder {
     suspend fun undo(env: Env, look: Look, pause: Boolean = false, onProgress: (Progress) -> Unit = {}): Result {
         look.problem?.let { throw ProviderException(it) }
         val undo = look.undo ?: throw ProviderException(env.text("order_undo_none"))
-        return paused(env, look, pause) { write(env, look, onProgress, copy = false) { now -> back(undo.songs, now) } }.also {
-            // Used up: the one before it, if there is one, is next.
+        return paused(env, look, pause) { sent -> write(env, look, onProgress, sent, undo) { now -> back(undo.songs, now) } }.also {
+            // Used up, and what was made after it with it: the one before it, if there is one, is next.
             if (it.done) RunCopies.drop(env, look.provider.id, look.playlist.id, undo.run)
         }
     }
 
-    private suspend fun paused(env: Env, look: Look, pause: Boolean, block: suspend () -> Result): Result {
+    /** The syncs are on again only where no song can have moved: [block] sets what it is given once the service is asked to. */
+    private suspend fun paused(env: Env, look: Look, pause: Boolean, block: suspend (AtomicBoolean) -> Result): Result = AfterPutBack.during {
         val syncs = if (pause) look.syncs.filter { it.toPause }.map { it.sync } else emptyList()
-        val off = AfterPutBack.pause(env, syncs)
-        val r = try { block() } catch (e: Throwable) { AfterPutBack.resume(env, off); throw e }
-        if (!r.moved && !r.done) AfterPutBack.resume(env, off).also { return r }
-        return r.copy(paused = syncs.map { it.name }.distinct())
+        val off = AfterPutBack.pause(env, syncs, look.playlist.name)
+        val sent = AtomicBoolean()
+        val r = try { block(sent) } catch (e: Throwable) { if (!sent.get()) AfterPutBack.resume(env, off); throw e }
+        if (r.moved) r.copy(paused = syncs.map { it.name }.distinct()) else r.also { AfterPutBack.resume(env, off) }
     }
 
-    private suspend fun write(env: Env, look: Look, onProgress: (Progress) -> Unit, copy: Boolean, order: (List<Track>) -> List<Track>): Result {
+    /** [undo]: the copy gone back to; null: an order, before which a copy is made. */
+    private suspend fun write(env: Env, look: Look, onProgress: (Progress) -> Unit, sent: AtomicBoolean, undo: Undo? = null, seed: Long = 0, order: (List<Track>) -> List<Track>): Result {
         val p = look.provider
         val id = look.playlist.id
         val name = look.playlist.name
@@ -266,8 +275,14 @@ object PlaylistOrder {
             if (ids == was) return@writing Result(name, now.size, done = true, moved = false)
             (refusal(env, p, now) ?: tooMany(env, p, Reorder.moves(was, ids).size))?.let { throw ProviderException(it) }
             // The order it has is on the disk before a song moves; without room for it, nothing is moved.
-            val kept = if (copy) RunCopies.beforeOrder(env, p, id, name, now) else null
+            val (kept, new) = if (undo == null) RunCopies.beforeOrder(env, p, id, name, now, wanted, seed) else undo.run to false
+            // The one call that carries the whole order: only on the very list it was worked out from.
+            if (p.reorderWritesWhole) {
+                val again = try { withContext(MusicProvider.FreshRead) { p.tracks(env, id) }.map { it.id } } catch (e: Exception) { if (new) RunCopies.drop(env, p.id, id, kept); throw e }
+                if (again != was) { if (new) RunCopies.drop(env, p.id, id, kept); throw ProviderException(env.text("order_changed")) }
+            }
             onProgress(Progress(Progress.Step.ORDERING))
+            sent.set(true)
             val why = try {
                 withContext(MusicProvider.OrderedAdds) { p.reorderTracks(env, id, now, wanted) }
                 null
@@ -278,8 +293,13 @@ object PlaylistOrder {
                 e.message ?: e.javaClass.simpleName
             }
             compare(env, look, was, ids, why).also { r ->
-                // Nothing moved: there is nothing to undo.
-                if (!r.moved && kept != null) RunCopies.drop(env, p.id, id, kept.run)
+                when {
+                    r.done -> if (undo == null) RunCopies.going(env, p.id, id, kept, null)
+                    // Refused before a song moved: there is nothing more to undo than there was.
+                    !r.moved -> if (new) RunCopies.drop(env, p.id, id, kept)
+                    // An undo that stopped is an order that stopped: what comes next goes back to the same copy.
+                    undo != null -> RunCopies.going(env, p.id, id, kept, wanted)
+                }
             }
         }
     }
@@ -303,6 +323,8 @@ object PlaylistOrder {
         if (came + went == 0) PlaylistHistory.record(env, look.provider, look.playlist.id, name, there, own = true)
         val done = ids == wanted
         env.log("history", "$name: put in order: ${if (done) "done" else "not as asked"}, ${ids.size} songs, $came came, $went went")
-        return Result(name, ids.size, done, moved = ids != was, why = why.takeUnless { done }, came = came, went = went)
+        // It said yes, and three readings show the order of before: late, for all we know. Not a refusal.
+        val late = why == null && ids == was
+        return Result(name, ids.size, done, moved = late || ids != was, why = why.takeUnless { done }, came = came, went = went, late = if (late) look.provider.label(env) else null)
     }
 }

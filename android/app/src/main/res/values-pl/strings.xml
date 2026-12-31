@@ -6689,4 +6689,5 @@
     <string name="time_machine_from_order">Kopia sprzed uporządkowania</string>
     <string name="order_running">Porządkowanie utworów…</string>
     <string name="whats_new_26_more_order">Playlistę można uporządkować w jej własnym serwisie i przywrócić poprzednią kolejność.</string>
+    <string name="order_late">%1$s: %2$s przyjął nową kolejność, ale nadal pokazuje starą. Może to tylko opóźnienie: sprawdź ponownie za kilka minut. Żaden utwór nie zniknął i nadal możesz to cofnąć.</string>
 </resources>

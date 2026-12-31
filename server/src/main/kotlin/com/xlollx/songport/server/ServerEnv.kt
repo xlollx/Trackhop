@@ -95,7 +95,7 @@ class ServerEnv(
     /** The plural form of [name] for [count] ([Strings.plural]). */
     override fun plural(name: String, count: Int, vararg args: Any): String = strings.plural(name, count, *args)
     /** The language the pages speak. */
-    val locale: java.util.Locale get() = strings.locale
+    override val locale: java.util.Locale get() = strings.locale
 
     override fun log(tag: String, message: String) = Log.add(tag, message)
 
