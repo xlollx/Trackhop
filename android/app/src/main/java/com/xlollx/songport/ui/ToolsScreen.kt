@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sell
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Groups
@@ -137,6 +138,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     FINDER(Icons.Filled.Search, R.string.finder_label, R.string.finder_line, false),
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
+    AISONGS(Icons.Filled.SmartToy, R.string.ai_songs_title, R.string.ai_songs_row, true),
     MBTAGS(Icons.Filled.Sell, R.string.tools_mbtags_title, R.string.tools_row_mbtags, true),
     LYRICS(Icons.Filled.Lyrics, R.string.tools_lyrics_title, R.string.tools_row_lyrics, true),
     WANTED(Icons.Filled.Checklist, R.string.tools_wanted_title, R.string.tools_row_wanted, false),
@@ -324,6 +326,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.FINDER -> SongFinderPage(local, openFinder, onFinderOpened)
                         Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
+                        Tool.AISONGS -> provider?.let { AiSongsPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
                         Tool.TEXT -> SongsInTextPage(local, onSendTo)
                         Tool.NEWPIPE -> NewPipeTool.Page(connected, local)
