@@ -2,6 +2,7 @@ package com.xlollx.songport.server
 
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.AudioscrobblerProvider
@@ -9,7 +10,10 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.FolderSyncs
+import com.xlollx.songport.sync.KeptKind
 import com.xlollx.songport.sync.PlaylistFolders
+import com.xlollx.songport.sync.PublicProfile
+import com.xlollx.songport.sync.PublicProfiles
 import java.util.UUID
 
 /** What someone came to these pages for, from a tool that begins with a playlist: said at the top, and that [part] of the playlist's page is open. */
@@ -23,6 +27,13 @@ private enum class PlaylistsFor(val key: String, val hint: String, val part: Str
  * service at once (one sync each, run now, kept for later runs).
  */
 internal fun Web.playlists(r: Web.Req, rest: List<String>) {
+    // Somebody's public profile, opened from its link: its playlists, not the account's.
+    (r.form["profile"] ?: r.query["profile"])?.let { id ->
+        val p = rest.firstOrNull()?.let { Providers.byId(it) }?.takeIf { it.readsProfiles(env) }
+        val of = runCatching { runBlocking { PublicProfiles.read(env, p ?: throw ProviderException(tx("web_no_connected_service_with_that_id")), id) } }
+            .getOrElse { return redirect(r.ex, "${PlaylistNews.PATH}?err=${q(it.message ?: tx("web_error"))}") }
+        return if (rest.getOrNull(1) == "transfer" && r.method == "POST") transfer(r, p!!, of.playlists, of) else profilePage(r, p!!, of)
+    }
     val services = Providers.connectors().filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
     val service = (rest.getOrNull(0) ?: r.query["service"] ?: r.form["service"])?.let { id -> services.firstOrNull { it.id == id } }
     val want = PlaylistsFor.entries.firstOrNull { it.key == r.query["for"] }
@@ -82,6 +93,8 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     val back = "$base/${q(playlist.id)}"
     if (r.method == "POST" && r.form["action"] == "make") return makePost(r, service, playlist, back)
     if (r.method == "POST" && r.form["action"] == "openlink") return shareLinkOpen(r, service, playlist, back)
+    if (r.method == "POST" && r.form["action"] in setOf("follow", "unfollow")) return shareLinkFollow(r, service, playlist, back)
+    if (r.method == "POST" && r.form["action"] in setOf("tell", "untell", "told")) return tellPost(r, service, playlist.id, playlist.name, back)
     // The cover (CoversWeb.kt): drawn ones to pick from, their pictures, and putting one on the playlist.
     if (rest.getOrNull(2) == "cover.png" && r.method == "GET") return coverPng(r, service, playlist)
     if (rest.getOrNull(2) == "picture.jpg" && r.method == "GET") return savePicture(r, service, playlist, back)
@@ -120,6 +133,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     body.append(playlistOwnNews(service, playlist))
     body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs", open = want == PlaylistsFor.MAKE))
     body.append(shareLinkCard(r, service, playlist, tracks, back, open = want == PlaylistsFor.LINK))
+    body.append(shareOneCard(r, tracks))
     if (service.requiresAuth) body.append("""<div class="card row"><div><b>${h(env.text("watch_title"))}</b><br><span class="muted">${h(env.text("watch_desc"))}</span></div>${watchButton(service, playlist, back)}</div>""")
     body.append(coverCard(service, playlist, back))
     if (owned && service.canRenamePlaylists) {
@@ -133,7 +147,7 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     body.append("<ol>")
     tracks.take(1000).forEach { t ->
         val key = t.itemId ?: t.id
-        body.append("<li>${if (removable) """<label class="check" style="margin:0;display:inline-flex"><input type="checkbox" name="t_${h(key)}"${if (all) " checked" else ""}> """ else ""}${h(t.artistLine)} — <b>${h(t.title)}</b>${if (t.available == false) " <span class=\"badge\">${th("web_unplayable")}</span>" else ""}${if (removable) "</label>" else ""}</li>")
+        body.append("<li>${if (removable) """<label class="check" style="margin:0;display:inline-flex"><input type="checkbox" name="t_${h(key)}"${if (all) " checked" else ""}> """ else ""}${h(t.artistLine)} — <b>${h(t.title)}</b>${if (t.available == false) " <span class=\"badge\">${th("web_unplayable")}</span>" else ""}${if (removable) "</label>" else ""}${shareOneButton(t, back)}</li>")
     }
     if (tracks.size > 1000) body.append("<li class=\"muted\">… ${th("web_more", tracks.size - 1000)}</li>")
     body.append("</ol>")
@@ -150,9 +164,10 @@ private fun keptAsAList(id: String) = MusicProvider.isLibrary(id) && id != Music
 
 /**
  * One sync per ticked playlist to [r]'s "to" service, run now: a new playlist there, or for Liked songs, saved albums and
- * followed artists the same list there (as the app's Transfer). Where the service has no such list, that is said and nothing starts.
+ * followed artists the same list there (as the app's Transfer). [lists] may be a [profile]'s, which is then followed if that is ticked. Where the service has no such list, that is said and nothing starts.
  */
-private fun Web.transfer(r: Web.Req, from: MusicProvider, lists: List<Playlist>) {
+private fun Web.transfer(r: Web.Req, from: MusicProvider, lists: List<Playlist>, profile: PublicProfile? = null) {
+    val back = "/playlists/${q(from.id)}?" + (if (profile != null) "profile=${q(profile.id)}&" else "") + "err="
     // The ticked ids, as the multipart or urlencoded form sent them: "p" repeated keeps only the last in a map, so the page names each.
     val ticked = r.rawForm.filter { it.first == "p" }.map { it.second }.toSet()
     val folders = FolderChoice(r.rawForm)
@@ -160,9 +175,9 @@ private fun Web.transfer(r: Web.Req, from: MusicProvider, lists: List<Playlist>)
     val chosen = picked.map { it.id to it.name }
     val to = Providers.byId(r.form["to"].orEmpty())
         ?.takeIf { it.canWrite && (it.canCreatePlaylists || chosen.isNotEmpty() && chosen.all { (id, _) -> keptAsAList(id) }) && (!it.requiresAuth || it.isConnected(env)) }
-        ?: return redirect(r.ex, "/playlists/${q(from.id)}?err=${q(tx("web_pick_a_service_that_can_create"))}")
-    if (chosen.isEmpty()) return redirect(r.ex, "/playlists/${q(from.id)}?err=${q(tx("web_tick_the_playlists_to_copy"))}")
-    val keep = r.form["keep"] == "on" || folders.follow
+        ?: return redirect(r.ex, "$back${q(tx("web_pick_a_service_that_can_create"))}")
+    if (chosen.isEmpty()) return redirect(r.ex, "$back${q(tx("web_tick_the_playlists_to_copy"))}")
+    val keep = r.form["keep"] == "on" || if (profile != null) folders.followProfile else folders.follow
     // The lists the sync editor offers there; Last.fm offers its loved tracks before it can write them.
     val library = to.libraryEntries(env, asTarget = true).associateBy { it.id }
     val locked = (to as? AudioscrobblerProvider)?.canLove(env) == false
@@ -180,9 +195,12 @@ private fun Web.transfer(r: Web.Req, from: MusicProvider, lists: List<Playlist>)
         env.store.upsertJob(job)
         runner.start(job)
     }
+    fun full() = redirect(r.ex, "${PlaylistNews.PATH}?err=${q(env.text("folder_full", FolderSyncs.MAX))}")
+    // The ones left out were in front of the person: only what comes later is new.
+    if (profile != null && folders.followProfile) FolderSyncs.keep(env, from.id, profile.shelf, to.id, Schedule.DAILY, placing, lists.map { it.id }, kind = KeptKind.PROFILE) ?: return full()
     // A folder inside one that is kept too comes with it.
-    if (folders.follow) PlaylistFolders.groups(lists).filter { it.id in folders.whole && it.path.dropLast(1).none { f -> f.id in folders.whole } }
-        .forEach { g -> FolderSyncs.keep(env, from.id, g.path, to.id, Schedule.DAILY, placing, g.playlists.map { it.id }) ?: return redirect(r.ex, "${PlaylistNews.PATH}?err=${q(env.text("folder_full", FolderSyncs.MAX))}") }
+    if (profile == null && folders.follow) PlaylistFolders.groups(lists).filter { it.id in folders.whole && it.path.dropLast(1).none { f -> f.id in folders.whole } }
+        .forEach { g -> FolderSyncs.keep(env, from.id, g.path, to.id, Schedule.DAILY, placing, g.playlists.map { it.id }) ?: return full() }
     env.log("transfer", "${chosen.size} playlists from ${from.label(env)} to ${to.label(env)}")
     redirect(r.ex, "/?ok=${q(tx("web_copying_playlists_to_each_is_a", chosen.size, to.label(env)))}")
 }

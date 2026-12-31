@@ -106,7 +106,11 @@ object FakeWorld {
     val folders = ConcurrentHashMap<String, List<com.xlollx.songport.model.PlaylistFolder>>()
     val madeIn = ConcurrentHashMap<String, List<String>>()
 
+    /** Somebody's public profile on Deezer: the ids of its playlists, all in [public]. Empty: no profile is there to read. */
+    val profile = java.util.concurrent.CopyOnWriteArrayList<String>()
+
     fun reset() {
+        profile.clear()
         plays = emptyList(); extra.clear(); library = null; visible.clear(); offers = emptyMap()
         folders.clear(); madeIn.clear(); com.xlollx.songport.ui.FolderShelf.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
@@ -241,6 +245,8 @@ class FakeProvider(
     override fun isConfigured(ctx: Env) = true
     override fun isConnected(ctx: Env) = id in FakeWorld.connected
     override fun canRead(ctx: Env, playlistId: String) = linkOnly || isConnected(ctx) || FakeWorld.public[serviceId]?.containsKey(playlistId) == true
+    override fun readsProfiles(ctx: Env) = serviceId == "deezer" && FakeWorld.profile.isNotEmpty()
+    override suspend fun publicProfile(ctx: Env, id: String) = com.xlollx.songport.sync.PublicProfile(id, "Some One", FakeWorld.profile.map { playlistInfo(ctx, it) })
     override fun accountName(ctx: Env): String? = if (isConnected(ctx)) "alex" else null
     /**
      * The sign-in "returns" at once, the way the loopback flow reports back: through AuthEvents. As every real

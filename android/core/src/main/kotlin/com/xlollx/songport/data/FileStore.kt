@@ -126,6 +126,8 @@ data class Settings(
     val playsAgain: Boolean = true,
     /** The playlists the user keeps an eye on (sync/WatchedPlaylists), theirs or somebody else's. */
     val watched: List<com.xlollx.songport.sync.WatchedPlaylist> = emptyList(),
+    /** The copies of playlists that came by link, for their next links to update (sync/LinkUpdates). */
+    val linkCopies: List<com.xlollx.songport.sync.LinkCopy> = emptyList(),
     /** The folders of playlists kept in sync (sync/FolderSyncs): a playlist added to one gets its sync too. */
     val keptFolders: List<com.xlollx.songport.sync.KeptFolder> = emptyList(),
     /** By a File playlist's name, the folders it was in where it came from, the outermost first (LocalFilesProvider). */
@@ -400,6 +402,8 @@ data class StoreData(
     val scheduleOffered: Set<String> = emptySet(),
     /** The syncs a quota of the day stopped, by job id, and when each goes on by itself (sync/DailyResume). Stays on the device too. */
     val dailyResume: Map<String, com.xlollx.songport.sync.DailyResume.Plan> = emptyMap(),
+    /** The syncs turned off to put a playlist back as it was, until each is on again or the person says to leave them so (sync/AfterPutBack). Stays on the device too. */
+    val undoPauses: List<com.xlollx.songport.sync.AfterPutBack.Paused> = emptyList(),
     /** The target songs each sync holds for the user's own files, by job id (sync/OwnFiles): never removed for a file gone. */
     val ownFiles: Map<String, Set<String>> = emptyMap(),
     /** What each sync that follows its source's description last wrote on the target, by job id (sync/DescriptionFollow). */
@@ -691,7 +695,9 @@ open class FileStore(val dir: File) {
             val armed = if (radio.jobs !== before.jobs) com.xlollx.songport.sync.Timing.armed(before.jobs, radio.jobs, clock()).let { if (it === radio.jobs) radio else radio.copy(jobs = it) } else radio
             val told = if (armed.jobs !== before.jobs) com.xlollx.songport.sync.DescriptionFollow.tidy(armed) else armed
             // And the style keys are this version's, whatever wrote them (a backup from before Vinyl was the default): Looks.
-            next = if (told.settings !== before.settings) Looks.normalized(told) else told
+            val looks = if (told.settings !== before.settings) Looks.normalized(told) else told
+            // And a sync turned on again, by whatever way, is no longer one paused to put a playlist back.
+            next = if (looks.undoPauses.isNotEmpty()) com.xlollx.songport.sync.AfterPutBack.normalized(looks) else looks
             _state.value = next
             // Nothing changed (given an equal state, the flow keeps the one it had): nothing to write, as
             // when a run puts again the matches it used the same day. A write that failed is tried again.
@@ -936,7 +942,9 @@ open class FileStore(val dir: File) {
     }
 
     /** Aggiunge il report o, se un provvisorio con lo stesso id esiste gia', lo sostituisce al suo posto. */
-    fun addReport(report: SyncReport) = update { d ->
+    fun addReport(done: SyncReport) = update { d ->
+        // Which playlists it was about, for the runs that say it nowhere themselves (one that failed, or was skipped).
+        val report = if (done.targetService.isNotEmpty()) done else d.jobs.firstOrNull { it.id == done.jobId }?.let(done::of) ?: done
         val replaced = d.reports.any { it.id == report.id }
         // A skipped run right after another skipped run of the same sync takes its place: a day of
         // hourly "unchanged" runs never pushes the runs that listed something out of the history.

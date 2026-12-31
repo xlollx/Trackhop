@@ -18,6 +18,7 @@ import com.xlollx.songport.net.jsonObj
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Durations
+import com.xlollx.songport.sync.PublicProfile
 import com.xlollx.songport.sync.QuotaMeter
 import com.xlollx.songport.sync.Reorder
 import com.xlollx.songport.sync.TitleParser
@@ -159,13 +160,25 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         return e["message"].str ?: super.errorMessage(resp)
     }
 
-    override suspend fun playlists(ctx: Env): List<Playlist> {
+    override suspend fun playlists(ctx: Env): List<Playlist> = listed(ctx, "mine=true")
+
+    override fun readsProfiles(ctx: Env): Boolean = isConnected(ctx)
+
+    /** A channel, by its id or its @name (channels.list), and its playlists (playlists.list with channelId): two reads of the quota. */
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile {
+        val by = if (id.startsWith("@")) "forHandle" else "id"
+        val c = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/channels?part=snippet&$by=${Http.enc(id)}") }["items"][0]
+        val channel = c["id"].str ?: throw ProviderException(ctx.text("profile_empty", id))
+        return PublicProfile(channel, c["snippet"]["title"].str ?: id, listed(ctx, "channelId=${Http.enc(channel)}").filter { it.isPublic != false })
+    }
+
+    private suspend fun listed(ctx: Env, whose: String): List<Playlist> {
         val out = ArrayList<Playlist>()
         var page: String? = null
         var total: Int? = null
         var unreadable = 0
         do {
-            val j = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/playlists?part=snippet,contentDetails,status&mine=true&maxResults=50" +
+            val j = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/playlists?part=snippet,contentDetails,status&$whose&maxResults=50" +
                 (page?.let { "&pageToken=$it" } ?: "")) }
             if (total == null) total = j["pageInfo"]["totalResults"].int
             for (p in j["items"].arr) {
@@ -365,7 +378,10 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     /** Of the videos the searches brought, those on a "- Topic" channel: the songs. */
-    private val songs = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val songs: MutableSet<String> = java.util.Collections.newSetFromMap(java.util.Collections.synchronizedMap(object : LinkedHashMap<String, Boolean>() {
+        // The latest only: many times what a day's searches bring.
+        override fun removeEldestEntry(eldest: Map.Entry<String, Boolean>) = size > SONGS_KEPT
+    }))
     override val hasVideos: Boolean get() = true
     /** Among what the search brought: another one would cost one of the day's hundred. */
     override suspend fun ofMedia(ctx: Env, track: Track, found: List<Track>, video: Boolean): List<Track> = found.filter { (it.id in songs) != video }
@@ -614,6 +630,7 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
 
     companion object {
         const val SERVICE = "youtube"
+        internal const val SONGS_KEPT = 5_000
         private const val API = "https://www.googleapis.com/youtube/v3"
         private const val UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
         /** A cover is set only while the day's estimated quota stays under this share (percent) of the limit. */

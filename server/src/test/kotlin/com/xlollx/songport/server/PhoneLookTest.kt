@@ -25,7 +25,7 @@ class PhoneLookTest {
     private lateinit var f: PhoneFixture
     private val places = listOf("/", "/connectors", "/discover", "/tools", "/settings")
 
-    @Before fun start() { f = PhoneFixture(tmp.newFolder("data")) }
+    @Before fun start() { f = PhoneFixture(tmp.newFolder("data")).withSharedPlaylist() }
     @After fun stop() = f.close()
 
     private fun tabs(page: String) = page.substringAfter("<nav class=\"tabs ph\"", "").substringBefore("</nav>")
@@ -37,6 +37,8 @@ class PhoneLookTest {
             val body = f.get(at).body()
             assertTrue("$at: no room for the phone's edges", "viewport-fit=cover" in body)
             val bar = tabs(body)
+            // The introduction, asked for again, covers the whole screen and ends with its own buttons.
+            if ("welcome=" in at) { assertTrue(at, bar.isEmpty() && "class=\"wlc" in body); continue }
             val bared = PhoneLook.hasBar(at.substringBefore('?').trim('/'))
             assertEquals("$at: the bar", bared, bar.isNotEmpty())
             if (at.substringBefore('?') in places) {
@@ -117,6 +119,39 @@ class PhoneLookTest {
         assertEquals("releases", order().first())
         f.post("/discover", "reset=1")
         assertEquals(usual, order())
+        // Dragged: the whole order at once; one that misses a card shown, or names one twice, changes nothing.
+        val ids = Regex("data-id=\"([a-z]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }.toList()
+        f.post("/discover", "order=" + (listOf(ids.last()) + ids.dropLast(1)).joinToString("%2C"))
+        assertEquals(listOf("lifetime") + usual.dropLast(1), order())
+        f.post("/discover", "order=releases%2Creleases%2Cnonsense")
+        assertEquals("lifetime", order().first())
+        f.post("/discover", "reset=1")
+        assertEquals(usual, order())
+    }
+
+    /** A card dragged over the next one takes its place, with a mouse and with a finger that held it first; a tap still opens it. */
+    @Test fun aCardOfDiscoverIsDragged() {
+        assumeTrue("no TRACKHOP_BROWSER_TEST", chromium != null)
+        // The page opens again once the order is saved, so nothing is waited for inside it.
+        fun saved(first: List<String>) {
+            val end = System.currentTimeMillis() + 5_000
+            while (f.env.store.data.settings.discoverOrder.take(2) != first && System.currentTimeMillis() < end) Thread.sleep(50)
+            assertEquals(first, f.env.store.data.settings.discoverOrder.take(2))
+        }
+        browser { open, js ->
+            val at = "const a=[...document.querySelectorAll('.disc>li')],p=n=>{const r=a[n].getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+20}},w=t=>new Promise(r=>setTimeout(r,t));"
+            open("/discover", 1000, 900, false)
+            js("(async()=>{${at}const u=p(0),v=p(1),m=(k,o)=>document.elementFromPoint(o.x,o.y).dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true,button:0,clientX:o.x,clientY:o.y}));m('mousedown',u);m('mousemove',v);m('mousemove',v);m('mouseup',v);return []})()")
+            saved(listOf("link", "releases"))
+            open("/discover", 375, 667, true)
+            val touch = "const e=a[0].querySelector('b'),m=(k,o)=>e.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[new Touch({identifier:1,target:e,clientX:o.x,clientY:o.y})]}));"
+            // Moved at once: the page scrolls, no card moves.
+            js("(async()=>{$at${touch}m('touchstart',p(0));m('touchmove',p(1));m('touchend',p(1));await w(300);return []})()")
+            saved(listOf("link", "releases"))
+            js("(async()=>{$at${touch}m('touchstart',p(0));await w(500);const o=p(1);m('touchmove',o);m('touchend',o);return []})()")
+            // Back as it was, so nothing is kept.
+            saved(emptyList())
+        }
     }
 
     @Test fun onlyWhatIsOnOrOffIsASwitch() {
@@ -138,11 +173,19 @@ class PhoneLookTest {
         for (rule in Regex("[^{}]+(?=[{])").findAll(EditorCss.EVERYWHERE.replace(Regex("url[(]\"[^\"]*\"[)]"), "")).map { it.value.trim() }) if (!rule.startsWith("@supports")) for (one in rule.split(','))
             assertTrue(one, mine.containsMatchIn(one))
         assertTrue(editor.trim() in css)
+        // And the welcome, a page nobody saw before: every rule on its own two names.
+        val welcome = LookCss.names(Welcome.CSS)
+        assertTrue(welcome.trim() in css)
+        for (rule in Regex("[^{}]+(?=[{])").findAll(Welcome.CSS).map { it.value.trim() }) if (!rule.startsWith("@media")) for (one in rule.split(',')) assertTrue(one, ".wlc" in one || ".welcome " in one)
+        // So are the guides and What's new.
+        val guides = LookCss.names(HowTo.CSS + WhatsNew.CSS)
+        assertTrue(guides.trim() in css)
+        for (rule in Regex("[^{}]+(?=[{])").findAll(HowTo.CSS + WhatsNew.CSS).map { it.value.trim() }) if (!rule.startsWith("@media")) for (one in rule.split(',')) assertTrue(one, ".wn-" in one || ".howto" in one)
         // And the pages before the sign-in, which have a name of their own on their body.
         val door = DoorCss.CSS
         for (rule in Regex("[^{}]+(?=[{])").findAll(door).map { it.value.trim() }) if (!rule.startsWith("@media")) assertTrue(rule, rule.split(',').all { "body.door" in it })
         assertTrue(door.trim() in css)
-        var rest = css.removePrefix(".ph{display:none}").replace(door.trim(), "").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").trim()
+        var rest = css.removePrefix(".ph{display:none}").replace(door.trim(), "").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").replace(welcome.trim(), "").replace(guides.trim(), "").trim()
         while (rest.isNotEmpty()) {
             val query = rest.substringBefore('{')
             assertTrue(query, query.startsWith("@media ") && query.removePrefix("@media ").split(',').all { "max-width:599px" in it || ("max-width:960px" in it && "max-height:480px" in it && "pointer:coarse" in it) })
@@ -190,7 +233,7 @@ if(document.documentElement.scrollWidth>W)out.push('scrolls sideways: '+document
 if(bar){const r=t.getBoundingClientRect();if(!r.height||r.left<0||r.right>W||r.bottom>H||(${side}?r.width>100:r.top<H-120))out.push('the bar is not in its place: '+[r.left,r.top,r.right,r.bottom]);
  for(const a of t.querySelectorAll('a')){const b=a.getBoundingClientRect();if(b.width<36||b.height<44)out.push('small in the bar: '+a.textContent+' '+b.width+'x'+b.height);
   const n=document.createRange();n.selectNodeContents(a);if(!a.getAttribute('aria-label')||n.getBoundingClientRect().right>b.right+1)out.push('a screen reader says '+a.textContent+' beside its icon')}}
-if(!tab){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length);
+if(!tab&&!document.querySelector('.wlc')){const b=[...document.querySelectorAll('.head .back')].filter(x=>x.getBoundingClientRect().width);if(b.length!==1||b[0].getBoundingClientRect().width<44)out.push('not one way back: '+b.length);
 else{const r=document.createRange();r.selectNodeContents(b[0]);if(r.getBoundingClientRect().left>=b[0].getBoundingClientRect().right)out.push('a screen reader says Back beside its arrow')}}
 if(document.querySelector('.top').getBoundingClientRect().height)out.push('the wide header shows');
 scrollTo(0,document.documentElement.scrollHeight);const over=bar?t:null;
@@ -221,6 +264,25 @@ return out})()"""
             }
         }
         assertEquals("${pages.size} pages", emptyMap<String, List<String>>(), wrong)
+    }
+
+    /** With text at twice its size the status and the figure of a card go on two lines: no word broken letter by letter, none over another. */
+    @Test fun aCardsWordsWrapWithLargeText() {
+        f.language = "de"
+        assumeTrue("no TRACKHOP_BROWSER_TEST", chromium != null)
+        browser { open, js ->
+            for (at in listOf("/", "/syncs/road")) {
+                open(at, 390, 844, true)
+                js("(()=>{const a=[...document.querySelectorAll('*')],s=a.map(e=>parseFloat(getComputedStyle(e).fontSize));a.forEach((e,i)=>{e.style.fontSize=s[i]*2+'px'});return []})()")
+                // The longest word there is: "Just ran" in German.
+                val wrong = js("""(()=>{const out=[],seen=[...document.querySelectorAll('.cf .ci')].filter(e=>e.getClientRects().length);if(!seen.length)out.push('no card');
+for(const c of seen){const s=c.querySelector('span .st')||c.querySelector('span');s.textContent='Geradegelaufen';const k=[...c.children].map(e=>e.getBoundingClientRect()),r=c.getBoundingClientRect(),h=s.getBoundingClientRect().height;
+ if(h>2*parseFloat(getComputedStyle(s).fontSize))out.push('broken: '+h);
+ for(const x of k)if(x.left<r.left-1||x.right>r.right+1)out.push('outside: '+x.left+' '+x.right);
+ if(k.length>1&&k[0].right>k[1].left+1&&k[0].bottom>k[1].top+1)out.push('one over the other')}return out})()""")
+                assertEquals(at, emptyList<String>(), wrong)
+            }
+        }
     }
 
     @Test fun aComputerSeesThePagesAsTheyWere() {

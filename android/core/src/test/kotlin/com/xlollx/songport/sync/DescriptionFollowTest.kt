@@ -140,6 +140,75 @@ class DescriptionFollowTest {
         assertEquals("Songs for April$signature", there())
     }
 
+    /** As if a day had passed for the tries that wait. */
+    private fun tomorrow() = env.store.update { d -> d.copy(descriptions = d.descriptions.mapValues { it.value.copy(waitUntil = 0) }) }
+
+    @Test fun aWriteWhoseAnswerWasLostIsStillOurs() {
+        for (moved in listOf(false, true)) {
+            setUp(); save(target = null); run()
+            src.descriptions["p"] = "Songs for April"; dst.lostAnswer = ProviderException("timeout"); run()
+            assertEquals("Songs for April$signature", there())
+            dst.lostAnswer = null; tomorrow()
+            // The source may have changed again before the next try.
+            if (moved) src.descriptions["p"] = "Songs for May"
+            assertEquals(0, said(run()))
+            src.descriptions["p"] = "Songs for June"
+            assertEquals(0, said(run()))
+            assertEquals("Songs for June$signature", there())
+        }
+    }
+
+    @Test fun theSourcesTextWrittenByAnotherDeviceIsNotAPersons() {
+        save(target = null); run()
+        src.descriptions["p"] = "Songs for April"
+        dst.descriptions[env.store.job("j")!!.target.playlistId!!] = "Songs for April$signature"
+        assertEquals(0, said(run()))
+        src.descriptions["p"] = "Songs for May"; run()
+        assertEquals("Songs for May$signature", there())
+    }
+
+    @Test fun aServiceThatStillShowsTheTextBeforeTheLastIsNotAPerson() {
+        save(target = null); run()
+        val list = env.store.job("j")!!.target.playlistId!!
+        src.descriptions["p"] = "Songs for April"; run()
+        src.descriptions["p"] = "Songs for May"; run()
+        dst.descriptions[list] = "Songs for April$signature"
+        src.descriptions["p"] = "Songs for June"
+        assertEquals(0, said(run()))
+        assertEquals("Songs for June$signature", there())
+        // Older than that, somebody put it back.
+        dst.descriptions[list] = "Songs for March$signature"
+        src.descriptions["p"] = "Songs for July"
+        assertEquals(1, said(run()))
+        assertEquals("Songs for March$signature", there())
+    }
+
+    @Test fun itWritesAsMuchAsTheServiceTakes() {
+        for (limit in listOf(1000, 100)) {
+            setUp(); dst = DescribedService("mdst", limit).also { it.catalogue += dst.catalogue }; Providers.testDoubles = listOf(src, dst)
+            src.descriptions["p"] = "Songs for March. " + "x".repeat(600)
+            save(target = null); run()
+            src.descriptions["p"] = "Songs for April. " + "y".repeat(600)
+            assertEquals("limit $limit", 0, said(run()))
+            assertEquals(if (limit == 1000) "Songs for April. " + "y".repeat(600) + signature else ("Songs for April. " + "y".repeat(600)).take(100), there())
+        }
+    }
+
+    /** One write that turns the choice off, changes a setting and leaves a sync paused: each of the store's rules has its say. */
+    @Test fun theStoreForgetsWhatIsNoLongerFollowedWhateverElseChanges() {
+        save(target = null); run()
+        assertEquals(setOf("j"), env.store.data.descriptions.keys)
+        env.store.update { d ->
+            d.copy(jobs = d.jobs.map { it.copy(followDescription = false, enabled = false) }, settings = d.settings.copy(edition = "original"),
+                undoPauses = listOf(AfterPutBack.Paused(setOf("j"), "t", 1)))
+        }
+        assertTrue(env.store.data.descriptions.isEmpty())
+        assertEquals("original", env.store.data.settings.edition)
+        assertEquals(1, env.store.data.undoPauses.size)
+        env.store.changeJob("j") { it.copy(enabled = true) }
+        assertTrue("on again, no longer paused", env.store.data.undoPauses.isEmpty())
+    }
+
     @Test fun aDescriptionThatCannotBeReadIsNotWritten() {
         save(target = null); run()
         src.descriptions["p"] = "Songs for April"; dst.unreadable = true; run()

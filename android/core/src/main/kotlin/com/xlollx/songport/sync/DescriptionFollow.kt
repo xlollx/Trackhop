@@ -17,7 +17,8 @@ import kotlinx.serialization.Serializable
  * What it promises:
  *  - Only a text Trackhop put there is ever replaced. What was written is remembered; when the target says anything else, a person
  *    wrote it: it stays, the sync says so once and stops. Turned off and on again, it looks anew.
- *  - A target Trackhop has written nothing on yet is taken over only where it is empty or already has the source's text.
+ *  - A target Trackhop has written nothing on yet is taken over only where it is empty or already has the source's text. That text
+ *    is never a person's change, whatever was noted: a second device wrote it, or a write whose answer was lost.
  *  - A source with no description, or whose service does not give it, changes nothing: the target is never emptied.
  *  - "Synced with Trackhop" stays as it was: kept where the target has it, not put back where it was taken off (see [Signature]).
  *  - One side leads: in a two-way pair its first half; of two syncs that write to one playlist, the first that wrote.
@@ -27,12 +28,13 @@ object DescriptionFollow {
     /**
      * What a sync knows of its target's description. [target], [source]: the playlists it is about. [text]: the source's text last
      * dealt with, null before the first. [sent], [seen]: what was written and how the service gave it back, without the sentence.
+     * [before]: the same two of the write before that one, which a service that is slow to change may still show.
      * [stopped]: a person wrote there. [waitUntil]: a try failed, none before this time.
      */
     @Serializable
     data class State(
         val target: String, val source: String, val text: String? = null, val sent: String? = null, val seen: String? = null,
-        val stopped: Boolean = false, val waitUntil: Long = 0,
+        val stopped: Boolean = false, val waitUntil: Long = 0, val before: List<String> = emptyList(),
     )
 
     /** Whether a sync from [source] to [target] may have the choice: both are playlists, and the target's service lets a description be read and changed. [half]: the reverse half of a pair. */
@@ -64,10 +66,13 @@ object DescriptionFollow {
         val fresh = State(target, source)
         val state = env.store.data.descriptions[job.id]?.takeIf { it.target == target && it.source == source } ?: fresh
         if (state.stopped || now < state.waitUntil) return null
+        val last = listOfNotNull(state.seen, state.sent).distinct()
+        // The text on its way to the service, until it has answered: with the answer lost, it may have arrived.
+        var going: String? = null
         fun save(s: State) = env.store.update { d -> tidy(d.copy(descriptions = d.descriptions + (job.id to s))) }
         try {
-            // As it is copied when the playlist is made ([Signature.forNewTarget]).
-            val text = MusicProvider.plainDescription(src.playlistInfo(env, from).description.let { Signature.stripTrailing(it) ?: it })
+            val given = src.playlistInfo(env, from).description.let { Signature.stripTrailing(it) ?: it }
+            val text = MusicProvider.plainDescription(given, dst.descriptionLimit)
             if (text.isBlank() || text == state.text) return null
             if (env.store.data.descriptions.any { (id, s) -> id != job.id && s.target == target && !s.stopped && s.text != null }) {
                 env.log("description", "${job.name}: another sync keeps this playlist's description, left to it")
@@ -75,27 +80,33 @@ object DescriptionFollow {
             }
             val raw = dst.playlistDescription(env, to) ?: return null
             val there = own(raw)
-            val ours = if (state.text == null) there.isEmpty() || there == plain(text) else there == plain(state.sent) || there == plain(state.seen)
+            // The source's text now, whole or as it is copied when the playlist is made ([Signature.forNewTarget]); or one of ours.
+            val ours = there == plain(text) || there == plain(MusicProvider.plainDescription(given)) || (state.text == null && there.isEmpty()) ||
+                (listOfNotNull(state.sent, state.seen) + state.before).any { there == plain(it) }
             if (!ours) {
                 save(state.copy(stopped = true))
                 env.log("description", "${job.name}: the target has a description of its own, not touched")
                 return env.text("note_description_yours", dst.displayName)
             }
-            if (there == plain(text)) { save(state.copy(text = text, sent = text, seen = there)); return null }
+            if (there == plain(text)) { save(state.copy(text = text, sent = text, seen = there, before = last)); return null }
             val signed = Signature.sign(text).takeIf { Signature.has(raw) && dst.takesDescription(it) }
             val whole = signed ?: text
-            // Never cut: a text the service does not take whole waits for the source's next one.
+            // Refused for more than its length: it waits for the source's next one.
             if (!dst.takesDescription(whole)) { save(state.copy(text = text)); return null }
+            going = text
             dst.setDescription(env, to, whole)
-            save(state.copy(text = text, sent = text, seen = text, waitUntil = 0))
+            val written = state.copy(text = text, sent = text, seen = text, waitUntil = 0, before = last)
+            save(written)
+            going = null
             env.log("description", "${job.name}: the target has the source's new description")
             // As the service gives it back: it may write a sign its own way. An answer from before the change says nothing.
             runCatching { dst.playlistDescription(env, to) }.onFailure { if (it is CancellationException) throw it }.getOrNull()
-                ?.let { own(it) }?.takeIf { it.isNotEmpty() && it != there }?.let { save(state.copy(text = text, sent = text, seen = it, waitUntil = 0)) }
+                ?.let { own(it) }?.takeIf { it.isNotEmpty() && it != there }?.let { save(written.copy(seen = it)) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            save(state.copy(waitUntil = now + Signature.retryAfter(e)))
+            val wait = now + Signature.retryAfter(e)
+            save(going?.let { state.copy(sent = it, before = last, waitUntil = wait) } ?: state.copy(waitUntil = wait))
             env.log("description", "${job.name}: the description was not changed: ${(e as? ProviderException)?.message?.take(160) ?: e.javaClass.simpleName}")
         }
         return null

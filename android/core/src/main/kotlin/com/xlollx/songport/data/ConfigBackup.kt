@@ -434,8 +434,8 @@ object ConfigBackup {
 
     /** What only the app has a screen for: a server's file has it at its default, unless it came from an app before. */
     internal val APP_SETTINGS = setOf(
-        "notifyOnSync", "notifyWanted", "developerOptions", "automation", "captureUnlocked", "discoverImages", "discoverImagesWifiOnly", "shareTarget",
-        "themeMode", "wallpaperAccents", "themeStyle", "themeTexture", "widgetStyle", "themeFillCards", "cardAccent", "cardStatusPlace",
+        "notifyOnSync", "notifyWanted", "developerOptions", "automation", "captureUnlocked", "discoverImagesWifiOnly", "shareTarget",
+        "themeMode", "wallpaperAccents", "themeStyle", "themeTexture", "widgetStyle", "themeFillCards", "cardAccent",
         "routeGlowMode", "newLook",
         "hopbackLabelDark", "hopbackLabelInk", "hopbackLabelSongs", "hopbackLabelTape", "artistAlertsWifiOnly", "concertAlerts", "synologyWriteAck",
     )
@@ -444,7 +444,7 @@ object ConfigBackup {
      * What a server has a screen for only since 2.6: the file of one from before holds the defaults, which nobody chose
      * there. At its default such a setting still leaves what is here; any other value was chosen, and comes.
      */
-    internal val NEW_ON_SERVER = setOf("cardSize", "minimalSyncs", "runHistoryStyle", "favoritesOnTop", "helpButtons", "discoverOrder")
+    internal val NEW_ON_SERVER = setOf("cardSize", "cardStatusPlace", "discoverImages", "minimalSyncs", "runHistoryStyle", "favoritesOnTop", "helpButtons", "discoverOrder")
 
     /** What only the server has a screen for. */
     internal val SERVER_SETTINGS = setOf("deviceLogDays")
@@ -515,6 +515,8 @@ object ConfigBackup {
         musicChats = incoming.musicChats + current.musicChats.filter { c -> incoming.musicChats.none { it.channel == c.channel } },
         // The watched playlists of both; past the most there can be, this device's are the ones left out.
         watched = (incoming.watched + current.watched).distinctBy { it.ref }.take(com.xlollx.songport.sync.WatchedPlaylists.MAX),
+        // The copies of playlists that came by link, of both; of the same playlist, the one with the later message.
+        linkCopies = (incoming.linkCopies + current.linkCopies).sortedByDescending { it.number }.distinctBy { it.id }.take(com.xlollx.songport.sync.LinkUpdates.MAX_COPIES),
         // The folders kept in sync of both: one folder to one service once, this device's list of what it has done kept.
         keptFolders = (current.keptFolders + incoming.keptFolders).groupBy { it.key }.values.map { l -> l[0].copy(known = l.flatMap { it.known }.distinct()) }.take(com.xlollx.songport.sync.FolderSyncs.MAX),
         fileFolders = current.fileFolders + incoming.fileFolders,

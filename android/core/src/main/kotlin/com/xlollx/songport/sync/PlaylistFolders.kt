@@ -81,8 +81,12 @@ object PlaylistFolders {
 class LibraryReads(private val env: Env) {
     private val lists = HashMap<String, List<Playlist>>()
     private val folders = HashMap<String, MusicProvider.FolderMap?>()
+    private val profiles = HashMap<Pair<String, String>, PublicProfile>()
 
     suspend fun playlists(p: MusicProvider): List<Playlist> = lists[p.id] ?: withContext(MusicProvider.FreshRead) { p.playlists(env) }.also { lists[p.id] = it }
+
+    suspend fun profile(p: MusicProvider, id: String): PublicProfile =
+        profiles[p.id to id] ?: withContext(MusicProvider.FreshRead) { p.publicProfile(env, id) }.onShelf().also { profiles[p.id to id] = it; profiles[p.id to it.id] = it }
 
     /** Null where the connector has no way to say. */
     suspend fun folders(p: MusicProvider): MusicProvider.FolderMap? =

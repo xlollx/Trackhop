@@ -359,6 +359,9 @@ class Web(
             path == listOf("settings", "blocklist") -> blocklistPage(r)
             path == listOf("settings", "plugins") && com.xlollx.songport.plugins.PluginsSwitch.shown -> pluginsPage(r)
             path.take(3) == listOf("settings", "plugins", "community") && communityPages(r, path.drop(3)) -> Unit
+            path == listOf("settings", "whats-new") -> whatsNewPage(r)
+            path.take(2) == listOf("settings", "howto") && path.size <= 3 -> howToPage(r, path.getOrNull(2))
+            path == listOf("welcome") && method == "POST" -> welcomeAction(r)
             path == listOf("tofix") -> toFixPage(r)
             path == listOf("playlists", "news") -> playlistNewsPage(r)
             path[0] == "playlists" -> playlists(r, path.drop(1))
@@ -522,6 +525,8 @@ class Web(
     // ------------------------------------------------------------------ home: the syncs
 
     private fun home(r: Req) {
+        // Or asked for: Settings › Show the introduction again.
+        if (Welcome.due(env) || r.query["welcome"] != null) return welcomePage(r)
         val jobs = env.store.data.jobs
         val running = SyncState.running.value
         val connected = Providers.connectors().filter { it.isConnected(env) || !it.requiresAuth }
@@ -552,6 +557,7 @@ class Web(
         body.append(sessionEndedCards())
         body.append(playlistCheckOffer())
         body.append(interruptedCards("/"))
+        body.append(pausedForUndoCards())
         body.append(find)
         // A multi sync is one card, standing on its source's sync; its other syncs are behind it (as the app's list).
         val anchors = com.xlollx.songport.shared.Nway.anchors(env.store.data)
@@ -570,7 +576,7 @@ class Web(
         if (view.tiles) body.append("""<div class="tiles">""")
         for (job in shown) body.append(anchors[job.id]?.let { multiCard(it, view, home) } ?: jobCard(job, running.containsKey(job.id), view, home, if (selecting) bulkSyncTick(job, tickAll || r.query["pick"] == job.id) else ""))
         if (view.tiles) body.append("</div>")
-        body.append("</div>").append(side).append("</div>")
+        body.append("</div>").append(side).append("</div>").append(whatsNewSheet())
         val buttons = PhoneLook.homeButtons(
             jobs.any { it.enabled }, running.isNotEmpty(), com.xlollx.songport.notify.NotifyHistory.let { it.unread(it.of(env).entries.value) },
             Html.supportMenu("""<span class="sr">${th("web_support")}</span>${PhoneLook.icon("cup")}"""),
@@ -1595,6 +1601,7 @@ if (location.hash.length > 1) {
                 redirect(r.ex, "/")
             }
             rest == listOf("stop-all") -> { if (r.method == "POST") runner.stopAll(); redirect(r.ex, "/") }
+            rest == listOf("paused-for-undo") -> if (r.method == "POST") pausedForUndoAnswer(r) else redirect(r.ex, "/")
             rest == listOf("pause-all") -> { if (r.method == "POST") runner.pauseAll(); redirect(r.ex, "/") }
             rest == listOf("resume-all") -> { if (r.method == "POST") runner.resumeAll(); redirect(r.ex, "/") }
             // The home page's Select: several syncs run, turned on or off, or deleted at once (BulkSyncs.kt).
@@ -1892,7 +1899,7 @@ ${step(3, "editor_step_options", "", options, only = "ph")}
     private fun syncPage(r: Req, job: SyncJob) {
         val running = runner.isRunning(job.id)
         val body = StringBuilder(notice(r))
-        body.append(jobCard(job, running, CardView(CardSize.LARGE, false, cardView(env).history), home = ""))
+        body.append(jobCard(job, running, cardView(env).let { CardView(CardSize.LARGE, false, it.history, it.badge) }, home = ""))
         body.append(radioPanel(job))
         val id = q(job.id)
         body.append("""<div class="card actions"><a class="button ph" href="/syncs/$id/edit">${th("edit")}</a>""")

@@ -25,8 +25,8 @@ class IphoneLineTest {
         opened.clear()
     }
 
-    /** A data folder as an older Trackhop leaves it: its state, and nothing about the line. */
-    private fun older(name: String): File = tmp.newFolder(name).also { launch(config(it), Html.Edition.SERVER).stop(); assertTrue(File(it, "store.json").exists()) }
+    /** A data folder as an older Trackhop leaves it: its state, and nothing about the line or the welcome. */
+    private fun older(name: String): File = tmp.newFolder(name).also { launch(config(it), Html.Edition.SERVER).run { env.keyValues("ui").clear(); stop() }; assertTrue(File(it, "store.json").exists()) }
 
     private fun config(dir: File) = Config(mapOf("SONGPORT_DATA" to dir.path, "SONGPORT_PORT" to "0", "SONGPORT_LOCALE" to "en"))
 

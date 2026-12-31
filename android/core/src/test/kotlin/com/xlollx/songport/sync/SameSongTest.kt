@@ -227,4 +227,33 @@ class SameSongTest {
         PlaysAgain.remember(env, "mdst", "t", "t", listOf(plain to 0), removed = true)
         assertEquals(listOf("d"), run(MatchPolicy.ORIGINAL, null, false, t("s", "Glass Rivers (Deluxe Edition)")))
     }
+
+    /** What was chosen by hand is not looked at by the preview either, as by the run. */
+    @Test fun thePreviewLeavesAChoiceMadeByHand() {
+        for (chosen in listOf(false, true)) {
+            setUp(); dst.lists.clear(); dst.catalogue += listOf(deluxe, plain)
+            val song = t("s", "Glass Rivers (Deluxe Edition)")
+            src.lists["p"] = mutableListOf(song)
+            if (chosen) env.store.recordDecisions(mapOf(com.xlollx.songport.data.FileStore.cacheKey("msrc", "s", "mdst") to
+                ReviewDecision(DecisionKind.MATCH, "d", 1_000, Named.of(song), Named.of(deluxe))))
+            val j = SyncJob("j", "J", PlaylistRef("msrc", "p", "p"), PlaylistRef("mdst", null, "t"), policy = MatchPolicy(edition = MatchPolicy.ORIGINAL))
+            env.store.upsertJob(j)
+            assertEquals(listOf(if (chosen) "d" else "o"), runBlocking { engine.plan(j, createTarget = false, interactive = true) }.toAdd.map { it.id })
+        }
+    }
+
+    /** "Not the same song", said of a video in the review: the first song of a run, asked for ahead of the others, keeps to it too. */
+    @Test fun aVideoSaidToBeAnotherSongIsNotTaken() {
+        for (said in listOf(false, true)) for (resumed in listOf(false, true)) {
+            setUp(); dst.media = true
+            dst.catalogue += listOf(plain, t("v", "", "Paper Harbour")); dst.videos += "v"
+            if (said) env.store.putTwoSongs("msrc", "mdst", listOf("s" to "v"))
+            // A run that goes on after the day's limit searches its first song before all else.
+            if (resumed) {
+                env.store.upsertJob(SyncJob("j", "J", PlaylistRef("msrc", "p", "p"), PlaylistRef("mdst", "t", "t")))
+                env.store.update { it.copy(dailyResume = mapOf("j" to DailyResume.Plan("mdst", 1, 1, "", next = t("s", "Glass Rivers")))) }
+            }
+            assertEquals("said $said, resumed $resumed", listOf(if (said) "o" else "v"), run(null, MatchPolicy.VIDEO, false, t("s", "Glass Rivers")))
+        }
+    }
 }

@@ -36,12 +36,14 @@ internal enum class RunHistoryStyle(val key: String, private val word: String) {
 }
 
 /** How the list looks now. */
-internal class CardView(val size: CardSize, val tiles: Boolean, val history: RunHistoryStyle) {
+internal class CardView(val size: CardSize, val tiles: Boolean, val history: RunHistoryStyle, /** The status is a badge on the logos, not a word beside the schedule (the app's cardStatusPlace). */ val badge: Boolean = false) {
     /** Where the list takes the wide window's place too: what it shows there is not its own card. */
     val everywhere: Boolean get() = tiles || size == CardSize.SMALL
 }
 
-internal fun cardView(env: ServerEnv): CardView = env.store.data.settings.let { CardView(CardSize.of(it.cardSize), it.minimalSyncs, RunHistoryStyle.of(it.runHistoryStyle)) }
+internal fun cardView(env: ServerEnv): CardView = env.store.data.settings.let { CardView(CardSize.of(it.cardSize), it.minimalSyncs, RunHistoryStyle.of(it.runHistoryStyle), it.cardStatusPlace == BADGE) }
+private const val BADGE = "badge"
+private const val FOOTER = "footer"
 
 /** What a card says of its sync: a few words, their colour ("ok", "warn", "err", "off" or ""), the mark, where a tap leads. */
 internal class CardState(val text: String, val tone: String, val icon: String, val href: String? = null)
@@ -243,13 +245,13 @@ internal fun runHistory(runs: List<SyncReport>, style: RunHistoryStyle): String 
 }
 
 /** The sync's record: where its songs start on the label, where they go on the corner, round it what the destination holds. */
-private fun Web.disc(f: CardFace): String {
+private fun Web.disc(f: CardFace, badge: String): String {
     val share = (f.percent?.div(100.0) ?: f.cover?.fraction?.toDouble())?.coerceIn(0.0, 1.0)
     // 48 ticks round the edge: at rest the share is a meter, not a run's progress.
     val ticks = Math.round((share ?: 1.0) * 48).toInt()
     val dash = if (f.running) "${ticks * 2} 96" else "1.2 0.8 ".repeat(ticks).trim() + " 0 ${(96 - ticks * 2).coerceAtLeast(1)}"
     val ring = """<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.6"/>${if (ticks == 0) "" else """<circle class="v" cx="18" cy="18" r="16.6" pathLength="96" stroke-dasharray="$dash" transform="rotate(-90 18 18)"/>"""}</svg>"""
-    return """<span class="rec">$ring${logo(f.from, 22)}<span class="to">${f.to.take(3).joinToString("") { logo(it, 18) }}</span></span>"""
+    return """<span class="rec">$ring${logo(f.from, 22)}<span class="to">${f.to.take(3).joinToString("") { logo(it, 18) }}</span>$badge</span>"""
 }
 
 /** A card of the list: a wide window's own inside ([wideHtml]), or none where [face] is everybody's, and [face]. */
@@ -261,13 +263,15 @@ internal fun Web.cardFace(f: CardFace, view: CardView, routeHtml: String = ""): 
     val inPlaylist = f.cover?.let { "${it.inTarget} ${tx("stat_in_playlist")}" }
     fun words(s: CardState) = if (s.href == null) """<span class="st ${s.tone}">${h(s.text)}</span>""" else """<a class="st ${s.tone}" href="${h(s.href)}">${h(s.text)}</a>"""
     val change = f.change?.let { (a, r) -> """<span class="ch"> · ${if (a > 0) """<b class="plus">+$a</b>""" else ""}${if (a > 0 && r > 0) " " else ""}${if (r > 0) """<b class="minus">−$r</b>""" else ""}</span>""" }.orEmpty()
-    val state = f.stateHtml?.let { """<span class="st run">$it</span>""" } ?: (words(f.state) + change)
+    val onLogos = view.badge && f.stateHtml == null
+    val state = f.stateHtml?.let { """<span class="st run">$it</span>""" } ?: ((if (onLogos) "" else words(f.state)) + change)
+    val badge = if (!onLogos) "" else """class="sb ${f.state.tone}" title="${h(f.state.text)}">${PhoneLook.icon(f.state.icon)}<span class="sr">${h(f.state.text)}</span>""".let { if (f.state.href == null) "<span $it</span>" else """<a href="${h(f.state.href)}" $it</a>""" }
     val menu = if (f.menuHtml.isEmpty()) "" else """<details class="mo"><summary aria-label="${th("more_actions")}: ${h(f.title)}">${PhoneLook.icon("more")}</summary><div class="menu"><b class="t">${h(f.title)}</b>${f.menuHtml}</div></details>"""
     val name = """<a class="nm" href="${f.href}">${f.marksHtml}<b>${h(f.title)}</b></a>"""
-    if (view.tiles) return """<div class="cf">${disc(f)}${f.runHtml}<div class="cn">$name</div><div class="ci">$state</div><small class="cs">${h(f.next.orEmpty())}</small></div>"""
-    return """<div class="cf">${disc(f)}<div class="cn">$name<small class="rt">${h(f.route)}</small><small class="rs">${h(f.routeShort)}</small><span class="si">$state</span></div>""" +
+    if (view.tiles) return """<div class="cf">${disc(f, badge)}${f.runHtml}<div class="cn">$name</div><div class="ci">$state</div><small class="cs">${h(f.next.orEmpty())}</small></div>"""
+    return """<div class="cf">${disc(f, badge)}<div class="cn">$name<small class="rt">${h(f.route)}</small><small class="rs">${h(f.routeShort)}</small><span class="si">$state</span></div>""" +
         (f.cover?.let { """<small class="cv">${h(if (it.holdsMore) inPlaylist!! else tx("coverage_short", it.percent))}</small>""" } ?: "") +
-        """<span class="mk ${f.state.tone}" title="${h(f.state.text)}">${PhoneLook.icon(f.state.icon)}</span>""" +
+        (if (onLogos) "" else """<span class="mk ${f.state.tone}" title="${h(f.state.text)}">${PhoneLook.icon(f.state.icon)}</span>""") +
         (if (routeHtml.isEmpty()) "" else """<div class="ro">$routeHtml</div>""") + """<div class="ci"><span>$state</span>${f.cover?.let { """<small>${h(if (it.holdsMore) "$inPlaylist · ${tx("editor_source")} ${it.source}" else tx("coverage_matched", it.percent, it.held, it.source))}</small>""" } ?: ""}</div>""" +
         f.figuresHtml + (if (f.running || f.figuresHtml.isEmpty()) "" else runHistory(f.history, view.history)) +
         (if (f.moreHtml.isEmpty()) "" else """<div class="ex">${f.moreHtml}</div>""") +
@@ -286,6 +290,7 @@ internal fun Web.cardStyleCard(): String {
     val v = cardView(env)
     fun <T> radios(name: String, list: List<Pair<T, String>>, now: T, key: (T) -> String) = list.joinToString("") { (k, l) -> """<label class="check"><input type="radio" name="$name" value="${key(k)}"${if (k == now) " checked" else ""}> ${h(l)}</label>""" }
     return """<form method="post" action="/settings" class="card" id="cards"><input type="hidden" name="action" value="cards"><h3>${th("settings_card_style")}</h3>
+<label>${th("settings_status_place")}</label>${radios("place", listOf(FOOTER to tx("status_place_footer"), BADGE to tx("status_place_badge")), if (v.badge) BADGE else FOOTER) { it }}<p class="muted">${th("status_place_note")}</p>
 <label>${th("settings_card_size")}</label>${radios("size", CardSize.entries.map { it to it.label }, v.size) { it.key }}<p class="muted">${th("card_size_landscape")}</p>
 <label class="check"><input type="checkbox" name="tiles"${if (v.tiles) " checked" else ""}> ${th("settings_minimal_view")} <span class="muted">(${th("settings_minimal_view_summary")})</span></label>
 <label>${th("settings_run_history")}</label>${radios("history", RunHistoryStyle.entries.map { it to it.label }, v.history) { it.key }}<p class="muted">${th("run_history_note")}</p>
@@ -299,7 +304,7 @@ internal fun Web.saveCardStyle(r: Web.Req) {
         return redirect(r.ex, homeBack(r.form, "syncs") ?: "/")
     }
     env.store.updateSettings {
-        it.copy(cardSize = CardSize.of(r.form["size"] ?: it.cardSize).key, minimalSyncs = r.form["tiles"] == "on", runHistoryStyle = RunHistoryStyle.of(r.form["history"] ?: it.runHistoryStyle).key)
+        it.copy(cardSize = CardSize.of(r.form["size"] ?: it.cardSize).key, minimalSyncs = r.form["tiles"] == "on", cardStatusPlace = r.form["place"]?.takeIf { p -> p == BADGE || p == FOOTER } ?: it.cardStatusPlace, runHistoryStyle = RunHistoryStyle.of(r.form["history"] ?: it.runHistoryStyle).key)
     }
     redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#cards")
 }
@@ -315,6 +320,7 @@ internal object SyncCardsCss {
 .cf form{margin:0}
 .rec{grid-area:d;position:relative;flex:none;width:var(--d);height:var(--d);margin:0 4px 4px 0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,transparent 0 41%,var(--line) 41.5% 42.5%,transparent 43% 46%,var(--line) 46.5% 47.5%,transparent 48% 51%,var(--line) 51.5% 52.5%,transparent 53% 56%,var(--line) 56.5% 57.5%,transparent 58%)}
 .rec>.logo{--s:calc(var(--d)*.42)!important}
+.sb{position:absolute;z-index:1;top:-5px;right:-5px;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ink-2);color:var(--surface);box-shadow:0 0 0 2px var(--surface)}.cf .sb .mi{width:12px;height:12px}.sb.warn{background:var(--link)}.sb.err{background:var(--err);color:var(--err-ink,#fff)}.sb.off{background:var(--ink-3)}
 .rec>.to{position:absolute;right:-4px;bottom:-4px;display:flex}.rec>.to .logo{--s:calc(var(--d)*.34)!important;box-shadow:0 0 0 2px var(--surface)}.rec>.to .logo+.logo{margin-left:calc(var(--d)*-.14)}
 .ring{position:absolute;top:0;left:0;width:100%;height:100%}.ring circle{fill:none;stroke:var(--line);stroke-width:2}.ring .v{stroke:var(--a,var(--ink))}
 .cn{grid-area:n;min-width:0;display:flex;flex-direction:column}
@@ -325,7 +331,7 @@ internal object SyncCardsCss {
 .st{color:var(--i,var(--ink));font-weight:600;font-size:14px;text-decoration:none}.st.off,.mk.off{color:var(--ink-3)}.st.warn,.mk.warn{color:var(--link)}.st.err,.mk.err{color:var(--err)}
 .st.run{font-weight:500}.st.run progress{width:100%}
 .ch{font-size:14px;color:var(--ink-3)}.cf .plus{color:var(--i,var(--ink))}.cf .minus{color:var(--link)}.cf .bad{color:var(--err)}
-.ci{grid-area:i;display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:8px;min-width:0}.ci>span:first-child{min-width:0}.ci>small{white-space:nowrap}
+.ci{grid-area:i;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:8px;min-width:0}.ci>span:first-child{min-width:0}
 .ro{grid-area:o;margin-top:10px}.ro:empty{display:none}
 .fg{grid-area:f;display:flex;flex-wrap:wrap;gap:2px 12px;margin:10px 0 0;font-size:13px;color:var(--ink-3)}.fg a{color:inherit;text-decoration:none}.fg b{font-size:15px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .hs{display:flex;flex-direction:column;gap:6px;margin-top:12px}.cf>.hs{grid-area:h}.hs.line{flex-direction:row;align-items:center;gap:8px}.hs small{font-size:13px;color:var(--ink-3)}
@@ -368,7 +374,7 @@ SMALL_HERE
     /** On a phone every card is this one; on its side, with little height, a large or a medium one is drawn small. */
     const val PHONE = """
 §§ .sy>.wd{display:none}§§ .sy>.cf{display:grid}§§ .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-§§ .sy .mk .mi{width:20px;height:20px}§§ .sy .cs .mi{width:16px;height:16px}§§ .sy .cb .mi,§§ .sy .ex .mi,§§ .sy .rn .mi{width:18px;height:18px}§§ .lines td.act{margin-inline-start:auto;margin-block:-10px}§§ .lm{display:block;order:6;margin:0 -12px 0 0}§§ .mo .menu{position:fixed;top:auto;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto;overflow:auto;border-radius:28px 28px 0 0;padding:36px 0 calc(16px + env(safe-area-inset-bottom))}§§ .menu>.t{display:block;padding:0 18px 8px;font-size:18px}
+§§ .sy .mk .mi{width:20px;height:20px}§§ .sy .sb .mi{width:12px;height:12px}§§ .sy .cs .mi{width:16px;height:16px}§§ .sy .cb .mi,§§ .sy .ex .mi,§§ .sy .rn .mi{width:18px;height:18px}§§ .lines td.act{margin-inline-start:auto;margin-block:-10px}§§ .lm{display:block;order:6;margin:0 -12px 0 0}§§ .mo .menu{position:fixed;top:auto;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto;overflow:auto;border-radius:28px 28px 0 0;padding:36px 0 calc(16px + env(safe-area-inset-bottom))}§§ .menu>.t{display:block;padding:0 18px 8px;font-size:18px}
 §§ .mo .menu::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}§§ .mo[open]>summary::before{background:rgba(0,0,0,.5)}
 """
     val side: String get() = small("§§ .sy:not(.tl)")
