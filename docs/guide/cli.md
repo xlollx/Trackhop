@@ -98,6 +98,10 @@ you add on either side reaches the other, and `--two-way-removals` lets removals
 (`--no-copy-ratings`), and `--copy-computed-ratings` also the stars iTunes derived from the album for
 songs you never rated (shown hollow there; `--no-copy-computed-ratings`);
 `--blocklist follow|always|never` and `--ai-filter follow|always|never`, this sync's own choice instead of the settings'.
+`--edition any|original|deluxe` which edition of an album a new song is taken from when they are the very
+same recording, and `--media any|song|video` the same on YouTube for the song or its video (`settings`,
+the default: as in Settings); `--follow-description` lets the destination's description follow the source's,
+never one you wrote there (`--no-follow-description`).
 `trackhop help new` has the matching rules and the rest.
 
 ```

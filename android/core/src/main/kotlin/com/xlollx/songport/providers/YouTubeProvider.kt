@@ -369,10 +369,22 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         val v = counted(ctx, QuotaMeter.COST_LIST) { api(ctx, "GET", "$API/videos?part=snippet,contentDetails&id=${ids.joinToString(",")}") }
         return v["items"].arr.mapNotNull { item ->
             val id = item["id"].str ?: return@mapNotNull null
-            val (title, artists) = TitleParser.parseYouTube(item["snippet"]["title"].str ?: "", item["snippet"]["channelTitle"].str)
+            val channel = item["snippet"]["channelTitle"].str
+            val (title, artists) = TitleParser.parseYouTube(item["snippet"]["title"].str ?: "", channel)
+            // YouTube's own channels, "Artist - Topic", hold the songs as the records have them, with a still picture.
             Track(id = id, title = title, artists = artists, durationMs = Durations.parseIso8601(item["contentDetails"]["duration"].str))
+                .also { if (channel?.trim()?.endsWith(" - Topic") == true) songs.add(id) }
         }
     }
+
+    /** Of the videos the searches brought, those on a "- Topic" channel: the songs. */
+    private val songs: MutableSet<String> = java.util.Collections.newSetFromMap(java.util.Collections.synchronizedMap(object : LinkedHashMap<String, Boolean>() {
+        // The latest only: many times what a day's searches bring.
+        override fun removeEldestEntry(eldest: Map.Entry<String, Boolean>) = size > SONGS_KEPT
+    }))
+    override val hasVideos: Boolean get() = true
+    /** Among what the search brought: another one would cost one of the day's hundred. */
+    override suspend fun ofMedia(ctx: Env, track: Track, found: List<Track>, video: Boolean): List<Track> = found.filter { (it.id in songs) != video }
 
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val j = counted(ctx, QuotaMeter.COST_WRITE) { api(ctx, "POST", "$API/playlists?part=snippet,status",
@@ -618,6 +630,7 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
 
     companion object {
         const val SERVICE = "youtube"
+        internal const val SONGS_KEPT = 5_000
         private const val API = "https://www.googleapis.com/youtube/v3"
         private const val UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
         /** A cover is set only while the day's estimated quota stays under this share (percent) of the limit. */

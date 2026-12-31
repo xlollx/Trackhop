@@ -6009,4 +6009,19 @@
     <string name="profile_empty">「%1$s」には公開されているプレイリストがないか、プロフィールが存在しません。</string>
     <string name="schedule_needed">%1$s（追加を追うために必要）</string>
     <string name="notices_unseen">新着</string>
+    <string name="policy_edition">アルバムの版</string>
+    <string name="policy_edition_desc">同じ録音の曲がアルバムの複数の版にあるときの選び方です。ライブ、リミックス、コンピレーションに置き換わることはありません。すでにプレイリストにある曲はそのままです。</string>
+    <string name="edition_any">見つかったもの</string>
+    <string name="edition_original">オリジナルアルバム</string>
+    <string name="edition_deluxe">デラックス版またはリマスター</string>
+    <string name="policy_media">YouTube：曲か動画か</string>
+    <string name="policy_media_desc">曲：レコードの音源を選び、ほかにないときだけ動画にします。動画：同じ曲で同じ長さの動画を選び、新しい曲ごとに検索が1回増えます。その場合、公式音源はプレイリストに入りません。そのような動画がなければ曲のままです。</string>
+    <string name="media_song">曲（音源）</string>
+    <string name="media_video">動画</string>
+    <string name="choice_as_settings">設定に従う（%1$s）</string>
+    <string name="editor_follow_description">説明文を最新に保つ</string>
+    <string name="editor_follow_description_desc">元の説明文が変わると、同期先の説明文も変わります。同期先に自分で書いた説明文が置き換わることはありません。双方向の同期では、最初のプレイリストの説明文が使われます。</string>
+    <string name="note_description_yours">%1$s の説明文は Trackhop が書いたものではありません。そのまま残し、今後は元に合わせません。もう一度始めるには、そこで説明文を空にしてから、同期のこの設定をオフにしてオンにしてください。</string>
+    <string name="whats_new_26_more_edition">同期で使うアルバムの版と、YouTubeでは曲か動画かを選べます。</string>
+    <string name="whats_new_26_more_description">同期先の説明文を、同期元に合わせて更新できます。</string>
 </resources>

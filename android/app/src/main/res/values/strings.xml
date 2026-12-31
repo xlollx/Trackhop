@@ -6223,4 +6223,19 @@
     <string name="profile_empty">“%1$s” shows no playlists to others, or there is no such profile.</string>
     <string name="schedule_needed">%1$s, needed to follow it</string>
     <string name="notices_unseen">New</string>
+    <string name="policy_edition">Album edition</string>
+    <string name="policy_edition_desc">For a song that is on several editions of its album, when they are the same recording. Never a live, a remix or a compilation instead. Songs already in the playlist stay as they are.</string>
+    <string name="edition_any">Whatever is found</string>
+    <string name="edition_original">Original album</string>
+    <string name="edition_deluxe">Deluxe or remaster</string>
+    <string name="policy_media">On YouTube: song or video</string>
+    <string name="policy_media_desc">Song: the audio of the record, and a video only when there is nothing else. Video: a video of the same song and length, one more search for each new song; the official audio is then not in the playlist. Without such a video, the song stays.</string>
+    <string name="media_song">Song (audio)</string>
+    <string name="media_video">Video</string>
+    <string name="choice_as_settings">As in Settings (%1$s)</string>
+    <string name="editor_follow_description">Keep the description up to date</string>
+    <string name="editor_follow_description_desc">When the source\'s description changes, the destination\'s changes too. A description you wrote there yourself is never replaced. In a two-way sync the first playlist leads.</string>
+    <string name="note_description_yours">The description on %1$s is not the one Trackhop wrote: it stays as it is and no longer follows the source. To start again, empty it there, then turn the choice off and on in the sync.</string>
+    <string name="whats_new_26_more_edition">Choose which edition of an album a sync takes, and on YouTube the song or its video.</string>
+    <string name="whats_new_26_more_description">The destination\'s description can follow the source\'s.</string>
 </resources>

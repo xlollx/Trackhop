@@ -6204,4 +6204,19 @@
     <string name="profile_empty">“%1$s” başkalarına çalma listesi göstermiyor ya da böyle bir profil yok.</string>
     <string name="schedule_needed">%1$s, yenilikleri takip etmek için gerekli</string>
     <string name="notices_unseen">Yeni</string>
+    <string name="policy_edition">Albüm baskısı</string>
+    <string name="policy_edition_desc">Aynı kayıt albümün birkaç baskısında bulunduğunda hangisinin alınacağı. Yerine asla bir konser kaydı, remix ya da derleme alınmaz. Zaten listede olan şarkılar olduğu gibi kalır.</string>
+    <string name="edition_any">Ne bulunursa</string>
+    <string name="edition_original">Orijinal albüm</string>
+    <string name="edition_deluxe">Deluxe veya remaster</string>
+    <string name="policy_media">YouTube\'da: şarkı mı, video mu</string>
+    <string name="policy_media_desc">Şarkı: plağın sesi, yalnızca başka bir şey yoksa video. Video: aynı şarkının aynı uzunluktaki videosu, her yeni şarkı için bir arama daha gerekir; resmi ses o zaman listede olmaz. Böyle bir video yoksa şarkı kalır.</string>
+    <string name="media_song">Şarkı (ses)</string>
+    <string name="media_video">Video</string>
+    <string name="choice_as_settings">Ayarlar\'daki gibi (%1$s)</string>
+    <string name="editor_follow_description">Açıklamayı güncel tut</string>
+    <string name="editor_follow_description_desc">Kaynağın açıklaması değişince hedefinki de değişir. Orada kendi yazdığınız açıklama asla değiştirilmez. Çift yönlü eşitlemede ilk liste belirler.</string>
+    <string name="note_description_yours">%1$s üzerindeki açıklama Trackhop\'un yazdığı değil: olduğu gibi kalıyor ve artık kaynağı izlemiyor. Yeniden başlamak için onu orada boşaltın, sonra eşitlemede bu seçeneği kapatıp açın.</string>
+    <string name="whats_new_26_more_edition">Senkronizasyonun albümün hangi baskısını, YouTube\'da ise şarkıyı mı videoyu mu alacağını seçin.</string>
+    <string name="whats_new_26_more_description">Hedefin açıklaması kaynağınkini izleyebilir.</string>
 </resources>
