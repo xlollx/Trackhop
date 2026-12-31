@@ -250,8 +250,9 @@ class SameSongTest {
             if (said) env.store.putTwoSongs("msrc", "mdst", listOf("s" to "v"))
             // A run that goes on after the day's limit searches its first song before all else.
             if (resumed) {
-                env.store.upsertJob(SyncJob("j", "J", PlaylistRef("msrc", "p", "p"), PlaylistRef("mdst", "t", "t")))
-                env.store.update { it.copy(dailyResume = mapOf("j" to DailyResume.Plan("mdst", 1, 1, "", next = t("s", "Glass Rivers")))) }
+                val j = SyncJob("j", "J", PlaylistRef("msrc", "p", "p"), PlaylistRef("mdst", "t", "t"))
+                env.store.upsertJob(j)
+                env.store.update { it.copy(dailyResume = mapOf("j" to DailyResume.Plan("mdst", 1, 1, com.xlollx.songport.data.FileStore.sideKey("msrc", "p") + ">" + com.xlollx.songport.data.FileStore.sideKey("mdst", "t"), next = t("s", "Glass Rivers")))) }
             }
             assertEquals("said $said, resumed $resumed", listOf(if (said) "o" else "v"), run(null, MatchPolicy.VIDEO, false, t("s", "Glass Rivers")))
         }

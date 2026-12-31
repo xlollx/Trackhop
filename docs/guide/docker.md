@@ -1175,10 +1175,10 @@ on the destination in several editions and they are the same recording (same tit
 length), *Settings › Album edition* and each sync's options choose the *Original album* or the
 *Deluxe or remaster*. *Whatever is there*, the choice from the start, does as before. *On YouTube:
 song or video* does the same between the record's audio and the video; *Video* asks YouTube once
-more for each new song, and with your own Google API key it may take a lyric video. Neither takes a
-concert, a remix or a compilation in the song's place, a song found in one edition only is taken as
-it is, and what is already in a playlist, or was matched before, is not changed. `trackhop edit
-<sync> --edition original --media song`.
+more for each new song; with your own Google API key it chooses among what the search brought, which
+may be a lyric video. Neither takes a concert, a remix or a compilation in the song's place, a song
+found in one edition only is taken as it is, and what is already in a playlist, or was matched
+before, is not changed. `trackhop edit <sync> --edition original --media song`.
 
 **Keep the description up to date** (since 2.6, off until you tick it in a sync's options): when the
 description of the source changes, the destination's changes at the next sync. It writes only over
