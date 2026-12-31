@@ -391,6 +391,7 @@ reports are what make it better: if something does not work as it should, say so
 - [New in 2.0](#new-in-20)
 - [Gallery](#gallery)
 - [Supported services and their limits](#supported-services-and-their-limits)
+- [Web plugins](#web-plugins)
 - [Connector plugins](#connector-plugins)
 - [Automation: REST API and webhook](#automation-rest-api-and-webhook) (Desktop and Docker)
 - [How tracks are matched](#how-tracks-are-matched)
@@ -618,6 +619,16 @@ Apple Music works without a backend because Apple provides MusicKit JS: the app 
 page served from its own assets (a real https origin through `WebViewAssetLoader`), MusicKit handles
 the Apple ID sign-in and returns the *music user token*. Amazon Music has no open equivalent, which is
 why it is offered through a connector plugin.
+
+## Web plugins
+
+A web plugin gives Trackhop playlists from a source it does not have by itself: songs by year, country or genre, film music,
+song contests. It is an address on the web that answers with lists of songs. Trackhop reads the answers and never runs the
+plugin's code, and each plugin asks before it does anything.
+
+- **Add one:** *Tools › Web plugins*, from the list or by its address, on Android, Desktop and Docker. [Guide](https://trackhop.org/guide/web-plugins) ([italiano](https://trackhop.org/guide/plugin-web))
+- **Write one:** three small JSON files on a free web site, no app to build. [Guide](https://trackhop.org/guide/write-a-plugin) ([italiano](https://trackhop.org/guide/scrivere-un-plugin))
+- **The list**, the template and the exact format: [trackhop-plugins](https://github.com/xlollx/trackhop-plugins)
 
 ## Connector plugins
 

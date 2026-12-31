@@ -46,7 +46,7 @@ Poi crea una [nuova sincronizzazione](playlist-sincronizzate): il plugin è tra 
 
 Incolla il suo indirizzo. Trackhop non l'ha controllato, e il foglio lo dice: aggiungi solo quello che viene da
 qualcuno di cui ti fidi. Vuoi farne uno? Basta una cartella di file su un sito gratuito:
-[scrivere un plugin](https://github.com/xlollx/trackhop-plugins/blob/main/docs/write-a-plugin.md) (in inglese).
+[scrivere un plugin](scrivere-un-plugin).
 
 ## Cosa viene a sapere un plugin
 

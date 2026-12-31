@@ -45,7 +45,7 @@ Then make a [new sync](sync-playlists): the plugin is among the sources. Choose 
 
 Paste its address under *Add by address*. Trackhop has not looked at it, and the sheet says so: add only what comes from
 somebody you trust. Do you want to make one? A folder of files on a free web site is enough:
-[write a plugin](https://github.com/xlollx/trackhop-plugins/blob/main/docs/write-a-plugin.md).
+[write a plugin](write-a-plugin).
 
 ## What a plugin gets to know
 

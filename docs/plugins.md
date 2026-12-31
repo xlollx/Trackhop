@@ -39,8 +39,8 @@ in this list. How they talk to Trackhop:
 ## Making a plugin
 
 A web plugin is a manifest (`manifest.json`) and a few JSON answers: its playlists, the links it reads,
-search. The GET part works from static hosting. The interface, the manifest format, a complete demo
-plugin and the checks a plugin goes through before it is listed are in the
+search. The GET part works from static hosting. [The guide](/guide/write-a-plugin) shows how, from the smallest
+one. The interface, the manifest format, a complete demo plugin and the checks a plugin goes through before it is listed are in the
 [Trackhop plugin list's repository](https://github.com/xlollx/trackhop-plugins).
 
 </div>
