@@ -716,7 +716,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
     var autoAdd by rememberSaveable { mutableStateOf(false) }
     var folder by rememberSaveable { mutableStateOf<String?>(null) }
     var folderName by rememberSaveable { mutableStateOf("") }
-    var transport by rememberSaveable { mutableStateOf(Invite.FOLDER) }
+    var transport by rememberSaveable { mutableStateOf(DEFAULT_TRANSPORT) }
     var server by rememberSaveable { mutableStateOf(DEFAULT_NTFY_SERVER) }
     val signIn = remember { NtfySignIn() }
     val myServer = remember { ServerLocks.config(env)?.address }
@@ -747,7 +747,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
             else -> stringResource(R.string.shared_folder).takeIf { folder == null }
         },
     )
-    val close = rememberDiscardGuard(name.isNotBlank() || myName.isNotBlank() || left.isNotEmpty() || folder != null || transport != Invite.FOLDER || signIn.typed, onClose = onClose)
+    val close = rememberDiscardGuard(name.isNotBlank() || myName.isNotBlank() || left.isNotEmpty() || folder != null || transport != DEFAULT_TRANSPORT || server != DEFAULT_NTFY_SERVER || signIn.typed, onClose = onClose)
     val back = { if (!busy) close() }
     ScreenBackHandler(back)
     ThemedScaffold(

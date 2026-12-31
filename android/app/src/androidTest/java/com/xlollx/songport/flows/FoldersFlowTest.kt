@@ -1,10 +1,12 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -15,6 +17,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.AndroidEnv
 import com.xlollx.songport.sync.FolderPlacing
 import com.xlollx.songport.sync.FolderSyncs
+import com.xlollx.songport.sync.KeptKind
 import com.xlollx.songport.sync.PlaylistNotices
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -127,6 +130,56 @@ class FoldersFlowTest : FlowTest() {
         waitGone(s(R.string.folder_wait_yes), ms = 30_000)
         assertTrue(store.data.syncs.isEmpty() && FolderSyncs.list(env).single().known.size == 13)
     }
+
+    /** The link of a public profile, given where a playlist's is: its playlists all ticked, and those made later copied too. */
+    private fun profile(theme: String) {
+        listOf("r1" to "Rainy Days", "r2" to "Sunday Morning", "r3" to "Long Drive").forEachIndexed { n, (id, name) ->
+            FakeWorld.public.getValue("deezer")[id] = FakeWorld.FakePlaylist(id, name, FakeWorld.songs("deezer", n until n + 2), owned = false)
+        }
+        FakeWorld.profile += listOf("r1", "r2")
+        store.update { it.copy(settings = it.settings.copy(themeMode = theme)) }
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.notices_title))
+        click(s(R.string.notices_title))
+        waitText(s(R.string.watch_desc), ms = 30_000)
+        tap(compose.onNodeWithTag("watch_add"), "add one")
+        waitText(s(R.string.watch_link))
+        compose.onNodeWithTag("watch_link").performTextReplacement("https://www.deezer.com/en/profile/123456")
+        remade()
+        clickInDialog(s(R.string.watch_title))
+        waitText(s(R.string.profile_title), ms = 30_000)
+        waitText("Sunday Morning", ms = 30_000)
+        val run = app.resources.getQuantityString(R.plurals.transfer_run, 2, 2)
+        waitText(run)
+        compose.waitForIdle()
+        snapshot("profile-1-choose-${theme.lowercase()}")
+        click(run)
+        waitText(s(R.string.profile_keep))
+        compose.onNodeWithTag("folder_keep").assertIsOn()
+        compose.waitForIdle()
+        snapshot("profile-2-confirm-${theme.lowercase()}")
+    }
+
+    @Test fun aPublicProfileIsFollowedFromItsLink() {
+        profile("LIGHT")
+        clickInDialog(s(R.string.transfer_confirm_create_start))
+        waitFor("both copied", 60_000) { store.data.syncs.map { it.source.playlistId }.toSet() == setOf("r1", "r2") }
+        val k = FolderSyncs.list(env).single()
+        assertEquals(listOf(KeptKind.PROFILE, "Some One", "deezer", Schedule.DAILY), listOf(k.kind, k.name, k.provider, k.schedule))
+        FakeWorld.profile += "r3"
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.notices_title))
+        click(s(R.string.notices_title))
+        waitText(s(R.string.folder_kept_title), ms = 30_000)
+        tap(compose.onNodeWithTag("folder_look"), "look now")
+        waitFor("its sync", 30_000) { store.data.syncs.any { it.source.playlistId == "r3" && it.target.provider == k.target } }
+        waitText(s(R.string.folder_kind_new), ms = 30_000)
+        waitText("Long Drive", ms = 30_000)
+        compose.waitForIdle()
+        snapshot("profile-3-news-light")
+    }
+
+    @Test fun aProfileInTheDark() = profile("DARK")
 
     /** Where one playlist is chosen: a folder at a time. */
     @Test fun aPickerShowsOneFolder() {

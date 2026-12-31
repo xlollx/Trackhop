@@ -11,6 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.xlollx.songport.chat.ChatDiary
+import com.xlollx.songport.chat.ChatToGroup
 import com.xlollx.songport.chat.MusicChats
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
@@ -71,6 +72,8 @@ class MusicChatWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         suspend fun afterRun(ctx: Context, job: SyncJob, report: SyncReport) {
             if (MusicChats.all(ctx.env).isEmpty()) return
             withContext(Dispatchers.IO) { MusicChats.afterRun(ctx.env, job, report); MusicChats.answer(ctx.env) }
+            // The chat feeds a shared playlist: its songs go on to the group now.
+            ChatToGroup.onward(ctx.env, job, report).forEach { if (it.wifiOnly) GroupNewsWorker.run(ctx, it.id, true) else Scheduler.runInSequence(ctx, listOf(it.id), key = it.id, scheduled = true) }
             now(ctx)
         }
     }

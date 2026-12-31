@@ -39,10 +39,13 @@ playlist.
 - The page shows the songs that would come back and those that would go, and asks before it writes. Everything
   that changed after that moment is undone, also what you changed yourself.
 - When only an older version is left, it says from when. When the sync itself could not read the whole
-  playlist, it kept no copy, and says that.
+  playlist, it says how many songs are missing. With such a copy nothing is taken out: you can put back what is
+  missing, or make a copy.
 - **Pause these syncs first** is on: a sync that copies into this playlist would make the same changes again.
   A two-way sync or a multi sync would bring back the songs you took out here and add the ones you put back to
-  the other playlists; it removes nothing there. Turn the sync on again when you want it to run.
+  the other playlists; it removes nothing there. Turn the sync on again when you want it to run: the *Syncs*
+  page reminds you while it is off.
+- Trackhop on another device may do the same changes again: pause the sync there too.
 
 ## What it can and cannot see
 

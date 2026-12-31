@@ -22,7 +22,7 @@ class SettingsRowsTest {
 
     @Test fun theSectionsAndTheRowsAreInTheAppsOrder() {
         fun sections() = Regex("""<h2 class="set-h[^"]*">([^<]+)</h2>""").findAll(page()).map { it.groupValues[1] }.toList()
-        val all = listOf("Appearance", "Syncing", "Notifications", "Schedules", "Backup &amp; restore", "Plugins", "Advanced", "Help", "About")
+        val all = listOf("Appearance", "Syncing", "Notifications", "Schedules", "Backup &amp; restore", "Privacy and security", "Plugins", "Advanced", "Help", "About")
         try {
             showPlugins(true)
             assertEquals(all, sections())
@@ -31,7 +31,7 @@ class SettingsRowsTest {
         } finally { showPlugins(null) }
         val page = page()
         val rows = Regex("""<span class="set-t"><b>([^<]+)</b>""").findAll(page.substringBefore(">Syncing</h2>")).map { it.groupValues[1] }.toList()
-        assertEquals(listOf("Theme", "Style", "Material texture", "Fill cards with sync colour", "Card style", "Favourites always on top", "Help buttons (?)", "Language", "Home page"), rows)
+        assertEquals(listOf("Theme", "Style", "Material texture", "Fill cards with sync colour", "Card style", "Favourites always on top", "Help buttons (?)", "Language", "Images in Discover", "Home page"), rows)
     }
 
     /** What this page could save before, it still can: no form was lost on the way. */

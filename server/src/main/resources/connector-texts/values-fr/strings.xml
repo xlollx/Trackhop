@@ -806,7 +806,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Les playlists envoyées une fois, et les titres à vérifier</string>
     <string name="web_the_playlists_sent_once_to_a">Les playlists envoyées une fois à un service (une setlist, une liste collée) : ce que chacune a fait, et les titres à vérifier.</string>
     <string name="web_join_a_playlist_shared_with_friends">Rejoindre une playlist partagée entre amis</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Rejoignez une playlist partagée depuis son lien d\'invitation : les titres ajoutés d\'un côté arrivent chez les autres.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Une playlist pour toi et tes amis, chacun sur son service : lance-en une ou rejoins-la avec un lien d\'invitation. Les titres ajoutés d\'un côté arrivent chez les autres.</string>
     <string name="web_new_albums_and_singles_of_a">Nouveaux albums et singles des artistes d\'une playlist</string>
     <string name="web_the_new_albums_eps_and_singles">Les nouveaux albums, EP et singles des artistes d\'une playlist (Deezer et MusicBrainz, sans compte) : en playlist sur n\'importe quel service, maintenant ou chaque semaine.</string>
     <string name="web_roast_my_playlist">Charrie ma playlist</string>
@@ -1508,18 +1508,18 @@
     <string name="web_the_songs">Les titres</string>
     <string name="web_not_an_invite_link_https_trackhop">Ce n\'est pas un lien d\'invitation (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">C\'est l\'invitation d\'une collection : pour l\'instant, rejoignez les collections depuis l\'app.</string>
-    <string name="web_that_group_meets_in_a_shared">Ce groupe se retrouve dans un dossier partagé : rejoignez-le depuis le téléphone.</string>
+    <string name="web_that_group_meets_in_a_shared">Ce groupe se retrouve dans un dossier partagé : dis quel dossier c\'est ici.</string>
     <string name="web_pick_a_connected_service_to_keep">Choisissez un service connecté où la garder.</string>
     <string name="web_not_in_that_group">Vous n\'êtes pas dans ce groupe.</string>
     <string name="web_left_your_playlist_stays_as_it">Vous avez quitté %1$s. Votre playlist reste telle quelle.</string>
     <string name="web_syncing_2">Synchronisation de %1$s.</string>
     <string name="web_joined_its_songs_are_coming">Vous êtes dans %1$s : ses titres arrivent.</string>
-    <string name="web_a_playlist_shared_with_friends">Une playlist partagée entre amis : les titres ajoutés d\'un côté arrivent chez les autres. Collez le lien d\'invitation reçu d\'un membre (Partagées › Inviter dans l\'app), et choisissez où la garder ici. Les groupes dans un dossier partagé demandent le téléphone.</string>
-    <string name="web_join_with_an_invite_link">Rejoindre avec un lien d\'invitation</string>
+    <string name="web_a_playlist_shared_with_friends">Une playlist partagée entre amis : les titres ajoutés d\'un côté arrivent chez les autres. Collez le lien d\'invitation reçu d\'un membre (Partagées › Inviter dans l\'app), et choisissez où la garder ici. Les groupes dans un dossier partagé demandent le téléphone. Qui vous laisse suivre une playlist envoie aussi un lien de ce type.</string>
+    <string name="web_join_with_an_invite_link">Rejoindre ou suivre avec un lien</string>
     <string name="web_how_the_others_will_see_you">Comment les autres vous verront</string>
     <string name="web_keep_it_on">La garder sur</string>
-    <string name="web_a_new_playlist_there_named_as">Une nouvelle playlist là-bas, au nom du groupe.</string>
-    <string name="web_join">Rejoindre</string>
+    <string name="web_a_new_playlist_there_named_as">Une nouvelle playlist là-bas, avec le même nom.</string>
+    <string name="web_join">Rejoindre ou suivre</string>
     <plurals name="web_members"><item quantity="one">%1$s membre :</item><item quantity="other">%1$s membres :</item></plurals>
     <string name="web_kept_on">gardée sur %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">Quitter %1$s ? Votre playlist reste telle quelle.</string>
@@ -2164,6 +2164,14 @@
     <string name="web_exact_copies_keep_only">Les copies exactes ne gardent que ce que contient leur source : la prochaine synchro de celles-ci peut retirer l’un des deux : %1$s.</string>
     <string name="web_iphone_alpha">Tu as un iPhone ? Essaie l\'alpha : gratuite, elle s\'installe depuis un ordinateur. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">Elle en était au morceau %1$s sur %2$s : ce qu\'elle avait trouvé est gardé et ne sera pas recherché à nouveau.</string>
+    <string name="web_shared_signin_desc">Ton propre jeton d\'accès (tk_…), ou ton nom d\'utilisateur et ton mot de passe sur ce serveur. Ils restent ici : l\'invitation dit seulement que le serveur demande une connexion, et chaque membre saisit les siens.</string>
+    <string name="web_shared_folder_path">Chemin du dossier</string>
+    <string name="web_shared_folder_desktop">Un dossier de cet ordinateur que le groupe partage déjà : Google Drive, Dropbox, Nextcloud et Syncthing en ont chacun un ici. Qui peut l\'ouvrir peut lire le groupe.</string>
+    <string name="web_shared_folder_server">Un dossier de ce serveur que le groupe partage déjà, par exemple un dossier de Nextcloud ou de Syncthing. Sous Docker, il doit être monté dans le conteneur. Qui peut l\'ouvrir peut lire le groupe.</string>
+    <string name="web_shared_folder_iphone">Ce groupe se retrouve dans un dossier partagé, que l\'app iPhone ne peut pas ouvrir. Demande un groupe sans rien à configurer : il marche ici aussi.</string>
+    <string name="web_shared_folder_missing">Il n\'y a pas de dossier %1$s ici. Donne le chemin du dossier que le groupe partage.</string>
+    <string name="web_shared_no_server">Aucun serveur Trackhop n\'est réglé ici : active d\'abord la coordination avec ton serveur.</string>
+    <string name="web_shared_not_yours">« %1$s » appartient à quelqu\'un d\'autre : un groupe part d\'une playlist à toi.</string>
     <string name="web_rules_pick_below">Utiliser la liste choisie dessous</string>
     <string name="web_wanted_itself">Enregistrée et envoyée toute seule</string>
     <string name="web_wanted_not_set">Pas encore configuré : un dossier de ce serveur ou Lidarr</string>
@@ -2174,6 +2182,7 @@
     <string name="web_fwatch_minute">Regardé chaque minute.</string>
     <string name="web_fwatch_own_folder">Le serveur est partagé : le seul dossier que tu peux surveiller est %1$s. L\'administrateur peut le créer pour toi.</string>
     <string name="web_fwatch_flatpak">Trackhop installé avec Flatpak ne voit pas %1$s. Si le dossier existe, ouvre-le à Trackhop, en lecture seule, avec cette commande, puis relance Trackhop : %2$s</string>
+    <string name="web_show_qr">Afficher le code QR</string>
     <string name="web_event_signin_expired">Une connexion a expiré</string>
     <string name="web_event_removals_held">Des suppressions attendent votre confirmation</string>
     <string name="web_event_songs_notfound">Des titres sont introuvables pour la première fois</string>
@@ -2182,6 +2191,20 @@
     <string name="web_prof_deleted">Profil supprimé. Les synchros qui l’ont reçu gardent leurs options.</string>
     <string name="web_prof_needs">Donne au profil un nom et au moins une option.</string>
     <string name="web_prof_yes_first">Rien n’a changé : ce profil laisse seulement les synchros retirer des titres, et il faut ta coche.</string>
+    <string name="web_welcome_bring">Tu utilises déjà Trackhop ailleurs ? Récupère ta configuration</string>
+    <string name="web_howto_connect">Dans %1$s, ajoute le service où se trouve ta musique et connecte-toi. Chacun y dit ce qu\'il lui faut ; si un service a sa propre page de connexion, tu utilises celle-là.</string>
+    <string name="web_howto_target">• Cible : un service, et là une playlist nouvelle ou existante. File garde la liste dans Trackhop.</string>
+    <string name="web_howto_preview">%1$s, sur la carte de la sync et sur sa page, montre ce qui serait ajouté, ce qui n\'a pas été trouvé et les correspondances à revérifier, sans rien changer.</string>
+    <string name="web_howto_run">Appuie sur %1$s, puis ouvre la sync pour voir où elle en est. Tu peux l\'arrêter entre deux étapes. Ensuite, la carte affiche les chiffres, et une étiquette quand quelque chose t\'attend.</string>
+    <string name="web_howto_held">Si une exécution devait retirer plus de 10 titres et plus d\'un quart de la cible, rien n\'est encore retiré : la sync dit combien attendent. Ouvre la liste à cet endroit, vérifie-la et confirme. Les exécutions planifiées les retiennent jusque-là.</string>
+    <string name="web_howto_search">• Cherche par titre, par « artiste - titre », ou colle un lien vers le titre.</string>
+    <string name="web_howto_order">Dans le menu ⋮ d\'une carte : %1$s. Dans une fenêtre large avec de grandes cartes : les flèches de la carte. L\'étoile, la couleur et les tags sont dans %2$s.</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s : cartes grandes, moyennes ou petites, ou petites tuiles en grille.</string>
+    <string name="web_howto_restore">• Une playlist : ses copies sont dans %1$s › %2$s. Crée une sync depuis l\'une d\'elles vers n\'importe quel service.</string>
+    <string name="web_howto_discover">« %1$s », en bas de la page, permet de déplacer les cartes ; « %2$s » les remet en place.</string>
+    <string name="web_images_summary">Les pochettes de tes playlists, dans les listes et dans Découvrir. Désactive-les pour économiser des données.</string>
+    <string name="web_server_locks_desc">Cet ordinateur et ton serveur Trackhop (Docker) écrivent à tour de rôle dans chaque playlist : une sync qui tourne sur les deux n\'ajoute jamais un titre deux fois. Si le serveur est injoignable, les syncs se font comme d\'habitude.</string>
+    <string name="web_server_locks_unreachable">Pas de réponse du serveur. Vérifie l\'adresse et que cet ordinateur peut le joindre.</string>
     <string name="web_fwatch_admin_only">Le serveur est partagé et son administrateur n\'a pas prévu d\'endroit pour le dossier de chacun : seul l\'administrateur peut en choisir un.</string>
     <string name="web_folder_own_or_in_it">Le serveur est partagé : choisis %1$s ou un dossier à l\'intérieur. L\'administrateur peut le créer pour toi.</string>
 </resources>

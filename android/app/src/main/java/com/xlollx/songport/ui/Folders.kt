@@ -123,10 +123,15 @@ internal fun FolderHead(g: PlaylistFolders.Group, under: Boolean, ticked: Int, o
     }
 }
 
-/** How the copies of playlists in folders go, and whether later ones follow: what the sheet before a transfer asks. */
-internal class FolderWays(to: MusicProvider) {
+/** The profile whose link was pasted or shared ([com.xlollx.songport.sync.PublicProfiles]): the page to copy playlists opens on it. */
+internal object ProfileAsked {
+    val ref = kotlinx.coroutines.flow.MutableStateFlow<com.xlollx.songport.sync.PublicProfiles.Ref?>(null)
+}
+
+/** How the copies of playlists in folders go, and whether later ones follow: what the sheet before a transfer asks. [profile]: following is what its link was pasted for. */
+internal class FolderWays(to: MusicProvider, val profile: Boolean = false) {
     var placing by mutableStateOf(if (to.makesFolders) FolderPlacing.FOLDER else FolderPlacing.NONE)
-    var keep by mutableStateOf(false)
+    var keep by mutableStateOf(profile)
 }
 
 /** [example]: one of the playlists ticked that is in a folder; [whole]: whether all of some folder is ticked. */
@@ -135,7 +140,7 @@ internal fun FolderWaysTicks(ways: FolderWays, to: MusicProvider, example: Playl
     fun place(p: FolderPlacing, on: Boolean) { ways.placing = if (on) p else FolderPlacing.NONE }
     if (to.makesFolders) Tick("folder_put", stringResource(R.string.transfer_folder_put), null, ways.placing == FolderPlacing.FOLDER) { place(FolderPlacing.FOLDER, it) }
     Tick("folder_prefix", stringResource(R.string.transfer_folder_prefix), stringResource(R.string.transfer_folder_prefix_desc, PlaylistFolders.path(example.folders) + " / " + example.name), ways.placing == FolderPlacing.PREFIX) { place(FolderPlacing.PREFIX, it) }
-    if (whole) Tick("folder_keep", stringResource(R.string.transfer_folder_keep), stringResource(R.string.transfer_folder_keep_desc), ways.keep) { ways.keep = it }
+    if (whole) Tick("folder_keep", stringResource(if (ways.profile) R.string.profile_keep else R.string.transfer_folder_keep), stringResource(if (ways.profile) R.string.profile_keep_desc else R.string.transfer_folder_keep_desc), ways.keep) { ways.keep = it }
 }
 
 @Composable

@@ -142,6 +142,8 @@ object SongsInText {
         val t = tidy(text, 4_000).also { if (!it.whole) return false }.text
         val link = ANY_LINK.find(t) ?: return false
         if (URL.findAll(t).any { TrackLinks.parse(it.value) != null }) return false
+        // Our own link of a playlist or a song has its songs in it.
+        if (UniversalLink.IN_TEXT.findAll(t).any { UniversalLink.parse(it.groupValues[1])?.kind == "" }) return false
         val words = ANY_LINK.replace(t, " ").trim()
         // A share's own title is one line; more than that is a text to read.
         return link.value.isNotEmpty() && words.lines().count { it.isNotBlank() } <= 1 && words.length <= 300 && read(words).none { it.sure }
@@ -328,6 +330,19 @@ object SongsInText {
         } ?: TrackLookup.describe(ref, link)
     }
 
+    /** [text] without Trackhop's own links, and the songs that travel in them, in their order. */
+    fun ownLinks(text: String): Pair<String, List<Found>> {
+        val out = ArrayList<Found>(); var changes = false
+        val rest = UniversalLink.IN_TEXT.replace(text) { m ->
+            UniversalLink.parse(m.groupValues[1])?.takeIf { it.kind.isEmpty() }?.also { if (it.update != null) changes = true }?.items?.filter { it.title.isNotBlank() && it.change >= 0 }?.forEach { i ->
+                out += Found(CsvCodec.withStableId(CsvCodec.credited(Track(id = "", title = i.title, artists = CsvCodec.splitArtists(i.artist), isrc = i.isrc), i.artist)))
+            }
+            " "
+        }
+        // The lines above such a link say what changed, for a person: a song that went is no song of it ([LinkUpdates.Message.words]).
+        return (if (changes) rest.lines().filterNot { it.startsWith("+ ") || it.startsWith("− ") }.joinToString("\n") else rest) to out
+    }
+
     // ------------------------------------------------------------------ the user's own AI
 
     /**
@@ -353,9 +368,10 @@ object SongsInText {
     data class Outcome(val songs: List<Found>, val unread: Int, val aiError: String? = null, val read: Int? = null, val aiRead: Int? = null, val chat: ChatExport.Read? = null)
 
     /** Everything at once, for the app, the web page, the API and the command line: [read], the links ([fill]), and [ai] when the user asked for theirs. */
-    suspend fun find(env: Env, text: String, ai: AiClient.Config? = null, progress: (Int, Int) -> Unit = { _, _ -> }): Outcome {
+    suspend fun find(env: Env, given: String, ai: AiClient.Config? = null, progress: (Int, Int) -> Unit = { _, _ -> }): Outcome {
+        val (text, own) = withContext(Dispatchers.Default) { ownLinks(given) }
         val found = withContext(Dispatchers.Default) { readUntil(text) }
-        val r = fill(found.songs, progress) { ref, link -> describe(env, ref, link) }
+        val r = fill(own + found.songs, progress) { ref, link -> describe(env, ref, link) }
         if (ai == null) return Outcome(r.songs, r.unread, read = found.chars)
         val tidy = tidy(text).text
         val more = try { AiClient.songsIn(ai, tidy) } catch (e: CancellationException) { throw e } catch (e: Exception) {

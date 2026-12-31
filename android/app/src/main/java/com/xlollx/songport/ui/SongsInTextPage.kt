@@ -43,6 +43,7 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.sync.AppRun
 import com.xlollx.songport.sync.ChatExport
 import com.xlollx.songport.sync.SetlistImport
+import com.xlollx.songport.sync.LinkUpdates
 import com.xlollx.songport.sync.SongsInText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -162,6 +163,15 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
         }
     }
 
+    // The link of a playlist that is sent again when it changes: a copy of it, or its update; "only the songs" goes on as with any text.
+    var got by remember { mutableStateOf<LinkUpdates.Got?>(null) }
+    fun find(text: String) {
+        val env = ctx.applicationContext.env; val with = ai.takeIf { k.askAi }
+        k.nothing = false; k.chatSays = null; k.progress.value = null
+        k.run.start { text to SongsInText.find(env, text, with) { n, all -> k.progress.value = n to all } }
+    }
+    got?.let { g -> GotListSheet(g, onLook = { got = null; find(k.text) }, onMessage = { scope.launch { snackbar.showSnackbar(it) } }, onClose = { got = null }) }
+
     val found = k.found
     if (found == null) {
         Text(stringResource(R.string.songs_text_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -202,9 +212,9 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
                 says?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)) }
             }
             Button(enabled = !busy && k.text.isNotBlank() && !onlyPage, onClick = {
-                val env = ctx.applicationContext.env; val text = k.text; val with = ai.takeIf { k.askAi }
-                k.nothing = false; k.chatSays = null; k.progress.value = null
-                k.run.start { text to SongsInText.find(env, text, with) { n, all -> k.progress.value = n to all } }
+                val text = k.text
+                if (!LinkUpdates.isOne(text)) find(text)
+                else scope.launch { withContext(Dispatchers.IO) { LinkUpdates.read(ctx.applicationContext.env, text) }?.let { got = it } ?: find(text) }
             }) { Text(stringResource(R.string.songs_text_find)) }
         }
         k.chatSays?.let { id ->
