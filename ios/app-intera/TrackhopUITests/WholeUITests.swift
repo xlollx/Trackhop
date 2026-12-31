@@ -342,6 +342,10 @@ final class WholeUITests: XCTestCase {
             let asks = app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS[c] 'print' OR label CONTAINS[c] 'print'")).firstMatch.exists || app.staticTexts["Printer"].firstMatch.exists
             print("TOUR printing: \(asks)"); XCTAssert(asks, "nothing to print with")
         }
+        // A playlist as a link: to iOS's share sheet from the page's own button, where the page may ask for it.
+        page("/playlists/tidal/pl-1?for=link", "link")
+        let send = web.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Share'")).firstMatch
+        if send.waitForExistence(timeout: 5) { tap(send, "Share"); shared("link") } else { print("TOUR no Share button beside the link"); XCTFail("no Share button beside the link") }
         for (path, name) in [("/tools/wanted", "wanted"), ("/tools/wanted/where?open=folder", "wanted-folder"), ("/tools/setlists", "setlists"), ("/tools/concerts", "concerts"), ("/tools/timemachine", "time-machine"), ("/tools/stats", "stats"),
                              ("/tools/unplayable", "unplayable"), ("/tools/dedupe", "dedupe"), ("/settings", "settings"), ("/settings/notifications", "notifications"), ("/settings/profiles", "profiles"), ("/syncs/small", "sync"), ("/notifications", "bell")] { page(path, name) }
         // The keyboard, over a page that has its button at the foot.

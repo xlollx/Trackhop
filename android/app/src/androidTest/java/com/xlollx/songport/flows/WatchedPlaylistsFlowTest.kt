@@ -112,7 +112,7 @@ class WatchedPlaylistsFlowTest : FlowTest() {
         snapshot("send-2-link-light")
         remade()
         waitText(s(R.string.discover_link_ready, 8), ms = 30_000)
-        clickInDialog(s(R.string.ok))
+        clickInDialog(s(R.string.ai_done_close))
         waitGone(s(R.string.send_desc))
         clickDesc(s(R.string.more_actions))
         waitText(s(R.string.watch_title))

@@ -127,11 +127,15 @@ private const val AI_SONGS_ROWS = 1000
 
 private fun Web.aiSongsResult(body: StringBuilder, service: MusicProvider, look: AiSongs.Look, all: Boolean, back: String) {
     val notAi = env.store.data.settings.aiNotAi.toSet()
-    val found = look.found(notAi); val counted = look.counted(notAi); val songs = look.songs
+    val found = look.found(notAi); val sure = look.sure(notAi); val toCheck = look.toCheck(notAi); val songs = look.songs
     val locale = Language.locale
     body.append("""<div class="card" id="ai-songs-share"><p class="muted">${h(service.label(env))} · ${h(look.playlist?.let { nameOf(it, look.playlistName) } ?: tx("ai_songs_all"))}</p>""")
-    body.append(if (counted > 0) """<p style="font-size:28px;line-height:1.25;font-weight:700;margin:4px 0">${th("ai_songs_share", h(AiSongs.percent(counted, songs, locale)))}</p>""" else "<p><b>${th("ai_songs_none")}</b></p>")
-    body.append("<p>${thp("ai_songs_of", songs, counted, songs)}</p>")
+    // Only what is sure makes the share; what goes by a name alone has a figure of its own.
+    val figures = th("ai_songs_figures", sure, toCheck)
+    fun big(words: String) = """<p style="font-size:28px;line-height:1.25;font-weight:700;margin:4px 0">$words</p>"""
+    body.append(if (sure > 0) big(th("ai_songs_share", h(AiSongs.percent(sure, songs, locale)))) else if (toCheck > 0) big(figures) else "<p><b>${th("ai_songs_none")}</b></p>")
+    if (sure > 0 && toCheck > 0) body.append("<p><b>$figures</b></p>")
+    body.append("<p>${thp("ai_songs_of", songs, sure, songs)}</p>")
     if (look.ended == 0L) body.append("""<p class="muted">${th("ai_songs_half", look.parts.size, look.lists)}${if (look.stopped.isEmpty()) "" else "<br>" + h(look.stopped)}</p>""")
     if (look.notRead.isNotEmpty()) body.append("""<p class="err">${th("finder_failed", h(look.notRead.joinToString(", ") { nameOf(it.id, it.name) }))}</p>""")
     body.append("</div>")
@@ -140,27 +144,26 @@ private fun Web.aiSongsResult(body: StringBuilder, service: MusicProvider, look:
     if (!service.canRemoveTracks) body.append("""<p class="muted">${th("error_no_removals", h(service.displayName))}</p>""")
 
     body.append("""<form method="post" action="/tools/aisongs" class="ticking" style="margin-bottom:16px"><input type="hidden" name="service" value="${h(service.id)}">""")
-    if (counted > 0) body.append("""<p class="muted"><a href="$back&amp;all=1">${th("transfer_select_all")}</a> · <a href="$back">${th("sched_none")}</a></p>""")
+    if (sure > 0) body.append("""<p class="muted"><a href="$back&amp;all=1">${th("transfer_select_all")}</a> · <a href="$back">${th("sched_none")}</a></p>""")
     var left = AI_SONGS_ROWS
     fun row(p: AiSongs.Part, s: AiSongs.Song, where: Boolean): String {
         if (left-- <= 0) return ""
         val why = when (s.why) {
             AiSongs.Why.ID -> th("ai_songs_why_id")
-            AiSongs.Why.NAME -> th("ai_songs_why_name")
-            AiSongs.Why.SAME_NAME -> th("ai_songs_same_title")
+            AiSongs.Why.NAME, AiSongs.Why.SAME_NAME -> th("ai_songs_why_same")
             AiSongs.Why.GUEST -> th("ai_songs_why_guest", h(s.listed))
         }
-        return """<li><label class="check"><input type="checkbox" name="s" value="${h(p.id + "|" + s.track.id)}"${if (all && s.why.counted) " checked" else ""}> <b>${h(s.track.title)}</b><br>${h(listOfNotNull(s.track.artistLine.ifBlank { null }, nameOf(p.id, p.name).takeIf { where }).joinToString(" · "))}<br><span class="muted">$why</span></label></li>"""
+        return """<li><label class="check"><input type="checkbox" name="s" value="${h(p.id + "|" + s.track.id)}"${if (all && s.why.sure) " checked" else ""}> <b>${h(s.track.title)}</b><br>${h(listOfNotNull(s.track.artistLine.ifBlank { null }, nameOf(p.id, p.name).takeIf { where }).joinToString(" · "))}<br><span class="muted">$why</span></label></li>"""
     }
     for (p in found) {
-        val mine = p.found.filter { it.why.counted }
+        val mine = p.found.filter { it.why.sure }
         if (mine.isEmpty()) continue
         body.append("""<div class="card"><h3>${h(nameOf(p.id, p.name))}</h3><p class="muted">${th("ai_songs_share", h(AiSongs.percent(mine.size, p.ids.size, locale)))} · ${thp("ai_songs_of", p.ids.size, mine.size, p.ids.size)}</p><ul>""")
         mine.forEach { body.append(row(p, it, where = false)) }
         body.append("</ul></div>")
     }
-    for ((why, name, note) in listOf(Triple(AiSongs.Why.SAME_NAME, "ai_songs_same_title", "ai_songs_same_note"), Triple(AiSongs.Why.GUEST, "ai_songs_guest_title", "ai_songs_guest_note"))) {
-        val these = found.flatMap { p -> p.found.filter { it.why == why }.map { p to it } }
+    for ((guest, name, note) in listOf(Triple(false, "ai_songs_same_title", "ai_songs_same_note"), Triple(true, "ai_songs_guest_title", "ai_songs_guest_note"))) {
+        val these = found.flatMap { p -> p.found.filter { if (guest) it.why == AiSongs.Why.GUEST else it.why.toCheck }.map { p to it } }
         if (these.isEmpty()) continue
         body.append("""<div class="card"><h3>${th(name)}</h3><p class="muted">${th(note)}</p><ul>""")
         these.forEach { (p, s) -> body.append(row(p, s, where = true)) }
@@ -235,17 +238,40 @@ private fun Web.aiSongsConfirm(service: MusicProvider, songs: List<Pair<AiSongs.
         append("</select>")
         if (service.canCreatePlaylists) append("""<label>${th("editor_new_playlist_name")} <input type="text" name="name" value="${th("ai_songs_title")}" maxlength="150"></label>""")
     }
-    append("<p>${th("ai_songs_where", h(service.displayName), h(songs.map { nameOf(it.first.id, it.first.name) }.distinct().joinToString(", ")))}</p><ul>")
+    append("<p>${th("ai_songs_where", h(service.displayName), h(songs.map { nameOf(it.first.id, it.first.name) }.distinct().joinToString(", ")))}</p>")
+    AiSongs.effects(env, service, songs.map { it.first }).forEach { e -> append("""<p class="warn"><b>${h(nameOf(e.id, e.name))}</b><br>${e.words(env).joinToString("<br>") { h(it) }}</p>""") }
+    append("<ul>")
     songs.distinctBy { it.second.track.id }.take(50).forEach { append("<li>${h(it.second.track.artistLine)} – ${h(it.second.track.title)}</li>") }
     append("</ul>")
     if (n > 50) append("""<p class="muted">…${th("web_and_more", n - 50)}</p>""")
-    append("""<p class="muted">${th("ai_songs_undo_note")}</p><label class="check"><input type="checkbox" name="block"> ${th("ai_songs_block_too")}</label>""")
+    append("""<p class="muted">${th("ai_songs_undo_note", AiSongs.KEPT)}</p><label class="check"><input type="checkbox" name="block"> ${th("ai_songs_block_too")}</label>""")
     append("""<div class="actions"><button${if (move) "" else """ class="danger""""}>${th(if (move) "ai_songs_move" else "ai_review_remove")}</button> <a class="button secondary" href="${h(back)}">${th("cancel")}</a></div></form>""")
 }
 
 // ---------------------------------------------------------------- the API
 
-private const val AI_SONGS_BODY = "Send JSON: {\"songs\": [{\"playlist\", \"id\"}] or \"all\": true, \"to\"?: a playlist, or \"newPlaylist\"?: a name}."
+private const val AI_SONGS_BODY = "Send JSON: {\"songs\": [{\"playlist\", \"id\"}] or \"all\": true, \"byName\"?, \"to\"?: a playlist, or \"newPlaylist\"?: a name, \"look\"?, \"confirm\": true}."
+
+private fun apiName(why: AiSongs.Why) = when (why) { AiSongs.Why.ID -> "artist_id"; AiSongs.Why.NAME -> "artist_name"; AiSongs.Why.SAME_NAME -> "same_name"; AiSongs.Why.GUEST -> "featuring" }
+
+/** What a removal of [picks] would do, with nothing done: the songs, and what the syncs would make of it, playlist by playlist. */
+private fun Web.aiSongsWould(service: MusicProvider, look: AiSongs.Look, picks: Map<String, Set<String>>, to: AiSongs.Target?): JsonObject = buildJsonObject {
+    val from = look.parts.mapNotNull { p -> p.found.filter { it.track.id in picks[p.id].orEmpty() }.takeIf { it.isNotEmpty() }?.let { p.copy(found = it) } }
+    val effects = AiSongs.effects(env, service, from).associateBy { it.id }
+    put("done", false); put("look", look.mark)
+    put("songs", from.sumOf { it.found.size })
+    put("playlists", JsonArray(from.map { p ->
+        buildJsonObject {
+            put("id", p.id); put("name", p.name)
+            put("songs", JsonArray(p.found.map { s -> buildJsonObject { put("n", s.n); put("track", trackRef(s.track)); put("why", apiName(s.why)) } }))
+            val e = effects[p.id]
+            put("reaches", JsonArray(e?.reaches.orEmpty().map { r -> buildJsonObject { put("sync", r.sync); put("service", r.service) } }))
+            put("putBackBy", JsonArray(e?.putBack.orEmpty().map(::JsonPrimitive)))
+            put("says", JsonArray(e?.words(env).orEmpty().map(::JsonPrimitive)))
+        }
+    }))
+    to?.let { put("to", when (it) { is AiSongs.Target.Existing -> it.playlist.name; is AiSongs.Target.New -> it.name }) }
+}
 
 internal fun Web.aiSongsJson(service: MusicProvider): JsonObject = buildJsonObject {
     val run = AiSongsServer.running(env, service)
@@ -256,21 +282,20 @@ internal fun Web.aiSongsJson(service: MusicProvider): JsonObject = buildJsonObje
     run?.let { put("task", it.task.id); it.step?.let { s -> put("reading", buildJsonObject { put("playlist", s.name); put("done", s.done); put("total", s.total) }) } }
     put("list", buildJsonObject { put("artists", AiArtists.current.size); put("updated", AiArtists.current.updated); put("url", AiArtists.SOURCES_URL) })
     put("result", if (look == null) JsonNull else buildJsonObject {
-        val counted = look.counted(notAi); val songs = look.songs
-        put("at", look.at); put("complete", look.ended > 0); put("playlist", look.playlist?.let { JsonPrimitive(it) } ?: JsonNull)
+        val sure = look.sure(notAi); val songs = look.songs
+        put("at", look.at); put("look", look.mark); put("complete", look.ended > 0); put("playlist", look.playlist?.let { JsonPrimitive(it) } ?: JsonNull)
         put("playlistsRead", look.parts.size); put("playlistsTotal", look.lists)
-        put("songs", songs); put("listed", counted)
-        put("percentAtLeast", if (songs == 0) 0.0 else Math.floor(counted * 1_000_000.0 / songs) / 10_000.0)
+        put("songs", songs); put("sure", sure); put("toCheck", look.toCheck(notAi))
+        put("percentAtLeast", if (songs == 0) 0.0 else Math.floor(sure * 1_000_000.0 / songs) / 10_000.0)
         put("notRead", JsonArray(look.notRead.map { JsonPrimitive(it.name) }))
         if (look.stopped.isNotEmpty()) put("stopped", look.stopped)
         put("playlists", JsonArray(look.parts.map { p ->
             buildJsonObject {
                 val found = p.found.filter { AiArtists.key(it.listed) !in notAi }
-                put("id", p.id); put("name", p.name); put("songs", p.ids.size); put("listed", found.count { it.why.counted })
+                put("id", p.id); put("name", p.name); put("songs", p.ids.size); put("sure", found.count { it.why.sure }); put("toCheck", found.count { it.why.toCheck })
                 put("found", JsonArray(found.map { s ->
                     buildJsonObject {
-                        put("track", trackRef(s.track)); put("artist", s.listed); put("counted", s.why.counted)
-                        put("why", when (s.why) { AiSongs.Why.ID -> "artist_id"; AiSongs.Why.NAME -> "artist_name"; AiSongs.Why.SAME_NAME -> "same_name"; AiSongs.Why.GUEST -> "featuring" })
+                        put("n", s.n); put("track", trackRef(s.track)); put("artist", s.listed); put("sure", s.why.sure); put("why", apiName(s.why))
                     }
                 }))
             }
@@ -310,14 +335,19 @@ internal fun Web.apiAiSongs(method: String, rest: List<String>, body: () -> Json
             val look = AiSongs.last(env, service) ?: return true.also { error(409, "Nothing was looked at yet: POST /services/${service.id}/ai-songs first.") }
             var picks = emptyMap<String, Set<String>>(); var to: AiSongs.Target? = null
             if (b != null) {
+                if (b.text("look")?.let { it != look.mark } == true) return true.also { error(409, "That is not the last look any more: see GET /services/${service.id}/ai-songs.") }
                 val notAi = env.store.data.settings.aiNotAi.toSet()
-                picks = if (b.flag("all") == true) look.found(notAi).associate { p -> p.id to p.found.filter { it.why.counted }.map { it.track.id }.toSet() }
+                val byName = b.flag("byName") == true
+                picks = if (b.flag("all") == true) look.found(notAi).associate { p -> p.id to p.found.filter { it.why.sure || byName && it.why.toCheck }.map { it.track.id }.toSet() }
+                    .also { if (it.values.all(Set<String>::isEmpty)) return true.also { error(409, "No song is known by its artist's id" + (if (byName) " or name." else ": \"byName\": true takes those known by the name only too, which may be somebody else's.")) } }
                     else (b["songs"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.mapNotNull { s -> (s.text("playlist") ?: return@mapNotNull null) to (s.text("id") ?: return@mapNotNull null) }.groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() }
                 if (picks.values.sumOf { it.size } == 0) return true.also { error(400, AI_SONGS_BODY) }
                 to = b.text("to")?.trim()?.ifEmpty { null }?.let { n ->
                     val all = runCatching { lists() }.getOrElse { return true.also { _ -> fail(it) } }
                     AiSongs.Target.Existing(find(n, all) ?: return true.also { error(404, "No playlist of yours with that id or name on ${service.id}.") })
                 } ?: b.text("newPlaylist")?.trim()?.ifEmpty { null }?.let { AiSongs.Target.New(it) }
+                if (look.parts.none { p -> p.found.any { it.track.id in picks[p.id].orEmpty() } }) return true.also { error(409, "None of these songs is in the last look: see GET /services/${service.id}/ai-songs.") }
+                if (b.flag("confirm") != true) return true.also { json(200, aiSongsWould(service, look, picks, to)) }
             }
             var out: JsonObject? = null
             var why: Throwable? = null
@@ -325,7 +355,7 @@ internal fun Web.apiAiSongs(method: String, rest: List<String>, body: () -> Json
                 try {
                     if (b == null) AiSongs.undo(env, service, onProgress).let { n -> out = buildJsonObject { put("back", n) }; AiSongsServer.Said(true, tp("ai_songs_undone", n, n)) }
                     else AiSongs.takeOut(env, service, picks, to, onProgress).let { o ->
-                        out = buildJsonObject { put("removed", o.done); put("left", o.left); o.to?.let { put("to", buildJsonObject { put("id", it.id); put("name", it.name); put("added", o.added) }) }; o.why?.let { put("why", it.message ?: it.javaClass.simpleName) } }
+                        out = buildJsonObject { put("done", true); put("removed", o.done); put("left", o.left); o.to?.let { put("to", buildJsonObject { put("id", it.id); put("name", it.name); put("added", o.added) }) }; o.why?.let { put("why", it.message ?: it.javaClass.simpleName) } }
                         AiSongsServer.Said(o.left == 0, AiSongsServer.words(o, 0))
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { why = e; throw e }
@@ -339,10 +369,10 @@ internal fun Web.apiAiSongs(method: String, rest: List<String>, body: () -> Json
 
 /** Their lines in the API's description. */
 internal val AI_SONGS_CALLS: List<ApiDocs.Call> = listOf(
-    ApiDocs.Call("GET", "/services/{service}/ai-songs", "Tools", "AI-made songs: the last look at your playlists and liked songs there, for artists on a public community list of AI-made music (list: artists, updated, url). It recognises artists, never a song by its sound: percentAtLeast is a minimum, and the list can be wrong. result: songs, listed (each song once), and playlists with found: track, artist (the list's name), why (artist_id, artist_name; not counted: same_name, a one-word name often somebody else's, and featuring, not the main artist). running while one is at work; complete false: stopped, POST goes on."),
+    ApiDocs.Call("GET", "/services/{service}/ai-songs", "Tools", "AI-made songs: the last look at your playlists and liked songs there, for artists on a public community list of AI-made music (list: artists, updated, url). It recognises artists, never a song by its sound, and the list can be wrong. result: songs, sure (the service gives the artist's id, and it is on the list; each song once; percentAtLeast comes from these alone), toCheck (only the name is the same: may be somebody else), look (this look's mark), and playlists with found: n (the song's number, its own within the look), track, artist (the list's name), sure, why (artist_id; by the name only: artist_name, same_name for a name of one word; featuring: not the main artist, in neither figure). running while one is at work; complete false: stopped, POST goes on."),
     ApiDocs.Call("POST", "/services/{service}/ai-songs", "Tools", "Look now (a background task: GET /tasks/{task}), at one playlist (its id or name) or at all of them; it only reads. One that was stopped goes on where it was, unless again is true.", body = "{\"playlist\"?, \"again\"?}"),
     ApiDocs.Call("POST", "/services/{service}/ai-songs/stop", "Tools", "Stop the look that runs; what was read stays."),
-    ApiDocs.Call("POST", "/services/{service}/ai-songs/remove", "Tools", "Take songs the last look found out of their playlists: songs, or all (those counted). With to (a playlist of yours, its id or name) or newPlaylist (a name) they are moved: a song that does not get there stays where it was. Can be undone. To keep syncs from adding them again: POST /blocklist.", body = "{\"songs\": [{\"playlist\", \"id\"}] or \"all\": true, \"to\"? or \"newPlaylist\"?}"),
-    ApiDocs.Call("POST", "/services/{service}/ai-songs/undo", "Tools", "Undo the last removal or move: the songs go back where they were. A playlist made for them stays, empty."),
+    ApiDocs.Call("POST", "/services/{service}/ai-songs/remove", "Tools", "Take songs the last look found out of their playlists: songs, or all those that are sure, with byName true those known by the name only too. Without confirm true nothing is done and the answer says what would go, per playlist, with the syncs that would take the songs out on another service too (reaches) and those that would put them back (putBackBy). With to (a playlist of yours, its id or name) or newPlaylist (a name) they are moved: a song not seen there stays where it was. look, the mark of the look you mean: refused if there was another one since. Can be undone. To keep syncs from adding them again: POST /blocklist.", body = "{\"songs\": [{\"playlist\", \"id\"}] or \"all\": true, \"byName\"?, \"to\"? or \"newPlaylist\"?, \"look\"?, \"confirm\": true}"),
+    ApiDocs.Call("POST", "/services/{service}/ai-songs/undo", "Tools", "Undo the last removal or move: the songs go back where they were, back says how many. Asked again, the one before it: the last ${AiSongs.KEPT} are kept. A playlist made for them stays, empty."),
     ApiDocs.Call("POST", "/ai-songs/not-ai", "Tools", "An artist of the list that is not AI: no longer shown nor skipped by syncs, on any service; ai true takes it back.", body = "{\"artist\", \"ai\"?: true}"),
 )

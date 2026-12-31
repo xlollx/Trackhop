@@ -28,6 +28,12 @@ interface GroupTransport {
      */
     fun publish(member: String, file: MemberFile, written: Int): Int
 
+    /** Says only who a member is: a follower who chose a name ([SharedGroups.quiet]). What was read before is kept, as after a [publish]. */
+    fun introduce(card: MemberCard) { publish(card.member, MemberFile(card = card), 0) }
+
+    /** Nothing to say: what was read is kept, so that the next read goes on from there. */
+    fun keep() {}
+
     /** What the member reads when it cannot be reached. */
     fun unreachable(env: Env, group: SharedGroup): String
 }
@@ -65,7 +71,7 @@ object SharedTransports {
     const val NTFY_AUTH = "ntfyAuth"
 
     fun open(env: Env, group: SharedGroup): GroupTransport = when (group.transport) {
-        Invite.NTFY -> NtfyTransport(env, group.id, group.folder, groupKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)), ntfyAuth(env, group))
+        Invite.NTFY -> NtfyTransport(env, group.id, group.folder, groupKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)), ntfyAuth(env, group), relays = !group.follow)
         Invite.SERVER -> ServerGroupTransport(env, group.id, group.folder, mailboxKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)))
         Invite.LOCAL -> LocalGroupTransport
         else -> FolderGroupTransport(SharedFolders.open(group.folder), group.id)
