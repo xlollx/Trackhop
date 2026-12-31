@@ -14,11 +14,12 @@ $packageArgs = @{
 }
 
 # A Trackhop running in the tray (it may start with the computer) holds its files: asked to quit
-# first, so they are replaced now and not at the next restart. Nothing running: nothing to do.
+# first, so they are replaced now and not at the next restart, and stopped if it stays. Nothing running: nothing to do.
 try {
   Invoke-WebRequest -UseBasicParsing -Method Post -Uri 'http://127.0.0.1:8642/quit' -Headers @{ Origin = 'http://127.0.0.1:8642' } -TimeoutSec 5 | Out-Null
-  Start-Sleep -Seconds 3
 } catch { }
+. (Join-Path $PSScriptRoot 'stop-trackhop.ps1')
+Stop-Trackhop -Root (Join-Path $env:LOCALAPPDATA 'Trackhop')
 
 Install-ChocolateyPackage @packageArgs
 

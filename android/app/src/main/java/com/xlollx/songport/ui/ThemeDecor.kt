@@ -73,6 +73,9 @@ internal object ThemeTextures {
     /** How many tiles have been painted: a scroll paints none (for the UI tests). */
     @Volatile var paints = 0
 
+    /** Steps across one band of wood ([wood]): finer than the colours themselves. */
+    private const val SHADES = 1024
+
     private fun tile(key: String, make: () -> android.graphics.Bitmap): ImageBitmap =
         cache.getOrPut(key) { paints++; make().asImageBitmap() }
 
@@ -124,7 +127,18 @@ internal object ThemeTextures {
         val h = if (vertical) long else short
         val px = IntArray(w * h)
         val bands = 7
-        val a = wood.a; val b = wood.b; val cc = wood.c
+        val woods = listOf(wood.a, wood.b, wood.c)
+        val grainD = wood.grainD.copy(alpha = 1f); val grainL = wood.grainL.copy(alpha = 1f)
+        // The colour at [f] (0..1) across a band of the wood [band], with a [pore]'s darkness.
+        fun colour(band: Int, f: Float, pore: Float): Int {
+            // A dark line where a band begins, a softer one in its middle, a faint light between.
+            val dark = exp(-(f / 0.05f) * (f / 0.05f)) * wood.grainD.alpha + exp(-((f - 0.55f) / 0.04f) * ((f - 0.55f) / 0.04f)) * wood.grainD2.alpha
+            val light = exp(-((f - 0.3f) / 0.08f) * ((f - 0.3f) / 0.08f)) * wood.grainL.alpha
+            val base = lerp(woods[band], woods[(band + 1) % 3], f)
+            return lerp(lerp(base, grainD, (dark + pore).coerceIn(0f, 1f)), grainL, light.coerceIn(0f, 1f)).toArgb()
+        }
+        // Mixing colours is slow (seconds for a tile on an old phone, the screen still): once per shade, and again only for the pores.
+        val shades = Array(3) { band -> IntArray(SHADES) { colour(band, it / SHADES.toFloat(), 0f) } }
         for (y in 0 until h) for (x in 0 until w) {
             // Along the grain (u, 0..1 over the long side) and across it (v, 0..1 over the short side).
             val u = (if (vertical) y else x) / long.toFloat()
@@ -132,20 +146,12 @@ internal object ThemeTextures {
             val wave = 0.035f * sin(2 * PI * (u * 2 + v)).toFloat() + 0.015f * sin(2 * PI * (u * 5 + v * 3 + 0.3)).toFloat()
             val s = (v + wave) * bands
             val f = s - kotlin.math.floor(s)
-            val band = kotlin.math.floor(s).toInt().mod(bands)
-            val base = when (band % 3) { 0 -> lerp(a, b, f); 1 -> lerp(b, cc, f); else -> lerp(cc, a, f) }
-            // A dark line where a band begins, a softer one in its middle, a faint light between.
-            val dark = exp(-(f / 0.05f) * (f / 0.05f)) * wood.grainD.alpha + exp(-((f - 0.55f) / 0.04f) * ((f - 0.55f) / 0.04f)) * wood.grainD2.alpha
-            val light = exp(-((f - 0.3f) / 0.08f) * ((f - 0.3f) / 0.08f)) * wood.grainL.alpha
+            val band = kotlin.math.floor(s).toInt().mod(bands) % 3
             // Pores: a fixed hash, short along the grain.
             val ux = ((if (vertical) y else x) / 9)
             val vy = (if (vertical) x else y)
             val hsh = ((ux * 73856093) xor (vy * 19349663)).let { (it ushr 7) and 0xFF } / 255f
-            val pore = if (hsh > 0.93f) (hsh - 0.93f) * 3f * wood.grainD2.alpha else 0f
-            val d = (dark + pore).coerceIn(0f, 1f)
-            var col = lerp(base, wood.grainD.copy(alpha = 1f), d)
-            col = lerp(col, wood.grainL.copy(alpha = 1f), light.coerceIn(0f, 1f))
-            px[y * w + x] = col.toArgb()
+            px[y * w + x] = if (hsh > 0.93f) colour(band, f, (hsh - 0.93f) * 3f * wood.grainD2.alpha) else shades[band][(f * SHADES).toInt().coerceAtMost(SHADES - 1)]
         }
         android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)
     }

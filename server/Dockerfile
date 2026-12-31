@@ -70,6 +70,8 @@ COPY --from=files /opt/songport /opt/songport
 COPY --from=files /usr/local/bin/trackhop-entrypoint /usr/local/bin/trackhop /usr/local/bin/
 ENV JAVA_HOME=/opt/java/openjdk SONGPORT_DATA=/data SONGPORT_PORT=8080 LANG=C.UTF-8 LC_ALL=C.UTF-8 PATH="/usr/local/bin:/opt/songport/bin:/opt/java/openjdk/bin:${PATH}"
 ENV SONGPORT_SERVER_OPTS="-XX:+ExitOnOutOfMemoryError" TRACKHOP_WITH_BROWSER=1
+# Two pools of native memory for all threads, not eight for each core: 25 to 43 MB less in use, with as many syncs (measured over three hours, 209-264 MB against 242-307, on the plain image).
+ENV MALLOC_ARENA_MAX=2
 VOLUME /data
 EXPOSE 8080
 HEALTHCHECK --interval=60s --timeout=5s --start-period=60s --retries=3 \
@@ -99,6 +101,8 @@ ENV SONGPORT_DATA=/data SONGPORT_PORT=8080 LANG=C.UTF-8 LC_ALL=C.UTF-8 PATH="/us
 # were cut short (RunMarks). In the start script's own variable, so a JAVA_OPTS of the user's (-Xmx)
 # adds to it instead of replacing it.
 ENV SONGPORT_SERVER_OPTS="-XX:+ExitOnOutOfMemoryError"
+# Two pools of native memory for all threads, not eight for each core: 25 to 43 MB less in use, with as many syncs (measured over three hours, 209-264 MB against 242-307).
+ENV MALLOC_ARENA_MAX=2
 VOLUME /data
 EXPOSE 8080
 # Unhealthy when the server does not answer, or when /health says its minute loop has stopped

@@ -57,6 +57,25 @@ what is in it, or tick it to tick all of its playlists, the folders inside it in
   empty, or with less than half of what it had, counts as not read. To stop, open **News about your
   playlists**; the syncs already made stay.
 
+## Follow a public profile
+
+A friend, a radio or a label whose playlists you like: paste the link of their profile, and Trackhop shows the
+playlists they made and let anyone see. Tick the ones you want and where they go: each is copied to a new playlist
+of yours. With **Follow this profile** the copies stay in sync, and a playlist they make later gets its copy too.
+
+- **Where to paste it**: in the app, **Tools › News about your playlists › Keep an eye on a playlist**, or share the
+  profile to Trackhop from the service's app. On Desktop and Docker, the same page; `trackhop folders add <link>
+  --to <service>` does it from the command line.
+- **Which services**: Deezer and SoundCloud, with no account of yours there; TIDAL, Audius and ListenBrainz when
+  they are connected; YouTube channels with your own Google key.
+- **Not Spotify**: its API tells an app only which playlists you have yourself. Spotify's public playlists can still
+  be followed one by one, from [their own links](watch-a-playlist).
+- **The same care as with folders**: more than ten new playlists at once wait for your answer, a profile that reads
+  empty or much shorter than before counts as not read, and nothing is removed when a playlist leaves it. To stop,
+  open **News about your playlists**; the copies stay.
+- **To another service only**: copies go to a service other than the profile's. Playlists the profile only follows
+  belong to somebody else and are left out.
+
 ## Popular pairs
 
 - [Spotify and YouTube Music](spotify-to-youtube-music) · [YouTube Music and Spotify](youtube-music-to-spotify)

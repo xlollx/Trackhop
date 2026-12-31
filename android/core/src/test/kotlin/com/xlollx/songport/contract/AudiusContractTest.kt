@@ -234,18 +234,68 @@ class AudiusContractTest : ContractTest() {
         noMoreRequests()
     }
 
-    @Test fun laterChunksOfOneRunBuildOnTheListJustWritten() = runBlocking {
-        json("""{"data":[${playlist("P1", "Mix", listOf("a" to 1L))}]}""")
-        json("""{"transaction_hash":"0x1"}""")
-        json("""{"transaction_hash":"0x2"}""")
+    /** The ids of a write of the playlist's list. */
+    private fun ids(put: okhttp3.mockwebserver.RecordedRequest) = put.jsonBody()["playlist_contents"].arr.map { it["track_id"].str }
+    private fun answers(vararg ids: String) = json("""{"data":[${playlist("P1", "Mix", ids.map { it to 1L })}]}""")
+
+    @Test fun laterChunksOfOneRunBuildOnTheListJustWrittenEvenIfAudiusStillAnswersTheOldOne() = runBlocking {
+        answers("a"); json("""{"transaction_hash":"0x1"}""")
+        answers("a"); json("""{"transaction_hash":"0x2"}""")
+        answers("a", "b"); json("""{"transaction_hash":"0x3"}""")
         au.addTracks(env, "P1", listOf(Track("b", "B")))
         au.addTracks(env, "P1", listOf(Track("c", "C")))
+        au.addTracks(env, "P1", listOf(Track("d", "D")))
+        next(); assertEquals(listOf("a", "b"), ids(next()))
         assertCall(next(), "GET", host, "/v1/playlists/P1")
-        assertEquals(listOf("a", "b"), next().jsonBody()["playlist_contents"].arr.map { it["track_id"].str })
-        // No second read (a lagging one would drop "b"): the second write extends the first.
-        val second = next()
-        assertCall(second, "PUT", host, "/v1/playlists/P1")
-        assertEquals(listOf("a", "b", "c"), second.jsonBody()["playlist_contents"].arr.map { it["track_id"].str })
+        assertEquals(listOf("a", "b", "c"), ids(next()))
+        next(); assertEquals(listOf("a", "b", "c", "d"), ids(next()))
+        noMoreRequests()
+    }
+
+    /** An Audius that keeps one playlist's list: answers it, and replaces it at each write. */
+    private fun audiusKeeping(ids: MutableList<String>) {
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): okhttp3.mockwebserver.MockResponse {
+                if (request.method == "PUT") { val sent = ids(request).map { it!! }; ids.clear(); ids += sent }
+                return okhttp3.mockwebserver.MockResponse().setBody("""{"data":[${playlist("P1", "Mix", ids.map { it to 1L })}]}""")
+            }
+        }
+    }
+
+    @Test fun aSongAddedByHandBetweenTwoWritesStays() = runBlocking {
+        val kept = mutableListOf("a", "x")
+        audiusKeeping(kept)
+        au.addTracks(env, "P1", listOf(Track("b", "B")))
+        kept += "byHand"
+        au.addTracks(env, "P1", listOf(Track("c", "C")))
+        assertEquals(listOf("a", "x", "b", "byHand", "c"), kept)
+        kept += "byHandToo"; kept -= "a"
+        au.removeTracks(env, "P1", listOf(Track("x", "X")))
+        assertEquals(listOf("b", "byHand", "c", "byHandToo"), kept)
+    }
+
+    @Test fun whatAPersonChangedIsCarriedOntoTheLastListWritten() {
+        fun l(vararg ids: String) = ids.map { it to 1L }
+        fun m(ours: List<List<Pair<String, Long>>>, now: List<Pair<String, Long>>) = AudiusProvider.merged(ours, now).map { it.first }
+        val ours = listOf(l("a", "x"), l("a", "x", "b", "c"), l("a", "b", "c", "d", "e"))
+        assertEquals("nothing of ours: the answer", listOf("q"), m(emptyList(), l("q")))
+        assertEquals("up to date", listOf("a", "b", "c", "d", "e"), m(ours, ours[2]))
+        assertEquals("up to date, put in order by hand", listOf("e", "d", "c", "b", "a"), m(ours, ours[2].reversed()))
+        assertEquals("up to date, one of ours removed by hand", listOf("a", "c", "d", "e"), m(ours, l("a", "c", "d", "e")))
+        for (old in ours.dropLast(1)) assertEquals("an older list of ours", listOf("a", "b", "c", "d", "e"), m(ours, old))
+        assertEquals("an older one with a song added by hand", listOf("a", "b", "c", "d", "e", "h"), m(ours, l("a", "x", "h")))
+        assertEquals("an older one with a song removed by hand", listOf("b", "c", "d", "e"), m(ours, l("x", "b", "c")))
+        assertEquals("a removal of ours not seen yet", listOf("a"), m(listOf(l("a", "x"), l("a")), l("a", "x")))
+    }
+
+    @Test fun aHalfUpdatedAnswerBetweenTwoWritesIsAskedAgain() = runBlocking {
+        answers("a"); json("""{"transaction_hash":"0x1"}""")
+        json("""{"data":[{"id":"P1","playlist_name":"Mix","track_count":2,"user":{"id":"7eP5n"},"playlist_contents":[{"track_id":"a","timestamp":1}]}]}""")
+        answers("a", "b"); json("""{"transaction_hash":"0x2"}""")
+        au.addTracks(env, "P1", listOf(Track("b", "B")))
+        au.addTracks(env, "P1", listOf(Track("c", "C")))
+        next(); next(); next(); next()
+        assertEquals(listOf("a", "b", "c"), ids(next()))
         noMoreRequests()
     }
 
