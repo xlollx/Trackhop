@@ -275,6 +275,93 @@ final class WholeUITests: XCTestCase {
         sleep(10)
         XCTAssertEqual(number(strip.label), held, "warm, and still searching")
     }
+    /// The newer pages, each with something on it (prove/giro.py), as pictures: from its head and further down. And what only the app can
+    /// give them: iOS's questions, its window of files, its share sheet and its printing, the keyboard, the swipe back.
+    func testTour() throws {
+        guard let data = environment["TOUR"] else { throw XCTSkip("only on the phone made ready for it") }
+        continueAfterFailure = true
+        func page(_ path: String, _ name: String, down: Int = 1) {
+            app.terminate()
+            let there = try? PropertyListSerialization.data(fromPropertyList: ["page": path, "base": "another"], format: .xml, options: 0)
+            try? there?.write(to: URL(fileURLWithPath: data + "/last-page"))
+            open(language: "en"); sleep(2)
+            shot("60-" + name)
+            for n in 0..<down { app.swipeUp(); sleep(1); shot("60-\(name)-\(n + 2)") }
+        }
+        let share = app.otherElements["ActivityListView"]
+        func shared(_ what: String) {
+            let came = share.waitForExistence(timeout: 20)
+            print("TOUR \(what): \(came ? "iOS asks where it goes" : "no share sheet")"); XCTAssert(came, what)
+            shot("61-shared-" + what)
+            if came { let close = app.buttons["Close"].firstMatch; if close.exists { close.tap() } else { app.swipeDown(velocity: .fast) }; sleep(2) }
+        }
+        // A sync, then as it was before it.
+        page("/", "syncs", down: 0)
+        press("Run now")
+        sleep(12)
+        page("/log", "log")
+        do { let csv = web.links.matching(NSPredicate(format: "label CONTAINS 'CSV'")).firstMatch; if csv.exists { tap(csv, "CSV"); shared("runs-csv") } else { print("TOUR no CSV on the log's page") } }
+        page("/log", "log-again", down: 0)
+        link("Put it back as it was before this sync", part: true); sleep(3)
+        shot("60-undo"); app.swipeUp(); sleep(1); shot("60-undo-2")
+        let back = web.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'as it was' OR label CONTAINS[c] 'Restore' OR label CONTAINS[c] 'Put back'")).firstMatch
+        if back.waitForExistence(timeout: 5) {
+            tap(back, "the way back")
+            shot("60-undo-asks")
+            let yes = app.alerts.buttons["OK"]; if yes.waitForExistence(timeout: 5) { yes.tap() }
+            sleep(6); shot("60-undo-done")
+        } else { print("TOUR no button to put it back") }
+        // Back with the finger from the edge of the screen, as everywhere on iOS.
+        page("/tools", "tools", down: 0)
+        link("Library scan", part: true)
+        let title = web.staticTexts["Library scan"].firstMatch
+        XCTAssert(title.waitForExistence(timeout: 20))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)))
+        sleep(2); shot("61-swiped-back")
+        XCTAssert(web.links["Settings"].firstMatch.waitForExistence(timeout: 5), "the swipe did not go back")
+        page("/playlists/news", "news", down: 3)
+        page("/connectors/csv", "file-folders", down: 2)
+        page("/syncs/new/pick?pick=src&svc=csv", "pick")
+        page("/tools/aisongs?service=csv", "ai", down: 0)
+        let look = web.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Look' OR label CONTAINS[c] 'Check' OR label CONTAINS[c] 'Find'")).firstMatch
+        if look.waitForExistence(timeout: 5) { tap(look, "the look"); sleep(6) } else { print("TOUR no button to look for AI songs") }
+        page("/tools/aisongs?service=csv", "ai-found", down: 3)
+        page("/tools/hopback", "hopback")
+        page("/tools/hopback/tour", "hopback-story", down: 4)
+        // The listens a service exports, from the phone's own files.
+        page("/tools/lifetime", "lifetime", down: 0)
+        choose("StreamingHistory0"); shot("60-lifetime-chosen")
+        press("Read it"); sleep(4)
+        shot("60-lifetime-read"); app.swipeUp(); sleep(1); shot("60-lifetime-read-2")
+        let card = web.links["lt-card"].exists ? web.links["lt-card"] : web.links.matching(NSPredicate(format: "label CONTAINS[c] 'card' OR label CONTAINS[c] 'picture'")).firstMatch
+        if card.waitForExistence(timeout: 5) { tap(card, "the card"); shared("lifetime-card") } else { print("TOUR no card of the listens") }
+        page("/tools/poster?service=tidal&playlist=pl-1", "poster", down: 3)
+        let printing = web.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Print'")).firstMatch
+        if printing.waitForExistence(timeout: 5) {
+            tap(printing, "Print"); sleep(4); shot("61-print")
+            let asks = app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS[c] 'print' OR label CONTAINS[c] 'print'")).firstMatch.exists || app.staticTexts["Printer"].firstMatch.exists
+            print("TOUR printing: \(asks)"); XCTAssert(asks, "nothing to print with")
+        }
+        for (path, name) in [("/tools/wanted", "wanted"), ("/tools/wanted/where?open=folder", "wanted-folder"), ("/tools/setlists", "setlists"), ("/tools/concerts", "concerts"), ("/tools/timemachine", "time-machine"), ("/tools/stats", "stats"),
+                             ("/tools/unplayable", "unplayable"), ("/tools/dedupe", "dedupe"), ("/settings", "settings"), ("/settings/notifications", "notifications"), ("/settings/profiles", "profiles"), ("/syncs/small", "sync"), ("/notifications", "bell")] { page(path, name) }
+        // The keyboard, over a page that has its button at the foot.
+        page("/syncs/small/edit", "edit", down: 0)
+        let field = web.textFields.firstMatch
+        if field.waitForExistence(timeout: 5) { tap(field, "a field"); sleep(2); shot("61-keyboard"); XCTAssert(field.isHittable, "the field is under the keyboard") } else { print("TOUR no field to write in") }
+    }
+    /// [file], from Trackhop's place in Files, for the page's first field that wants one.
+    private func choose(_ file: String) {
+        let field = web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Choose File'")).allElementsBoundByIndex.last { $0.elementType != .staticText && $0.frame.height < 90 }
+        tap(field ?? web.buttons["Choose File"].firstMatch, "the field for a file")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose File'")).allElementsBoundByIndex.last { $0.isHittable }?.tap(); sleep(3)
+        for step in ["Browse", "On My iPhone"] { let e = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND elementType != 48", step)).firstMatch; if e.waitForExistence(timeout: 5), e.isHittable { e.tap(); sleep(2) } }
+        let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Trackhop'")).firstMatch
+        if folder.waitForExistence(timeout: 5) { folder.tap(); sleep(2) }
+        let one = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", file)).firstMatch
+        XCTAssert(one.waitForExistence(timeout: 20), "\(file) is not in Trackhop's place in Files")
+        if one.exists { one.tap(); if app.navigationBars.buttons["Open"].waitForExistence(timeout: 3) { app.navigationBars.buttons["Open"].tap() } }
+        sleep(2)
+    }
     /// Asks the made-up service, which runs on the Mac, to stop the app's program for a while (prove/tidal-finto.py); how many it stopped.
     private func nap(seconds: Int) -> Int {
         var ask = URLRequest(url: URL(string: environment["PRETEND"]! + "/nap?s=\(seconds)")!); ask.timeoutInterval = 120

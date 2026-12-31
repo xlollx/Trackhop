@@ -76,6 +76,9 @@ final class Home: NSObject, ObservableObject {
               addEventListener('error', e => tell(e.message + ' at ' + String(e.filename).replace(/^\\w+:\\/\\/[^/]+/, '').split('?')[0] + ':' + e.lineno));
               addEventListener('unhandledrejection', e => tell(e.reason)) }
             """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // A page's own "Print" does nothing inside an app: iOS's print window, which saves as a PDF too.
+        about.userContentController.add(Printer(), name: "print")
+        about.userContentController.addUserScript(WKUserScript(source: "window.print = () => webkit.messageHandlers.print.postMessage('')", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: .zero, configuration: about)
         super.init()
         fell = Diary.begin()
@@ -376,6 +379,17 @@ private final class Reader: NSObject, SFSafariViewControllerDelegate {
 /// What goes wrong in the pages' own scripts, for the log.
 private final class Errors: NSObject, WKScriptMessageHandler {
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) { Diary.note("in a page: \(m.body)") }
+}
+
+private final class Printer: NSObject, WKScriptMessageHandler {
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        guard let web = m.webView else { return }
+        let to = UIPrintInteractionController.shared, info = UIPrintInfo.printInfo()
+        info.jobName = web.title ?? "Trackhop"
+        to.printInfo = info
+        to.printFormatter = web.viewPrintFormatter()
+        to.present(animated: true)
+    }
 }
 
 extension Home: ASWebAuthenticationPresentationContextProviding {

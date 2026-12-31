@@ -67,6 +67,11 @@ print("sign-ins in the app's folder:", os.path.exists(d + "/tokens.json"))
 PY
 TEST_RUNNER_LONG=1 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WholeUITests/testLongSync > "$OUT/long.log" 2>&1 || END=1
 grep -E "error:|Test [Cc]ase|\*\* " "$OUT/long.log" | sort -u | head -20 || true
+# The newer pages one after the other, on the same phone, with something to show on each (prove/giro.py).
+xcrun simctl terminate "$PHONE" com.xlollx.trackhop.whole 2>/dev/null || true
+python3 prove/giro.py "$DATA" || END=1
+TEST_RUNNER_TOUR="$DATA" TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WholeUITests/testTour > "$OUT/tour.log" 2>&1 || END=1
+grep -E "error:|Test [Cc]ase|\*\* |^TOUR " "$OUT/tour.log" | awk '!s[$0]++' | cut -c1-300 | head -60 || true
 python3 - "$OUT/tidal.log" <<'PY' | tee "$OUT/searched.txt" || true
 import collections, re, sys
 n = collections.Counter(re.findall(r"slow(?:%20|\+|%2520)song(?:%20|\+|%2520)(\d+)", open(sys.argv[1]).read().lower()))
