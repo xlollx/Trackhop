@@ -41,6 +41,7 @@ internal object ToolIcons {
         "insights" to "M21 8c-1.45 0-2.26 1.44-1.93 2.51l-3.55 3.56c-.3-.09-.74-.09-1.04 0l-2.55-2.55C12.27 10.45 11.46 9 10 9c-1.45 0-2.27 1.44-1.93 2.52l-4.56 4.55C2.44 15.74 1 16.55 1 18c0 1.1.9 2 2 2 1.45 0 2.26-1.44 1.93-2.51l4.55-4.56c.3.09.74.09 1.04 0l2.55 2.55C12.73 16.55 13.54 18 15 18c1.45 0 2.27-1.44 1.93-2.52l3.56-3.55c1.07.33 2.51-.48 2.51-1.93 0-1.1-.9-2-2-2zm15 9 .94-2.07L18 6l-2.06-.93L15 3l-.92 2.07L12 6l2.08.93zM3.5 11 4 9l2-.5L4 8l-.5-2L3 8l-2 .5L3 9z",
         "music_off" to "M4.27 3 3 4.27l9 9v.28c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4v-1.73L19.73 21 21 19.73 4.27 3zM14 7h4V3h-6v5.18l2 2z",
         "smart_toy" to "M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S9.83 13 9 13s-1.5-.67-1.5-1.5zM16 17H8v-2h8v2zm-1-4c-.83 0-1.5-.67-1.5-1.5S14.17 10 15 10s1.5.67 1.5 1.5S15.83 13 15 13z",
+        "star" to "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
         "sell" to "m21.41 11.41-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83zM6.5 8C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5 7.33 8 6.5 8z",
         "lyrics" to "M14 9c0-2.04 1.24-3.79 3-4.57V4c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h9c1.1 0 2-.9 2-2v-2.42c-1.76-.78-3-2.53-3-4.58zm-4 5H6v-2h4v2zm3-3H6V9h7v2zm0-3H6V6h7v2zM20 6.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V3h2V1h-4v5.18z",
         "checklist" to "M22 7h-9v2h9V7zm0 8h-9v2h9v-2zM5.54 11 2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 11zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 19z",
@@ -153,10 +154,10 @@ private fun Web.servicePick(services: List<MusicProvider>, chosen: MusicProvider
 }
 
 /** The [services] as the app shows them over a tool: a mark each, that opens [page] on it; the [chosen] one ticked. */
-internal fun Web.serviceMarks(services: List<MusicProvider>, chosen: MusicProvider, page: String): String {
+internal fun Web.serviceMarks(services: List<MusicProvider>, chosen: MusicProvider, page: String, param: String = "service"): String {
     val all = services.joinToString("") { p ->
         val on = p.id == chosen.id
-        """<li><a href="$page?service=${q(p.id)}"${if (on) " class=\"on\" aria-current=\"true\"" else ""}><span class="tl">${logo(p.id, 48)}${if (on) PhoneLook.icon("done") else ""}</span><span>${h(p.label(env))}</span></a></li>"""
+        """<li><a href="${h(page)}${if ('?' in page) "&amp;" else "?"}$param=${q(p.id)}"${if (on) " class=\"on\" aria-current=\"true\"" else ""}><span class="tl">${logo(p.id, 48)}${if (on) PhoneLook.icon("done") else ""}</span><span>${h(p.label(env))}</span></a></li>"""
     }
     return """<ul class="ts">$all</ul>"""
 }
@@ -202,6 +203,7 @@ private fun Web.toolGroups(service: MusicProvider?): List<ToolGroup> {
             Tool("/tools/telegram", tx("chat_label"), tx("chat_line"), tx("chat_about"), "chat").takeIf { env.may(Permissions.API) },
             Tool("/connectors/csv", tx("files_title"), tx("tools_row_files"), tx("web_upload_a_playlist_file_to_sync"), "folder"),
             Tool("/tools/songs", tx("songs_text_title"), tx("songs_text_row"), tx("songs_text_intro"), "manage_search"),
+            if (MarksServer.offered(env)) Tool(MarksServer.PATH, tx("marks_title"), tx("marks_row"), tx("marks_intro"), "star") else null,
             if (NewPipeWeb.here) Tool(NewPipeWeb.PAGE, tx("newpipe_title"), tx("newpipe_row"), tx("newpipe_intro"), "archive", findOnly = true) else null,
             Tool("/tools/transfers", tx("recent_transfers_title"), tx("recent_transfers_row"), tx("web_the_playlists_sent_once_to_a"), "history").takeIf { env.store.data.jobs.any { it.oneOff } },
             if (Features.v2) Tool("/tools/matches", tx("saved_matches_title"), tx("tools_row_saved_matches"), tx("web_everything_trackhop_remembers"), "link") else null,

@@ -122,6 +122,16 @@ internal object McpParity {
             listOf(Mcp.Param("song", "string", "Title and artist."), Mcp.Param("to", "string", "\"service:playlist\", names or ids."), Mcp.Param("confirm", "boolean", "true: do it.", required = false)), readOnly = false) { a ->
             Mcp.Call("where", listOf(a.need("song")), flags = if (a.opt("confirm") == "true") setOf("yes") else emptySet(), values = mapOf("add-to" to a.need("to")))
         },
+        Mcp.Tool("copy_stars_and_plays", "Copy stars and play counts between home servers", "From one of the user's home servers (Navidrome and other Subsonic servers, Plex, Jellyfin, Emby) to another (not Emby). Without confirm nothing is written and it says what would change: tell the user, then call it again with confirm. It reads both libraries: it can take minutes. Play counts can go only to Jellyfin.",
+            listOf(
+                Mcp.Param("from", "string", "The service to read, its name or id."), Mcp.Param("to", "string", "The service to write to, its name or id."),
+                Mcp.Param("stars", "boolean", "Star ratings of songs and albums (default true).", required = false), Mcp.Param("plays", "boolean", "Play counts (default false).", required = false),
+                Mcp.Param("existing", "string", "What happens to a song that has its own there: keep (default), higher, replace.", required = false),
+                Mcp.Param("confirm", "boolean", "true: do it.", required = false),
+            ), readOnly = false, destructive = true) { a ->
+            Mcp.Call("marks", listOf(a.need("from"), a.need("to")), values = listOfNotNull(a.opt("existing")?.let { "existing" to it }).toMap(),
+                flags = setOfNotNull("no-stars".takeIf { a.opt("stars") == "false" }, "plays".takeIf { a.opt("plays") == "true" }, "write".takeIf { a.opt("confirm") == "true" }))
+        },
         Mcp.Tool("list_watched_playlists", "List the playlists kept an eye on", "The playlists, the user's or anybody's, whose changes Trackhop tells once a day, with the last look at each and why one cannot be read.",
             emptyList(), readOnly = true) { Mcp.Call("watch") },
         Mcp.Tool("watch_playlist", "Keep an eye on a playlist", "From now on what comes and goes in this playlist is told once a day. A link, or a service and playlist. Lists that renew themselves are refused.",

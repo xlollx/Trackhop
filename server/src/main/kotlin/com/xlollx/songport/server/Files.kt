@@ -321,6 +321,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "roast" -> roastPage(r)
         "vanished" -> vanishedPage(r)
         "overlap" -> overlapPage(r)
+        "marks" -> marksPage(r)
         "compat" -> compatPage(r)
         "listened" -> listenedPage(r)
         "lifetime" -> lifetimePage(r, rest.drop(1))

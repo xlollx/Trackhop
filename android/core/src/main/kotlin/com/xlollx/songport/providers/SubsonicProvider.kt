@@ -39,7 +39,7 @@ import java.security.SecureRandom
  * In alternativa, sui server OpenSubsonic che la offrono, una chiave API (estensione
  * apiKeyAuthentication: parametro `apiKey`, senza `u`, `t`, `s`).
  */
-open class SubsonicProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter {
+open class SubsonicProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter, SongMarks {
     override val serviceId = SERVICE
     override val displayName = "Subsonic / Navidrome"
     override val routeNoteName: String? get() = "route_note_server"
@@ -467,6 +467,27 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
 
     override suspend fun song(ctx: Env, songId: String): Track? =
         toTrack(call(ctx, "getSong", listOf("id" to songId))["song"])
+
+    // ---- stars and plays carried from or to another server (SongMarks). `scrobble` is the only call about plays:
+    // it says that a song was played, and is no way to set a count.
+
+    override val setsStars: Boolean get() = takesRatings
+
+    private fun marked(s: JsonElement?): SongMarks.Marked? = toTrack(s)?.let { SongMarks.Marked(it, it.rating, s["playCount"].int ?: 0) }
+    private fun markedAlbum(a: JsonElement?): SongMarks.Marked? = toAlbum(a)?.let { SongMarks.Marked(it, (a["userRating"].int ?: 0).coerceIn(0, 5), a["playCount"].int ?: 0) }
+
+    override suspend fun markedSongs(ctx: Env, onProgress: (Int) -> Unit): List<SongMarks.Marked> = SongMarks.paged(LIBRARY_PAGE, onProgress) { start ->
+        call(ctx, "search3", listOf("query" to "", "songCount" to "$LIBRARY_PAGE", "songOffset" to "$start", "albumCount" to "0", "artistCount" to "0"))["searchResult3"]["song"].arr.map { marked(it) }
+    }
+
+    override suspend fun markedAlbums(ctx: Env): List<SongMarks.Marked> = SongMarks.paged(LIBRARY_PAGE, {}) { start ->
+        call(ctx, "getAlbumList2", listOf("type" to "alphabeticalByName", "size" to "$LIBRARY_PAGE", "offset" to "$start"))["albumList2"]["album"].arr.map { markedAlbum(it) }
+    }
+
+    override suspend fun marked(ctx: Env, id: String, album: Boolean): SongMarks.Marked =
+        (if (album) markedAlbum(call(ctx, "getAlbum", listOf("id" to id))["album"]) else marked(call(ctx, "getSong", listOf("id" to id))["song"])) ?: throw ProviderException("$displayName: $id is not in the library")
+
+    override suspend fun markStars(ctx: Env, id: String, stars: Int) { setSongRating(ctx, id, stars) }
 
     override val losesIds: Boolean get() = true
 

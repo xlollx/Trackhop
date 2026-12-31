@@ -24,7 +24,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
 /** Jellyfin (https://api.jellyfin.org): server personale, nessuna registrazione, nessuna quota. */
-open class JellyfinProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts {
+open class JellyfinProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, SongMarks {
     override val serviceId = SERVICE
     override val displayName = "Jellyfin"
     override val routeNoteName: String? get() = "route_note_server"
@@ -421,6 +421,38 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted = playedPages(n, LIBRARY_PAGE, onProgress) { start, size ->
         userItems(ctx, "IncludeItemTypes=Audio&Recursive=true&Filters=IsPlayed&SortBy=PlayCount,SortName&SortOrder=Descending&EnableUserData=true&StartIndex=$start&Limit=$size")["Items"].arr
             .map { i -> toTrack(i)?.let { Listening.jellyfinPlay(i, it) } }
+    }
+
+    // ---- stars and plays carried from or to another server (SongMarks): `UserData`, whose Rating goes from 0 to 10
+
+    override val setsStars: Boolean get() = true
+    override val setsPlays: Boolean get() = true
+
+    private fun marked(i: JsonElement?, album: Boolean): SongMarks.Marked? = (if (album) toAlbum(i) else toTrack(i))?.let {
+        val rating = i["UserData"]["Rating"].str?.toDoubleOrNull() ?: 0.0
+        SongMarks.Marked(it, if (rating <= 0) 0 else Math.round(rating / 2).toInt().coerceIn(1, 5), i["UserData"]["PlayCount"].int ?: 0)
+    }
+
+    override suspend fun markedSongs(ctx: Env, onProgress: (Int) -> Unit): List<SongMarks.Marked> = SongMarks.paged(LIBRARY_PAGE, onProgress) { start ->
+        userItems(ctx, "IncludeItemTypes=Audio&Recursive=true&SortBy=SortName&EnableUserData=true&Fields=$SONG_FIELDS&StartIndex=$start&Limit=$LIBRARY_PAGE")["Items"].arr.map { marked(it, false) }
+    }
+
+    override suspend fun markedAlbums(ctx: Env): List<SongMarks.Marked> = SongMarks.paged(LIBRARY_PAGE, {}) { start ->
+        userItems(ctx, "IncludeItemTypes=MusicAlbum&Recursive=true&SortBy=SortName&EnableUserData=true&StartIndex=$start&Limit=$LIBRARY_PAGE")["Items"].arr.map { marked(it, true) }
+    }
+
+    override suspend fun marked(ctx: Env, id: String, album: Boolean): SongMarks.Marked =
+        marked(userItem(ctx, id), album) ?: throw ProviderException("$displayName: $id is not in the library")
+
+    override suspend fun markStars(ctx: Env, id: String, stars: Int) { userData(ctx, id, "Rating" to stars.coerceIn(1, 5) * 2) }
+
+    /** With `Played`, without which Jellyfin leaves a song out of the ones most played. */
+    override suspend fun markPlays(ctx: Env, id: String, plays: Int) { userData(ctx, id, "PlayCount" to plays, "Played" to true) }
+
+    /** `POST /UserItems/{itemId}/UserData?userId=` (Jellyfin 10.9 and newer): only the fields sent change. The answer is what the server now has. */
+    private suspend fun userData(ctx: Env, itemId: String, vararg fields: Pair<String, Any>) {
+        val now = api(ctx, "POST", "/UserItems/$itemId/UserData?userId=${uid(ctx)}", jsonObj(*fields))
+        for ((k, v) in fields) if (v is Int && now[k].str?.toDoubleOrNull() != v.toDouble()) throw ProviderException("$displayName: $k was not kept")
     }
 
     override val searchesTitleOnly: Boolean get() = true

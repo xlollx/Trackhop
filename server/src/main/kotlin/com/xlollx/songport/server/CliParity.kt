@@ -210,6 +210,9 @@ internal class CliParity(private val c: CliCommands) {
                     "One that nobody else can open is left out and said: nothing is made public."),
             Cli.Cmd("overlap", "Tools", listOf("overlap <service> <service>"), "two subscriptions: how much of your music on two services is on both",
                 "Your liked songs and your own playlists (up to sixty each) are read on both: it can take minutes."),
+            Cli.Cmd("marks", "Tools", listOf("marks <from> <to> [--no-stars] [--plays] [--existing keep|higher|replace] [--write [--wait]]"), "stars and play counts from one home server to another",
+                "It says what would change; --write does it. A song that has its own there keeps it, or takes the higher (--existing higher) or the new one (--existing replace).\n" +
+                    "Play counts (--plays) can go only to Jellyfin. Both libraries are read: it can take minutes."),
             Cli.Cmd("compat", "Tools", listOf("compat <service> <playlist> (<link> | <service> <playlist>)"), "the compatibility of two playlists: yours and a friend's (one of yours, or a public link)"),
             Cli.Cmd("listened", "Discover", listOf("listened <service> <playlist> [--at 2026-11-24T21:00] [--started]"), "mark a playlist as listened: its songs sent to Last.fm and ListenBrainz",
                 "One song after the other, the last ending at --at (now without it; --started: the first starting then). Last.fm takes the last 14 days only."),
@@ -234,9 +237,10 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new") + CliProfiles.valued
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore") + CliProfiles.flags
+        val valued: Set<String> = setOf("existing", "placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new") + CliProfiles.valued
+        val flags: Set<String> = setOf("no-stars", "plays", "write", "rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore") + CliProfiles.flags
 
+        private const val MARKS_SHOWN = 200
         private val pretty = Json { prettyPrint = true }
     }
 
@@ -291,6 +295,7 @@ internal class CliParity(private val c: CliCommands) {
         "vanished" -> vanished()
         "link" -> shareLink(p, o)
         "overlap" -> overlap(p)
+        "marks" -> marks(p, o)
         "compat" -> compat(p)
         "listened" -> listened(p, o)
         "my-records" -> myRecords(p, o)
@@ -1238,6 +1243,28 @@ internal class CliParity(private val c: CliCommands) {
         out.println(r.s("summary"))
         ServerWrapped.unreadLine(r.n("unread"))?.let { out.println(it) }
         return 0
+    }
+
+    // ------------------------------------------------------------------ marks
+
+    private fun marks(p: List<String>, o: Cli.Opts): Int {
+        if (p.size != 2) throw Cli.Failure(2, "usage: trackhop marks <from> <to> [--no-stars] [--plays] [--existing keep|higher|replace] [--write [--wait]]")
+        val a = c.service(p[0]); val b = c.service(p[1])
+        if (!c.asJson) out.println("Reading both libraries (it can take minutes)...")
+        val r = api.post("tools/marks", buildJsonObject {
+            put("from", a.s("id")); put("to", b.s("id")); put("stars", !o.has("no-stars")); put("plays", o.has("plays"))
+            o.value("existing")?.let { put("existing", it) }
+        }).jsonObject
+        val changes = r.list("changes")
+        if (!o.has("write") && c.asJson) return print(r).let { 0 }
+        if (!c.asJson) {
+            changes.take(MARKS_SHOWN).forEach { x -> out.println("  ${x.s("what")} ${x.n("now")} -> ${x.n("then")}  ${x["item"]!!.jsonObject.let { t -> "${t.s("artist")} - ${t.s("title")}" }}${if (x.s("kind") == "album") " (album)" else ""}") }
+            if (changes.size > MARKS_SHOWN) out.println("  and ${changes.size - MARKS_SHOWN} more")
+            out.println("${b.s("name")}: ${changes.size} to write, ${r.n("same")} the same already, ${r.n("kept")} left as they are, ${r.list("missing").size} not there, ${r.list("unsure").size} unsure (not written)")
+        }
+        if (!o.has("write")) return 0.also { if (changes.isNotEmpty()) out.println("Nothing was written: add --write to do it.") }
+        if (changes.isEmpty()) return 0.also { if (c.asJson) print(r) }
+        return c.followTask(api.post("tools/marks/${enc(r.s("preview"))}/write").jsonObject.s("task"), o.has("wait"), "Writing on ${b.s("name")}")
     }
 
     // ------------------------------------------------------------------ compat

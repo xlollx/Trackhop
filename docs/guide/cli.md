@@ -203,6 +203,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop files rm <name>…` | Deletes them. |
 | `trackhop files undo <name>` | Takes back the last update from a file (`import --update`). |
 | `trackhop files zip <file.zip> [<name>…]` | Several (all without names) in one .zip, in a format. |
+| `trackhop marks <from> <to>` | Stars from one home server to another ([guide](self-hosted-playlist-sync#stars-and-plays-from-one-server-to-another)): says what would change; `--write` does it (`--wait` to follow it). `--plays` also copies play counts (only to Jellyfin), `--no-stars` leaves the stars out, `--existing keep\|higher\|replace` says what happens to a song that has its own there (keep, unless you say so) |
 | `trackhop songs <file>\|-` | The songs named in a text (a discussion, a chat, an article you copied); `--save-as NAME` keeps the sure ones as a File playlist (`--all`: every one), `--ask-ai` asks your own AI too, which gets the text. `<file>` can also be an exported chat, Telegram Desktop's `result.json` or WhatsApp's `.txt` or `.zip`: its audio files, links and names, in the order of the chat ([how](chat-to-playlist)); never with an AI. |
 | `trackhop newpipe <backup.zip> <service> <playlist>…` | Playlists added to a copy of your NewPipe backup, written beside it (`--save-as FILE`). Your backup is not changed: keep it. |
 | `trackhop import <file>` | A playlist file into the File service: CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON or text, of any size (it is read a piece at a time). From a whole Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `--playlists "A,B"` takes only those, `--whole` the library as one file. The backup of InnerTune, OuterTune, Metrolist, ViMusic, RiMusic or NewPipe works the same way, its liked songs included ([more](export-playlist-csv#and-back-in)). |
@@ -326,6 +327,7 @@ tools allow:
 | `list_playlist_recipes`, `make_playlist_from_recipe` | Ready-made playlists that make themselves ("Discover Weekly without what I already have"), filled in with your playlists |
 | `where_is_song` | In which of your playlists a song is, on every service, and which ones lack it |
 | `remove_song_from_playlist`, `add_song_where_missing` | Takes that song out of one playlist, or adds it to one; first it says what would happen, then does it when you confirm |
+| `copy_stars_and_plays` | Stars and play counts from one home server to another; first it says what would change, then does it when you confirm |
 | `list_watched_playlists`, `watch_playlist`, `stop_watching_playlist` | The playlists you keep an eye on: what came and went, once a day |
 | `list_kept_folders`, `keep_folder_in_sync`, `answer_folder_playlists`, `stop_keeping_folder` | Folders of playlists kept in sync: a playlist added to one later gets its sync too |
 | `create_playlist`, `add_tracks` | A new playlist; tracks found and added ("Artist - Title", a link, an id) |

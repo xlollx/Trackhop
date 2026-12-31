@@ -38,6 +38,7 @@ class FunkwhaleProvider(slot: String = "") : SubsonicProvider(slot) {
     override val canReorder: Boolean get() = false
     override val lyricsSupport: LyricsSupport get() = LyricsSupport.NONE
     override val takesRatings: Boolean get() = false
+    override val keepsMarks: Boolean get() = false
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         try {

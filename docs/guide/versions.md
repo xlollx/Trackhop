@@ -60,6 +60,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
 - **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.
 - **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).
+- **Stars and plays from one home server to another**, seen before they are written ([guide](self-hosted-playlist-sync#stars-and-plays-from-one-server-to-another)).
 - **iBroadcast**: liked songs, albums and artists read, and written once you turn it on; that writing is new and not tried on a real account yet ([guide](ibroadcast)).
 - **Sync profiles**: a schedule, the matching rules and the other options under one name, to give to many syncs at once or to start a new one from ([guide](organise-syncs#profiles-the-same-options-for-many-syncs)).
 - **The stars of your iTunes library on Plex too**: those you gave on Plex stay, unless you say otherwise ([guide](self-hosted-playlist-sync#the-stars-of-your-itunes-library)).

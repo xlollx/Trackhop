@@ -38,6 +38,10 @@ class EmbyProvider(slot: String = "") : JellyfinProvider(slot) {
     // Emby documents the per-user routes (/Users/{UserId}/Items, .../Items/{Id}, .../FavoriteItems/{Id}).
     override val userRoutesFirst: Boolean get() = true
 
+    // Its own call for them takes a song's whole user data, not one field of it, and was never tried: read only.
+    override val setsStars: Boolean get() = false
+    override val setsPlays: Boolean get() = false
+
     override fun webSearchUrl(ctx: Env, query: String): String? =
         ctx.tokens.get(id)?.extra?.get("url")?.let { embySearchUrl(it, query) }
 

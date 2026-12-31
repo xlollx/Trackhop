@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Groups
@@ -138,6 +139,8 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     AISONGS(Icons.Filled.SmartToy, R.string.ai_songs_title, R.string.ai_songs_row, true),
     MBTAGS(Icons.Filled.Sell, R.string.tools_mbtags_title, R.string.tools_row_mbtags, true),
     LYRICS(Icons.Filled.Lyrics, R.string.tools_lyrics_title, R.string.tools_row_lyrics, true),
+    /** Only with two home servers connected ([com.xlollx.songport.sync.MarksCopy.offered]). */
+    MARKS(Icons.Filled.Star, R.string.marks_title, R.string.marks_row, false),
     WANTED(Icons.Filled.Checklist, R.string.tools_wanted_title, R.string.tools_row_wanted, false),
     /** 2.2.1 (#73): not a page, the sheet "Export the songs not found" (NotFoundExport). */
     NOTFOUND(Icons.Filled.Download, R.string.not_found_title, R.string.tools_row_not_found, false),
@@ -231,6 +234,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
         SongsInTextKept.request.value = false
         open = Tool.TEXT
     }
+    val hasTwoServers = remember(connected) { com.xlollx.songport.sync.MarksCopy.offered(ctx.env, connected) }
     val hasOneOffs = storeData.jobs.any { it.oneOff }
     val hasServerSync = storeData.syncs.any { com.xlollx.songport.sync.Wanted.isServer(it.target.provider) }
     val serverOn = remember { com.xlollx.songport.sync.ServerLink.isOn(ctx) }
@@ -321,6 +325,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.AISONGS -> provider?.let { AiSongsPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
+                        Tool.MARKS -> MarksPage(connected)
                         Tool.TEXT -> SongsInTextPage(local, onSendTo)
                         Tool.NEWPIPE -> NewPipeTool.Page(connected, local)
                         else -> {}
@@ -405,6 +410,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onLeft: () -> Unit = {}, onManageFi
             ToolRow(Tool.CHAT, provider) { open = Tool.CHAT }
             ToolRow(Tool.FILES, provider) { open = Tool.FILES }
             ToolRow(Tool.TEXT, provider) { open = Tool.TEXT }
+            if (hasTwoServers) ToolRow(Tool.MARKS, provider) { open = Tool.MARKS }
             // The one-off transfers (a setlist to a playlist): not syncs, kept a week for their review.
             if (hasOneOffs) ToolRow(Tool.RECENT, provider) { open = Tool.RECENT }
             // 1.18 (Features): what Trackhop remembers across all syncs, fixed once for all of them.

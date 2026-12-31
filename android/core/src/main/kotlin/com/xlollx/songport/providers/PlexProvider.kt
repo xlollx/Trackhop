@@ -28,7 +28,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * documenta come trovarlo). A new playlist is made empty, pointed at the server's library
  * (checked on Plex 1.43): the engine then adds the tracks as on any other target.
  */
-class PlexProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter {
+class PlexProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter, SongMarks {
     override val serviceId = SERVICE
     override val displayName = "Plex"
     override val routeNoteName: String? get() = "route_note_server"
@@ -198,16 +198,51 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         val wanted = stars.coerceIn(1, 5) * 2
         val now = ratingOf(metadata(ctx, key))
         if (now == wanted.toDouble()) return false
-        val server = "$id|${creds(ctx).extra["machine"].orEmpty()}"
-        val given = ctx.keyValues(STARS)[server].orEmpty().lines().filter { '=' in it }.associateTo(LinkedHashMap()) { it.substringBefore('=') to it.substringAfter('=') }
-        if (now > 0 && given[key]?.toDoubleOrNull() != now && !RatingWriter.replaces(ctx.store.data, this)) return false
-        rate(ctx, key, wanted)
-        given[key] = "$wanted"
-        ctx.keyValues(STARS)[server] = given.entries.joinToString("\n") { "${it.key}=${it.value}" }
-        // No longer a like of Trackhop's: taking the like away must not clear these stars.
-        loved(ctx).let { if (it.remove(key) != null) saveLoved(ctx, it) }
+        if (now > 0 && given(ctx)[key]?.toDoubleOrNull() != now && !RatingWriter.replaces(ctx.store.data, this)) return false
+        giveStars(ctx, key, wanted)
         return true
     }
+
+    /** What [STARS] is kept by: the account on this server. */
+    private fun starsKey(ctx: Env) = "$id|${creds(ctx).extra["machine"].orEmpty()}"
+    private fun given(ctx: Env): MutableMap<String, String> = ctx.keyValues(STARS)[starsKey(ctx)].orEmpty().lines().filter { '=' in it }.associateTo(LinkedHashMap()) { it.substringBefore('=') to it.substringAfter('=') }
+
+    /** Rates, and remembers the rating as Trackhop's. */
+    private suspend fun giveStars(ctx: Env, key: String, wanted: Int) {
+        val given = given(ctx)
+        rate(ctx, key, wanted)
+        given[key] = "$wanted"
+        ctx.keyValues(STARS)[starsKey(ctx)] = given.entries.joinToString("\n") { "${it.key}=${it.value}" }
+        // No longer a like of Trackhop's: taking the like away must not clear these stars.
+        loved(ctx).let { if (it.remove(key) != null) saveLoved(ctx, it) }
+    }
+
+    // ---- stars and plays carried from or to another server (SongMarks): a play count can only be read here
+
+    override val setsStars: Boolean get() = true
+
+    private fun marked(m: JsonElement?, album: Boolean): SongMarks.Marked? =
+        (if (album) toAlbum(m) else toTrack(m))?.let { SongMarks.Marked(it, starsOf(ratingOf(m)), m["viewCount"].int ?: 0) }
+
+    private fun toAlbum(m: JsonElement?): Track? =
+        m["ratingKey"].str?.let { Track(id = it, title = m["title"].str ?: "", artists = listOfNotNull(m["parentTitle"].str), kind = Track.KIND_ALBUM) }
+
+    private suspend fun markedOf(ctx: Env, type: Int, onProgress: (Int) -> Unit): List<SongMarks.Marked> {
+        val out = ArrayList<SongMarks.Marked>()
+        for (s in musicSections(ctx)) {
+            val before = out.size
+            out += SongMarks.paged(LIBRARY_PAGE, { onProgress(before + it) }) { start ->
+                api(ctx, "GET", "/library/sections/$s/all?type=$type&includeGuids=1&X-Plex-Container-Start=$start&X-Plex-Container-Size=$LIBRARY_PAGE")["MediaContainer"]["Metadata"].arr.map { marked(it, type == ALBUMS) }
+            }
+        }
+        return out
+    }
+
+    override suspend fun markedSongs(ctx: Env, onProgress: (Int) -> Unit): List<SongMarks.Marked> = markedOf(ctx, SONGS, onProgress)
+    override suspend fun markedAlbums(ctx: Env): List<SongMarks.Marked> = markedOf(ctx, ALBUMS) {}
+    override suspend fun marked(ctx: Env, id: String, album: Boolean): SongMarks.Marked =
+        marked(metadata(ctx, id), album) ?: throw ProviderException("$displayName: $id is not in the library")
+    override suspend fun markStars(ctx: Env, id: String, stars: Int) = giveStars(ctx, id, stars.coerceIn(1, 5) * 2)
 
     /** The songs Trackhop liked, each with the rating it had before ("" = none, or not known). */
     private fun loved(ctx: Env): MutableMap<String, String> = ctx.keyValues(LOVED)[id].orEmpty().split('\n').filter { it.isNotBlank() }
@@ -592,6 +627,9 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         private const val PLEX_TV = "https://plex.tv"
         /** Plex rates 0 to 10: 10 is five stars. */
         private const val FIVE_STARS = 10
+        /** The library's item types: albums and songs. */
+        private const val ALBUMS = 9
+        private const val SONGS = 10
         /** The songs each Plex account had rated five stars by Trackhop (ratingKeys, one a line). */
         private const val LOVED = "plex_loved"
         /** The ratings Trackhop copied to each Plex account, by server ("ratingKey=0 to 10", one a line): another one there now is the user's. */

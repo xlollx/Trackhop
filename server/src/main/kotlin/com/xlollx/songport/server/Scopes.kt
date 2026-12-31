@@ -78,6 +78,7 @@ internal object Scopes {
         "set_sync_enabled" to SYNCS_MANAGE, "set_sync_continues" to SYNCS_MANAGE, "spread_syncs" to SYNCS_MANAGE, "delete_files" to SYNCS_MANAGE, "set_file_patterns" to SYNCS_MANAGE,
         // Playlists on the services.
         "restore_playlist_version" to PLAYLISTS, "answer_playlist_news" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS, "remove_song_from_playlist" to PLAYLISTS, "add_song_where_missing" to PLAYLISTS, "watch_playlist" to PLAYLISTS, "stop_watching_playlist" to PLAYLISTS,
+        "copy_stars_and_plays" to PLAYLISTS,
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
         "change_setting" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
@@ -100,7 +101,7 @@ internal object Scopes {
     val ROUTES: Map<String, String> = mapOf(
         // Look-ups sent as POST: they change nothing.
         "POST /convert" to READ, "POST /files/try" to READ, "POST /services/{}/test" to READ, "POST /tools/compatibility" to READ,
-        "POST /rules/preview" to READ, "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/songs" to READ, "POST /tools/chat" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ, "POST /where/refresh" to READ,
+        "POST /rules/preview" to READ, "POST /tools/overlap" to READ, "POST /tools/marks" to READ, "POST /tools/roast" to READ, "POST /tools/songs" to READ, "POST /tools/chat" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ, "POST /where/refresh" to READ,
         "POST /services/{}/ai-songs" to READ, "POST /services/{}/ai-songs/stop" to READ,
         // syncs.run
         "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/stop-all" to SYNCS_RUN, "POST /syncs/pause-all" to SYNCS_RUN, "POST /syncs/resume-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
@@ -125,6 +126,7 @@ internal object Scopes {
         "POST /services/{}/playlists/{}/new" to PLAYLISTS, "PUT /services/{}/playlists/{}/cover" to PLAYLISTS, "POST /services/{}/twins" to PLAYLISTS,
         "POST /services/{}/ai-songs/remove" to PLAYLISTS, "POST /services/{}/ai-songs/undo" to PLAYLISTS,
         "POST /backup" to PLAYLISTS, "POST /tracks/link" to PLAYLISTS, "POST /transfers" to PLAYLISTS, "DELETE /transfers/{}" to PLAYLISTS, "POST /hopback/{}/playlist" to PLAYLISTS,
+        "POST /tools/marks/{}/write" to PLAYLISTS,
         "POST /copies/{}/restore" to PLAYLISTS, "PATCH /copies" to PLAYLISTS, "DELETE /copies/{}" to PLAYLISTS,
         "POST /where/remove" to PLAYLISTS, "POST /where/add" to PLAYLISTS, "POST /watched" to PLAYLISTS, "POST /watched/look" to PLAYLISTS, "DELETE /watched/{}/{}" to PLAYLISTS,
         "POST /folders" to SYNCS_MANAGE, "POST /folders/look" to SYNCS_MANAGE, "POST /folders/{}/answer" to SYNCS_MANAGE, "DELETE /folders/{}" to SYNCS_MANAGE,
@@ -144,7 +146,7 @@ internal object Scopes {
         "POST /device-logs" to SETTINGS, "DELETE /device-logs/{}" to SETTINGS,
         // Only with every scope: sign-ins and services, configuration, reset, updates, shared playlists' mailboxes, locks, the assistants' own access.
         "DELETE /services/{}" to FULL, "POST /services/{}/reconnect" to FULL, "POST /services/{}/signin" to FULL, "POST /services/{}/channels" to FULL, "PUT /services/{}/address" to FULL,
-        "PUT /services/{}/headers" to FULL, "POST /plex/{}/signin" to FULL, "POST /plex/{}/signin/{}" to FULL, "PUT /services/{}/profile" to FULL, "DELETE /matches" to FULL,
+        "PUT /services/{}/headers" to FULL, "PUT /services/{}/new-writes" to FULL, "POST /plex/{}/signin" to FULL, "POST /plex/{}/signin/{}" to FULL, "PUT /services/{}/profile" to FULL, "DELETE /matches" to FULL,
         "PUT /diy/draft" to FULL, "POST /diy/draft" to FULL, "DELETE /diy/draft" to FULL, "POST /diy/{}/allow" to FULL, "PUT /diy/{}/sign-in" to FULL,
         "DELETE /diy/{}/sign-in" to FULL, "DELETE /diy/{}" to FULL,
         "POST /config" to FULL, "POST /config/encrypted" to FULL, "POST /reset" to FULL,

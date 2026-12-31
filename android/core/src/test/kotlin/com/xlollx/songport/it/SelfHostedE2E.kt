@@ -5,6 +5,7 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.JellyfinProvider
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.SongMarks
 import com.xlollx.songport.providers.SubsonicProvider
 import com.xlollx.songport.sync.PlaylistFiles
 import com.xlollx.songport.sync.SyncEngine
@@ -74,6 +75,32 @@ class SelfHostedE2E(private val server: LiveServer) : LiveServersIT.Harness() {
         assertEquals(listOf(b.id), p.tracks(ctx, pl.id).map { it.id })
         // The files report where they are, for the match by path.
         assertTrue("$server gives the file path of a song", !song(p, "Metallica", "Battery").path.isNullOrBlank())
+    }
+
+    /** Stars and play counts set and read back ([SongMarks]), as the copy between servers does; the song is left as it was. */
+    @Test fun starsAndPlaysAreSetAndReadBack() = runBlocking {
+        val m = SongMarks.of(p)!!
+        val a = song(p, "Metallica", "Battery")
+        val all = m.markedSongs(ctx)
+        assertEquals("$server: the whole library, each song once", all.map { it.track.id }.distinct().size, all.size)
+        assertEquals(listOf("Battery"), all.filter { it.track.id == a.id }.map { it.track.title })
+        val before = m.marked(ctx, a.id, album = false)
+        m.markStars(ctx, a.id, 4)
+        assertEquals("$server: four stars", 4, m.marked(ctx, a.id, album = false).stars)
+        assertEquals("$server: the stars in the listing", 4, m.markedSongs(ctx).single { it.track.id == a.id }.stars)
+        assertEquals("$server: the plays as they were", before.plays, m.marked(ctx, a.id, album = false).plays)
+        val albums = m.markedAlbums(ctx)
+        println("E2E: $server: ${all.size} songs, ${albums.size} albums")
+        albums.firstOrNull()?.let { al ->
+            m.markStars(ctx, al.track.id, 3)
+            assertEquals("$server: an album's stars", 3, m.marked(ctx, al.track.id, album = true).stars)
+        }
+        if (m.setsPlays) {
+            m.markPlays(ctx, a.id, 17)
+            m.marked(ctx, a.id, album = false).let { assertEquals("$server: plays set, stars kept", 17 to 4, it.plays to it.stars) }
+            val top = (p as com.xlollx.songport.providers.PlayCounts).topPlays(ctx, 5).plays
+            assertTrue("$server: among the most played", top.any { it.track.id == a.id && it.plays == 17 })
+        }
     }
 
     /** What a search for [title] answers, with the files' paths: for the log, to see why a song was or was not found. */

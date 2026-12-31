@@ -105,6 +105,31 @@ On Plex two things are different, because you may rate songs there too:
   and those Trackhop set follow the file later. To let a sync change yours as well, turn on **Replace the
   stars I gave on Plex**: it counts for every sync to that Plex account.
 
+## Stars and plays from one server to another
+
+Moving from one home server to another, or keeping two? **Tools › Stars and plays between servers** (there once two
+of them are connected) copies the stars of your songs and albums, and the play counts where they can go. The same is
+`trackhop marks <from> <to>` in the command line and `POST /tools/marks` in the API.
+
+1. Choose the two servers, what to copy, and what happens to a song that has its own there already: it stays as it
+   is (the usual choice), takes the higher of the two, or is replaced.
+2. **See what would change** reads both libraries and lists every change, the songs the other server does not have
+   and those that are only maybe the same. Nothing is written yet, and the maybe ones never are.
+3. **Write** does what the list says. A song whose stars or plays changed there in the meantime is left as it is.
+
+A song without stars, or never played, changes nothing on the other server: nothing is ever cleared.
+
+| Server | Read | Stars written | Play counts written |
+|---|---|---|---|
+| Navidrome and other Subsonic servers | yes | yes | no |
+| Koel | stars | yes | no |
+| Plex | yes | yes | no |
+| Jellyfin 10.9 or newer | yes | yes | yes |
+| Emby | yes | no | no |
+
+Play counts go only to Jellyfin because it is the only one whose API lets an app set them. On the others an app can
+only say "this song was played now": Trackhop does not make up plays. Jellyfin keeps the stars for the apps that ask it for them.
+
 ## A server behind an authenticating proxy
 
 If your Navidrome (or another Subsonic server), Jellyfin, Emby or Plex sits behind a proxy that
