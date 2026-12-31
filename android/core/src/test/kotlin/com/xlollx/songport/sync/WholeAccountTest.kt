@@ -216,6 +216,18 @@ class WholeAccountTest {
         TargetLocks.release((lease as TargetLocks.Answer.Taken).lease.id)
     }
 
+    /** To Files: the songs are written as they are here, and that is told apart from one put in the file by hand. */
+    @Test fun toFilesToo() = runBlocking {
+        val files = LocalFilesProvider
+        val (_, jobs) = WholeAccount.start(env, one, files, WholeAccount.plan(env, one, files), now = now)!!
+        run(jobs[0], jobs[1])
+        files.addTracks(env, copy(jobs[1]), listOf(Track(id = "byhand", title = "Another one", artists = listOf("Somebody"))))
+        val t = back()
+        assertEquals(1 to WholeAccount.Staying(byHand = 1), t.playlists to t.staying)
+        val left = files.playlists(env).map { it.id }
+        assertTrue(copy(jobs[1]) in left && copy(jobs[0]) !in left)
+    }
+
     @Test fun aServiceThatDoesNotAnswerLeavesAllAsItIs() {
         val (_, jobs) = start()
         run(jobs[0])
