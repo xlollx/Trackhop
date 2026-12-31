@@ -178,6 +178,7 @@ object WhatsNew {
                             R.string.whats_new_26_more_watch,
                             R.string.whats_new_26_more_late,
                             R.string.whats_new_26_more_off,
+                            R.string.whats_new_26_more_groups,
                             R.string.whats_new_26_more_parts,
                             R.string.whats_new_26_more_profiles,
                             R.string.whats_new_26_more_stars,

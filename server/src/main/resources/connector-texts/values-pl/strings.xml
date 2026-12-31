@@ -806,7 +806,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Playlisty wysłane jednorazowo i utwory do sprawdzenia</string>
     <string name="web_the_playlists_sent_once_to_a">Playlisty wysłane jednorazowo do serwisu (setlista, wklejona lista): co zrobiła każda i utwory do sprawdzenia.</string>
     <string name="web_join_a_playlist_shared_with_friends">Dołącz do playlisty dzielonej ze znajomymi</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Dołącz do wspólnej playlisty z linku z zaproszeniem: utwory dodane przez jednych trafiają do pozostałych.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Jedna playlista dla ciebie i znajomych, każdy na swoim serwisie: załóż ją albo dołącz przez link z zaproszeniem. Utwory dodane po jednej stronie trafiają do pozostałych.</string>
     <string name="web_new_albums_and_singles_of_a">Nowe albumy i single wykonawców z playlisty</string>
     <string name="web_the_new_albums_eps_and_singles">Nowe albumy, EP-ki i single wykonawców z playlisty (Deezer i MusicBrainz, bez konta): jako playlista w dowolnym serwisie, teraz lub co tydzień.</string>
     <string name="web_roast_my_playlist">Obśmiej moją playlistę</string>
@@ -1508,7 +1508,7 @@
     <string name="web_the_songs">Utwory</string>
     <string name="web_not_an_invite_link_https_trackhop">To nie jest link z zaproszeniem (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">To zaproszenie do kolekcji: na razie dołączaj do kolekcji w aplikacji.</string>
-    <string name="web_that_group_meets_in_a_shared">Ta grupa spotyka się we wspólnym folderze: dołącz z telefonu.</string>
+    <string name="web_that_group_meets_in_a_shared">Ta grupa spotyka się we wspólnym folderze: wskaż, który to folder tutaj.</string>
     <string name="web_pick_a_connected_service_to_keep">Wybierz połączony serwis, w którym ją trzymać.</string>
     <string name="web_not_in_that_group">Nie ma cię w tej grupie.</string>
     <string name="web_left_your_playlist_stays_as_it">Opuszczono %1$s. Twoja playlista zostaje bez zmian.</string>
@@ -2164,6 +2164,14 @@
     <string name="web_exact_copies_keep_only">Dokładne kopie zachowują tylko to, co ma ich źródło: następne uruchomienie tych synchronizacji może usunąć jeden z dwóch: %1$s.</string>
     <string name="web_iphone_alpha">Masz iPhone\'a? Wypróbuj wersję alfa: za darmo, instalowaną z komputera. %1$sPoradnik&lt;/a></string>
     <string name="web_it_had_got_to_song">Doszła do utworu %1$s z %2$s: to, co znalazła, zostaje i nie będzie szukane ponownie.</string>
+    <string name="web_shared_signin_desc">Twój własny token dostępu (tk_…) albo nazwa użytkownika i hasło na tym serwerze. Zostają tutaj: zaproszenie mówi tylko, że serwer wymaga logowania, a każdy członek wpisuje swoje.</string>
+    <string name="web_shared_folder_path">Ścieżka folderu</string>
+    <string name="web_shared_folder_desktop">Folder na tym komputerze, który grupa już współdzieli: Google Drive, Dropbox, Nextcloud i Syncthing mają tu swoje. Kto może go otworzyć, może czytać grupę.</string>
+    <string name="web_shared_folder_server">Folder tego serwera, który grupa już współdzieli, na przykład z Nextcloud lub Syncthing. W Dockerze musi być zamontowany w kontenerze. Kto może go otworzyć, może czytać grupę.</string>
+    <string name="web_shared_folder_iphone">Ta grupa spotyka się we wspólnym folderze, którego aplikacja na iPhone\'a nie może otworzyć. Poproś o grupę, w której nie ma nic do ustawiania: działa też tutaj.</string>
+    <string name="web_shared_folder_missing">Nie ma tu folderu %1$s. Podaj ścieżkę folderu, który grupa współdzieli.</string>
+    <string name="web_shared_no_server">Nie ustawiono tu serwera Trackhop: najpierw włącz koordynację ze swoim serwerem.</string>
+    <string name="web_shared_not_yours">„%1$s” należy do kogoś innego: grupa zaczyna się od twojej playlisty.</string>
     <string name="web_rules_pick_below">Użyj listy wybranej poniżej</string>
     <string name="web_wanted_itself">Zapisuje i wysyła się sama</string>
     <string name="web_wanted_not_set">Jeszcze nieustawione: folder na tym serwerze lub Lidarr</string>
@@ -2172,7 +2180,7 @@
     <string name="web_lidarr_short">Prosi twojego Lidarra o albumy z tymi utworami i o nic więcej.</string>
     <string name="web_update_the_link">Zaktualizuj link</string>
     <string name="web_fwatch_minute">Sprawdzany co minutę.</string>
-    <string name="web_fwatch_own_folder">Serwer jest współdzielony: użyj własnego folderu, nazwanego tak jak twoja nazwa użytkownika, na przykład /lists/%1$s.</string>
+    <string name="web_fwatch_own_folder">Serwer jest współdzielony: możesz obserwować tylko folder %1$s. Administrator może go dla ciebie utworzyć.</string>
     <string name="web_fwatch_flatpak">Trackhop zainstalowany przez Flatpak nie widzi %1$s. Jeśli folder istnieje, otwórz go dla Trackhopa tylko do odczytu tym poleceniem i uruchom Trackhopa ponownie: %2$s</string>
     <string name="web_show_qr">Pokaż kod QR</string>
     <string name="web_event_signin_expired">Logowanie wygasło</string>
@@ -2183,4 +2191,19 @@
     <string name="web_prof_deleted">Profil usunięty. Synchronizacje, które go dostały, zachowują swoje opcje.</string>
     <string name="web_prof_needs">Nadaj profilowi nazwę i co najmniej jedną opcję.</string>
     <string name="web_prof_yes_first">Nic się nie zmieniło: ten profil tylko pozwala synchronizacjom usuwać utwory, a to wymaga zaznaczenia.</string>
+    <string name="web_welcome_bring">Używasz już Trackhop gdzie indziej? Przenieś swoją konfigurację</string>
+    <string name="web_howto_connect">W sekcji %1$s dodaj serwis, w którym jest twoja muzyka, i zaloguj się. Każdy podaje tam, czego potrzebuje; jeśli serwis ma własną stronę logowania, używasz właśnie jej.</string>
+    <string name="web_howto_target">• Cel: serwis, a w nim nowa lub istniejąca playlista. File przechowuje listę w Trackhop.</string>
+    <string name="web_howto_preview">%1$s, na karcie synchronizacji i na jej stronie, pokazuje, co zostałoby dodane, czego nie znaleziono i które dopasowania warto sprawdzić, niczego nie zmieniając.</string>
+    <string name="web_howto_run">Naciśnij %1$s, a potem otwórz synchronizację, aby zobaczyć, jak daleko jest. Możesz ją zatrzymać między krokami. Na koniec karta pokazuje liczby i etykietę, gdy coś na ciebie czeka.</string>
+    <string name="web_howto_held">Jeśli jedno uruchomienie miałoby usunąć ponad 10 utworów i więcej niż ćwierć celu, na razie nic nie jest usuwane: synchronizacja podaje, ile czeka. Otwórz tam listę, sprawdź ją i potwierdź. Zaplanowane uruchomienia wstrzymują je, dopóki tego nie zrobisz.</string>
+    <string name="web_howto_search">• Szukaj po tytule, po „wykonawca - tytuł” albo wklej link do utworu.</string>
+    <string name="web_howto_order">W menu ⋮ karty: %1$s. W szerokim oknie z dużymi kartami: strzałki na karcie. Gwiazdka, kolor i tagi są w %2$s.</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: duże, średnie lub małe karty albo małe kafelki w siatce.</string>
+    <string name="web_howto_restore">• Playlista: jej kopie są w %1$s › %2$s. Utwórz synchronizację z jednej z nich do dowolnego serwisu.</string>
+    <string name="web_howto_discover">„%1$s” na końcu strony pozwala przestawiać karty; „%2$s” przywraca ich układ.</string>
+    <string name="web_images_summary">Okładki twoich playlist, na listach i w sekcji Odkrywaj. Wyłącz, aby oszczędzać dane.</string>
+    <string name="web_server_locks_desc">Ten komputer i twój serwer Trackhop (Docker) zapisują w każdej playliście na zmianę, więc synchronizacja działająca na obu nigdy nie doda utworu dwa razy. Gdy serwer jest nieosiągalny, synchronizacje działają jak zwykle.</string>
+    <string name="web_server_locks_unreachable">Serwer nie odpowiada. Sprawdź adres i czy ten komputer może się z nim połączyć.</string>
+    <string name="web_fwatch_admin_only">Serwer jest współdzielony, a administrator nie wskazał miejsca na foldery poszczególnych osób: tylko on może obserwować folder.</string>
 </resources>

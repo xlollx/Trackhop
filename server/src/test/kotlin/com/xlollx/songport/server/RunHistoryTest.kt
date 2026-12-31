@@ -188,4 +188,19 @@ class RunHistoryTest {
         assertEquals(200, history().entries().size)
         assertEquals(200, h.entries().map { it.id }.toSet().size)
     }
+
+    /** Kept for as long as the server runs, it does not keep with it the whole store of a person who was closed. */
+    @Test fun aHistoryDoesNotHoldAClosedPersonsStore() {
+        val dir = tmp.newFolder("closed")
+        fun opened(): java.lang.ref.WeakReference<ServerEnv> {
+            val env = ServerEnv(dir, Strings.english, "http://localhost")
+            RunHistory.of(env).record(run("r1", "j1", now), now)
+            env.store.close()
+            return java.lang.ref.WeakReference(env)
+        }
+        val gone = opened()
+        val end = System.currentTimeMillis() + 10_000
+        while (gone.get() != null && System.currentTimeMillis() < end) { System.gc(); Thread.sleep(50) }
+        assertEquals(null, gone.get())
+    }
 }

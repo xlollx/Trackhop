@@ -70,7 +70,10 @@ object SharedTransports {
     /** This member's own sign-in to a protected ntfy server (the Authorization header's value), the same way: never in an invite. */
     const val NTFY_AUTH = "ntfyAuth"
 
-    fun open(env: Env, group: SharedGroup): GroupTransport = when (group.transport) {
+    /** The tests put an older version's transport under a member; null: this one's. */
+    @Volatile internal var opening: (Env, SharedGroup) -> GroupTransport? = { _, _ -> null }
+
+    fun open(env: Env, group: SharedGroup): GroupTransport = opening(env, group) ?: when (group.transport) {
         Invite.NTFY -> NtfyTransport(env, group.id, group.folder, groupKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)), ntfyAuth(env, group), relays = !group.follow)
         Invite.SERVER -> ServerGroupTransport(env, group.id, group.folder, mailboxKey(env, group) ?: throw ProviderException(env.text("shared_error_key", group.name)))
         Invite.LOCAL -> LocalGroupTransport

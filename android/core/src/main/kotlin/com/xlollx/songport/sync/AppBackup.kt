@@ -35,6 +35,9 @@ object AppBackup {
         }
     } catch (_: java.io.IOException) { false }
 
+    /** Whether [s] begins as a zip or a database; only its first bytes are read. */
+    fun packed(s: InputStream): Boolean = head(s).let { zipped(it) || it.contentEquals(MAGIC) }
+
     /** The playlists, with the liked songs as one called [liked]; [Unreadable] says why not. [progress]: bytes read so far. */
     fun read(open: () -> InputStream, liked: String, progress: (Long) -> Unit = {}, cancelled: () -> Boolean = { false }): ItunesLibrary = try {
         open().use { file ->

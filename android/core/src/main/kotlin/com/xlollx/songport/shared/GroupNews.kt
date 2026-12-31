@@ -28,22 +28,34 @@ object GroupNews {
     /** The groups to look at, each with the sync that brings its songs in. */
     fun wanted(d: StoreData): List<Pair<SharedGroup, SyncJob>> = d.groups.mapNotNull { g ->
         val job = d.jobs.firstOrNull { it.id == g.jobId } ?: return@mapNotNull null
-        (g to job).takeIf {
-            (g.transport == Invite.NTFY || g.transport == Invite.SERVER) && Timing.scheduled(job) && !Timing.timed(job) &&
-                Timing.interval(job).let { it > EVERY_MINUTES && it <= LONGEST_MINUTES } &&
-                // The first run comes by itself; one the day's limit stopped waits for it.
-                job.lastRunEpoch > 0 && job.pendingResume(d) == null && job.id !in d.handedOver
-        }
+        // The first run comes by itself; one the day's limit stopped waits for it.
+        (g to job).takeIf { job.lastRunEpoch > 0 && lookedAt(d, g, job) }
+    }
+
+    /** Whether [g]'s channel is looked at every hour, once [job] has run. */
+    private fun lookedAt(d: StoreData, g: SharedGroup, job: SyncJob): Boolean =
+        (g.transport == Invite.NTFY || g.transport == Invite.SERVER) && Timing.scheduled(job) && !Timing.timed(job) &&
+            Timing.interval(job).let { it > EVERY_MINUTES && it <= LONGEST_MINUTES } && job.pendingResume(d) == null && job.id !in d.handedOver
+
+    /**
+     * Whether this device comes back to the group within the hour or so: looked at already, being
+     * joined now (its syncs are made after its first word there), or joined within the last hour.
+     */
+    internal fun comesBack(d: StoreData, groupId: String, now: Long): Boolean {
+        val g = d.groups.firstOrNull { it.id == groupId } ?: return true
+        val job = d.jobs.firstOrNull { it.id == g.jobId } ?: return false
+        return lookedAt(d, g, job) && (job.lastRunEpoch > 0 || now - g.joinedAt < 3_600_000)
     }
 
     private fun SyncJob.pendingResume(d: StoreData) = com.xlollx.songport.sync.DailyResume.active(d, id)
 
     /**
      * Reads the group's channel and says whether other members added something [job] has not brought in
-     * yet. Nothing is published, and what was read stays to be read by the next run too.
+     * yet. What was read stays to be read by the next run too. Nothing is published, except what the
+     * channel would lose or did not take before ([NtfyTransport.wantsOut]).
      */
     fun look(env: Env, group: SharedGroup, job: SyncJob): Boolean =
-        fresh(group, SharedGroups.refresh(env, group, write = false), lastEnd(env.store.data, job))
+        fresh(group, SharedGroups.refresh(env, group, write = NtfyTransport.wantsOut(env, group)), lastEnd(env.store.data, job))
 
     /** Songs added by others and first seen here after [since], with no removal among what came since then. */
     internal fun fresh(group: SharedGroup, s: GroupState, since: Long): Boolean {

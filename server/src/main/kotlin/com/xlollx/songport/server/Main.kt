@@ -256,8 +256,11 @@ fun launch(
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val updated = File(config.dataDir, "store.json").exists()
+    ServerLocksWeb.desktop = edition == Html.Edition.DESKTOP
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions, !config.locale.isNullOrBlank())
     if (iphoneLine && !officialOnly) IphoneLine.atStart(env, updated)
+    Welcome.atStart(env, updated)
+    WhatsNew.atStart(env, updated)
     ServerPlugins.installSources(env, edition)
     env.log("browser", BrowserEngine.place?.let { "sign-in in the browser: ${it.name}" } ?: "no browser for signing in (${BrowserEngine.missing ?: "off"}): the web connectors take pasted sessions")
     (BrowserEngine.place as? RemoteBrowser)?.greet { env.log("browser", it) }
