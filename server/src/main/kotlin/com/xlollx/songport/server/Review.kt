@@ -6,9 +6,11 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.TargetSearch
 import com.xlollx.songport.sync.MatchExplain
+import com.xlollx.songport.sync.PartsOffers
 import com.xlollx.songport.sync.SongPages
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.SongParts
 import com.xlollx.songport.sync.SyncEngine
 import kotlinx.serialization.json.Json
 
@@ -83,11 +85,30 @@ internal fun Web.review(r: Web.Req, job: SyncJob, rest: List<String>) {
     fun tracks(n: Int) = tp("web_n_tracks", n, n)
     val result = runCatching {
         when (action) {
+            // Several tracks that together are the song, ticked in the search.
+            "resolve-parts", "replace-parts" -> {
+                val c = PartsWeb.chosen(r.rawForm).ifEmpty { error("No track chosen.") }
+                val names = c.joinToString(" + ") { it.title }
+                if (action == "resolve-parts") {
+                    runBlocking { engine.resolveManually(job, report.id, unmatched ?: error("That track is no longer in the list."), c) }
+                    tx("web_added_2", c.first().artistLine, names)
+                } else {
+                    runBlocking { engine.replaceMatch(job, report.id, uncertain ?: error("That match is no longer in the list."), c) }
+                    tx("web_replaced_with", c.first().artistLine, names)
+                }
+            }
             "resolve" -> {
                 val c = chosen() ?: error("No track chosen.")
                 runBlocking { engine.resolveManually(job, report.id, unmatched ?: error("That track is no longer in the list."), c) }
                 tx("web_added_2", c.artistLine, c.title)
             }
+            // One song that is several tracks there, or the other way round, as the search recognised it.
+            "together" -> {
+                val o = PartsOffers.of(env.store.data, job, report).firstOrNull { it.key == r.form["offer"] }
+                if (o == null || !runBlocking { engine.takeOffer(o.key, report.id) }) error(tx("parts_offer_gone"))
+                tx("web_added_2", o.one.artistLine, (if (o.merge) listOf(o.one) else o.parts).joinToString(" + ") { it.title })
+            }
+            "not-together" -> { engine.refuseOffer(r.form["offer"].orEmpty()); tx("web_saved_2", tx("parts_offer_no")) }
             "ignore" -> {
                 engine.ignore(job, report.id, unmatched ?: error("That track is no longer in the list."))
                 tx("web_ignored_it_will_not_be_searched")
@@ -151,6 +172,8 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
     if (report.unmatchedTracks.isEmpty() && report.reviewTracks.isEmpty() && report.removedTracks.isEmpty()) {
         body.append("""<div class="card">${th("web_nothing_left_to_review_in_this")}</div>""")
     }
+    for (o in PartsOffers.of(env.store.data, job, report))
+        body.append(OfferWeb.card(o, label(job.target.provider), canWrite) { action, text, style -> Html.postButton("$base/$action", text, style, mapOf("offer" to o.key)) })
     if (report.unmatchedTracks.isNotEmpty()) {
         // Found, and refused by the target's service when added (#95): listed here to fix the same way, said apart.
         val rejected = report.unmatchedTracks.count { it.id in report.rejected }
@@ -208,7 +231,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             if (gathered.isNotEmpty() && m == report.reviewTracks.firstOrNull { it !in gathered }) body.append("</details>")
             body.append(
                 """<div class="card"><div class="row">${tick("bulk-r", m.source.id, report.reviewTracks.size)}<div style="flex:1">${h(m.source.artistLine)} — <b>${h(m.source.title)}</b>${openLink(sourcePage(job, m.source))}<br>
-<span class="muted">${th("web_became")}</span> ${h(m.chosen.artistLine)} — ${h(m.chosen.title)} <span class="badge">${(m.score * 100).toInt()}%</span>${openLink(targetPage(job, m.chosen))}${reasonLine(reasons(whys.getValue(m)))}</div><div class="actions">""",
+<span class="muted">${th("web_became")}</span> ${h(m.chosen.artistLine)} — ${h(if (m.parts.isEmpty()) m.chosen.title else m.parts.joinToString(" + ") { it.title })} <span class="badge">${(m.score * 100).toInt()}%</span>${openLink(targetPage(job, m.chosen))}${reasonLine(reasons(whys.getValue(m)))}</div><div class="actions">""",
             )
             body.append(Html.postButton("$base/confirm", tx("web_right"), fields = mapOf("track" to m.source.id)))
             if (MatchExplain.maybeTwo(whys.getValue(m))) body.append(" " + Html.postButton("$base/two", tx("review_two_songs"), "secondary", fields = mapOf("track" to m.source.id),
@@ -299,6 +322,8 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
         }
         if (found.hits.isEmpty()) body.append("""<div class="card muted">${th("web_no_results_try_the_title_alone")}</div>""")
         if (found.albumFound == false) body.append("""<p class="muted">${th("web_the_album_is_not_on", h(found.album), h(label(job.target.provider)))}</p>""")
+        val several = SongParts.offered(job)
+        if (several && found.hits.isNotEmpty()) body.append(PartsWeb.bar("$base/${if (replace) "replace" else "resolve"}-parts", mapOf("track" to srcId), "${job.id}:$srcId", source.durationMs))
         for (hit in found.hits.take(25)) {
             val where = when (hit.kind) {
                 TargetSearch.Kind.ALBUM -> th("web_from_the_album")
@@ -306,12 +331,13 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
                 TargetSearch.Kind.SONG -> null
             }
             body.append(
-                """<div class="card"><div class="row"><div><b>${h(hit.track.title)}</b><br><span class="muted">${h(hit.track.artistLine)}${if (hit.track.album.isNotBlank()) " · " + h(hit.track.album) else ""}${duration(hit.track.durationMs)}</span>${openLink(targetPage(job, hit.track))}
+                """<div class="card"><div class="row">${if (several) PartsWeb.tick(hit.track) else ""}<div${if (several) " style=\"flex:1\"" else ""}><b>${h(hit.track.title)}</b><br><span class="muted">${h(hit.track.artistLine)}${if (hit.track.album.isNotBlank()) " · " + h(hit.track.album) else ""}${duration(hit.track.durationMs)}</span>${openLink(targetPage(job, hit.track))}
 ${where?.let { """<span class="badge">$it</span> """ } ?: ""}<span class="badge">${(hit.score * 100).toInt()}%</span>${reasonLine(reasons(hit.why?.label.orEmpty()))}</div><div class="actions">""" +
                     Html.postButton("$base/${if (replace) "replace" else "resolve"}", tx("collection_pick"), if (hit.why?.likely == false) "secondary" else "", fields = mapOf("track" to srcId, "chosen" to encode(hit.track))) +
                     "</div></div></div>",
             )
         }
+        if (several) body.append(PartsWeb.SCRIPT)
     }
     send(r.ex, 200, page(tx("web_find_the_right_track"), body.toString()))
 }

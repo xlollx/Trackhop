@@ -28,6 +28,7 @@ import com.xlollx.songport.sync.DecisionKind
 import com.xlollx.songport.sync.HandedOver
 import com.xlollx.songport.sync.ReviewDecision
 import com.xlollx.songport.sync.ServerKeys
+import com.xlollx.songport.sync.SongPart
 import com.xlollx.songport.sync.Wrapped
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -81,7 +82,7 @@ class KeptDataTest {
 
     private val state = mapOf(
         "jobs" to JOINED, "reports" to HISTORY, "matchCache" to JOINED, "autoMatches" to JOINED, "ignoredTracks" to JOINED,
-        "reviewDecisions" to JOINED, "twoSongs" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
+        "reviewDecisions" to JOINED, "twoSongs" to JOINED, "partsOffers" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
         // The user's own multi syncs; a playlist shared with other people stays with this device's key.
         "groups" to JOINED, "collections" to MISSED,
         "droppedAdded" to JOINED, // the songs counted by runs no longer in the history: the larger of the two totals
@@ -115,6 +116,7 @@ class KeptDataTest {
         targetSongs = mapOf("j" to com.xlollx.songport.sync.TargetSongs("csv|b", setOf("x"))),
         wanted = mapOf("w" to WantedMark(1, got = true)), wantedSince = 1, wantedImports = listOf(WantedImport("app", "A song")),
         twoSongs = mapOf("a:4 | b:5" to 1L),
+        partsOffers = mapOf("a:6>b" to com.xlollx.songport.sync.PartsOffer(SongPart("6", "A / B"), listOf(SongPart("7", "A"), SongPart("8", "B")), at = 1, refused = true)),
         reviewDecisions = mapOf("a:3>b" to ReviewDecision(DecisionKind.IGNORE, null, 1)), handedOver = mapOf("j" to HandedOver("s", 1, true)), serverPairs = mapOf("j" to "s"),
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
@@ -160,6 +162,8 @@ class KeptDataTest {
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
         "linkCopies" to JOINED, // the copies of playlists sent by link, which their next links update: their files and syncs are in the file too
         "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
+        "keptFolders" to JOINED, "fileFolders" to JOINED, // the folders kept in sync, and those the File playlists came from
+        "playsAgain" to FILE,
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
         "backupFolder" to DEVICE, "backupKeepDays" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
@@ -189,6 +193,8 @@ class KeptDataTest {
         "musicChats" to ("""[{"channel":"c1"}]""" to """[{"channel":"c2"}]"""),
         "watched" to ("""[{"provider":"deezer","playlistId":"1","name":"A"}]""" to """[{"provider":"deezer","playlistId":"2","name":"B"}]"""),
         "linkCopies" to ("""[{"id":"a","number":1,"name":"A","file":"a","jobId":"j"}]""" to """[{"id":"b","number":1,"name":"B","file":"b","jobId":"k"}]"""),
+        "keptFolders" to ("""[{"id":"1","provider":"deezer","folder":[{"id":"f","name":"A"}],"target":"tidal"}]""" to """[{"id":"2","provider":"deezer","folder":[{"id":"g","name":"B"}],"target":"tidal"}]"""),
+        "fileFolders" to ("""{"a":["A"]}""" to """{"b":["B"]}"""),
         "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
         "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
@@ -384,6 +390,8 @@ class KeptDataTest {
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
         "link-updates" to DEVICE, // the playlists this device sends again by link: two devices would number their messages alike, and the key is in no backup
         "playlist-notices.json" to DEVICE, // what this device found in the playlists, and what it told
+        "kept-folders.json" to DEVICE, // how the last look at each folder kept in sync went: read again here, and what was done is in the setting
+        "plays-again.json" to JOINED, // the songs that did not play, kept or taken out: looked for again there too
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
         "browser" to DEVICE, "browser.key" to DEVICE, // the profiles the web connectors sign in with; what the browser container knows this server by
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,

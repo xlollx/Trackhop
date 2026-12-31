@@ -282,7 +282,7 @@ object LibraryImport {
         val error = runCatching {
             for (p in picked) {
                 val tracks = lib.tracksOf(p).takeIf { it.isNotEmpty() } ?: continue
-                added += LocalFilesProvider.importTracks(ctx.env, p.name, lib, tracks) to tracks.size
+                added += LocalFilesProvider.importTracks(ctx.env, p, lib, tracks) to tracks.size
             }
             for (q in filters) {
                 val tracks = lib.filter(q.filter).takeIf { it.isNotEmpty() } ?: continue

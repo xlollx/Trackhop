@@ -118,6 +118,7 @@ abstract class FlowTest {
             env.keyValues("song_answers").clear()
             env.keyValues("unplayable_put_in").clear()
             env.keyValues("unplayable_fixes").clear()
+            File(env.dataDir, "plays-again.json").delete()
             com.xlollx.songport.sync.PlaylistCheck.decline(env)
         }
         com.xlollx.songport.ui.PutBacks.done.value = emptyList()

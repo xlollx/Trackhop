@@ -688,6 +688,8 @@ object SharedGroups {
         val prefix = FileStore.family(SharedProvider.ID) + ":"
         val matched = env.store.data.matchCache.entries.firstOrNull { (k, v) -> v == t.id && k.startsWith(prefix) }?.key
             ?.removePrefix(prefix)?.substringBeforeLast('>')
+            // One of the several tracks that a song of the list is there ([com.xlollx.songport.sync.SongParts]).
+            ?: env.store.data.reviewDecisions.entries.firstOrNull { (k, c) -> c.tracks.size > 1 && k.startsWith(prefix) && c.tracks.any { it.id == t.id } }?.key?.removePrefix(prefix)?.substringBeforeLast('>')
         if (matched != null) {
             val s = load(env, group.id)
             GroupLog(group.id, group.creator).live(s.events).firstOrNull { it.key == matched }?.let { return it.track(s.seen[it.id] ?: it.at) }
