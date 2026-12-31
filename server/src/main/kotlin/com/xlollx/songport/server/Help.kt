@@ -50,7 +50,9 @@ internal object Help {
     fun sheets(page: String): String = if ("href=\"#help-" !in page) "" else ASKED.findAll(page).map { it.groupValues[1] }.distinct().filter { it in SHEETS }.joinToString("") { sheet(it) }
 
     /** The app's text without its sentences about Android ("Android picks the exact moment…"): here the server runs the syncs. The name is written the same in the 12 languages. */
-    internal fun here(text: String): String = if ("Android" !in text) text else text.split(SENTENCE).filter { "Android" !in it }.joinToString("")
+    internal fun here(text: String): String = leaveOut(text, "Android")
+    /** [text] without its sentences that have [mark]. */
+    internal fun leaveOut(text: String, mark: String): String = if (mark !in text) text else text.split(SENTENCE).filter { mark !in it }.joinToString("")
     private val SENTENCE = Regex("""(?<=[.!?] )|(?<=[。！？])""")
 
     private fun sheet(name: String): String {

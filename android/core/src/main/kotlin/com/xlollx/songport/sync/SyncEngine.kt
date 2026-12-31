@@ -331,6 +331,12 @@ class SyncEngine(
         val held = (keys + read).distinct().sorted()
         if (TargetLocks.busyHere(held, read)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
         TargetLocks.lockRun(held, read)?.let { return skippedFor(job, it.holder, started, reportId) }
+        // Turned off while it waited (its playlist was put back as it was, [AfterPutBack]): it does not go on after all.
+        if (job.enabled && store.job(job.id)?.enabled == false) {
+            TargetLocks.unlockRun(held, read)
+            env.log("engine", "${job.name}: turned off while it waited, not run")
+            return SyncReport(reportId, job.id, job.name, started, clock() - started, notes = listOf(str("note_turned_off_waiting"))).also { store.addReport(it) }
+        }
         val report = try {
             val coordinator = env.targetCoordinator
             if (coordinator == null) runChecked(job, unattended, onProgress, started, reportId)
@@ -974,7 +980,8 @@ class SyncEngine(
         notes += src.readNotes(env, given)
         // How the playlist is now, for the time machine: a listing known to be short is not.
         if (!interactive && sourceShortOf == 0 && src.leftOut(srcPlaylistId) == 0 && !answeredShort(srcDeclared - src.unlisted(srcPlaylistId), allSource.count { !OwnFiles.isOwn(it.id) })) {
-            PlaylistHistory.record(env, src, srcPlaylistId, job.source.playlistName, allSource, own = ownLists[FileStore.sideKey(src.id, srcPlaylistId)])
+            PlaylistHistory.record(env, src, srcPlaylistId, job.source.playlistName, allSource, own = ownLists[FileStore.sideKey(src.id, srcPlaylistId)],
+                unread = srcDeclared - src.unlisted(srcPlaylistId) - allSource.count { !OwnFiles.isOwn(it.id) })
         }
         // What such a source lists and could not say (a song that came as a code alone): told in any sync, not only where it holds a removal back.
         if (src.removalsAsk) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("diy_note_left_out", it, src.label(env)) }
@@ -1032,7 +1039,7 @@ class SyncEngine(
         val there = target.songs
         if (!targetCreated) keepEntries(dst, targetId, dstTracks)
         if (!targetCreated && !interactive && dst.leftOut(targetId) == 0 && !answeredShort(dstDeclared - dst.unlisted(targetId), dstTracks.size)) {
-            PlaylistHistory.record(env, dst, targetId, job.target.playlistName, dstTracks, own = ownLists[FileStore.sideKey(dst.id, targetId)])
+            PlaylistHistory.record(env, dst, targetId, job.target.playlistName, dstTracks, own = ownLists[FileStore.sideKey(dst.id, targetId)], unread = dstDeclared - dst.unlisted(targetId) - dstTracks.size)
         }
         val targetReadAt = if (targetCreated) 0L else System.currentTimeMillis()
         // Not where the server counts the entries it no longer lists (#95): those are repaired, not a page left out.
@@ -1998,6 +2005,7 @@ class SyncEngine(
             targetListed = dstById.keys,
             targetTracks = dstTracks,
             targetHides = (dstDeclared - dstTracks.size).coerceAtLeast(0),
+            targetUncounted = !targetCreated && dstDeclared < 0,
             removalsNeedConfirmation = needsConfirmation,
             heldBackRemovals = heldBack,
             heldWhy = heldWhy,
@@ -3639,7 +3647,6 @@ class SyncEngine(
         if (com.xlollx.songport.shared.Nway.onlyRead(env, job)) return onlyRead(job, started, reportId)
         val (src, dst) = providers(job)
         val targetId = plan.targetPlaylistId.ifEmpty { throw ProviderException("No target playlist") }
-        RunCopies.before(env, job, dst, plan, reportId)
         val unmatched = ArrayList(plan.unmatched)
         // What the service refused at write time, each track tried with the service's answer: a song to
         // fix too (To fix, "Da rivedere", the export, as its source track), said as rejected by the
@@ -3689,6 +3696,9 @@ class SyncEngine(
         var toAdd = plan.toAdd
         // #95: entries the target's server counts and no longer lists (see plan) go first, the target
         // written anew with what it lists, in its order; this run's additions then follow as ever.
+        if (plan.unlistedToRepair > 0) RunCopies.before(env, job, dst, plan, reportId, started)
+        // The target as read a second time just now, where it was.
+        var readAgain: List<Track>? = null
         if (plan.unlistedToRepair > 0) repairUnlisted(job, dst, targetId, plan, notes, onProgress)
         if (toAdd.isNotEmpty() && plan.targetReadAt > 0 && System.currentTimeMillis() - plan.targetReadAt > rereadAfterMs) {
             val unchanged = plan.targetVersion != null && runCatching { dst.playlistVersion(env, targetId) }.getOrNull() == plan.targetVersion
@@ -3698,6 +3708,7 @@ class SyncEngine(
                     .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; env.log("engine", "${job.name}: target not read again before adding: ${it.message?.take(120)}") }
                     .onSuccess { fresh ->
                         keepEntries(dst, targetId, fresh)
+                        readAgain = fresh
                         val ids = fresh.mapTo(HashSet()) { it.id }
                         val index = Matcher.TrackIndex(fresh)
                         val (there, missing) = toAdd.partition { it.id in ids || index.either(it) != null }
@@ -3708,6 +3719,8 @@ class SyncEngine(
                     }
             }
         }
+        // Its way back: the playlist as last read before this run writes.
+        if (plan.unlistedToRepair == 0) RunCopies.before(env, job, dst, plan, reportId, started, readAgain)
         // Songs the last run removed and this one puts in again: no longer noted as removed from here on, on disk
         // too. A run killed while it adds would else leave them to be taken for entries that the service keeps
         // after a removal, and left on the target for a month (see plan).
@@ -4175,6 +4188,8 @@ class SyncEngine(
             id = reportId, jobId = job.id, jobName = job.name, startedEpoch = started,
             durationMs = clock() - started,
             sourceCount = plan.sourceCount, targetCount = plan.targetCount, targetId = plan.targetPlaylistId, added = added, removed = removed,
+            sourceService = job.source.provider, sourceName = job.source.playlistName, targetService = job.target.provider, targetName = job.target.playlistName,
+            targetAccount = if (MusicProvider.isLibrary(plan.targetPlaylistId)) RunMoment.accountMark(runCatching { dst.accountName(env) }.getOrNull()) else "",
             // Not found only: a song the service refused when added was found (rejected, with its
             // answer); one it limited, or never asked once adding stopped, is not added (notAdded).
             unmatched = unmatched.map { it.toString() },

@@ -226,19 +226,22 @@ private fun Web.chatBody(r: Web.Req, c: MusicChat, home: String, here: String, s
 private fun Web.chatHome(r: Web.Req, home: String) {
     fun t(k: String, vararg a: Any) = h(env.text(k, *a))
     val body = StringBuilder(notice(r))
+    // Opened from a shared playlist's page (its id): the chat set up here is offered to it next.
+    val group = (r.form["for"] ?: r.query["for"])?.let { id -> SharedServer.groups(env).firstOrNull { it.id == id } }
+    val back = group?.let { "&for=${q(it.id)}" }.orEmpty()
     var draft = ""
     var found: List<Notify.TelegramChat>? = null
     var note = ""
     if (r.method == "POST") {
         // The token typed, the one kept from the step before, or that of a bot the user has already.
         val typed = r.form["token"]?.trim().orEmpty().ifEmpty { ChatServer.token(env, r.form["draft"]) ?: ChatServer.bots(env).firstOrNull { it.id == r.form["bot"] }?.value("token")?.trim().orEmpty() }
-        if (typed.isEmpty()) return redirect(r.ex, "$home?err=${q(env.text("notify_channel_needed", env.text("notify_field_telegram_token")))}")
+        if (typed.isEmpty()) return redirect(r.ex, "$home?err=${q(env.text("notify_channel_needed", env.text("notify_field_telegram_token")))}$back")
         if (r.form["do"] == "use") {
             val (id, topic) = r.form["chat"].orEmpty().split('|', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
             return runCatching {
                 val chat = runBlocking { MusicChats.find(env, typed) }.getOrThrow().firstOrNull { it.id == id && it.topic == topic } ?: throw IllegalArgumentException(env.text("notify_tg_find_none"))
                 runBlocking { MusicChats.use(env, typed, chat) }.first
-            }.fold({ c -> ChatServer.drop(env, r.form["draft"]); runner.chats.tick(); redirect(r.ex, "$home/${q(c.channel)}") }, { redirect(r.ex, "$home?err=${q(it.message ?: tx("web_error"))}") })
+            }.fold({ c -> ChatServer.drop(env, r.form["draft"]); runner.chats.tick(); redirect(r.ex, group?.let { "${SharedPages.HOME}/${it.id}/chat?chat=${q(c.channel)}" } ?: "$home/${q(c.channel)}") }, { redirect(r.ex, "$home?err=${q(it.message ?: tx("web_error"))}$back") })
         }
         draft = ChatServer.keep(env, typed)
         ChatServer.drop(env, r.form["draft"])
@@ -247,7 +250,7 @@ private fun Web.chatHome(r: Web.Req, home: String) {
     body.append("""<p class="muted">${t("chat_about")}</p>""")
     MusicChats.all(env).forEach { c -> body.append("""<div class="card"><a href="$home/${q(c.channel)}"><b>${h(MusicChats.name(env, c))}</b></a> <span class="muted">· ${t("time_machine_songs", MusicChats.songs(env, c.channel).size)}</span>${chatState(c)}</div>""") }
     val bots = ChatServer.bots(env)
-    body.append("""<form method="post" action="$home" class="card"><h2>${t("chat_new")}</h2><h3>1. ${t("chat_step_bot")}</h3>""")
+    body.append("""<form method="post" action="$home" class="card">${if (group == null) "" else """<input type="hidden" name="for" value="${h(group.id)}">"""}<h2>${t("chat_new")}</h2><h3>1. ${t("chat_step_bot")}</h3>""")
     if (draft.isNotEmpty()) body.append("""<input type="hidden" name="draft" value="${h(draft)}"><p class="muted">${t("notify_field_telegram_token")}: ✓</p>""")
     else {
         body.append("""<p>${t("chat_step_bot_text")}</p>""")

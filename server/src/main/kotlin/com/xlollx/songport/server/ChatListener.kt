@@ -60,6 +60,8 @@ internal class ChatListener(private val env: ServerEnv, private val runner: Runn
     fun afterRun(job: SyncJob, report: SyncReport) {
         if (!allowed() || MusicChats.all(env).isEmpty()) return
         MusicChats.afterRun(env, job, report)
+        // The chat feeds a shared playlist: its songs go on to the group now.
+        com.xlollx.songport.chat.ChatToGroup.onward(env, job, report).forEach { if (!runner.isRunning(it.id)) runner.start(it, scheduled = true) }
         scope.launch { quietly("answers") { next() } }
     }
 

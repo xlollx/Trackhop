@@ -146,6 +146,8 @@ class ServerGroupTransport(private val env: Env, private val groupId: String, ad
         return written
     }
 
+    override fun keep() = save(env, groupId, state)
+
     override fun unreachable(env: Env, group: SharedGroup): String =
         if (refused) env.text("shared_error_server_key", group.folderName.ifBlank { host })
         else env.text("shared_error_server", group.folderName.ifBlank { host })
@@ -236,11 +238,12 @@ class ServerGroupTransport(private val env: Env, private val groupId: String, ad
         /**
          * Makes the mailbox of the group [groupId] (its creator [creator], named [name]) on the user's
          * own server at [address], with the API token of "Coordinate with my server"; answers the
-         * group's key. The token stays on this device: only the key goes in the invite.
+         * group's key. [follow]: only its creator's actions are taken there (a server from before 2.6.0 takes
+         * everyone's, and the members leave them out as always). The token stays on this device: only the key goes in the invite.
          */
-        fun makeMailbox(env: Env, address: String, groupId: String, creator: String, name: String): String {
+        fun makeMailbox(env: Env, address: String, groupId: String, creator: String, name: String, follow: Boolean = false): String {
             val (url, token) = owner(env, address)
-            val body = buildJsonObject { put("group", groupId); put("creator", creator); put("name", name) }.toString()
+            val body = buildJsonObject { put("group", groupId); put("creator", creator); put("name", name); if (follow) put("follow", true) }.toString()
             val made = ownerCall(env, Request.Builder().url(url.newBuilder().addPathSegments("api/v1/groups").build()).post(body.toRequestBody(JSON)), token)
             return (made["key"] as? JsonPrimitive)?.contentOrNull?.takeIf { validKey(it) } ?: throw ProviderException(env.text("server_err_odd"))
         }

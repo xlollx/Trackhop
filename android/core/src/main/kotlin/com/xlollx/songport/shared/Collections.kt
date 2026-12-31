@@ -345,6 +345,8 @@ object Collections {
         val started = ArrayList<String>()
         val failed = ArrayList<Pair<String, String>>()
         if (c.autoAdd) c = withNewPlaylists(env, c)
+        // Each playlist becomes a group first, then the list names them all at once: one message, not one each.
+        val made = ArrayList<Pair<SharedCollection.Todo, Track>>()
         for (todo in c.todo) {
             val ref = todo.playlist
             try {
@@ -354,19 +356,25 @@ object Collections {
                         env, ref.playlistName.ifBlank { c.name }, c.list.folder, c.list.folderName, c.list.myName, c.list.myService, ref,
                         c.list.transport, SharedTransports.ntfyAuth(env, c.list), collectionId = c.id,
                     ).also { started += listOf(it.twinId, it.jobId) }
-                if (entries(env, c).none { it.groupId == group.id }) {
-                    val key = when (c.list.transport) {
-                        Invite.NTFY -> SharedTransports.groupKey(env, group)
-                        Invite.SERVER -> SharedTransports.mailboxKey(env, group)
-                        else -> ""
-                    } ?: throw ProviderException(env.text("shared_error_key", group.name))
-                    SharedGroups.add(env, c.list, listOf(entryTrack(group, key, todo.tracks)))
-                }
-                c = put(env, c.id) { it.copy(todo = it.todo - todo, on = it.on + group.id, known = it.known + group.id) } ?: break
+                val key = when (c.list.transport) {
+                    Invite.NTFY -> SharedTransports.groupKey(env, group)
+                    Invite.SERVER -> SharedTransports.mailboxKey(env, group)
+                    else -> ""
+                } ?: throw ProviderException(env.text("shared_error_key", group.name))
+                made += todo to entryTrack(group, key, todo.tracks)
             } catch (e: Exception) {
                 env.log("shared", "${c.name}: \"${ref.playlistName}\" not shared yet: ${e.message?.take(160)}")
                 failed += ref.playlistName to (e.message ?: e.javaClass.simpleName)
             }
+        }
+        if (made.isNotEmpty()) try {
+            val listed = entries(env, c).mapTo(HashSet()) { KEY + it.groupId }
+            SharedGroups.add(env, c.list, made.map { it.second }.filter { it.id !in listed })
+            val ids = made.map { it.second.id.removePrefix(KEY) }
+            c = put(env, c.id) { it.copy(todo = it.todo - made.mapTo(HashSet()) { m -> m.first }, on = it.on + ids, known = it.known + ids) } ?: c
+        } catch (e: Exception) {
+            env.log("shared", "${c.name}: ${made.size} playlists not in the list yet: ${e.message?.take(160)}")
+            made.forEach { (todo, _) -> failed += todo.playlist.playlistName to (e.message ?: e.javaClass.simpleName) }
         }
         refreshCounts(env, c)
         return Settled(started = started, failed = failed)

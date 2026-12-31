@@ -13,6 +13,7 @@ import com.xlollx.songport.shared.KeptOut
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayChanges
 import com.xlollx.songport.shared.NwayEdit
+import com.xlollx.songport.shared.NwayFirstRun
 import com.xlollx.songport.shared.NwayForm
 import com.xlollx.songport.shared.NwayHistory
 import com.xlollx.songport.shared.NwayKind
@@ -430,7 +431,7 @@ $waits<div class="row"><div>$status</div><div class="actions">$button <a class="
 
 internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
     if (rest.isEmpty()) {
-        if (r.method == "POST") return multiCreate(r)
+        if (r.method == "POST") return if (r.form[SEE] == "1") multiPreview(r) else multiCreate(r)
         return redirect(r.ex, "/")
     }
     if (rest == listOf("new")) return multiNew(r)
@@ -1118,6 +1119,47 @@ internal fun Web.multiSpecOf(r: Web.Req): MultiSpec {
 private fun Web.requireSynologyAck(r: Web.Req, services: List<String>) {
     if (services.any { writesToSynology(Providers.byId(it)) } && r.form["synologyAck"] != "on")
         throw IllegalArgumentException(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")
+}
+
+/** The button Preview of the form of [multiNew]. */
+internal const val SEE = "see"
+
+/** Preview of a multi sync not made yet, as the app's: what its first run does on each playlist, then Back to the form or Create and sync. Nothing is made here. */
+private fun Web.multiPreview(r: Web.Req) {
+    val fields = r.rawForm.filter { it.first != SEE && it.first != EXACT_OK }
+    val back = "/multi/new?" + NewSyncForm(fields).query()
+    val spec = runCatching { multiSpecOf(r) }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: it.javaClass.simpleName)}") }
+    val items = listOf(spec.source) + spec.targets
+    val members = items.mapIndexed { i, it -> NwayFirstRun.Member(it.provider, it.playlistId, main = i == 0 || it.mode == NwayEdit.Mode.TWO_WAY, keepMine = it.mode != NwayEdit.Mode.EXACT) }
+    val task = Tasks.startOnce(tx("nway_first_title"), back, { env.log("multi", it) }, env.owner) { t ->
+        t.progress = tx("web_reading_both_playlists")
+        firstRunHtml(spec.name, items, members, NwayFirstRun.of(env, members), fields, back)
+    } ?: return redirect(r.ex, "$back&err=${q(tx("web_its_preview_is_already_being_read"))}")
+    redirect(r.ex, "/tools/task/${q(task.id)}")
+}
+
+private fun Web.firstRunHtml(name: String, items: List<NwayEdit.Item>, members: List<NwayFirstRun.Member>, f: NwayFirstRun.Figures?, fields: List<Pair<String, String>>, back: String): String {
+    fun row(services: List<NwayEdit.Item>, says: String) = """<div class="nway-row"><div class="who">${logo(services.first().provider, 32)}<span><b>${h(services.joinToString(", ") { memberName(it.provider, it.playlistId) })}</b><br><span class="muted">${h(says)}</span></span></div></div>"""
+    fun block(title: String, rows: String) = """<section class="nway-block"><h3>${h(env.text(title))}</h3>$rows</section>"""
+    val main = members.indices.filter { members[it].main }
+    val one = main.size == 1
+    val merged = when {
+        f == null -> env.text("nway_first_unknown")
+        one -> env.text("nway_first_main_alone", f.group)
+        else -> env.text("nway_first_merge_all", main.joinToString(", ") { i -> env.text("nway_first_plus", f.plus[i] ?: 0, memberName(items[i].provider, items[i].playlistId)) })
+    }
+    val others = members.indices.filter { !members[it].main }.joinToString("") { i ->
+        row(listOf(items[i]), when {
+            f == null -> env.text("nway_first_unknown")
+            members[i].playlistId == null -> env.text("nway_first_new", f.group)
+            members[i].keepMine -> env.text("nway_first_keep", f.group)
+            else -> env.text("nway_first_exact", f.group, f.extra[i] ?: 0)
+        })
+    }
+    val hidden = fields.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
+    return """<form method="post" action="/multi" class="card">$hidden<h2 style="margin-top:0">${h(name)}</h2>${block(if (one) "nway_starts_here" else "nway_update_each_other", row(main.map { items[it] }, merged))}""" +
+        (if (others.isEmpty()) "" else """<div class="nway-down" aria-hidden="true">↓</div>""" + block(if (one) "nway_receive" else "nway_only_receive", others)) +
+        """<p class="muted">${h(env.text("nway_first_tip"))}</p><p class="pin"><button>${h(env.text("nway_create_sync"))}</button> <a class="button secondary" href="${h(back)}">${h(env.text("nav_back"))}</a></p></form>"""
 }
 
 private fun Web.multiCreate(r: Web.Req) {

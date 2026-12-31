@@ -102,6 +102,7 @@ class KeptDataTest {
         "ownFilesRemovals" to AGAIN, // never in the state itself: each file's own, beside its syncs (OwnFilesTest)
         "ownFilesTold" to AGAIN, // that a sync leaves the files out is said once more on the new device
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
+        "undoPauses" to DEVICE, // the syncs turned off to put a playlist back here, still to be answered about
     )
 
     private fun fullState() = StoreData(
@@ -121,7 +122,7 @@ class KeptDataTest {
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
         signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
-        dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
+        dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), undoPauses = listOf(com.xlollx.songport.sync.AfterPutBack.Paused(setOf("j"), "b", 1)), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
         ownFiles = mapOf("j" to setOf("x")), ownFilesTold = setOf("j"), ownFilesRemovals = mapOf("j" to com.xlollx.songport.sync.OwnFiles.Removes(mirror = true)),
     )
 
@@ -162,6 +163,7 @@ class KeptDataTest {
         "starsReplace" to FILE, // the Plex accounts whose own stars a sync may change
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "musicChats" to JOINED, // the Telegram chats used for music; their bot comes with the notification channels
+        "linkCopies" to JOINED, // the copies of playlists sent by link, which their next links update: their files and syncs are in the file too
         "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
         "keptFolders" to JOINED, "fileFolders" to JOINED, // the folders kept in sync, and those the File playlists came from
         "playsAgain" to FILE,
@@ -194,6 +196,7 @@ class KeptDataTest {
         "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
         "musicChats" to ("""[{"channel":"c1"}]""" to """[{"channel":"c2"}]"""),
         "watched" to ("""[{"provider":"deezer","playlistId":"1","name":"A"}]""" to """[{"provider":"deezer","playlistId":"2","name":"B"}]"""),
+        "linkCopies" to ("""[{"id":"a","number":1,"name":"A","file":"a","jobId":"j"}]""" to """[{"id":"b","number":1,"name":"B","file":"b","jobId":"k"}]"""),
         "keptFolders" to ("""[{"id":"1","provider":"deezer","folder":[{"id":"f","name":"A"}],"target":"tidal"}]""" to """[{"id":"2","provider":"deezer","folder":[{"id":"g","name":"B"}],"target":"tidal"}]"""),
         "fileFolders" to ("""{"a":["A"]}""" to """{"b":["B"]}"""),
         "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "starsReplace" to ("""["plex"]""" to """["plex@2"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
@@ -390,6 +393,7 @@ class KeptDataTest {
         "chats" to MISSED, // the songs taken from the music chats, and what their diaries wrote: the playlists have them
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
+        "link-updates" to DEVICE, // the playlists this device sends again by link: two devices would number their messages alike, and the key is in no backup
         "playlist-notices.json" to DEVICE, // what this device found in the playlists, and what it told
         "kept-folders.json" to DEVICE, // how the last look at each folder kept in sync went: read again here, and what was done is in the setting
         "plays-again.json" to JOINED, // the songs that did not play, kept or taken out: looked for again there too
