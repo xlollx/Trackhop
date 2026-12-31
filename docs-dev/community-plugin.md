@@ -4,8 +4,11 @@ An optional plugin, built into Trackhop (id `org.trackhop.community`), with one 
 technical report, approves it, and it goes to the developer's database (`community/`). Android, Desktop and
 Docker, from the same code in `:core`. The user adds it on the plugins page; until then nothing names it.
 
-**Off today, twice**: `PluginsSwitch.ON` is false, and `CommunityServer.BUILT` holds placeholders, with which nothing
-can be sent (`Community.offered`). Both must change before anybody sees it.
+Seen only where web plugins are (`PluginsSwitch`): the store builds too (`STORES`). Reports are taken only while
+https://trackhop.org/community/status.json says so (`CommunityStatus`): without the file, or with one more than 48 hours old, the plugin
+can be added and says that direct sending is not available. `.github/workflows/community-status.yml` writes it: it asks
+the database every four hours, which also keeps the project awake, and commits when the answer changes, else once a day. To close
+the reports: `report_open` in the database, or that workflow disabled.
 
 The owner's steps on Supabase, in order, with what to press and what to see: [`community/README.md`](../community/README.md).
 There is no other list.
@@ -22,6 +25,10 @@ There is no other list.
   a number or one or two letters is hidden where the log writes names, and pointed at anywhere else: hidden everywhere,
   "error" would take the report's own words with it. Private data is cleaned between two reads of the names, so that "Rossi"
   does not cut `music.rossi.it` in two before it is known for the user's server.
+- A web plugin added by its address is never named (`AddedPlugins`): its id, its name and its address say who runs it or uses it. That
+  holds for every report, names shown or not: this one, the GitHub issue of the app and of the server, `GET /diagnostics`. One of
+  the list is public and stays. "Export log" and "Send to my server" too: the server gives that log as a file. Only an automation of the person's own phone is told, and the server's own page of its log, for its admin. A new log line of the
+  plugins' code goes into `AddedPluginsTest`, which fails until it is there.
 - With the same switch on, a playlist's id goes too: those of the syncs, shared playlists and collections, and whatever follows "playlist" or looks like
   one of YouTube's `PL…`. An unlisted playlist opens with its id alone. Those a service publishes (`37i9dQZ…`, `OLAK5uy_…`) stay.
 - What a service answered is in the text only as the fields error, message, code, status and reason of some JSON; a page or a text is its length.
@@ -88,7 +95,8 @@ The numbers are those of the security review of 22/12/2026. Tests: **R** `Report
 | 26 | Removing the plugin wipes history and keys and offers to delete the reports | `Community.deleteAll`, `PluginStore.remove`, both pages | C `removingThePluginLeavesNothingHere`; W `removingAsksWhatToDoWithTheReports`; U `removingItAsksAboutTheReports…` |
 | Answer | Nothing to tap in it, never in the background, once in 6 hours | `Community.answer`, `CommunityAnswer` | C `anAnswerIsOnlyWordsOfOurs`, `aKnownAnswerAndOneRequestEverySixHours`; U |
 | 27-29, 31 | Copies for reading; the contact | there are none | nothing to test |
-| 30, 32-37 | Papers, privacy text, Data safety, last proof from a phone | step 7 | **to do** |
+| 30, 32-36 | Papers, privacy text; the Data safety form of Google Play before the first version that has it | `docs/privacy-policy.md`, `PluginsSwitch.STORES` | done |
+| 37 | The real project from outside; a last proof from a phone | `community/live_test.py`; the phone by hand | outside done 30/12/2026, **phone to do** |
 
 ## After the second review (23/12/2026)
 

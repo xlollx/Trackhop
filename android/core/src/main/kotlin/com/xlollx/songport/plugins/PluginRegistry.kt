@@ -13,15 +13,15 @@ import java.util.Base64
  * file while [KEYS] is empty.
  */
 object PluginRegistry {
-    /** Placeholder until the repository exists: where its Pages site will be. */
+    /** Its Pages site. Nothing asks it while [PluginsSwitch] is off. */
     const val BASE = "https://xlollx.github.io/trackhop-plugins"
 
     /**
-     * The registry's Ed25519 public keys, base64 of the raw 32 bytes (`openssl pkey -pubout -outform
-     * DER | tail -c 32 | base64`). More than one during a key change. Empty until the maintainer
-     * creates the key (plugins-registry/README.md, "Signing key"): no catalog is used until then.
+     * The registry's Ed25519 public keys (its list, and our notices: notify/SiteNotices), base64 of the raw 32 bytes (`openssl pkey -pubout -outform
+     * DER | tail -c 32 | base64`). More than one during a key change (plugins-registry/docs/publishing.md). The
+     * private half is only in the registry's publishing workflow.
      */
-    val KEYS: List<String> = emptyList()
+    val KEYS: List<String> = listOf("tuIh7hMExOiL9cw6TRBpCBp0IYZqDWRCYsIjJGfe/Ss=")
 
     /** [KEYS] (or [encoded]) as usable public keys; malformed or weak ones are dropped. */
     fun keys(encoded: List<String> = KEYS): List<ByteArray> = encoded.mapNotNull { k ->
@@ -46,7 +46,7 @@ object PluginRegistry {
 
 /** Why the registry's latest file is not in use (the last good copy, if any, still is). */
 enum class RegistryProblem {
-    /** No registry key in this build yet ([PluginRegistry.KEYS]): nothing from the registry is used. */
+    /** No registry key in this build ([PluginRegistry.KEYS]): nothing from the registry is used. */
     NOT_CONFIGURED,
     /** No connection, or no answer in time. */
     OFFLINE,
@@ -64,7 +64,15 @@ enum class RegistryProblem {
      */
     STALE,
     /** Written in a newer format: this Trackhop needs an update to read it. */
-    NEEDS_NEWER_APP,
+    NEEDS_NEWER_APP;
+
+    /** What the page says, by its string's name, when it has no list to show because of this. */
+    val emptyText: String get() = when (this) {
+        OFFLINE -> "plugins26_list_unreachable"
+        BAD_SIGNATURE, BAD_FILE, ROLLBACK -> "plugins26_list_refused"
+        // An error of the site is also what it answers before the list is published.
+        NOT_CONFIGURED, UNAVAILABLE, STALE, NEEDS_NEWER_APP -> "plugins24_catalog_empty"
+    }
 }
 
 /**
@@ -83,6 +91,11 @@ internal class SignedFile(
     private val clock: () -> Long,
     private val maxBytes: Long,
     private val generatedOf: (String) -> Long?,
+    /**
+     * What stands before the file's bytes in what is signed, for a file that is not a list of plugins (notify/SiteNotices):
+     * one key signs both, and neither can pass for the other whatever it is named.
+     */
+    private val signedAs: String = "",
     /** Why a signed file cannot be read by this Trackhop (a newer format...): it then never replaces the copy. */
     private val unreadable: (String) -> RegistryProblem? = { null },
 ) {
@@ -102,7 +115,7 @@ internal class SignedFile(
 
     private fun verified(text: ByteArray, signature: String): Boolean {
         val s = runCatching { Base64.getDecoder().decode(signature.trim()) }.getOrNull() ?: return false
-        return s.size == 64 && keys.any { k -> runCatching { Ed25519.verify(k, text, s) }.getOrDefault(false) }
+        return s.size == 64 && keys.any { k -> runCatching { Ed25519.verify(k, signedAs.toByteArray() + text, s) }.getOrDefault(false) }
     }
 
     /** The cached copy, checked again (never used unsigned), or null. */

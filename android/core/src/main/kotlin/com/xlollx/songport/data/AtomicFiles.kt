@@ -3,6 +3,7 @@ package com.xlollx.songport.data
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -31,13 +32,15 @@ object AtomicFiles {
 
     fun write(file: File, text: String) = write(file, text.toByteArray(Charsets.UTF_8))
 
-    fun write(file: File, bytes: ByteArray) {
+    fun write(file: File, bytes: ByteArray) = write(file) { it.write(bytes) }
+
+    fun write(file: File, text: (OutputStream) -> Unit) {
         refuseIfStopped()
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, ".${file.name}.tmp")
         try {
             FileOutputStream(tmp).use { out ->
-                out.write(bytes)
+                text(out)
                 out.flush()
                 // On the disk before it takes the name: after a power cut the name never points at an empty file.
                 runCatching { out.fd.sync() }

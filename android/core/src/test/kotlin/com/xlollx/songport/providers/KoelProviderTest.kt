@@ -127,6 +127,31 @@ class KoelProviderTest {
         assertEquals(listOf(made.id), requests.single { it.path.endsWith("/deletePlaylist") }.query["id"])
     }
 
+    /** Seen on a real Koel 10.0.0 for a song; for an album as its source has it (SetRatingController): the stars set with `setRating` come back as `userRating`. */
+    @Test fun keepsStarRatings() = runBlocking {
+        val koel = KoelProvider()
+        koel.login(ctx, url, email, key)
+        val stars = HashMap<String, String>()
+        val before = answer
+        answer = { r ->
+            val id = r.query["id"]?.singleOrNull().orEmpty()
+            when {
+                !signedIn(r) -> before(r)
+                r.path.endsWith("/setRating") -> { stars[id] = r.query["rating"]!!.single(); ok() }
+                r.path.endsWith("/getSong") -> ok(""","song":{"id":"$id","isDir":false,"title":"First Example","artist":"Band","userRating":${stars[id] ?: 0}}""")
+                r.path.endsWith("/getAlbum") -> ok(""","album":{"id":"$id","name":"Record"${stars[id]?.let { ",\"userRating\":$it" } ?: ""},"song":[]}""")
+                else -> before(r)
+            }
+        }
+        val writer = RatingWriter.of(koel)!!
+        assertEquals(0, writer.song(ctx, "s1")?.rating)
+        writer.setSongRating(ctx, "s1", 4)
+        assertEquals(4, writer.song(ctx, "s1")?.rating)
+        assertEquals(0, writer.albumRating(ctx, "al1"))
+        writer.setAlbumRating(ctx, "al1", 5)
+        assertEquals(5, writer.albumRating(ctx, "al1"))
+    }
+
     @Test fun whatKoelDoesNotOffer() = runBlocking {
         val p = KoelProvider()
         // Koel keeps `public` false whatever a client sends: the switch is not shown.

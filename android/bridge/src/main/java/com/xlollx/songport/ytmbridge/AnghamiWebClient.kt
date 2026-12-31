@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit
  *
  * No Android here: the server build compiles this file as it is (server/build.gradle).
  */
-class AnghamiWebClient(private val host: WebHost, private val transport: Transport? = null) {
+class AnghamiWebClient(private val host: WebHost, private val log: (String) -> Unit = { BridgeNet.log("anghami", it) }, private val transport: Transport? = null) {
 
     /**
      * How a call reaches Anghami. Its gateway refuses plain HTTP clients with a 406 (#53), so on the
@@ -42,7 +42,7 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
         fun send(method: String, url: String, form: String?): Pair<Int, String>
     }
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
 
     private fun sid(): String = host.get(SID) ?: throw BridgeException("not connected")
 
@@ -60,14 +60,19 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
     private fun request(url: String): Request.Builder = Request.Builder().url(url)
         .header("User-Agent", host.userAgent).header("Origin", SITE).header("Referer", "$SITE/").header("Accept", "application/json")
 
-    private fun read(req: Request): JsonElement {
+    /** How long the last answer was, for the log. */
+    private var answered = 0
+
+    private fun read(req: Request): JsonElement = answer(req).also { j -> problemIn(j)?.let { throw BridgeException(it) } }
+
+    /** What the gateway answered, a refusal of its own included ([problemIn]). */
+    private fun answer(req: Request): JsonElement {
         val (code, body) = exchange(req)
+        answered = body.length
         if (code == 401 || code == 403) throw BridgeException(EXPIRED)
         if (code == 406 && transport == null) throw BridgeException("Anghami HTTP 406: it refuses plain HTTP clients (no browser engine here)")
         if (code !in 200..299) throw BridgeException("Anghami HTTP $code")
-        val j = runCatching { parseJson(body) }.getOrElse { throw BridgeException("Anghami answered something that is not JSON") }
-        problemIn(j)?.let { throw BridgeException(it) }
-        return j
+        return runCatching { parseJson(body) }.getOrElse { throw BridgeException("Anghami answered something that is not JSON") }
     }
 
     /** The request through [transport] when there is one (method, address and form only: the browser adds its own headers), else OkHttp. */
@@ -99,42 +104,148 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
     // ---- reading
 
     /** The account's own playlists, the liked songs and the player's own lists left out. */
-    fun playlists(): List<PlaylistDto> = parsePlaylists(get("GETplaylists")).filter { !it.id.startsWith("$") }
+    fun playlists(): List<PlaylistDto> {
+        val j = get("GETplaylists")
+        val all = parsePlaylists(j)
+        return all.filter { !it.id.startsWith("$") }.also { own ->
+            // Whether an account has no playlist or this could not read it: by numbers, without a name.
+            val sections = j["sections"].arr.groupBy { it["type"].str ?: "no type" }.map { (type, s) -> "$type ${s.sumOf { it["data"].arr.size }}" }
+            val rows = j["sections"].arr.filter { it["type"].str == "playlist" }.sumOf { it["data"].arr.size }
+            log("playlists: the answer holds ${sections.joinToString().ifEmpty { "no section" }} ($answered characters): " +
+                "${all.size - own.size} of the player's own, ${own.size} the account's, ${rows - all.size} without an id or a name")
+        }
+    }
 
     /** The liked songs' list id ("$…LIKED#" playlist), or null when the account has none yet. */
     private fun likedListId(): String? = parseLikedId(get("GETplaylists"))
 
     fun tracks(playlistId: String): List<TrackDto> = counted(playlistId).tracks
 
-    /**
-     * A playlist's songs with Anghami's own count of them (`PlaylistCount`; null when it gave none)
-     * and the songs its pages name (`songorder`) and never send. The count may hold songs Anghami no
-     * longer sends, so a listing under it is not refused here: Trackhop has the count (the playlists'
-     * own, and this one for the liked songs) and removes nothing on a listing short of it.
-     */
-    private fun counted(playlistId: String): LikedRead {
-        val first = get("GETplaylistdata", mapOf("playlistid" to playlistId, "buffered" to "1"))
-        // Without a count the pages are read until one brings nothing new, not the first alone.
-        val total = first["PlaylistCount"].str?.toIntOrNull()
-        val out = LinkedHashMap<String, TrackDto>()
-        val named = LinkedHashSet(orderOf(first))
-        parseSongs(first).forEach { out[it.id] = it }
-        var page = 1
-        while (out.size < (total ?: Int.MAX_VALUE) && page < MAX_PAGES) {
-            val next = get("GETplaylistdata", mapOf("playlistid" to playlistId, "buffered" to "1", "page" to "$page"))
-            val more = parseSongs(next).filter { it.id !in out }
-            if (more.isEmpty()) break
-            named += orderOf(next)
-            more.forEach { out[it.id] = it }
-            page++
+    /** One reading of a list: what its answers brought, and what each was, for the log. */
+    private inner class Reading(val playlistId: String) {
+        val songs = LinkedHashMap<String, TrackDto>()
+        val named = LinkedHashSet<String>()
+        /** Anghami's own count of the list; null when it gave none. */
+        var total: Int? = null
+        /** Songs the list holds more than once: counted each time, listed once. */
+        private var copies = 0
+        private val answers = ArrayList<String>()
+        /** The names of the fields that may hold a day, in any answer ([dateFields]). */
+        val dates = java.util.TreeSet<String>()
+
+        /** Asks for [page]; whether it brought a song, or the name of one, not seen before. */
+        fun ask(page: Int): Boolean {
+            val first = answers.isEmpty()
+            val j = get("GETplaylistdata", mapOf("playlistid" to playlistId, "buffered" to "1") + if (page > 0) mapOf("page" to "$page") else emptyMap())
+            val before = songs.size + named.size
+            val order = orderOf(j)
+            val given = parseSongs(j)
+            if (first) { total = j["PlaylistCount"].str?.toIntOrNull(); copies = order.size - order.toSet().size }
+            named += order
+            dates += dateFields(j)
+            given.forEach { songs[it.id] = it }
+            val buffers = j["songbuffers"].arr.size
+            answers += "page $page: ${order.size} ids, ${given.size} songs" + (if (buffers > 0) " in $buffers buffers" else "") + ", $answered characters"
+            return songs.size + named.size > before
         }
-        return LikedRead(out.values.toList(), total, named.filter { it !in out }.map { TrackDto(id = it, title = "") })
+
+        fun unread(): List<String> = named.filter { it !in songs }
+
+        /** Songs Anghami counts beyond those it named or sent. */
+        fun uncounted(): Int = total?.let { it - copies - (named + songs.keys).size }?.coerceAtLeast(0) ?: 0
+
+        fun short(): Boolean = uncounted() > 0 || named.any { it !in songs }
+
+        fun inOrder(): List<TrackDto> = named.mapNotNull { songs[it] } + songs.values.filter { it.id !in named }
+
+        fun said(): String = answers.take(SAID).joinToString("; ") + if (answers.size > SAID) "; and ${answers.size - SAID} more" else ""
+    }
+
+    /**
+     * A playlist's songs, with Anghami's own count of them (`PlaylistCount`; null when it gave none).
+     *
+     * An answer names every song of the list (`songorder`) and may hold the details of a part of them,
+     * another part each time. So after the pages the list is asked for again while that brings songs,
+     * then the ones still without details one by one. What is known of a song is kept for the next reading ([kept]).
+     *
+     * [LikedRead.skipped]: songs asked for by id that Anghami, which answered for others, has no more.
+     * [LikedRead.missing]: songs it holds and did not give. Never one for the other: Trackhop takes a
+     * list without its skipped songs for whole, and a mirror removes on a whole list.
+     */
+    private fun counted(playlistId: String, what: String = "a playlist"): LikedRead {
+        val r = Reading(playlistId)
+        r.ask(0)
+        val sent = r.songs.size
+        fun recall() = r.unread().forEach { id -> kept[id]?.let { r.songs[id] = it } }
+        recall()
+        val recalled = r.songs.size - sent
+        // Without a count the pages are read until one brings nothing new, not the first alone.
+        var page = 1
+        while ((r.total == null || r.short()) && page < MAX_PAGES && r.ask(page)) { recall(); page++ }
+        var again = 0
+        // Asked for more than was needed before: a refusal here costs what it would have brought, never the list in hand.
+        val stopped = try {
+            while (r.short() && again < MAX_AGAIN && r.ask(0)) again++
+            null
+        } catch (e: Exception) {
+            if (e !is BridgeException && e !is java.io.IOException) throw e
+            NetWords.of(e)
+        }
+        val gone = byId(r)
+        r.songs.values.forEach { kept[it.id] = it }
+
+        val uncounted = r.uncounted().let { if (it > maxOf(2, (r.total ?: 0) / 50)) it else 0 }
+        val missing = r.unread().count { it !in gone.ids } + uncounted
+        log("$what: ${r.songs.size} of ${maxOf(r.total ?: 0, r.named.size, r.songs.size)} songs read, $missing left out (count ${r.total ?: "none"}, ${r.named.size} named; ${r.said()}" +
+            "${stopped?.let { "; asked again: $it" } ?: ""}; $recalled known before; by id: ${gone.asked} asked, ${gone.read} read, ${gone.ids.size} no longer there${gone.why?.let { ", stopped: $it" } ?: ""}" +
+            "; fields of a song that may be a date: ${r.dates.take(SAID).joinToString().ifEmpty { "none" }})")
+        return LikedRead(r.inOrder(), r.total, gone.ids.map { TrackDto(id = it, title = "") }, missing = missing)
+    }
+
+    /** What came of asking for songs by their id: the [ids] Anghami has no more, and [why] it was not asked for the others. */
+    private class ById(val asked: Int, val read: Int, val ids: Set<String>, val why: String?)
+
+    /**
+     * The details of the songs [r] names and did not get, from the call the player makes for one song
+     * (`GETsongdata`). Its answer was never recorded, so nothing is taken for granted: only a song with
+     * the id asked for counts, a few answers without one end the asking, and a song is said to be gone
+     * only where others were answered.
+     */
+    private fun byId(r: Reading): ById {
+        val without = LinkedHashSet<String>()
+        var asked = 0; var read = 0; var failed = 0
+        var why: String? = null
+        val until = System.nanoTime() + BY_ID_MS * 1_000_000
+        for (id in r.unread()) {
+            why = when {
+                read == 0 && asked >= BY_ID_TRIES -> "no answer held the song"
+                asked >= BY_ID_MOST || System.nanoTime() > until -> "enough for one reading"
+                else -> null
+            }
+            if (why != null) break
+            asked++
+            try {
+                val j = answer(request(gatewayUrl("GETsongdata", mapOf("songid" to id))).get().build())
+                // Not [signed]: the list was just read with this session, so what one song says of it renews nothing.
+                if (problemIn(j) == EXPIRED) { why = "refused"; break }
+                val song = songIn(j, id)
+                if (song == null) without += id else { r.songs[id] = song; read++ }
+                failed = 0
+            } catch (e: Exception) {
+                if (e !is BridgeException && e !is java.io.IOException) throw e
+                if (e.message == EXPIRED || ++failed == BY_ID_FAILS) { why = NetWords.of(e); break }
+            }
+        }
+        return ById(asked, read, if (read > 0) without else emptySet(), why)
     }
 
     fun liked(): List<TrackDto> = likedCounted().tracks
 
     /** The liked songs as [counted] reads their list; an account without one yet has none. */
-    fun likedCounted(): LikedRead = likedListId()?.let { counted(it) } ?: LikedRead(emptyList(), 0)
+    fun likedCounted(): LikedRead = likedListId()?.let { counted(it, "liked songs") } ?: LikedRead(emptyList(), 0, missing = 0)
+
+    /** A playlist as [counted] reads it, without the count: Trackhop has the playlists' own. */
+    fun read(playlistId: String): LikedRead = counted(playlistId).let { LikedRead(it.tracks, null, missing = it.missing) }
 
     fun search(query: String, max: Int = 10): List<TrackDto> {
         val params = mapOf(
@@ -178,9 +289,29 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
         private const val GATEWAY = "https://coussa.anghami.com/gateway.php"
         private const val SEARCH = "https://coussa.anghami.com/rest/v2/GETSearchResults.view"
         private const val MAX_PAGES = 100
+        /** How often a list is asked for again for the songs its answers leave out, while each time brings some. */
+        private const val MAX_AGAIN = 10
+        /** Songs asked for by id in one reading: how many, for how long, and how many answers without the song, or failures in a row, end it. */
+        private const val BY_ID_MOST = 300
+        private const val BY_ID_MS = 60_000L
+        private const val BY_ID_TRIES = 5
+        private const val BY_ID_FAILS = 3
+        /** Answers of one reading told in the log. */
+        private const val SAID = 12
+        private const val MAX_KEPT = 5_000
+
+        /** Songs by their id, as the catalogue gives them (nothing of an account), the least recently used going first. */
+        private val kept: MutableMap<String, TrackDto> = java.util.Collections.synchronizedMap(object : LinkedHashMap<String, TrackDto>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, TrackDto>) = size > MAX_KEPT
+        })
+
+        /** Drops the songs kept: a sign-out, a test. */
+        fun forgetSongs() = kept.clear()
+
         const val SID = "sid"; const val FP = "fingerprint"
         /** The liked songs' list as the player names it when it writes to it. */
         const val LIKED_NAME = "\$1234567890LIKED#"
+        private val LIKED_SHAPE = Regex("""\$\d*LIKED#""")
         const val EXPIRED = "the Anghami session has ended: sign in again"
 
         /** A session id as the player keeps it: two characters, a colon, a few, a colon, a long token. */
@@ -245,7 +376,9 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
 
         fun parseLikedId(j: JsonElement?): String? =
             j["sections"].arr.filter { it["type"].str == "playlist" }.flatMap { s -> s["data"].arr }
-                .firstOrNull { (it["name"].str ?: "").let { n -> n.startsWith("$") && n.endsWith("LIKED#") } }?.get("id")?.str
+                .filter { (it["name"].str ?: "").let { n -> n.startsWith("$") && n.endsWith("LIKED#") } }
+                // "$1234567890LIKED#" before a name that only ends like it.
+                .let { l -> l.firstOrNull { LIKED_SHAPE.matches(it["name"].str.orEmpty()) } ?: l.firstOrNull() }?.get("id")?.str
 
         fun parseSong(j: JsonElement?): TrackDto? {
             val id = j["id"].str?.takeIf { it.isNotBlank() } ?: return null
@@ -259,11 +392,17 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
             )
         }
 
-        /** A song of "songbuffers": {2: {1: id, 2: {1 id, 2 title, 3 album, 5 artist, 8 year, 9 duration (float s)}}}. */
-        fun parseBuffer(b64: String): TrackDto? {
-            val bytes = runCatching { Base64.getDecoder().decode(b64) }.getOrNull() ?: return null
-            val wrapper = Proto.read(bytes).firstOrNull { it.field == 2 && it.bytes != null }?.bytes ?: return null
-            val song = Proto.read(wrapper).firstOrNull { it.field == 2 && it.bytes != null }?.bytes ?: return null
+        /**
+         * The songs of one of the "songbuffers": {2: {1: id, 2: {1 id, 2 title, 3 album, 5 artist, 8 year, 9 duration (float s)}}},
+         * which is how protobuf writes a map from id to song: field 2 comes once for each song in it.
+         */
+        fun parseBuffer(b64: String): List<TrackDto> {
+            val bytes = runCatching { Base64.getDecoder().decode(b64) }.getOrNull() ?: return emptyList()
+            return Proto.read(bytes).filter { it.field == 2 }.mapNotNull { e -> e.bytes?.let(::songOfBuffer) }
+        }
+
+        private fun songOfBuffer(entry: ByteArray): TrackDto? {
+            val song = Proto.read(entry).firstOrNull { it.field == 2 && it.bytes != null }?.bytes ?: return null
             val f = Proto.read(song)
             fun text(n: Int) = f.firstOrNull { it.field == n && it.bytes != null }?.text?.trim()?.takeIf { it.isNotEmpty() }
             val id = text(1) ?: return null
@@ -276,15 +415,50 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
         /** The ids a page of a playlist names, in the playlist's order (its `songorder`). */
         fun orderOf(page: JsonElement?): List<String> = page["songorder"].str?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 
+        private val DATE_NAME = Regex("date|time|added|liked|created|modified|updated", RegexOption.IGNORE_CASE)
+        private val DATE_VALUE = Regex("""20\d\d-\d\d-\d\d([T ].*)?""")
+        private val NOT_DATES = setOf("duration", "title", "artist", "album")
+        private val FIELD_NAME = Regex("[A-Za-z_]{1,40}")
+        /** Seconds, or thousandths of them, of a day between 2010 and 2040. */
+        private fun mayBeMoment(n: Long) = n in 1_262_304_000L..2_208_988_800L || n in 1_262_304_000_000L..2_208_988_800_000L
+
+        /**
+         * The fields of a list's songs that may say when each was put there, by name (in the player's packed songs, by
+         * number): whether Anghami tells the day of a like is not known, and a log with these names answers it. Never a value.
+         */
+        fun dateFields(page: JsonElement?): Set<String> {
+            val out = java.util.TreeSet<String>()
+            for (song in page["sections"].arr.filter { it["type"].str == "song" }.flatMap { it["data"].arr }) {
+                for ((name, v) in song as? kotlinx.serialization.json.JsonObject ?: continue) {
+                    val value = v.str?.takeIf { it.isNotBlank() && it != "0" } ?: continue
+                    if (!FIELD_NAME.matches(name) || name.endsWith("id", ignoreCase = true) || name.lowercase() in NOT_DATES) continue
+                    if (DATE_NAME.containsMatchIn(name) || DATE_VALUE.matches(value) || value.toLongOrNull()?.let(::mayBeMoment) == true) out += name
+                }
+            }
+            for (e in page["songbuffers"].arr) {
+                val bytes = e.str?.let { b -> runCatching { Base64.getDecoder().decode(b) }.getOrNull() } ?: continue
+                for (entry in Proto.read(bytes)) {
+                    val song = entry.bytes?.let(Proto::read)?.firstOrNull { it.field == 2 }?.bytes ?: continue
+                    // 1 to 9 are known: the id, the title, the album, the artist, the year, the length.
+                    for (f in Proto.read(song)) if (f.field > 9 && (f.varint?.let(::mayBeMoment) == true ||
+                            f.bytes?.takeIf { it.size in 10..40 }?.let { String(it, Charsets.UTF_8) }?.let { t -> DATE_VALUE.matches(t) || t.toLongOrNull()?.let(::mayBeMoment) == true } == true)) out += "number ${f.field}"
+                }
+            }
+            return out
+        }
+
         fun parseSongs(page: JsonElement?): List<TrackDto> {
             val listed = page["sections"].arr.filter { it["type"].str == "song" }.flatMap { s -> s["data"].arr.mapNotNull { parseSong(it) } }
-            val buffered = page["songbuffers"].arr.mapNotNull { e -> e.str?.let { parseBuffer(it) } }
+            val buffered = page["songbuffers"].arr.flatMap { e -> e.str?.let { parseBuffer(it) }.orEmpty() }
             val all = (listed + buffered).distinctBy { it.id }
             val order = orderOf(page)
             if (order.isEmpty()) return all
             val byId = all.associateBy { it.id }
             return order.mapNotNull { byId[it] } + all.filter { it.id !in order }
         }
+
+        /** The song [id] in an answer about it, as the song itself or in any of the ways a list gives one; null where it holds another, or none. */
+        private fun songIn(j: JsonElement?, id: String): TrackDto? = (listOf(parseSong(j), parseSong(j["song"])) + parseSongs(j)).firstOrNull { it?.id == id }
 
         /** The songs of a search: the results that have an album and a duration (artists and albums have neither). */
         fun parseSearch(j: JsonElement?): List<TrackDto> =

@@ -8,7 +8,7 @@ import java.security.MessageDigest
  * intestazioni degli export piu' comuni (Exportify, TuneMyMusic, Soundiiz, Apple Music via terze parti).
  */
 object CsvCodec {
-    private val HEADER = listOf("title", "artist", "album", "duration_ms", "isrc")
+    internal val HEADER = listOf("title", "artist", "album", "duration_ms", "isrc")
 
     private val TITLE_KEYS = setOf("title", "trackname", "name", "track", "song", "songname", "tracktitle", "titolo", "brano")
     private val ARTIST_KEYS = setOf("artist", "artists", "artistname", "artistnames", "artista", "artisti", "performer")
@@ -37,7 +37,17 @@ object CsvCodec {
     /** Each track's page on its service (#150): only in an export given links, so stored files stay as they were. Read back as an unknown column. */
     private const val LINK_HEADER = "track_url"
 
-    fun encode(tracks: List<Track>, link: (Track) -> String? = { null }): String = buildString {
+    /**
+     * An export of a service's playlist: the service, each song's exact id there, when it was added and by whom, where
+     * the service says ([Track.idOn], [Track.addedAt], [Track.addedBy]). Read back only from Trackhop's own files.
+     */
+    private const val SERVICE_HEADER = "service"
+    private const val ID_HEADER = "track_id"
+    private const val ADDED_HEADER = "added_at"
+    private const val BY_HEADER = "added_by"
+
+    /** [from]: the service the [tracks] are read from now, whose ids they carry; null for what is kept here (backups, files). */
+    fun encode(tracks: List<Track>, link: (Track) -> String? = { null }, from: String? = null): String = buildString {
         val links = tracks.map { link(it)?.takeIf(String::isNotBlank) }
         val linked = links.any { it != null }
         val shows = tracks.any { !it.feedUrl.isNullOrBlank() || !it.itunesId.isNullOrBlank() }
@@ -47,8 +57,13 @@ object CsvCodec {
         val dated = tracks.any { it.year > 0 }
         val genres = tracks.any { it.genre.isNotBlank() }
         val composers = tracks.any { it.composer.isNotBlank() }
+        fun idOn(t: Track) = if (from != null) t.id.takeIf { it.isNotBlank() }?.let { "$from:$it" } else t.idOn
+        val exact = tracks.any { idOn(it) != null }
+        val added = exact && tracks.any { it.addedAt > 0 }
+        val by = exact && tracks.any { it.addedBy.isNotBlank() }
         append((HEADER + (if (shows) PODCAST_HEADER else emptyList()) + (if (rated) RATING_HEADER else emptyList()) + (if (located) listOf(PATH_HEADER) else emptyList()) + (if (derived) listOf(COMPUTED_HEADER) else emptyList()) +
             (if (dated) listOf(YEAR_HEADER) else emptyList()) + (if (genres) listOf(GENRE_HEADER) else emptyList()) + (if (composers) listOf(COMPOSER_HEADER) else emptyList()) +
+            (if (exact) listOf(SERVICE_HEADER, ID_HEADER) else emptyList()) + (if (added) listOf(ADDED_HEADER) else emptyList()) + (if (by) listOf(BY_HEADER) else emptyList()) +
             (if (linked) listOf(LINK_HEADER) else emptyList())).joinToString(",")).append("\r\n")
         fun stars(n: Int) = if (n > 0) n.toString() else ""
         for ((i, t) in tracks.withIndex()) {
@@ -60,6 +75,9 @@ object CsvCodec {
             if (dated) cells = cells + (if (t.year > 0) t.year.toString() else "")
             if (genres) cells = cells + t.genre
             if (composers) cells = cells + t.composer
+            if (exact) cells = cells + listOf(idOn(t)?.substringBefore(':').orEmpty(), idOn(t)?.substringAfter(':').orEmpty())
+            if (added) cells = cells + (if (t.addedAt > 0) java.time.Instant.ofEpochMilli(t.addedAt).toString() else "")
+            if (by) cells = cells + t.addedBy
             if (linked) cells = cells + links[i].orEmpty()
             append(cells.joinToString(",") { quote(it) }).append("\r\n")
         }
@@ -67,10 +85,22 @@ object CsvCodec {
 
     fun parse(text: String): List<Track> = read(CharSource(text.reader()))
 
-    /** The tracks of a CSV read a row at a time (#67): the file is never held whole. */
-    internal fun read(source: CharSource): List<Track> {
+    /**
+     * The tracks of a CSV read a row at a time (#67): the file is never held whole. [cut] is told when the file
+     * seems to end before its last row does: inside quotes, or in a last line without a line break that is the only
+     * one with fewer cells.
+     */
+    internal fun read(source: CharSource, cut: () -> Unit = {}): List<Track> {
         val rows = Rows()
-        eachRow(source, rows::add)
+        var first = 0
+        var ragged = false
+        var last = 0
+        val open = eachRow(source) { r ->
+            if (first == 0) first = r.size else if (last in 1 until first) ragged = true
+            last = r.size
+            rows.add(r)
+        }
+        if (open == End.IN_QUOTES || open == End.IN_ROW && !ragged && last < first) cut()
         return rows.finish()
     }
 
@@ -94,6 +124,10 @@ object CsvCodec {
         private val iYear = if (ours) raw.indexOf(YEAR_HEADER).takeIf { it >= 0 } else null
         private val iGenre = if (ours) raw.indexOf(GENRE_HEADER).takeIf { it >= 0 } else null
         private val iComposer = if (ours) raw.indexOf(COMPOSER_HEADER).takeIf { it >= 0 } else null
+        private val iService = if (ours) raw.indexOf(SERVICE_HEADER).takeIf { it >= 0 } else null
+        private val iId = if (ours) raw.indexOf(ID_HEADER).takeIf { it >= 0 } else null
+        private val iAdded = if (ours) raw.indexOf(ADDED_HEADER).takeIf { it >= 0 } else null
+        private val iBy = if (ours) raw.indexOf(BY_HEADER).takeIf { it >= 0 } else null
         // "duration_ms" (ours, Exportify's "Duration (ms)") is milliseconds whatever the size: an 8-second
         // interlude is 8000 ms, not 8000 seconds.
         private val inMs = iDur != null && header[iDur].endsWith("ms")
@@ -117,6 +151,8 @@ object CsvCodec {
                 rating = stars(iRating), albumRating = stars(iAlbumRating), path = at(iPath).ifEmpty { null },
                 computedRating = stars(iComputed), year = at(iYear).toIntOrNull()?.takeIf { it in 1..9999 } ?: 0,
                 genre = at(iGenre), composer = at(iComposer),
+                idOn = at(iId).takeIf { it.isNotEmpty() && at(iService).isNotEmpty() }?.let { "${at(iService)}:$it" },
+                addedAt = at(iAdded).ifEmpty { null }?.let { Durations.parseInstant(it) } ?: 0, addedBy = at(iBy),
             ), artist))
         }
     }
@@ -208,10 +244,16 @@ object CsvCodec {
      */
     fun parseRows(text: String): List<List<String>> = ArrayList<List<String>>().also { rows -> eachRow(CharSource(text.reader())) { rows.add(it) } }
 
+    /** The rows of a CSV of any size, one at a time. */
+    internal fun rows(reader: java.io.Reader, each: (List<String>) -> Unit) { eachRow(CharSource(reader), each) }
+
     /** No row keeps more cells than this: a file that is not a table cannot fill the memory. */
     private const val MAX_CELLS = 4096
 
-    private fun eachRow(source: CharSource, each: (List<String>) -> Unit) {
+    /** Where a CSV ended: after a line break, in a line without one, inside quotes that never closed. */
+    private enum class End { WHOLE, IN_ROW, IN_QUOTES }
+
+    private fun eachRow(source: CharSource, each: (List<String>) -> Unit): End {
         // The separator is read off the first lines that have one (a lone title line may come first).
         val firstLine = source.head().lineSequence().filter { it.isNotBlank() }.take(3).joinToString("\n")
         val sep = listOf(',', ';', '\t')
@@ -239,6 +281,9 @@ object CsvCodec {
                 else -> keep(c)
             }
         }
-        if (field.isNotEmpty() || row.isNotEmpty()) { cell(); if (row.any { it.isNotBlank() }) each(row) }
+        if (field.isEmpty() && row.isEmpty()) return if (inQuotes) End.IN_QUOTES else End.WHOLE
+        cell()
+        if (row.any { it.isNotBlank() }) each(row)
+        return if (inQuotes) End.IN_QUOTES else End.IN_ROW
     }
 }

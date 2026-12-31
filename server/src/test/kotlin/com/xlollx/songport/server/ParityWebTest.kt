@@ -164,6 +164,23 @@ class ParityWebTest {
         assertTrue(taskPage(location(now)).contains("No connected service can tell"))
     }
 
+    @Test fun aLongToFixListIsSearchedAndFiltered() {
+        sync()
+        val lost = (1..9).map { com.xlollx.songport.model.Track("x$it", "Lost Song $it", listOf("Nobody $it")) }
+        env.store.addReport(com.xlollx.songport.model.SyncReport("r1", "s1", "Mine", 1_780_000_000_000, 10, unmatched = lost.map { it.toString() }, unmatchedTracks = lost, rejected = mapOf("x2" to "no")))
+        fun rows(q: String) = Regex("form=\"tofix\"[^>]*aria-label=\"Select (Lost Song \\d)").findAll(get("/tofix$q").body()).map { it.groupValues[1] }.toList()
+        assertEquals(9, rows("").size)
+        assertEquals(listOf("Lost Song 7"), rows("?q=nobody+7"))
+        assertEquals(listOf("Lost Song 2"), rows("?why=refused&only=s1"))
+        assertEquals(emptyList<String>(), rows("?q=elsewhere"))
+        assertTrue(get("/tofix?q=elsewhere").body().contains("No track here matches"))
+        // Select all ticks what is shown, and an action comes back to it.
+        assertEquals(1, Regex("name=\"key\"[^>]* checked").findAll(get("/tofix?q=nobody+7&tick=all").body()).count())
+        val key = com.xlollx.songport.sync.ToFix.items(env.store.data).first { it.track.id == "x7" }.key
+        val back = location(post("/tofix", "action" to "later", "key" to key, "q" to "nobody 7"))
+        assertTrue(back, back.startsWith("/tofix?q=nobody+7&ok="))
+    }
+
     @Test fun toFixIsAPageWithBoxesAndButtons() {
         sync()
         assertTrue(get("/tofix").body().contains("Nothing to fix"))
@@ -236,7 +253,7 @@ class ParityWebTest {
         for (t in listOf("/tools/scan", "/tools/twins")) assertTrue(t, tools.contains(t))
         val scan = post("/tools/scan", "service" to "csv")
         assertTrue(location(scan), location(scan).startsWith("/tools/task/") || location(scan).contains("err="))
-        assertTrue(get("/tools/twins").body().contains("Playlist twins"))
+        assertTrue(get("/tools/twins").body().contains("Duplicate playlists"))
         assertTrue(location(post("/tools/twins", "service" to "csv", "action" to "delete")).contains("err="))
         // New playlist from one: on the playlist's page.
         assertTrue(get("/playlists/csv/In").body().contains("New playlist from this one"))
@@ -364,5 +381,22 @@ class ParityWebTest {
         assertTrue(location(post("/tools/myrecords", "action" to "remove-ask")).contains("err="))
         assertTrue(location(post("/tools/myrecords", "action" to "remove", "pick" to "999:1:1")).contains("err="))
         assertEquals(3, Discogs.keptCollection(env)!!.items.size)
+    }
+
+    @Test fun aDiscussionPastedIsGoneThroughThenSaved() {
+        assertTrue(get("/tools/songs").body().contains("<textarea"))
+        val task = location(post("/tools/songs", "text" to "Velmora - A Slow Ferry\nTolvane - Meridda <b>\nThis one - so good"))
+        assertTrue(task, task.startsWith("/tools/task/"))
+        var page = ""
+        repeat(100) { if (!page.contains("name=\"song\"")) { Thread.sleep(50); page = get(task).body() } }
+        assertTrue("escaped", !page.contains("Meridda <b>") && page.contains("Meridda &lt;b&gt;"))
+        val rows = Regex("""name="song" value="([^"]*)"( checked)?""").findAll(page).toList()
+        assertEquals("a line that may be no song is not ticked", listOf(true, true, false), rows.map { it.groupValues[2].isNotEmpty() })
+        val fields = rows.take(2).map { "song" to it.groupValues[1].replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&#39;", "'").replace("&amp;", "&") }
+        assertTrue(location(post("/tools/songs", "step" to "save", "name" to "Thread", *fields.toTypedArray())).startsWith("/connectors/csv?ok="))
+        val csv = File(data, "csv/Thread.csv").readText()
+        assertTrue(csv, csv.contains("A Slow Ferry") && csv.contains("Velmora") && csv.contains("Meridda") && !csv.contains("so good"))
+        assertTrue("a page's address alone is not opened", location(post("/tools/songs", "text" to "https://www.reddit.com/r/Music/s/abc")).startsWith("/tools/songs?err="))
+        assertTrue(location(post("/tools/songs", "step" to "save", "song" to "not json")).startsWith("/tools/songs?err="))
     }
 }

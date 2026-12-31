@@ -20,7 +20,7 @@ import java.util.Locale
  * letters is hidden only where the log writes names ([place]); anywhere else it is left, and [left] says where,
  * for the page to show it as a point to look at. A service's own name is not a name. [people]: the accounts' names, of
  * which only those of one or two characters are looked for here, as "[user]" ([com.xlollx.songport.data.Redact] has the rest).
- * The web plugins' ids and names go too, as "[a plugin]": they say who wrote them, or whose server it is.
+ * The web plugins no list has go too, id and name, as "[a plugin]": they say who wrote them, or whose server it is.
  *
  * A name can be part of an address or of an account's name ("Rossi" in `music.rossi.it`), and an account's name part of
  * a sync's. So the cleaning of the private data stands between two reads: [hide] with `first` takes the names that stand
@@ -36,6 +36,9 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
     /** Names looked for letter by letter, by their first character: those in a script without spaces between words, and those with no letter at all. */
     private val literal = HashMap<Char, MutableList<Literal>>()
     private class Literal(val text: String, val with: String, val common: Boolean, /** In a longer run of letters it may be another word. */ val alone: Boolean)
+
+    /** The plugins anybody may know of: the head of the report names them too ([com.xlollx.songport.plugins.PluginLines]). */
+    private val published = BuiltInPlugins.all.keys.toMutableSet()
 
     init {
         val d = env.store.data
@@ -68,8 +71,14 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
         d.reports.forEach { add(it.jobName, "[sync]") }
         d.groups.forEach { add(it.name, "[a playlist]") }
         d.collections.forEach { c -> add(c.list.name, "[a collection]") }
-        val plugins = runCatching { PluginStore(File(env.dataDir, "plugins"), env.tokens).all() }.getOrDefault(emptyList()).filter { it.id !in BuiltInPlugins.all }
-        plugins.forEach { add(it.id, "[a plugin]", asWritten = true); add(it.parsed?.name, "[a plugin]") }
+        runCatching { com.xlollx.songport.sync.PlaylistNotices.entries(env) }.getOrDefault(emptyList()).forEach { add(it.name, "[a playlist]") }
+        d.settings.watched.forEach { add(it.name, "[a playlist]") }
+        d.settings.linkCopies.forEach { add(it.name, "[a playlist]") }
+        runCatching { com.xlollx.songport.sync.LinkUpdates.list(env) }.getOrDefault(emptyList()).forEach { add(it.name, "[a playlist]") }
+        d.settings.keptFolders.forEach { k -> k.folder.forEach { add(it.name, "[a folder]") } }
+        val (listed, own) = runCatching { PluginStore(File(env.dataDir, "plugins"), env.tokens).all() }.getOrDefault(emptyList()).partition(PluginStore::published)
+        published += listed.map { it.id }
+        own.forEach { add(it.id, "[a plugin]", asWritten = true); add(it.parsed?.name, "[a plugin]") }
         people.filter { it.trim().length in 1..2 }.forEach { add(it, "[user]") }
         // A name and a surname, also with more than a space between them, and the surname first.
         people.map { it.trim().split(BLANKS) }.filter { it.size in 2..3 }.forEach { w -> add(w.joinToString(" "), "[user]"); add((w.takeLast(1) + w.dropLast(1)).joinToString(" "), "[user]") }
@@ -80,7 +89,7 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
     /** [message]: what a line of the log says, after its time and tag; or an error's text. [first]: before the private data is cleaned. */
     fun hide(message: String, first: Boolean = false): String {
         // The id of one that was removed since is known by its place alone.
-        PLUGIN_ID.findAll(message).mapNotNull { it.groups[1] ?: it.groups[2] }.firstOrNull { PluginManifests.validId(it.value) && it.value !in BuiltInPlugins.all }?.let { return hide(message.replaceRange(it.range, "[a plugin]"), first) }
+        PLUGIN_ID.findAll(message).mapNotNull { it.groups[1] ?: it.groups[2] }.firstOrNull { PluginManifests.validId(it.value) && it.value !in published }?.let { return hide(message.replaceRange(it.range, "[a plugin]"), first) }
         val out = StringBuilder(message.length)
         var at = 0
         val sure = matches(message).filter { it.sure }

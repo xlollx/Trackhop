@@ -66,6 +66,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -95,6 +97,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -222,6 +225,7 @@ internal class ChooserModel private constructor(
  * without one, picks its service like its row. [onPick] gets the way in (the route) to add. With
  * [onAccount], a connected service's row in a list uses its account too (or lists them, with two or
  * more); adding another is the row's own second action. "Connected" means at hand, as on the strip.
+ * NewPipe, typed in a search, has a row too ([NewPipeTool.ChooserRow]): no service, its page opens here, over the choice.
  * Back goes up a step; on the first step, and with ✕, the chooser closes. [startKind] opens it on
  * that kind's list, the kinds one Back away.
  */
@@ -253,6 +257,8 @@ internal fun ServiceChooserDialog(
     var accountsFor by rememberSaveable { mutableStateOf<String?>(null) }
     // The truck games' radio file is no service: a row in Games (when adding) that opens its export.
     var truckRadio by rememberSaveable { mutableStateOf(false) }
+    // Playlists for NewPipe, from its row in a search: a page of the chooser, so what the sync editor under it holds stays as it is.
+    var newPipe by rememberSaveable { mutableStateOf(false) }
     // The accounts at hand (signed in, or needing no sign-in), as on the strip: what "Connected" means in a kind's list.
     val connectedIds = remember(atHand) { atHand.mapTo(HashSet()) { it.serviceId } }
     // The strip's order: the ones last used in a sync first.
@@ -284,6 +290,7 @@ internal fun ServiceChooserDialog(
     }
     fun back() {
         when {
+            newPipe -> newPipe = false
             familyName != null -> familyName = null
             accountsFor != null -> accountsFor = null
             step != null -> { step = null; stepQuery = "" }
@@ -299,11 +306,11 @@ internal fun ServiceChooserDialog(
         else FamilyRow(f, role, ::taken, explained(f), showCategory, accountsOf(f), word, opensRoutes(f)) { open(f) }
     }
 
-    if (truckRadio) androidx.compose.material3.AlertDialog(
+    if (truckRadio) SheetDialog(
         onDismissRequest = { truckRadio = false },
         title = { Text(stringResource(R.string.chooser_truck_radio)) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) { TruckRadioSection() } },
-        confirmButton = { TextButton(onClick = { truckRadio = false }) { Text(stringResource(R.string.ok)) } },
+        text = { TruckRadioSection() },
+        confirmButton = { MainButton(onClick = { truckRadio = false }) { Text(stringResource(R.string.ok)) } },
     )
     // A page over the screen. Back goes up a step at once; a dismissal from outside only once it is sure it was not the Home gesture.
     Dialog(onDismissRequest = rememberStayingDismiss(onDismiss), properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -321,7 +328,7 @@ internal fun ServiceChooserDialog(
         Surface(Modifier.fillMaxSize()) {
             ThemedScaffold { padding ->
                 Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
-                    val screen = familyName?.let { "f:$it" } ?: accountsFor?.let { "a:$it" } ?: step?.let { "c:$it" } ?: ""
+                    val screen = if (newPipe) "n:" else familyName?.let { "f:$it" } ?: accountsFor?.let { "a:$it" } ?: step?.let { "c:$it" } ?: ""
                     AnimatedContent(
                         targetState = screen,
                         // A tablet or a landscape phone: a readable column in the middle.
@@ -338,6 +345,7 @@ internal fun ServiceChooserDialog(
                         when {
                             model == null -> ChooserOpening(role, onDismiss)
                             chosen != null -> RoutesStep(chosen, role, ::taken, { model?.reason(it) }, onBack = { familyName = null }, onClose = onDismiss, onPick = onPick)
+                            key == "n:" -> NewPipeStep(atHand.filter { it.requiresAuth }, onBack = { newPipe = false }, onClose = onDismiss)
                             owner != null -> AccountsStep(
                                 owner, usableAccounts(owner), word, onBack = { accountsFor = null }, onClose = onDismiss,
                                 onAccount = { p -> onAccount?.invoke(p) }, onAddAnother = if (canAdd(owner)) ({ open(owner) }) else null,
@@ -346,14 +354,14 @@ internal fun ServiceChooserDialog(
                                 val cat = Category.of(key.removePrefix("c:"))
                                 CategoryStep(
                                     category = cat, families = families, connectedIds = connectedIds, country = country, language = language, order = order,
-                                    query = stepQuery, onQuery = { stepQuery = it }, onBack = { step = null; stepQuery = "" }, onClose = onDismiss, row = row,
+                                    query = stepQuery, onQuery = { stepQuery = it }, onBack = { step = null; stepQuery = "" }, onClose = onDismiss, row = row, onNewPipe = { newPipe = true },
                                     truckRadio = if (role == Role.ADD && cat == Category.GAMES) ({ truckRadio = true }) else null,
                                     // No Deezer at all (Play build without the connectors): why, in a line, where it would be.
                                     deezerWhy = (cat == null || cat == Category.STREAMING) && families.none { it.name == "Deezer" } && deezerOfficialWithheld(ctx),
                                 )
                             }
                             else -> KindsStep(
-                                role = role, families = families, query = query, onQuery = { query = it }, onClose = onDismiss, row = row,
+                                role = role, families = families, query = query, onQuery = { query = it }, onClose = onDismiss, row = row, onNewPipe = { newPipe = true },
                                 accounts = recent, word = word,
                                 accountEnabled = { p ->
                                     val family = familyOf(p)
@@ -361,6 +369,13 @@ internal fun ServiceChooserDialog(
                                 },
                                 onAccountTap = { p -> if (onAccount != null) onAccount(p) else familyOf(p)?.let(::open) },
                                 onCategory = { step = it?.key ?: STEP_ALL; stepQuery = "" },
+                                // The user's own services are only read: never offered where a target is chosen.
+                                missing = if (role == Role.TARGET || !DiyEntries.shown) null else ({
+                                    DiyEntries.ChooserRow(
+                                        onAdded = { id -> Providers.byId(id)?.takeIf { onAccount != null }?.let { onAccount?.invoke(it) } ?: onDismiss() },
+                                        onKnown = { id -> Providers.byId(id)?.let(onPick) },
+                                    )
+                                }),
                             )
                         }
                     }
@@ -372,7 +387,7 @@ internal fun ServiceChooserDialog(
 
 /** How deep a step is: the kinds, a kind's list, a service's routes. */
 private fun depth(screen: String) = when {
-    screen.startsWith("f:") -> 3
+    screen.startsWith("f:") || screen.startsWith("n:") -> 3
     screen.startsWith("a:") -> 2
     screen.startsWith("c:") -> 1
     else -> 0
@@ -414,11 +429,14 @@ private fun KindsStep(
     onQuery: (String) -> Unit,
     onClose: () -> Unit,
     row: @Composable (ServiceCatalog.Family, Boolean) -> Unit,
+    onNewPipe: () -> Unit,
     accounts: List<MusicProvider>,
     word: (MusicProvider) -> String?,
     accountEnabled: (MusicProvider) -> Boolean,
     onAccountTap: (MusicProvider) -> Unit,
     onCategory: (Category?) -> Unit,
+    /** The last row of all, whatever is typed: the way to a service that is not in the list. */
+    missing: (@Composable () -> Unit)? = null,
 ) {
     val counts = remember(families) { ServiceCatalog.counts(families) }
     val large = ServiceCatalog.LARGE.filter { it in counts }
@@ -436,8 +454,10 @@ private fun KindsStep(
             if (query.isNotBlank()) {
                 // Typing: results from every category at once, each saying where it belongs.
                 val hits = ServiceCatalog.search(families, query)
-                if (hits.isEmpty()) item(key = "none") { NoResults(query) }
+                val newPipe = NewPipeTool.named(query)
+                if (hits.isEmpty() && !newPipe) item(key = "none") { NoResults(query) }
                 items(hits, key = { "hit:" + it.name }) { row(it, true) }
+                if (newPipe) item(key = "newpipe") { NewPipeTool.ChooserRow(onNewPipe) }
             } else {
                 if (accounts.isNotEmpty()) {
                     item(key = "recent-head") {
@@ -470,6 +490,7 @@ private fun KindsStep(
                     }
                 }
             }
+            if (missing != null) item(key = "missing") { missing() }
         }
     }
 }
@@ -488,6 +509,7 @@ private fun CategoryStep(
     onBack: () -> Unit,
     onClose: () -> Unit,
     row: @Composable (ServiceCatalog.Family, Boolean) -> Unit,
+    onNewPipe: () -> Unit,
     truckRadio: (() -> Unit)?,
     deezerWhy: Boolean,
 ) {
@@ -512,8 +534,10 @@ private fun CategoryStep(
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (query.isNotBlank()) {
                 val hits = ServiceCatalog.searchIn(families, category, query, order)
-                if (hits.isEmpty()) item(key = "none") { NoResults(query) }
+                val newPipe = NewPipeTool.named(query)
+                if (hits.isEmpty() && !newPipe) item(key = "none") { NoResults(query) }
                 items(hits, key = { "hit:" + it.name }) { row(it, showCategory) }
+                if (newPipe) item(key = "newpipe") { NewPipeTool.ChooserRow(onNewPipe) }
             } else {
                 if (connected.isNotEmpty()) {
                     item(key = "connected-head") { SectionHeader(stringResource(R.string.connected), count = connected.size) }
@@ -587,7 +611,7 @@ private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicP
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) }
             Box(Modifier.padding(start = 4.dp).clearAndSetSemantics {}) { ServiceLogo(chosen.lead, 40.dp) }
             Spacer(Modifier.width(12.dp))
-            Text(chosen.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            WholeWords(chosen.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).semantics { heading() })
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
         }
@@ -611,7 +635,7 @@ private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicP
                             s.route?.let { r ->
                                 // Both routes wear the lock: the quick one signs in on the service's own page too.
                                 StatusPill(stringResource(if (r == MusicProvider.Route.EASY) R.string.route_easy else R.string.route_official), if (r == MusicProvider.Route.EASY) Tone.Ok else Tone.Accent, Icons.Filled.Lock)
-                            } ?: Text(s.displayName, style = MaterialTheme.typography.titleMedium)
+                            } ?: WholeWords(s.displayName, style = MaterialTheme.typography.titleMedium)
                             if (!s.canWrite) Text(stringResource(R.string.read_only), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (s.experimental || s.alpha || s.beta) Text(stringResource(if (s.experimental) R.string.experimental else if (s.alpha) R.string.alpha else R.string.beta), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (isTaken) Text(stringResource(R.string.connected), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -627,6 +651,27 @@ private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicP
             // Deezer with its web route only: why the official one is missing, where its card was.
             if (chosen.name == "Deezer" && chosen.members.none { it is com.xlollx.songport.providers.DeezerProvider } && deezerOfficialWithheld(ctx)) DeezerWhyRow(official = true)
         }
+    }
+}
+
+/** Playlists for NewPipe ([NewPipeTool]), as from the File playlists. */
+@Composable
+private fun NewPipeStep(connected: List<MusicProvider>, onBack: () -> Unit, onClose: () -> Unit) {
+    val snackbar = remember { SnackbarHostState() }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) }
+                Text(stringResource(NewPipeTool.title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() })
+                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
+            }
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter).padding(top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { NewPipeTool.Page(connected, snackbar) }
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -664,14 +709,13 @@ private fun NoResults(query: String) {
 @Composable
 private fun SectionHeader(title: String, side: String = "", count: Int? = null) {
     Row(Modifier.fillMaxWidth().padding(start = Gutter + 4.dp, end = Gutter + 4.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f, fill = false).semantics { heading() })
+        WholeWords(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f, fill = side.isNotEmpty()).semantics { heading() })
         if (count != null) Text(
             count.toString(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(horizontal = 8.dp, vertical = 2.dp),
         )
-        Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
-        if (side.isNotEmpty()) Text(side, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        if (side.isNotEmpty()) Text(side, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
     }
 }
 
@@ -696,8 +740,8 @@ private fun LargeCard(c: Category, count: Int, logos: List<MusicProvider>, width
             Column(Modifier.padding(16.dp)) {
                 Icon(categoryIcon(c), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.height(14.dp))
-                Text(stringResource(categoryName(c)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WholeWords(stringResource(categoryName(c)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                WholeWords(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
                 LogoStack(logos, card, width - 32.dp)
             }
@@ -751,9 +795,9 @@ private fun SmallCard(c: Category?, count: Int, modifier: Modifier, onClick: () 
             Icon(categoryIcon(c), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(stringResource(c?.let { categoryName(it) } ?: R.string.chooser_all_az), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                WholeWords(stringResource(c?.let { categoryName(it) } ?: R.string.chooser_all_az), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WholeWords(pluralStringResource(R.plurals.sched_services, count, count), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -851,7 +895,7 @@ private fun RecentTile(p: MusicProvider, which: String?, enabled: Boolean, modif
             Box(Modifier.clearAndSetSemantics {}) { ServiceLogo(p, 40.dp, ring = accountRing(p.id)) }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(p.displayName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                WholeWords(p.displayName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = if (LocalDensity.current.fontScale < LARGE_NAMES) 1 else 2, overflow = TextOverflow.Ellipsis)
                 if (which != null) Text(which, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -871,14 +915,24 @@ private fun accountWord(ctx: android.content.Context, p: MusicProvider): String?
 
 /** ETS2 / ATS radio: the live_streams.sii export, offered among the games. */
 @Composable
-private fun TruckRadioRow(onClick: () -> Unit) {
+private fun TruckRadioRow(onClick: () -> Unit) = NotServiceRow(stringResource(R.string.chooser_truck_radio), stringResource(R.string.truck_radio_title), onClick = onClick)
+
+/** What is no service and has its place here all the same: its name, what it is, the way to it. */
+@Composable
+internal fun NotServiceRow(name: String, line: String, icon: ImageVector? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = SemanticsRole.Button, onClick = onClick).padding(horizontal = Gutter, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(16.dp))
+        }
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.chooser_truck_radio), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.truck_radio_title), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (icon == null) 1 else 2, overflow = TextOverflow.Ellipsis)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -939,7 +993,7 @@ private fun FamilyRow(
         ChooserLogo(f.lead, connected)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(f.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            WholeWords(f.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = if (LocalDensity.current.fontScale < LARGE_NAMES) 1 else 2, overflow = TextOverflow.Ellipsis)
             if (connected && reason == null) Text(
                 buildAnnotatedString {
                     pushStyle(SpanStyle(color = accent))

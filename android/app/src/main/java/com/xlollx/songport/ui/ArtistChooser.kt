@@ -265,7 +265,7 @@ internal fun ArtistChooser(all: List<String>?, choice: ArtistChoice, cap: Int, f
 internal fun ArtistSheetContent(all: List<String>, picked: Set<String>, onPicked: (Set<String>) -> Unit, onDone: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val keyboard = LocalSoftwareKeyboardController.current
-    val rows = remember(all, picked, query) { ArtistPick.rows(all, picked, query) }
+    val rows = remember(all, picked, query) { ArtistPick.rows(all, picked, query).distinct() }
     val addable = remember(all, picked, query) { ArtistPick.addable(all, picked, query) }
     fun add(name: String) { onPicked(ArtistPick.add(all, picked, name)); query = "" }
     Column(Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

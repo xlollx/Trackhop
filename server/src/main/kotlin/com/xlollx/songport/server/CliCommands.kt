@@ -36,7 +36,7 @@ internal class CliCommands(
     /** The encrypted backup's password, asked when needed ([Cli.backupPassword]); none for the MCP tools. */
     private val password: (prompt: String, twice: Boolean) -> CharArray? = { _, _ -> null },
     /** Where a remark about a command goes, never among what it answers; null for the MCP tools. */
-    private val err: PrintStream? = null,
+    val err: PrintStream? = null,
 ) {
     fun run(command: String, p: List<String>, o: Cli.Opts = Cli.Opts()): Int = when (command) {
         "status" -> status()
@@ -50,14 +50,14 @@ internal class CliCommands(
         "delete", "rm" -> deleteSync(one(p, "delete <sync>"), o.has("yes"))
         "move" -> { need(p, 2, "move <sync> <position|up|down|top|bottom>"); move(p.dropLast(1).joinToString(" "), p.last()) }
         "stop" -> if (o.has("all")) stopAll(p) else runState(p.joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop stop <sync> | --all") }, command)
-        "pause", "resume" -> runState(one(p, "$command <sync>"), command)
+        "pause", "resume" -> if (o.has("all")) holdAll(p, command) else runState(p.joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop $command <sync> | --all") }, command)
         "preview" -> preview(one(p, "preview <sync>"))
         "runs" -> runs(p.takeIf { it.isNotEmpty() }?.joinToString(" "), o)
         "report" -> if (p.isEmpty()) issue(o) else report(p.joinToString(" "))
         "review" -> review(p, o)
-        "services" -> if (p.firstOrNull() == "add" || p.firstOrNull() == "remove") CliRadio(this).services(p, o) else if (p.firstOrNull() == "profile") { need(p, 2, "services profile <service> [<profile>]"); profile(p[1], p.drop(2).joinToString(" ").takeIf { it.isNotEmpty() }) } else services(p.joinToString(" "), o.value("kind"))
+        "services" -> if (p.firstOrNull() == "signin") { need(p, 2, "services signin <service> [--store music.amazon.com]"); signIn(p.drop(1).joinToString(" "), o.value("store")) } else if (p.firstOrNull() == "add" || p.firstOrNull() == "remove") CliRadio(this).services(p, o) else if (p.firstOrNull() == "profile") { need(p, 2, "services profile <service> [<profile>]"); profile(p[1], p.drop(2).joinToString(" ").takeIf { it.isNotEmpty() }) } else services(p.joinToString(" "), o.value("kind"))
         "catalog" -> catalog(p.joinToString(" "), o)
-        "playlists" -> playlists(one(p, "playlists <service>"))
+        "playlists" -> playlists(one(p, "playlists <service>"), o.has("folders"))
         "reconnect" -> reconnect(one(p, "reconnect <service>"))
         "profiles" -> { need(p, 1, "profiles <service> [<profile>]"); profiles(p[0], p.drop(1).joinToString(" ").takeIf { it.isNotEmpty() }) }
         "tracks" -> { need(p, 2, "tracks <service> <playlist>"); tracks(p[0], p[1]) }
@@ -68,7 +68,11 @@ internal class CliCommands(
         "duplicates" -> { need(p, 2, "duplicates <service> <playlist> [--remove]"); duplicates(p[0], p[1], o) }
         "mbtags" -> mbTags(p.joinToString(" ").takeIf { it.isNotEmpty() })
         "releases" -> { need(p, 2, "releases <service> <playlist> [--days 7|30|90] [--upcoming]"); releases(p[0], p.drop(1).joinToString(" "), o) }
-        "wanted" -> if (p.firstOrNull() == "lidarr-send") lidarrSend(o) else wanted(o)
+        "wanted" -> when (p.firstOrNull()) {
+            "lidarr-send" -> lidarrSend(o)
+            "rescan" -> followTask(api.post("wanted/rescan").jsonObject.s("task"), o.has("wait"), "Your server reads its files again")
+            else -> wanted(o)
+        }
         "records" -> { need(p, 2, "records <service> <playlist> [--currency EUR] [--kind all|records|merch]"); records(p[0], p.drop(1).joinToString(" "), o) }
         "concerts" -> { need(p, 2, "concerts <service> <playlist> [--country IT]"); concerts(p[0], p.drop(1).joinToString(" "), o) }
         "setlists" -> { need(p, 2, "setlists <service> <playlist>"); setlists(p[0], p.drop(1).joinToString(" "), o.value("artists")) }
@@ -80,8 +84,8 @@ internal class CliCommands(
         "config" -> when {
             p.firstOrNull() == "import" -> configImport(p.drop(1).joinToString(" ").ifEmpty { throw Cli.Failure(2, "usage: trackhop config import <file> [--dry-run]") }, o.has("dry-run"), o)
             // 1.18 (Features.v2): the set-up with its sign-ins, encrypted with a password.
-            o.has("encrypted") -> if (Features.v2) configEncrypted(p.firstOrNull()) else throw Cli.Failure(2, "unknown option --encrypted")
-            else -> config(p.firstOrNull())
+            o.has("encrypted") -> if (Features.v2) configEncrypted(p.firstOrNull(), o) else throw Cli.Failure(2, "unknown option --encrypted")
+            else -> config(p.firstOrNull(), o.has("history"))
         }
         "reset" -> reset(o)
         "notify" -> notify(p, o)
@@ -94,10 +98,11 @@ internal class CliCommands(
         "log" -> log(o)
         "diagnostics" -> diagnostics(o)
         "signature" -> signature(p, o)
+        "play-counts" -> playCounts(p, o)
         "crowded" -> crowded()
         "spread" -> spread(o.has("apply"))
         "multi" -> CliMulti(this).run(p, o)
-        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliUpdater(this).run(command, p, o) ?: CliAssistants(this).run(command, p, o) ?: CliPlugins(this).run(command, p, o) ?: CliCommunity(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
+        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliUpdater(this).run(command, p, o) ?: CliAssistants(this).run(command, p, o) ?: CliPlugins(this).run(command, p, o) ?: CliCommunity(this).run(command, p, o) ?: CliDiy(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
     }
 
     private fun need(p: List<String>, n: Int, form: String) { if (p.size < n) throw Cli.Failure(2, "usage: trackhop $form") }
@@ -345,6 +350,17 @@ internal class CliCommands(
         return if (r.b("renewed")) 0 else 1
     }
 
+    /** The window of this computer's browser, waited for until its user is done with it. */
+    private fun signIn(serviceAsk: String, store: String?): Int {
+        val path = "services/${enc(service(serviceAsk).s("id"))}/signin"
+        var r = api.send("POST", path, buildJsonObject { if (store != null) put("store", store) }).jsonObject
+        if (!asJson) out.println("A window of your browser opens on the service's page. Sign in there as you always do, then close it.")
+        while (r.s("state") in setOf("opening", "open", "checking")) { Thread.sleep(1_000); r = api.get(path).jsonObject }
+        if (asJson) return print(r).let { if (r.s("state") == "done") 0 else 1 }
+        out.println(if (r.s("state") == "done") "Signed in${r.s("account").takeIf { it.isNotEmpty() }?.let { " as $it" } ?: ""}." else r.s("message").ifEmpty { "The sign-in did not finish." })
+        return if (r.s("state") == "done") 0 else 1
+    }
+
     private fun profile(serviceAsk: String, ask: String?): Int {
         val s = service(serviceAsk)
         val path = "services/${enc(s.s("id"))}/profile"
@@ -365,11 +381,11 @@ internal class CliCommands(
             ?: throw Cli.Failure(1, "no playlist \"$ask\". See: trackhop playlists $serviceId")
     }
 
-    private fun playlists(ask: String): Int {
+    private fun playlists(ask: String, folders: Boolean): Int {
         val s = service(ask)
-        val list = allPlaylists(s.s("id"))
+        val list = if (folders) api.get("services/${enc(s.s("id"))}/playlists?folders=1").jsonArray.map { it.jsonObject } else allPlaylists(s.s("id"))
         if (asJson) return print(JsonArray(list)).let { 0 }
-        for (o in list) out.println("${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
+        for (o in list) out.println("${(o["folders"] as? JsonArray).orEmpty().joinToString("") { it.jsonObject.s("name") + " / " }}${o.s("name")}  (${o.n("tracks")} tracks)  ${o.s("id")}")
         return 0
     }
 
@@ -415,6 +431,7 @@ internal class CliCommands(
     private fun import(path: String, o: Cli.Opts): Int {
         val f = File(path)
         if (!f.isFile) throw Cli.Failure(2, "no file at $path")
+        o.value("update")?.let { return updateFrom(f, it, o) }
         // Streamed from disk: a file can be any size, whatever its format (#67).
         val filters = listOf("genre" to "genre", "year" to "year", "rating" to "rating", "most-played" to "mostPlayed", "played-at-least" to "playedAtLeast", "added-months" to "addedMonths", "artist" to "artist", "bpm" to "bpm", "name" to "name")
             .mapNotNull { (flag, key) -> o.value(flag)?.let { "$key=${enc(it)}" } }
@@ -429,6 +446,23 @@ internal class CliCommands(
         val files = r["files"]?.jsonArray
         if (files == null) out.println("Imported ${f.name}: ${r.n("tracks")} tracks")
         else files.forEach { e -> out.println("Imported ${e.jsonObject.s("name")}: ${e.jsonObject.n("tracks")} tracks") }
+        return 0
+    }
+
+    /** "import FILE --update NAME" (#267): the songs of a File playlist replaced by the file's. */
+    private fun updateFrom(f: File, ask: String, o: Cli.Opts): Int {
+        // An older Trackhop would leave "update" out and import a second playlist.
+        if (api.get("status").jsonObject["features"]?.jsonArray.orEmpty().none { it.str() == "fileUpdate" }) throw Cli.Failure(1, "this Trackhop is older than 2.6.0: update it first")
+        val name = file(ask)
+        val query = listOfNotNull("update=${enc(name)}", "preview=true".takeIf { o.has("preview") }, "anyway=true".takeIf { o.has("anyway") }).joinToString("&")
+        val r = Json.parseToJsonElement(api.rawFile("PUT", "files/${enc(f.name)}?$query", f)).jsonObject
+        if (asJson) return print(r).let { 0 }
+        out.println("${if (o.has("preview")) "Would update" else "Updated"} $name: +${r.n("added")} added, ${r.n("removed")} removed, ${r.n("same")} the same")
+        if (o.has("preview")) {
+            r["addedSongs"]?.jsonArray?.forEach { out.println("  + ${it.str().orEmpty()}") }
+            r["removedSongs"]?.jsonArray?.forEach { out.println("  - ${it.str().orEmpty()}") }
+            r["asks"].str()?.let { out.println(if (it == "another") "None of its songs is in the file: it may be another playlist. --anyway replaces them all." else "Many songs would go: is the file whole? --anyway takes them out.") }
+        } else if (r.b("updated")) out.println("To go back: trackhop files undo \"${name.removeSuffix(".csv")}\"")
         return 0
     }
 
@@ -552,8 +586,8 @@ internal class CliCommands(
         return 0
     }
 
-    private fun config(file: String?): Int {
-        val text = api.raw("GET", "config", null)
+    private fun config(file: String?, history: Boolean = false): Int {
+        val text = api.raw("GET", "config" + if (history) "?history=true" else "", null)
         if (file == null) out.println(text) else { CliFiles.save(file, text); out.println("Saved the set-up to $file") }
         return 0
     }
@@ -565,13 +599,18 @@ internal class CliCommands(
     internal fun day(d: String): Int = d.trim().lowercase().let { w -> w.toIntOrNull()?.takeIf { it in 1..7 } ?: (dayNames.indexOfFirst { w.startsWith(it) } + 1).takeIf { it > 0 } }
         ?: throw Cli.Failure(2, "--days takes days as mon,tue… or 1 (Monday) to 7")
 
-    /** The sync options (--name, --schedule, --every, --at, --days, --changes, --follows, --color) as the API's body fields. */
-    private fun JsonObjectBuilder.syncFields(o: Cli.Opts) {
-        o.value("name")?.let { put("name", it) }
+    /** When it runs (--schedule, --every, --at, --days) as the API's body fields. */
+    internal fun JsonObjectBuilder.timingFields(o: Cli.Opts) {
         o.value("schedule")?.let { put("schedule", it) }
         o.value("every")?.let { put("every", it.toIntOrNull() ?: throw Cli.Failure(2, "--every takes minutes, e.g. 180")) }
         o.value("at")?.let { put("at", it) }
         o.value("days")?.let { d -> put("days", buildJsonArray { d.split(',').filter { it.isNotBlank() }.forEach { add(day(it)) } }) }
+    }
+
+    /** The sync options (--name, --schedule, --every, --at, --days, --changes, --follows, --color) as the API's body fields. */
+    private fun JsonObjectBuilder.syncFields(o: Cli.Opts) {
+        o.value("name")?.let { put("name", it) }
+        timingFields(o)
         o.value("changes")?.let { put("changes", it) }
         // Both given were always taken as --follows.
         if (o.has("no-follows")) put("follows", false)
@@ -603,8 +642,15 @@ internal class CliCommands(
             if (o.has("explicit-only") && o.has("no-explicit-only")) throw Cli.Failure(2, "--explicit-only or --no-explicit-only, not both")
             if (o.has("explicit-only")) put("explicitOnly", true)
             if (o.has("no-explicit-only")) put("explicitOnly", false)
+            // Among tracks that are the same recording: the album's edition; on YouTube the song or its video; "settings" goes by Settings.
+            o.value("edition")?.let { put("edition", it) }
+            o.value("media")?.let { put("media", it) }
         }
         if (policy.isNotEmpty()) put("policy", policy)
+        // The target's description goes on following the source's.
+        if (o.has("follow-description") && o.has("no-follow-description")) throw Cli.Failure(2, "--follow-description or --no-follow-description, not both")
+        if (o.has("follow-description")) put("followDescription", true)
+        if (o.has("no-follow-description")) put("followDescription", false)
         // A saved schedule to follow (trackhop schedules), or "none": its own timing again.
         o.value("use-schedule")?.let { put("savedSchedule", if (it == "none") kotlinx.serialization.json.JsonNull else JsonPrimitive(it)) }
         if (o.has("keep-order")) put("keepOrder", true)
@@ -615,6 +661,10 @@ internal class CliCommands(
         if (o.has("copy-cover") && o.has("no-copy-cover")) throw Cli.Failure(2, "--copy-cover or --no-copy-cover, not both")
         if (o.has("copy-cover")) put("copyCover", true)
         if (o.has("no-copy-cover")) put("copyCover", false)
+        // The user's own files in a Spotify playlist, looked for on the other service: only when asked.
+        if (o.has("own-files") && o.has("no-own-files")) throw Cli.Failure(2, "--own-files or --no-own-files, not both")
+        if (o.has("own-files")) put("ownFiles", true)
+        if (o.has("no-own-files")) put("ownFiles", false)
         // Star ratings (a playlist file towards a server that takes them); album-derived ones only with them (#80).
         for (flag in listOf("copy-ratings", "copy-computed-ratings")) if (o.has(flag) && o.has("no-$flag")) throw Cli.Failure(2, "--$flag or --no-$flag, not both")
         if (o.has("copy-ratings") || o.has("copy-computed-ratings")) put("copyRatings", true)
@@ -665,11 +715,14 @@ internal class CliCommands(
             })
             syncFields(o)
             tagsField(o, null)?.let { put("tags", it) }
+            // The options of a profile, under those named here; its removals only with a yes (trackhop sync-profiles).
+            o.value("profile")?.let { put("profile", it); if (o.has("allow-removals")) put("profileRemovals", true) }
         }
         val r = api.send("POST", "syncs", body).jsonObject
         if (asJson) return print(r).let { 0 }
         out.println("Made \"${r.s("name")}\" (${r.s("id")}): ${route(r)}, ${r.s("timing")}${pair(r)}")
         r["warning"].str()?.let { out.println("Note: $it") }
+        if (r["profileNote"].str() != null) out.println("The profile's removals were left out: add --allow-removals to let the sync remove songs.")
         return 0
     }
 
@@ -733,6 +786,16 @@ internal class CliCommands(
         return 0
     }
 
+    /** `pause --all` and `resume --all`. */
+    private fun holdAll(p: List<String>, what: String): Int {
+        if (p.isNotEmpty()) throw Cli.Failure(2, "name the sync, or say --all: one of the two")
+        val r = api.post("syncs/$what-all").jsonObject
+        val n = r.n(if (what == "pause") "paused" else "resumed")
+        val syncs = if (n == 1) "1 sync" else "$n syncs"
+        if (asJson) print(r) else out.println(if (what == "pause") { if (n == 0) "Nothing is running." else "Paused: $syncs. trackhop resume --all lets them go on." } else if (n == 0) "Nothing is paused." else "Running again: $syncs.")
+        return 0
+    }
+
     private fun preview(ask: String): Int {
         val target = sync(ask)
         if (!asJson) out.println("Reading ${route(target)}...")
@@ -777,6 +840,7 @@ internal class CliCommands(
         r["addedTracks"]?.jsonArray?.forEach { out.println("+ ${ref(it.jsonObject)}") }
         r["removedTracks"]?.jsonArray?.forEach { out.println("- ${ref(it.jsonObject)}") }
         r["notFoundTracks"]?.jsonArray?.forEach { out.println("? ${ref(it.jsonObject)} (not found)") }
+        r["keptOutTracks"]?.jsonArray?.forEach { k -> out.println("x ${ref(k.jsonObject["track"]!!.jsonObject)} (ignored before)") }
         r["toCheckTracks"]?.jsonArray?.forEach { m -> out.println("~ ${ref(m.jsonObject["source"]!!.jsonObject)}  ->  ${ref(m.jsonObject["match"]!!.jsonObject)} (to check)") }
         r["notes"]?.jsonArray?.forEach { out.println("Note: ${it.str()}") }
         return 0
@@ -837,8 +901,8 @@ internal class CliCommands(
     }
 
     private fun review(p: List<String>, o: Cli.Opts): Int {
-        need(p, 1, "review <sync> [ignore|keep|discard|pick|replace|restore ...]")
-        val actions = setOf("ignore", "keep", "discard", "pick", "replace", "restore")
+        need(p, 1, "review <sync> [ignore|keep|two|discard|pick|replace|restore ...]")
+        val actions = setOf("ignore", "keep", "two", "discard", "pick", "replace", "restore", "together", "not-together")
         val at = p.indexOfFirst { it in actions }.takeIf { it > 0 } ?: p.size
         val target = sync(p.take(at).joinToString(" "))
         val run = reviewRun(target.s("id"), o)
@@ -846,8 +910,8 @@ internal class CliCommands(
         val args = p.drop(at + 1)
         val now = api.get("runs/${enc(run)}/review").jsonObject
         fun section(k: String) = now[k]?.jsonArray.orEmpty().map { it.jsonObject }
-        val notFound = section("notFound"); val toCheck = section("toCheck"); val removed = section("removed")
-        val code = Rows.code(listOf(run) + notFound.map { it.s("id") } + "" + toCheck.map { it["source"]!!.jsonObject.s("id") })
+        val notFound = section("notFound"); val toCheck = section("toCheck"); val removed = section("removed"); val together = section("together")
+        val code = Rows.code(listOf(run) + notFound.map { it.s("id") } + "" + toCheck.map { it["source"]!!.jsonObject.s("id") } + together.map { it.s("key") })
         val see = "trackhop review \"${target.s("name")}\""
         if (action == null) {
             if (asJson) return print(now).let { 0 }
@@ -856,10 +920,15 @@ internal class CliCommands(
             if (notFound.isNotEmpty()) out.println("Not found:")
             notFound.forEachIndexed { i, t -> out.println("  ${i + 1}. ${ref(t)}") }
             if (toCheck.isNotEmpty()) out.println("To check:")
-            toCheck.forEachIndexed { i, m -> out.println("  ${i + 1}. ${ref(m["source"]!!.jsonObject)}  ->  ${ref(m["match"]!!.jsonObject)} (${((m["score"].str()?.toDoubleOrNull() ?: 0.0) * 100).toInt()}%)") }
+            toCheck.forEachIndexed { i, m -> out.println("  ${i + 1}. ${ref(m["source"]!!.jsonObject)}  ->  ${m["parts"]?.jsonArray?.joinToString(" + ") { ref(it.jsonObject) } ?: ref(m["match"]!!.jsonObject)} (${((m["score"].str()?.toDoubleOrNull() ?: 0.0) * 100).toInt()}%)") }
+            if (together.isNotEmpty()) out.println("One song that is several tracks (trackhop review ... together <n>, or not-together <n>):")
+            together.forEachIndexed { i, t ->
+                val one = ref(t["one"]!!.jsonObject); val several = t["tracks"]!!.jsonArray.joinToString(" + ") { ref(it.jsonObject) }
+                out.println("  ${i + 1}. " + if (t["merge"].str() == "true") "$several  ->  $one" else "$one  ->  $several")
+            }
             if (removed.isNotEmpty()) out.println("Removed (trackhop review ... restore puts them back):")
             removed.forEachIndexed { i, t -> out.println("  ${i + 1}. ${ref(t)}") }
-            if (notFound.isNotEmpty() || toCheck.isNotEmpty()) out.println("To act on rows by their number, add --list $code: it makes sure they are the rows of this list.")
+            if (notFound.isNotEmpty() || toCheck.isNotEmpty() || together.isNotEmpty()) out.println("To act on rows by their number, add --list $code: it makes sure they are the rows of this list.")
             return 0
         }
         Rows.check(o.value("list"), code, see)
@@ -873,11 +942,14 @@ internal class CliCommands(
             put("action", action)
             when (action) {
                 "ignore" -> put("tracks", ids(notFound, args) { it.s("id") })
-                "keep", "discard" -> put("tracks", ids(toCheck, args) { it["source"]!!.jsonObject.s("id") })
+                "keep", "two", "discard" -> put("tracks", ids(toCheck, args) { it["source"]!!.jsonObject.s("id") })
+                "together", "not-together" -> put("key", ids(together, args) { it.s("key") }.let { l -> (l as? JsonArray)?.singleOrNull() ?: throw Cli.Failure(2, "usage: trackhop review <sync> $action <n>") })
                 "pick", "replace" -> {
                     if (args.size < 2) throw Cli.Failure(2, "usage: trackhop review <sync> $action <n> <track>")
                     put("tracks", ids(if (action == "pick") notFound else toCheck, args.take(1)) { if (action == "pick") it.s("id") else it["source"]!!.jsonObject.s("id") })
-                    put("choice", args.drop(1).joinToString(" "))
+                    // --parts: each word (quoted) after the number is a track, and together they are the song.
+                    if (o.has("parts")) put("chosen", buildJsonArray { args.drop(1).forEach { add(it) } })
+                    else put("choice", args.drop(1).joinToString(" "))
                 }
             }
         }
@@ -1162,6 +1234,12 @@ internal class CliCommands(
             if (asJson) print(JsonArray(done)) else names.forEach { out.println("Deleted $it") }
             0
         }
+        "undo" -> {
+            val name = file(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop files undo <name>"))
+            val r = api.post("files/${enc(name)}/undo").jsonObject
+            if (asJson) print(r) else out.println("$name is as it was before the update: ${r.n("tracks")} tracks")
+            0
+        }
         "zip" -> {
             val to = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop files zip <file.zip> [<name>...] [--format F]")
             val names = p.drop(2).map { file(it) }
@@ -1173,7 +1251,7 @@ internal class CliCommands(
             if (asJson) print(buildJsonObject { put("saved", to); put("bytes", bytes.size) }) else out.println("Saved ${if (names.isEmpty()) "every file" else "${names.size} files"} to $to")
             0
         }
-        else -> throw Cli.Failure(2, "usage: trackhop files [get <name> | rm <name>... | zip <file.zip> [<name>...]]")
+        else -> throw Cli.Failure(2, "usage: trackhop files [get <name> | rm <name>... | undo <name> | zip <file.zip> [<name>...]]")
     }
 
     private fun patterns(p: List<String>, o: Cli.Opts): Int {
@@ -1208,12 +1286,12 @@ internal class CliCommands(
     }
 
     /** `config --encrypted [<file>]`: the set-up with its sign-ins, sealed by the server with a password asked twice. */
-    private fun configEncrypted(file: String?): Int {
+    private fun configEncrypted(file: String?, o: Cli.Opts): Int {
         val pw = password("Password for the encrypted file (at least ${com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD} characters)", true)
             ?: throw Cli.Failure(2, "the encrypted file needs a password: set TRACKHOP_BACKUP_PASSWORD, or run this in a terminal")
         val text = try {
             if (pw.size < com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD) throw Cli.Failure(2, "the password needs at least ${com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD} characters")
-            api.raw("POST", "config/encrypted", buildJsonObject { put("password", String(pw)) }.toString().toByteArray())
+            api.raw("POST", "config/encrypted", buildJsonObject { put("password", String(pw)); if (o.has("history")) put("history", true); if (o.has("api-token")) put("apiToken", true) }.toString().toByteArray())
         } finally {
             pw.fill('\u0000')
         }
@@ -1326,6 +1404,25 @@ internal class CliCommands(
         return 0
     }
 
+    /** `trackhop play-counts [on | off | delete --yes]`: the monthly copies of the personal servers' play counts. */
+    private fun playCounts(p: List<String>, o: Cli.Opts): Int {
+        when (p.firstOrNull()) {
+            null, "show" -> {}
+            "on", "off" -> api.send("PATCH", "settings", buildJsonObject { put("playHistory", p[0] == "on") })
+            "delete" -> {
+                if (!o.has("yes")) throw Cli.Failure(2, "the copies cannot be made again: a server only knows today's total. To delete them: trackhop play-counts delete --yes")
+                val r = api.send("DELETE", "settings/playHistory/copies").jsonObject
+                if (asJson) print(r) else out.println("Copies deleted: ${r.n("deleted")}")
+                return 0
+            }
+            else -> throw Cli.Failure(2, "usage: trackhop play-counts [on | off | delete --yes]")
+        }
+        val s = api.get("settings").jsonObject
+        if (asJson) return print(buildJsonObject { put("playHistory", s.b("playHistory")); put("copies", s.n("playHistoryCopies")) }).let { 0 }
+        out.println("A copy a month of your servers' play counts: ${if (s.b("playHistory")) "on" else "off"}. Copies kept: ${s.n("playHistoryCopies")}.")
+        return 0
+    }
+
     private fun stats(): Int {
         val r = api.get("stats").jsonObject
         if (asJson) return print(r).let { 0 }
@@ -1377,6 +1474,13 @@ internal class CliCommands(
             ask?.let { "sync=${enc(sync(it).s("id"))}" },
             o.value("since")?.let { "since=${enc(it)}" }, o.value("limit")?.let { "limit=${enc(it)}" }, o.value("offset")?.let { "offset=${enc(it)}" },
         ).joinToString("&")
+        val format = o.value("format")
+        if (format != null && format != "json") {
+            val text = api.raw("GET", "statistics/runs?" + listOf(q, "format=${enc(format)}").filter { it.isNotEmpty() }.joinToString("&"), null)
+            val to = o.value("out")
+            if (to == null) out.print(text) else { CliFiles.save(to, text); out.println("Saved the runs to $to") }
+            return 0
+        }
         val r = api.get("statistics/runs" + if (q.isNotEmpty()) "?$q" else "").jsonObject
         if (asJson) return print(r).let { 0 }
         val list = r["runs"]?.jsonArray.orEmpty().map { it.jsonObject }
@@ -1508,6 +1612,8 @@ internal class CliCommands(
             when (m.s("explicit")) { "explicit" -> "prefers explicit"; "clean" -> "prefers clean"; else -> null },
             "same album".takeIf { m.b("sameAlbum") }, "studio versions only".takeIf { m.b("studioOnly") },
             "artist names can differ".takeIf { m.b("artistNamesCanDiffer") },
+            when (m.s("edition")) { "original" -> "original album"; "deluxe" -> "deluxe or remaster"; "any" -> "any edition"; else -> null },
+            when (m.s("media")) { "song" -> "song on YouTube"; "video" -> "video on YouTube"; "any" -> "song or video"; else -> null },
         ).joinToString(", ")
     }
 }

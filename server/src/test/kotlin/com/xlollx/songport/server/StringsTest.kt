@@ -1,5 +1,7 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.diy.DiyServices
+import com.xlollx.songport.diy.RecipeException
 import com.xlollx.songport.providers.Why
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,6 +52,34 @@ class StringsTest {
         assertEquals(emptyList<String>(), Strings.folders(Locale.ENGLISH))
     }
 
+    /** Two texts under one name: the second one wins, and the first place shows the wrong words. */
+    @Test fun everyTextHasItsOwnName() {
+        val files = java.io.File("src/main/resources/connector-texts").walk().filter { it.name == "strings.xml" }.toList()
+        assertTrue("no texts found in ${java.io.File(".").absolutePath}", files.size >= 12)
+        val twice = files.flatMap { f ->
+            Regex("""<(?:string|string-array|plurals) name="([^"]+)"""").findAll(f.readText()).map { it.groupValues[1] }
+                .groupingBy { it }.eachCount().filterValues { it > 1 }.keys.map { "${f.parentFile.name}: $it" }
+        }
+        assertEquals(emptyList<String>(), twice)
+    }
+
+    /** "Apply 1 change", "Apply 2 changes": the counts of Unplayable tracks, of the rules and of the files, where the language says one and two in different words. */
+    @Test fun oneIsNotSaidAsMany() {
+        val names = listOf(
+            "unplayable_apply", "unplayable_undone", "unplayable_confirm_replace", "unplayable_confirm_remove", "rules_note_kept", "note_own_files_kept",
+            "web_unplayable_read", "web_entries_back", "web_entries", "web_put_the_entries_back_as_they", "web_saved_songs", "web_added_tracks_2",
+        )
+        val named = setOf("web_unplayable_read", "web_entries_back", "web_saved_songs", "web_added_tracks_2") // the name first, then how many
+        val wrong = listOf(null, "de", "es", "fr", "it", "pt-BR").flatMap { lang ->
+            val texts = Strings.load(lang)
+            fun said(name: String, n: Int) = (if (name in named) texts.plural(name, n, "Name", n) else texts.plural(name, n, n, "Name", "Name")).also { assertTrue("$lang $name: $it", "$n" in it) }.replace("$n", "#")
+            // "1 Titel, 2 Titel": German has one word for both.
+            names.filter { said(it, 1) == said(it, 2) && !(lang == "de" && it == "web_added_tracks_2") }.map { "$lang: $it" }
+        }
+        assertEquals(emptyList<String>(), wrong)
+        assertEquals("Apply 1 change", Strings.load(null).plural("unplayable_apply", 1, 1))
+    }
+
     /** The app's own strings.xml are copied into the resources at build time. */
     @Test fun loadsTheAppsTexts() {
         val en = Strings.load(null)
@@ -69,6 +99,18 @@ class StringsTest {
             assertTrue("$w", en.has("role_why_" + w.name.lowercase()))
             val own = text(Strings.load(tag), w)
             assertTrue("$tag $w: $own", own != text(en, w) && own.contains("Deezer") == text(en, w).contains("Deezer") && !own.contains("%"))
+        }
+    }
+
+    /** What the engine says of a do-it-yourself service: its texts are in the folder of the app's GitHub and F-Droid builds, and Desktop and Docker have them all the same. */
+    @Test fun theEnginesTextsOfADoItYourselfService() {
+        val names = RecipeException.Kind.entries.map(DiyServices::said).toSet() + listOf("diy_playlist_gone", "diy_newer", "diy_note", "diy_note_removals_wait", "diy_note_left_out")
+        val en = Strings.load(null)
+        fun text(s: Strings, name: String) = if ("note_" in name) s.text(name, 3, "Musica Blu") else s.text(name, "Musica Blu")
+        for (tag in listOf("it", "de", "es", "fr", "pt-BR", "pl", "ru", "tr", "ja", "ko", "zh")) for (name in names) {
+            assertTrue(name, en.has(name))
+            val own = text(Strings.load(tag), name)
+            assertTrue("$tag $name: $own", own != text(en, name) && own.contains("Musica Blu") == text(en, name).contains("Musica Blu") && !own.contains("%"))
         }
     }
 

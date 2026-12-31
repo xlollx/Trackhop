@@ -47,7 +47,7 @@ class DeezerWebClient(private val host: WebHost) {
      */
     class Liked(val done: List<String>, val left: List<String>, val why: String?)
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
     // ---- session
 
     /**

@@ -70,13 +70,29 @@ object Nway {
     fun inDoubt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): Int {
         val state = m.up?.let { FileStore.pairState(d, it) } ?: return 0
         // One let go in the preview has left the common state, and its mark goes with the next run.
-        return (state.hidden.waiting(now) + state.lost[FileStore.sideKey(m.playlist.provider, m.playlist.playlistId)].orEmpty().filterValues { it }.keys).takeIf { it.isNotEmpty() }?.let { ids -> state.links.entries.flatMapTo(HashSet()) { listOf(it.key, it.value) }.count { it in ids } } ?: 0
+        return (state.hidden.waiting(now) + state.lost[FileStore.sideKey(m.playlist.provider, m.playlist.playlistId)].orEmpty().filterValues { it }.keys).takeIf { it.isNotEmpty() }?.let { ids -> state.pairs.flatMapTo(HashSet()) { listOf(it.first, it.second) }.count { it in ids } } ?: 0
     }
 
     /** Why songs of [m] wait ([SyncReport.heldWhy]): as its last runs said it, or the last one that read the playlist while songs of it are [inDoubt]. */
     fun waitsWhy(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): List<String> {
         val last = listOfNotNull(m.down, m.up).flatMap { j -> d.reports.firstOrNull { it.id == j.lastReportId }?.heldWhy.orEmpty() }.distinct()
         return if (last.isNotEmpty() || inDoubt(d, m, now) == 0) last else d.reports.firstOrNull { it.jobId == m.up?.id && it.heldWhy.isNotEmpty() }?.heldWhy.orEmpty()
+    }
+
+    /**
+     * The sync of [m] with something for the person to say yes to, whose preview settles it; null for none. An exact copy
+     * nobody agreed to, removals held back, songs [inDoubt], and any other reason its last run gave ([SyncReport.heldWhy]):
+     * whatever the reason is, but songs that were in doubt and are settled since do not come back with the run's words.
+     * A sync turned off asks for nothing.
+     */
+    fun waitsAt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): SyncJob? {
+        fun last(j: SyncJob?) = j?.let { d.reports.firstOrNull { r -> r.id == it.lastReportId } }
+        val down = m.down.takeIf { it.enabled }
+        val up = m.up?.takeIf { it.enabled }
+        if (down != null && (m.toConfirm || (last(down)?.heldBack ?: 0) > 0)) return down
+        if (up != null && ((last(up)?.heldBack ?: 0) > 0 || inDoubt(d, m, now) > 0)) return up
+        val settled = up?.let { FileStore.pairState(d, it) }?.hidden?.songs?.isNotEmpty() == true
+        return listOfNotNull(up, down).firstOrNull { last(it)?.heldWhy?.isNotEmpty() == true }?.takeIf { !settled }
     }
 
     /**
@@ -97,6 +113,17 @@ object Nway {
      */
     fun source(group: SharedGroup, members: List<Member>): Member? =
         members.firstOrNull { it.down.id == group.jobId && it.main } ?: members.firstOrNull { it.main }
+
+    /**
+     * The service [job]'s songs come from, as the person knows it: for a sync of a multi sync, whose
+     * source is the group's hub, the service of the group's source; for any other sync its own
+     * source. Null where it is not known (a hub with no group, or no source left).
+     */
+    fun sourceOf(d: StoreData, job: SyncJob): String? {
+        if (job.source.provider != SharedProvider.ID) return job.source.provider
+        val g = d.groups.firstOrNull { it.id == job.source.playlistId && isGroup(it) } ?: return null
+        return source(g, members(d.jobs, g.id))?.playlist?.provider
+    }
 
     /**
      * [job] would bring the list back to the playlist the others only copy from ([SharedGroup.copyOnly]):

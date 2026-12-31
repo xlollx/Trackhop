@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Event
@@ -30,8 +31,8 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.RateReview
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -91,6 +92,7 @@ fun NotificationBell(onOpen: (String) -> Unit) {
             ctx.getString(if (k == com.xlollx.songport.notify.Greetings.Kind.HOLIDAYS) R.string.greeting_holidays else R.string.greeting_new_year)
         }
     }
+    LookForSiteNotices()
     // As the arrow did: the update looked up each time the app comes to the front.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         val check = scope.launch { AppUpdates.check(ctx) }
@@ -195,11 +197,11 @@ private fun NotificationSheet(
             }
         }
     }
-    if (confirmClear) AlertDialog(
+    if (confirmClear) FitDialog(
         onDismissRequest = { confirmClear = false },
         text = { Text(stringResource(R.string.bell_clear_confirm)) },
-        confirmButton = { TextButton(onClick = { confirmClear = false; history.clear() }) { Text(stringResource(R.string.bell_clear)) } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(onClick = { confirmClear = false; history.clear() }) { Text(stringResource(R.string.bell_clear)) } },
+        dismissButton = { QuietButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -243,11 +245,13 @@ private fun iconOf(kind: String): ImageVector = when (kind) {
     "failed" -> Icons.Filled.Error
     "review" -> Icons.Filled.RateReview
     "unplayable" -> Icons.Filled.MusicOff
+    "playlists" -> Icons.AutoMirrored.Filled.QueueMusic
     "wanted" -> Icons.Filled.Checklist
     "alerts" -> Icons.Filled.Person
     "concert" -> Icons.Filled.Event
     "record" -> Icons.Filled.Album
     "signin" -> Icons.Filled.Key
+    com.xlollx.songport.notify.SiteNotices.KIND -> Icons.Filled.Campaign
     else -> Icons.Filled.Info
 }
 
@@ -271,7 +275,7 @@ private fun EntryRow(e: NotifyHistory.Entry, onClick: () -> Unit) {
                     )
                     if (!e.read) Box(Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                 }
-                if (e.text.isNotBlank()) Text(e.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                if (e.text.isNotBlank()) Text(e.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (e.kind == com.xlollx.songport.notify.SiteNotices.KIND) 12 else 3, overflow = TextOverflow.Ellipsis)
             }
             Text(time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

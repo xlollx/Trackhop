@@ -1,0 +1,3 @@
+/* Only what Apple's Shortcuts reads by itself; every other sentence is with the pages' own (server/src/phone). */
+"Sync now" = "Synchroniser maintenant";
+"Runs the syncs that are due, or all of them. Without opening the app iOS gives it about half a minute: the rest goes on the next time." = "Lance les synchros prévues, ou toutes. Sans ouvrir l'app, iOS lui laisse environ une demi-minute : le reste continue la fois suivante.";

@@ -68,14 +68,14 @@ jobs:
     timeout-minutes: 360
     steps:
       - name: The code to try
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Image to try
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: server/Dockerfile
@@ -109,7 +109,7 @@ jobs:
         working-directory: scripts/night
         run: ./look.sh docker 60
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.at60.outputs.early
         continue-on-error: true
         with:
@@ -123,7 +123,7 @@ jobs:
         working-directory: scripts/night
         run: ./look.sh docker 150
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.at150.outputs.early
         continue-on-error: true
         with:
@@ -140,7 +140,7 @@ jobs:
         working-directory: scripts/night
         run: docker logs trackhop > trackhop.out 2>&1 || true
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: night-docker
@@ -162,7 +162,7 @@ jobs:
       XDG_DATA_HOME: ${{ github.workspace }}/night-home
     steps:
       - name: The code to try
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -171,14 +171,14 @@ jobs:
         run: if [ -f .github/scripts/pinned-jdk.sh ]; then .github/scripts/pinned-jdk.sh 21; fi
 
       - name: Setup JDK 21 (jpackage)
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: ${{ steps.jdk.outputs.file && 'jdkfile' || 'temurin' }}
           jdk-file: ${{ steps.jdk.outputs.file }}
           java-version: ${{ steps.jdk.outputs.file && '21.0.13' || '21' }}
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: '8.14.3'
 
@@ -206,7 +206,7 @@ jobs:
         working-directory: scripts/night
         run: ./look.sh desktop 60
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.at60.outputs.early
         continue-on-error: true
         with:
@@ -220,7 +220,7 @@ jobs:
         working-directory: scripts/night
         run: ./look.sh desktop 150
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.at150.outputs.early
         continue-on-error: true
         with:
@@ -232,7 +232,7 @@ jobs:
         working-directory: scripts/night
         run: ./look.sh desktop end
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: night-desktop

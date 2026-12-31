@@ -52,7 +52,7 @@ import dev.chrisbanes.haze.materials.HazeMaterials
  * The tabs along the bottom in the current style: a floating bar (64dp, 16dp in from the edges,
  * the active tab a pill with its name, the others their icon, still named for TalkBack) in glass,
  * or in wood for Walnut; Classic's full-width tab bar with every name under its icon. At a large
- * font size the floating bar is what it was already: only the active tab keeps its name.
+ * font size the floating bar is what it was already: only the active tab keeps its name, where it reads whole.
  */
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
@@ -147,8 +147,7 @@ fun ThemedTabBar(
                     CompositionLocalProvider(LocalContentColor provides ink) {
                         Icon(icon, contentDescription = null)
                         if (on) {
-                            Spacer(Modifier.width(4.dp))
-                            Box(Modifier.weight(1f, fill = false)) { com.xlollx.songport.TabLabel(name) }
+                            Box(Modifier.weight(1f, fill = false)) { com.xlollx.songport.TabLabel(name, before = 4.dp) }
                         }
                     }
                 }
@@ -276,7 +275,7 @@ fun StyleConfirmDialog(spec: ThemeSpec, onDismiss: () -> Unit, onApply: (app: Bo
     val app = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
     val widgets = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
     val name = stringResource(spec.label)
-    androidx.compose.material3.AlertDialog(
+    FitDialog(
         onDismissRequest = onDismiss,
         icon = {
             Box(Modifier.size(44.dp).clip(CircleShape).themeAction().background(if (LocalThemeLook.current.tokens.action == null) MaterialTheme.colorScheme.primary else Color.Transparent), contentAlignment = Alignment.Center) {
@@ -305,7 +304,7 @@ fun StyleConfirmDialog(spec: ThemeSpec, onDismiss: () -> Unit, onApply: (app: Bo
                 colors = if (app.value || widgets.value) themedButtonColors() else androidx.compose.material3.ButtonDefaults.buttonColors(),
             ) { androidx.compose.material3.Text(stringResource(com.xlollx.songport.R.string.style_apply)) }
         },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text(stringResource(com.xlollx.songport.R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { androidx.compose.material3.Text(stringResource(com.xlollx.songport.R.string.cancel)) } },
     )
 }
 

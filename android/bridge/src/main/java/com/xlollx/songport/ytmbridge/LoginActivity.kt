@@ -125,11 +125,10 @@ class LoginActivity : ComponentActivity() {
 
     /** "Done" without a session: said, with a way out. */
     private fun noSession() {
-        android.app.AlertDialog.Builder(this)
+        SheetLook.show(android.app.AlertDialog.Builder(this)
             .setMessage(R.string.bridge_login_not_signed_in)
             .setPositiveButton(R.string.bridge_login_stay, null)
-            .setNegativeButton(R.string.bridge_login_leave) { _, _ -> setResult(RESULT_CANCELED); finish() }
-            .show()
+            .setNegativeButton(R.string.bridge_login_leave) { _, _ -> setResult(RESULT_CANCELED); finish() })
     }
 
     /** Cookies can land a moment after the page reports finished: check a few times before giving up. */

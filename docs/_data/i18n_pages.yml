@@ -68,6 +68,12 @@ greyed-out:
   pt-BR: /guide/musicas-indisponiveis-spotify
   fr: /guide/titres-grises-spotify
   de: /guide/spotify-songs-ausgegraut
+web-plugins:
+  en: /guide/web-plugins
+  it: /guide/plugin-web
+write-a-plugin:
+  en: /guide/write-a-plugin
+  it: /guide/scrivere-un-plugin
 hopback:
   en: /guide/hopback
   it: /guide/hopback-quando-vuoi
@@ -102,6 +108,12 @@ help-add:
 iphone:
   en: /guide/iphone
   it: /guide/trackhop-su-iphone
+iphone-alpha:
+  en: /guide/iphone-alpha
+  it: /guide/alpha-su-iphone
+iphone-download:
+  en: /ios/
+  it: /it/ios
 android-server:
   en: /guide/android-phone-server
   it: /guide/vecchio-telefono-android-server

@@ -10,7 +10,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,13 +53,12 @@ internal fun FilePatternsDialog(initial: List<String>, onDismiss: () -> Unit, on
     val patterns = compiled.mapNotNull { it.getOrNull() }
     val ctx = LocalContext.current
     val close = rememberDiscardGuard(lines != initial.map { it.trim() }.filter { it.isNotEmpty() }, onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.files_patterns_title)) },
+        intro = stringResource(R.string.files_patterns_hint),
         text = {
             Column {
-                Text(stringResource(R.string.files_patterns_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = text, onValueChange = { text = it }, minLines = 3, modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.files_patterns_title)) },
@@ -99,7 +97,7 @@ internal fun FilePatternsDialog(initial: List<String>, onDismiss: () -> Unit, on
                 }
             }
         },
-        confirmButton = { TextButton(enabled = patterns.isNotEmpty() && errors.isEmpty(), onClick = { onSave(lines) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(enabled = patterns.isNotEmpty() && errors.isEmpty(), onClick = { onSave(lines) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

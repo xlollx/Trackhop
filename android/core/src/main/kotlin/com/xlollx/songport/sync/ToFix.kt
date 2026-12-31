@@ -7,7 +7,7 @@ import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
 
 /**
- * Saved matches › To fix (2.1, issue #69): every track the last run of every sync left not found
+ * Saved matches › To fix (2.1, issue #69): every track the last run of every sync that is on left not found
  * or matched loosely, in one list. A track that several syncs between the same two services list
  * is one row: what is chosen for it is a saved match ([SavedMatches]'s caches), so it holds for all
  * of them: fix once. "Later" sets a row aside until the next run of its sync. Pure Kotlin.
@@ -45,6 +45,32 @@ object ToFix {
         val targetService: String get() = target.substringBefore('#')
     }
 
+    /** Why a row waits, for the filter: each has one. [REFUSED]: the service has it and would not take it, or not in the account's country. */
+    enum class Why { SUGGESTED, NOTHING, UNCERTAIN, REFUSED }
+
+    fun why(i: Item): Why = when {
+        i.kind == Kind.UNCERTAIN -> Why.UNCERTAIN
+        i.rejected != null || i.unavailable -> Why.REFUSED
+        i.suggestion != null -> Why.SUGGESTED
+        else -> Why.NOTHING
+    }
+
+    /** From this many rows on, the list has a search and filters. */
+    const val SEARCH_FROM = 8
+
+    /**
+     * The rows of [items] with every word of [words] in the title, the artists or the album (as every search compares them, [SearchText]),
+     * waiting for [why], of the sync [sync] and missing on the service [service] (null or blank: any). A row that several
+     * syncs list stands under the one asked for.
+     */
+    fun matching(items: List<Item>, words: String = "", why: Why? = null, sync: String? = null, service: String? = null): List<Item> {
+        val wanted = SearchText.fold(words).split(' ').filter { it.isNotEmpty() }
+        return items.filter { i ->
+            (why == null || why(i) == why) && (service.isNullOrBlank() || i.targetService == service) && (sync.isNullOrBlank() || i.places.any { it.jobId == sync }) &&
+                (wanted.isEmpty() || SearchText.fold("${i.track.title} ${i.track.artistLine} ${i.track.album}").let { t -> wanted.all { it in t } })
+        }.map { i -> if (sync.isNullOrBlank() || i.places.first().jobId == sync) i else i.copy(places = i.places.sortedBy { it.jobId != sync }) }
+    }
+
     /** What applying a choice did: the syncs it reached, and those whose playlist could not be written now. */
     data class Outcome(val syncs: List<String>, val failed: List<String>)
 
@@ -56,10 +82,11 @@ object ToFix {
 
     /**
      * The last report of each sync that is not being written right now, in the syncs' order. After a
-     * run skipped as unchanged, the run before it: the skipped one looked at nothing.
+     * run skipped as unchanged, the run before it: the skipped one looked at nothing. Not a sync turned
+     * off: it asks for nothing until it is on again (its own review still opens from its card).
      */
-    private fun lastReports(d: StoreData): List<Pair<SyncJob, SyncReport>> =
-        d.syncs.mapNotNull { j -> FileStore.listedReport(d, j)?.takeIf { !it.partial }?.let { j to it } }
+    internal fun lastReports(d: StoreData): List<Pair<SyncJob, SyncReport>> =
+        d.syncs.filter { it.enabled }.mapNotNull { j -> FileStore.listedReport(d, j)?.takeIf { !it.partial }?.let { j to it } }
 
     /**
      * The list: one item per track and pair of services, the rows set aside with "Later" left out
@@ -150,9 +177,9 @@ object ToFix {
      * target is its song (null: it is not on that service, the review's "Ignore"), for every sync
      * between the two services, and the track leaves the last report of each sync that lists it
      * (those set aside with "Later" too). Done twice it changes nothing more. Returns the syncs it
-     * left, with the uncertain match each had: what [SyncEngine.fixEverywhere] then writes to.
+     * left ([tracks]: the several that together are the song, [chosenId] the first, [SongParts]), with the uncertain match each had: what [SyncEngine.fixEverywhere] then writes to.
      */
-    fun settle(store: FileStore, item: Item, chosenId: String?, now: Long = System.currentTimeMillis(), chosen: Track? = null): List<Place> {
+    fun settle(store: FileStore, item: Item, chosenId: String?, now: Long = System.currentTimeMillis(), chosen: Track? = null, tracks: List<Track> = emptyList()): List<Place> {
         var places = emptyList<Place>()
         store.update { d ->
             val id = item.track.id
@@ -164,12 +191,12 @@ object ToFix {
             val jobIds = jobs.mapTo(HashSet()) { it.id }
             val reportIds = places.mapTo(HashSet()) { it.reportId }
             val listed = places.mapTo(HashSet()) { it.jobId }
-            val kept = chosenId != null && places.isNotEmpty() && places.all { it.chosen?.id == chosenId }
+            val kept = chosenId != null && tracks.size < 2 && places.isNotEmpty() && places.all { it.chosen?.id == chosenId }
             val decision = when {
                 chosenId == null -> ReviewDecision(DecisionKind.IGNORE, null, now)
                 kept -> ReviewDecision(DecisionKind.KEEP, chosenId, now, Named.of(item.track), Named.of(chosen))
-                else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen))
-            }
+                else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen), SongParts.said(tracks))
+            }.let { SongParts.after(d.reviewDecisions[item.key], it) }
             // A match chosen counts as used today: never the first saved one to go past the bound.
             val (cache, used) = if (chosenId == null) (d.matchCache - keys) to (d.matchUsed - keys)
                 else FileStore.leastUsedOut(d.matchCache - keys + (item.key to chosenId), FileStore.markedUsed(d.matchUsed - keys, listOf(item.key), FileStore.day(now)))

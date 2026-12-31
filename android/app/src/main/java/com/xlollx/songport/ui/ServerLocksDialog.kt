@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,12 +50,12 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
     var result by remember { mutableStateOf<String?>(null) }
     val complete = address.isNotBlank() && token.isNotBlank()
     val close = rememberDiscardGuard(address != initial?.address.orEmpty() || away != initial?.away.orEmpty() || token != initial?.token.orEmpty(), onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.server_locks_title)) },
+        intro = stringResource(R.string.help_server_locks_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.help_server_locks_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(
                     value = address, onValueChange = { address = it; result = null }, singleLine = true,
                     label = { Text(stringResource(R.string.server_locks_address)) }, placeholder = { Text("http://192.168.1.10:8080") },
@@ -97,7 +96,7 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
             }
         },
         confirmButton = {
-            TextButton(enabled = complete, onClick = {
+            MainButton(enabled = complete, onClick = {
                 val c = ServerLocks.Config(address, token.trim(), away.trim().ifEmpty { null })
                 ServerLocks.save(ctx.env, c)
                 ctx.env.log("server", "coordinating with ${ServerLocks.normalize(address)}" + if (away.isNotBlank()) " (two addresses)" else "")
@@ -105,14 +104,12 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
             }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            Row {
-                if (initial != null) TextButton(onClick = {
-                    ServerLocks.clear(ctx.env)
-                    ctx.env.log("server", "no longer coordinating with a server")
-                    onSaved(null)
-                }) { Text(stringResource(R.string.remove)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
-            }
+            if (initial != null) QuietButton(onClick = {
+                ServerLocks.clear(ctx.env)
+                ctx.env.log("server", "no longer coordinating with a server")
+                onSaved(null)
+            }) { Text(stringResource(R.string.remove)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
         },
     )
 }

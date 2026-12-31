@@ -46,7 +46,7 @@ jobs:
       key: ${{ steps.key.outputs.present }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # On a pull request also the base's commit (the merge's first parent), for the next step.
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
@@ -77,7 +77,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30   # a healthy run takes ~8 min
+    timeout-minutes: 45   # a healthy run takes ~8 min; gradle-again.sh may wait for nine more
     defaults:
       run:
         working-directory: android
@@ -97,10 +97,10 @@ jobs:
       # steps that build the debug APK (below), never to the unit tests or to the setup steps.
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
@@ -118,7 +118,7 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: '8.14.3'
 
@@ -140,7 +140,8 @@ jobs:
         # The daemon stays up between the steps of this job: the next build starts warm.
         # InvisibleUpdateTest on the Play build too: the one that talks to a separate Bridge app. And what that build is made of and carries
         # (src/testPlay: StoreConnectorsTest, StoreListeningTest, StoreTextsTest).
-        run: gradle -I ../.github/gradle/tests.init.gradle :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest :app:testPlayDebugUnitTest --tests '*InvisibleUpdateTest' --tests '*Store*Test' --parallel --stacktrace
+        # 6 GB for the Kotlin compiler, here only: the engine's tests no longer fit in the 4 GB of gradle.properties (30/12).
+        run: ../.github/scripts/gradle-again.sh gradle -Pkotlin.daemon.jvmargs=-Xmx6g -I ../.github/gradle/tests.init.gradle :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest :app:testPlayDebugUnitTest --tests '*InvisibleUpdateTest' --tests '*Store*Test' --parallel --stacktrace
 
       - name: Chiave di debug fissa (se configurata)
         # Con il secret DEBUG_KEYSTORE_BASE64 la firma dell'APK debug resta uguale tra le build,
@@ -155,12 +156,12 @@ jobs:
         env:
           APPLE_DEVELOPER_TOKEN: ${{ secrets.APPLE_DEVELOPER_TOKEN }}
           LASTFM_SHARED_SECRET: ${{ secrets.LASTFM_SHARED_SECRET }}
-        run: gradle assembleFullDebug --stacktrace
+        run: ../.github/scripts/gradle-again.sh gradle assembleFullDebug --stacktrace
 
       - name: Carica l'APK come artifact
         # Se la quota artifact dell'account e' piena l'upload fallisce, ma la build e' comunque valida.
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Trackhop-debug-apk
           path: android/app/build/outputs/apk/full/debug/app-full-debug.apk
@@ -190,12 +191,12 @@ jobs:
       PRIVACY_POLICY_URL: ${{ vars.PRIVACY_POLICY_URL }}
       KOFI_URL: ${{ vars.KOFI_URL }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # What is published is made with this Java: .github/scripts/pinned-jdk.sh.
       - id: jdk
         run: .github/scripts/pinned-jdk.sh 17
         working-directory: .
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: jdkfile
           jdk-file: ${{ steps.jdk.outputs.file }}
@@ -208,9 +209,14 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
-      - uses: gradle/actions/setup-gradle@v6
+      # From what release-direct keeps (its libraries and lint are the same ones): this job runs only for a release, too
+      # rarely for a cache of its own to be still there.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: release-direct
         with:
           gradle-version: '8.14.3'
+          cache-read-only: true
       - name: Decodifica keystore di upload
         run: echo "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
       - name: Build AAB (Play) e APK (AppGallery) firmati
@@ -219,8 +225,10 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: gradle bundlePlayRelease assembleAppgalleryRelease --stacktrace
-      - uses: actions/upload-artifact@v7
+        # One after the other: side by side the two compiles ran out of memory (run 52930109892).
+        run: |
+          for t in bundlePlayRelease assembleAppgalleryRelease; do ../.github/scripts/gradle-again.sh gradle -Pkotlin.daemon.jvmargs=-Xmx6g $t --stacktrace || exit 1; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-store
           path: |
@@ -242,12 +250,12 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # What is published is made with this Java: .github/scripts/pinned-jdk.sh.
       - id: jdk
         run: .github/scripts/pinned-jdk.sh 17
         working-directory: .
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: jdkfile
           jdk-file: ${{ steps.jdk.outputs.file }}
@@ -260,7 +268,7 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: '8.14.3'
       - name: Decodifica keystore di upload
@@ -271,8 +279,10 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: gradle assembleFullRelease assembleFdroidRelease --stacktrace
-      - uses: actions/upload-artifact@v7
+        # One after the other: side by side the two compiles ran out of memory (run 52930109892).
+        run: |
+          for t in assembleFullRelease assembleFdroidRelease; do ../.github/scripts/gradle-again.sh gradle -Pkotlin.daemon.jvmargs=-Xmx6g $t --stacktrace || exit 1; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-direct
           path: |
@@ -282,7 +292,7 @@ jobs:
           retention-days: 14
       - name: The signed APK alone, for a test build
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Trackhop-release-apk
           path: android/app/build/outputs/apk/full/release/app-full-release.apk
@@ -297,18 +307,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # What is published is made with this Java: .github/scripts/pinned-jdk.sh.
       - id: jdk
         run: .github/scripts/pinned-jdk.sh 21
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: jdkfile
           jdk-file: ${{ steps.jdk.outputs.file }}
           java-version: '21.0.13'
           force-download: true
       # For the downloaded libraries only: Maven Central sometimes answers "too many requests".
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build as F-Droid does
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
@@ -316,9 +326,9 @@ jobs:
           sudo mkdir -p "$src" && sudo chown -R "$USER" /home/vagrant
           git archive HEAD | tar -x -C "$src"
           cd "$src" && rm -rf packaging server docs && cd android
-          taskset -c 0,1 ./gradlew assembleFdroidRelease --no-build-cache --stacktrace
+          ../.github/scripts/gradle-again.sh taskset -c 0,1 ./gradlew assembleFdroidRelease --no-build-cache --stacktrace
           cp app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk "$RUNNER_TEMP/rebuilt.apk"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fdroid-rebuild
           path: ${{ runner.temp }}/rebuilt.apk
@@ -330,12 +340,12 @@ jobs:
     needs: [release-direct, fdroid-rebuild]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-direct
           path: direct
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: fdroid-rebuild
           path: rebuilt
@@ -352,11 +362,11 @@ jobs:
     outputs:
       tag: ${{ needs.check.outputs.tag }}
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-store
           path: store
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-direct
           path: direct

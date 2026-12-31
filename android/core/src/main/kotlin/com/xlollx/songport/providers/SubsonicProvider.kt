@@ -39,7 +39,7 @@ import java.security.SecureRandom
  * In alternativa, sui server OpenSubsonic che la offrono, una chiave API (estensione
  * apiKeyAuthentication: parametro `apiKey`, senza `u`, `t`, `s`).
  */
-open class SubsonicProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter {
+open class SubsonicProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter, NowPlaying {
     override val serviceId = SERVICE
     override val displayName = "Subsonic / Navidrome"
     override val routeNoteName: String? get() = "route_note_server"
@@ -48,6 +48,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     // Out of beta (01/11/2026): used against real servers and accounts, and passing LiveServersIT.
     override val beta = false
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsAlbums = true
@@ -200,6 +201,22 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     /** Its session renewed the way "Reconnect" and the keep-alive ask: one signed-in call, a refusal being a session gone. */
     override suspend fun keepAlive(ctx: Env): KeepAlive = KeepAlive.probe(ctx, this) { call(ctx, "ping", emptyList()) }
 
+    /**
+     * The server lists everybody's songs: only the user's own, or, with a key whose account it did not name, all of them
+     * with their names. An entry stays for a while after the last word of its player (`minutesAgo`): no longer
+     * than the song lasts.
+     */
+    override suspend fun nowPlaying(ctx: Env): List<Playing> {
+        val me = creds(ctx).userName
+        return call(ctx, "getNowPlaying", emptyList())["nowPlaying"]["entry"].arr.mapNotNull { e ->
+            val user = e["username"].str.orEmpty()
+            val t = toTrack(e) ?: return@mapNotNull null
+            if (me.isNotBlank() && !user.equals(me, ignoreCase = true) || e["state"].str == "stopped") return@mapNotNull null
+            if ((e["minutesAgo"].long ?: 0) * 60_000 > maxOf(t.durationMs, 10 * 60_000L)) return@mapNotNull null
+            Playing(t, if (me.isBlank()) user else "")
+        }
+    }
+
     internal fun toTrack(s: JsonElement?, index: Int? = null): Track? {
         val id = s["id"].str ?: return null
         return Track(
@@ -210,6 +227,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             durationMs = (s["duration"].long ?: 0) * 1000,
             itemId = index?.toString(),
             year = s["year"].int ?: 0,
+            // OpenSubsonic servers list all of a file's genres; older ones the first.
+            genre = s["genres"].arr.mapNotNull { it["name"].str?.trim()?.ifEmpty { null } }.joinToString("; ").ifEmpty { s["genre"].str?.trim().orEmpty() },
             // OpenSubsonic servers (Navidrome) list the file's ISRCs; older ones a single string or nothing.
             isrc = s["isrc"].arr.firstNotNullOfOrNull { it.str } ?: s["isrc"].str,
             // The recording id the file is tagged with (OpenSubsonic, and Subsonic since 1.14).
@@ -221,6 +240,10 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             // The file's path: the real one, or on Navidrome without "Report real path" one made of the
             // tags ("[Unknown Artist]/[Unknown Album]/file name.mp3" for an untagged file).
             path = s["path"].str?.takeIf { it.isNotBlank() },
+            trackNo = s["track"].int ?: 0,
+            discNo = s["discNumber"].int ?: 0,
+            // OpenSubsonic servers only (Navidrome; Gonic leaves it empty in a playlist's listing).
+            albumArtist = s["displayAlbumArtist"].str.orEmpty(),
         )
     }
 
@@ -244,7 +267,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
         if (playlistId == MusicProvider.LIKED_ID) {
-            call(ctx, "getStarred2", emptyList())["starred2"]["song"].arr.mapNotNull { toTrack(it) }
+            // The day of the star, not `created`, the day the file came to the server; none where the server does not say.
+            call(ctx, "getStarred2", emptyList())["starred2"]["song"].arr.mapNotNull { s -> toTrack(s)?.copy(addedAt = com.xlollx.songport.sync.Durations.parseInstant(s["starred"].str)) }
         } else if (playlistId == MusicProvider.ALBUMS_ID) {
             call(ctx, "getStarred2", emptyList())["starred2"]["album"].arr.mapNotNull { toAlbum(it) }
         } else if (playlistId == MusicProvider.ARTISTS_ID) {
@@ -277,8 +301,10 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         fun read(all: Boolean) = Listening.Counted(out.values.sortedByDescending { it.plays }.take(n), all && out.size <= n)
         val albums = HashSet<String>()
         var opened = 0
-        while (albums.size < TOP_ALBUMS) {
-            val page = call(ctx, "getAlbumList2", listOf("type" to "frequent", "size" to "${TOP_ALBUMS - albums.size}", "offset" to "${albums.size}"))["albumList2"]["album"].arr
+        // A dated copy (PlayHistory) asks for more songs than a Hopback, once a month: from more albums, then.
+        val most = if (n > Listening.MAX_PLAYED) 2 * TOP_ALBUMS else TOP_ALBUMS
+        while (albums.size < most) {
+            val page = call(ctx, "getAlbumList2", listOf("type" to "frequent", "size" to "${minOf(TOP_ALBUMS, most - albums.size)}", "offset" to "${albums.size}"))["albumList2"]["album"].arr
             // A server that takes no offset lists the same albums again: nothing says that they are all.
             val more = page.filter { a -> a["id"].str?.let(albums::add) == true }
             if (more.isEmpty()) return read(all = page.isEmpty())
@@ -444,15 +470,17 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     }
 
     /** `setRating` takes a song's id and an album's alike (rating 0 = none, 1..5). */
-    override suspend fun setSongRating(ctx: Env, songId: String, stars: Int) {
+    override suspend fun setSongRating(ctx: Env, songId: String, stars: Int): Boolean {
         call(ctx, "setRating", listOf("id" to songId, "rating" to "${stars.coerceIn(0, 5)}"))
+        return true
     }
 
     override suspend fun albumRating(ctx: Env, albumId: String): Int =
         (call(ctx, "getAlbum", listOf("id" to albumId))["album"]["userRating"].int ?: 0).coerceIn(0, 5)
 
-    override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int) {
+    override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int): Boolean {
         call(ctx, "setRating", listOf("id" to albumId, "rating" to "${stars.coerceIn(0, 5)}"))
+        return true
     }
 
     override suspend fun song(ctx: Env, songId: String): Track? =
@@ -463,6 +491,18 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     /** `getScanStatus`: Navidrome adds `lastScan`, the end of its last scan; other servers leave it out (null). */
     override suspend fun lastScan(ctx: Env): Long? =
         scanTime(call(ctx, "getScanStatus", emptyList())["scanStatus"]["lastScan"].str)
+
+    override val canStartScan: Boolean get() = true
+
+    /** `startScan` (Subsonic 1.15): error 50, "not authorized", is an account that is no administrator. */
+    override suspend fun startScan(ctx: Env): Boolean = try {
+        call(ctx, "startScan", emptyList())
+        true
+    } catch (e: ProviderException) {
+        if (e.code == ERROR_NOT_AUTHORIZED) false else throw e
+    }
+
+    override suspend fun scanRunning(ctx: Env): Boolean? = call(ctx, "getScanStatus", emptyList())["scanStatus"]["scanning"].bool
 
     /** "2025-11-26T20:15:03.123456789Z" or with an offset, as epoch ms; null when missing or unreadable. */
     internal fun scanTime(s: String?): Long? {
@@ -865,6 +905,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         private const val ERROR_WRONG_CREDENTIALS = 40
         /** Subsonic error 70: the requested data was not found (a song id the server no longer has). */
         internal const val ERROR_NOT_FOUND = 70
+        private const val ERROR_NOT_AUTHORIZED = 50
         /** The songs `createPlaylist` takes at once when a playlist is written anew; the rest are added after. */
         private const val REPLACE_FIRST = 100
         internal const val NAVIDROME = "navidrome"

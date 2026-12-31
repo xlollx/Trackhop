@@ -8,7 +8,9 @@
   (--owner, set by the workflow).
 - What a plugin's users agreed to (its address, its key's header, that it is official, the links it is
   sent) is printed old and new when it changes, and only the owner may change it: the apps ask each user again.
-- off.json (plugins built into Trackhop that are switched off) is the owner's.
+- A pull request of anybody else that adds or changes a plugin changes nothing but plugins/ and README.md: what
+  checks it would come from it too.
+- off.json (plugins built into Trackhop that are switched off) and notices.json (what Trackhop says to everybody) are the owner's.
 - A plugin that gains "play": true is printed for the maintainer, who decides on each.
 
 Exit code 0: fine; 1: a problem (printed).
@@ -53,22 +55,35 @@ def git(*args):
 
 
 def changes(base):
-    """[(status, path)] for plugins/*.json and off.json, renames split into a removal and an addition."""
+    """[(status, path)] for plugins/*.json, off.json and notices.json, renames split into a removal and an addition."""
     out = []
-    for line in git('diff', '--name-status', '--no-renames', base, '--', 'plugins', 'off.json').splitlines():
+    for line in git('diff', '--name-status', '--no-renames', base, '--', 'plugins', 'off.json', 'notices.json').splitlines():
         status, path = line.split('\t', 1)
         if path.endswith('.json'):
             out.append((status[0], path))
     return out
 
 
-def check(base, owner, read_old=None, read_new=None, listed=None):
+def besides(base):
+    """What the last commit changes since [base] that a plugin's pull request has no reason to change."""
+    return [p for p in git('diff', '--name-only', '--no-renames', '-z', base, 'HEAD').split('\0')
+            if p and p != 'README.md' and not p.startswith('plugins/')]
+
+
+def check(base, owner, read_old=None, read_new=None, listed=None, others=None):
     read_old = read_old or (lambda p: git('show', '%s:%s' % (base, p)))
     read_new = read_new or (lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read())
     problems, notes = [], []
-    for status, path in (listed if listed is not None else changes(base)):
+    if listed is None:
+        listed, others = changes(base), besides(base)
+    if others and not owner and any(path.startswith('plugins/') for _, path in listed):
+        problems.append('a pull request with a plugin changes only plugins/ and README.md. Another one for: %s' % ', '.join(others[:20]))
+    for status, path in listed:
         if path == 'off.json':
             (notes if owner else problems).append('off.json: switches off plugins built into Trackhop, for the repository owner only')
+            continue
+        if path == 'notices.json':
+            (notes if owner else problems).append('notices.json: shown inside Trackhop to everybody, for the repository owner only')
             continue
         if status == 'D':
             notes.append('%s: removed' % path)

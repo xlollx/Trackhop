@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.RatingWriter
 import com.xlollx.songport.providers.label
 import com.xlollx.songport.sync.LibraryStars
 import com.xlollx.songport.sync.Scheduler
@@ -52,18 +52,19 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
     // Kept across a rotation, like every dialog: the server picked and the switch.
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     var computed by rememberSaveable { mutableStateOf(false) }
+    var replace by rememberSaveable(picked) { mutableStateOf<Boolean?>(null) }
     val list = targets
     val chosen = list?.firstOrNull { it.id == picked } ?: list?.singleOrNull()
     // Asked again for the same server: its sync keeps the album-derived choice it had.
     LaunchedEffect(chosen?.id) { chosen?.let { p -> Store.get(ctx).job(LibraryStars.jobId(p.id))?.let { computed = it.copyComputedRatings } } }
 
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.StarOutline, null) },
         title = { Text(stringResource(R.string.library_stars_title)) },
+        intro = stringResource(R.string.library_stars_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.library_stars_body))
                 when {
                     list == null -> Unit
                     list.isEmpty() -> Text(stringResource(R.string.library_stars_none), color = MaterialTheme.colorScheme.error)
@@ -81,13 +82,14 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
                             }
                         }
                         SwitchRow(stringResource(R.string.editor_copy_computed_ratings), stringResource(R.string.editor_copy_computed_ratings_desc), computed) { computed = it }
+                        chosen?.let { p -> StarsKept(Store.get(ctx).data, p, setOf(LibraryStars.jobId(p.id)), replace ?: RatingWriter.replaces(Store.get(ctx).data, p)) { replace = it } }
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(enabled = chosen != null, onClick = {
-                val target = chosen ?: return@TextButton
+            MainButton(enabled = chosen != null, onClick = {
+                val target = chosen ?: return@MainButton
                 val store = Store.get(ctx)
                 val job = LibraryStars.job(
                     store.job(LibraryStars.jobId(target.id)), target, computed,
@@ -95,11 +97,12 @@ fun LibraryStarsDialog(onDismiss: () -> Unit, onStarted: () -> Unit) {
                     sourceName = ctx.getString(R.string.library_stars_source),
                     targetName = ctx.getString(R.string.library_stars_target),
                 )
+                replace?.let { yes -> store.update { d -> RatingWriter.replaces(d, target, yes) } }
                 store.upsertJob(job)
                 Scheduler.runNow(ctx, job.id)
                 onStarted()
             }) { Text(stringResource(R.string.library_stars_go)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

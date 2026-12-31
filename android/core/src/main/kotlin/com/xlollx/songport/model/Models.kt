@@ -67,6 +67,14 @@ data class Track(
      */
     @kotlinx.serialization.Transient val albumId: String? = null,
     /**
+     * In a playlist file exported from a service: that service and the song's exact id there, "spotify:4uLU6hMC…"
+     * (the columns `service` and `track_id`), so the file brought back to it gives the very same songs. Kept in
+     * Trackhop's own CSV; never in JSON.
+     */
+    @kotlinx.serialization.Transient val idOn: String? = null,
+    /** Who added it to the playlist, as the service names them (Spotify's user id); for an export only. */
+    @kotlinx.serialization.Transient val addedBy: String = "",
+    /**
      * Where the song's file is, where the service says (#103): a library file's `Location` (iTunes,
      * rekordbox), an M3U/PLS/WPL entry, a personal server's own path (Subsonic `path`, Jellyfin/Emby
      * `Path`, Plex `Media.Part.file`). The same file on both sides is the same song, whatever its tags
@@ -112,6 +120,15 @@ data class Track(
      * "like:<artist>"); the screens turn it into a short line under the song. Only lives during a run: never saved.
      */
     @kotlinx.serialization.Transient val reason: String = "",
+    /**
+     * The track's number on its album and the disc it is on, where the service's answer has them; 0 = not said. A server
+     * leaves the disc out for a file without that tag. Only for matching ([com.xlollx.songport.sync.MatchRules]), and only
+     * lives during a run: never saved.
+     */
+    @kotlinx.serialization.Transient val trackNo: Int = 0,
+    @kotlinx.serialization.Transient val discNo: Int = 0,
+    /** Whose album it is, where the service says ("" = not said): on a compilation another name than [artists]. As [trackNo]. */
+    @kotlinx.serialization.Transient val albumArtist: String = "",
 ) {
     /** The artists as one line: the file's own [artistCredit] while it names [artists], otherwise their names joined with ", ". */
     val artistLine: String get() = artistCredit?.takeIf { lettersOf(it) == artists.joinToString("") { a -> lettersOf(a) } } ?: artists.joinToString(", ")
@@ -129,6 +146,10 @@ data class Track(
     }
 }
 
+/** A folder of playlists on a service (a folder of a DJ library file, too): its own id there, and its name. */
+@Serializable
+data class PlaylistFolder(val id: String, val name: String)
+
 @Serializable
 data class Playlist(
     val id: String,
@@ -140,6 +161,14 @@ data class Playlist(
     val imageUrl: String? = null,
     /** Public (on the profile, findable) or private; null when the service does not say in its listing. */
     val isPublic: Boolean? = null,
+    /** Not public, but whoever has its address opens it ("unlisted"), where the service says so. */
+    val byLink: Boolean = false,
+    /**
+     * The folders it sits in, the outermost first; empty at the top of the library, and wherever nobody asked:
+     * a listing never fills it, [com.xlollx.songport.sync.PlaylistFolders.inFolders] does for the pages that show folders.
+     */
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val folders: List<PlaylistFolder> = emptyList(),
 )
 
 @Serializable
@@ -155,6 +184,12 @@ data class PlaylistRef(
     val playlistName: String = "",
     /** The pasted link this source came from: the editor then shows "From link" rather than the service. */
     val link: String? = null,
+    /**
+     * Of a target still to be made: the names of the folders to make it in, the outermost first, where the
+     * service can ([com.xlollx.songport.providers.MusicProvider.makesFolders]). Only read when it is made.
+     */
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val folders: List<String> = emptyList(),
 )
 
 /** A sync's own choice for a filter that Settings also holds (the blocklist, "Skip known AI artists"): follow Settings, or always, or never. */
@@ -276,6 +311,16 @@ data class SyncJob(
     val sourceCover: String? = null,
     /** The source's cover goes to the target, at creation and when the source changes it, where the target takes one. On by default. */
     val copyCover: Boolean = true,
+    /**
+     * The user's own files in a Spotify playlist (local files) are looked for on the other service too
+     * (sync/OwnFiles). Off unless asked for: a sync made before it goes on as it did. In a two-way pair
+     * the first half's word counts for both ([com.xlollx.songport.sync.OwnFiles.on]).
+     */
+    val ownFiles: Boolean = false,
+    /** The target's description goes on following the source's ([com.xlollx.songport.sync.DescriptionFollow]). Off unless asked for; in a two-way pair the first half's word counts. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val followDescription: Boolean = false,
     /**
      * When the source last took a new name: renamed again within days, it is one that names itself
      * (a Spotify daylist, several titles a day), and the sync keeps its own name from then on.
@@ -402,17 +447,51 @@ data class MatchPolicy(
      * mark either way is taken. Off by default; nothing changes with [explicit] at 0.
      */
     val explicitOnly: Boolean = false,
+    /**
+     * Among candidates that are the same recording, which edition of the album is taken
+     * ([com.xlollx.songport.sync.SameSong]): one of [EDITIONS], null = as in Settings
+     * ([com.xlollx.songport.data.Settings.edition]). It never makes a candidate pass or fail, and a song matched before stays as it is.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val edition: String? = null,
+    /** On YouTube, the song or its video: one of [MEDIA], null = as in Settings. As [edition]: only among candidates that are the same song. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val media: String? = null,
 ) {
     /** "Only clean" or "Only explicit" is on. */
     val versionOnly: Boolean get() = explicitOnly && explicit != 0
 
     val acceptThreshold: Double get() = 0.70 + 0.08 * strictness
     val reviewThreshold: Double get() = 0.86 + 0.05 * strictness
+
+    companion object {
+        /** "Whatever is found", for [edition] and [media]. */
+        const val ANY = "any"
+        const val ORIGINAL = "original"
+        const val DELUXE = "deluxe"
+        const val SONG = "song"
+        const val VIDEO = "video"
+        val EDITIONS = listOf(ANY, ORIGINAL, DELUXE)
+        val MEDIA = listOf(ANY, SONG, VIDEO)
+    }
 }
 
 /** Un abbinamento trovato con punteggio basso: giusto probabilmente, ma da far confermare. */
 @Serializable
-data class MatchReview(val source: Track, val chosen: Track, val score: Double)
+data class MatchReview(
+    val source: Track, val chosen: Track, val score: Double,
+    /** The song is several tracks there ([com.xlollx.songport.sync.SongParts]): all of them, in order, with a blank id for one its server no longer has. Empty for one track. */
+    val parts: List<Track> = emptyList(),
+)
+
+/**
+ * A song a run left out because the person had ignored it ([SyncReport.ignored]): its name, and the [service] whose
+ * playlist it was ignored from when that was not this sync's own source (a multi sync's other playlist).
+ */
+@Serializable
+data class KeptOutSong(val track: Track, val service: String? = null)
 
 @Serializable
 data class SyncReport(
@@ -426,6 +505,16 @@ data class SyncReport(
     val targetCount: Int = 0,
     /** The target playlist this run read and wrote, for the next run's size check (null in older reports). */
     val targetId: String? = null,
+    /**
+     * Where this run read and wrote, as the sync was then (it may be turned to other playlists since): the two
+     * services' ids and the playlists' names. Empty in the reports of before 2.6.0.
+     */
+    val sourceService: String = "",
+    val sourceName: String = "",
+    val targetService: String = "",
+    val targetName: String = "",
+    /** For a target every account has under one id (the liked songs): whose it was, as [com.xlollx.songport.sync.RunMoment.accountMark] has it, never the name. */
+    val targetAccount: String = "",
     /**
      * Stopped before writing: the target listed far fewer tracks than the last run left there (that
      * size). The preview, or "Sync anyway" on the web page, runs it once regardless.
@@ -459,6 +548,8 @@ data class SyncReport(
     val unmatchedTracks: List<Track> = emptyList(),
     /** Brani saltati perche' l'utente li ha messi fra gli ignorati. */
     val ignored: Int = 0,
+    /** Those songs by name (the first 500; id, title and artists alone). Empty in the reports of before 2.6.0. */
+    val keptOut: List<KeptOutSong> = emptyList(),
     /** Abbinamenti incerti da confermare o cambiare. */
     val reviewTracks: List<MatchReview> = emptyList(),
     /**
@@ -501,6 +592,8 @@ data class SyncReport(
      * counted among the not found ([unmatched]); the next run adds them.
      */
     val notAdded: List<String> = emptyList(),
+    /** Songs that the target held and did not list this time: not added a second time while that may still be so (sync/TargetSongs). [notes] says why. */
+    val addsWaiting: Int = 0,
     /** Star ratings this run set on the target's songs and albums ([SyncJob.copyRatings]). */
     val ratingsSet: Int = 0,
     /** Source tracks this run did not add because they are on the blocklist (sync/Blocklist). */
@@ -527,6 +620,19 @@ data class SyncReport(
     val unfinished: Boolean get() = searchInterrupted || notAdded.isNotEmpty() || dailyStop != null
     val ok: Boolean get() = error == null
     /**
+     * The songs in the target after this run. One that read the target ([targetId]) says 0 when nothing is there; one that
+     * did not count it (an older version's report, a run still at work, stars alone): the source's songs that it did not miss.
+     */
+    val inTarget: Int get() = when {
+        targetCount > 0 || added > 0 || removed > 0 -> (targetCount + added - removed).coerceAtLeast(0)
+        targetId != null -> 0
+        else -> (sourceCount - missing).coerceAtLeast(0)
+    }
+    /** Not found, or found and refused: the list of songs, else the names (older or plain reports). */
+    private val missing: Int get() = maxOf(unmatchedTracks.size, unmatched.size)
+    /** What of the source the target holds; null when the source's size is not known. */
+    val coverage: Coverage? get() = if (sourceCount > 0) Coverage(inTarget, sourceCount, missing) else null
+    /**
      * Among [unmatchedTracks], the songs the target's service found and refused when this run added
      * them ([rejected], with its answer): to fix like the not found, and never said to be "not found".
      */
@@ -542,6 +648,9 @@ data class SyncReport(
         added == 0 && removed == 0 && unmatchedTracks.isEmpty() && reviewTracks.isEmpty() && unmatched.isEmpty()
     /** Stopped because there was no internet: what it did stays, and it runs again once the connection is back. */
     val offline: Boolean get() = netError == "OFFLINE"
+
+    /** With the playlists [job] has now: for a report made while it runs. */
+    fun of(job: SyncJob): SyncReport = copy(sourceService = job.source.provider, sourceName = job.source.playlistName, targetService = job.target.provider, targetName = job.target.playlistName)
 }
 
 /**
@@ -576,12 +685,19 @@ data class SyncPlan(
     val targetCount: Int = 0,
     /** The ids it listed: none of them may be missing when this run writes the target's whole list. */
     val targetListed: Set<String> = emptySet(),
+    /** What it listed, and how many songs more it counted: what a listing read after a failed addition is held against ([com.xlollx.songport.sync.WholeList.toAddTo]). Empty where that is not asked. */
+    val targetTracks: List<Track> = emptyList(),
+    val targetHides: Int = 0,
+    /** The service did not say how many songs the target has: whether the listing is all of it, nobody can tell. */
+    val targetUncounted: Boolean = false,
     /** A preview plan whose removals a normal run would hold back: they need the user's confirmation. */
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */
     val heldBackRemovals: Int = 0,
     /** [SyncReport.heldWhy]. */
     val heldWhy: List<String> = emptyList(),
+    /** The target's songs that wait to be added again ([SyncReport.addsWaiting]), by their id there. */
+    val addsWaiting: Set<String> = emptySet(),
     /** The search stopped before the end. */
     val searchInterrupted: Boolean = false,
     /**
@@ -618,9 +734,16 @@ data class SyncPlan(
     val blocked: Int = 0,
     /** Source tracks the target has only in the other version ([SyncReport.noVersion]). */
     val noVersion: List<Track> = emptyList(),
+    /** [SyncReport.keptOut]. */
+    val keptOut: List<KeptOutSong> = emptyList(),
     /** The search stopped on a quota of the day ([SyncReport.dailyStop]). */
     val dailyStop: DailyStop? = null,
+    /** The songs of which this run adds several tracks that are one song together ([com.xlollx.songport.sync.SongParts]): all of them go in, or none stays. */
+    val whole: List<WholeSong> = emptyList(),
 )
+
+/** A song of the [source] and the target's [tracks] that together are it, the ones this run adds. */
+data class WholeSong(val source: Track, val tracks: List<String>)
 
 /**
  * What one run of a half of a two-way pair with removals hands to its end, where the pair's common
@@ -651,6 +774,10 @@ data class TwoWayPlan(
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
     /** For the state ([com.xlollx.songport.data.PairState.lost]). */
     val lost: Map<String, Map<String, Boolean>> = emptyMap(),
+    /** The links that [present] and [adding] have no room for: the further tracks of a song that is several there ([com.xlollx.songport.sync.SongParts]). */
+    val parts: List<Pair<String, String>> = emptyList(),
+    /** For the state ([com.xlollx.songport.data.PairState.partsTold]). */
+    val partsTold: Set<String> = emptySet(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */
@@ -668,7 +795,8 @@ data class TargetSearch(
 ) {
     /** Where a result came from: the song catalogue, the source track's album, or a wider catalogue (YouTube videos). */
     enum class Kind { SONG, ALBUM, VIDEO }
-    data class Hit(val track: Track, val score: Double, val kind: Kind)
+    /** [why]: what the matcher read in it against the song looked for; null for a search without one. */
+    data class Hit(val track: Track, val score: Double, val kind: Kind, val why: com.xlollx.songport.sync.MatchExplain.Explained? = null)
     fun of(kind: Kind): List<Hit> = hits.filter { it.kind == kind }
 }
 
@@ -682,7 +810,12 @@ data class Progress(
      * NETWORK_RETRY: the connection to [label] (the service) failed; done/total as for WAITING, then
      * try [attempt] of [attempts].
      */
-    enum class Step { FETCH_SOURCE, CREATE_TARGET, FETCH_TARGET, MATCHING, WAITING, NETWORK_RETRY, ADDING, REMOVING, BACKUP, DEDUPE }
+    enum class Step { FETCH_SOURCE, CREATE_TARGET, FETCH_TARGET, MATCHING, WAITING, NETWORK_RETRY, ADDING, REMOVING, BACKUP, DEDUPE,
+        /** Each song moved to its place. */
+        ORDERING,
+        /** Another job of Trackhop writes to the same playlist: this one waits for it. */
+        HELD,
+    }
     /** A wait that passes by itself (the service's limit, or the connection): a pause lets it run on. */
     val isWait: Boolean get() = step == Step.WAITING || step == Step.NETWORK_RETRY
     /** Percentuale del passo corrente, quando il totale e' noto. */
@@ -738,3 +871,14 @@ class PlaylistCut(val there: Int, val of: Int, message: String) : Exception(mess
  */
 class RemovalsLimited(val left: Set<String>, val why: String, val kept: Set<String> = emptySet()) :
     Exception("${left.size} track(s) not removed: $why")
+
+/** How much of a source of [source] songs, [notFound] of them not found, a playlist of [inTarget] songs holds: what a sync's card says of it. */
+data class Coverage(val inTarget: Int, val source: Int, val notFound: Int) {
+    /** The source's songs that are there: never one that was not found, never more than the playlist has. */
+    val held: Int get() = minOf(inTarget, source - notFound).coerceAtLeast(0)
+    val fraction: Float get() = if (source > 0) held.toFloat() / source else 0f
+    /** 100 only when nothing is missing. */
+    val percent: Int get() = Math.round(fraction * 100).coerceAtMost(if (held < source) 99 else 100)
+    /** The playlist has songs of its own, or keeps what the source has let go: a share of the source says nothing of its size. */
+    val holdsMore: Boolean get() = inTarget > source
+}

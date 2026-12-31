@@ -31,7 +31,7 @@ object NetRelay {
     // Redirects are followed here, not by OkHttp: one that leaves the services is never asked,
     // and Trackhop's headers never travel to it.
     private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS)
-        .followRedirects(false).followSslRedirects(false).withHook().build()
+        .withHook(follow = false).build()
 
     private class Held(val text: String, val at: Long)
     private val pending = ConcurrentHashMap<String, Held>()

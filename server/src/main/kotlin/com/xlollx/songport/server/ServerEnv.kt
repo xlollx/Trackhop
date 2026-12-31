@@ -23,12 +23,25 @@ import javax.imageio.ImageWriteParam
  */
 class ServerEnv(
     override val dataDir: File,
-    private val strings: Strings,
+    /** The texts in the language the server was started with. */
+    internal val start: Strings,
     /** Where the web interface is reached from the browser, without a trailing slash. */
     val baseUrl: String,
     /** What this person may do on a shared server ([Permissions]); null: everything. */
     val permissions: Set<String>? = null,
+    /** Whether whoever started it said the language ([start]'s): then the pages follow it, not the browser. */
+    toldLanguage: Boolean = start.locale.language != "en",
 ) : Env {
+    /** [start], when it was asked for ([Language.page]). */
+    internal val told: Strings? = start.takeIf { toldLanguage }
+
+    /** The page's language, on the thread of a page or of what it began; else the server's own. */
+    private val strings: Strings get() = Texts.speaking.get() ?: start
+
+    /** One of several people on this server, and not its admin: nothing they are sent makes the server call itself ([internalAddress]). */
+    @Volatile internal var outsideOnly = false
+    override fun mayCall(address: String): Boolean = !outsideOnly || internalAddress(address) == null
+
     /** True when this person may use [permission] ([Permissions]). */
     fun may(permission: String) = permissions == null || permission in permissions
 
@@ -37,11 +50,14 @@ class ServerEnv(
     /** Whose background runs ([Tasks]) this person sees: their own, or everyone's (null) for an admin. */
     val sees: String? get() = if (may(Permissions.ADMIN)) null else owner
 
+    /** Desktop and the iPhone app may take turns with the person's own server, as the Android app ([ServerLocksWeb]); a server is the one the others ask. */
+    override val targetCoordinator: com.xlollx.songport.sync.TargetCoordinator? get() = if (!ServerLocksWeb.offered) null else runCatching { com.xlollx.songport.sync.ServerLocks.of(this, ServerLocksWeb.holder) }.getOrNull()
+
     override val store: FileStore = FileStore(dataDir).also { FileStore.install(it) }
-    override val tokens: TokenVault = JsonTokenVault(File(dataDir, "tokens.json")) { SessionsKeepAlive.works(this, it) }
+    override val tokens: TokenVault = JsonTokenVault.of(File(dataDir, "tokens.json")) { SessionsKeepAlive.works(this, it) }
 
     init {
-        Texts.source = strings
+        Texts.source = start
         store.damagedCopy?.let { Log.add("storage", "store.json (the syncs, their history and the settings) could not be read, so Trackhop started empty; the unreadable file is kept as ${it.name}") }
         store.readLenientlyCopy?.let { Log.add("storage", "store.json was written by a newer Trackhop: read with what this version does not know left at its defaults. The file as it was is kept as ${it.name}; to get it all back, go back to the newer version") }
     }
@@ -52,12 +68,12 @@ class ServerEnv(
      * last write failed (a full disk), so what is on the screen is not saved yet.
      */
     fun storageTrouble(): String? = when {
-        store.damagedCopy != null -> "Trackhop could not read its saved syncs and settings, so it started empty. Nothing was deleted: the unreadable file is kept as ${store.damagedCopy?.name} in the data folder. Restore a backup from Tools › Backup & restore."
-        (tokens as? JsonTokenVault)?.damaged == true -> "Trackhop could not read its saved sign-ins, so the services have to be connected again. The unreadable file is kept beside tokens.json in the data folder."
+        store.damagedCopy != null -> tx("web_trackhop_could_not_read_its_saved", store.damagedCopy?.name)
+        (tokens as? JsonTokenVault)?.damaged == true -> tx("web_trackhop_could_not_read_its_saved_2")
         com.xlollx.songport.shared.SharedGroups.unreadable.keys.any { id -> store.data.groups.any { it.id == id } } ->
-            "Trackhop could not read the saved state of a shared playlist (${store.data.groups.filter { it.id in com.xlollx.songport.shared.SharedGroups.unreadable.keys }.joinToString(", ") { it.name }}). Nothing was deleted: the unreadable file is kept aside in the data folder, and the state is read again from the group at the next sync."
-        store.writeError != null && notWritable() != null -> "Trackhop cannot save its changes: ${notWritable()} What you see is kept only until Trackhop stops."
-        store.writeError != null -> "Trackhop cannot save its changes (${store.writeError}): the disk may be full. What you see is kept only until Trackhop stops; free some space and it is saved by itself."
+            tx("web_trackhop_could_not_read_the_saved", store.data.groups.filter { it.id in com.xlollx.songport.shared.SharedGroups.unreadable.keys }.joinToString(", ") { it.name })
+        store.writeError != null && notWritable() != null -> tx("web_trackhop_cannot_save_its_changes", notWritable())
+        store.writeError != null -> tx("web_trackhop_cannot_save_its_changes_2", store.writeError)
         else -> null
     }
     /**
@@ -69,17 +85,21 @@ class ServerEnv(
         if (ok) return null
         val user = System.getProperty("user.name").orEmpty()
         val uid = runCatching { File("/proc/self/status").readLines().firstOrNull { it.startsWith("Uid:") }?.split(Regex("\\s+"))?.getOrNull(1) }.getOrNull()
-        return "the data folder ${dataDir.absolutePath} cannot be written by the user Trackhop runs as ($user${uid?.let { ", uid $it" } ?: ""})." +
-            if (uid != null) " In Docker, set PUID and PGID to the folder's owner, or give the folder to that user." else " Give that user the right to write there."
+        return tx("web_folder_not_writable", dataDir.absolutePath, user + (uid?.let { ", ${tx("web_uid", it)}" } ?: "")) + " " +
+            if (uid != null) tx("web_in_docker_set_puid_and_pgid") else tx("web_give_that_user_the_right_to")
     }
 
-    override val redirectUri: String get() = "$baseUrl/callback"
+    override val redirectUri: String get() = Auth.appRedirect ?: "$baseUrl/callback"
 
-    override fun text(name: String, vararg args: Any): String = SERVER_TEXTS[name]?.let { if (args.isEmpty()) it else String.format(it, *args) } ?: strings.text(name, *args)
+    /** The engine's texts that point to the app's own screens are said the way the web page works instead: "on_server_" and their name, among the server's own. */
+    override fun text(name: String, vararg args: Any): String = Texts.own(name).takeIf { it != name }?.let { Texts.page(it).text(it, *args) } ?:
+        "on_server_$name".let { here -> if (Strings.english.has(here)) Texts.page(here).text(here, *args) else strings.text(name, *args) }
+    /** [name] as the app says it on Android, where it does. */
+    fun appText(name: String): String = if (strings.has(name)) strings.text(name) else text(name)
     fun textArray(name: String): List<String> = strings.array(name)
     fun hasText(name: String) = strings.has(name)
     /** The plural form of [name] for [count] ([Strings.plural]). */
-    fun plural(name: String, count: Int, vararg args: Any): String = strings.plural(name, count, *args)
+    override fun plural(name: String, count: Int, vararg args: Any): String = strings.plural(name, count, *args)
     /** The language the pages speak. */
     val locale: java.util.Locale get() = strings.locale
 
@@ -99,6 +119,9 @@ class ServerEnv(
     override fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? =
         store.data.settings.cloneHeroFolder.trim().takeIf { it.isNotEmpty() && may(Permissions.FOLDERS) && java.io.File(it).isDirectory }
             ?.let { com.xlollx.songport.providers.CloneHeroProvider.fromDir(java.io.File(it)) }
+
+    /** The File playlists' watched folder: a folder of the server, read only, where folders are allowed to this user. */
+    override fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? = WatchedFolderServer.source(this)
 
     /** "No internet" here is the server's own connection: the reports say so. */
     override val onServer: Boolean get() = true
@@ -167,23 +190,6 @@ class ServerEnv(
         return null
     }
 }
-
-/**
- * The engine's texts that point to the app's own screens, said the way the web page works instead.
- * In English, like the rest of the page.
- */
-private val SERVER_TEXTS = mapOf(
-    "provider_note_liveone" to "LiveOne through its web player, signed in with the token of a browser session. Unofficial: a free account syncs its presets (add only).",
-    "provider_note_anghami_web" to "Anghami through its web player, signed in with the session of a browser. Unofficial, preview: playlists of your own and liked songs, read and written.",
-    "provider_note_gaana_web" to "Gaana through its website, signed in with the session of a browser. Unofficial, experimental: playlists of your own and favourite songs, read and written; matching by ISRC.",
-    "provider_note_audiomack_web" to "Audiomack through its website, signed in with the cookies of a browser. Unofficial (against Audiomack's terms), experimental: playlists of your own and favourites, read and written; no reordering or renaming.",
-    "provider_note_tunefind_web" to "Tunefind through its website, signed in with the cookies of a browser. Unofficial, experimental: the songs you favourited and the new songs of the titles you follow, read only.",
-    "provider_note_qobuz_web" to "Qobuz through its web player, signed in with the session of a browser. Unofficial: playlists of your own and favourite tracks, read and written; search by ISRC.",
-    "note_file_target" to "Saved inside Trackhop as a CSV file: download it from Services › File.",
-    // The app says "from the preview"; here the sync's card has the button.
-    "error_target_shrunk" to "%1\$s lists only %2\$d tracks, but the last run left %3\$d there: probably an incomplete answer. Nothing was changed. " +
-        "Try again later; if the playlist really is that small now, choose Sync anyway.",
-)
 
 /** The most pixels a cover sent to Trackhop may have (a 6000 × 6000 one fits): beyond, it is not decoded. */
 internal const val MAX_COVER_PIXELS = 40_000_000L

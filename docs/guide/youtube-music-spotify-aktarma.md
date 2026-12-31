@@ -25,13 +25,11 @@ gerekmez: her şey telefonunuzda veya bilgisayarınızda çalışır.
 
 1. **YouTube Music'i bağlayın** (*Hesaplar → Bağlayıcı ekle → YouTube Music*): Google'ın sayfasında oturum açın.
 2. **Spotify'ı bağlayın**.
-3. **Tek çalma listesi:** *Senkronizasyonlar → Yeni senkronizasyon*; kaynak olarak *YouTube Music*'i ve
-   çalma listesini (veya *Beğenilen şarkılar*'ı), hedef olarak *Spotify*'ı ve *Yeni çalma listesi oluştur*
-   seçeneğini belirleyin. **Aynı anda birden fazlası:** *Araçlar → Birden çok çalma listesi aktar*.
-   Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi *Playlists* bölümünde açın, listeleri
-   işaretleyin, *Copy the ticked playlists to* alanında Spotify'ı seçin, devam etmesini istiyorsanız *Keep them in sync (daily)* kutusunu işaretleyin ve *Copy* düğmesine basın: kopyalama önizleme olmadan hemen başlar.
-   Beğenilen şarkılar, albümler ve sanatçılar için ayrı ayrı senkronizasyon oluşturun. Kendi Google anahtarınızla Trackhop yalnızca çalma listelerini ve beğenilen şarkıları okur.
-   *Birden çok çalma listesi aktar*, çalma listesinin bu iki servis arasında zaten olan senkronizasyonunu yeniden kullanır; *Yeni senkronizasyon* bir tane daha oluşturur.
+3. **Tek çalma listesi:** *Senkronizasyonlar → Yeni senkronizasyon*; kaynak olarak *YouTube Music*'i ve çalma listesini (veya *Beğenilen şarkılar*'ı), hedef olarak *Spotify*'ı ve *Yeni çalma listesi oluştur*
+   seçeneğini belirleyin. **Aynı anda birden fazlası:** *Araçlar → Birden çok çalma listesi aktar*. Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi *Çalma listeleri* bölümünde açın, listeleri
+   işaretleyin, *İşaretli listeleri şuraya kopyala* alanında Spotify'ı seçin, devam etmesini istiyorsanız *Senkronize tut (her gün)* kutusunu işaretleyin ve *Kopyala* düğmesine basın: kopyalama önizleme olmadan hemen
+   başlar. Beğenilen şarkılar, albümler ve sanatçılar için ayrı ayrı senkronizasyon oluşturun. Kendi Google anahtarınızla Trackhop yalnızca çalma listelerini ve beğenilen şarkıları okur. *Birden çok çalma listesi
+   aktar*, çalma listesinin bu iki servis arasında zaten olan senkronizasyonunu yeniden kullanır; *Yeni senkronizasyon* bir tane daha oluşturur.
 4. **Önizleme**'yi açın, senkronizasyonu çalıştırın ve Spotify'da bulunmayan parçalar için **İncele** ekranını kontrol edin.
 
 ## Faydalı bilgiler

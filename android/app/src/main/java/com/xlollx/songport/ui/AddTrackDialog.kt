@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +31,12 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.platform.env
+import com.xlollx.songport.sync.SongFinder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * A single track shared into the app (a link from the service's own app): pick one of your
@@ -50,18 +54,18 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
         lists = try {
             val own = provider.playlists(ctx.applicationContext).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) }
             val liked = if (provider.supportsLikedTarget) listOf(Playlist(MusicProvider.LIKED_ID, ctx.getString(R.string.liked_songs))) else emptyList()
-            liked + own
+            (liked + own).once()
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
     }
 
-    FitDialog(
-        onDismissRequest = { if (!busy) onClose() },
+    SheetDialog(
+        onDismissRequest = onClose, closable = !busy,
         title = { Text(stringResource(R.string.share_track_title, provider.label(ctx))) },
         // A list of its own: it scrolls, under the line above it.
         scroll = false,
         text = {
             Column(Modifier.fillMaxWidth()) {
-                Text(track.toString(), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(track.toString(), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.padding(4.dp))
                 when {
                     error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
@@ -78,6 +82,8 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
                                     scope.launch {
                                         try {
                                             provider.addTracks(ctx.applicationContext, pl.id, listOf(track))
+                                            // "Where is this song?" knows it at once.
+                                            withContext(NonCancellable + Dispatchers.IO) { SongFinder.added(ctx.env, provider.id, pl.id, track) }
                                             onDone(ctx.getString(R.string.share_track_added, name))
                                             onClose()
                                         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
@@ -95,6 +101,6 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(enabled = !busy, onClick = onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }

@@ -14,6 +14,9 @@ internal object ApiRecipes {
         val bash = fix(bash)
         val powershell = fix(powershell)
         val cli = fix(cli)
+
+        /** Its texts in the other languages. */
+        val key get() = "web_recipe_" + id.replace('-', '_')
     }
 
     private fun fix(s: String) = s.trim().replace('§', '$')
@@ -246,21 +249,22 @@ Invoke-RestMethod -Method Post -Headers §H -ContentType "application/json" -Bod
     }
 }
 
-/** Tools › API › Recipes. */
+/** Tools › API › Recipes. The scripts are the same for everyone; what is said around them is in the page's language (web_recipe_…). */
 internal fun Web.apiRecipesPage(r: Web.Req) {
-    if (!env.may(Permissions.API)) return send(r.ex, 403, page("API recipes", NOT_ALLOWED))
+    val title = tx("web_recipes_title")
+    if (!env.may(Permissions.API)) return send(r.ex, 403, page(title, NOT_ALLOWED))
     val url = env.baseUrl.trimEnd('/')
     fun block(label: String, text: String) =
-        """<div class="row"><b>$label</b> <button type="button" class="secondary" onclick="var t=this.parentNode.nextElementSibling.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){});this.textContent='Copied'">Copy</button></div><pre>${h(ApiRecipes.withUrl(text, url))}</pre>"""
+        """<div class="row"><b>$label</b> <button type="button" class="secondary" onclick="var t=this.parentNode.nextElementSibling.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){});this.textContent=this.dataset.done" data-done="${th("setup_copied")}">${th("setup_copy")}</button></div><pre>${h(ApiRecipes.withUrl(text, url))}</pre>"""
     val body = StringBuilder()
     body.append(
-        """<p><a href="/tools/api">&larr; API and webhook</a></p><div class="card"><p>Scripts to copy for common jobs, with this server's address (<code>${h(url)}</code>) already in them. Paste your token on the first line: it is shown once, when you make it, and Trackhop keeps only its hash. Bash needs <code>curl</code> and <code>jq</code>; PowerShell needs nothing more. The <code>trackhop</code> command needs no token on this computer or inside the container. <a href="https://trackhop.org/guide/api-recipes">The same in the guide</a></p>""" +
-            block("Bash: start of every script", ApiRecipes.BASH_SETUP) + block("PowerShell: start of every script", ApiRecipes.POWERSHELL_SETUP) + "</div>",
+        """<p><a href="/tools/api">&larr; ${th("web_api_and_webhook")}</a></p><div class="card"><p>${th("web_recipes_intro", h(url))} <a href="https://trackhop.org/guide/api-recipes">${th("web_recipes_guide")}</a></p>""" +
+            block(th("web_recipes_start", "Bash"), ApiRecipes.BASH_SETUP) + block(th("web_recipes_start", "PowerShell"), ApiRecipes.POWERSHELL_SETUP) + "</div>",
     )
     for (rec in ApiRecipes.RECIPES) {
-        body.append("""<div class="card" id="${h(rec.id)}"><h3>${h(rec.title)}</h3><p class="muted">${h(rec.about)}</p>""")
-        rec.warning?.let { body.append("""<p class="warn"><b>Careful.</b> ${h(it)}</p>""") }
-        body.append(block("Bash", rec.bash) + block("PowerShell", rec.powershell) + block("The trackhop command", rec.cli) + "</div>")
+        body.append("""<div class="card" id="${h(rec.id)}"><h3>${h(said(rec.title, rec.key))}</h3><p class="muted">${h(said(rec.about, rec.key + "_about"))}</p>""")
+        rec.warning?.let { body.append("""<p class="warn">${th("web_recipes_careful")} ${h(said(it, rec.key + "_warning"))}</p>""") }
+        body.append(block("Bash", rec.bash) + block("PowerShell", rec.powershell) + block(th("web_recipes_command"), rec.cli) + "</div>")
     }
-    send(r.ex, 200, page("API recipes", body.toString()))
+    send(r.ex, 200, page(title, body.toString()))
 }

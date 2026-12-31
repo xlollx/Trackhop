@@ -33,6 +33,7 @@ class ServiceChooserWebTest {
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
         env.store.updateSettings { it.copy(connectors = listOf("jellyfin"), connectorsInit = true, connectorColors = mapOf("jellyfin" to "teal")) }
+        Language.choose(env, "en") // the browser says only the country here
     }
 
     @After fun stop() = server.stop(0)

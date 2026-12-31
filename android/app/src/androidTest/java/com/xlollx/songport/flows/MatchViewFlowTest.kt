@@ -13,9 +13,13 @@ import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.platform.env
+import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.sync.DecisionKind
 import com.xlollx.songport.sync.Named
 import com.xlollx.songport.sync.ReviewDecision
+import com.xlollx.songport.ui.MATCH_VIEW_LIST_TAG
 import com.xlollx.songport.ui.MATCH_VIEW_ROW_TAG
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -29,6 +33,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MatchViewFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
     private val loose = FakeWorld.song("spotify", 0)
     private val chosenBy = FakeWorld.song("spotify", 1)
     private val absent = FakeWorld.song("spotify", 6)
@@ -106,5 +113,42 @@ class MatchViewFlowTest : FlowTest() {
         waitFor("the match forgotten") { store.data.matchCache[key(chosenBy)] == null && store.data.reviewDecisions[key(chosenBy)] == null }
         waitGone(chosenBy.title, substring = true)
         assertTrue(store.data.matchCache[key(loose)] != null)
+    }
+
+    /** A multi sync's card has the same entry: its songs on one of its playlists at a time, chosen at the top and kept when Android makes the activity anew. */
+    @Test
+    fun aMultiSyncsSongsOnOneOfItsPlaylistsAtATime() {
+        val group = Nway.create(app.env, "Road Trip", listOf(
+            PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip") to true,
+            PlaylistRef("deezer", FakeWorld.DEEZER_WORKOUT, "Workout") to false,
+            PlaylistRef("jellyfin", "j-road", "Road Trip") to false,
+        ))
+        val songs = listOf(loose, chosenBy, absent).map { SharedGroups.asGroupTrack(app.env, group.id, it) }
+        SharedGroups.add(app.env, group, songs)
+        val found = FakeWorld.song("deezer", 0)
+        val members = Nway.members(app.env, group).associate { it.playlist.provider to it.down.id }
+        instr.runOnMainSync {
+            com.xlollx.songport.ui.SavedMatchesKept.names = mapOf("deezer:" + found.id to found)
+            com.xlollx.songport.ui.SavedMatchesKept.members = emptyMap()
+            store.update { d -> d.copy(matchCache = mapOf(FileStore.cacheKey("shared", songs[0].id, "deezer") to found.id), ignoredTracks = setOf(FileStore.cacheKey("shared", songs[2].id, "jellyfin"))) }
+        }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Road Trip", substring = true)
+        clickDesc(s(R.string.more_actions))
+        waitText(s(R.string.match_view_menu))
+        snapshot("match-view-multi-menu")
+        click(s(R.string.match_view_menu))
+        waitText(s(R.string.match_view_title))
+        waitText(loose.title, substring = true)
+        waitText(chosenBy.title, substring = true)
+        waitText(s(R.string.match_view_not_searched), substring = true)
+        snapshot("match-view-multi")
+        tap(compose.onNode(hasTestTag(MATCH_VIEW_LIST_TAG + members.getValue("jellyfin"))), "Jellyfin")
+        waitText(s(R.string.saved_matches_ignored_line), substring = true)
+        remade()
+        waitText(s(R.string.saved_matches_ignored_line), substring = true)
+        assertTrue(rowShown(songs[0]))
+        // The one the others copy from is not looked at.
+        assertTrue(compose.onAllNodes(hasTestTag(MATCH_VIEW_LIST_TAG + members.getValue("spotify"))).fetchSemanticsNodes().isEmpty())
     }
 }

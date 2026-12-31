@@ -63,8 +63,9 @@ class PinnedJavaTest(unittest.TestCase):
                     self.assertEqual(f".github/scripts/pinned-jdk.sh {major}", pinned[0]["run"])
 
     def test_the_docker_image_is_made_from_known_images(self):
-        images = [l for l in (ROOT / "server/Dockerfile").read_text(encoding="utf-8").splitlines() if l.startswith("FROM ")]
-        self.assertEqual(2, len(images))
+        images = [l for l in (ROOT / "server/Dockerfile").read_text(encoding="utf-8").splitlines() if l.startswith("FROM ") and not l.startswith("FROM scratch ")]
+        # The build, the browser image's Java and Debian, the server's own.
+        self.assertEqual(4, len(images))
         for line in images:
             self.assertRegex(line, r"@sha256:[0-9a-f]{64}( AS \w+)?$")
 

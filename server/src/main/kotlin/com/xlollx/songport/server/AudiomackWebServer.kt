@@ -42,8 +42,8 @@ class AudiomackWebServerProvider(override val slot: String = "") : CookieConnect
     override val canDeletePlaylists: Boolean get() = canWrite
     override val cookieSite = "audiomack.com"
     override val cookieExample = "otoken=…; osecret=…"
-    override val pasteLabel = "Audiomack's session (the otoken and osecret cookies)"
-    override val pasteHelp = """<p class="muted">In a desktop browser signed in to <code>audiomack.com</code>, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://audiomack.com</code>, and copy the <code>otoken</code> and <code>osecret</code> cookies as <code>otoken=…; osecret=…</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out of Audiomack in that browser ends them: paste fresh ones then.</p>"""
+    override val pasteLabel get() = tx("web_audiomacks_session_the_otoken_and")
+    override val pasteHelp get() = """<p class="muted">${th("web_in_a_desktop_browser_signed_in_3")}</p>"""
 
     override fun isConfigured(ctx: Env): Boolean = true
     override fun isConnected(ctx: Env): Boolean = ctx.tokens.get(id)?.accessToken?.isNotBlank() == true
@@ -53,11 +53,11 @@ class AudiomackWebServerProvider(override val slot: String = "") : CookieConnect
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the session must read the account's own page. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = pastedCookies(pasted, DOMAINS, AudiomackWebClient.TOKEN_COOKIE)?.takeIf { AudiomackWebClient.sessionIn(it) != null } ?: throw ProviderException(
-            "These cookies hold no signed-in Audiomack session (the otoken and osecret cookies are both needed). Copy them from a browser where you are signed in to audiomack.com.",
+            tx("web_these_cookies_hold_no_signed_in"),
         )
-        val extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap()
+        val extra = browser?.extra().orEmpty()
         val probe = Tokens(accessToken = cookies, userName = "Audiomack", extra = extra)
         val kv = cache(ctx)
         // The values kept for the last session (the account's slug) go; the site's own may stay, they are not the account's.
@@ -80,6 +80,7 @@ class AudiomackWebServerProvider(override val slot: String = "") : CookieConnect
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         cache(ctx).clear()
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> =

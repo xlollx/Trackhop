@@ -1,0 +1,3 @@
+{%- comment -%} "There is no iPhone app" (`no`, as the page says it), or that there is an alpha, once _data/iphone_alpha.yml shows it. {%- endcomment -%}
+{%- assign ial = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- if site.data.iphone_alpha.show %}{{ site.data.iphone_alpha.text[ial].app }}{% else %}{{ include.no }}{% endif -%}

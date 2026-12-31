@@ -1,5 +1,6 @@
 package com.xlollx.songport.ytmbridge
 
+import com.xlollx.songport.ytmbridge.SessionRedirects.Companion.sessionRedirects
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
@@ -24,6 +25,8 @@ class YtmClient(private val host: YtmHost) {
     private val http = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
+        .addInterceptor(BrowserHeaders { host.identity })
+        .sessionRedirects()
         .apply { host.interceptor?.let { addInterceptor(it) } }.build()
 
     // ------------------------------------------------------------------ transport
@@ -741,13 +744,20 @@ class YtmClient(private val host: YtmHost) {
     }
 
     /** The playlist's privacy: PUBLIC or PRIVATE (the same edit call the site's "Edit playlist" makes). */
-    fun setPrivacy(playlistId: String, public: Boolean) {
+    fun setPrivacy(playlistId: String, public: Boolean) = setPrivacy(playlistId, if (public) "PUBLIC" else "PRIVATE")
+
+    /** [privacy]: PUBLIC, UNLISTED (whoever has the link opens it) or PRIVATE. */
+    fun setPrivacy(playlistId: String, privacy: String) {
         val resp = call(
             "browse/edit_playlist",
-            mapOf("playlistId" to playlistId.removePrefix("VL"), "actions" to listOf(mapOf("action" to "ACTION_SET_PLAYLIST_PRIVACY", "playlistPrivacy" to if (public) "PUBLIC" else "PRIVATE"))),
+            mapOf("playlistId" to playlistId.removePrefix("VL"), "actions" to listOf(mapOf("action" to "ACTION_SET_PLAYLIST_PRIVACY", "playlistPrivacy" to privacy))),
         )
         checkStatus(resp)
     }
+
+    /** PUBLIC, UNLISTED or PRIVATE, as the edit form of one of the user's own playlists says; null for another's, or when the page does not say. */
+    fun privacy(playlistId: String): String? =
+        call("browse", mapOf("browseId" to browseIdOf(playlistId))).findFirst("musicPlaylistEditHeaderRenderer")["privacy"].str?.takeIf { it in setOf("PUBLIC", "UNLISTED", "PRIVATE") }
 
     /**
      * A playlist's own picture, set as the player's "Edit" sets it: the image goes up by Google's

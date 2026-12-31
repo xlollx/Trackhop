@@ -14,10 +14,10 @@ import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.NamePatterns
 import com.xlollx.songport.sync.NewReleases
 import com.xlollx.songport.providers.NewReleasesProvider
+import com.xlollx.songport.sync.OpenOn
 import com.xlollx.songport.sync.PlaylistFiles
 import com.xlollx.songport.sync.TrackLinks
 import com.xlollx.songport.sync.UsageStats
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -84,22 +84,23 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"Trackhop playlists.zip\"")
             sendBytes(ex, 200, zipOf(files, ExportFormat.of(b.text("format"))), "application/zip")
         }
+        rest.size == 3 && rest[0] == "files" && rest[2] == "undo" && method == "POST" -> apiFileUndo(rest[1], json, error)
         rest.size == 2 && rest[0] == "files" && method == "DELETE" -> {
             val f = csvFiles().firstOrNull { it.name == rest[1] || it.nameWithoutExtension == rest[1] } ?: return true.also { error(404, "No such file.") }
-            f.delete()
+            com.xlollx.songport.providers.LocalFilesProvider.delete(env, f.nameWithoutExtension)
             env.log("files", "deleted ${f.name} through the API")
             json(200, buildJsonObject { put("deleted", f.name) })
         }
         // ---------------------------------------------------------------- set-up
         rest == listOf("config") && method == "POST" -> {
             val limit = SetUpFile.limit()
-            val bytes = ex.requestBody.readNBytes(limit + 1)
-            if (bytes.size > limit) return true.also { error(413, SetUpFile.tooLarge(limit)) }
-            val text = String(bytes, Charsets.UTF_8)
-            // An encrypted full backup (1.18): its password in a header; without the feature, a clear word.
-            if (com.xlollx.songport.data.EncryptedBackup.isEncrypted(text)) return true.also { configEncrypted(ex, text, query, json, error) }
-            val snapshot = runCatching { ConfigBackup.read(text) }.getOrElse { return true.also { _ -> error(400, it.message ?: "Not a Trackhop configuration file.") } }
-            val channels = Notify.inBackup(text)
+            val read = try { SetUpFile.read(env, ex.requestBody, limit) ?: return true.also { error(413, SetUpFile.tooLarge(limit)) } }
+                catch (e: IllegalArgumentException) { return true.also { error(400, e.message ?: "Not a Trackhop configuration file.") } }
+            val (snapshot, channels) = when (read) {
+                is com.xlollx.songport.data.EncryptedBackup.Plain -> read.snapshot to read.channels
+                // An encrypted full backup (1.18): its password in a header; without the feature, a clear word.
+                is com.xlollx.songport.data.EncryptedBackup.Locked -> return true.also { read.use { configEncrypted(ex, it, query, json, error) } }
+            }
             val s = ConfigBackup.summary(snapshot)
             fun summary(imported: Boolean, paused: Int = 0, missing: List<com.xlollx.songport.plugins.PluginNeeds.Missing>, again: ConfigBackup.Again = ConfigBackup.Again()) = buildJsonObject {
                 put("imported", imported)
@@ -126,9 +127,9 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val b = body() ?: return true.also { badJson() }
             val password = (b["password"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull.orEmpty()
             if (password.length < com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD) return true.also { error(400, "\"password\" needs at least ${com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD} characters.") }
-            val (text, _) = FullBackupServer.export(env, "$productName $version (API)", history = b.flag("history") == true, password = password.toCharArray())
+            val (file, _) = FullBackupServer.export(env, "$productName $version (API)", history = b.flag("history") == true, password = password.toCharArray(), apiToken = b.flag("apiToken") == true)
             ex.responseHeaders.add("Content-Disposition", "attachment; filename=\"${ConfigBackup.fileName()}\"")
-            send(ex, 200, text, "application/json")
+            sendFile(ex, file, "application/json; charset=utf-8")
         }
         // ---------------------------------------------------------------- webhook
         rest == listOf("webhook") && method == "GET" -> json(200, webhookJson())
@@ -193,13 +194,17 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 Schedule.entries.firstOrNull { it.name == s && it in listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY) }
                     ?: return true.also { error(400, "\"backupSchedule\" is manual, daily or weekly.") }
             }
+            // An assistant's change ([Mcp]): it points Trackhop at no folder out of the place set for that.
+            if (query["inBase"] == "true") Mcp.FOLDERS.mapNotNull { b.text(it)?.trim() }.firstOrNull { it.isNotEmpty() && !WatchedFolderServer.inBase(it) }
+                ?.let { return true.also { _ -> error(400, "$it is not in ${WatchedFolderServer.base ?: "a place set for that"} (${WatchedFolderServer.BASE}): an assistant chooses only a folder in there, the user any on the Trackhop page.") } }
             val folder = if (b.containsKey("backupFolder")) b.text("backupFolder").orEmpty() else null
-            folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f, env.store.data.settings.backupFolder)?.let { return true.also { _ -> error(400, it) } } }
+            val keepDays = if (b.containsKey("backupKeepDays")) b.text("backupKeepDays")?.toIntOrNull()?.takeIf { it in 0..BACKUP_KEEP_MOST } ?: return true.also { error(400, "\"backupKeepDays\" is a number of days, up to $BACKUP_KEEP_MOST; 0 keeps every copy.") } else null
             // "Also save to a folder" (Tools › Missing on my server): the folder, its formats, one file per sync.
             val wFolder = if (b.containsKey("wantedFolder")) b.text("wantedFolder").orEmpty().trim() else null
             val touchesWanted = wFolder != null || b.containsKey("wantedFolderFormats") || b.containsKey("wantedFolderPerSync")
             if (touchesWanted && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            wFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f, env.store.data.settings.wantedFolder)?.let { return true.also { _ -> error(400, it) } } }
             val wFormats = if (b.containsKey("wantedFolderFormats")) {
                 val given = (b["wantedFolderFormats"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("wantedFolderFormats").orEmpty().split(',')
                 val names = given.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
@@ -210,27 +215,51 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             // The games folder (osu! and Beat Saber as targets): where their files go.
             val gFolder = if (b.containsKey("gamesFolder")) b.text("gamesFolder").orEmpty().trim() else null
             if (gFolder != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
-            gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            gFolder?.takeIf { it.isNotEmpty() }?.let { f -> wantedFolderProblem(f, env.store.data.settings.gamesFolder)?.let { return true.also { _ -> error(400, it) } } }
+            // The File playlists' watched folder (#267), only read.
+            val watch = if (b.containsKey("watchedFolder")) b.text("watchedFolder").orEmpty().trim() else null
+            if (watch != null && !env.may(Permissions.FOLDERS)) return true.also { error(403, "Folders on the server are not turned on for you: ask the admin.") }
+            watch?.takeIf { it.isNotEmpty() }?.let { f ->
+                if (WatchedFolderServer.base != null && WatchedFolderServer.chooses(env) && !WatchedFolderServer.inBase(f)) return true.also { error(400, "Through the API the watched folder is ${WatchedFolderServer.base} (${WatchedFolderServer.BASE}) or one in it; on the page (File playlists) any can be chosen.") }
+                WatchedFolderServer.problem(env, f)?.let { return true.also { _ -> error(400, it) } }
+                // One of the others may be chosen in the same request.
+                if (com.xlollx.songport.sync.FolderWatch.writesIn(env.store.data.settings.let { s -> s.copy(backupFolder = folder ?: s.backupFolder, wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder) }, f)) return true.also { error(400, tx("fwatch_own")) }
+            }
+            val openOn = if (b.containsKey("openOn")) openOnId(b.text("openOn").orEmpty()) ?: return true.also { error(400, "\"openOn\" is off or one of ${OpenOn.CHOICES.joinToString { it.id }}.") } else null
             val updates = b.flag("updatesCheck")
             if (updates != null && !seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
             // "Send to Lidarr" (LidarrWeb.kt): the address is checked like the webhook's; the key is only ever written here, never shown.
             val lidarr = LidarrSettings.change(LidarrSettings.read(env), b)
             lidarr.problem?.let { return true.also { _ -> error(lidarr.status, it) } }
             if (b.containsKey("lidarrUrl")) internalAddressProblem(lidarr.config?.url)?.let { return true.also { _ -> error(403, it) } }
+            // Among tracks that are the same recording: the album's edition, and on YouTube the song or its video.
+            val edition = b.text("edition")?.lowercase(); val media = b.text("media")?.lowercase()
+            for ((k, v, words) in listOf(Triple("edition", edition, com.xlollx.songport.model.MatchPolicy.EDITIONS), Triple("media", media, com.xlollx.songport.model.MatchPolicy.MEDIA)))
+                if (v != null && v !in words) return true.also { error(400, "\"$k\" is ${words.joinToString(", ")}.") }
             b.text("theme")?.let { Theme.set(env, it) }
             if (b.containsKey("style") || b.containsKey("texture") || b.containsKey("fillCards"))
                 Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
+            val counts = b.flag("playHistory")
+            b.flag("hopbackNotice")?.let { com.xlollx.songport.sync.HopbackNotice.turn(env, it) }
+            // The Plex accounts whose own star ratings a sync may change (StarsWeb.kt).
+            if (b.containsKey("replaceStars")) {
+                val ids = (b["replaceStars"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: b.text("replaceStars").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                try { env.store.update { replaceStars(it, ids) } } catch (e: IllegalArgumentException) { return true.also { error(400, e.message.orEmpty()) } }
+            }
             env.store.updateSettings { s ->
                 s.copy(
-                    backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder,
+                    backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
                     isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
+                    playHistory = counts ?: s.playHistory, edition = edition ?: s.edition, media = media ?: s.media, openOn = openOn ?: s.openOn,
                 )
             }
             if (touchesWanted) WantedFolderServer.run(env)
+            watch?.let { setWatchedFolder(it) }
             updates?.let { Updates.setEnabled(it) }
+            b.flag("siteNotices")?.let { setSiteNotices(it) }
             lidarr.config?.let { LidarrSettings.save(env, it) }
             json(200, settingsJson())
         }
@@ -239,6 +268,9 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val task = SignatureServer.startRemoval(env) ?: return true.also { error(409, "The line is already being taken off: see GET /api/v1/tasks.") }
             json(202, buildJsonObject { put("task", task.id) })
         }
+        // "Delete the copies kept" (Settings): the monthly copies of the servers' play counts.
+        rest == listOf("settings", "playHistory", "copies") && method == "DELETE" ->
+            json(200, buildJsonObject { put("deleted", com.xlollx.songport.sync.PlayHistory.deleteAll(env)) })
         // "Check now" (Settings › Updates): asks GitHub at once, as the page's button does; the admin's, and only while the check is on.
         rest == listOf("updates", "check") && method == "POST" -> {
             if (!seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
@@ -264,6 +296,8 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 if (done.signedOut) put("signIn", "${env.baseUrl}/connectors/${java.net.URLEncoder.encode(p.id, "UTF-8")}")
             })
         }
+        // Signing in with the browser: how it stands; POST opens the window, or ends it ({"done": true}, {"cancel": true}).
+        rest.size == 3 && rest[0] == "services" && rest[2] == "signin" && (method == "GET" || method == "POST") -> browserSignInApi(rest[1], method, ::body, json, error)
         // YouTube Music (web): the profiles (own channel, brand accounts) the account can act as, with how
         // much music each holds and which one the music seems to be on; POST picks one.
         rest.size == 3 && rest[0] == "services" && rest[2] == "channels" && method == "GET" -> {
@@ -378,7 +412,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             }.getOrElse { return true.also { _ -> error(502, "${p.label(env)}: ${it.message ?: it.javaClass.simpleName}") } }
             val file = name.replace(Regex("""[\\/:*?"<>|]"""), "_") + "." + format.ext
             ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"${file.replace(Regex("[^A-Za-z0-9._ ()-]"), "_")}\"")
-            send(ex, 200, format.render(env, name, tracks) { p.trackUrl(env, it.id) }, format.mime)
+            send(ex, 200, format.render(env, name, tracks, { p.trackUrl(env, it.id) }, com.xlollx.songport.data.FileStore.family(p.id)), format.mime)
         }
         rest == listOf("convert") && (method == "GET" || method == "POST") -> {
             val b = if (method == "POST") body() ?: return true.also { badJson() } else JsonObject(emptyMap())
@@ -488,11 +522,13 @@ internal fun releaseJson(r: NewReleases.Release) = buildJsonObject {
 internal fun Web.serviceJson(p: MusicProvider) = buildJsonObject {
     put("id", p.id); put("name", p.label(env))
     put("serviceId", p.serviceId); put("slot", p.slot)
-    put("connected", !p.requiresAuth || p.isConnected(env))
+    // SoundCloud without an account: public links only, said as it always was.
+    val links = p.linkOnly || p.opensPublicLinks && !usable(p)
+    put("connected", links || usable(p))
     put("account", p.accountName(env)?.let { JsonPrimitive(it) } ?: JsonNull)
     // What it can do: a script asks before it tries.
-    put("canWrite", p.canWrite); put("canCreatePlaylists", p.canCreatePlaylists); put("canRenamePlaylists", p.canRenamePlaylists)
-    put("canDeletePlaylists", p.canDeletePlaylists); put("canRemoveTracks", p.canRemoveTracks); put("linkOnly", p.linkOnly); put("canSetCover", p.canSetCover)
+    put("canWrite", p.canWrite && !links); put("canCreatePlaylists", p.canCreatePlaylists && !links); put("canRenamePlaylists", p.canRenamePlaylists && !links)
+    put("canDeletePlaylists", p.canDeletePlaylists && !links); put("canRemoveTracks", p.canRemoveTracks && !links); put("linkOnly", links); put("canSetCover", p.canSetCover && !links)
     // YouTube (official API): the day's quota this Trackhop used.
     quotaJson(p)?.let { put("quota", it) }
     // A personal server's addresses (2.2): the second one, away from home, and the one requests go to now.
@@ -527,8 +563,12 @@ private fun Web.settingsJson() = buildJsonObject {
     put("backupSchedule", s.backupSchedule.name.lowercase())
     if (env.may(Permissions.FOLDERS)) {
         put("backupFolder", s.backupFolder)
+        put("backupKeepDays", s.backupKeepDays)
         put("wantedFolder", s.wantedFolder)
         put("gamesFolder", s.gamesFolder)
+        put("watchedFolder", s.watchedFolder)
+        WatchedFolderServer.base?.let { put("foldersBase", it.path) }
+        if (s.watchedFolder.isNotBlank()) put("watchedFolderState", WatchedFolderServer.json(env))
         put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })
         put("wantedFolderPerSync", s.wantedFolderPerSync)
         put("wantedFolderProblem", WantedFolderServer.problem(env).orEmpty())
@@ -536,8 +576,17 @@ private fun Web.settingsJson() = buildJsonObject {
     put("fileNameLayout", PlaylistFiles.NameLayout.of(s.fileNameLayout).name)
     put("fileNamePatterns", buildJsonArray { s.fileNamePatterns.forEach { add(it) } })
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
+    put("siteNotices", ServerNotices.on(env))
+    put("openOn", s.openOn)
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
+    // Among tracks that are the same recording, for the syncs that say nothing themselves: the album's edition, and on YouTube the song or its video.
+    put("edition", s.edition)
+    put("media", s.media)
+    put("playHistory", s.playHistory)
+    put("hopbackNotice", s.hopbackNotice)
+    put("replaceStars", buildJsonArray { s.starsReplace.sorted().forEach { add(it) } })
+    put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
     LidarrSettings.putInto(env, this)
 }
@@ -549,22 +598,30 @@ private fun Web.settingsJson() = buildJsonObject {
  * server are never asked.
  */
 internal fun Web.internalAddressProblem(url: String?): String? {
-    if (sharedRoot == null || url.isNullOrBlank()) return null
+    if (sharedRoot == null) return null
+    return internalAddress(url)?.let { "$it is the server's own address or a link-local one: on a shared server only the admin can use it." }
+}
+
+/** The host of [url] when it is this machine itself or a link-local address; null for any other, and for a name that does not resolve. */
+internal fun internalAddress(url: String?): String? {
+    if (url.isNullOrBlank()) return null
     val u = url.trim().let { if ("://" in it) it else "http://$it" }
     val host = runCatching { java.net.URI(u).host }.getOrNull()?.removePrefix("[")?.removeSuffix("]")?.takeIf { it.isNotEmpty() } ?: return null
     val all = runCatching { java.net.InetAddress.getAllByName(host) }.getOrNull() ?: return null
-    if (all.none { it.isLoopbackAddress || it.isLinkLocalAddress || it.isAnyLocalAddress }) return null
-    return "$host is the server's own address or a link-local one: on a shared server only the admin can use it."
+    return host.takeIf { all.any { it.isLoopbackAddress || it.isLinkLocalAddress || it.isAnyLocalAddress } }
 }
 
 /** [internalAddressProblem] of the first of a notification channel's settings that is an address. */
 internal fun Web.internalAddressProblem(c: Notify.Channel): String? =
     c.values.values.filter { it.startsWith("http://", true) || it.startsWith("https://", true) }.firstNotNullOfOrNull { internalAddressProblem(it) }
 
-/** Why [folder] cannot take the backups' copies, or null when it can (the page's own checks). */
-internal fun Web.backupFolderProblem(folder: String): String? {
-    if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
+/** Why [folder] cannot take the backups' copies, or null when it can (the page's own checks). [now]: the one chosen already. */
+internal fun Web.backupFolderProblem(folder: String, now: String): String? {
     if (!env.may(Permissions.FOLDERS)) return "Folders on the server are not turned on for you: ask the admin."
+    // Before anything is said of what there is on the server.
+    WatchedFolderServer.outside(env, folder, now)?.let { return it }
+    if (!java.io.File(folder).isDirectory) return "$folder is not a folder here."
+    WatchedFolderServer.taken(env, folder)?.let { return it }
     return sharedRootProblem(folder)
 }
 
@@ -643,15 +700,15 @@ internal fun backupPasswords(plain: String?, base64: String?): List<String> {
  * the address, where logs keep it); `replacesDevice=true` keeps the file's scheduled syncs on,
  * `replaceSignIns=true` replaces the sign-ins already here, `dryRun=true` only says what it holds.
  */
-private fun Web.configEncrypted(ex: HttpExchange, text: String, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
+private fun Web.configEncrypted(ex: HttpExchange, file: com.xlollx.songport.data.EncryptedBackup.Locked, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
     if (!Features.v2) return error(400, FullBackupServer.NEWER)
     val tries = backupPasswords(ex.requestHeaders.getFirst("X-Backup-Password"), ex.requestHeaders.getFirst("X-Backup-Password-Base64"))
     if (tries.isEmpty()) return error(400, "This file is encrypted: send its password in the X-Backup-Password header.")
     val opened = try {
         try {
-            FullBackupServer.open(env, text, tries.first().toCharArray())
+            FullBackupServer.open(env, file, tries.first().toCharArray())
         } catch (e: com.xlollx.songport.data.EncryptedBackup.WrongPassword) {
-            FullBackupServer.open(env, text, (tries.getOrNull(1) ?: throw e).toCharArray())
+            FullBackupServer.open(env, file, (tries.getOrNull(1) ?: throw e).toCharArray())
         }
     } catch (e: IllegalArgumentException) {
         return error(400, e.message ?: "Not a Trackhop configuration file.")
@@ -668,6 +725,7 @@ private fun Web.configEncrypted(ex: HttpExchange, text: String, query: Map<Strin
         FullBackupServer.missingJson(done?.summary?.missing ?: com.xlollx.songport.plugins.PluginNeeds.missing(env, opened.snapshot, before = true))?.let { put("missing", it) }
         done?.let { FullBackupServer.againJson(env, it.summary.again) }?.let { put("chooseAgain", it) }
         put("signIns", opened.secrets.count)
+        opened.secrets.server?.let { put("webhook", !it["webhook"].isNullOrEmpty()); put("apiToken", !it["token"].isNullOrEmpty()) }
         put("webSignIns", web?.accounts?.size ?: 0)
         // A phone's Bridge sessions (or cookies this person may not use) are left out here.
         put("webUsable", web == null || web.platform == FullBackupServer.webHere(env))
@@ -675,7 +733,7 @@ private fun Web.configEncrypted(ex: HttpExchange, text: String, query: Map<Strin
         if (done != null) { put("restored", done.restored.signIns); put("kept", done.restored.kept.size); put("webSkipped", done.restored.webSkipped) }
     }
     if (query["dryRun"] == "true") return json(200, summary(false))
-    val done = FullBackupServer.import(env, opened, replacesDevice = query["replacesDevice"] == "true", replaceSignIns = query["replaceSignIns"] == "true", channels = true)
+    val done = FullBackupServer.import(env, opened, replacesDevice = query["replacesDevice"] == "true", replaceSignIns = query["replaceSignIns"] == "true", channels = true) { internalAddressProblem(it) != null }
     json(200, summary(true, done))
 }
 

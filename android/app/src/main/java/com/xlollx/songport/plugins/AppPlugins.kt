@@ -11,14 +11,13 @@ import com.xlollx.songport.providers.BridgePlugin
 import java.io.File
 
 /**
- * The web plugins of this app (Settings › Web plugins): one store and one set of clients per
+ * The web plugins of this app (Tools › Web plugins): one store and one set of clients per
  * process, with the rules of this build (docs-dev/plugins-phase1.md).
  *
  * - The store builds (Google Play, AppGallery) read the store list (official web plugins with
- *   `play: true` only) and add a plugin by its address only if it is in that list, unless
- *   `PLUGINS_ANY_WEB_URL` is switched on for them in build.gradle (a build constant, never a user
- *   setting; off).
- * - The GitHub and F-Droid builds read the whole list and add any valid web plugin by its address.
+ *   `play: true` only), the GitHub and F-Droid builds the whole list.
+ * - Every build adds any valid web plugin by its address (`PLUGINS_ANY_WEB_URL` in build.gradle, a
+ *   build constant, never a user setting).
  *
  * The plugin app next to Trackhop, and how the app finds and trusts it, has nothing to do with this
  * (BridgePlugin, PluginSigning): none of its accounts or syncs ever goes through here.
@@ -42,7 +41,10 @@ object AppPlugins {
         store ?: AndroidEnv.of(ctx.applicationContext).let { env -> PluginStore(File(env.dataDir, "plugins"), env.tokens) }.also { store = it }
     }
 
-    fun catalog(ctx: Context): PluginCatalog = PluginCatalog(registryDir(ctx), policy.channel, policy.platform, policy.appVersion)
+    /** A list signed with a test's own key (as ServerPlugins.testCatalog); null in the app. */
+    @Volatile internal var testCatalog: ((File, PluginPolicy) -> PluginCatalog)? = null
+
+    fun catalog(ctx: Context): PluginCatalog = testCatalog?.invoke(registryDir(ctx), policy) ?: PluginCatalog(registryDir(ctx), policy.channel, policy.platform, policy.appVersion)
 
     /**
      * The plugin list, asked again when its copy is a day old ([force]: now), and what is installed brought in
@@ -95,7 +97,7 @@ object AppPlugins {
         // The builds with the connectors inside have no plugin app to name or to miss.
         PluginApps.installed = if (BridgePlugin.builtIn) null else { _ -> apps(app) }
         com.xlollx.songport.providers.Providers.pluginSources = {
-            sources ?: synchronized(this) { sources ?: PluginSources(store(app), web(app), policy, onRestored = { com.xlollx.songport.sync.Scheduler.pluginListNow(app) }).also { sources = it } }
+            sources ?: synchronized(this) { sources ?: PluginSources(store(app), web(app), policy, list = { catalog(app).cached() }, onRestored = { com.xlollx.songport.sync.Scheduler.pluginListNow(app) }).also { sources = it } }
         }
     }
 

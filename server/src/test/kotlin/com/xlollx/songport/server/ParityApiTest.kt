@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -158,6 +159,7 @@ class ParityApiTest {
         assertEquals(400, call("POST", "tofix", """{"action":"use","keys":["nope"]}""").code)
         assertEquals(400, call("POST", "tofix", """{"action":"frob","keys":"all"}""").code)
         assertEquals(400, call("GET", "tofix?by=year").code)
+        assertEquals(400, call("GET", "tofix?why=bored").code)
     }
 
     @Test fun savedSchedulesAndBulkEditThroughTheApi() {
@@ -177,6 +179,43 @@ class ParityApiTest {
         assertEquals(360, env.store.job(id)!!.everyMinutes)
         assertEquals(404, call("POST", "syncs/bulk", """{"syncs":["nope"]}""").code)
         assertEquals("1", call("DELETE", "schedules/Mornings").let { call("GET", "schedules").arr.size + 1 }.toString())
+    }
+
+    @Test fun profilesForSyncsThroughTheApi() {
+        val id = newSync().s("id")!!
+        assertEquals(400, call("POST", "profiles", """{"name":"Empty"}""").code)
+        // A word that is no option is refused, not saved as "leave as is"; so is anything of a playlist or an account.
+        for (wrong in listOf("mirror\":true", "source\":{}", "changes\":\"all\"", "every\":7", "keepOrder\":\"maybe\"")) assertEquals(wrong, 400, call("POST", "profiles", "{\"name\":\"X\",\"$wrong}").code)
+        val made = call("POST", "profiles", """{"name":"Nightly","every":1440,"at":"3:30","changes":"mirror","strictness":"strict","blocklist":"always"}""").also { assertEquals(it.text, 201, it.code) }.obj
+        assertEquals("03:30", made.s("at")); assertEquals("true", made.s("canRemove")); assertFalse("keepOrder" in made)
+        assertEquals(400, call("POST", "profiles", """{"name":"nightly","copyCover":true}""").code)
+        // Looked at first: nothing is saved.
+        val dry = call("POST", "profiles/Nightly/apply", """{"syncs":["$id"],"dryRun":true}""").also { assertEquals(it.text, 200, it.code) }.obj
+        assertEquals("false", dry.s("applied")); assertEquals(id, dry["startRemoving"]!!.jsonArray.single().jsonObject.s("id")); assertEquals(0, env.store.job(id)!!.policy.strictness)
+        // Without the yes the removals are left out and said.
+        val done = call("POST", "profiles/${made.s("id")}/apply", """{"syncs":["$id"]}""").obj
+        assertTrue(done.s("note")!!.contains("removals")); assertEquals(1, env.store.job(id)!!.policy.strictness); assertFalse(env.store.job(id)!!.mirrorRemovals)
+        call("POST", "profiles/Nightly/apply", """{"syncs":["$id"],"removals":true}""")
+        assertTrue(env.store.job(id)!!.mirrorRemovals)
+        assertEquals(404, call("POST", "profiles/Nightly/apply", """{"syncs":["$id","nope"]}""").code)
+        // null takes an option out.
+        val less = call("PATCH", "profiles/Nightly", """{"every":null,"changes":null,"sameAlbum":true}""").obj
+        assertFalse("every" in less || "changes" in less); assertEquals("strict", less.s("strictness")); assertEquals("true", less.s("sameAlbum"))
+        val copied = call("POST", "profiles", """{"name":"As that sync","sync":"$id","strictness":"loose"}""").obj
+        assertEquals("mirror", copied.s("changes")); assertEquals("loose", copied.s("strictness")); assertFalse("source" in copied || "target" in copied)
+        assertEquals(2, call("GET", "profiles").arr.size)
+        assertEquals(200, call("DELETE", "profiles/Nightly").code); assertEquals(404, call("GET", "profiles/Nightly").code)
+    }
+
+    @Test fun aNewSyncFromAProfileThroughTheApi() {
+        call("POST", "profiles", """{"name":"Mirrored","changes":"mirror","strictness":"strict","studioOnly":true}""")
+        val held = newSync(""","profile":"mirrored","policy":{"strictness":"lenient"}""")
+        // What the call says itself wins; the removals wait for their yes.
+        assertEquals("lenient", held.o("policy").s("strictness")); assertEquals("true", held.o("policy").s("studioOnly"))
+        assertFalse(env.store.job(held.s("id")!!)!!.mirrorRemovals); assertTrue(held.s("profileNote")!!.contains("profileRemovals"))
+        val yes = newSync(""","profile":"Mirrored","profileRemovals":true""")
+        assertTrue(env.store.job(yes.s("id")!!)!!.mirrorRemovals); assertNull(yes["profileNote"])
+        assertEquals(400, call("POST", "syncs", """{"source":{"service":"csv","playlist":"In"},"target":{"service":"csv","playlist":"Out"},"profile":"None"}""").code)
     }
 
     @Test fun everyPerSyncOptionThroughTheBulkApi() {
@@ -327,6 +366,22 @@ class ParityApiTest {
         assertEquals(400, call("POST", "files/text", """{"text":"   "}""").code)
     }
 
+    @Test fun theSongsATextNames() {
+        val text = "What do you play?\\nVelmora - A Slow Ferry. Always.\\nTolvane - Meridda\\ntolvane - meridda\\nThis one - so good"
+        val seen = call("POST", "tools/songs", """{"text":"$text"}""").also { assertEquals(it.text, 200, it.code) }.obj
+        assertEquals(listOf("A Slow Ferry", "Meridda", "so good"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("title") })
+        assertEquals(listOf("true", "true", "false"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("sure") })
+        assertEquals("2", seen["songs"]!!.jsonArray[1].jsonObject.s("times"))
+        assertFalse("looking saves nothing", File(data, "csv/Never skipped.csv").exists())
+        val r = call("POST", "files/songs", """{"text":"$text","name":"Never skipped"}""").also { assertEquals(it.text, 201, it.code) }.obj
+        assertEquals("Never skipped.csv", r.s("name")); assertEquals("only the sure ones", "2", r.s("tracks"))
+        assertFalse(File(data, "csv/Never skipped.csv").readText().contains("so good"))
+        assertEquals("3", call("POST", "files/songs", """{"text":"$text","all":true}""").obj.s("tracks"))
+        assertTrue(call("POST", "tools/songs", """{"text":"https://www.reddit.com/r/Music/comments/abc/x/"}""").let { it.code == 400 && it.text.contains("send its text") })
+        assertEquals(400, call("POST", "tools/songs", """{"text":"$text","ai":true}""").code)
+        assertEquals(400, call("POST", "files/songs", """{"text":"no song here"}""").code)
+    }
+
     @Test fun aSongLinkNeedsALinkAndAService() {
         env.store.updateSettings { it.copy(connectors = listOf("csv")) }
         assertEquals(400, call("POST", "tracks/link", """{"service":"csv"}""").code)
@@ -411,6 +466,13 @@ class ParityApiTest {
         assertEquals(200, call("DELETE", "venues/mb:123").code)
         assertEquals(0, env.store.data.settings.followedVenues.size)
         assertEquals(400, call("POST", "venues", "{}").code)
+        assertEquals(400, call("GET", "diary").code)
+        // A list of one's own needs neither the user nor a key.
+        assertEquals(400, call("POST", "diary", """{"csv":"title,artist\nA,B"}""").code)
+        val added = call("POST", "diary", """{"csv":"date,artist,venue,city\n2001-05-06,First Band,Old Hall,Turin\nsoon,Later Band,,"}""").obj
+        assertEquals(listOf("1", "0", "1"), listOf("added", "known", "skipped").map { added.s(it) })
+        assertEquals("1", call("GET", "diary").obj.s("concerts"))
+        assertEquals(200, call("DELETE", "diary").code)
         assertEquals(400, call("GET", "diary").code)
         assertEquals(409, call("GET", "records/mine").code)
     }

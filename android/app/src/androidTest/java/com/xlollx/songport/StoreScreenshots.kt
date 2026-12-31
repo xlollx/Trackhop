@@ -579,8 +579,8 @@ class StoreScreenshots {
         val entries = listOfNotNull(
             sync("bell-1", "job-metal", 4, false),
             sync("bell-2", "job-road", 52, false),
-            com.xlollx.songport.notify.NotifyHistory.Entry("bell-3", now - 3 * 3_600_000L, "unplayable", s(R.string.notif_unplayable_title),
-                res.getQuantityString(R.plurals.notif_unplayable_text, 3, 3), com.xlollx.songport.notify.NotifTarget.Unplayable("spotify").encode(), false),
+            com.xlollx.songport.notify.NotifyHistory.Entry("bell-3", now - 3 * 3_600_000L, "playlists", s(R.string.notices_title),
+                res.getQuantityString(R.plurals.notices_gone, 3, 3), com.xlollx.songport.notify.NotifTarget.PlaylistNews.encode(), false),
             com.xlollx.songport.notify.NotifyHistory.Entry("bell-4", now - 7 * 3_600_000L, "alerts", res.getQuantityString(R.plurals.alerts_notif_title, 2, 2),
                 "Architects, Metallica", com.xlollx.songport.notify.NotifTarget.Followed.encode(), true),
             sync("bell-5", "job-chill", 26 * 60, true),
@@ -639,7 +639,7 @@ class StoreScreenshots {
             tab(MainActivity.TAB_TOOLS) {
                 compose.waitUntil(15_000) { compose.onAllNodesWithText(s(R.string.tools_manage_title)).fetchSemanticsNodes().isNotEmpty() }
                 snap("tools_${theme}_1")
-                scrollTo(s(R.string.tools_section_clean)); snap("tools_${theme}_2")
+                scrollTo(s(R.string.saved_matches_all_services)); snap("tools_${theme}_2")
                 toBottom(s(R.string.tools_section_safety)); snap("tools_${theme}_3")
             }
         }

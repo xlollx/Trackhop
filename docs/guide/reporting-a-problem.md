@@ -19,7 +19,23 @@ names and the names in folder paths. It cannot recognize everything, and the nam
 and artists stay in the app's report: read it before you post it. (A Trackhop server's report leaves
 those names out too, unless you ask for them. A name of one or two letters can still stay: read that report as well.)
 
-What makes a report useful:
+## Without an account, from Trackhop
+
+From version 2.6.0, in the app from GitHub or F-Droid, on Desktop and on Docker:
+
+1. Open *Tools → Web plugins* and add **Trackhop Community**. Adding it sends nothing.
+2. *Report a problem* is now in the log, in a sync's menu and on the card of a sync that failed.
+3. Read the text: it is exactly what leaves. *Points to look at* takes you to what may be personal; *Hide playlist names* and *Include the log* change it.
+4. *Approve and send*. You get a code, and the day the report deletes itself, less than 30 days away.
+
+The answer is in Trackhop, under *Already sent*: nobody writes to you. *Delete my report* deletes it at once. At most five reports a day
+leave from one installation, and a server that several people use sends none. Uninstalling the app does not delete what you sent: remove the plugin
+first, or let the reports expire. What is sent, and who reads it: [privacy policy](/privacy-policy).
+
+If it says that direct sending is not available, nothing was sent: use one of the ways above.
+
+## What makes a report useful
+
 - what you expected, and what happened instead;
 - the sync involved and the time it ran (the log is in chronological order);
 - for a wrong match: the source track, the track that was picked, and the right one if you know it.

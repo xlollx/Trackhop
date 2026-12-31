@@ -1,0 +1,172 @@
+P|http://host|http://host/ http host 80 / [] null null  
+P|HTTP://HOST:80/|http://host/ http host 80 / [] null null  
+P|https://h:443/a|https://h/a https h 443 /a [a] null null  
+P|https://h:8443/a/|https://h:8443/a/ https h 8443 /a/ [a, ] null null  
+P|http://h/a/../b/./c|http://h/b/c http h 80 /b/c [b, c] null null  
+P|http://h/../../x|http://h/x http h 80 /x [x] null null  
+P|http://h/a/%2e%2E/b|http://h/b http h 80 /b [b] null null  
+P|http://h/a//b|http://h/a//b http h 80 /a//b [a, , b] null null  
+P|http://h/a b?c d=e f&g|http://h/a%20b?c%20d=e%20f&g http h 80 /a%20b [a b] c%20d=e%20f&g null   c d=[e f] g=[null]
+P|http://h/?a=b&a=c&d&=e&&|http://h/?a=b&a=c&d&=e&& http h 80 / [] a=b&a=c&d&=e&& null   a=[b, c] d=[null] =[e, null, null]
+P|http://h/?q=%zz&w=100%|http://h/?q=%zz&w=100% http h 80 / [] q=%zz&w=100% null   q=[%zz] w=[100%]
+P|http://h/x%zz|http://h/x%zz http h 80 /x%zz [x%zz] null null  
+P|http://h?x=1|http://h/?x=1 http h 80 / [] x=1 null   x=[1]
+P|http://h#frag ment|http://h/#frag ment http h 80 / [] null frag ment  
+P|http://h/a?b#c?d|http://h/a?b#c?d http h 80 /a [a] b c?d   b=[null]
+P|  http://h/x  |http://h/x http h 80 /x [x] null null  
+P|http://u:p@h/|http://u:p@h/ http h 80 / [] null null u p
+P|http://u%40x:p%3a@h:1/|http://u%40x:p%3a@h:1/ http h 1 / [] null null u@x p:
+P|http://a@b@c/|http://a%40b@c/ http c 80 / [] null null a@b 
+P|ftp://h/|null
+P|h/x|null
+P||null
+P|http://|null
+P|http:///h/x|http://h/x http h 80 /x [x] null null  
+P|http:h/x|http://h/x http h 80 /x [x] null null  
+P|http:\u005c\u005ch\u005cx\u005cy|http://h/x/y http h 80 /x/y [x, y] null null  
+P|http://h:0/|null
+P|http://h:65536/|null
+P|http://h:abc/|null
+P|http://h:/|http://h/ http h 80 / [] null null  
+P|http://192.168.1.20:4533/rest/ping.view?u=a&t=b&s=c|http://192.168.1.20:4533/rest/ping.view?u=a&t=b&s=c http 192.168.1.20 4533 /rest/ping.view [rest, ping.view] u=a&t=b&s=c null   u=[a] t=[b] s=[c]
+P|http://[::1]:4533/x|http://[::1]:4533/x http ::1 4533 /x [x] null null  
+P|http://[2001:db8:0:0:1:0:0:1]/|http://[2001:db8::1:0:0:1]/ http 2001:db8::1:0:0:1 80 / [] null null  
+P|http://[::ffff:192.168.0.1]/|http://192.168.0.1/ http 192.168.0.1 80 / [] null null  
+P|http://[fe80::1%25en0]/|null
+P|http://[1:2]/|null
+P|http://b\u00fccher.de/\u00fc?\u00fc=\u00e8#\u00fc|http://xn--bcher-kva.de/%C3%BC?%C3%BC=%C3%A8#\u00fc http xn--bcher-kva.de 80 /%C3%BC [\u00fc] %C3%BC=%C3%A8 \u00fc   \u00fc=[\u00e8]
+P|http://\u65e5\u672c\u8a9e.jp/|http://xn--wgv71a119e.jp/ http xn--wgv71a119e.jp 80 / [] null null  
+P|http://H\u00d6ST.example/|http://xn--hst-sna.example/ http xn--hst-sna.example 80 / [] null null  
+P|http://a_b.lan/|http://a_b.lan/ http a_b.lan 80 / [] null null  
+P|http://a b/|null
+P|http://a%20b/|null
+P|http://ex%61mple.com/|http://example.com/ http example.com 80 / [] null null  
+P|http://h/\ud83c\udfa7?m=\ud83c\udfa7|http://h/%F0%9F%8E%A7?m=%F0%9F%8E%A7 http h 80 /%F0%9F%8E%A7 [\ud83c\udfa7] m=%F0%9F%8E%A7 null   m=[\ud83c\udfa7]
+P|http://h/a+b?c+d=e+f|http://h/a+b?c+d=e+f http h 80 /a+b [a+b] c+d=e+f null   c d=[e f]
+P|http://h/'"<>^`{}\u007c?'"<>^`{}\u007c|http://h/'%22%3C%3E%5E%60%7B%7D%7C?%27%22%3C%3E^`{}\u007c http h 80 /'%22%3C%3E%5E%60%7B%7D%7C ['"<>^`{}\u007c] %27%22%3C%3E^`{}\u007c null   '"<>^`{}\u007c=[null]
+P|http://h/a;b=c,d:e@f!$&*()|http://h/a;b=c,d:e@f!$&*() http h 80 /a;b=c,d:e@f!$&*() [a;b=c,d:e@f!$&*()] null null  
+P|http://h/?a;b=c,d:e@f!$&*()/?|http://h/?a;b=c,d:e@f!$&*()/? http h 80 / [] a;b=c,d:e@f!$&*()/? null   a;b=[c,d:e@f!$] *()/?=[null]
+P|http://h/\u0009a\u000ab|http://h/ab http h 80 /ab [ab] null null  
+P|http://h./x|http://h./x http h. 80 /x [x] null null  
+P|http://.h/|null
+P|http://a..b/|null
+P|http://h/%2F%5C|http://h/%2F%5C http h 80 /%2F%5C [/\u005c] null null  
+P|http://h/?a=%26%3D%2B%20+|http://h/?a=%26%3D%2B%20+ http h 80 / [] a=%26%3D%2B%20+ null   a=[&=+  ]
+P|https://Music.Example.ORG/Rest/|https://music.example.org/Rest/ https music.example.org 443 /Rest/ [Rest, ] null null  
+P|http://h/?a=1#|http://h/?a=1# http h 80 / [] a=1    a=[1]
+P|http://h/?|http://h/? http h 80 / []  null   =[null]
+P|http://h/#|http://h/# http h 80 / [] null   
+P|http://h/%C3%A8?x=%C3%A8%FF|http://h/%C3%A8?x=%C3%A8%FF http h 80 /%C3%A8 [\u00e8] x=%C3%A8%FF null   x=[\u00e8\ufffd]
+R|http://h:4533/rest/ping?u=a#f|/x|http://h:4533/x http h 4533 /x [x] null null  
+R|http://h:4533/rest/ping?u=a#f|y|http://h:4533/rest/y http h 4533 /rest/y [rest, y] null null  
+R|http://h:4533/rest/ping?u=a#f|../z|http://h:4533/z http h 4533 /z [z] null null  
+R|http://h:4533/rest/ping?u=a#f|?q=1|http://h:4533/rest/ping?q=1 http h 4533 /rest/ping [rest, ping] q=1 null   q=[1]
+R|http://h:4533/rest/ping?u=a#f|#g|http://h:4533/rest/ping?u=a#g http h 4533 /rest/ping [rest, ping] u=a g   u=[a]
+R|http://h:4533/rest/ping?u=a#f|//other/x|http://other/x http other 80 /x [x] null null  
+R|http://h:4533/rest/ping?u=a#f|https://h/x|https://h/x https h 443 /x [x] null null  
+R|http://h:4533/rest/ping?u=a#f|http:/x|http://h:4533/x http h 4533 /x [x] null null  
+R|http://h:4533/rest/ping?u=a#f|http:x|http://h:4533/rest/x http h 4533 /rest/x [rest, x] null null  
+R|http://h:4533/rest/ping?u=a#f||http://h:4533/rest/ping?u=a http h 4533 /rest/ping [rest, ping] u=a null   u=[a]
+R|http://h:4533/rest/ping?u=a#f|./|http://h:4533/rest/ http h 4533 /rest/ [rest, ] null null  
+R|http://h:4533/rest/ping?u=a#f|..|http://h:4533/ http h 4533 / [] null null  
+R|http://h:4533/rest/ping?u=a#f|/a b|http://h:4533/a%20b http h 4533 /a%20b [a b] null null  
+R|http://h:4533/rest/ping?u=a#f|ftp://x/|null
+R|http://h:4533/rest/ping?u=a#f|http://h:1/x|http://h:1/x http h 1 /x [x] null null  
+R|http://h:4533/rest/ping?u=a#f|\u005cx\u005cy|http://h:4533/x/y http h 4533 /x/y [x, y] null null  
+R|http://h:4533/rest/ping?u=a#f|a:b|null
+R|https://h/a/b/|/x|https://h/x https h 443 /x [x] null null  
+R|https://h/a/b/|y|https://h/a/b/y https h 443 /a/b/y [a, b, y] null null  
+R|https://h/a/b/|../z|https://h/a/z https h 443 /a/z [a, z] null null  
+R|https://h/a/b/|?q=1|https://h/a/b/?q=1 https h 443 /a/b/ [a, b, ] q=1 null   q=[1]
+R|https://h/a/b/|#g|https://h/a/b/#g https h 443 /a/b/ [a, b, ] null g  
+R|https://h/a/b/|//other/x|https://other/x https other 443 /x [x] null null  
+R|https://h/a/b/|https://h/x|https://h/x https h 443 /x [x] null null  
+R|https://h/a/b/|http:/x|http://x/ http x 80 / [] null null  
+R|https://h/a/b/|http:x|http://x/ http x 80 / [] null null  
+R|https://h/a/b/||https://h/a/b/ https h 443 /a/b/ [a, b, ] null null  
+R|https://h/a/b/|./|https://h/a/b/ https h 443 /a/b/ [a, b, ] null null  
+R|https://h/a/b/|..|https://h/a/ https h 443 /a/ [a, ] null null  
+R|https://h/a/b/|/a b|https://h/a%20b https h 443 /a%20b [a b] null null  
+R|https://h/a/b/|ftp://x/|null
+R|https://h/a/b/|http://h:1/x|http://h:1/x http h 1 /x [x] null null  
+R|https://h/a/b/|\u005cx\u005cy|https://h/x/y https h 443 /x/y [x, y] null null  
+R|https://h/a/b/|a:b|null
+S|http://h:4533/rest/ping?u=a#f|a b|http://h:4533/rest/ping/a%20b?u=a#f http h 4533 /rest/ping/a%20b [rest, ping, a b] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|a b|http://h:4533/rest/ping/a%20b?u=a#f http h 4533 /rest/ping/a%20b [rest, ping, a b] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|a/b|http://h:4533/rest/ping/a%2Fb?u=a#f http h 4533 /rest/ping/a%2Fb [rest, ping, a/b] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|a/b|http://h:4533/rest/ping/a/b?u=a#f http h 4533 /rest/ping/a/b [rest, ping, a, b] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|\u00e8|http://h:4533/rest/ping/%C3%A8?u=a#f http h 4533 /rest/ping/%C3%A8 [rest, ping, \u00e8] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|\u00e8|http://h:4533/rest/ping/%C3%A8?u=a#f http h 4533 /rest/ping/%C3%A8 [rest, ping, \u00e8] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|..|http://h:4533/rest/?u=a#f http h 4533 /rest/ [rest, ] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|..|http://h:4533/rest/?u=a#f http h 4533 /rest/ [rest, ] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|.|http://h:4533/rest/ping?u=a#f http h 4533 /rest/ping [rest, ping] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|.|http://h:4533/rest/ping?u=a#f http h 4533 /rest/ping [rest, ping] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|%2e|http://h:4533/rest/ping/%252e?u=a#f http h 4533 /rest/ping/%252e [rest, ping, %2e] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|%2e|http://h:4533/rest/ping/%252e?u=a#f http h 4533 /rest/ping/%252e [rest, ping, %2e] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|%41|http://h:4533/rest/ping/%2541?u=a#f http h 4533 /rest/ping/%2541 [rest, ping, %41] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|%41|http://h:4533/rest/ping/%2541?u=a#f http h 4533 /rest/ping/%2541 [rest, ping, %41] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f||http://h:4533/rest/ping/?u=a#f http h 4533 /rest/ping/ [rest, ping, ] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f||http://h:4533/rest/ping/?u=a#f http h 4533 /rest/ping/ [rest, ping, ] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|a?b#c|http://h:4533/rest/ping/a%3Fb%23c?u=a#f http h 4533 /rest/ping/a%3Fb%23c [rest, ping, a?b#c] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|a?b#c|http://h:4533/rest/ping/a%3Fb%23c?u=a#f http h 4533 /rest/ping/a%3Fb%23c [rest, ping, a?b#c] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|a+b&c=d;e|http://h:4533/rest/ping/a+b&c=d;e?u=a#f http h 4533 /rest/ping/a+b&c=d;e [rest, ping, a+b&c=d;e] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|a+b&c=d;e|http://h:4533/rest/ping/a+b&c=d;e?u=a#f http h 4533 /rest/ping/a+b&c=d;e [rest, ping, a+b&c=d;e] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|\ud83c\udfa7|http://h:4533/rest/ping/%F0%9F%8E%A7?u=a#f http h 4533 /rest/ping/%F0%9F%8E%A7 [rest, ping, \ud83c\udfa7] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|\ud83c\udfa7|http://h:4533/rest/ping/%F0%9F%8E%A7?u=a#f http h 4533 /rest/ping/%F0%9F%8E%A7 [rest, ping, \ud83c\udfa7] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|a\u005cb|http://h:4533/rest/ping/a%5Cb?u=a#f http h 4533 /rest/ping/a%5Cb [rest, ping, a\u005cb] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|a\u005cb|http://h:4533/rest/ping/a/b?u=a#f http h 4533 /rest/ping/a/b [rest, ping, a, b] u=a f   u=[a]
+S|http://h:4533/rest/ping?u=a#f|x\u0009y|http://h:4533/rest/ping/x%09y?u=a#f http h 4533 /rest/ping/x%09y [rest, ping, x\u0009y] u=a f   u=[a]
+M|http://h:4533/rest/ping?u=a#f|x\u0009y|http://h:4533/rest/ping/x%09y?u=a#f http h 4533 /rest/ping/x%09y [rest, ping, x\u0009y] u=a f   u=[a]
+S|https://h/a/b/|a b|https://h/a/b/a%20b https h 443 /a/b/a%20b [a, b, a b] null null  
+M|https://h/a/b/|a b|https://h/a/b/a%20b https h 443 /a/b/a%20b [a, b, a b] null null  
+S|https://h/a/b/|a/b|https://h/a/b/a%2Fb https h 443 /a/b/a%2Fb [a, b, a/b] null null  
+M|https://h/a/b/|a/b|https://h/a/b/a/b https h 443 /a/b/a/b [a, b, a, b] null null  
+S|https://h/a/b/|\u00e8|https://h/a/b/%C3%A8 https h 443 /a/b/%C3%A8 [a, b, \u00e8] null null  
+M|https://h/a/b/|\u00e8|https://h/a/b/%C3%A8 https h 443 /a/b/%C3%A8 [a, b, \u00e8] null null  
+S|https://h/a/b/|..|https://h/a/ https h 443 /a/ [a, ] null null  
+M|https://h/a/b/|..|https://h/a/ https h 443 /a/ [a, ] null null  
+S|https://h/a/b/|.|https://h/a/b/ https h 443 /a/b/ [a, b, ] null null  
+M|https://h/a/b/|.|https://h/a/b/ https h 443 /a/b/ [a, b, ] null null  
+S|https://h/a/b/|%2e|https://h/a/b/%252e https h 443 /a/b/%252e [a, b, %2e] null null  
+M|https://h/a/b/|%2e|https://h/a/b/%252e https h 443 /a/b/%252e [a, b, %2e] null null  
+S|https://h/a/b/|%41|https://h/a/b/%2541 https h 443 /a/b/%2541 [a, b, %41] null null  
+M|https://h/a/b/|%41|https://h/a/b/%2541 https h 443 /a/b/%2541 [a, b, %41] null null  
+S|https://h/a/b/||https://h/a/b/ https h 443 /a/b/ [a, b, ] null null  
+M|https://h/a/b/||https://h/a/b/ https h 443 /a/b/ [a, b, ] null null  
+S|https://h/a/b/|a?b#c|https://h/a/b/a%3Fb%23c https h 443 /a/b/a%3Fb%23c [a, b, a?b#c] null null  
+M|https://h/a/b/|a?b#c|https://h/a/b/a%3Fb%23c https h 443 /a/b/a%3Fb%23c [a, b, a?b#c] null null  
+S|https://h/a/b/|a+b&c=d;e|https://h/a/b/a+b&c=d;e https h 443 /a/b/a+b&c=d;e [a, b, a+b&c=d;e] null null  
+M|https://h/a/b/|a+b&c=d;e|https://h/a/b/a+b&c=d;e https h 443 /a/b/a+b&c=d;e [a, b, a+b&c=d;e] null null  
+S|https://h/a/b/|\ud83c\udfa7|https://h/a/b/%F0%9F%8E%A7 https h 443 /a/b/%F0%9F%8E%A7 [a, b, \ud83c\udfa7] null null  
+M|https://h/a/b/|\ud83c\udfa7|https://h/a/b/%F0%9F%8E%A7 https h 443 /a/b/%F0%9F%8E%A7 [a, b, \ud83c\udfa7] null null  
+S|https://h/a/b/|a\u005cb|https://h/a/b/a%5Cb https h 443 /a/b/a%5Cb [a, b, a\u005cb] null null  
+M|https://h/a/b/|a\u005cb|https://h/a/b/a/b https h 443 /a/b/a/b [a, b, a, b] null null  
+S|https://h/a/b/|x\u0009y|https://h/a/b/x%09y https h 443 /a/b/x%09y [a, b, x\u0009y] null null  
+M|https://h/a/b/|x\u0009y|https://h/a/b/x%09y https h 443 /a/b/x%09y [a, b, x\u0009y] null null  
+Q|a b|http://h/x?a%20b=a%20b&z=a%20b&n http h 80 /x [x] a%20b=a%20b&z=a%20b&n null   a b=[a b] z=[a b] n=[null]
+F|a b|a%20b=a%20b application/x-www-form-urlencoded
+Q|a+b|http://h/x?a%2Bb=a%2Bb&z=a%2Bb&n http h 80 /x [x] a%2Bb=a%2Bb&z=a%2Bb&n null   a+b=[a+b] z=[a+b] n=[null]
+F|a+b|a%2Bb=a%2Bb application/x-www-form-urlencoded
+Q|a&b=c|http://h/x?a%26b%3Dc=a%26b%3Dc&z=a%26b%3Dc&n http h 80 /x [x] a%26b%3Dc=a%26b%3Dc&z=a%26b%3Dc&n null   a&b=c=[a&b=c] z=[a&b=c] n=[null]
+F|a&b=c|a%26b%3Dc=a%26b%3Dc application/x-www-form-urlencoded
+Q|\u00e8|http://h/x?%C3%A8=%C3%A8&z=%C3%A8&n http h 80 /x [x] %C3%A8=%C3%A8&z=%C3%A8&n null   \u00e8=[\u00e8] z=[\u00e8] n=[null]
+F|\u00e8|%C3%A8=%C3%A8 application/x-www-form-urlencoded
+Q|%41|http://h/x?%2541=%2541&z=%2541&n http h 80 /x [x] %2541=%2541&z=%2541&n null   %41=[%41] z=[%41] n=[null]
+F|%41|%2541=%2541 application/x-www-form-urlencoded
+Q||http://h/x?=&z=&n http h 80 /x [x] =&z=&n null   =[] z=[] n=[null]
+F||= application/x-www-form-urlencoded
+Q|a/b?c#d|http://h/x?a%2Fb%3Fc%23d=a%2Fb%3Fc%23d&z=a%2Fb%3Fc%23d&n http h 80 /x [x] a%2Fb%3Fc%23d=a%2Fb%3Fc%23d&z=a%2Fb%3Fc%23d&n null   a/b?c#d=[a/b?c#d] z=[a/b?c#d] n=[null]
+F|a/b?c#d|a%2Fb%3Fc%23d=a%2Fb%3Fc%23d application/x-www-form-urlencoded
+Q|'"<>|http://h/x?%27%22%3C%3E=%27%22%3C%3E&z=%27%22%3C%3E&n http h 80 /x [x] %27%22%3C%3E=%27%22%3C%3E&z=%27%22%3C%3E&n null   '"<>=['"<>] z=['"<>] n=[null]
+F|'"<>|%27%22%3C%3E=%27%22%3C%3E application/x-www-form-urlencoded
+Q|!$()*,;:@[]\u005c^`{\u007c}~|http://h/x?%21%24%28%29*%2C%3B%3A%40%5B%5D%5C%5E%60%7B%7C%7D%7E=%21%24%28%29*%2C%3B%3A%40%5B%5D%5C%5E%60%7B%7C%7D%7E&z=%21%24%28%29*%2C%3B%3A%40%5B%5D%5C%5E%60%7B%7C%7D%7E&n http h 80 /x [x] %21%24%28%29*%2C%3B%3A%40%5B%5D%5C%5E%60%7B%7C%7D%7E=%21%24%28%29*%2C%3B%3A%40%5B%5D%5C%5E%60%7B%7C%7D%7E&z=%21%24%28%29*%2C%3B%3A%40%5B%5D%5C%5E%60%7B%7C%7D%7E&n null   !$()*,;:@[]\u005c^`{\u007c}~=[!$()*,;:@[]\u005c^`{\u007c}~] z=[!$()*,;:@[]\u005c^`{\u007c}~] n=[null]
+F|!$()*,;:@[]\u005c^`{\u007c}~|%21%24%28%29*%2C%3B%3A%40%5B%5D%5C%5E%60%7B%7C%7D%7E=%21%24%28%29*%2C%3B%3A%40%5B%5D%5C%5E%60%7B%7C%7D%7E application/x-www-form-urlencoded
+Q|-._|http://h/x?-._=-._&z=-._&n http h 80 /x [x] -._=-._&z=-._&n null   -._=[-._] z=[-._] n=[null]
+F|-._|-._=-._ application/x-www-form-urlencoded
+Q|\ud83c\udfa7|http://h/x?%F0%9F%8E%A7=%F0%9F%8E%A7&z=%F0%9F%8E%A7&n http h 80 /x [x] %F0%9F%8E%A7=%F0%9F%8E%A7&z=%F0%9F%8E%A7&n null   \ud83c\udfa7=[\ud83c\udfa7] z=[\ud83c\udfa7] n=[null]
+F|\ud83c\udfa7|%F0%9F%8E%A7=%F0%9F%8E%A7 application/x-www-form-urlencoded
+Q|a\u0009b|http://h/x?a%09b=a%09b&z=a%09b&n http h 80 /x [x] a%09b=a%09b&z=a%09b&n null   a\u0009b=[a\u0009b] z=[a\u0009b] n=[null]
+F|a\u0009b|a%09b=a%09b application/x-www-form-urlencoded
+D|http://h/x?b=2&%61=4&c http h 80 /x [x] b=2&%61=4&c null   b=[2] a=[4] c=[null]
+D|http://h/x http h 80 /x [x] null null  
+H|http://127.0.0.1:8080/v1?a=1 http 127.0.0.1 8080 /v1 [v1] a=1 null   a=[1]

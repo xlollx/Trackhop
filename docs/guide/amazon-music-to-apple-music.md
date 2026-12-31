@@ -18,8 +18,9 @@ Music playlists and liked songs to Apple Music and can keep them in sync. Free a
   plugin for Amazon Music.
 - Your Amazon Music account (Prime or Unlimited) and an Apple Music subscription.
 
-Both are phone-only: [Trackhop Desktop](desktop) and [Docker](docker) do not sign in to Amazon
-Music or Apple Music.
+On a computer, [Trackhop Desktop](desktop) and [Docker](docker) sign in to both
+[through a browser](desktop#sign-in-with-the-browser), in preview; on Linux and in Docker, Amazon Music
+works only after you accept a notice.
 
 ## Step by step
 

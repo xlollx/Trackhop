@@ -115,8 +115,12 @@ object Mcp {
         Param("same_album", "boolean", "true: only a match from the same album.", required = false),
         Param("studio_only", "boolean", "true: only studio versions.", required = false),
         Param("artist_names_differ", "boolean", "true: the artists' names can be written differently.", required = false),
+        Param("edition", "string", "Among tracks that are the very same recording, which edition of the album a new song is taken from: any, original (album), deluxe (or remaster), or settings (as the user's settings say, the default).", required = false),
+        Param("media", "string", "Towards YouTube, the record's audio or the video of the same song: any, song, video, or settings (the default).", required = false),
+        Param("follow_description", "boolean", "true: when the source's description changes, the destination's changes too; one the user wrote there is never replaced (false: the default).", required = false),
         Param("keep_order", "boolean", "true: the destination keeps the source's order.", required = false),
         Param("copy_cover", "boolean", "false: the source's cover does not go to the destination.", required = false),
+        Param("own_files", "boolean", "true: the user's own audio files in a Spotify playlist (local files) are looked for on the other service too, by title, artist and album (false, the default: left out).", required = false),
         Param("copy_ratings", "boolean", "true: copy the source's star ratings, to a destination that takes them.", required = false),
         Param("copy_computed_ratings", "boolean", "true: also the stars iTunes derived from the album.", required = false),
         Param("blocklist", "string", "This sync and the blocklist: follow (as the settings say), always or never.", required = false),
@@ -177,8 +181,8 @@ object Mcp {
         },
         Tool("list_services", "List services", "The music services added to Trackhop and whether each is connected.",
             emptyList(), readOnly = true) { Call("services") },
-        Tool("list_playlists", "List playlists", "A service's playlists (and its liked songs), with their ids and sizes.",
-            listOf(SERVICE), readOnly = true) { a -> Call("playlists", listOf(a.text("service"))) },
+        Tool("list_playlists", "List playlists", "A service's playlists (and its liked songs), with their ids and sizes; with folders, the folders each is in too, where Trackhop can read them.",
+            listOf(SERVICE, Param("folders", "boolean", "true: say the folders each playlist is in.", required = false)), readOnly = true) { a -> Call("playlists", listOf(a.text("service")), flags = if (a.opt("folders") == "true") setOf("folders") else emptySet()) },
         Tool("get_playlist_tracks", "Read a playlist", "A playlist's tracks: title, artists, album, duration and ISRC where known.",
             listOf(SERVICE, PLAYLIST), readOnly = true) { a -> Call("tracks", listOf(a.text("service"), a.text("playlist"))) },
         Tool("create_playlist", "Create a playlist", "A new, empty playlist on a service.",
@@ -201,8 +205,11 @@ object Mcp {
                 Param("source_playlist", "string", "The source playlist's name or id (list_playlists), or a link to it."),
                 Param("target_service", "string", "The destination's service."),
                 Param("target_playlist", "string", "The destination playlist's name or id; leave out for a new playlist.", required = false),
+                Param("profile", "string", "Start from this profile's options (list_sync_profiles), under those given here.", required = false),
+                Param("allow_removals", "boolean", "With profile: true, only after the user said yes, lets the sync remove songs as the profile says.", required = false),
             ) + SYNC_OPTIONS, readOnly = false) { a ->
-            Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti())
+            Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues() + a.values("profile"),
+                flags = a.syncFlags() + setOfNotNull("allow-removals".takeIf { a.flag("allow_removals") && a.opt("profile") != null }), multi = a.syncMulti())
         },
         Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, matching rules, order, ratings, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },
@@ -219,6 +226,12 @@ object Mcp {
             listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false) { a -> Call("multi", listOf("stop", a.text("multi"))) },
         Tool("pause_sync", "Pause a running sync", "Pauses a sync that is running now.", listOf(SYNC), readOnly = false) { a -> Call("pause", listOf(a.text("sync"))) },
         Tool("resume_sync", "Resume a paused sync", "Resumes a paused sync.", listOf(SYNC), readOnly = false) { a -> Call("resume", listOf(a.text("sync"))) },
+        Tool("pause_multi_sync", "Pause a running multi sync", "Pauses the whole run of a multi sync: the playlists at work wait at their next step, and the ones that come after start paused.",
+            listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false) { a -> Call("multi", listOf("pause", a.text("multi"))) },
+        Tool("resume_multi_sync", "Resume a paused multi sync", "Lets a paused multi sync go on, whole.",
+            listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false) { a -> Call("multi", listOf("resume", a.text("multi"))) },
+        Tool("pause_all_syncs", "Pause all syncs", "Pauses every sync that is running or waiting for its place. A sync its schedule starts later is not held.", emptyList(), readOnly = false) { Call("pause", all = true) },
+        Tool("resume_all_syncs", "Resume all syncs", "Lets every paused sync go on.", emptyList(), readOnly = false) { Call("resume", all = true) },
         Tool("preview_sync", "Preview a sync", "What a run of the sync would add, remove, not find and want checked now, without changing anything.",
             listOf(SYNC), readOnly = true) { a -> Call("preview", listOf(a.text("sync"))) },
         Tool("list_runs", "List runs", "The runs, newest first: every sync's, or one's.",
@@ -232,8 +245,8 @@ object Mcp {
         Tool("review_tracks", "Review tracks", "Acts on a run's review: ignore tracks not found, keep or discard matches to check, pick the track for one not found, replace a match, or restore what the run removed. Ask the user first.",
             listOf(
                 SYNC,
-                Param("action", "string", "ignore, keep, discard, pick, replace or restore."),
-                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
+                Param("action", "string", "ignore, keep, discard, pick, replace, restore, together (take one of the review's proposals of one song that is several tracks) or not-together (never propose it again)."),
+                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; for together and not-together the proposal's key; none for restore.", required = false),
                 Param("choice", "string", "For pick and replace: the right track, as \"Artist - Title\", a link, or its id on the destination.", required = false),
                 RUN,
             ), readOnly = false, destructive = true) { a ->
@@ -281,6 +294,8 @@ object Mcp {
             ), readOnly = false) { a ->
             Call("wanted", listOf("lidarr-send"), values = a.values("sync"), flags = setOfNotNull("dry-run".takeIf { a.flag("dryRun") || a.flag("dry_run") }, "research".takeIf { a.flag("research") }))
         },
+        Tool("rescan_my_server", "Read my server's library again", "For the songs the user ticked as got in Missing on my server: their own server (Navidrome and the other Subsonic servers, Jellyfin, Emby, Plex) is asked to read its files again, then the syncs that missed those songs run and complete their playlists. Runs in the background; nothing is downloaded.",
+            emptyList(), readOnly = false) { _ -> Call("wanted", listOf("rescan")) },
         Tool("find_concerts", "Concerts of a playlist's artists", "The upcoming concerts of the artists of a playlist in one country: date, city, venue and a link, from Ticketmaster and MusicBrainz, plus search links for the artists with no date found. Looked up only now (cached a day); can take a minute. Show the attribution line with the dates.",
             listOf(SERVICE, PLAYLIST, Param("country", "string", "Two-letter country code, e.g. IT or US (default: the server's).", required = false)), readOnly = true) { a ->
             Call("concerts", listOf(a.text("service"), a.text("playlist")), values = a.values("country"))
@@ -321,11 +336,14 @@ object Mcp {
                 SYNC.copy(required = false, description = "Only this sync (its name or id)."),
             ), readOnly = true) { a -> Call("statistics", values = a.values("days", "sync")) },
         Tool("get_settings", "Read the settings", "The settings Trackhop's page offers.", emptyList(), readOnly = true) { Call("settings") },
-        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), updatesCheck (true, false), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
+        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), hopbackNotice (true: a notice once a month that last month's Hopback can be made; off by default), backupSchedule (manual, daily, weekly), backupFolder, backupKeepDays (days the copies there are kept; 0 for ever), wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), watchedFolder (a folder of the server whose playlist files become File playlists and update them when they change; only read), updatesCheck (true, false), edition (any, original, deluxe: which edition of an album a sync takes among tracks that are the same recording), media (any, song, video: the same on YouTube), openOn (the service music links open on: spotify, tidal…; off for none), siteNotices (true, false: notices from Trackhop about a service that changed, from a small file on GitHub), replaceStars (service ids of Plex accounts, split by commas, whose own star ratings a sync that copies stars may change; empty: none; ask the user first), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key, which the user saves on the page). backupFolder, wantedFolder, gamesFolder and watchedFolder: only inside foldersBase of get_settings, and not at all without one (the user chooses them on the page); empty always stops.",
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->
             // Lidarr's API key is a secret the user types on the page (or the command line): it never goes through an assistant.
             if (a.text("key").equals("lidarrApiKey", ignoreCase = true)) throw Cli.Failure(2, "The Lidarr API key is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr) or with \"trackhop settings set lidarrApiKey ...\".")
-            Call("settings", listOf("set", a.text("key"), a.text("value")))
+            // Nor its address: where the list of missing songs goes is the user's choice.
+            if (a.text("key").equals("lidarrUrl", ignoreCase = true)) throw Cli.Failure(2, "The address of Lidarr is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr).")
+            // Empty is a value here: it stops what the setting does.
+            Call("settings", listOf("set", a.text("key"), (a["value"] as? JsonPrimitive)?.contentOrNull?.trim() ?: a.text("value")))
         },
         Tool("list_notification_channels", "List notification channels", "The channels Trackhop tells about syncs (their tokens masked).", emptyList(), readOnly = true) { Call("notify") },
         Tool("test_notification", "Send a test notification", "Sends a test message through a channel.",
@@ -348,7 +366,7 @@ object Mcp {
             listOf(Param("task", "string", "The task's id.")), readOnly = true) { a -> Call("task", listOf(a.text("task"))) },
     )
 
-    private fun JsonObject.syncValues() = values("name", "schedule", "every", "at", "days", "changes", "color", "label", "strictness", "explicit", "blocklist") +
+    private fun JsonObject.syncValues() = values("name", "schedule", "every", "at", "days", "changes", "color", "label", "strictness", "explicit", "edition", "media", "blocklist") +
         listOfNotNull(opt("use_schedule")?.let { "use-schedule" to it }, opt("ai_filter")?.let { "ai-filter" to it })
     private fun JsonObject.syncFlags() = setOfNotNull(
         (this["favorite"] as? JsonPrimitive)?.booleanOrNull?.let { if (it) "favorite" else "unfavorite" },
@@ -357,7 +375,7 @@ object Mcp {
     ) + SWITCHES.mapNotNull { k -> (this[k] as? JsonPrimitive)?.booleanOrNull?.let { on -> (if (on) "" else "no-") + k.replace('_', '-') } }
 
     /** The yes/no arguments of a sync that the command line has as --name and --no-name. */
-    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "copy_ratings", "copy_computed_ratings")
+    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "own_files", "follow_description", "copy_ratings", "copy_computed_ratings")
 
     private fun JsonObject.syncMulti() = listOfNotNull(
         opt("tags")?.parts()?.takeIf { it.isNotEmpty() }?.let { "tag" to it },
@@ -398,17 +416,46 @@ object Mcp {
         }
     }
 
+    /** The settings that are a folder of the server. */
+    internal val FOLDERS = listOf("backupFolder", "wantedFolder", "gamesFolder", "watchedFolder")
+
+    /**
+     * [call] when it points Trackhop at a folder of the server, or null for every other. What an assistant reads may tell it what to
+     * do: it chooses only in the place whoever runs the server set for that (the API checks that it is in there), else nothing.
+     */
+    private fun folder(api: Cli.Client, call: Call): Pair<Boolean, String>? {
+        if (call.command != "settings" || call.params.firstOrNull() != "set") return null
+        val key = FOLDERS.firstOrNull { it.equals(call.params.getOrNull(1), ignoreCase = true) } ?: return null
+        val folder = call.params.drop(2).joinToString(" ").trim()
+        // Empty: to stop, which points nowhere.
+        if (folder.isEmpty()) return null
+        if ((api.get("settings") as? JsonObject)?.get("foldersBase") == null)
+            return false to "Folders of the server are not chosen through an assistant: the user chooses them on the Trackhop page. With ${WatchedFolderServer.BASE} set on the server, a folder in there can be chosen here too."
+        return true to api.send("PATCH", "settings?inBase=true", buildJsonObject { put(key, folder) }).toString()
+    }
+
     /** Runs [call] through the command line's commands against [api]: its JSON output, or why it failed. */
     fun run(api: Cli.Client, call: Call): Pair<Boolean, String> {
         val buffer = ByteArrayOutputStream()
         val out = PrintStream(buffer, true, Charsets.UTF_8)
         return try {
+            folder(api, call)?.let { return it }
             val code = CliCommands(api, out, asJson = true).run(call.command, call.params, call.opts)
-            val text = buffer.toString(Charsets.UTF_8).trim().ifEmpty { "{}" }
+            val text = buffer.toString(Charsets.UTF_8).trim().ifEmpty { "{}" }.let { if ("<svg" in it) withoutDrawings(it) else it }
             (code == 0) to text
         } catch (f: Cli.Failure) {
             false to (f.message ?: "failed")
         }
+    }
+
+    /** A link's QR code is a picture for eyes: thousands of characters that say nothing to an assistant. */
+    private fun withoutDrawings(json: String): String {
+        fun of(e: JsonElement): JsonElement = when (e) {
+            is JsonObject -> JsonObject(e.filterKeys { it != "qr" }.mapValues { of(it.value) })
+            is JsonArray -> JsonArray(e.map(::of))
+            else -> e
+        }
+        return runCatching { of(Json.parseToJsonElement(json)).toString() }.getOrDefault(json)
     }
 
     private fun result(ok: Boolean, text: String) = buildJsonObject {
@@ -456,7 +503,7 @@ object Mcp {
             "tools/list" -> reply(id, toolList(scopes))
             "tools/call" -> {
                 val name = (params["name"] as? JsonPrimitive)?.contentOrNull ?: return error(id, -32602, "Missing tool name")
-                val tool = TOOLS.firstOrNull { it.name == (McpV2.aliases[name] ?: name) } ?: return error(id, -32602, "Unknown tool: $name")
+                val tool = TOOLS.firstOrNull { it.name == name } ?: return error(id, -32602, "Unknown tool: $name")
                 if (!Scopes.allowsTool(scopes, tool.name)) return reply(id, result(false, Scopes.toolRefusal(tool.name)))
                 val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
                 // Whatever an argument holds, the answer is a result the assistant can read and correct: never the end of the server.

@@ -52,7 +52,7 @@ jobs:
           echo "::notice::AGC_CLIENT_ID / AGC_CLIENT_SECRET are not set: $TAG was not sent to AppGallery (docs/other-stores.md)."
 
       # The notes come from the branch this runs on (main): they may be written after the tag.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ env.HAS_KEY == 'true' }}
 
       - name: The release's APK and its notes
@@ -86,34 +86,44 @@ jobs:
           echo "App ID $app"
 
           # The version AppGallery has (published, in review or a draft) is this release already (a
-          # re-run): nothing to upload. Without an answer, the upload goes ahead as before.
+          # re-run): nothing to upload. A draft (releaseState 7 in Huawei's app-info reference) is an
+          # upload whose submission did not go through: that is still to do. Without an answer, the
+          # upload goes ahead as before.
           res=$(curl -sS "${H[@]}" "$API/publish/v2/app-info?appId=$app&lang=en-US" || true)
           have=$(jq -r '.appInfo.versionNumber // empty' <<<"$res" 2>/dev/null || true)
+          state=$(jq -r '.appInfo.releaseState // empty' <<<"$res" 2>/dev/null || true)
+          draft=false
           if [ -n "$have" ] && [ "$have" = "${TAG#v}" ]; then
-            echo "::notice::AppGallery has version $have already: $TAG not uploaded again."
-            exit 0
-          fi
-
-          file=$(ls dist/*.apk); name=$(basename "$file"); size=$(stat -c %s "$file")
-          res=$(curl -sS "${H[@]}" "$API/publish/v2/upload-url/for-obs?appId=$app&fileName=$name&contentLength=$size")
-          ok "$res" || { echo "::error::No upload address: $(jq -c .ret <<<"$res")"; exit 1; }
-          url=$(jq -r '.urlInfo.url' <<<"$res"); object=$(jq -r '.urlInfo.objectId' <<<"$res")
-          mapfile -t uh < <(jq -r '.urlInfo.headers | to_entries[] | "\(.key): \(.value)"' <<<"$res")
-          hargs=(); for h in "${uh[@]}"; do hargs+=(-H "$h"); done
-          curl -sS --fail -X PUT "${hargs[@]}" --data-binary @"$file" "$url" -o /dev/null
-          echo "Uploaded $name ($size bytes)"
-
-          body=$(jq -n --arg n "$name" --arg o "$object" '{fileType:5, files:[{fileName:$n, fileDestUrl:$o}]}')
-          res=$(curl -sS -X PUT "${H[@]}" -H 'Content-Type: application/json' -d "$body" "$API/publish/v2/app-file-info?appId=$app")
-          if ! ok "$res"; then
-            # A version in review (or just published) cannot be edited: not this release's fault.
-            if grep -q "can't be edited\|can not be edited\|cannot be edited" <<<"$res"; then
-              echo "::warning::AppGallery: the current version is in review, so $TAG could not be attached yet. Run this workflow again for $TAG once the review is over."
+            if [ "$state" != "7" ] || [ "$SUBMIT" != "true" ]; then
+              echo "::notice::AppGallery has version $have already (state ${state:-unknown}): $TAG not uploaded again."
               exit 0
             fi
-            echo "::error::The APK was not attached to the version: $(jq -c .ret <<<"$res")"; exit 1
+            echo "::notice::AppGallery has version $have as a draft that was not submitted: submitting it."
+            draft=true
           fi
-          echo "APK attached to the draft version"
+
+          if [ "$draft" != "true" ]; then
+            file=$(ls dist/*.apk); name=$(basename "$file"); size=$(stat -c %s "$file")
+            res=$(curl -sS "${H[@]}" "$API/publish/v2/upload-url/for-obs?appId=$app&fileName=$name&contentLength=$size")
+            ok "$res" || { echo "::error::No upload address: $(jq -c .ret <<<"$res")"; exit 1; }
+            url=$(jq -r '.urlInfo.url' <<<"$res"); object=$(jq -r '.urlInfo.objectId' <<<"$res")
+            mapfile -t uh < <(jq -r '.urlInfo.headers | to_entries[] | "\(.key): \(.value)"' <<<"$res")
+            hargs=(); for h in "${uh[@]}"; do hargs+=(-H "$h"); done
+            curl -sS --fail -X PUT "${hargs[@]}" --data-binary @"$file" "$url" -o /dev/null
+            echo "Uploaded $name ($size bytes)"
+
+            body=$(jq -n --arg n "$name" --arg o "$object" '{fileType:5, files:[{fileName:$n, fileDestUrl:$o}]}')
+            res=$(curl -sS -X PUT "${H[@]}" -H 'Content-Type: application/json' -d "$body" "$API/publish/v2/app-file-info?appId=$app")
+            if ! ok "$res"; then
+              # A version in review (or just published) cannot be edited: not this release's fault.
+              if grep -q "can't be edited\|can not be edited\|cannot be edited" <<<"$res"; then
+                echo "::warning::AppGallery: the current version is in review, so $TAG could not be attached yet. Run this workflow again for $TAG once the review is over."
+                exit 0
+              fi
+              echo "::error::The APK was not attached to the version: $(jq -c .ret <<<"$res")"; exit 1
+            fi
+            echo "APK attached to the draft version"
+          fi
 
           for f in play/whatsnew/$CODE/whatsnew-*; do
             [ -f "$f" ] || { echo "::warning::No notes in play/whatsnew/$CODE"; break; }

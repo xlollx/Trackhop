@@ -88,6 +88,13 @@ class CardStatusTest {
         assertEquals(CardStatus.RUNNING, cardStatus(true, true, report(error = "x").copy(netError = "OFFLINE")))
     }
 
+    /** The target did not list some songs it holds: said, and after all that waits for the user. */
+    @Test fun songsThatWaitToBeAddedAgainAreNotUpToDate() {
+        assertEquals(CardStatus.ADDS_WAIT, cardStatus(false, true, report().copy(addsWaiting = 5)))
+        assertEquals(CardStatus.NOT_FOUND, cardStatus(false, true, report(notFound = 1).copy(addsWaiting = 5)))
+        assertEquals(CardStatus.HELD_BACK, cardStatus(false, true, report(heldBack = 2).copy(addsWaiting = 5)))
+    }
+
     /** 2.1.4: Deezer limited the likes; 1776 matched songs left for the next run. Never "Up to date", never "not found". */
     @Test fun songsNotAddedThisTimeAreNotUpToDate() {
         val left = report().copy(notAdded = (1..1776).map { "Band – Song $it" })

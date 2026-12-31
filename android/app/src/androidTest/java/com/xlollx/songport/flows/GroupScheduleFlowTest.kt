@@ -1,15 +1,11 @@
 package com.xlollx.songport.flows
 
-import android.view.View
-import android.widget.TimePicker
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.test.espresso.Espresso
-import androidx.test.espresso.UiController
-import androidx.test.espresso.ViewAction
-import androidx.test.espresso.action.ViewActions
-import androidx.test.espresso.matcher.RootMatchers
-import androidx.test.espresso.matcher.ViewMatchers
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -30,13 +26,13 @@ import com.xlollx.songport.ui.NWAY_EQUAL_OK_TAG
 import com.xlollx.songport.ui.NWAY_EXACT_OK_TAG
 import com.xlollx.songport.ui.PREVIEW_EXACT_TAG
 import com.xlollx.songport.ui.groupMoreTag
+import com.xlollx.songport.ui.groupNeedTag
 import com.xlollx.songport.ui.groupRowTag
 import com.xlollx.songport.ui.nwayModeTag
 import com.xlollx.songport.ui.SCHEDULE_ROW_TAG
 import com.xlollx.songport.ui.SCHEDULE_TAB_HAND
 import com.xlollx.songport.ui.SCHEDULE_TAB_SAVED
 import kotlinx.coroutines.runBlocking
-import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -89,17 +85,17 @@ class GroupScheduleFlowTest : FlowTest() {
         waitGone(s(R.string.nway_schedule_note))
     }
 
-    /** The time of day in the system's own picker (a View dialog): [h]:[m], then its OK. */
+    /** The time of day on the app's clock (the morning, as it opens), touched as a finger does: the hour, which leads to the minutes, then OK. */
     private fun pickTime(h: Int, m: Int) {
-        Espresso.onView(ViewMatchers.isAssignableFrom(TimePicker::class.java)).inRoot(RootMatchers.isDialog()).perform(object : ViewAction {
-            override fun getConstraints(): Matcher<View> = ViewMatchers.isAssignableFrom(TimePicker::class.java)
-            override fun getDescription() = "set the time to $h:$m"
-            override fun perform(uiController: UiController, view: View) {
-                (view as TimePicker).hour = h
-                view.minute = m
-            }
-        })
-        Espresso.onView(ViewMatchers.withId(android.R.id.button1)).inRoot(RootMatchers.isDialog()).perform(ViewActions.click())
+        for (told in listOf("$h o'clock", "$m minutes")) {
+            val mark = hasContentDescription(told) and hasClickAction()
+            // The merged tree: its words and its tap are two nodes under one.
+            waitFor(told) { compose.onAllNodes(mark).fetchSemanticsNodes().isNotEmpty() }
+            compose.onAllNodes(mark).onFirst().performClick()
+            // The hand comes to rest on it.
+            Thread.sleep(800)
+        }
+        clickInDialog(s(R.string.ok))
     }
 
     @Test
@@ -272,7 +268,7 @@ class GroupPageFlowTest : FlowTest() {
         assertEquals(3, store.data.reports.first { it.id == deezerSide().down.lastReportId }.heldBack)
         waitText(s(R.string.note_multi_exact_unconfirmed, 3, Providers.byId("deezer")!!.displayName), substring = true)
         snapshot("to-confirm-page-after-run")
-        tap(compose.onNode(hasTestTag(groupRowTag(null, "deezer", false))), "Deezer's row, after a run")
+        tap(compose.onNode(hasTestTag(groupNeedTag("held", "deezer"))), "what waits on Deezer, after a run")
         waitText(s(R.string.preview_remove_confirm, 3), ms = 30_000)
         snapshot("to-confirm-preview")
         click(s(R.string.preview_remove_confirm, 3))
@@ -356,7 +352,7 @@ class GroupPageFlowTest : FlowTest() {
         assertFalse(exists(s(R.string.nway_to_confirm)))
         store.update { it.copy(pairStates = open) }
         waitText(why)
-        tap(compose.onNode(hasTestTag(groupRowTag(null, "spotify", false))), "Spotify's row")
+        tap(compose.onNode(hasTestTag(groupNeedTag("held", "spotify"))), "what waits on Spotify")
         click(s(R.string.preview_remove_confirm, 2))
         click(s(R.string.run_now))
         waitFor("the songs let go", 60_000) { store.pairState(up())!!.links.let { l -> l.none { (x, y) -> x == private || y == private || x == out || y == out } } && com.xlollx.songport.sync.SyncState.running.value.isEmpty() }

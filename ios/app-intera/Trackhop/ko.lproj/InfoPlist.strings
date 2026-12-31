@@ -1,0 +1,4 @@
+"NSFaceIDUsageDescription" = "설정에서 켰을 때 Trackhop을 여는 데 씁니다.";
+"NSCameraUsageDescription" = "플레이리스트 커버로 사진 찍기를 선택할 때만 씁니다.";
+"NSMicrophoneUsageDescription" = "동영상 녹화를 선택하면 iOS가 묻습니다. Trackhop은 소리를 쓰지 않습니다.";
+"NSLocalNetworkUsageDescription" = "추가한 음악 서버가 집 네트워크에 있을 때 Trackhop이 통신합니다.";

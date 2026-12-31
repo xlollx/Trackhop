@@ -25,7 +25,7 @@ passar por um site que veja suas playlists.
 
 ## Passo a passo
 
-1. **Conecte o Spotify.** **Accounts → Add connector → Spotify.** A opção rápida faz seu login na própria página do
+1. **Conecte o Spotify.** **Contas → Adicionar conector → Spotify.** A opção rápida faz seu login na própria página do
    Spotify, sem precisar criar nada; a opção oficial usa uma chave de desenvolvedor gratuita em seu nome, e o app
    orienta você durante o processo.
 2. **Conecte o YouTube Music** da mesma forma. A opção rápida não tem limite diário; a opção oficial (a API do

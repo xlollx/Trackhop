@@ -11,8 +11,10 @@ import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.SpotifyProvider
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -94,6 +96,8 @@ class SpotifyContractTest : ContractTest() {
         val r = next()
         assertCall(r, "GET", api, "/v1/playlists/PL/items")
         assertEquals("100", r.query("limit"))
+        // The day each song was added and by whom: asked for, or Spotify leaves them out.
+        assertTrue(r.query("fields")!!.contains("items(added_at,added_by(id),item("))
         assertTrue(r.query("fields")!!.contains("item(id,name,uri"))
         assertEquals("100", next().query("offset"))
         noMoreRequests()
@@ -143,8 +147,25 @@ class SpotifyContractTest : ContractTest() {
         assertEquals(0L, ts[2].durationMs)
         assertEquals(0L, ts[2].addedAt)
         assertEquals("spotify:episode:ep1", ts[3].uri)
+        // The local file is not among them: beside them, with its place, for a sync to another service.
+        val f = sp.ownFiles("PL").single()
+        assertEquals(1, f.before)
+        assertEquals("spotify:local:Me:Demos:My+demo:180", f.track.uri)
+        assertEquals(listOf("My demo", "Me", "Demos"), listOf(f.track.title, f.track.artistLine, f.track.album))
+        assertEquals(180_000L, f.track.durationMs)
+        assertEquals(emptyList<Any>(), sp.ownFiles("another"))
         assertEquals("USRC10000004", ts[4].isrc)
         assertEquals(LONG, ts[6].title)
+    }
+
+    /** A file is never written: refused before any request, alone or among songs. */
+    @Test fun aLocalFileIsNeverAddedNorRemoved() = runBlocking {
+        val file = com.xlollx.songport.sync.OwnFiles.track("spotify:local:Me:Demos:My+demo:180", "My demo", listOf("Me"), "Demos", 180_000)!!
+        val song = Track(id = id(1), title = "Song", uri = "spotify:track:${id(1)}")
+        assertThrows(ProviderException::class.java) { runBlocking { sp.addTracks(env, "PL", listOf(song, file)) } }
+        assertThrows(ProviderException::class.java) { runBlocking { sp.removeTracks(env, "PL", listOf(file)) } }
+        assertThrows(ProviderException::class.java) { runBlocking { sp.addTracks(env, MusicProvider.LIKED_ID, listOf(file)) } }
+        noMoreRequests()
     }
 
     @Test fun likedSongsPageByFifty() = runBlocking {
@@ -355,6 +376,49 @@ class SpotifyContractTest : ContractTest() {
         val sizes = (0 until 3).map { val r = next(); assertCall(r, "PUT", api, "/v1/me/library"); r.query("uris")!!.split(",").size }
         assertEquals(listOf(40, 40, 10), sizes)
         noMoreRequests()
+    }
+
+    // ---- likes with their day (PUT /me/tracks with timestamped_ids: the Business reference has it, the Personal one does not)
+
+    @Test fun likesWithADayGoAtThatDay() = runBlocking {
+        val at = java.time.Instant.parse("2026-01-02T03:04:05.678Z").toEpochMilli()
+        ok(""); ok("")
+        assertEquals("not known before a try", false, sp.takesLikeDates(env))
+        withContext(MusicProvider.OrderedAdds) { sp.addTracks(env, MusicProvider.LIKED_ID, listOf(Track(id(1), "A", addedAt = at), Track(id(2), "B"))) }
+        val r = next()
+        assertCall(r, "PUT", api, "/v1/me/tracks")
+        val sent = r.jsonBody()["timestamped_ids"].arr
+        assertEquals(listOf(id(1) to "2026-01-02T03:04:05Z"), sent.map { it["id"].str to it["added_at"].str })
+        // The one with no day is saved as now.
+        val plain = next()
+        assertCall(plain, "PUT", api, "/v1/me/library")
+        assertEquals("spotify:track:${id(2)}", plain.query("uris"))
+        assertEquals(true, sp.takesLikeDates(env))
+        noMoreRequests()
+    }
+
+    /** Refused once, the likes go in without the day and it is not tried again until the next sign-in. */
+    @Test fun aRefusedDayIsNotSentTwice() = runBlocking {
+        json("""{"error":{"status":403,"message":"Forbidden"}}""", 403)
+        repeat(2) { ok("") }
+        val songs = listOf(Track(id(1), "A", addedAt = 1_767_000_000_000), Track(id(2), "B", addedAt = 1_767_100_000_000))
+        sp.addTracks(env, MusicProvider.LIKED_ID, songs)
+        assertCall(next(), "PUT", api, "/v1/me/tracks")
+        val r = next()
+        assertCall(r, "PUT", api, "/v1/me/library")
+        assertEquals(songs.joinToString(",") { "spotify:track:${it.id}" }, r.query("uris"))
+        assertEquals(0L, sp.likeDateStep(env))
+        sp.addTracks(env, MusicProvider.LIKED_ID, songs)
+        assertCall(next(), "PUT", api, "/v1/me/library")
+        assertEquals(1, env.logs.count { "days of the likes were refused" in it })
+        noMoreRequests()
+    }
+
+    /** Too many requests, or an error of Spotify's own, says nothing of the day. */
+    @Test fun aLimitIsNoRefusalOfTheDay() = runBlocking {
+        repeat(6) { json("""{"error":{"status":500,"message":"boom"}}""", 500) }
+        assertTrue(runCatching { sp.addTracks(env, MusicProvider.LIKED_ID, listOf(Track(id(1), "A", addedAt = 1_767_000_000_000))) }.isFailure)
+        assertEquals(60_000L, sp.likeDateStep(env))
     }
 
     @Test fun likedSavesAreSpacedSoEachHasItsOwnSecond() = runBlocking {

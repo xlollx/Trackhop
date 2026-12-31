@@ -166,15 +166,17 @@ class MultiSyncHeightFlowTest : FlowTest() {
         val card = node(JOB_CARD_TAG, "Trip mix").boundsInRoot
         fun inCard(text: String) = compose.onAllNodes(hasText(text), useUnmergedTree = true).fetchSemanticsNodes()
             .any { card.contains(it.boundsInRoot.center) }
+        fun words(id: Int, n: Int, sign: String, on: Int) = plural(id, n, "$sign$n") + " " + plural(on, 1, 1)
+        val added = words(R.plurals.songs_added_n, 3, "+", R.plurals.on_services_n)
         // The services' playlists only, as the added/removed lists show them: the +2 into the group's own list is not counted.
-        waitFor("the group's figures") { inCard("+3") && inCard("−1") && inCard("2") }
+        waitFor("the group's figures") { inCard(added) && inCard(words(R.plurals.songs_removed_n, 1, "−", R.plurals.from_services_n)) && inCard(words(R.plurals.songs_not_found_n, 2, "", R.plurals.on_services_n)) }
         // The classic card counts its playlist; the multi sync's, its source (a word as short, the tile as large).
         assertEquals("an \"in playlist\" figure on the classic card only", 1, compose.onAllNodes(hasText(s(R.string.stat_in_playlist)), useUnmergedTree = true).fetchSemanticsNodes().size)
         assertTrue("a \"tracks\" figure on the multi sync's card", inCard(s(R.string.stat_tracks)))
         assertTrue("its last runs", inCard(plural(R.plurals.stat_history, 2, 2, 0)))
         snapshot("multi-height-card-large")
         // Each figure opens what it counts: the songs added, the group's page for those not found.
-        click("+3")
+        click(added)
         waitText(s(R.string.stat_list_added))
         androidx.test.espresso.Espresso.pressBack()
         waitGone(s(R.string.stat_list_added))

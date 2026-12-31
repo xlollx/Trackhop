@@ -131,7 +131,7 @@ fun StateNotices(store: Store, snackbar: SnackbarHostState) {
             title = { Text(stringResource(R.string.store_good_copy_restore)) },
             text = { Text(stringResource(R.string.store_good_copy_confirm, at)) },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(onClick = {
                     confirm = false
                     busy = true
                     val app = ctx.applicationContext
@@ -146,7 +146,7 @@ fun StateNotices(store: Store, snackbar: SnackbarHostState) {
                     }
                 }) { Text(stringResource(R.string.backup_config_restore_action)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 

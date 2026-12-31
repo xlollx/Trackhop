@@ -38,7 +38,7 @@ jobs:
           echo "::notice::PLAY_SERVICE_ACCOUNT_JSON is not set: $TAG was not sent to Google Play (packaging/README.md, Google Play)."
 
       # The notes come from the branch this runs on (main): they may be written after the tag.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ env.HAS_KEY == 'true' }}
 
       - name: The release's bundle and its Play notes
@@ -67,7 +67,7 @@ jobs:
           KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           CODE: ${{ steps.files.outputs.code }}
         run: |
-          pip install -q google-auth requests || exit 0
+          pip install -q --require-hashes -r scripts/requirements/google-play.txt || exit 0
           python3 - <<'PY' || true
           import json, os
           from google.oauth2 import service_account

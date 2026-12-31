@@ -361,7 +361,7 @@ class WebTest {
             env.store.addReport(com.xlollx.songport.model.SyncReport(id = "rp", jobId = "jp", jobName = "Mix", startedEpoch = 1, durationMs = 1, unmatched = listOf(wanted.toString()), unmatchedTracks = listOf(wanted)))
             for (typed in listOf("Everybody (Backstreet's Back)", "Everybody", "Backstreet's", "Everybody (Backstreet’s Back) (extended version)")) {
                 val body = get("/syncs/jp/review/rp/search?track=w&mode=resolve&q=" + java.net.URLEncoder.encode(typed, "UTF-8")).body()
-                val order = Regex("<div class=\"card\"><div class=\"row\"><div><b>([^<]*)</b>").findAll(body).map { it.groupValues[1] }.toList()
+                val order = Regex("<div class=\"card\"><div class=\"row\">(?:<label class=\"check\"[^>]*><input[^>]*></label>)?<div(?: style=\"flex:1\")?><b>([^<]*)</b>").findAll(body).map { it.groupValues[1] }.toList()
                 assertEquals(typed, "Everybody (Backstreet’s Back) (extended version)", order.first())
                 assertEquals(typed, 16, order.size)
                 assertTrue(typed, order.subList(1, 11).all { it.startsWith("Tune") } && order.subList(11, 16).all { it.startsWith("Everybody") })
@@ -576,16 +576,17 @@ class WebTest {
                 ) + d.reports,
             )
         }
-        fun ticked(url: String) = Regex("""name="id" value="[^"]+" checked""").findAll(get(url).body()).count()
-        assertEquals(0, ticked("/tools/wanted?view=albums"))
-        assertEquals(3, ticked("/tools/wanted?view=albums&tick=all"))
-        assertEquals(3, ticked("/tools/wanted?tick=all"))
-        // An album's All: its two tracks, the view kept; the one-track album has none.
-        val page = get("/tools/wanted?view=albums").body()
-        val links = Regex("""href="(/tools/wanted\?view=albums&amp;tick=[^"#]+)#album-\d+"""").findAll(page).map { it.groupValues[1].replace("&amp;", "&") }.toList()
-        assertEquals(page, 1, links.size)
-        assertEquals(2, ticked(links.single()))
-        assertTrue(page.contains("""<a href="/tools/wanted?view=albums&amp;tick=all">Select all</a> · <a href="/tools/wanted?view=albums">None</a>"""))
+        // A song is ticked at a tap now; a heading's button does it for all of its songs, and on the "Got" list takes them back.
+        fun open() = com.xlollx.songport.sync.Wanted.list(env.store.data).map { it.title }
+        fun group(page: String) = Regex("""name="group" value="([^"]+)"""").findAll(page).map { it.groupValues[1].replace("&amp;", "&") }.toList()
+        val albums = group(get("/tools/wanted?view=albums").body())
+        assertEquals("the album of one song has no button of its own", 1, albums.size)
+        post("/tools/wanted", "view=albums&group=${java.net.URLEncoder.encode(albums.single(), "UTF-8")}", *origin)
+        assertEquals(listOf("N.I.B."), open())
+        post("/tools/wanted", "all=true&group=${java.net.URLEncoder.encode(group(get("/tools/wanted?all=true").body()).single(), "UTF-8")}", *origin)
+        assertEquals(3, open().size)
+        post("/tools/wanted", "group=${java.net.URLEncoder.encode(group(get("/tools/wanted").body()).single(), "UTF-8")}", *origin)
+        assertEquals(emptyList<String>(), open())
     }
 
     @Test fun theMissingListLinksToStoreSearchesAndPointsToTheFolderCard() {
@@ -599,8 +600,8 @@ class WebTest {
         val page = get("/tools/wanted").body()
         assertTrue(page, page.contains("https://bandcamp.com/search?q=Sigur+R%C3%B3s+Hopp%C3%ADpolla&amp;item_type=t"))
         assertTrue(page, Regex("""https://www\.qobuz\.com/[a-z]{2}-[a-z]{2}/search\?q=Sigur\+R%C3%B3s\+Hopp%C3%ADpolla"""").containsMatchIn(page))
-        assertTrue(page.contains("""<a href="#folder"><b>Send this list to a folder on your server</b></a>"""))
-        assertTrue(page.contains("""id="folder""""))
+        // The folder's card is on "Where the list goes", a row away.
+        assertTrue(page.contains("""href="/tools/wanted/where"""") && get("/tools/wanted/where").body().contains("""id="folder""""))
         assertFalse(page.contains("Lidarr connects") || page.contains("affiliate"))
         // By album: the links search the album.
         assertTrue(get("/tools/wanted?view=albums").body().contains("https://bandcamp.com/search?q=Sigur+R%C3%B3s+Takk&amp;item_type=a"))
@@ -740,7 +741,8 @@ class WebTest {
         val form = get("/syncs/new?src=csv&srcPlaylist=Road+trip").body()
         assertTrue(form, form.contains("""<option value="csv" selected>"""))
         assertTrue(form, form.contains("""name="srcPlaylist" value="Road trip""""))
-        assertTrue(form, !Regex("""<select name="dst">.*?value="csv"""", RegexOption.DOT_MATCHES_ALL).containsMatchIn(form.substringAfter("""<select name="dst">""").substringBefore("</select>").let { """<select name="dst">$it""" }))
+        val into = Regex("""<select [^>]*name="dst"[^>]*>(.*?)</select>""", RegexOption.DOT_MATCHES_ALL).find(form)!!.groupValues[1]
+        assertFalse(into, "value=\"csv\"" in into)
     }
 
     // #138: File playlists imported from Tools work without File added to the services, so the new-sync
@@ -813,6 +815,15 @@ class WebTest {
         assertEquals(com.xlollx.songport.model.Schedule.WEEKLY, env.store.data.settings.backupSchedule)
         assertEquals("the file and the set-up", 2, Backups.copyToFolder(env))
         assertTrue(File(folder, "Dup.csv").exists())
+        // The old copies there: kept for ever until asked otherwise, then only Trackhop's own, but for the newest of each playlist.
+        val song = "title,artist,album,duration_ms,isrc\r\nA,B,,,\r\n"
+        for (day in listOf("2020-01-01", "2020-01-02")) File(folder, "Navidrome - Rock ($day 08.00).csv").writeText(song)
+        File(folder, "Mine (2020-01-01 08.00).csv").writeText(song)
+        assertTrue(get("/tools/backup").body().contains("<option value=\"0\" selected>"))
+        assertEquals(0, Backups.deleteOld(env))
+        assertEquals(303, post("/tools/backup", "action=settings&schedule=WEEKLY&keep=90&folder=${java.net.URLEncoder.encode(folder.path, "UTF-8")}", *origin).statusCode())
+        assertEquals(1, Backups.deleteOld(env))
+        assertEquals(listOf("Mine (2020-01-01 08.00).csv", "Navidrome - Rock (2020-01-02 08.00).csv"), folder.list()!!.filter { "2020" in it }.sorted())
         assertEquals(200, get("/tools/unplayable").statusCode())
         // MusicBrainz tags: listed among the tools; without a personal server connected it says so.
         assertTrue(get("/tools").body().contains("/tools/mbtags"))
@@ -824,7 +835,7 @@ class WebTest {
 
     @Test fun missingOnMyServerIsListedTickedAndDownloaded() {
         assertTrue(get("/tools").body().contains("/tools/wanted"))
-        assertTrue(get("/tools/wanted").body().contains("None of your syncs goes to your own server yet"))
+        assertTrue(get("/tools/wanted").body().contains("No sync to your own server yet"))
         val t = com.xlollx.songport.model.Track("s1", "Paranoid <live>", listOf("Black Sabbath"), album = "Paranoid")
         env.store.update { d ->
             d.copy(
@@ -833,10 +844,10 @@ class WebTest {
             )
         }
         val page = get("/tools/wanted?view=albums").body()
-        assertTrue(page, page.contains("Black Sabbath</b> — Paranoid &lt;live&gt;") && page.contains("Black Sabbath — Paranoid <span"))
+        assertTrue(page, page.contains("<b>Paranoid &lt;live&gt;</b>") && page.contains("Black Sabbath — Paranoid</h2>"))
         // The Lidarr address, with the list's own key, once the API has a token.
         Api.newToken(env)
-        assertTrue(get("/tools/wanted").body().contains("/api/v1/wanted?format=lidarr&amp;key=${Api.listKey(env)}"))
+        assertTrue(get("/tools/wanted/where").body().contains("/api/v1/wanted?format=lidarr&amp;key=${Api.listKey(env)}"))
         val csv = get("/tools/wanted?format=csv")
         assertTrue(csv.headers().firstValue("Content-Disposition").get().contains("missing-on-my-server.csv"))
         assertTrue(csv.body().contains("Paranoid <live>,Black Sabbath,Paranoid"))
@@ -847,7 +858,7 @@ class WebTest {
         val id = com.xlollx.songport.sync.Wanted.list(env.store.data).single().id
         assertEquals(303, post("/tools/wanted", "action=tick&id=${java.net.URLEncoder.encode(id, "UTF-8")}", *origin).statusCode())
         assertTrue(get("/tools/wanted").body().contains("Nothing missing"))
-        assertTrue(get("/tools/wanted?all=true").body().contains("Not got after all"))
+        assertTrue(get("/tools/wanted?all=true").body().contains("""name="untick" value=""""))
     }
 
     /** Issue #73: Tools › Songs not found, on every service: listed, narrowed to one, downloaded and saved as a File playlist. */
@@ -868,7 +879,7 @@ class WebTest {
         val page = get("/tools/notfound").body()
         assertTrue(page, page.contains("All services (3)") && page.contains("Paranoid &lt;live&gt;") && page.contains("War Pigs"))
         val one = get("/tools/notfound?on=tidal").body()
-        assertTrue(one, one.contains("<b>2</b> tracks") && !one.contains("War Pigs") && one.contains("value=\"Not found on TIDAL\""))
+        assertTrue(one, one.contains("""id="wt-n">2</b>""") && !one.contains("War Pigs") && one.contains("value=\"Not found on TIDAL\""))
         val csv = get("/tools/notfound?on=tidal&format=csv")
         assertTrue(csv.headers().firstValue("Content-Disposition").get().contains("songs-not-found-on-tidal.csv"))
         assertTrue(csv.body().contains("Iron Man,Black Sabbath,Paranoid"))
@@ -876,7 +887,7 @@ class WebTest {
         val file = File(File(env.dataDir, "csv"), "Not found on TIDAL.csv")
         assertTrue(file.readText().contains("Iron Man") && !file.readText().contains("War Pigs"))
         // The servers' list is untouched: a streaming target is not the user's server.
-        assertTrue(get("/tools/wanted").body().contains("None of your syncs goes to your own server yet"))
+        assertTrue(get("/tools/wanted").body().contains("No sync to your own server yet"))
     }
 
     @Test fun toolsListTheSongsOfAServerWithoutMusicBrainzTags() {
@@ -903,7 +914,7 @@ class WebTest {
             var page = ""
             repeat(50) { if (!page.contains("MusicBrainz tags.")) { Thread.sleep(100); page = get(task).body() } }
             assertTrue(page, page.contains("<b>1</b> of 2 songs"))
-            assertTrue(page, page.contains("Band — Bare &lt;b&gt;"))
+            assertTrue(page, page.contains("<b>Bare &lt;b&gt;</b><small>Band · Demo</small>"))
             assertFalse(page, page.contains("Tagged"))
             assertTrue(page, page.contains("picard.musicbrainz.org"))
         } finally {
@@ -982,6 +993,7 @@ class WebTest {
         assertEquals("/syncs/j1", Html.backTo("syncs/j1/review/r1"))
         assertEquals("/tools", Html.backTo("tools/backup"))
         assertEquals("/tools", Html.backTo("tools/task/abc"))
+        assertEquals("/connectors/csv", Html.backTo("tools/newpipe"))
         assertEquals("/playlists/csv", Html.backTo("playlists/csv/Road trip"))
         assertTrue(get("/tools/backup").body().contains("""class="back" href="/tools""""))
         assertFalse(get("/").body().contains("class=\"back\""))
@@ -1207,6 +1219,18 @@ class WebTest {
         assertEquals(303, post("/syncs/d/removals", "follows=on", *origin).statusCode())
         assertTrue(env.store.job("d")!!.followsChanges)
         assertTrue(get("/syncs/d/removals").body().contains("nothing is held back now"))
+    }
+
+    /** Songs the destination did not list, not added again yet: the list says how many, the sync's page why. */
+    @Test fun songsThatWaitToBeAddedAgainAreSaid() {
+        val why = Strings.english.text("note_adds_wait_listing", 50, "Deezer", 150, 200)
+        assertTrue(why, why.startsWith("Not added again for now: 50. Deezer listed 150 of the 200 songs it counts"))
+        assertEquals("50 waiting", Strings.english.text("adds_waiting", 50))
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob("w", "Waits", com.xlollx.songport.model.PlaylistRef("csv", "One", "One"), com.xlollx.songport.model.PlaylistRef("csv", "Two", "Two")))
+        env.store.addReport(com.xlollx.songport.model.SyncReport("w-r", "w", "Waits", 1, 1, sourceCount = 200, targetCount = 150, addsWaiting = 50, notes = listOf(why)))
+        // This server has no texts: the page shows their names.
+        for (path in listOf("/", "/syncs/w")) assertTrue(path, get(path).body().contains("· " + env.text("adds_waiting", 50)))
+        assertTrue(get("/syncs/w").body().contains(why))
     }
 
     /** Removals a run held back: the sync says how many, its page lists them, and a tick lets one run make them. */

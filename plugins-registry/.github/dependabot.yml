@@ -1,0 +1,22 @@
+# Weekly updates of the pinned GitHub Actions and of the pinned packages the checks use. A new version waits
+# a week before it is proposed: a bad one is usually found by then. Security updates do not wait.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: [/, /template]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: pip
+    directory: /tools
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ['*']

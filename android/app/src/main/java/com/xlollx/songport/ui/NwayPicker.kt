@@ -87,7 +87,7 @@ internal fun NwayPicker(
         lists = withContext(Dispatchers.IO) {
             runCatching {
                 val liked = p.libraryEntries(ctx.env, asTarget = !starting).filter { it.id == MusicProvider.LIKED_ID }
-                PickedLists(liked + p.playlists(ctx.env).filter { !MusicProvider.isLibrary(it.id) })
+                PickedLists((liked + p.playlists(ctx.env).filter { !MusicProvider.isLibrary(it.id) }).once())
             }.getOrElse { e -> PickedLists(error = e.userMessage(ctx), network = isNetText(ctx, e.userMessage(ctx))) }
         }
     }

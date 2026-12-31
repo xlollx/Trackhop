@@ -7,10 +7,12 @@ i18n: android-server
 
 # An old Android phone as your music sync server
 
-There is no Trackhop app for iPhone, and a [server](docker) needs a computer or a NAS that stays on. If
+{% if site.data.iphone_alpha.show %}The [alpha of Trackhop for iPhone](iphone-alpha) cannot sync by itself every night, and a [server](docker) needs{% else %}There is no Trackhop app for iPhone, and a [server](docker) needs{% endif %} a computer or a NAS that stays on. If
 you have an old Android phone in a drawer, there is an easier way: leave it at home on a charger, with
 Trackhop on it. It syncs your playlists on its own, and your iPhone sees the result in the music apps
 you already use.
+
+{% include iphone-alpha.html %}
 
 It is the normal Trackhop app, free, with nothing special to install and no address to open to the internet.
 
@@ -20,8 +22,8 @@ It is the normal Trackhop app, free, with nothing special to install and no addr
   next scheduled run the old phone copies it to Apple Music, YouTube Music or wherever you chose.
 - **Sign-ins as on any phone.** You sign in on each service's own page inside the app, with no developer
   key and no cookies to copy.
-- **Amazon Music, and Apple Music with your usual Apple ID.** [Desktop](desktop) and [Docker](docker) don't have them; the
-  Android app does.
+- **Amazon Music, and Apple Music with your usual Apple ID**, signed in inside the app. [Desktop](desktop) and [Docker](docker)
+  have them in preview, [through a browser](desktop#sign-in-with-the-browser); on Linux and in Docker, Amazon Music works only after you accept a notice.
 - **News on the iPhone.** A message on Telegram or ntfy when a sync changes something or fails.
 
 ## What you need

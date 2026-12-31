@@ -72,6 +72,8 @@ class PlaylistsCopyWebTest {
         fun titles() = synchronized(lists) { lists.mapValues { (_, l) -> l.map { it.title } } }
     }
 
+    /** Navidrome's playlist has a picture of its own. */
+    @Volatile private var picture = ""
     private val all = setOf(MusicProvider.LIKED_ID, MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID)
     private val whole = Fake("whole", all)
     private val plain = Fake("plain", emptySet())
@@ -83,10 +85,15 @@ class PlaylistsCopyWebTest {
         env = ServerEnv(tmp.newFolder("data"), Strings(mapOf("liked_songs" to "Liked songs", "saved_albums" to "Saved albums", "followed_artists" to "Followed artists", "lastfm_loved" to "Loved tracks", "lastfm_needs_password" to "Sign in with your password to love tracks.")), "http://127.0.0.1")
         // The source: a Navidrome with a playlist, two songs, an album and an artist starred.
         navidrome = HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/rest/getCoverArt") { ex ->
+                val body = java.io.ByteArrayOutputStream().also { javax.imageio.ImageIO.write(java.awt.image.BufferedImage(1000, 800, java.awt.image.BufferedImage.TYPE_INT_RGB), "png", it) }.toByteArray()
+                ex.sendResponseHeaders(200, body.size.toLong())
+                ex.responseBody.use { it.write(body) }
+            }
             createContext("/") { ex ->
                 fun song(id: String, title: String) = """{"id":"$id","title":"$title","artist":"Band","album":"Album","duration":200}"""
                 val body = when (ex.requestURI.path.substringAfterLast('/').removeSuffix(".view")) {
-                    "getPlaylists" -> ""","playlists":{"playlist":[{"id":"mix","name":"Mix","songCount":1,"owner":"me"}]}"""
+                    "getPlaylists" -> ""","playlists":{"playlist":[{"id":"mix","name":"Mix","songCount":1,"owner":"me"$picture}]}"""
                     "getPlaylist" -> ""","playlist":{"id":"mix","name":"Mix","songCount":1,"entry":[${song("s0", "Mixed")}]}"""
                     "getStarred2" -> ""","starred2":{"song":[${song("s1", "Liked one")},${song("s2", "Liked two")}],"album":[{"id":"al1","name":"An album","artist":"Band"}],"artist":[{"id":"ar1","name":"An artist"}]}"""
                     else -> ""
@@ -162,6 +169,32 @@ class PlaylistsCopyWebTest {
         assertTrue(page, "<li>Saved albums</li>" in page && "Nothing was copied" in page)
         assertFalse(page, "Copy the rest" in page || "/syncs/new?src=subsonic" in page)
         assertTrue(env.store.data.jobs.isEmpty())
+    }
+
+    /** A service that takes no picture from an app (#32): the sync's page says so and gives the source's, to put there by hand. */
+    @Test fun thePictureATargetDoesNotTakeCanBeSaved() {
+        picture = ""","coverArt":"pl-mix""""
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob(
+            id = "j1", name = "Rock", source = com.xlollx.songport.model.PlaylistRef("subsonic", "mix", "Mix"),
+            target = com.xlollx.songport.model.PlaylistRef("plain", "there", "there"),
+        ))
+        fun get(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).build(), HttpResponse.BodyHandlers.ofByteArray())
+        val page = String(get("/syncs/j1").body())
+        assertTrue(page, "Trackhop cannot put the playlist&#39;s picture on PLAIN" in page || "Trackhop cannot put the playlist's picture on PLAIN" in page)
+        assertTrue(page, "/playlists/subsonic/mix/picture.jpg" in page)
+        assertFalse("no switch for what cannot be", "Copy the cover" in page)
+        val file = get("/playlists/subsonic/mix/picture.jpg")
+        assertEquals(200, file.statusCode())
+        val saved = javax.imageio.ImageIO.read(file.body().inputStream()) ?: throw AssertionError("not a picture: ${file.headers().map()} ${String(file.body()).take(300)}")
+        assertEquals("the centre square, at its own size", 800 to 800, saved.width to saved.height)
+        assertEquals("attachment; filename=\"Mix.jpg\"; filename*=UTF-8''Mix.jpg", file.headers().firstValue("Content-Disposition").get())
+        // The service's playlists say which syncs use each.
+        String(get("/playlists/subsonic").body()).let { assertTrue(it, """used by <a href="/syncs/j1">Rock</a>""" in it) }
+        // None to save: said on the playlist's page, not an empty file.
+        picture = ""
+        val none = get("/playlists/subsonic/mix/picture.jpg")
+        assertEquals(303, none.statusCode())
+        assertTrue(none.headers().firstValue("Location").get().contains("err="))
     }
 
     /** Last.fm, Jamendo: loved songs and no playlists. */

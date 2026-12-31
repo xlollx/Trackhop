@@ -64,12 +64,18 @@ object SessionsKeepAlive {
             if (!runCatching { p.isConnected(env) }.getOrDefault(false)) continue
             if (!first) pause()
             first = false
+            // The browser that signed in was updated: from now on the session's calls say so too.
+            if (p is CookieConnector) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { EngineSessions.refreshIdentity(env, p.id) }
             val k = try { p.keepAlive(env) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { KeepAlive.failed(e) } ?: continue
             val line = when (k.state) {
                 KeepAlive.State.RENEWED -> { kv[told(p.id)] = ""; works(env, p.id); "renewed" }
                 KeepAlive.State.EXPIRED -> {
                     kv[over(p.id)] = "1"
-                    if (kv[told(p.id)].isNullOrEmpty()) { runCatching { tell(p) }; kv[told(p.id)] = "1" }
+                    if (kv[told(p.id)].isNullOrEmpty()) {
+                        runCatching { tell(p) }
+                        if (env is ServerEnv) runCatching { WebhookNews.signIn(env, p) }
+                        kv[told(p.id)] = "1"
+                    }
                     "the service ended the session: sign in again"
                 }
                 KeepAlive.State.NOT_SIGNED_IN -> continue
@@ -84,7 +90,7 @@ object SessionsKeepAlive {
     /** "Sign in again" for [p]: the channels that want failures, and the history (once while unread). */
     fun signInAgain(env: Env, p: MusicProvider) {
         val title = env.text("notif_signin_again_title", p.displayName)
-        val text = "The session has expired. Open Services to sign in again."
+        val text = tx("web_the_session_has_expired_open")
         val target = NotifTarget.Account(p.id)
         val channels = runCatching { Notify.channels(env) }.getOrDefault(emptyList())
             .filter { it.enabled && it.missing().isEmpty() && Notify.Event.FAILED in it.events }
@@ -114,13 +120,13 @@ object SessionsKeepAlive {
         if (k.renewed) {
             env.keyValues(KV)[told(p.id)] = ""
             works(env, p.id)
-            return Reconnected(true, false, "$name: session renewed, nothing else to do.")
+            return Reconnected(true, false, tx("reconnect_renewed", name))
         }
-        if (!KeepAlive.needsSignIn(k)) return Reconnected(false, false, "$name: the service could not be reached, nothing changed. Try again later.")
+        if (!KeepAlive.needsSignIn(k)) return Reconnected(false, false, tx("reconnect_offline", name))
         val had = runCatching { SignInDraft.of(env, p) }.getOrDefault(SignInDraft.NONE)
         runCatching { p.disconnect(env) }
         env.keyValues(KV)[told(p.id)] = ""
         works(env, p.id)
-        return Reconnected(false, true, "$name: the session could not be renewed. Sign in again.", had)
+        return Reconnected(false, true, tx("reconnect_sign_in", name), had)
     }
 }

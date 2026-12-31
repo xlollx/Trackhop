@@ -39,14 +39,14 @@ object Tools {
     suspend fun applyUnplayable(
         ctx: Context, provider: MusicProvider, playlist: Playlist,
         replace: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>,
-        onProgress: (Progress) -> Unit = {},
-    ) = LibraryTools.applyUnplayable(ctx.env, provider, playlist, replace, removeOnly, onProgress)
+        onProgress: (Progress) -> Unit = {}, offered: Map<String, String> = emptyMap(),
+    ) = LibraryTools.applyUnplayable(ctx.env, provider, playlist, replace, removeOnly, offered = offered, onProgress = onProgress)
+
+    /** The last fix made in [playlists], in all those it was asked for at once ([LibraryTools.lastFixes]). */
+    fun lastFixes(ctx: Context, provider: MusicProvider, playlists: List<Playlist>): List<UnplayableFix> = LibraryTools.lastFixes(ctx.env, provider, playlists)
 
     fun lastUnplayableFix(ctx: Context, provider: MusicProvider, playlistId: String): UnplayableFix? =
         LibraryTools.lastUnplayableFix(ctx.env, provider, playlistId)
-
-    suspend fun undoUnplayable(ctx: Context, provider: MusicProvider, fix: UnplayableFix) =
-        LibraryTools.undoUnplayable(ctx.env, provider, fix)
 
     fun halfMade(ctx: Context) = LibraryTools.halfMade(ctx.env)
 

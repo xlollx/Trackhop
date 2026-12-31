@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistFolder
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.arr
@@ -19,6 +20,8 @@ import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OwnFile
+import com.xlollx.songport.sync.OwnFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -47,6 +50,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override val brandColor = 0xFF1DB954
     override val noteName = "provider_note_spotify_bridge"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsAlbums = true
@@ -89,25 +93,57 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
         j.arr.mapNotNull { p -> toPlaylist(p) }.logged(ctx, this, "playlists", j.arr.size)
     }
 
+    override val readsFolders: Boolean get() = BridgePlugin.knows(FOLDERS)
+
+    /** The connectors' list of folders, null when they do not know the call; a test answers in their place (an app unit test has no real Bundle). */
+    internal var foldersAnswer: (ctx: Env) -> String? = { ctx ->
+        val b = if (BridgePlugin.knows(FOLDERS) && BridgePlugin.installed(ctx)) BridgePlugin.call(ctx, FOLDERS, null, null, slot) else null
+        b?.getString("error")?.let { if (!BridgePlugin.refusedAsUnknown(FOLDERS, it)) throw ProviderException("Spotify (web): $it") }
+        b?.getString("json")
+    }
+
+    // Null from a Bridge before 2.6, which has no such call.
+    override suspend fun playlistFolders(ctx: Env): MusicProvider.FolderMap? = withContext(Dispatchers.IO) {
+        val a = foldersAnswer(ctx) ?: return@withContext null
+        val j = parseJson(a)
+        MusicProvider.FolderMap(
+            (j["of"] as? kotlinx.serialization.json.JsonObject).orEmpty().mapValues { (_, l) -> l.arr.mapNotNull { f -> PlaylistFolder(f["id"].str ?: return@mapNotNull null, f["name"].str.orEmpty()) } },
+            whole = j["whole"].bool != false,
+        )
+    }
+
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? =
         withContext(Dispatchers.IO) { call(ctx, "spotify.version", playlistId).getString("version") }
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist =
         io(ctx, "spotify.playlistInfo", playlistId) { j -> toPlaylist(j) ?: Playlist(playlistId, playlistId) }
 
+    /** One page of a playlist from the connectors, by its call's values; a test answers in their place (an app unit test has no real Bundle). */
+    internal var tracksPage: (ctx: Env, playlistId: String, extras: Map<String, Any>) -> BridgePlugin.Answer = { ctx, playlistId, extras ->
+        BridgePlugin.answer(call(ctx, "spotify.tracks", playlistId, BridgePlugin.bundleOf(extras)))
+    }
+
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = withContext(Dispatchers.IO) {
         val out = ArrayList<Track>()
+        val files = ArrayList<OwnFile>()
         val same = BridgePlugin.OneListing()
         var offset: Int? = 0
         while (offset != null) {
-            val b = call(ctx, "spotify.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh() && !same.restarted))
-            if (same.changed(offset!!, b)) { out.clear(); offset = 0; continue }
-            if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = BridgePlugin.likedCount(b)
-            out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
-            offset = if (b.containsKey("next")) b.getInt("next") else null
+            val a = tracksPage(ctx, playlistId, BridgePlugin.pageValues(offset!!, MusicProvider.readsFresh() && !same.restarted))
+            if (same.changed(offset!!, a.int(BridgePlugin.LISTING))) { out.clear(); files.clear(); offset = 0; continue }
+            if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = a.int("likedTotal")?.let { BridgePlugin.likedCount(it, a.string("likedSkipped")) }
+            files += BridgePlugin.ownFiles(a.string("ownFiles"))
+            out += parseJson(a.string("json") ?: "[]").arr.mapNotNull { toTrack(it) }
+            offset = a.int("next")
         }
+        ownFiles[playlistId] = files
         out
     }
+
+    /** The user's own files of each playlist, as its last listing gave them ([tracks]); none from a Bridge before them. */
+    private val ownFiles = java.util.concurrent.ConcurrentHashMap<String, List<OwnFile>>()
+
+    override fun ownFiles(playlistId: String): List<OwnFile> = ownFiles[playlistId].orEmpty()
 
     /** What the last listing of Liked songs counted ([tracks]); null before one, from a Bridge before the count, or where the service gave none. */
     @Volatile private var likedRead: LikedCount? = null
@@ -202,6 +238,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override fun addSpacingMs(playlistId: String): Long = if (playlistId == MusicProvider.LIKED_ID) likedSpacingMs else 0
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         if (tracks.isEmpty()) return
         // Liked songs are listed by the second they were saved, and Spotify shuffles those saved in the
         // same second (issue #34, as with the developer sign-in): one per call, a second apart, in the
@@ -224,8 +261,10 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
 
     /** Entries go by a lasting id (or the track's own): one read a few minutes ago names the same entry, or none. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         if (tracks.isEmpty()) return
         withContext(Dispatchers.IO) {
             if (MusicProvider.isLibrary(playlistId)) {
@@ -268,6 +307,8 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
             year = j["year"].long?.toInt() ?: 0,
             kind = kind,
             available = j["available"].bool,
+            // Not from an older Bridge: then a name is all there is to go by.
+            artistIds = j["artistIds"].arr.mapNotNull { it.str },
         )
     }
 
@@ -294,6 +335,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
         const val LOGIN_ACTION = "com.xlollx.songport.ytmbridge.SPOTIFY_LOGIN"
         /** The status call of this service, which says whether the connectors take extra accounts. */
         const val STATUS = "spotify.status"
+        private const val FOLDERS = "spotify.folders"
 
         /**
          * Concerts' Spotify source ([com.xlollx.songport.sync.SpotifyConcerts]): the tour dates of the

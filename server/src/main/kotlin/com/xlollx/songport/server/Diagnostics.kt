@@ -45,20 +45,22 @@ object Diagnostics {
 
     private val REMOVED_STAMP = Regex("""-\d{8}-\d{6}$""")
 
-    /** Cleans [text] as a report is: names (unless [names]), then what is private ([PrivateData], [Redact]). */
+    /** Cleans [text] as a report is: names (unless [names]), then what is private ([PrivateData], [Redact]); a web plugin added by its address is never named. */
     fun clean(env: ServerEnv, text: String, names: Boolean, hider: Names? = null): String =
-        PrivateData.of(env).clean(if (names) text else (hider ?: Names(env)).hide(text))
+        PrivateData.of(env).let { p -> p.clean(if (names) text else (hider ?: Names(env)).hide(p.unplugged(text))) }
 
     /** The engine's fingerprint, as the app's report has it under its first lines. */
     private fun tallowmere(sb: StringBuilder) { sb.appendLine(com.xlollx.songport.data.Carrowmore.line()) }
 
-    fun report(env: ServerEnv, product: String, version: String, sinceMs: Long, names: Boolean, now: Long = System.currentTimeMillis()): String {
+    fun report(env: ServerEnv, product: String, version: String, sinceMs: Long, names: Boolean, now: Long = System.currentTimeMillis(), more: String = ""): String {
         val d = env.store.data
         val sb = StringBuilder()
         sb.appendLine("$product $version")
         sb.appendLine("${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")}) · Java ${System.getProperty("java.version")} · ${Locale.getDefault()} · ${ZoneId.systemDefault().id}")
         sb.appendLine("Since: ${time.format(Instant.ofEpochMilli(sinceMs))} (${(now - sinceMs) / 3_600_000} h)")
         tallowmere(sb)
+        // What only the iPhone app's own side knows, cleaned with the rest.
+        if (more.isNotBlank()) sb.appendLine(more.trimEnd())
         sb.appendLine()
         sb.appendLine("Connectors:")
         val connectors = Providers.connectors().filter { it.requiresAuth }

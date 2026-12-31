@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -48,7 +49,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
@@ -201,18 +201,19 @@ fun MarkListenedPage(connected: List<MusicProvider>, snackbar: SnackbarHostState
                 songs.forEachIndexed { i, t ->
                     if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     val on = i !in skipped
+                    val whole = rememberWholeText(i)
                     Row(
-                        Modifier.fillMaxWidth().clickable { skipped = ArrayList(if (on) skipped + i else skipped - i) }.padding(end = 16.dp),
+                        Modifier.fillMaxWidth().wholeText(whole) { skipped = ArrayList(if (on) skipped + i else skipped - i) }.padding(end = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                         Text(at[t]?.let { timeFormat.format(java.util.Date(it.at)) } ?: "—", style = MaterialTheme.typography.labelLarge, modifier = Modifier.widthIn(min = 48.dp))
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                            Text(t.title, style = MaterialTheme.typography.bodyMedium, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
+                            CutText(t.title, whole, style = MaterialTheme.typography.bodyMedium, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                            CutText(
                                 if (on) listOfNotNull(t.artistLine.ifBlank { null }, t.album.ifBlank { null }).joinToString(" · ") else stringResource(R.string.listened_skipped),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -312,12 +313,16 @@ fun MarkListenedPage(connected: List<MusicProvider>, snackbar: SnackbarHostState
         DatePickerDialog(
             onDismissRequest = { pickingDate = false },
             confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { time = withDay(time, it) }
-                    pickingDate = false; pickingTime = true
-                }) { Text(stringResource(R.string.ok)) }
+                Box(Modifier.padding(start = 18.dp, end = 12.dp, bottom = 8.dp)) {
+                    ActionButtons {
+                        QuietButton(onClick = { pickingDate = false }) { Text(stringResource(R.string.cancel)) }
+                        MainButton(onClick = {
+                            state.selectedDateMillis?.let { time = withDay(time, it) }
+                            pickingDate = false; pickingTime = true
+                        }) { Text(stringResource(R.string.ok)) }
+                    }
+                }
             },
-            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text(stringResource(R.string.cancel)) } },
         ) { DatePicker(state) }
     }
     if (pickingTime) {

@@ -118,10 +118,36 @@ object Api {
         if (events != null) env.keyValues(KV)["events"] = EVENTS.filter { it in events }.joinToString(",")
     }
 
+    // ------------------------------------------------------------------ in the encrypted backup
+
+    /** The webhook and, with [token], the token: hashed as it is kept, so nobody reads it in the file, and whoever has it goes on using it. */
+    fun forBackup(env: ServerEnv, token: Boolean): Map<String, String>? {
+        val kv = env.keyValues(KV)
+        val names = (if (webhook(env).isEmpty()) emptyList() else WEBHOOK) + (if (token && enabled(env)) TOKEN else emptyList())
+        return names.mapNotNull { k -> kv[k]?.let { k to it } }.toMap().ifEmpty { null }
+    }
+
+    private val WEBHOOK = listOf("webhook", "secret", "events")
+    private val TOKEN = listOf("token", "scopes")
+
+    /** What of [s] is here with another value, as people read it. */
+    fun conflicts(env: ServerEnv, s: Map<String, String>?): List<String> = parts(s).filter { (keys, _) -> held(env, keys) && env.keyValues(KV)[keys[0]] != s!![keys[0]] }.map { it.second }
+
+    /** Puts [s] in, what is here already only when [replace]; [refused] says no to a webhook. How many came in, and the names of those kept. */
+    fun restore(env: ServerEnv, s: Map<String, String>?, replace: Boolean, refused: (String) -> Boolean): Pair<Int, List<String>> {
+        val kept = conflicts(env, s).filter { !replace }
+        val taken = parts(s).filter { (keys, name) -> name !in kept && !(keys === WEBHOOK && refused(s!!.getValue("webhook"))) }
+        taken.forEach { (keys, _) -> keys.forEach { k -> env.keyValues(KV)[k] = s!![k] ?: if (k == "events") DEFAULT_EVENTS.joinToString(",") else "" } }
+        return taken.size to kept
+    }
+
+    private fun held(env: ServerEnv, keys: List<String>) = !env.keyValues(KV)[keys[0]].isNullOrEmpty()
+    private fun parts(s: Map<String, String>?) = listOf(WEBHOOK to tx("web_webhook"), TOKEN to tx("server_locks_token")).filter { (keys, _) -> !s?.get(keys[0]).isNullOrEmpty() }
+
     fun hasSecret(env: ServerEnv) = !env.keyValues(KV)["secret"].isNullOrEmpty()
 
     /** What the webhook is told about: every event a receiver can ask for, and the two it gets unless it asks otherwise. */
-    val EVENTS = listOf("sync.started", "sync.finished", "sync.failed", "backup.finished", "wanted.added", "multi.finished")
+    val EVENTS = listOf("sync.started", "sync.finished", "sync.failed", "backup.finished", "wanted.added", "multi.finished", WebhookNews.SIGNIN, WebhookNews.HELD, WebhookNews.NOT_FOUND)
     private val DEFAULT_EVENTS = setOf("sync.finished", "backup.finished")
 
     fun events(env: ServerEnv): Set<String> {
@@ -163,6 +189,9 @@ object Api {
         put("archive", j.archive)
         // Copies the source's star ratings (an iTunes library's, kept in a playlist file) to the target.
         put("copyCover", j.copyCover)
+        // The user's own files in a Spotify playlist are looked for on the other service too (a pair's first half says it for both).
+        put("ownFiles", com.xlollx.songport.sync.OwnFiles.on(env.store, j))
+        put("followDescription", j.followDescription && !(j.twin && j.linkedJobId != null))
         put("copyRatings", j.copyRatings)
         // With copyRatings: a song nobody rated takes the stars iTunes derived from its album (#80).
         put("copyComputedRatings", j.copyComputedRatings)
@@ -189,6 +218,8 @@ object Api {
             put("studioOnly", j.policy.studioOnly)
             put("artistNamesCanDiffer", j.policy.artistsMayDiffer)
             put("explicitOnly", j.policy.explicitOnly)
+            put("edition", j.policy.edition ?: AS_SETTINGS)
+            put("media", j.policy.media ?: AS_SETTINGS)
         })
         put("enabled", j.enabled)
         // Came turned off with a configuration from another device: where its schedule runs (null once turned on here).
@@ -230,7 +261,12 @@ object Api {
         put("studioOnly", p.studioOnly)
         // With explicit clean or explicit: only that version, never the other (a song with none is skipped).
         put("explicitOnly", p.explicitOnly)
+        put("edition", p.edition ?: AS_SETTINGS)
+        put("media", p.media ?: AS_SETTINGS)
     }
+
+    /** A sync's "edition" or "media" that says nothing itself: as PATCH /settings has it. */
+    const val AS_SETTINGS = "settings"
 
     /**
      * The syncs a call asks for with "tag" (key:value, key=value or a key alone; several split by
@@ -299,7 +335,10 @@ object Api {
             put("rejectedTracks", buildJsonArray { r.unmatchedTracks.filter { it.id in r.rejected }.forEach { t -> add(buildJsonObject { put("track", trackRef(t)); put("reason", r.rejected[t.id].orEmpty()) }) } })
             put("addedTracks", buildJsonArray { r.addedTracks.forEach { add(trackRef(it)) } })
             put("removedTracks", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
-            put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score) }) } })
+            // Left out because the person ignored them before; "service": from which playlist of a multi sync, when not this sync's own source.
+            put("keptOutTracks", buildJsonArray { r.keptOut.forEach { k -> add(buildJsonObject { put("track", trackRef(k.track)); put("service", k.service?.let { JsonPrimitive(it) } ?: JsonNull) }) } })
+            put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score)
+                if (m.parts.isNotEmpty()) put("parts", buildJsonArray { m.parts.forEach { add(trackRef(it)) } }) }) } })
             // What the run had to say along the way (the page's grey lines under a run).
             put("notes", buildJsonArray { r.notes.forEach { add(it) } })
         }
@@ -442,10 +481,12 @@ object Api {
         put("ok", failures == 0)
     })
 
-    private fun post(env: ServerEnv, name: String, event: JsonObject) {
-        if (!env.may(Permissions.API)) return
-        val url = webhook(env).ifEmpty { return }
-        if (name !in events(env)) return
+    /** Whether event [name] goes anywhere: an address is set and it is ticked. */
+    internal fun wants(env: ServerEnv, name: String): Boolean = env.may(Permissions.API) && webhook(env).isNotEmpty() && name in events(env)
+
+    internal fun post(env: ServerEnv, name: String, event: JsonObject) {
+        if (!wants(env, name)) return
+        val url = webhook(env)
         val body = event.toString()
         // The address too is read in here: one that is no URL is a line in the log, never a sync that stops.
         runCatching {
@@ -508,12 +549,12 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (apiRadio(ex, method, rest, query, ::json, ::error)) return
     if (apiSyncs(ex, method, rest, query, ::json, ::error)) return
     // The app's features brought here in 2.2 (ApiParity.kt).
-    if (apiParity(ex, method, rest, query, ::json, ::error)) return
+    if (apiParity(ex, method, rest, query, ::json, ::error, granted)) return
     if (apiMore(ex, method, rest, query, ::json, ::error)) return
     if (apiPlex(ex, method, rest, query, ::json, ::error)) return
     if (apiWanted(ex, method, rest, query, ::json, ::error)) return
     // The run history behind Tools › Statistics (StatisticsWeb.kt).
-    if (apiStatistics(method, rest, query, ::json, ::error)) return
+    if (apiStatistics(ex, method, rest, query, ::json, ::error)) return
     // The app's logs sent to this server (DeviceLogsWeb.kt).
     if (apiDeviceLogs(ex, method, rest, query, ::json, ::error)) return
     if (apiConcerts(method, rest, query, ::json, ::error)) return
@@ -525,6 +566,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     when {
         rest == listOf("status") && method == "GET" -> json(200, buildJsonObject {
             put("version", version)
+            // What an older version does not know and would not say: a phone asks before it hands such a sync over (HandOver.needsOwnFiles, needsParts).
+            put("features", buildJsonArray { add("ownFiles"); add("fileUpdate"); add("parts"); add("edition"); add("followDescription") })
             put("syncs", jobs.size)
             put("running", buildJsonArray { running.keys.forEach { add(it) } })
             put("lastRun", jobs.maxOfOrNull { it.lastRunEpoch } ?: 0)
@@ -581,7 +624,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         rest == listOf("metrics") && method == "GET" -> send(ex, 200, Api.metrics(env, running.keys), "text/plain; version=0.0.4")
         rest == listOf("config") && method == "GET" -> {
             ex.responseHeaders.add("Content-Disposition", "attachment; filename=\"${com.xlollx.songport.data.ConfigBackup.fileName()}\"")
-            send(ex, 200, Notify.intoBackup(env, com.xlollx.songport.data.ConfigBackup.export(env, "$productName $version (API)", history = query["history"] == "true")), "application/json")
+            sendFile(ex, SetUpFile.plain(env, "$productName $version (API)", history = query["history"] == "true"), "application/json; charset=utf-8")
         }
         rest == listOf("backup") && method == "GET" -> json(200, buildJsonObject {
             put("running", Tasks.running(Backups.TITLE))
@@ -611,6 +654,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             json(202, buildJsonObject { put("started", started.size) })
         }
         rest == listOf("syncs", "stop-all") && method == "POST" -> json(200, buildJsonObject { put("stopped", runner.stopAll()) })
+        rest == listOf("syncs", "pause-all") && method == "POST" -> json(200, buildJsonObject { put("paused", runner.pauseAll()) })
+        rest == listOf("syncs", "resume-all") && method == "POST" -> json(200, buildJsonObject { put("resumed", runner.resumeAll()) })
         rest.size >= 2 && rest[0] == "syncs" -> {
             val job = env.store.job(rest[1]) ?: return error(404, "No sync with that id.")
             when {
@@ -618,6 +663,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     // ?fresh=check looks the source up now; otherwise a check starts in the background.
                     if (query["fresh"] == "check" && FreshnessServer.worthChecking(job)) kotlinx.coroutines.runBlocking { FreshnessServer.checkNow(env, job) } else FreshnessServer.refresh(env, listOf(job))
                     Api.job(env, job, job.id in running).forEach { (k, v) -> put(k, v) }
+                    // The target's songs it holds for the user's own files: a phone that takes the sync back holds them too.
+                    com.xlollx.songport.sync.OwnFiles.held(env.store, job.id).takeIf { it.isNotEmpty() }?.let { ids -> put("ownFilesHeld", buildJsonArray { ids.forEach { add(it) } }) }
                     put("runs", JsonArray(env.store.data.reports.filter { it.jobId == job.id }.take(20).map { Api.run(it, tracks = false) }))
                 })
                 rest.size == 3 && (rest[2] == "enable" || rest[2] == "disable") && method == "POST" -> {
@@ -641,8 +688,9 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                     val retry = b.flag("retryNotFound") ?: (query["retryNotFound"] == "true")
                     if (already && retry) return error(409, "${job.name} is running: search its not found again when it has ended.")
                     val retried = if (retry) env.store.forgetLastMisses(job) else 0
-                    runner.start(job, confirmRemovals = confirm)
-                    json(202, buildJsonObject { put("started", !already); put("running", true); if (confirm || ids != null) put("removalsConfirmed", true); if (retry) put("retriedNotFound", retried) })
+                    // Asked for right after a result came, while that run still closes: it starts as that one is over.
+                    val started = runner.start(job, confirmRemovals = confirm)
+                    json(202, buildJsonObject { put("started", started); put("running", true); if (confirm || ids != null) put("removalsConfirmed", true); if (retry) put("retriedNotFound", retried) })
                 }
                 else -> error(404, "Unknown call.")
             }
@@ -657,9 +705,10 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         }
         rest.size == 2 && rest[0] == "runs" && method == "GET" -> {
             val report = env.store.data.reports.firstOrNull { it.id == rest[1] } ?: return error(404, "No run with that id.")
-            json(200, Api.run(report))
+            // What its playlist was before it, to go back to (RunUndoWeb.kt).
+            json(200, JsonObject(Api.run(report) + ("before" to beforeJson(report))))
         }
-        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, rest, ::json, ::error)
+        rest.size >= 3 && rest[0] == "services" -> ApiPlaylists.handle(this, ex, method, query["folders"] in setOf("1", "true"), rest, ::json, ::error)
         // "Which service?": every service this server offers, with its category and other names; ?q= searches, ?category= narrows.
         rest == listOf("catalog") && method == "GET" -> json(200, catalogJson(env, query["q"], query["category"]))
         rest == listOf("services") && method == "GET" -> {
@@ -689,8 +738,10 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
                 val copied = runCatching { tmp.outputStream().buffered().use { out -> copyAtMost(ex.requestBody, out, budget) } }
                     .getOrElse { return error(400, "The file did not arrive whole: try again.") }
                 if (copied > budget) return error(413, "This file is too big for the space left here.")
+                // ?update=<playlist> (#267): the songs of a File playlist that is here, replaced by this file's.
+                query["update"]?.let { return apiFileUpdate(it, rest[1], tmp, query, ::json, ::error) }
                 if (LibraryUploads.isLibrary(tmp)) {
-                    val lib = runCatching { LibraryUploads.readLibrary(tmp) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
+                    val lib = runCatching { LibraryUploads.readLibrary(tmp, env.text("liked_songs")) }.getOrElse { return error(400, it.message ?: "Could not read the library.") }
                     // ?playlists=A,B picks by name; ?whole=true adds the library as one file; neither: all of the person's own playlists.
                     // ?genre=…&year=1990-1999&rating=4&mostPlayed=100&playedAtLeast=10&addedMonths=12&artist=…&bpm=120-130 (#92) make one playlist
                     // of the songs that pass (&name= names it, &preview=true only counts): given alone, they add that playlist and no other.
@@ -766,7 +817,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
 }
 
 /** What an import left out of a library, by why (#103): {"total", "radio", "cloud", "podcasts", "videos", "text"}; null for none. */
-private fun leftOutJson(l: com.xlollx.songport.sync.ItunesLibrary.LeftOut): JsonObject? = if (l.total == 0) null else buildJsonObject {
+internal fun leftOutJson(l: com.xlollx.songport.sync.ItunesLibrary.LeftOut): JsonObject? = if (l.total == 0) null else buildJsonObject {
     put("total", l.total); put("radio", l.radio); put("cloud", l.cloud); put("podcasts", l.podcasts); put("videos", l.videos)
     put("text", l.text())
 }
@@ -775,9 +826,10 @@ private fun lockJson(l: TargetLocks.Lease) = buildJsonObject {
     put("id", l.id); put("target", l.target); put("holder", l.holder); put("until", l.until)
 }
 
-private val WEBHOOK_EVENT_NAMES = mapOf(
-    "sync.started" to "A sync starts", "sync.finished" to "A sync ends", "sync.failed" to "A sync fails", "backup.finished" to "A full backup ends",
-    "wanted.added" to "New tracks are missing on your server", "multi.finished" to "A multi sync's run ends (its totals)",
+private val WEBHOOK_EVENT_NAMES get() = mapOf(
+    "sync.started" to tx("web_a_sync_starts"), "sync.finished" to tx("web_a_sync_ends"), "sync.failed" to tx("web_a_sync_fails"), "backup.finished" to tx("web_a_full_backup_ends"),
+    "wanted.added" to tx("web_new_tracks_are_missing_on_your"), "multi.finished" to tx("web_a_multi_syncs_run_ends_its"),
+    WebhookNews.SIGNIN to tx("web_event_signin_expired"), WebhookNews.HELD to tx("web_event_removals_held"), WebhookNews.NOT_FOUND to tx("web_event_songs_notfound"),
 )
 
 /** Tools › API: the token (made, shown once, revoked) and the webhook. */
@@ -795,48 +847,48 @@ internal fun Web.apiPage(r: Web.Req) {
             "token-scopes" -> {
                 if (!ownerHere(r)) return redirect(r.ex, "/tools/api?err=${q(LocalOwner.NEEDED)}")
                 Api.setScopes(env, chosenScopes(r.form, r.rawForm))
-                return redirect(r.ex, "/tools/api?ok=${q("Saved: the token may now do ${Scopes.format(Api.scopes(env)).replace(" ", ", ")}.")}")
+                return redirect(r.ex, "/tools/api?ok=${q(tx("web_saved_the_token_may_now_do", Scopes.format(Api.scopes(env)).replace(" ", ", ")))}")
             }
             "revoke" -> {
                 Api.revoke(env)
                 // The assistants signed in reach Trackhop through the API: they go with it.
                 oauth.revokeAll()
-                return redirect(r.ex, "/tools/api?ok=${q("The API is off.")}")
+                return redirect(r.ex, "/tools/api?ok=${q(tx("web_the_api_is_off"))}")
             }
             "webhook" -> {
                 val url = r.form["url"].orEmpty().trim()
-                if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return redirect(r.ex, "/tools/api?err=${q("The address starts with http:// or https://.")}")
+                if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return redirect(r.ex, "/tools/api?err=${q(tx("web_lidarr_url_scheme"))}")
                 internalAddressProblem(url)?.let { return redirect(r.ex, "/tools/api?err=${q(it)}") }
                 // The events' boxes are on the form only from this version: an older form leaves them as they were.
                 val events = if (r.form["ev"] == "1") r.rawForm.filter { it.first == "event" }.map { it.second }.toSet() else null
                 Api.setWebhook(env, url, r.form["secret"]?.trim().orEmpty().ifEmpty { if (r.form["clearsecret"] != null) "" else null }, events)
-                return redirect(r.ex, "/tools/api?ok=${q("Saved.")}")
+                return redirect(r.ex, "/tools/api?ok=${q(tx("web_lidarr_saved"))}")
             }
         }
     }
     val body = StringBuilder(notice(r))
-    body.append("""<div class="card"><p>Other tools (Home Assistant, n8n, Node-RED, a script) can do what this page does, from the syncs and their runs to playlists, files and notifications, through a JSON API at <code>${h(env.baseUrl)}/api/v1</code>. <a href="https://trackhop.org/guide/docker#api">The calls</a> · <a href="/api/v1/openapi.json">OpenAPI description</a> · <a href="/tools/api/recipes">Recipes: scripts to copy</a></p>""")
+    body.append("""<div class="card"><p>${th("web_other_tools_home_assistant_n8n_node", h(env.baseUrl), """<a href="https://trackhop.org/guide/docker#api">""")} · <a href="/api/v1/openapi.json">${th("web_openapi_description")}</a> · <a href="/tools/api/recipes">${th("web_recipes_scripts_to_copy")}</a></p>""")
     if (shown != null) {
-        body.append("""<div class="card ok"><b>Your token</b>: copy it now, it is not shown again.<pre>${h(shown)}</pre><span class="muted">Send it as <code>Authorization: Bearer …</code></span></div>""")
+        body.append("""<div class="card ok">${th("web_your_token_copy_it_now_it")}<pre>${h(shown)}</pre><span class="muted">${th("web_send_it_as_authorization_bearer")}</span></div>""")
     }
-    body.append(if (Api.enabled(env)) """<p class="ok">The API is on. The token may: ${h(if (Scopes.full(Api.scopes(env))) "everything" else Scopes.format(Api.scopes(env)).replace(" ", ", "))}.</p>""" else """<p class="muted">The API is off until you make a token.</p>""")
+    body.append(if (Api.enabled(env)) """<p class="ok">${th("web_the_api_is_on_the_token")} ${h(if (Scopes.full(Api.scopes(env))) "everything" else Scopes.format(Api.scopes(env)).replace(" ", ", "))}.</p>""" else """<p class="muted">${th("web_the_api_is_off_until_you")}</p>""")
     val enabled = Api.enabled(env)
-    body.append("""<form method="post" action="/tools/api"${if (enabled) " onsubmit=\"return confirm('The current token stops working. Make a new one?')\"" else ""}><input type="hidden" name="action" value="token">""" +
-        scopeChooser(Scopes.EVERYTHING, Scopes.EVERYTHING, "t") + """<div class="actions"><button>${if (enabled) "Make a new token" else "Make a token"}</button></div></form>""")
+    body.append("""<form method="post" action="/tools/api"${if (enabled) " onsubmit=\"return confirm('${h(Html.js(tx("web_token_stops_make_new")))}')\"" else ""}><input type="hidden" name="action" value="token">""" +
+        scopeChooser(Scopes.EVERYTHING, Scopes.EVERYTHING, "t") + """<div class="actions"><button>${if (enabled) th("web_make_a_new_token") else th("web_make_a_token")}</button></div></form>""")
     if (enabled) {
-        body.append("""<details><summary>Change what the current token may do</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="token-scopes">""" +
-            scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p><button class="secondary">Save</button></p></form></details>""")
-        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", "Turn the API off", "danger", fields = mapOf("action" to "revoke"), confirm = "Turn the API off? The token and every connected assistant stop working.") + "</div>")
+        body.append("""<details><summary>${th("web_change_what_the_current_token_may")}</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="token-scopes">""" +
+            scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p><button class="secondary">${th("web_lidarr_save")}</button></p></form></details>""")
+        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", tx("web_turn_the_api_off"), "danger", fields = mapOf("action" to "revoke"), confirm = tx("web_turn_the_api_off_the_token")) + "</div>")
     }
     body.append("</div>")
     body.append(oauthCard(r))
     body.append(
-        """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>Webhook</h3>
-<p class="muted">When something below happens, Trackhop POSTs it as JSON (<code>"event":"sync.finished"</code>) to this address. With a secret, the header <code>X-Trackhop-Signature: sha256=…</code> is the HMAC-SHA256 of the body.</p>
-<label>Address</label><input type="text" name="url" value="${h(Api.webhook(env))}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
-${savedSecretField("Secret", "Secret (optional)", "secret", Api.hasSecret(env), "off")}
-<input type="hidden" name="ev" value="1"><fieldset><legend>Tell it when</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${WEBHOOK_EVENT_NAMES[e]} <code>$e</code></label>""" }}</fieldset>
-<p><button class="secondary">Save</button></p></form>""",
+        """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>${th("web_webhook")}</h3>
+<p class="muted">${th("web_when_something_below_happens")}</p>
+<label>${th("capture_site_address")}</label><input type="text" name="url" value="${h(Api.webhook(env))}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
+${savedSecretField(tx("web_secret"), tx("web_secret_optional"), "secret", Api.hasSecret(env), "off")}
+<input type="hidden" name="ev" value="1"><fieldset><legend>${th("web_tell_it_when")}</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${h(WEBHOOK_EVENT_NAMES[e].orEmpty())} <code>$e</code></label>""" }}</fieldset>
+<p><button class="secondary">${th("web_lidarr_save")}</button></p></form>""",
     )
     send(r.ex, 200, page("API", body.toString()))
 }

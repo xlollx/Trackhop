@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.foundation.layout.heightIn
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
@@ -19,8 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -75,7 +74,7 @@ import java.util.Currency
  * The search going on and the last one found, kept while the app runs: another tab and back, or
  * the screen turned, keeps it (the search goes on and its list shows when it ends).
  */
-private object RecordsKept {
+internal object RecordsKept {
     val work = KeptWork<Records.Result>()
 
     /** Discogs' terms: nothing shown more than six hours older than on Discogs (its answer, kept or not), even with the app left open. */
@@ -207,7 +206,6 @@ internal fun RecordsPage(snackbar: SnackbarHostState) {
         if (shown != null && !k.running && !shown.look.covers(l)) run(Records.Look.ALL)
     }
 
-    Text(stringResource(R.string.records_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     PlaylistSource(stringResource(R.string.editor_playlist), null, snackbar, memory = "records") {
         if (it == null || it.playlist.id != k.key) k.clear()
         pick = it
@@ -216,7 +214,7 @@ internal fun RecordsPage(snackbar: SnackbarHostState) {
     if (pick != null) ArtistChooser(artists, choice, cap, artistsFailed) { reads++ }
     val busy = k.running
     val progress = k.progress
-    Button(onClick = { run() }, enabled = pick != null && !busy && choice.ready, modifier = Modifier.fillMaxWidth()) {
+    Button(onClick = { run() }, enabled = pick != null && !busy && choice.ready, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         if (busy) { CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
         Text(
             if (pick == null) stringResource(if (look == Records.Look.MERCH) R.string.records_find_merch else R.string.records_find)
@@ -248,12 +246,8 @@ internal fun RecordsPage(snackbar: SnackbarHostState) {
             stringResource(R.string.records_updated, DateUtils.getRelativeTimeSpanString(r.at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (notes.isNotEmpty()) Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
-                if (discogs) TextButton(onClick = { tokenOpen = true }) { Text(stringResource(R.string.records_token_title)) }
-            }
-        }
+        notes.forEach { PageNote(it) }
+        if (notes.isNotEmpty() && discogs) TextButton(onClick = { tokenOpen = true }) { Text(stringResource(R.string.records_token_title)) }
         if (discogs) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (listOf(null) + Records.Format.entries).forEach { f ->
                 FilterChip(selected = format == f, onClick = { format = f }, label = { Text(stringResource(f?.let { formatLabel(it) } ?: R.string.records_format_all)) })
@@ -277,6 +271,7 @@ internal fun RecordsPage(snackbar: SnackbarHostState) {
         (named - without.toSet()).forEach { a -> ArtistRecordsCard(a, r.slowedDown, discogs, format, look) { run() } }
     }
     if (r == null && !busy && look.records) TextButton(onClick = { tokenOpen = true }) { Text(stringResource(R.string.records_token_title)) }
+    ToolAbout(stringResource(R.string.records_intro))
 }
 
 private fun formatLabel(f: Records.Format) = when (f) {
@@ -314,8 +309,8 @@ private fun ArtistRecordsCard(a: Records.ArtistRecords, slowed: Boolean, showRec
     if (reads) LaunchedEffect(a.artist, onScreen, shops == null) { if (onScreen && shops == null) ShopsKept.load(ctx.env, a.artist, a.links, a.ids) }
     // "Try again" while the shop still asks to wait: said so, not asked again.
     var tooSoon by remember(shops?.retryAt) { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth().then(if (reads) Modifier.onGloballyPositioned { onScreen = it.boundsInWindow().height > 0f } else Modifier)) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    PageCard(if (reads) Modifier.onGloballyPositioned { onScreen = it.boundsInWindow().height > 0f } else Modifier) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ArtistTitle(a.artist)
             // Others share the name and nothing told which is the playlist's: said so, not shown as sure.
             if (a.sameName) Text(stringResource(R.string.records_same_name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -329,14 +324,14 @@ private fun ArtistRecordsCard(a: Records.ArtistRecords, slowed: Boolean, showRec
                 records.isEmpty() -> if (shopRecords.isNullOrEmpty()) Text(stringResource(noneLabel(format!!)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> {
                     records.forEachIndexed { i, rec ->
-                        if (i > 0) HorizontalDivider()
+                        if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                         Row(Modifier.fillMaxWidth().clickable { openUrl(ctx, rec.url) }.padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         // Discogs gives no picture without a token: the album's cover on Deezer, when it has it.
                         if (images) DiscoverImage(rec.thumb, 56.dp, 56.dp) { DeezerCatalog.albumCover(a.artist, rec.title) }
                         Column(Modifier.weight(1f)) {
-                            Text(rec.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Text(rec.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                             val formats = rec.formats.map { stringResource(formatLabel(it)) }
-                            Text(listOfNotNull(rec.year?.toString()).plus(formats).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                            Text(listOfNotNull(rec.year?.toString()).plus(formats).joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val n = rec.forSale
                             if (n != null) {
                                 val text = if (n > 0 && rec.lowestPrice != null) pluralStringResource(R.plurals.records_for_sale, n, n, price(rec.lowestPrice!!, rec.currency))
@@ -363,12 +358,12 @@ private fun ArtistRecordsCard(a: Records.ArtistRecords, slowed: Boolean, showRec
             }
             val merch = shops?.merch
             if (showMerch && shops == null) {
-                if (showRecords) HorizontalDivider()
+                if (showRecords) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                 Text(stringResource(R.string.records_kind_merch), style = MaterialTheme.typography.labelLarge)
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             }
             if (showMerch && merch != null) {
-                if (showRecords) HorizontalDivider()
+                if (showRecords) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                 Text(stringResource(R.string.records_kind_merch), style = MaterialTheme.typography.labelLarge)
                 // A shop that did not answer is not a shop with nothing, and one that asked to wait is busy: say which, and offer to ask again.
                 if (merch.isEmpty() && shops.unread) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -390,7 +385,7 @@ private fun ArtistRecordsCard(a: Records.ArtistRecords, slowed: Boolean, showRec
                 }
             }
             if (a.links.isNotEmpty()) {
-                HorizontalDivider()
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                 Text(stringResource(R.string.records_links), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Records.shownLinks(a.links).forEach { l ->
@@ -404,7 +399,7 @@ private fun ArtistRecordsCard(a: Records.ArtistRecords, slowed: Boolean, showRec
                     }
                 }
             }
-            HorizontalDivider()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
             Text(stringResource(R.string.records_search), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 a.searches.forEach { s -> TextButton(onClick = { openUrl(ctx, s.url) }) { Text(s.site ?: stringResource(R.string.records_search_web)) } }
@@ -439,12 +434,12 @@ internal fun DiscogsTokenDialog(onDismiss: () -> Unit) {
     val saved = Records.token(ctx.env) != null
     var token by remember { mutableStateOf("") }
     val close = rememberDiscardGuard(token.isNotBlank(), onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.records_token_title)) },
+        intro = stringResource(R.string.records_token_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.records_token_body), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.records_token_steps), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(discogsTokenState(ctx)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = { openUrl(ctx, Records.TOKEN_URL) }) { Text(stringResource(R.string.records_token_get)) }
@@ -462,12 +457,10 @@ internal fun DiscogsTokenDialog(onDismiss: () -> Unit) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { if (token.isNotBlank()) Records.saveToken(ctx.env, token); onDismiss() }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { MainButton(onClick = { if (token.isNotBlank()) Records.saveToken(ctx.env, token); onDismiss() }) { Text(stringResource(R.string.save)) } },
         dismissButton = {
-            Row {
-                if (saved) TextButton(onClick = { Records.saveToken(ctx.env, ""); onDismiss() }) { Text(stringResource(R.string.remove)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
+            if (saved) QuietButton(onClick = { Records.saveToken(ctx.env, ""); onDismiss() }) { Text(stringResource(R.string.remove)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

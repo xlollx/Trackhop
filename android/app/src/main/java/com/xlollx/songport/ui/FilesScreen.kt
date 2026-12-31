@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -44,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.sync.SearchText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -93,8 +97,16 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     // "Copy stars for the whole library" (#102): open across a rotation, as every dialog.
     var starsOpen by rememberSaveable { mutableStateOf(false) }
     if (starsOpen) LibraryStarsDialog(onDismiss = { starsOpen = false }, onStarted = { starsOpen = false; onSyncStarted() })
-    LaunchedEffect(version) {
+    // An update from a file, or an import, done while this page is open: the list reads itself again.
+    val imports by LibraryImport.imported.collectAsState()
+    // The watched folder's card: open at once where there is no playlist yet, whose page has nothing else to show.
+    var watchOpen by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    // The playlists whose last update from a file can be taken back (#267).
+    var undoable by remember { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(version, imports) {
         lists = withContext(Dispatchers.IO) { LocalFilesProvider.entries(ctx) }
+        undoable = withContext(Dispatchers.IO) { lists.filter { LocalFilesProvider.updatedAt(ctx.env, it.id) != null }.map { it.id }.toSet() }
+        if (watchOpen == null) watchOpen = lists.isEmpty()
         selected = selected.filter { id -> lists.any { it.id == id } }.toSet()
     }
     ScreenBackHandler { if (selected.isNotEmpty()) selected = emptySet() else onClose() }
@@ -137,7 +149,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
             title = { Text(pluralStringResource(R.plurals.files_delete_n, n, n)) },
             text = { Text(stringResource(R.string.files_delete_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(danger = true, onClick = {
                     confirmDelete = false
                     val ids = selected
                     scope.launch {
@@ -145,10 +157,21 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
                         selected = emptySet(); version++
                         snackbar.showSnackbar(ctx.resources.getQuantityString(R.plurals.files_deleted_n, ids.size, ids.size))
                     }
-                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+
+    // "Update from file" (#267): the playlist is kept while the system's picker is open, also when Android closes the app behind it.
+    var updating by rememberSaveable { mutableStateOf<String?>(null) }
+    val pickUpdate = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val id = updating
+        updating = null
+        if (uri != null && id != null) scope.launch {
+            val name = withContext(Dispatchers.IO) { displayName(ctx, uri) }
+            LibraryImport.startUpdate(ctx, uri, name, id)
+        }
     }
 
     // One launcher per format: CreateDocument fixes the MIME type when it is built.
@@ -174,7 +197,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     }
     val export = rememberPlaylistExporter { uri, format -> writeExport(uri, format) }
 
-    val filtered = lists.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
+    val filtered = SearchText.filter(lists, query) { it.name }
     // Backups group under their service, then by playlist: the newest version is the row, the
     // older ones fold under it. Imports and other files sit under a plain heading.
     val groups = filtered.groupBy { it.service ?: "" }
@@ -223,8 +246,9 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
         },
     ) { padding ->
         if (lists.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(padding).padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.csv_empty), textAlign = TextAlign.Center)
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
+                WatchedFolderCard(watchOpen == true, { watchOpen = it }, snackbar) { version++ }
+                Text(stringResource(R.string.csv_empty), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 16.dp))
             }
             return@ThemedScaffold
         }
@@ -237,6 +261,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
                     modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 )
             }
+            if (selected.isEmpty()) item(key = "watched") { WatchedFolderCard(watchOpen == true, { watchOpen = it }, snackbar) { version++ } }
             groups.forEach { (group, playlists) ->
                 item(key = "g-$group") {
                     Spacer(Modifier.height(6.dp))
@@ -265,6 +290,8 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
                                 onSend = { onSendTo(latest.id, latest.title) },
                                 onExport = { format -> exporting = latest.id; export(format, latest.name) },
                                 onDelete = { LocalFilesProvider.delete(ctx, latest.id); version++ },
+                                onUpdate = if (LocalFilesProvider.isBackup(latest.id)) null else ({ updating = latest.id; pickUpdate.launch(PLAYLIST_FILES) }),
+                                onUndo = if (latest.id in undoable) ({ FileUpdates.undo(ctx, listOf(latest.id)) }) else null,
                             )
                             if (versions.size > 1) {
                                 TextButton(onClick = { openVersions = if (open) openVersions - key else openVersions + key }, modifier = Modifier.padding(start = 4.dp)) {
@@ -281,6 +308,8 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
                                         onSend = { onSendTo(v.id, v.name) },
                                         onExport = { format -> exporting = v.id; export(format, v.name) },
                                         onDelete = { LocalFilesProvider.delete(ctx, v.id); version++ },
+                                        onUpdate = if (LocalFilesProvider.isBackup(v.id)) null else ({ updating = v.id; pickUpdate.launch(PLAYLIST_FILES) }),
+                                        onUndo = if (v.id in undoable) ({ FileUpdates.undo(ctx, listOf(v.id)) }) else null,
                                     )
                                 }
                             }
@@ -304,6 +333,8 @@ private fun FileRow(
     selecting: Boolean, checked: Boolean, onToggle: () -> Unit,
     onSend: () -> Unit,
     onExport: (LocalFilesProvider.Export) -> Unit, onDelete: () -> Unit,
+    /** Null where there is no update to make (a dated backup), or none to undo. */
+    onUpdate: (() -> Unit)? = null, onUndo: (() -> Unit)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth()
@@ -331,6 +362,8 @@ private fun FileRow(
                     text = { Text(stringResource(R.string.files_send_to)) },
                     onClick = { menu = false; onSend() },
                 )
+                if (onUpdate != null) DropdownMenuItem(text = { Text(stringResource(R.string.fileup_from)) }, onClick = { menu = false; onUpdate() })
+                if (onUndo != null) DropdownMenuItem(text = { Text(stringResource(R.string.fileup_undo)) }, onClick = { menu = false; onUndo() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.files_select)) }, onClick = { menu = false; onToggle() })
                 ExportMenuItem { menu = false; choosing = true }
                 DropdownMenuItem(

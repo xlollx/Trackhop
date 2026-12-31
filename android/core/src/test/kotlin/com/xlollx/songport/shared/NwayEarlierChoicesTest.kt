@@ -226,6 +226,47 @@ class NwayEarlierChoicesTest {
         assertTrue("t1" in on(t, "mix"))
     }
 
+    /** The song kept out is in the run by name, with the playlist it was ignored from; let in again, it is there at the next sync, and nothing else is forgotten. */
+    @Test fun aSongKeptOutIsNamedAndCanBeLetInAgain() {
+        settledPlain()
+        multi(PlaylistRef("ecu", "mix", "mix") to false)
+        val r = joins("mix")
+        val out = r.keptOut.single()
+        assertEquals("Tune number 6", out.track.title); assertEquals(listOf("The Lanterns"), out.track.artists); assertEquals("ecs", out.service)
+        val m = member("ect")
+        val ids = r.keptOut.map { it.track.id } + SharedGroups.localTracks(env, group).first { it.title == "Tune number 1" }.id
+        assertEquals("only what the choice keeps out", setOf(out.track.id), KeptOut.still(env, m, ids))
+        // The service has it by now.
+        t.catalogue += Track("t6", "Tune number 6", listOf("The Lanterns"), "Album", 200_000)
+        assertTrue(6 !in sync().getValue(m.down.id).addedTracks.map { it.title.last().digitToInt() })
+        val before = env.store.data
+        assertTrue(KeptOut.letIn(env, m, out.track.id))
+        assertFalse("once", KeptOut.letIn(env, m, out.track.id))
+        assertEquals(emptySet<String>(), KeptOut.still(env, m, ids))
+        assertEquals("no other choice is touched", before.matchCache, env.store.data.matchCache)
+        assertEquals(before.reviewDecisions.filterKeys { "s6>" !in it }, env.store.data.reviewDecisions)
+        val next = sync().getValue(m.down.id)
+        assertEquals(listOf("t6"), next.addedTracks.map { it.id })
+        assertEquals(0, next.ignored); assertTrue(next.keptOut.isEmpty())
+        assertEquals((chosen + "t6").sorted(), on(t, "mix"))
+    }
+
+    /** Ignored in the multi sync's own review: said as such, and taken back the same way, also where only the sync itself keeps it. */
+    @Test fun aSongIgnoredInTheMultiSyncItselfToo() {
+        multi(PlaylistRef("ect", "mix", "mix") to false)
+        val m = member("ect")
+        val six = store(m).unmatchedTracks.first { it.title == "Tune number 6" }
+        engine.ignore(m.down, store(m).id, six)
+        fun last() = sync().getValue(m.down.id)
+        last().keptOut.single().let { assertEquals(six.id, it.track.id); assertNull(it.service) }
+        env.store.update { d -> d.copy(ignoredTracks = emptySet(), reviewDecisions = emptyMap()) }
+        assertEquals("the sync alone keeps it", setOf(six.id), KeptOut.still(env, m, listOf(six.id)))
+        assertTrue(KeptOut.letIn(env, m, six.id))
+        last().let { assertEquals(0, it.ignored); assertTrue(it.unmatchedTracks.any { x -> x.id == six.id }) }
+    }
+
+    private fun store(m: Nway.Member) = env.store.report(env.store.job(m.down.id)!!.lastReportId!!)!!
+
     /** What the user chose is still told from what the engine found. */
     @Test fun eachStaysWhatItWas() {
         settledPlain()

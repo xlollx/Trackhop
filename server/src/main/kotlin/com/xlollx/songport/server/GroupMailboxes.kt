@@ -5,6 +5,7 @@ import com.xlollx.songport.shared.GroupLog
 import com.xlollx.songport.shared.MemberCard
 import com.xlollx.songport.shared.MemberFile
 import com.xlollx.songport.shared.Roster
+import com.xlollx.songport.shared.ServerGroupTransport
 import com.xlollx.songport.shared.SharedEvent
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -40,6 +41,9 @@ import java.util.concurrent.ConcurrentHashMap
  *  - Nothing is ever dropped by age. A mailbox reaching its cap is compacted first, with the same
  *    merge the members run (the creator's key, given when it was made, says whose curators' list
  *    counts): what no member would count goes, and so do the actions a later one replaced.
+ *  - Where others only follow, the link that carries the key can go to anybody. So the creator's calls say whose
+ *    they are ([ServerGroupTransport.CREATOR_HEADER]) and have limits of their own; everybody else is limited by the
+ *    address they call from ([ClientAddress]), and can leave their card and nothing else.
  */
 internal object GroupMailboxes {
     /** The start of a group's key, so it is never mistaken for an API token. */
@@ -80,6 +84,13 @@ internal object GroupMailboxes {
     /** Calls per mailbox and minute: a member syncs every few hours, a few calls each time. */
     const val WRITES_PER_MINUTE = 30
     const val READS_PER_MINUTE = 120
+    /** Where others only follow, the calls of a minute are each address's; all of them together at most this many times as many. */
+    const val EVERYBODY = 20
+    /** The addresses remembered in a minute at most. */
+    const val MAX_CALLERS = 5000
+    /** There, a follower's card at most, and the new ones checked in a minute. */
+    const val MAX_FOLLOWER_CARD = 1024
+    const val NEW_CARDS_PER_MINUTE = 1000
     /** Members' cards a compaction keeps at most (SharedGroups.MAX_MEMBERS). */
     const val MAX_CARDS = 256
 
@@ -95,6 +106,8 @@ internal object GroupMailboxes {
         var id = ""
         var name = ""
         var creator = ""
+        /** A playlist others only follow: nobody but its creator writes songs here (the link that carries the key can go far). */
+        var follow = false
         /** The SHA-256 of the key: read without the lock by [opens], so a new key counts at once. */
         @Volatile var capability = ""
         /** Deleted: a call that found it before waits for the lock and then finds nothing. */
@@ -108,14 +121,54 @@ internal object GroupMailboxes {
         var loaded = false
         /** When its items were last used, for [trim]. */
         @Volatile var used = 0L
-        val writes = ArrayDeque<Long>()
-        val reads = ArrayDeque<Long>()
-        /** New items checked in the minute since [freshSince]. */
-        var freshSince = 0L
-        var freshCount = 0
+        /** The calls of the last minute, by who makes them ([Caller.name]). */
+        val calls = HashMap<String, Calls>()
+        /** The creator's word that opened last ([Caller.creator]), so that it is checked once. */
+        @Volatile var creatorWord = ""
+        /** Members' cards among [items]. */
+        var cards = 0
+        val creatorNew = Fresh()
+        val othersNew = Fresh()
         /** The last compaction: when, and how many items it kept. */
         var compactedAt = 0L
         var compactedTo = 0
+    }
+
+    private class Calls { val writes = ArrayDeque<Long>(); val reads = ArrayDeque<Long>() }
+
+    /** New items checked in the minute since [since]. */
+    private class Fresh {
+        private var since = 0L
+        private var count = 0
+        fun allow(more: Int, max: Int, now: Long): Boolean {
+            if (now - since >= 60_000) { since = now; count = 0 }
+            if (count + more > max) return false
+            count += more
+            return true
+        }
+    }
+
+    /** Who makes a call: the [name] their calls are counted under, and whether it is the mailbox's creator (or the owner of this server, with the API's token). */
+    class Caller(val name: String, val creator: Boolean)
+
+    /** [address] as calls are counted: of an IPv6 one its network, which one home has whole. */
+    private fun network(address: String): String {
+        if (':' !in address) return address
+        val b = runCatching { java.net.InetAddress.getByName(address).address }.getOrNull() ?: return address
+        return b.take(8).joinToString("") { "%02x".format(it) }
+    }
+
+    /** Who calls the mailbox [id] from [address] with its key [capability] (null: with the API's token), saying to be its creator with [word]. */
+    fun caller(env: ServerEnv, id: String, address: String, capability: String?, word: String?): Caller {
+        val b = box(env, id)
+        if (b == null || !b.follow) return Caller("", true)
+        if (capability == null) return Caller("", true)
+        if (!word.isNullOrEmpty()) {
+            val said = "$capability $word"
+            if (said == b.creatorWord) return Caller("", true)
+            if (ServerGroupTransport.isCreator(b.creator, id, capability, word)) return Caller("", true).also { b.creatorWord = said }
+        }
+        return Caller(network(address), false)
     }
 
     private val boxes = ConcurrentHashMap<String, Box>()
@@ -146,6 +199,7 @@ internal object GroupMailboxes {
         b.id = id
         b.name = meta.str("name")
         b.creator = meta.str("creator")
+        b.follow = meta.str("follow") == "true"
         b.capability = meta.str("capability")
         b.created = meta.num("created")
         b.lastWrite = meta.num("lastWrite")
@@ -176,7 +230,7 @@ internal object GroupMailboxes {
 
     /** Its items out of memory (they are on disk). */
     private fun Box.unloadItems() {
-        items.clear(); items.trimToSize(); hashes.clear(); bytes = 0; loaded = false
+        items.clear(); items.trimToSize(); hashes.clear(); bytes = 0; cards = 0; loaded = false
     }
 
     /** Keeps the items of the [MAX_LOADED] mailboxes used last in memory; called holding no mailbox's lock. */
@@ -191,6 +245,7 @@ internal object GroupMailboxes {
         if (!hashes.add(item.hash)) return
         items += item
         bytes += item.text.length
+        if (item.kind == 'c') cards++
     }
 
     private fun hashOf(kind: Char, text: String) = sha256("$kind\u0000$text")
@@ -202,6 +257,7 @@ internal object GroupMailboxes {
         val o = buildJsonObject {
             put("id", b.id); put("name", b.name); put("creator", b.creator); put("capability", b.capability)
             put("created", b.created); put("lastWrite", b.lastWrite); put("seq", b.seq)
+            if (b.follow) put("follow", true)
         }
         write(File(b.dir, "meta.json"), o.toString())
     }
@@ -227,7 +283,7 @@ internal object GroupMailboxes {
     class Made(val id: String, val capability: String)
 
     /** A new mailbox for the group [id] of [creator] (its public key), named [name] for the owner's list. */
-    fun create(env: ServerEnv, id: String, creator: String, name: String): Made {
+    fun create(env: ServerEnv, id: String, creator: String, name: String, follow: Boolean = false): Made {
         if (!GROUP_ID.matches(id)) throw Refused(400, "\"group\" is the group's id: 16 characters, 0-9 and a-f.")
         if (!KEY.matches(creator)) throw Refused(400, "\"creator\" is the creator's public key: 43 characters of base64url.")
         val shown = name.filter { it >= ' ' && it != '\u007f' }.trim().take(60)
@@ -237,7 +293,7 @@ internal object GroupMailboxes {
             if (dir.exists()) throw Refused(409, "A mailbox for this group is here already.")
             val capability = newCapability()
             val b = Box(dir).apply {
-                this.id = id; this.name = shown; this.creator = creator; this.capability = sha256(capability)
+                this.id = id; this.name = shown; this.creator = creator; this.follow = follow; this.capability = sha256(capability)
                 created = System.currentTimeMillis()
             }
             saveMeta(b)
@@ -309,17 +365,28 @@ internal object GroupMailboxes {
         return true
     }
 
+    /** Counts a call of [who] among those of [pick], at most [max] a minute; those with a name of their own also all together. */
+    private fun Box.allow(who: Caller, max: Int, pick: (Calls) -> ArrayDeque<Long>): Boolean {
+        val now = System.currentTimeMillis()
+        if (calls.size > MAX_CALLERS) {
+            calls.values.removeAll { c -> listOf(c.writes, c.reads).all { it.isEmpty() || it.last() <= now - 60_000 } }
+            if (calls.size > MAX_CALLERS && who.name !in calls) return false
+        }
+        if (!pick(calls.getOrPut(who.name) { Calls() }).allow(max, now)) return false
+        return who.creator || pick(calls.getOrPut("*") { Calls() }).allow(max * EVERYBODY, now)
+    }
+
     /**
      * The items stored after [since], oldest first, as one answer of at most [PAGE_BYTES]:
      * `{"cursor": n, "more": bool, "cards": […], "rosters": […], "events": […]}`. The next read
      * asks for what follows `cursor`.
      */
-    fun read(env: ServerEnv, id: String, since: Long): String {
+    fun read(env: ServerEnv, id: String, since: Long, who: Caller): String {
         val b = box(env, id) ?: throw Refused(404, "No mailbox for this group here.")
         try {
             synchronized(b) {
                 if (b.deleted) throw Refused(404, "No mailbox for this group here.")
-                if (!b.reads.allow(READS_PER_MINUTE, System.currentTimeMillis())) throw Refused(429, "Too many reads of this group: wait a minute.")
+                if (!b.allow(who, READS_PER_MINUTE) { it.reads }) throw Refused(429, "Too many reads of this group: wait a minute.")
                 b.load()
                 b.used = System.nanoTime()
                 val cards = StringBuilder(); val rosters = StringBuilder(); val events = StringBuilder()
@@ -349,11 +416,11 @@ internal object GroupMailboxes {
      * A write to the mailbox [id] counted before its body is read: none of a request's work for a
      * caller past the minute's writes (or for a mailbox that is not here).
      */
-    fun admitWrite(env: ServerEnv, id: String) {
+    fun admitWrite(env: ServerEnv, id: String, who: Caller) {
         val b = box(env, id) ?: throw Refused(404, "No mailbox for this group here.")
         synchronized(b) {
             if (b.deleted) throw Refused(404, "No mailbox for this group here.")
-            if (!b.writes.allow(WRITES_PER_MINUTE, System.currentTimeMillis())) throw Refused(429, "Too many writes to this group: wait a minute.")
+            if (!b.allow(who, WRITES_PER_MINUTE) { it.writes }) throw Refused(429, "Too many writes to this group: wait a minute.")
         }
     }
 
@@ -394,12 +461,14 @@ internal object GroupMailboxes {
      * signed by whoever it names (an event by its author, a card by its member, a curators' list by
      * the group's creator). Whether that author may write is the members' check, not this one: a
      * forgery is refused here so that it cannot crowd out real items in the members' reads. Only
-     * what the mailbox lacks is checked, and answered as (kind, JSON, hash).
+     * what the mailbox lacks is checked, and answered as (kind, JSON, hash). Where others only follow,
+     * who is not the creator gives cards alone: also the creator's own items, signed as they are, could be
+     * written in a thousand ways to fill the mailbox.
      */
-    private fun items(b: Box, body: JsonObject): List<Triple<Char, String, String>> {
+    private fun items(b: Box, body: JsonObject, creator: Boolean): List<Triple<Char, String, String>> {
         // What the mailbox lacks, each once: only these are checked (a member sending its whole log again costs no signatures).
-        class Fresh(val kind: Char, val o: JsonObject, val text: String, val hash: String)
-        val fresh = ArrayList<Fresh>()
+        class New(val kind: Char, val o: JsonObject, val text: String, val hash: String)
+        val fresh = ArrayList<New>()
         val seen = HashSet<String>()
         var count = 0
         for ((field, kind) in listOf("cards" to 'c', "rosters" to 'r', "events" to 'e')) {
@@ -412,14 +481,17 @@ internal object GroupMailboxes {
                 val text = o.toString()
                 if (text.length > MAX_ITEM) throw Refused(400, "An item of \"$field\" is too large.")
                 val hash = hashOf(kind, text)
-                if (hash !in b.hashes && seen.add(hash)) fresh += Fresh(kind, o, text, hash)
+                if (hash !in b.hashes && seen.add(hash)) fresh += New(kind, o, text, hash)
             }
         }
         // The signatures checked in a minute are capped: the rest waits for the next call.
         val now = System.currentTimeMillis()
-        if (now - b.freshSince >= 60_000) { b.freshSince = now; b.freshCount = 0 }
-        if (b.freshCount + fresh.size > newPerMinute) throw Refused(429, "Too many new items for this group in a minute: wait a minute.")
-        b.freshCount += fresh.size
+        if (!creator) {
+            if (fresh.any { it.kind != 'c' }) throw Refused(403, "This playlist can only be followed: its songs come from whoever shares it.")
+            if (fresh.any { it.text.length > MAX_FOLLOWER_CARD }) throw Refused(400, "An item of \"cards\" is too large.")
+        }
+        val allowed = if (creator) b.creatorNew.allow(fresh.size, newPerMinute, now) else b.othersNew.allow(fresh.size, minOf(newPerMinute, NEW_CARDS_PER_MINUTE), now)
+        if (!allowed) throw Refused(429, "Too many new items for this group in a minute: wait a minute.")
         val field = mapOf('c' to "cards", 'r' to "rosters", 'e' to "events")
         return fresh.map { f ->
             val o = f.o
@@ -431,20 +503,26 @@ internal object GroupMailboxes {
                 }
             }.getOrDefault(false)
             if (!ok) throw Refused(400, "An item of \"${field[f.kind]}\" is not one of this group's.")
+            if (b.follow && f.kind == 'e' && (o["by"] as? JsonPrimitive)?.contentOrNull != b.creator) throw Refused(403, "This playlist can only be followed: its songs come from whoever shares it.")
             Triple(f.kind, f.text, f.hash)
         }
     }
 
     /** Stores what [body] holds that the mailbox lacks; answers how many were new and the newest number. */
-    fun append(env: ServerEnv, id: String, body: JsonObject): Pair<Int, Long> {
+    fun append(env: ServerEnv, id: String, body: JsonObject, who: Caller): Pair<Int, Long> {
         val b = box(env, id) ?: throw Refused(404, "No mailbox for this group here.")
         try {
             synchronized(b) {
                 if (b.deleted) throw Refused(404, "No mailbox for this group here.")
                 b.load()
                 b.used = System.nanoTime()
-                val fresh = items(b, body)
+                val fresh = items(b, body, who.creator)
                 if (fresh.isEmpty()) return 0 to b.seq
+                // The names are a list a person reads: past that many no more are taken, and the songs come and go as before.
+                if (!who.creator && b.cards + fresh.size > MAX_CARDS) {
+                    if (System.currentTimeMillis() - b.compactedAt >= COMPACT_EVERY_MS) compact(env, b, emptyList())
+                    if (b.cards + fresh.size > MAX_CARDS) throw Refused(507, "This playlist has as many names as it can hold.")
+                }
                 val adding = fresh.sumOf { it.second.length.toLong() }
                 if (b.items.size + fresh.size > maxItems || b.bytes + adding > MAX_BYTES) {
                     // Compacting reads the whole mailbox: not at every call of a writer who keeps it full.
@@ -500,7 +578,7 @@ internal object GroupMailboxes {
         log.merge(roster, emptyList(), events.asSequence().map { it.value as SharedEvent }).mapNotNullTo(keep) { byEvent[it]?.item }
         val before = b.items.size
         val left = b.items.filter { it in keep }
-        b.items.clear(); b.hashes.clear(); b.bytes = 0
+        b.items.clear(); b.hashes.clear(); b.bytes = 0; b.cards = 0
         left.forEach { b.add(it) }
         write(File(b.dir, "items.jsonl"), left.joinToString("") { line(it) + "\n" })
         b.compactedAt = System.currentTimeMillis()
@@ -526,26 +604,27 @@ internal fun Web.groupKeyCall(ex: HttpExchange, method: String, rest: List<Strin
     if (!env.may(Permissions.API) || !Api.enabled(env)) return error(403, "This server's API is off: ask its owner.")
     if (rest.size != 3 || rest[0] != "groups" || rest[2] != "items") return error(403, "A group's key opens that group's items only.")
     if (!GroupMailboxes.opens(env, rest[1], capability)) return error(401, "This key does not open this group: it was replaced, or the group was deleted here.")
-    groupItems(ex, method, rest[1], query, ::error)
+    groupItems(ex, method, rest[1], query, ::error, capability)
 }
 
-/** GET and POST of a mailbox's items, for its key or the owner's token. */
-internal fun Web.groupItems(ex: HttpExchange, method: String, id: String, query: Map<String, String>, error: (Int, String) -> Unit) {
+/** GET and POST of a mailbox's items, for its key [capability] or (null) the owner's token. */
+internal fun Web.groupItems(ex: HttpExchange, method: String, id: String, query: Map<String, String>, error: (Int, String) -> Unit, capability: String? = null) {
     try {
+        val who = GroupMailboxes.caller(env, id, ClientAddress.of(ex), capability, ex.requestHeaders.getFirst(ServerGroupTransport.CREATOR_HEADER))
         when (method) {
             "GET" -> {
                 val since = query["since"]?.let { it.toLongOrNull()?.takeIf { n -> n >= 0 } ?: return error(400, "\"since\" is the cursor of the last read (0 for everything).") } ?: 0L
-                send(ex, 200, GroupMailboxes.read(env, id, since), "application/json")
+                send(ex, 200, GroupMailboxes.read(env, id, since, who), "application/json")
             }
             "POST" -> {
                 // Counted before the body is read: a caller past the minute's writes costs no memory or parsing.
-                GroupMailboxes.admitWrite(env, id)
+                GroupMailboxes.admitWrite(env, id, who)
                 val bytes = ex.requestBody.readNBytes(GroupMailboxes.MAX_BODY + 1)
                 if (bytes.size > GroupMailboxes.MAX_BODY) return error(413, "At most ${GroupMailboxes.MAX_BODY / 1024 / 1024} MB in one call.")
                 if (!GroupMailboxes.plainEnough(bytes)) return error(400, "Too deep or too many values for the items one call may carry.")
                 val body = runCatching { Json.parseToJsonElement(String(bytes, Charsets.UTF_8)).jsonObject }.getOrNull()
                     ?: return error(400, "Send JSON: {\"cards\"?: […], \"rosters\"?: […], \"events\"?: […]}.")
-                val (added, cursor) = GroupMailboxes.append(env, id, body)
+                val (added, cursor) = GroupMailboxes.append(env, id, body, who)
                 send(ex, 200, buildJsonObject { put("added", added); put("cursor", cursor) }.toString(), "application/json")
             }
             else -> error(405, "GET or POST.")
@@ -563,8 +642,8 @@ internal fun Web.apiGroups(ex: HttpExchange, method: String, rest: List<String>,
         when {
             rest.size == 1 && method == "GET" -> json(200, GroupMailboxes.listJson(env))
             rest.size == 1 && method == "POST" -> {
-                val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"group\": id, \"creator\": key, \"name\"?: text}.") }
-                json(201, GroupMailboxes.made(GroupMailboxes.create(env, b.text("group").orEmpty(), b.text("creator").orEmpty(), b.text("name").orEmpty())))
+                val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"group\": id, \"creator\": key, \"name\"?: text, \"follow\"?: true}.") }
+                json(201, GroupMailboxes.made(GroupMailboxes.create(env, b.text("group").orEmpty(), b.text("creator").orEmpty(), b.text("name").orEmpty(), (b["follow"] as? JsonPrimitive)?.contentOrNull == "true")))
             }
             rest.size == 2 && method == "GET" -> json(200, GroupMailboxes.info(env, rest[1]) ?: return true.also { error(404, "No mailbox for this group here.") })
             rest.size == 2 && method == "DELETE" -> {

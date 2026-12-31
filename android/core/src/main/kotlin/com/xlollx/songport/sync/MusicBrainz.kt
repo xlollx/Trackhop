@@ -267,4 +267,21 @@ object MusicBrainz {
         failures = 0
         restUntil = 0
     }
+
+    /**
+     * MusicBrainz's own page to add a recording, filled in with what is known of [t], for a song that is not there. A form
+     * is seeded by the names of its fields in the address (musicbrainz.org/doc/Development/Seeding, "Add Standalone
+     * Recording"; the names are those of its Form::Recording). The person reads it, signs in and sends it: nothing goes from here.
+     */
+    fun addLink(t: com.xlollx.songport.model.Track): String {
+        val fields = listOfNotNull(
+            "name" to t.title,
+            t.artistLine.takeIf { it.isNotBlank() }?.let { "artist_credit.names.0.name" to it },
+            t.durationMs.takeIf { it > 0 }?.let { "length" to "%d:%02d".format(java.util.Locale.ROOT, it / 60_000, it / 1000 % 60) },
+        )
+        return "https://musicbrainz.org/recording/create?" + fields.joinToString("&") { (k, v) -> "edit-recording.$k=" + java.net.URLEncoder.encode(v, "UTF-8") }
+    }
+
+    /** Where a song not found may be one MusicBrainz does not know: ListenBrainz takes MusicBrainz's recordings alone. */
+    fun neededBy(provider: String): Boolean = provider.substringBefore('@') == com.xlollx.songport.providers.ListenBrainzProvider.SERVICE
 }

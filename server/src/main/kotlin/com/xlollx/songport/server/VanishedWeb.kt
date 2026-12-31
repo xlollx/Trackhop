@@ -47,9 +47,9 @@ internal fun Web.vanishedPage(r: Web.Req) {
             "show" -> env.store.updateSettings { it.copy(vanishedHiddenSyncs = emptySet()) }
             "save" -> {
                 val rows = VanishedServer.rows(env).filter { r.form["where"].isNullOrEmpty() || it.where == r.form["where"] }
-                if (rows.isEmpty()) return redirect(r.ex, "$back?err=${q("Nothing to save.")}")
-                val id = LocalFilesProvider.importTracks(env, "Vanished songs", rows.map { it.track })
-                return redirect(r.ex, "/connectors/csv?ok=${q("Saved as the File playlist $id (${rows.size} songs).")}")
+                if (rows.isEmpty()) return redirect(r.ex, "$back?err=${q(tx("web_nothing_to_save"))}")
+                val id = LocalFilesProvider.importTracks(env, tx("discover_vanished_title"), rows.map { it.track })
+                return redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_as_the_file_playlist_songs", id, rows.size))}")
             }
         }
         return redirect(r.ex, back)
@@ -58,24 +58,24 @@ internal fun Web.vanishedPage(r: Web.Req) {
     val place = r.query["where"]?.takeIf { w -> all.any { it.where == w } }
     val shown = all.filter { place == null || it.where == place }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">The songs that left your playlists: from the dated copies of your backups (Tools › Backup) and from what mirror syncs removed. Not the playlists that renew themselves, such as a daylist or Discover Weekly.</p>""")
-    if (env.store.data.settings.vanishedHiddenSyncs.isNotEmpty()) body.append("""<p class="muted">Some syncs are hidden from this list. ${Html.postButton(back, "Show them again", "link", mapOf("action" to "show"))}</p>""")
+    body.append("""<p class="muted">${th("web_the_songs_that_left_your_playlists_2")}</p>""")
+    if (env.store.data.settings.vanishedHiddenSyncs.isNotEmpty()) body.append("""<p class="muted">${th("web_some_syncs_are_hidden_from_this")} ${Html.postButton(back, tx("web_show_them_again"), "link", mapOf("action" to "show"))}</p>""")
     if (all.isEmpty()) {
-        body.append("""<div class="card">No song has vanished yet. Back up your playlists on a schedule, and the songs that leave them show here: <a href="/tools/backup">Backup</a>.</div>""")
-        return send(r.ex, 200, page("Vanished songs", body.toString()))
+        body.append("""<div class="card">${th("web_no_song_has_vanished_yet_back", """<a href="/tools/backup">""")}</div>""")
+        return send(r.ex, 200, page(tx("discover_vanished_title"), body.toString()))
     }
     val places = all.map { it.where }.distinct()
     if (places.size > 1) {
         fun chip(text: String, on: Boolean, href: String) = """<a class="chip${if (on) " on" else ""}" href="${h(href)}"${if (on) " aria-current=\"true\"" else ""}>${h(text)}</a>"""
-        body.append("""<p class="chips">${chip("All (${all.size})", place == null, back)}${places.take(20).joinToString("") { w -> chip(w, w == place, "$back?where=${q(w)}") }}</p>""")
+        body.append("""<p class="chips">${chip(tx("web_all", all.size), place == null, back)}${places.take(20).joinToString("") { w -> chip(w, w == place, "$back?where=${q(w)}") }}</p>""")
     }
-    body.append("""<div class="card"><p><b>${shown.size}</b> ${if (shown.size == 1) "song" else "songs"} gone ${Html.postButton(back, "Save as a File playlist", "secondary", mapOf("action" to "save", "where" to (place ?: "")))}</p><ul>""")
+    body.append("""<div class="card"><p>${thp("web_songs_gone", shown.size, shown.size)} ${Html.postButton(back, tx("web_save_as_a_file_playlist"), "secondary", mapOf("action" to "save", "where" to (place ?: "")))}</p><ul>""")
     shown.forEach { row ->
-        val hide = row.jobId?.let { " " + Html.postButton(back, "Not gone: this playlist renews itself", "link", mapOf("action" to "hide", "job" to it)) }.orEmpty()
-        body.append("""<li><s>${h(row.track.artistLine)} – ${h(row.track.title)}</s> <span class="muted">· ${h(row.where)} · last seen ${Html.date(row.at)}</span>$hide</li>""")
+        val hide = row.jobId?.let { " " + Html.postButton(back, tx("web_not_gone_this_playlist_renews"), "link", mapOf("action" to "hide", "job" to it)) }.orEmpty()
+        body.append("""<li><s>${h(row.track.artistLine)} – ${h(row.track.title)}</s> <span class="muted">· ${h(row.where)} · ${th("web_last_seen", h(Html.date(row.at)))}</span>$hide</li>""")
     }
     body.append("</ul></div>")
-    send(r.ex, 200, page("Vanished songs", body.toString()))
+    send(r.ex, 200, page(tx("discover_vanished_title"), body.toString()))
 }
 
 internal fun Web.apiVanished(method: String, rest: List<String>, json: (Int, JsonElement) -> Unit): Boolean {

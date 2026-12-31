@@ -188,6 +188,53 @@ class StopAllWebTest {
         idle()
     }
 
+    /** Pause all: the ones at work wait at their next step, the ones that wait for their place start paused, nothing is written until Resume all. */
+    @Test fun theHomePagePausesWhatRunsAndWhatWaits() {
+        assertFalse("nothing to pause", get("/").body().contains("/syncs/pause-all"))
+        val gate = CountDownLatch(1)
+        fa.gate = gate
+        assertEquals(303, post("/syncs/all").statusCode())
+        atWork()
+        get("/").body().let { assertTrue(it, ">Pause all</button>" in it && "/syncs/resume-all" !in it) }
+        assertEquals("a link pauses nothing", 303, get("/syncs/pause-all").statusCode())
+        assertTrue(SyncState.paused.value.isEmpty())
+        assertEquals(303, post("/syncs/pause-all").statusCode())
+        assertEquals(all.toSet(), SyncState.paused.value)
+        get("/").body().let { assertTrue(it, ">Resume all</button>" in it && "/syncs/pause-all" !in it && ">Stop all</button>" in it) }
+        gate.countDown()
+        waitUntil("the two at work held") { SyncState.parked.value.size == 2 }
+        Thread.sleep(300)
+        assertTrue("nothing is written while they wait", (1..5).all { fb.lists["copy$it"]!!.isEmpty() })
+        // One goes on by itself: both choices are there for the others.
+        assertEquals(200, api("POST", "syncs/${SyncState.parked.value.first()}/resume").statusCode())
+        waitUntil("that one through") { (1..5).count { fb.lists["copy$it"]!!.size == 5 } == 1 }
+        assertEquals(303, post("/syncs/resume-all").statusCode())
+        waitUntil("all copied") { (1..5).all { fb.lists["copy$it"]!!.size == 5 } }
+        idle()
+        assertTrue(all.all { last(it)!!.ok && !last(it)!!.stopped })
+    }
+
+    /** A stop reaches the ones that a pause holds, and the next run is not paused. */
+    @Test fun pausedOnesAreStoppedToo() {
+        val gate = CountDownLatch(1)
+        fa.gate = gate
+        cli("pause", "--all").let { (code, out, err) -> assertTrue(out + err, code == 0 && "Nothing is running." in out) }
+        cli("resume", "--all").let { (code, out, err) -> assertTrue(out + err, code == 0 && "Nothing is paused." in out) }
+        cli("pause").let { (code, _, err) -> assertTrue(err, code == 2 && "--all" in err) }
+        assertEquals(202, api("POST", "syncs/run-all").statusCode())
+        val running = atWork()
+        cli("pause", "--all").let { (code, out, err) -> assertTrue(out + err, code == 0 && "5 syncs" in out) }
+        gate.countDown()
+        waitUntil("the two at work held") { SyncState.parked.value.size == 2 }
+        cli("stop", "--all").let { (code, out, err) -> assertTrue(out + err, code == 0 && "5 syncs" in out) }
+        idle()
+        neverStarted(all - running.toSet())
+        fa.gate = null
+        assertEquals(202, api("POST", "syncs/run-all").statusCode())
+        waitUntil("all copied") { (1..5).all { fb.lists["copy$it"]!!.size == 5 } }
+        idle()
+    }
+
     /** Stop on the page of one that waits: that one never starts, the others go on. The same by its schedule, which does not bring it back a minute later. */
     @Test fun oneStoppedWhileItWaitsNeverStarts() {
         env.store.update { d -> d.copy(jobs = d.jobs.map { Timing.apply(it, 60, null, emptyList()) }) }

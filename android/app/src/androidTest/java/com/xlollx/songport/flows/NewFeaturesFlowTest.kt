@@ -1,5 +1,8 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -348,6 +351,7 @@ class NewFeaturesFlowTest : FlowTest() {
         click("Workout")
         waitText(Demo.SONGS[15].title)
         assertFalse(exists(s(R.string.tracks_select_shown)))
-        assertTrue(compose.onAllNodes(isToggleable()).fetchSemanticsNodes().isEmpty())
+        // No tick boxes; the switch for the songs that disappear is there all the same.
+        assertTrue(compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox)).fetchSemanticsNodes().isEmpty())
     }
 }

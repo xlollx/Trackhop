@@ -37,6 +37,7 @@ object SyncLog {
         "+${r.added} -${r.removed} nf=${r.unmatched.size} src=${r.sourceCount} dst=${r.targetCount} held=${r.heldBack} interrupted=${r.searchInterrupted} net=${r.netError ?: "-"}" +
             // Matched songs the target did not take this time (2.1.4): never part of nf.
             (if (r.notAdded.isNotEmpty()) " notAdded=${r.notAdded.size}" else "") +
+            (if (r.addsWaiting > 0) " waiting=${r.addsWaiting}" else "") +
             // Found and refused by the target's service when added (#95): never part of nf either.
             (if (r.rejected.isNotEmpty()) " rejected=${r.rejected.size}" else "") +
             (r.error?.let { " ERR $it" } ?: "")

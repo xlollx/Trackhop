@@ -47,10 +47,11 @@ class ServerProvidersTest {
 
     @Test fun koelTakesNoRatings() {
         assertNotNull(RatingWriter.of(SubsonicProvider()))
-        assertNull(RatingWriter.of(KoelProvider()))
+        assertNotNull(RatingWriter.of(KoelProvider()))
+        assertNull(RatingWriter.of(FunkwhaleProvider()))
         assertTrue(RatingWriter.offered(LocalFilesProvider, SubsonicProvider()))
         assertFalse(RatingWriter.offered(SubsonicProvider(), SubsonicProvider()))
-        assertFalse(RatingWriter.offered(LocalFilesProvider, KoelProvider()))
+        assertTrue(RatingWriter.offered(LocalFilesProvider, KoelProvider()))
     }
 
     @Test fun jellyfinPutsTheSearchedArtistFirst() {
@@ -1118,7 +1119,7 @@ class FakeServerProvidersTest {
         assertEquals(1.0, Matcher.score(wanted, found.first()), 0.0)
         assertTrue(Matcher.score(wanted, found[1]) < 1.0)
         // The ids are asked for with the search.
-        assertTrue(requests.filter { it.path == "/Items" }.all { it.query["Fields"] == listOf("ProviderIds,Path") })
+        assertTrue(requests.filter { it.path == "/Items" }.all { it.query["Fields"] == listOf("ProviderIds,Path,Genres") })
         // Without the id, the same search cannot tell the parts apart: none of them is exact.
         assertTrue(p.search(ctx, wanted.copy(mbids = emptyList())).none { Matcher.score(wanted.copy(mbids = emptyList()), it) >= 1.0 })
     }
@@ -1269,6 +1270,21 @@ class FakeServerProvidersTest {
         assertEquals(listOf("s1" to 12, "s2" to 0), p.playlistPlays(ctx, "p1").map { it.track.id to it.plays })
         assertEquals(listOf("s3" to 3), p.playlistPlays(ctx, MusicProvider.LIKED_ID).map { it.track.id to it.plays })
         assertTrue(p.playlistPlays(ctx, MusicProvider.ALBUMS_ID).isEmpty())
+    }
+
+    /** A star's day is `starred`; `created` is when the file came to the server. */
+    @Test fun subsonicDatesAStarredSongByItsStar() = runBlocking {
+        answer = { r ->
+            if (r.path.endsWith("/getStarred2")) 200 to subsonic("1.16.1", ""","starred2":{"song":[
+                {"id":"s1","title":"One","artist":"Band","created":"2019-01-01T00:00:00Z","starred":"2026-01-02T00:00:00Z"},
+                {"id":"s2","title":"Two","artist":"Band","created":"2019-01-01T00:00:00Z"}]}""")
+            else 200 to subsonic("1.16.1")
+        }
+        val p = SubsonicProvider()
+        p.login(ctx, url, "admin", "pw")
+        val songs = p.tracks(ctx, MusicProvider.LIKED_ID)
+        assertEquals(listOf(java.time.Instant.parse("2026-01-02T00:00:00Z").toEpochMilli(), 0L), songs.map { it.addedAt })
+        assertEquals(setOf("s1"), p.likeDates(ctx, MusicProvider.LIKED_ID, songs).keys)
     }
 
     @Test fun subsonicTopSongsComeFromTheMostPlayedAlbumsByTheirOwnCounts() = runBlocking {
@@ -1455,6 +1471,8 @@ class FakeServerProvidersTest {
         assertEquals(SubsonicProvider.TOP_ALBUMS * 2, cut.tracks.size)
         assertFalse(cut.countsExact)
         assertEquals(0, cut.totalPlays)
+        // A dated copy (PlayHistory.MAX_SONGS) goes further: every album of these.
+        assertTrue(p.topPlays(ctx, 20_000).let { it.all && it.plays.size == 1800 })
         // A server that takes no offset: nothing says that the first page was all.
         albums = 300; offsets = false
         assertFalse(p.topPlays(ctx).all)

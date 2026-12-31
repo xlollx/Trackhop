@@ -28,7 +28,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * documenta come trovarlo). A new playlist is made empty, pointed at the server's library
  * (checked on Plex 1.43): the engine then adds the tracks as on any other target.
  */
-class PlexProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts {
+class PlexProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, RatingWriter, NowPlaying {
     override val serviceId = SERVICE
     override val displayName = "Plex"
     override val routeNoteName: String? get() = "route_note_server"
@@ -86,6 +86,19 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     /** Its session renewed the way "Reconnect" and the keep-alive ask: one signed-in call, a 401 being a session gone. */
     override suspend fun keepAlive(ctx: Env): KeepAlive = KeepAlive.probe(ctx, this) { playlists(ctx) }
 
+    /**
+     * The server says who listens and not which of them is the account that asks, so each song has its listener's name.
+     * Only its owner is told (Plex's documentation: an admin's token).
+     */
+    override suspend fun nowPlaying(ctx: Env): List<Playing> {
+        val t = creds(ctx)
+        val resp = Http.send("GET", "${t.extra["url"]}/status/sessions", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
+        // Refused as a page, as Plex answers: the account's other calls work, so it is not a proxy in front of it, and its session is not gone.
+        if (resp.code == 401 || resp.code == 403) throw ProviderException(ctx.text("play_plex_owner"), code = resp.code)
+        if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}")
+        return parseJson(resp.body)["MediaContainer"]["Metadata"].arr.filter { it["type"].str == "track" }.mapNotNull { m -> toTrack(m)?.let { Playing(it, m["User"]["title"].str.orEmpty()) } }
+    }
+
     private fun toTrack(m: JsonElement?): Track? {
         val id = m["ratingKey"].str ?: return null
         return Track(
@@ -99,6 +112,12 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
             mbids = m["Guid"].arr.mapNotNull { g -> g["id"].str?.takeIf { it.startsWith("mbid://") }?.let { MusicBrainz.mbid(it.removePrefix("mbid://")) } },
             // The file (Media.Part.file), which Plex lists with a track: the same file as a library's song is that song (#103).
             path = fileOf(m),
+            // Plex files a song under the album's artist (grandparentTitle); another one of the song's own is originalTitle.
+            trackNo = m["index"].int ?: 0,
+            discNo = m["parentIndex"].int ?: 0,
+            albumArtist = m["grandparentTitle"].str.orEmpty(),
+            rating = starsOf(ratingOf(m)),
+            albumId = m["parentRatingKey"].str,
         )
     }
 
@@ -166,11 +185,51 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         return out
     }
 
-    private fun loved(ctx: Env): MutableSet<String> = ctx.keyValues(LOVED)[id].orEmpty().split('\n').filterTo(LinkedHashSet()) { it.isNotBlank() }
-    private fun saveLoved(ctx: Env, keys: Set<String>) { ctx.keyValues(LOVED)[id] = keys.joinToString("\n") }
+    // ---- star ratings (RatingWriter, #80)
+
+    /** `userRating`, 0 to 10 with halves of a star as odd numbers: the rating of the account that signed in. 0 = none. */
+    private fun ratingOf(m: JsonElement?): Double = m["userRating"].str?.toDoubleOrNull()?.takeIf { it > 0 } ?: 0.0
+
+    /** Whole stars, 1 to 5, a half one up; 0 = none. */
+    private fun starsOf(rating: Double): Int = if (rating <= 0) 0 else Math.round(rating / 2).toInt().coerceIn(1, 5)
+
+    private suspend fun metadata(ctx: Env, key: String): JsonElement =
+        api(ctx, "GET", "/library/metadata/${Http.enc(key)}")["MediaContainer"]["Metadata"][0] ?: throw ProviderException("$displayName: $key is not in the library")
+
+    override val keepsStars: Boolean get() = true
+    override suspend fun setSongRating(ctx: Env, songId: String, stars: Int): Boolean = setStars(ctx, songId, stars)
+    override suspend fun albumRating(ctx: Env, albumId: String): Int = starsOf(ratingOf(metadata(ctx, albumId)))
+    override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int): Boolean = setStars(ctx, albumId, stars)
+    override suspend fun song(ctx: Env, songId: String): Track? = toTrack(metadata(ctx, songId))
+
+    /**
+     * A song's or an album's stars (both are rated by their ratingKey). The rating there is read just
+     * before: one the user gave is left as it is, unless they chose otherwise for this account
+     * ([RatingWriter.replaces]); one Trackhop set and nobody changed since ([STARS]) follows the source.
+     */
+    private suspend fun setStars(ctx: Env, key: String, stars: Int): Boolean {
+        val wanted = stars.coerceIn(1, 5) * 2
+        val now = ratingOf(metadata(ctx, key))
+        if (now == wanted.toDouble()) return false
+        val server = "$id|${creds(ctx).extra["machine"].orEmpty()}"
+        val given = ctx.keyValues(STARS)[server].orEmpty().lines().filter { '=' in it }.associateTo(LinkedHashMap()) { it.substringBefore('=') to it.substringAfter('=') }
+        if (now > 0 && given[key]?.toDoubleOrNull() != now && !RatingWriter.replaces(ctx.store.data, this)) return false
+        rate(ctx, key, wanted)
+        given[key] = "$wanted"
+        ctx.keyValues(STARS)[server] = given.entries.joinToString("\n") { "${it.key}=${it.value}" }
+        // No longer a like of Trackhop's: taking the like away must not clear these stars.
+        loved(ctx).let { if (it.remove(key) != null) saveLoved(ctx, it) }
+        return true
+    }
+
+    /** The songs Trackhop liked, each with the rating it had before ("" = none, or not known). */
+    private fun loved(ctx: Env): MutableMap<String, String> = ctx.keyValues(LOVED)[id].orEmpty().split('\n').filter { it.isNotBlank() }
+        .associateTo(LinkedHashMap()) { it.substringBefore('=') to it.substringAfter('=', "") }
+    private fun saveLoved(ctx: Env, songs: Map<String, String>) { ctx.keyValues(LOVED)[id] = songs.entries.joinToString("\n") { if (it.value.isEmpty()) it.key else "${it.key}=${it.value}" } }
 
     /** A song's rating, 0 to 10 (10 = five stars), -1 to clear it: PUT /:/rate, as Plex's own apps do. */
-    private suspend fun rate(ctx: Env, ratingKey: String, rating: Int) {
+    private suspend fun rate(ctx: Env, ratingKey: String, rating: Int) = rate(ctx, ratingKey, rating.toString())
+    private suspend fun rate(ctx: Env, ratingKey: String, rating: String) {
         api(ctx, "PUT", "/:/rate?key=${Http.enc(ratingKey)}&identifier=com.plexapp.plugins.library&rating=$rating")
     }
 
@@ -394,9 +453,17 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         if (playlistId == MusicProvider.LIKED_ID) {
             val register = loved(ctx)
+            // The stars the user gave them, to be given back when the like goes; not told, it goes as before.
+            val before = HashMap<String, String>()
+            for (some in tracks.filter { it.id !in register }.chunked(LYRICS_BATCH)) try {
+                api(ctx, "GET", "/library/metadata/${some.joinToString(",") { Http.enc(it.id) }}")["MediaContainer"]["Metadata"].arr
+                    .forEach { m -> val key = m["ratingKey"].str; val r = ratingOf(m); if (key != null && r > 0) before[key] = r.toBigDecimal().stripTrailingZeros().toPlainString() }
+            } catch (e: ProviderException) { ctx.log(id, "ratings before the likes not read: ${e.message?.take(120)}") }
             for (t in tracks) {
+                // Five stars of the user's own already: a like as it is, and theirs to take away.
+                if (before[t.id] == "$FIVE_STARS") continue
                 rate(ctx, t.id, FIVE_STARS)
-                register += t.id
+                register.putIfAbsent(t.id, before[t.id].orEmpty())
                 saveLoved(ctx, register)
             }
             return
@@ -418,6 +485,25 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     override suspend fun lastScan(ctx: Env): Long? =
         api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }
             .mapNotNull { it["scannedAt"].long }.maxOrNull()?.takeIf { it > 0 }?.let { it * 1000 }
+
+    override val canStartScan: Boolean get() = true
+
+    /** `GET /library/sections/{id}/refresh` on each music library: the server's owner only. */
+    override suspend fun startScan(ctx: Env): Boolean {
+        for (section in musicSections(ctx)) {
+            val t = creds(ctx)
+            val resp = Http.send("GET", "${t.extra["url"]}/library/sections/$section/refresh", mapOf("X-Plex-Token" to t.accessToken))
+            checkProxy(ctx, resp)
+            if (resp.code == 401 || resp.code == 403) return false
+            if (!resp.ok) throw ProviderException("$displayName API ${resp.code}")
+        }
+        return true
+    }
+
+    /** A library being read says `refreshing` in the list of the libraries. */
+    override suspend fun scanRunning(ctx: Env): Boolean? =
+        api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }
+            .any { it["refreshing"].bool == true || it["refreshing"].str == "1" }
 
     /**
      * The items Plex still has among [ids], asked in one call (404 when it has none of them): the others
@@ -449,15 +535,14 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         tracks.mapNotNull { it.itemId }.forEach { api(ctx, "DELETE", "/playlists/$playlistId/items/$it") }
     }
 
-    /** A like taken away clears the five stars Trackhop gave; one the user gave stays, said as kept. */
+    /** A like taken away clears the five stars Trackhop gave, or gives back those the user had given before; five of the user's stay, said as kept. */
     override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
         if (playlistId != MusicProvider.LIKED_ID) return super.removeTracksReportingKept(ctx, playlistId, tracks)
         val register = loved(ctx)
         val kept = HashSet<String>()
         for (t in tracks) {
             if (t.id !in register) { kept += t.id; continue }
-            rate(ctx, t.id, -1)
-            register -= t.id
+            rate(ctx, t.id, register.remove(t.id)!!.ifEmpty { "-1" })
             saveLoved(ctx, register)
         }
         if (kept.isNotEmpty()) ctx.log(id, "${kept.size} five-star rating(s) given outside Trackhop left as they are")
@@ -522,6 +607,8 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         private const val FIVE_STARS = 10
         /** The songs each Plex account had rated five stars by Trackhop (ratingKeys, one a line). */
         private const val LOVED = "plex_loved"
+        /** The ratings Trackhop copied to each Plex account, by server ("ratingKey=0 to 10", one a line): another one there now is the user's. */
+        private const val STARS = "plex_stars"
 
         /** The users of plex.tv's shared_servers answer (XML): `<SharedServer userID name|username accessToken …/>`. */
         internal fun sharedServers(xml: String): List<HomeUser> =

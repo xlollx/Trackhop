@@ -13,7 +13,6 @@ import com.xlollx.songport.providers.ShazamProvider
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.RadioTitles
 import com.xlollx.songport.sync.ShazamLibrary
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull

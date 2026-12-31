@@ -24,7 +24,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
 /** Jellyfin (https://api.jellyfin.org): server personale, nessuna registrazione, nessuna quota. */
-open class JellyfinProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts {
+open class JellyfinProvider(override val slot: String = "") : CredentialsProvider(), PlayCounts, NowPlaying {
     override val serviceId = SERVICE
     override val displayName = "Jellyfin"
     override val routeNoteName: String? get() = "route_note_server"
@@ -236,6 +236,13 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     override fun webSearchUrl(ctx: Env, query: String): String? =
         ctx.tokens.get(id)?.extra?.get("url")?.let { searchUrl(it, query) }
 
+    /** The sessions of the user's own players: the server's administrator is told everybody's. */
+    override suspend fun nowPlaying(ctx: Env): List<Playing> {
+        fun plain(id: String?) = id.orEmpty().replace("-", "").lowercase()
+        return api(ctx, "GET", "/Sessions").arr.filter { plain(it["UserId"].str) == plain(uid(ctx)) && it["NowPlayingItem"]["Type"].str == "Audio" }
+            .mapNotNull { s -> toTrack(s["NowPlayingItem"])?.let { Playing(it) } }
+    }
+
     private fun toTrack(i: JsonElement?): Track? {
         val id = i["Id"].str ?: return null
         return Track(
@@ -246,6 +253,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
             durationMs = (i["RunTimeTicks"].long ?: 0) / 10_000,
             itemId = i["PlaylistItemId"].str,
             year = i["ProductionYear"].int ?: 0,
+            genre = i["Genres"].arr.mapNotNull { it.str?.trim()?.ifEmpty { null } }.joinToString("; "),
             addedAt = com.xlollx.songport.sync.Durations.parseInstant(i["DateCreated"].str),
             // Jellyfin 10.9+ keeps the file's recording id in MusicBrainzRecording; MusicBrainzTrack is
             // the track of one release there, and the recording on Emby and older servers. Either one
@@ -253,6 +261,10 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
             mbids = listOfNotNull(MusicBrainz.mbid(i["ProviderIds"]["MusicBrainzRecording"].str), MusicBrainz.mbid(i["ProviderIds"]["MusicBrainzTrack"].str)).distinct(),
             // The file, where asked for ([SONG_FIELDS]): the same file as a library's song is that song (#103).
             path = i["Path"].str?.takeIf { it.isNotBlank() },
+            // In every song's answer, asked for or not (Jellyfin 12.4, Emby 4.10); the disc only for a file that has that tag.
+            trackNo = i["IndexNumber"].int ?: 0,
+            discNo = i["ParentIndexNumber"].int ?: 0,
+            albumArtist = i["AlbumArtist"].str.orEmpty(),
         )
     }
 
@@ -534,6 +546,20 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return maxOf(task, newest).takeIf { it > 0 }
     }
 
+    override val canStartScan: Boolean get() = true
+
+    /** `POST /Library/Refresh`, the "Scan all libraries" of its dashboard: administrators only (403). The same on Emby. */
+    override suspend fun startScan(ctx: Env): Boolean = try {
+        api(ctx, "POST", "/Library/Refresh")
+        true
+    } catch (e: ProviderException) {
+        if (e.code == 403) false else throw e
+    }
+
+    /** The state of the "Scan media library" task (Idle, Running, Cancelling). */
+    override suspend fun scanRunning(ctx: Env): Boolean? =
+        api(ctx, "GET", "/ScheduledTasks?isHidden=false").arr.firstOrNull { it["Key"].str == "RefreshLibrary" }["State"].str?.let { it != "Idle" }
+
     /** The items the server still lists among [ids], asked in one call: the others are gone. An answer without its list, or with a part of it, says nothing. */
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
@@ -627,7 +653,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         /** The most songs of one artist read when a title search found nothing close. */
         private const val ARTIST_SONGS = 2000
         /** What a song is read with: its MusicBrainz ids and its file's path (#103). */
-        private const val SONG_FIELDS = "ProviderIds,Path"
+        private const val SONG_FIELDS = "ProviderIds,Path,Genres"
         private const val LIBRARY_PAGE = 500
         /** The favourites read per page (what a single read took before). */
         internal var favouritesPage = 5000

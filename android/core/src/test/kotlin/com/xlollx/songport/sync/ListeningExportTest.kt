@@ -210,4 +210,32 @@ class ListeningExportTest {
             ListeningExport.listenBrainz = "https://api.listenbrainz.org"
         }
     }
+
+    @Test fun `Apple Music's Play Activity is read from the archive inside its archive`() {
+        val csv = "Event Type,Song Name,Artist Name,Album Name,Play Duration Milliseconds,Event Start Timestamp,Event End Timestamp,Media Type\r\n" +
+            "PLAY_END,First Song,Band,Record,200000,2025-06-01T21:30:00.000Z,2025-06-01T21:33:20Z,AUDIO\r\n" +
+            "PLAY_START,First Song,Band,Record,,2025-06-01T21:30:00Z,,AUDIO\r\n" +
+            "PLAY_END,\"Hello, \"\"World\"\"\",Band,Record,45000,,2025-06-02T10:00:00Z,AUDIO\r\n" +
+            "PLAY_END,A video,Someone,X,300000,2025-06-02T11:00:00Z,,VIDEO\r\n"
+        // The daily summary tells the same plays again: never counted twice.
+        val daily = "Track Description,Date Played,Hours,Play Count,Play Duration Milliseconds\r\nBand - First Song,20250601,21,1,200000\r\n"
+        val inner = zip("Apple_Media_Services/Apple Music Activity/Apple Music - Play History Daily Tracks.csv" to daily.toByteArray(),
+            "Apple_Media_Services/Apple Music Activity/Apple Music Play Activity.csv" to csv.toByteArray())
+        val plays = read(zip("Apple_Media_Services.zip" to inner))
+        assertEquals(listOf("First Song", "Hello, \"World\""), plays.map { it.title })
+        assertEquals(listOf(200_000L, 45_000L), plays.map { it.ms })
+        assertEquals(java.time.Instant.parse("2025-06-02T10:00:00Z").toEpochMilli(), plays[1].at)
+        // The file alone too.
+        assertEquals(plays.map { it.title }, read(csv.toByteArray()).map { it.title })
+        assertEquals(listOf("Apple Music"), stats(plays).sources)
+    }
+
+    @Test fun `Apple Music's older file names no artist, and another table is not taken for it`() {
+        val plays = read("Content Name,Play Duration Milliseconds,Event Received Timestamp\nFirst Song,240000,2023-02-03T07:00:00Z\n".toByteArray())
+        val s = stats(plays)
+        assertEquals(1, s.plays); assertEquals(0, s.artists); assertEquals(1, s.tracks)
+        // ListenBrainz takes no listen without an artist.
+        assertEquals(0, parseJson(ListeningExport.listenPayload(plays))["payload"].arr.size)
+        assertTrue(runCatching { read("title,artist\nA,B\n".toByteArray()) }.exceptionOrNull() is ListeningExport.NotAnExport)
+    }
 }

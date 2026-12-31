@@ -111,6 +111,11 @@ object Listening {
         val before: Set<String>? = null,
         val playsExact: Boolean = false,
         val countsExact: Boolean = false,
+        /** The day the plays are counted from ("2027-01-01"), in a report made of two copies of a server's counts ([PlayHistory.report]); "" in the others. */
+        val since: String = "",
+        /** Every play of the month before, where the service counts it (0: not told), and the artist played most then. */
+        val playsBefore: Int = 0,
+        val topBefore: String = "",
     )
 
     /** Spotify refused the top items: the sign-in predates the permission (user-top-read). Only a new sign-in grants it. */
@@ -138,8 +143,8 @@ object Listening {
         .filter { it.category != com.xlollx.songport.providers.ServiceCatalog.Category.GAMES }
         .distinctBy { Wrapped.brandName(it.familyName).lowercase() + "@" + it.id.substringAfter('@', "") }
 
-    /** The period to read from [source]: [wanted] when the source can tell it, else its first. */
-    fun period(source: Source, wanted: Period?): Period = wanted?.takeIf { it in source.periods } ?: source.periods.first()
+    /** The period to read from [source]: [wanted] when the source can tell it, else its first. [offered]: with the periods the kept copies of a server's counts add ([PlayHistory.periods]). */
+    fun period(source: Source, wanted: Period?, offered: List<Period> = source.periods): Period = wanted?.takeIf { it in offered } ?: offered.first()
 
     /** Last.fm's period names (user.gettoptracks, user.gettopartists). */
     fun lastFmPeriod(p: Period): String? = when (p) {
@@ -209,6 +214,10 @@ object Listening {
     fun lastFmBefore(j: JsonElement?): Set<String> =
         list(j["weeklyartistchart"]["artist"]).mapNotNull { a -> a["name"].str?.let(Matcher::normalizeArtist)?.takeIf { it.isNotEmpty() } }.toSet()
 
+    /** The artist played most in that chart; "" for an empty one. */
+    fun lastFmTopBefore(j: JsonElement?): String =
+        list(j["weeklyartistchart"]["artist"]).filter { !it["name"].str.isNullOrBlank() }.maxByOrNull { count(it["playcount"]) }?.get("name").str.orEmpty()
+
     /** user.getrecenttracks (from the period's start, one per page): the plays in the period. */
     fun lastFmTotal(j: JsonElement?): Int = count(j["recenttracks"]["@attr"]["total"])
 
@@ -238,6 +247,21 @@ object Listening {
         val p = j["payload"]
         val artists = p["artists"].arr.mapNotNull { a -> a["artist_name"].str?.takeIf { it.isNotBlank() }?.let { ArtistPlays(it, count(a["listen_count"])) } }
         return artists to count(p["total_artist_count"])
+    }
+
+    /**
+     * /1/stats/user/{user}/listening-activity?range=month: the listens day by day of the previous month and of the
+     * one before it. The two totals (the month's, the one before's); null when the answer has another shape or
+     * does not hold both months.
+     */
+    fun listenBrainzMonths(j: JsonElement?): Pair<Int, Int>? {
+        val by = java.util.TreeMap<java.time.YearMonth, Int>()
+        for (d in j["payload"]["listening_activity"].arr) {
+            val at = d["from_ts"].long ?: return null
+            by.merge(java.time.YearMonth.from(java.time.Instant.ofEpochSecond(at).atOffset(java.time.ZoneOffset.UTC)), count(d["listen_count"])) { a, b -> a + b }
+        }
+        val last = by.lastEntry() ?: return null
+        return last.value to (by[last.key.minusMonths(1)] ?: return null)
     }
 
     // ------------------------------------------------------------------ Spotify
@@ -462,11 +486,12 @@ object Listening {
     }
 
     /**
-     * [r]'s songs with their year and cover filled in where the service did not give them: the
+     * [report]'s songs, each once ([OneSong]), with their year and cover filled in where the service did not give them: the
      * first [max] songs are looked up, one after the other (never a burst), through [lookup];
      * [onProgress] gets (looked up, to look up). A lookup that fails leaves the song as it was.
      */
-    suspend fun fill(r: Report, max: Int = LOOKUPS, onProgress: (Int, Int) -> Unit = { _, _ -> }, lookup: suspend (Track) -> Details?): Report {
+    suspend fun fill(report: Report, max: Int = LOOKUPS, onProgress: (Int, Int) -> Unit = { _, _ -> }, lookup: suspend (Track) -> Details?): Report {
+        val r = OneSong.of(report)
         val todo = r.tracks.take(max).withIndex().filter { (_, p) -> p.track.year == 0 || p.cover == null }
         val out = r.tracks.toMutableList()
         todo.forEachIndexed { n, (i, p) ->

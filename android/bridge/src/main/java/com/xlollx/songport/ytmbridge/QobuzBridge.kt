@@ -30,7 +30,7 @@ object QobuzBridge {
     fun keep(ctx: Context, pasted: String, appId: String? = null, account: String? = null, slot: String = Slots.PRIMARY, fromPage: Boolean = false): String? {
         val (token, seenApp) = QobuzWebClient.sessionIn(pasted) ?: return "no Qobuz session in it"
         val sess = session(slot)
-        if (fromPage) sess.forgetStored(ctx) else sess.clear(ctx)
+        if (fromPage) sess.forgetStored(ctx) else sess.makeRoom(ctx)
         QobuzRenewal.forget(sess.slot)
         sess.put(ctx, QobuzWebClient.TOKEN, token)
         (appId ?: seenApp)?.let { sess.put(ctx, QobuzWebClient.APP_ID, it) }

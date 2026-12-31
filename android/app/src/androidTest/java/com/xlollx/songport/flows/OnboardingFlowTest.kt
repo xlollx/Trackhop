@@ -26,6 +26,17 @@ class OnboardingFlowTest : FlowTest() {
     // Once plugins are switched on, the GitHub and F-Droid builds have one more page, before the last one.
     private val pages = if (com.xlollx.songport.ui.PluginsOnboarding.shown) 5 else 4
 
+    /** Who changes phone finds the set-up's file from the first page, not only in Settings. */
+    @Test
+    fun whoComesFromAnotherPhoneGoesToTheSetUpFile() {
+        launch()
+        waitText(s(R.string.onboarding_title))
+        click(s(R.string.onboarding_other_phone))
+        waitText(s(R.string.backup_config_section))
+        assertTrue(exists(s(R.string.backup_config_restore)))
+        assertTrue("the welcome does not come back", store.data.settings.onboardingDone)
+    }
+
     @Test
     fun pagerWalksThroughThreePagesAndOpensTheChoiceOfTheFirstService() {
         launch()
@@ -66,7 +77,7 @@ class OnboardingFlowTest : FlowTest() {
         assertFalse("Skip still shown on the last page", exists(s(R.string.onboarding_skip)))
         assertTrue(exists(s(R.string.tour_offer)))
         // The button's edge stays clear of the page dots.
-        val dots = compose.onNodeWithContentDescription(s(R.string.onboarding_page, 4, 4)).fetchSemanticsNode().boundsInRoot
+        val dots = compose.onNodeWithContentDescription(s(R.string.onboarding_page, pages, pages)).fetchSemanticsNode().boundsInRoot
         val connect = compose.onAllNodes(hasClickAction() and hasText(s(R.string.onboarding_connect_first))).onFirst().fetchSemanticsNode().boundsInRoot
         assertTrue("dots end at ${dots.right}, the button begins at ${connect.left}", connect.left - dots.right >= 8 * app.resources.displayMetrics.density)
         click(s(R.string.onboarding_connect_first))

@@ -152,4 +152,21 @@ class CsvCodecTest {
         """.trimIndent()
         assertEquals(written, (got + "m3u|$m3u").joinToString("\n"))
     }
+
+    /** An export says which song it is on its service, when it was added and by whom; brought back, it says it still. */
+    @Test fun `an export carries the exact ids, the dates and who added`() {
+        val at = java.time.Instant.parse("2024-03-01T10:00:00Z").toEpochMilli()
+        val read = listOf(Track("a:1", "One", listOf("A"), addedAt = at, addedBy = "friend"), Track("b2", "Two", listOf("B")))
+        val out = CsvCodec.encode(read, from = "spotify")
+        assertEquals("title,artist,album,duration_ms,isrc,service,track_id,added_at,added_by", out.lineSequence().first())
+        val back = CsvCodec.parse(out)
+        assertEquals(listOf("spotify:a:1", "spotify:b2"), back.map { it.idOn })
+        assertEquals(listOf(at, 0L), back.map { it.addedAt })
+        assertEquals(listOf("friend", ""), back.map { it.addedBy })
+        // Kept as a File playlist and exported again: the same text.
+        assertEquals(out, CsvCodec.encode(back))
+        // What Trackhop keeps by itself (backups) is written as before, and a stranger's columns of that name say nothing.
+        assertEquals("title,artist,album,duration_ms,isrc", CsvCodec.encode(read).lineSequence().first())
+        assertEquals(null, CsvCodec.parse("title,artist,service,track_id\nOne,A,spotify,x\n").single().idOn)
+    }
 }

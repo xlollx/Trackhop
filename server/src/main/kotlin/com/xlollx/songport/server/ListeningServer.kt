@@ -87,7 +87,7 @@ internal object ServerListening {
         Listening.Source.APPLE -> (p as com.xlollx.songport.providers.AppleMusicProvider).listening(env, period)
         Listening.Source.TIDAL -> (p as TidalProvider).listening(env, period)
         Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
-        Listening.Source.PLEX, Listening.Source.LYRION -> Listening.fromCounts((p as PlayCounts).topPlays(env, songs, onSongs))
+        Listening.Source.PLEX, Listening.Source.LYRION -> com.xlollx.songport.sync.PlayHistory.report(env, p, period, songs, onSongs)
         Listening.Source.YTM -> Listening.fromHistory(p.tracks(env, MusicProvider.RECENT_ID)).let { r ->
             r.copy(tracks = r.tracks.map { it.copy(cover = DeezerCatalog.ownCover(it.track.id, p.serviceId).lastOrNull()) })
         }

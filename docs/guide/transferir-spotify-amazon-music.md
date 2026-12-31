@@ -10,7 +10,7 @@ questions:
   - q: "Álbuns salvos e artistas seguidos também passam para o Amazon Music?"
     a: "Sim, cada um com a sua sincronização: Álbuns salvos para Álbuns salvos, Artistas seguidos para Artistas seguidos. O que o Amazon Music não tem aparece numa lista no final."
   - q: "Funciona com o Trackhop do Google Play, ou no computador?"
-    a: "O Trackhop do Google Play ou da AppGallery não tem o Amazon Music sozinho: ele precisa do app separado Trackhop Bridge, a partir da 1.11.0 para álbuns e artistas e da 1.15.6 para as músicas curtidas. O Desktop e o Docker não conseguem fazer login no Amazon Music."
+    a: "O Trackhop do Google Play ou da AppGallery não tem o Amazon Music sozinho: ele precisa do app separado Trackhop Bridge, a partir da 1.11.0 para álbuns e artistas e da 1.15.6 para as músicas curtidas. No Desktop e no Docker, o Amazon Music está em prévia, com um navegador; no Linux e no Docker só funciona depois que você aceita um aviso."
 ---
 
 # Do Spotify para o Amazon Music: playlists, músicas curtidas, álbuns e artistas
@@ -27,7 +27,7 @@ funciona, e pode parar quando a Amazon mudar o player. O app avisa isso antes do
 |---|---|
 | Android, do [GitHub](https://github.com/xlollx/Trackhop/releases/latest) ou do [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Já incluído. Músicas curtidas a partir da 2.4.6; o F-Droid publica as versões novas mais tarde, então veja qual está lá |
 | Android, do Google Play ou da AppGallery | Não no próprio app: só com o [Trackhop Bridge](google-play-version), um app à parte, a partir da 1.11.0 para álbuns e artistas e da 1.15.6 para as músicas curtidas |
-| Desktop e Docker | Não disponível |
+| Desktop e Docker | Em prévia, [com um navegador](desktop#sign-in-with-the-browser); no Linux e no Docker, só depois que você aceita um aviso |
 
 Você também precisa da sua conta do Spotify e de uma conta do Amazon Music (Prime ou Unlimited). A Amazon deixou algumas poucas contas, na Europa, no player antigo: com elas, álbuns
 salvos e artistas seguidos não funcionam.

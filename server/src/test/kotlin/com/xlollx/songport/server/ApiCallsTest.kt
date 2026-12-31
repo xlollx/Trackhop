@@ -621,6 +621,25 @@ class ApiCallsTest {
         assertFalse(env.store.job(id)!!.copyCover)
     }
 
+    /** Off unless asked, where the sync has it, and a pair's first half says it for both. */
+    @Test fun ownFilesOnlyWhenAskedAndWhereASyncHasThem() {
+        env.store.upsertJob(SyncJob("of", "Mine", PlaylistRef("spotify", "p", "p"), PlaylistRef("deezer", "d", "d")))
+        assertEquals("false", call("GET", "syncs/of").obj.s("ownFiles"))
+        assertEquals("true", call("PATCH", "syncs/of", """{"ownFiles":true}""").obj.s("ownFiles"))
+        assertTrue(env.store.job("of")!!.ownFiles)
+        assertEquals("true", call("PATCH", "syncs/of", """{"name":"Mine 2"}""").obj.s("ownFiles"))
+        env.store.upsertJob(SyncJob("back", "Back", PlaylistRef("deezer", "d", "d"), PlaylistRef("spotify", "p", "p")))
+        assertEquals(400, call("PATCH", "syncs/back", """{"ownFiles":true}""").code)
+        assertFalse(env.store.job("back")!!.ownFiles)
+        // The "↔" half.
+        env.store.upsertJob(env.store.job("of")!!.copy(linkedJobId = "back"))
+        env.store.upsertJob(env.store.job("back")!!.copy(linkedJobId = "of", twin = true))
+        assertEquals("true", call("GET", "syncs/back").obj.s("ownFiles"))
+        assertEquals(400, call("PATCH", "syncs/back", """{"ownFiles":false}""").code)
+        assertEquals("false", call("PATCH", "syncs/of", """{"ownFiles":false}""").obj.s("ownFiles"))
+        assertEquals("false", call("GET", "syncs/back").obj.s("ownFiles"))
+    }
+
     // #103: the last run's not found searched again on the next run, as the app's "Retry the N".
     @Test fun aRunCanSearchTheLastNotFoundAgain() {
         env.store.upsertJob(SyncJob("nf", "Not found", PlaylistRef("csv", "In", "In"), PlaylistRef("subsonic", "p", "p")))
@@ -963,6 +982,21 @@ class ApiCallsTest {
         assertEquals(404, call("GET", "syncs/w/why?track=nope").code)
     }
 
+    /** Each match to check says why, in English, beside what the call answered before. */
+    @Test fun aMatchToCheckSaysWhyThroughTheApi() {
+        env.store.upsertJob(SyncJob("mc", "Check", PlaylistRef("csv", "In", "In"), PlaylistRef("csv", "Out", "Out")))
+        env.store.addReport(com.xlollx.songport.model.SyncReport(
+            id = "mc-r", jobId = "mc", jobName = "Check", startedEpoch = 1, durationMs = 1,
+            reviewTracks = listOf(com.xlollx.songport.model.MatchReview(
+                com.xlollx.songport.model.Track(id = "a", title = "Low Tide (Live at Kelso Hall)", artists = listOf("Marlow & Finch")),
+                com.xlollx.songport.model.Track(id = "b", title = "Low Tide", artists = listOf("Marlow & Finch")), 0.8,
+            )),
+        ))
+        val row = call("GET", "runs/mc-r/review").obj["toCheck"]!!.jsonArray.single().jsonObject
+        assertEquals("the plain song, not: Live at Kelso Hall", row["why"]!!.jsonPrimitive.content)
+        assertEquals("0.8", row["score"]!!.jsonPrimitive.content)
+    }
+
     /** 2.2: a personal server's second address, set and taken away through the API; only on such a server. */
     @Test fun aSecondAddressThroughTheApi() {
         try {
@@ -996,6 +1030,26 @@ class ApiCallsTest {
             base = own
             shared.stop(0)
             com.xlollx.songport.net.ServerAddresses.reset()
+        }
+    }
+
+    /** An invitation can name any address: who is not the admin of a shared server does not make it call itself. */
+    @Test fun anInviteNeverLeadsToTheServerItselfForWhoIsNotTheAdmin() {
+        Features.v2 = true
+        val shared = Web(env, Runner(env), Auth(env), "sekret", "test", sharedRoot = data.parentFile).start(0)
+        val own = base
+        val creator = com.xlollx.songport.shared.Identity.create().id
+        fun invite(at: String) = com.xlollx.songport.shared.Invite("0123456789abcdef", "Mix", creator, transport = "ntfy", server = at, key = "A".repeat(43), follow = true).link()
+        fun join(at: String) = call("POST", "shared", """{"link": "${invite(at)}", "service": "csv"}""")
+        try {
+            base = "http://127.0.0.1:${shared.address.port}"
+            for (at in listOf("http://127.0.0.1:9", "http://169.254.169.254", "http://localhost:9")) join(at).let { assertEquals("$at ${it.text}", 403, it.code) }
+            base = own
+            join("http://127.0.0.1:9").let { assertEquals(it.text, 502, it.code) }
+        } finally {
+            base = own
+            shared.stop(0)
+            Features.v2 = Features.START
         }
     }
 

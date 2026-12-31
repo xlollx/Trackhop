@@ -1,7 +1,6 @@
 package com.xlollx.songport.ui
 
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material3.IconButton
 import com.xlollx.songport.providers.*
 import android.net.Uri
 import android.content.Intent
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,18 +44,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.ai.AiClient
 import com.xlollx.songport.model.TargetSearch
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.sync.Durations
+import com.xlollx.songport.sync.MatchExplain
+import com.xlollx.songport.sync.SongParts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Riga compatta "titolo · artista · album · durata" di un brano. */
 @Composable
-fun TrackLine(t: Track, modifier: Modifier = Modifier, emphasis: Boolean = false, tag: String? = null) {
+fun TrackLine(
+    t: Track, modifier: Modifier = Modifier, emphasis: Boolean = false, tag: String? = null,
+    /** A line under the song: why it is not, or may not be, the one looked for. */
+    note: String? = null,
+) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t.title, style = if (emphasis) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
@@ -71,7 +80,36 @@ fun TrackLine(t: Track, modifier: Modifier = Modifier, emphasis: Boolean = false
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (note != null) Text(note, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
     }
+}
+
+/** The reasons of a result or a match, in the user's language, one after the other; null when there is none. */
+@Composable
+fun reasonsText(notes: List<MatchExplain.Note>): String? = notes.map { reasonText(it) }.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+@Composable
+private fun reasonText(note: MatchExplain.Note): String {
+    val (_, words) = MatchExplain.text(note)
+    val named = words.isNotEmpty()
+    val text = when (note.reason) {
+        MatchExplain.Reason.SAME_ISRC -> R.string.why_reason_same_isrc
+        MatchExplain.Reason.SAME_RECORDING -> R.string.why_reason_same_recording
+        MatchExplain.Reason.OTHER_TITLE -> R.string.why_reason_other_title
+        MatchExplain.Reason.OTHER_ARTIST -> if (named) R.string.why_reason_artist_named else R.string.why_reason_other_artist
+        MatchExplain.Reason.LENGTH -> R.string.why_reason_length
+        MatchExplain.Reason.VERSION -> if (named) R.string.why_reason_version_named else R.string.why_reason_version
+        MatchExplain.Reason.ALBUM -> R.string.why_reason_album
+        MatchExplain.Reason.PLAIN_SONG -> R.string.why_reason_plain_song
+        MatchExplain.Reason.OTHER_PIECE -> R.string.why_reason_other_piece
+        MatchExplain.Reason.MORE_WORDS -> R.string.why_reason_more_words
+        MatchExplain.Reason.ONE_WORD -> R.string.why_reason_one_word
+        MatchExplain.Reason.HELD -> if (named) R.string.why_reason_held_for else R.string.why_reason_held
+        MatchExplain.Reason.LENGTH_FORGIVEN -> R.string.why_reason_length_forgiven
+        MatchExplain.Reason.ARTIST_FORGIVEN -> R.string.why_reason_artist_forgiven
+        MatchExplain.Reason.WORD_FORGIVEN -> R.string.why_reason_word_forgiven
+    }
+    return stringResource(text, *words.toTypedArray())
 }
 
 /**
@@ -96,6 +134,10 @@ fun MatchSearch(
     askAi: (suspend (List<Track>) -> AiClient.Suggestion)? = null,
     /** A pick for the same song is being made elsewhere (the caller's other list): no second one meanwhile. */
     pickBusy: Boolean = false,
+    /** The song may be several tracks there: each result has a box, and the ticked ones, in their order, are used as one song. Null: not offered. */
+    onPickSeveral: (suspend (List<Track>) -> Unit)? = null,
+    /** How long the song is, to compare with the ticked ones together; 0: not known. */
+    songMs: Long = 0,
 ) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
@@ -104,6 +146,8 @@ fun MatchSearch(
     var busy by remember { mutableStateOf(false) }
     var aiNote by remember { mutableStateOf<String?>(null) }
     var aiPick by remember { mutableStateOf<String?>(null) }
+    // Kept from one search to the next: each part of a song is often found by its own title.
+    var ticked by remember { mutableStateOf(emptyList<Track>()) }
     // Aperto per sistemare un brano: la prima ricerca parte da sola, un tocco in meno per ogni brano.
     LaunchedEffect(Unit) {
         if (autoSearch && candidates == null && query.isNotBlank()) {
@@ -196,15 +240,31 @@ fun MatchSearch(
         Button(enabled = !busy && query.isNotBlank(), onClick = { runSearch() }) { Text(stringResource(R.string.unmatched_search), maxLines = 1, softWrap = false) }
     }
     aiNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
+    if (onPickSeveral != null && candidates?.hits?.isNotEmpty() == true || ticked.isNotEmpty()) TickedParts(ticked, songMs, busy || pickBusy) {
+        busy = true
+        scope.launch {
+            try { onPickSeveral?.invoke(ticked); ticked = emptyList() } catch (e: CancellationException) { throw e } catch (e: Exception) { onError(e.message ?: "") }
+            busy = false
+        }
+    }
     candidates?.let { result ->
         val pick: @Composable (TargetSearch.Hit, Boolean) -> Unit = { h, primary ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                if (onPickSeveral != null) {
+                    val on = ticked.any { it.id == h.track.id }
+                    val said = stringResource(R.string.review_parts_tick, h.track.title)
+                    Checkbox(
+                        checked = on, enabled = !busy && !pickBusy && (on || ticked.size < SongParts.MAX),
+                        onCheckedChange = { ticked = if (on) ticked.filter { it.id != h.track.id } else ticked + h.track },
+                        modifier = Modifier.semantics { contentDescription = said },
+                    )
+                }
                 TrackLine(h.track, Modifier.weight(1f), tag = when {
                     h.track.id == aiPick -> stringResource(R.string.search_tag_ai)
                     h.kind == TargetSearch.Kind.ALBUM -> stringResource(R.string.search_tag_album)
                     h.kind == TargetSearch.Kind.VIDEO -> stringResource(R.string.search_tag_video)
                     else -> null
-                })
+                }, note = h.why?.let { reasonsText(it.label) })
                 val act = {
                     busy = true
                     scope.launch {
@@ -213,13 +273,7 @@ fun MatchSearch(
                     }
                     Unit
                 }
-                // Opened with the link alone, no app named: the phone's default for that address
-                // (YouTube Music's links can go to Metrolist or the like, if the user chose so).
-                openTrack?.invoke(h.track)?.let { url ->
-                    IconButton(onClick = {
-                        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    }) { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = stringResource(R.string.search_listen)) }
-                }
+                openTrack?.invoke(h.track)?.let { OpenSongButton(it, stringResource(R.string.search_listen)) }
                 if (primary) FilledTonalButton(enabled = !busy && !pickBusy, onClick = act) { Text(pickLabel) }
                 else TextButton(enabled = !busy && !pickBusy, onClick = act) { Text(pickLabel) }
             }
@@ -228,13 +282,20 @@ fun MatchSearch(
             Text(stringResource(R.string.unmatched_no_results), style = MaterialTheme.typography.bodySmall)
             return@let
         }
-        // The few likeliest first, whatever they came from: most fixes are one look and one tap.
+        // The few likeliest first, whatever they came from: most fixes are one look and one tap. From the
+        // first one that is another version, another artist's or another song's already, they are only the closest.
         val top = result.hits.take(TOP_HITS)
+        val likely = top.takeWhile { it.why?.likely != false }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.search_top), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(if (likely.isEmpty()) R.string.search_closest else R.string.search_top), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             HelpButton(Helps.results, Helps.askAi, label = stringResource(R.string.help_results_title))
         }
-        top.forEachIndexed { i, h -> pick(h, i == 0 && (h.score >= PRIMARY_SCORE || h.track.id == aiPick)) }
+        likely.forEachIndexed { i, h -> pick(h, i == 0 && (h.score >= PRIMARY_SCORE || h.track.id == aiPick)) }
+        if (likely.isNotEmpty() && likely.size < top.size) {
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.search_closest), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        top.drop(likely.size).forEach { pick(it, false) }
         val rest = result.hits.drop(TOP_HITS)
         // Everything else folded by origin: the album (or the news that it is missing), the other
         // songs, the videos. Open only what you need.
@@ -246,6 +307,30 @@ fun MatchSearch(
         FoldedHits(if (album != null) stringResource(R.string.search_album_section, album, targetName, rest.count { it.kind == TargetSearch.Kind.ALBUM }) else "", rest.filter { it.kind == TargetSearch.Kind.ALBUM }, pick)
         FoldedHits(stringResource(R.string.search_other_results) + " · " + rest.count { it.kind == TargetSearch.Kind.SONG }, rest.filter { it.kind == TargetSearch.Kind.SONG }, pick)
         FoldedHits(stringResource(R.string.search_videos_section, rest.count { it.kind == TargetSearch.Kind.VIDEO }), rest.filter { it.kind == TargetSearch.Kind.VIDEO }, pick)
+    }
+}
+
+/** The tracks ticked so far, in their order, with their lengths added up: from two on, one button uses them as one song. */
+@Composable
+private fun TickedParts(ticked: List<Track>, songMs: Long, busy: Boolean, onUse: () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    if (ticked.isEmpty()) {
+        Text(stringResource(R.string.review_parts_hint), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(top = 4.dp))
+        return
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(stringResource(R.string.review_parts_head), style = MaterialTheme.typography.titleSmall)
+        ticked.forEachIndexed { i, t ->
+            Text("${i + 1}. " + listOf(t.title, Durations.format(t.durationMs)).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (ticked.size == 1) Text(stringResource(R.string.review_parts_next), style = MaterialTheme.typography.bodySmall, color = muted)
+        if (ticked.all { it.durationMs > 0 }) {
+            val together = Durations.format(ticked.sumOf { it.durationMs })
+            Text(if (songMs > 0) stringResource(R.string.parts_offer_sum, together, Durations.format(songMs)) else stringResource(R.string.review_parts_total, together), style = MaterialTheme.typography.bodySmall, color = muted)
+        }
+        if (ticked.size > 1) {
+            Button(enabled = !busy, onClick = onUse, modifier = Modifier.heightIn(min = 48.dp).align(Alignment.End)) { Text(stringResource(R.string.review_parts_use, ticked.size.toString())) }
+        }
     }
 }
 

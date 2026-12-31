@@ -63,7 +63,7 @@ class SpotifyWebClient(private val host: Host) {
         val jsPack: String? get() = Regex("""https://open\.spotifycdn\.com/cdn/build/web-player/web-player\.[^"']+\.js""").find(html)?.value
     }
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
 
     private fun cookies(): String = host.cookies() ?: throw BridgeException("not connected")
 
@@ -536,12 +536,41 @@ class SpotifyWebClient(private val host: Host) {
         }.toSet()
     }
 
+    /**
+     * The folders of the library's playlists, from the rootlist, where a folder is a mark before its first playlist
+     * (`spotify:start-group:<id>:<name, URL-encoded>`) and one after its last (`spotify:end-group:<id>`).
+     */
+    fun libraryFolders(): FoldersDto {
+        val root = spclientGet("/playlist/v2/user/${username()}/rootlist?decorate=attributes")
+        val contents = root["contents"] ?: throw BridgeException("Spotify: the library's folders were not in its answer")
+        val of = LinkedHashMap<String, List<FolderDto>>()
+        val open = ArrayList<FolderDto>()
+        for (item in contents["items"].arr) {
+            val uri = item["uri"].str ?: continue
+            when {
+                uri.startsWith(START_GROUP) -> uri.removePrefix(START_GROUP).let { g ->
+                    val name = g.substringAfter(':', "")
+                    open += FolderDto(g.substringBefore(':'), runCatching { java.net.URLDecoder.decode(name, "UTF-8") }.getOrDefault(name))
+                }
+                // Closes the folder it names, and any left open inside it; one that names none closes nothing.
+                uri.startsWith(END_GROUP) -> open.indexOfLast { it.id == uri.removePrefix(END_GROUP).substringBefore(':') }.let { i -> if (i >= 0) while (open.size > i) open.removeAt(open.size - 1) }
+                uri.startsWith("spotify:playlist:") && open.isNotEmpty() -> of[uri.substringAfterLast(':')] = open.toList()
+            }
+        }
+        // A folder still open at the end, or a list said to be cut: what is here is right, but there may be more.
+        return FoldersDto(of, whole = contents["truncated"].str != "true" && open.isEmpty())
+    }
+
     /** A playlist's picture as the player lists it: `images.items[].sources[]` (its own, or Spotify's mosaic). */
     private fun imageOf(d: JsonElement?): String? =
         pickImage(d["images"]["items"].arr.flatMap { it["sources"].arr }.map { it["url"].str to it["width"].long })
 
-    fun playlistTracks(id: String): List<TrackDto> {
+    fun playlistTracks(id: String): List<TrackDto> = playlist(id).tracks
+
+    /** The playlist's tracks, with the owner's own files found among them ([OwnFileDto]). */
+    fun playlist(id: String): PlaylistRead {
         val out = ArrayList<TrackDto>()
+        val files = ArrayList<OwnFileDto>()
         var offset = 0
         var broken = 0
         var total = 0
@@ -556,7 +585,8 @@ class SpotifyWebClient(private val host: Host) {
                 val d = it["itemV2"]["data"] ?: it["item"]["data"]
                 val uri = it["itemV2"]["_uri"].str ?: it["item"]["_uri"].str
                 val t = trackDto(d, it["uid"].str, it["addedAt"]["isoString"].str, uri)
-                if (t != null) { out += t; parsed++ } else if (isTrackItem(d, uri)) broken++
+                val file = if (t == null) ownFile(d, uri, it["addedAt"]["isoString"].str, out.size) else null
+                if (t != null) { out += t; parsed++ } else if (file != null) { files += file; parsed++ } else if (isTrackItem(d, uri)) broken++
             }
             total = content["totalCount"].long?.toInt() ?: total
             if (parsed == 0 && offset == 0 && (items.isNotEmpty() || content == null || total != 0)) unexpected("fetchPlaylist", j, items, content)
@@ -567,7 +597,7 @@ class SpotifyWebClient(private val host: Host) {
         }
         whole("fetchPlaylist", seen, total, emptyAt)
         checkReadable("fetchPlaylist", out.size, broken)
-        return out
+        return PlaylistRead(out, files)
     }
 
     /**
@@ -630,6 +660,7 @@ class SpotifyWebClient(private val host: Host) {
     fun liked(): LikedRead {
         val out = ArrayList<TrackDto>()
         val skipped = ArrayList<TrackDto>()
+        val files = ArrayList<OwnFileDto>()
         var offset = 0
         var broken = 0
         var total = 0
@@ -646,6 +677,7 @@ class SpotifyWebClient(private val host: Host) {
                 val t = trackDto(d, it["uid"].str, it["addedAt"]["isoString"].str, uri)
                 if (t != null) { out += t; parsed++ } else {
                     if (isTrackItem(d, uri)) broken++
+                    ownFile(d, uri, it["addedAt"]["isoString"].str, out.size)?.let { f -> files += f }
                     skipped += TrackDto(id = (d["uri"].str ?: uri).orEmpty().substringAfterLast(':'), title = d["name"].str.orEmpty())
                 }
             }
@@ -659,7 +691,7 @@ class SpotifyWebClient(private val host: Host) {
         }
         whole("fetchLibraryTracks", seen, total, emptyAt)
         checkReadable("fetchLibraryTracks", out.size, broken)
-        return LikedRead(out, total, skipped)
+        return LikedRead(out, total, skipped, files)
     }
 
     /**
@@ -1036,14 +1068,28 @@ class SpotifyWebClient(private val host: Host) {
 
     // ---- shapes
 
+    /** An entry that is one of the owner's own files (`LocalTrack`, spotify:local:…), after [before] listed tracks. */
+    private fun ownFile(d: JsonElement?, outerUri: String?, addedAt: String?, before: Int): OwnFileDto? {
+        val uri = (d["uri"].str ?: outerUri)?.takeIf { it.startsWith("spotify:local:") } ?: return null
+        return OwnFileDto(
+            uri = uri, title = d["name"].str.orEmpty(),
+            artists = d["artists"]["items"].arr.mapNotNull { it["profile"]["name"].str },
+            album = d["albumOfTrack"]["name"].str ?: d["album"]["name"].str.orEmpty(),
+            durationMs = d["trackDuration"]["totalMilliseconds"].long ?: d["localTrackDuration"]["totalMilliseconds"].long ?: d["duration"]["totalMilliseconds"].long ?: 0,
+            addedAt = addedAt?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }, before = before,
+        )
+    }
+
     /** [outerUri]: the library and playlist rows carry the uri beside `data` (`_uri`), not always inside it. */
     private fun trackDto(d: JsonElement?, uid: String?, addedAt: String?, outerUri: String? = null): TrackDto? {
         val uri = d["uri"].str ?: outerUri ?: return null
         if (!uri.startsWith("spotify:track:")) return null
         val name = d["name"].str ?: return null
-        val artists = d["artists"]["items"].arr.mapNotNull { it["profile"]["name"].str }
-            .ifEmpty { d["artistsV2"]["items"].arr.mapNotNull { it["profile"]["name"].str } }
-            .ifEmpty { d["albumOfTrack"]["artists"]["items"].arr.mapNotNull { it["profile"]["name"].str } }
+        val people = listOf(d["artists"], d["artistsV2"], d["albumOfTrack"]["artists"])
+            .map { a -> a["items"].arr.filter { it["profile"]["name"].str != null } }.firstOrNull { it.isNotEmpty() }.orEmpty()
+        val artists = people.mapNotNull { it["profile"]["name"].str }
+        // Whose song it is, whoever else has the name (Trackhop's list of AI-made music goes by them).
+        val artistIds = people.mapNotNull { a -> a["uri"].str?.takeIf { it.startsWith("spotify:artist:") }?.substringAfterLast(':') }.takeIf { it.size == people.size }.orEmpty()
         val duration = d["trackDuration"]["totalMilliseconds"].long ?: d["duration"]["totalMilliseconds"].long ?: 0
         val rating = d["contentRating"]["label"].str
         return TrackDto(
@@ -1054,6 +1100,7 @@ class SpotifyWebClient(private val host: Host) {
             year = d["albumOfTrack"]["date"]["year"].long?.toInt(),
             // The player's listing says whether each entry plays here; absent in older page shapes.
             available = (d["playability"]["playable"] as? JsonPrimitive)?.content?.toBooleanStrictOrNull(),
+            artistIds = artistIds,
         )
     }
 
@@ -1099,6 +1146,8 @@ class SpotifyWebClient(private val host: Host) {
     }
 
     companion object {
+        private const val START_GROUP = "spotify:start-group:"
+        private const val END_GROUP = "spotify:end-group:"
         const val CHARTS_HOST = "https://charts-spotify-com-service.spotify.com"
         /** The site's own value for an account that listens (the capture shows the key, not the value: this is its default). */
         const val CHARTS_USER_TYPE = "LISTENER"

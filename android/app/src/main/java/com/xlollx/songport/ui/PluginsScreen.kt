@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -59,7 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Settings › Web plugins: the web plugins installed here (on/off, what each may do, remove), adding
+ * Tools › Web plugins: the web plugins installed here (on/off, what each may do, remove), adding
  * one from the plugin list or by its address, with the consent sheet in between. A web plugin is
  * data only: Trackhop reads its answers and never runs its code.
  *
@@ -92,6 +91,9 @@ fun PluginsDialog(onClose: () -> Unit) {
         busy = false
     }
     LaunchedEffect(Unit) { refresh(false) }
+    // Why something was refused is at the top: seen from wherever the page was.
+    val scroll = rememberScrollState()
+    LaunchedEffect(message) { if (message != null) scroll.animateScrollTo(0) }
 
     // Changes to what is installed: off the main thread, then the list is read again.
     fun change(block: () -> Unit) = scope.launch {
@@ -118,17 +120,25 @@ fun PluginsDialog(onClose: () -> Unit) {
                 },
             ) { padding ->
                 Column(
-                    Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    Modifier.padding(padding).fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
                     CommunitySection(version, offered = remember(snapshot) { installer.community(snapshot) != null }, onAdd = { consent = installer.community(snapshot) }) { version++ }
+                    // What a backup brought: which were in use there, each with the sheet that turns it on.
+                    val fromBackup = installed.filter { it.restored && it.wasOn && AppPlugins.policy.allows(it) }
+                    if (fromBackup.isNotEmpty()) PrefSection(stringResource(R.string.plugins24_backup_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_backup_desc)) {
+                        fromBackup.forEach { p ->
+                            PrefRow(Icons.Filled.Extension, p.parsed?.name ?: p.id, statusOf(ctx, p), enabled = !p.delisted) { installer.fromBackup(p.id, snapshot, store)?.let(::handle) }
+                        }
+                    }
                     if (installed.isNotEmpty()) PrefSection(stringResource(R.string.plugins24_installed), accent = JobColor.PINK) {
                         installed.forEach { p ->
                             val m = p.parsed ?: return@forEach
                             val usable = !p.delisted && AppPlugins.policy.allows(p)
                             PrefSwitch(Icons.Filled.Extension, m.name, statusOf(ctx, p), checked = p.enabled && usable, enabled = usable) { on ->
-                                change { store.setEnabled(p.id, on) }
+                                // One of a backup comes on through its sheet, never by the switch alone.
+                                if (on && p.restored) installer.fromBackup(p.id, snapshot, store)?.let(::handle) else change { store.setEnabled(p.id, on) }
                             }
                             PrefRow(null, stringResource(R.string.plugins24_manage)) { details = p.id }
                         }
@@ -144,22 +154,31 @@ fun PluginsDialog(onClose: () -> Unit) {
                             )
                             Button(onClick = {
                                 val s = snapshot
+                                message = null
                                 scope.launch { busy = true; handle(installer.find(address, s, catalog, store)); busy = false }
                             }, enabled = address.isNotBlank() && !busy) { Text(stringResource(R.string.plugins24_add)) }
                         }
                     }
                     val s = snapshot
-                    PrefSection(
+                    // One already here is above, with its switch: only what can still be added stays in the list.
+                    val more = s.entries.filter { e -> installed.none { it.id == e.id } }
+                    if (more.isNotEmpty() || s.entries.isEmpty()) PrefSection(
                         stringResource(R.string.plugins24_catalog), accent = JobColor.PINK,
                         footer = when {
-                            s.entries.isEmpty() && !busy -> stringResource(R.string.plugins24_catalog_empty)
+                            s.entries.isEmpty() && !busy -> stringResource(
+                                when (s.problem?.emptyText) {
+                                    "plugins26_list_unreachable" -> R.string.plugins26_list_unreachable
+                                    "plugins26_list_refused" -> R.string.plugins26_list_refused
+                                    else -> R.string.plugins24_catalog_empty
+                                },
+                            )
                             s.problem == RegistryProblem.STALE -> stringResource(R.string.plugins24_catalog_old)
                             s.problem != null && s.entries.isNotEmpty() -> stringResource(R.string.plugins24_catalog_offline)
                             else -> null
                         },
                     ) {
-                        s.entries.forEach { e ->
-                            PluginCatalogRow(e, installed.any { it.id == e.id }) { handle(installer.fromCatalog(e)) }
+                        more.forEach { e ->
+                            PluginCatalogRow(e) { handle(installer.fromCatalog(e)) }
                         }
                     }
                 }
@@ -169,12 +188,12 @@ fun PluginsDialog(onClose: () -> Unit) {
 
     needsAddress?.let { c ->
         var typed by rememberSaveable { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { needsAddress = null },
+        SheetDialog(
+            onDismissRequest = { needsAddress = null }, changed = typed.isNotBlank(),
             title = { Text(c.manifest.name) },
+            intro = stringResource(R.string.plugins24_server_desc),
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.plugins24_server_desc))
                     OutlinedTextField(
                         typed, { typed = it }, singleLine = true, label = { Text(stringResource(R.string.plugins24_server_address)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -182,11 +201,11 @@ fun PluginsDialog(onClose: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(onClick = {
                     scope.launch { needsAddress = null; busy = true; handle(installer.withAddress(c, typed)); busy = false }
                 }, enabled = typed.isNotBlank()) { Text(stringResource(R.string.plugins24_continue)) }
             },
-            dismissButton = { TextButton(onClick = { needsAddress = null }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { needsAddress = null }) { Text(stringResource(android.R.string.cancel)) } },
         )
     }
 
@@ -219,12 +238,11 @@ fun PluginsDialog(onClose: () -> Unit) {
         val m = p?.parsed
         if (p == null || m == null) { details = null; return@let }
         var removeAsked by remember { mutableStateOf(false) }
-        AlertDialog(
+        SheetDialog(
             onDismissRequest = { details = null },
-            title = { Text(m.name) },
+            title = { Text(m.name) }, intro = m.description,
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(m.description)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.plugins24_consent_from, hostOf(p.base)), style = MaterialTheme.typography.bodySmall)
                     if (!p.listed) Text(stringResource(R.string.plugins24_unchecked), style = MaterialTheme.typography.bodySmall)
                     p.pendingParsed?.let { next ->
@@ -255,22 +273,21 @@ fun PluginsDialog(onClose: () -> Unit) {
                     if (removeAsked) Text(stringResource(R.string.plugins24_remove_confirm, m.name), color = MaterialTheme.colorScheme.error)
                 }
             },
-            confirmButton = { TextButton(onClick = { details = null }) { Text(stringResource(R.string.plugins24_done)) } },
+            confirmButton = { MainButton(onClick = { details = null }) { Text(stringResource(R.string.plugins24_done)) } },
             dismissButton = {
-                TextButton(onClick = {
+                QuietButton(danger = true, onClick = {
                     if (!removeAsked) removeAsked = true else { details = null; change { store.remove(id) } }
-                }) { Text(stringResource(R.string.plugins24_remove), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.plugins24_remove)) }
             },
         )
     }
 }
 
-/** A plugin of the list: what it says it does, and whether it is installed, needs a newer app or is unofficial. */
+/** A plugin of the list that is not here yet: what it says it does, and whether it needs a newer app or is unofficial. */
 @Composable
-private fun PluginCatalogRow(e: PluginCatalog.Entry, isInstalled: Boolean, onClick: () -> Unit) {
+private fun PluginCatalogRow(e: PluginCatalog.Entry, onClick: () -> Unit) {
     val m = e.manifest
     val badge = when {
-        isInstalled -> stringResource(R.string.plugins24_installed_badge)
         e.needs != null -> stringResource(R.string.plugins24_needs_newer, e.needs.toString())
         !m.official -> stringResource(R.string.plugins24_note_badge)
         else -> null
@@ -283,16 +300,15 @@ private fun PluginCatalogRow(e: PluginCatalog.Entry, isInstalled: Boolean, onCli
 private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, onAllow: (Set<Capability>, String?) -> Unit) {
     val ctx = LocalContext.current
     val m = c.manifest
-    // Reading is ticked to start with; changing the user's playlists only when the user ticks it.
-    var granted by remember { mutableStateOf(m.capabilities.filter { it != Capability.WRITE }.toSet()) }
+    // Reading is ticked to start with (of a backup: what was allowed there); changing the user's playlists only when the user ticks it.
+    var granted by remember { mutableStateOf(c.ticked) }
     var key by remember { mutableStateOf("") }
     val auth = m.auth as? PluginAuth.Key
-    AlertDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.plugins24_consent_title, m.name)) },
+        title = { Text(stringResource(R.string.plugins24_consent_title, m.name)) }, intro = m.description, changed = key.isNotBlank(),
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(m.description)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.plugins24_consent_by, m.author, m.version.toString()), style = MaterialTheme.typography.bodySmall)
                 c.host?.let { Text(stringResource(R.string.plugins24_consent_from, it), style = MaterialTheme.typography.bodySmall) }
                 if (!c.listed) Text(stringResource(R.string.plugins24_unchecked), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -308,16 +324,17 @@ private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, o
                         key, { key = it }, singleLine = true, label = { Text(stringResource(R.string.plugins24_key_label, auth.label)) },
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     )
+                    if (c.keyKept) Text(stringResource(R.string.plugins24_key_kept), style = MaterialTheme.typography.bodySmall)
                     auth.help?.let { help -> TextButton(onClick = { openUrl(ctx, help) }) { Text(stringResource(R.string.plugins24_key_help)) } }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onAllow(granted, key.takeIf { auth != null }) }, enabled = granted.isNotEmpty() && (auth == null || PluginStore.validKey(key))) {
+            MainButton(onClick = { onAllow(granted, key.takeIf { auth != null && it.isNotBlank() }) }, enabled = granted.isNotEmpty() && (auth == null || PluginStore.validKey(key) || c.keyKept && key.isBlank())) {
                 Text(stringResource(R.string.plugins24_allow))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
     )
 }
 
@@ -345,6 +362,7 @@ private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String =
         p.unconfirmed -> ctx.getString(R.string.plugins24_unconfirmed)
         p.delisted -> ctx.getString(R.string.plugins24_delisted)
         !AppPlugins.policy.allows(p) -> ctx.getString(R.string.plugins24_not_used)
+        p.restored -> ctx.getString(R.string.plugins24_from_backup)
         else -> null
     },
     ctx.getString(R.string.plugins24_update_waiting).takeIf { p.pending != null },

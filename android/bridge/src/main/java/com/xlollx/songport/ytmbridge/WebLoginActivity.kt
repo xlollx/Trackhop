@@ -445,11 +445,10 @@ class WebLoginActivity : ComponentActivity() {
         if (service == SOUNDCLOUD) BridgeNet.log("soundcloud", noSessionReport())
         // Always a way out: a sign-in that cannot finish ("No Spotify account found" after Google, a
         // page whose Back only leads to redirects) must not keep the user on this screen.
-        android.app.AlertDialog.Builder(this)
+        SheetLook.show(android.app.AlertDialog.Builder(this)
             .setMessage(R.string.bridge_login_not_signed_in)
             .setPositiveButton(R.string.bridge_login_stay, null)
-            .setNegativeButton(R.string.bridge_login_leave) { _, _ -> setResult(RESULT_CANCELED); finish() }
-            .show()
+            .setNegativeButton(R.string.bridge_login_leave) { _, _ -> setResult(RESULT_CANCELED); finish() })
     }
 
     /** The sign-in went wrong ([what]): on a WebView below the threshold, the notice (tap: its Play page, when it has one) and a line in the log. */

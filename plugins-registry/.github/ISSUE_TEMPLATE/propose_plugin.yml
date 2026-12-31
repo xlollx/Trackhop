@@ -1,0 +1,38 @@
+name: Propose a plugin
+description: A source of playlists you would like, made by you or by somebody else. Italiano va benissimo.
+labels: [plugin idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Already made it? You do not need this form: open a pull request, as [CONTRIBUTING.md](https://github.com/xlollx/trackhop-plugins/blob/main/CONTRIBUTING.md) says.
+  - type: input
+    id: source
+    attributes:
+      label: Where the songs would come from
+      placeholder: A radio station, a chart, an archive…
+    validations:
+      required: true
+  - type: textarea
+    id: playlists
+    attributes:
+      label: Which playlists it would give, and how often they change
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Documentation and terms
+      description: Links to its official interface or open data, and to the page that says how they may be used. "I don't know" is an answer too.
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Would you make it?
+      options:
+        - "Yes"
+        - With some help
+        - "No, I would only use it"
+    validations:
+      required: true

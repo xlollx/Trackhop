@@ -52,7 +52,12 @@ data class MailboxState(
 )
 
 /** A group's mailbox on a Trackhop server as its transport (see the top of this file). */
-class ServerGroupTransport(private val env: Env, private val groupId: String, address: String, private val key: String) : GroupTransport {
+class ServerGroupTransport(
+    private val env: Env, private val groupId: String, address: String, private val key: String,
+    /** The creator's own key where the others only follow: everybody has the mailbox's, and their calls must not hold up the creator's. */
+    private val creator: Identity? = null,
+) : GroupTransport {
+    private val creatorWord by lazy { creator?.sign(creatorBytes(groupId, key)) }
     private val base: HttpUrl = ServerLocks.normalize(address).toHttpUrlOrNull() ?: throw IOException("not an address")
     private val host = base.host
     private var state = load(env, groupId)
@@ -62,7 +67,7 @@ class ServerGroupTransport(private val env: Env, private val groupId: String, ad
     private fun items(): HttpUrl.Builder = base.newBuilder().addPathSegments("api/v1/groups").addPathSegment(groupId).addPathSegment("items")
 
     /** [req] answered, its body as text (at most [MAX_ANSWER] bytes); a refused key is noted for [unreachable]. */
-    private fun send(req: Request): String = client.newCall(req.newBuilder().header("Authorization", "Bearer $key").header("User-Agent", "Trackhop").build()).execute().use { res ->
+    private fun send(req: Request): String = client.newCall(req.newBuilder().header("Authorization", "Bearer $key").header("User-Agent", "Trackhop").apply { creatorWord?.let { header(CREATOR_HEADER, it) } }.build()).execute().use { res ->
         if (res.code == 401 || res.code == 403) refused = true
         if (!res.isSuccessful) throw IOException("HTTP ${res.code}")
         val source = res.body?.source() ?: throw IOException("no answer")
@@ -146,6 +151,8 @@ class ServerGroupTransport(private val env: Env, private val groupId: String, ad
         return written
     }
 
+    override fun keep() = save(env, groupId, state)
+
     override fun unreachable(env: Env, group: SharedGroup): String =
         if (refused) env.text("shared_error_server_key", group.folderName.ifBlank { host })
         else env.text("shared_error_server", group.folderName.ifBlank { host })
@@ -162,6 +169,15 @@ class ServerGroupTransport(private val env: Env, private val groupId: String, ad
         const val MAX_CARDS = 200
         const val MAX_ROSTERS = 16
         const val MAX_PENDING = 1000
+        /** Says that a call is the creator's: their signature of [creatorBytes]. */
+        const val CREATOR_HEADER = "X-Trackhop-Creator"
+
+        /** What the creator signs, once for the mailbox [key] of the group. */
+        fun creatorBytes(groupId: String, key: String): ByteArray = "trackhop-mailbox-creator-1\n$groupId\n$key".toByteArray(Charsets.UTF_8)
+
+        /** Whether [word] is what [creator] says of the mailbox [key]. */
+        fun isCreator(creator: String, groupId: String, key: String, word: String): Boolean = signedBy(creator, creatorBytes(groupId, key), word)
+
         private val JSON = "application/json".toMediaType()
         private val KEY = Regex("thg_[A-Za-z0-9_-]{43}")
 
@@ -236,11 +252,12 @@ class ServerGroupTransport(private val env: Env, private val groupId: String, ad
         /**
          * Makes the mailbox of the group [groupId] (its creator [creator], named [name]) on the user's
          * own server at [address], with the API token of "Coordinate with my server"; answers the
-         * group's key. The token stays on this device: only the key goes in the invite.
+         * group's key. [follow]: only its creator's actions are taken there (a server from before 2.6.0 takes
+         * everyone's, and the members leave them out as always). The token stays on this device: only the key goes in the invite.
          */
-        fun makeMailbox(env: Env, address: String, groupId: String, creator: String, name: String): String {
+        fun makeMailbox(env: Env, address: String, groupId: String, creator: String, name: String, follow: Boolean = false): String {
             val (url, token) = owner(env, address)
-            val body = buildJsonObject { put("group", groupId); put("creator", creator); put("name", name) }.toString()
+            val body = buildJsonObject { put("group", groupId); put("creator", creator); put("name", name); if (follow) put("follow", true) }.toString()
             val made = ownerCall(env, Request.Builder().url(url.newBuilder().addPathSegments("api/v1/groups").build()).post(body.toRequestBody(JSON)), token)
             return (made["key"] as? JsonPrimitive)?.contentOrNull?.takeIf { validKey(it) } ?: throw ProviderException(env.text("server_err_odd"))
         }

@@ -38,6 +38,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     override val brandColor = 0xFFA238FF
     override val noteName = "provider_note_deezer_bridge"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     /** Another account: its own cookies, kv file and caches (see [ServerWebHost]). */
@@ -57,11 +58,11 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the gateway must name a signed-in user. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = pastedCookies(pasted, DOMAINS, "arl") ?: throw ProviderException(
-            "These cookies hold no signed-in Deezer session (no arl cookie). Copy them from a browser where you are signed in to deezer.com.",
+            tx("web_these_cookies_hold_no_signed_in_2"),
         )
-        val probe = Tokens(accessToken = cookies, extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap())
+        val probe = Tokens(accessToken = cookies, extra = browser?.extra().orEmpty())
         val kv = cache(ctx)
         // Fresh cookies of the same Family account keep the profile chosen before (#82).
         val holderBefore = kv[DeezerWebClient.HOLDER]?.takeIf { it.isNotEmpty() }
@@ -85,7 +86,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
                 forget(ctx, kv)
                 throw when {
                     e.message == DeezerWebClient.EXPIRED -> ProviderException(
-                        "These Deezer cookies are signed out (the gateway answers as a visitor). Copy fresh ones from a browser where you are signed in to deezer.com.", e,
+                        tx("web_these_deezer_cookies_are_signed_out"), e,
                     )
                     e is BridgeException -> ProviderException("$displayName: ${e.message}", e)
                     else -> e
@@ -111,7 +112,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
         val list = profiles(ctx)
         val wanted = profileId.trim()
         val p = list.firstOrNull { it.id == wanted } ?: list.firstOrNull { it.name.equals(wanted, ignoreCase = true) }
-            ?: throw ProviderException(if (list.isEmpty()) "$displayName: this is not a Deezer Family account" else "$displayName: no profile \"$wanted\" (${list.joinToString { it.name }})")
+            ?: throw ProviderException(if (list.isEmpty()) tx("web_this_is_not_a_deezer_family", displayName) else "$displayName: no profile \"$wanted\" (${list.joinToString { it.name }})")
         val user = io(ctx) { c -> c.setProfile(p.id) }
         ctx.tokens.set(id, t.copy(userId = user.id, userName = user.name ?: p.name))
         return p.copy(selected = true)
@@ -124,6 +125,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         forget(ctx, cache(ctx))
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c -> c.libraryPlaylists().map { toPlaylist(it) } }.logged(ctx, this, "playlists")
@@ -180,6 +182,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
 
     /** Entries go by a lasting id (or the track's own): one read a few minutes ago names the same entry, or none. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     /** By track id, like the official route: every copy of a track leaves the playlist. */
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {

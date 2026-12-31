@@ -235,9 +235,14 @@ data class MemberCard(
     val at: Long = 0,
     val left: Boolean = false,
     val sig: String = "",
+    /** Where others only follow: the name for whoever shares the playlist alone ([SealedName]); [name] and [service] are empty then. */
+    val sealed: String = "",
 ) {
-    fun signedBytes(): ByteArray = canon("trackhop-member-1", groupId, member, name, service, at, left)
-    fun wellFormed(): Boolean = KEY_TEXT.matches(member) && SIG_TEXT.matches(sig) && plain(name, MAX_NAME) && plain(service, MAX_NAME)
+    fun signedBytes(): ByteArray =
+        if (sealed.isEmpty()) canon("trackhop-member-1", groupId, member, name, service, at, left)
+        else canon("trackhop-member-2", groupId, member, name, service, at, left, sealed)
+    fun wellFormed(): Boolean = KEY_TEXT.matches(member) && SIG_TEXT.matches(sig) && plain(name, MAX_NAME) && plain(service, MAX_NAME) &&
+        (sealed.isEmpty() || SealedName.TEXT.matches(sealed) && name.isEmpty() && service.isEmpty())
     fun signed(me: Identity): MemberCard = copy(member = me.id).let { it.copy(sig = me.sign(it.signedBytes())) }
     fun verifies(): Boolean = signedBy(member, signedBytes(), sig)
 

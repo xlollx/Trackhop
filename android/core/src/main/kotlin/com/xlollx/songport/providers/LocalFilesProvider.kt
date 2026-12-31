@@ -4,6 +4,7 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.sync.CsvCodec
+import com.xlollx.songport.sync.FileUpdate
 import com.xlollx.songport.sync.NamePatterns
 import com.xlollx.songport.sync.PlaylistFiles
 import java.io.File
@@ -97,6 +98,23 @@ object LocalFilesProvider : MusicProvider {
             Playlist(id = f.nameWithoutExtension, name = f.nameWithoutExtension, trackCount = CsvCodec.parse(read(f)).size)
         }
 
+    // ---- folders: a playlist of a library file (iTunes, rekordbox) keeps the ones it was in, by name
+
+    override val readsFolders: Boolean get() = true
+    override val makesFolders: Boolean get() = true
+
+    override suspend fun playlistFolders(ctx: Env): MusicProvider.FolderMap = MusicProvider.FolderMap(
+        ctx.store.data.settings.fileFolders.filterKeys { file(ctx, it).exists() }.mapValues { (_, names) ->
+            names.mapIndexed { i, n -> com.xlollx.songport.model.PlaylistFolder(names.take(i + 1).joinToString("/") { it.replace("/", "//") }, n) }
+        },
+    )
+
+    /** Says which folders the playlist [id] is in ([names], the outermost first; empty: none). */
+    fun putInFolder(ctx: Env, id: String, names: List<String>) {
+        if (ctx.store.data.settings.fileFolders[id].orEmpty() == names) return
+        ctx.store.updateSettings { s -> s.copy(fileFolders = if (names.isEmpty()) s.fileFolders - id else s.fileFolders + (id to names)) }
+    }
+
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         if (playlistId == ALL_ID) return allTracks(ctx)
         val f = file(ctx, playlistId)
@@ -130,6 +148,11 @@ object LocalFilesProvider : MusicProvider {
     }
 
     /** The file's content, summed up (CRC-32 and length): a scheduled sync skips a file that did not change. */
+    fun has(ctx: Env, playlistId: String): Boolean = runCatching { file(ctx, playlistId).isFile }.getOrDefault(false)
+
+    /** The songs of [playlistId] as its file has them. */
+    fun songs(ctx: Env, playlistId: String): List<Track> = CsvCodec.parse(read(file(ctx, playlistId)))
+
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? {
         if (MusicProvider.isLibrary(playlistId)) return null
         val f = file(ctx, playlistId).takeIf { it.exists() } ?: return null
@@ -141,11 +164,9 @@ object LocalFilesProvider : MusicProvider {
     override suspend fun search(ctx: Env, track: Track): List<Track> = listOf(CsvCodec.withStableId(track))
 
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
-        val base = CsvCodec.safeName(name)
-        var candidate = base
-        var n = 2
-        while (file(ctx, candidate).exists()) { candidate = "$base ($n)"; n++ }
+        val candidate = freeName(ctx, CsvCodec.safeName(name))
         write(file(ctx, candidate), CsvCodec.encode(emptyList()))
+        putInFolder(ctx, candidate, MusicProvider.folderToMakeIn())
         return Playlist(candidate, candidate, 0)
     }
 
@@ -168,6 +189,11 @@ object LocalFilesProvider : MusicProvider {
         while (candidate != playlistId && file(ctx, candidate).exists()) { candidate = "$base ($n)"; n++ }
         if (candidate == playlistId) return
         if (!f.renameTo(file(ctx, candidate))) throw com.xlollx.songport.model.ProviderException("$displayName: rename failed")
+        // What undoes its last update goes with it, and never stays behind for another playlist of the old name.
+        forgetUpdate(ctx, candidate)
+        if (updatedAt(ctx, playlistId) != null) { beforeFile(ctx, playlistId).renameTo(beforeFile(ctx, candidate)); wroteFile(ctx, playlistId).renameTo(wroteFile(ctx, candidate)) }
+        com.xlollx.songport.sync.FolderWatch.renamed(ctx, playlistId, candidate)
+        ctx.store.data.settings.fileFolders[playlistId]?.let { putInFolder(ctx, candidate, it); putInFolder(ctx, playlistId, emptyList()) }
         // Syncs point at the file by name: follow it.
         val store = ctx.store
         store.data.jobs.filter { j -> (j.source.provider == id && j.source.playlistId == playlistId) || (j.target.provider == id && j.target.playlistId == playlistId) }
@@ -179,13 +205,97 @@ object LocalFilesProvider : MusicProvider {
             }
     }
 
-    override suspend fun deletePlaylist(ctx: Env, playlistId: String) { file(ctx, playlistId).delete() }
+    override suspend fun deletePlaylist(ctx: Env, playlistId: String) = delete(ctx, playlistId)
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         val f = file(ctx, playlistId)
         if (!f.exists()) return
         val remove = tracks.map { it.id }.toHashSet()
         synchronized(lockOf(f)) { write(f, CsvCodec.encode(CsvCodec.parse(read(f)).filter { it.id !in remove })) }
+    }
+
+    // --- update from file (#267, see FileUpdate) ---
+
+    /** The name a file imported as a playlist takes. */
+    fun nameOf(fileName: String): String = CsvCodec.safeName(fileName.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').ifBlank { "playlist" })
+
+    /** [base], or "base (2)"… when a playlist has that name; what an earlier one of the name left to undo goes. */
+    private fun freeName(ctx: Env, base: String): String {
+        var candidate = base
+        var n = 2
+        while (file(ctx, candidate).exists()) { candidate = "$base ($n)"; n++ }
+        forgetUpdate(ctx, candidate)
+        // The folders of an earlier one of the name, whose file went without us.
+        putInFolder(ctx, candidate, emptyList())
+        return candidate
+    }
+
+    /** The playlist an import called [name] would be a second "name (2)" of, or null. A dated backup is never one. */
+    fun namesake(ctx: Env, name: String): String? = CsvCodec.safeName(name.ifBlank { "playlist" }).takeIf { !isBackup(it) && file(ctx, it).exists() }
+
+    /** Beside [dir], so nothing that lists the playlists sees it: the content before the last update, and the ids that update wrote. */
+    private fun beforeDir(ctx: Env) = File(ctx.dataDir, "csv-before")
+    private fun beforeFile(ctx: Env, id: String) = File(beforeDir(ctx), "${file(ctx, id).nameWithoutExtension}.csv")
+    private fun wroteFile(ctx: Env, id: String) = File(beforeDir(ctx), "${file(ctx, id).nameWithoutExtension}.ids")
+
+    private fun forgetUpdate(ctx: Env, id: String) { beforeFile(ctx, id).delete(); wroteFile(ctx, id).delete() }
+
+    private fun versionOf(text: String): String = text.toByteArray(Charsets.UTF_8).let { b -> java.util.zip.CRC32().apply { update(b) }.value.toString(16) + "|" + b.size }
+
+    /** What [playlistId] holds now, as [FileUpdate.Plan.version] says it; null when it is not here. */
+    fun contentVersion(ctx: Env, playlistId: String): String? = file(ctx, playlistId).takeIf { it.exists() }?.let { versionOf(read(it)) }
+
+    /** What an update of [playlistId] with [read] would do; nothing is written. */
+    fun planUpdate(ctx: Env, playlistId: String, fileName: String, read: FileUpdate.Read): FileUpdate.Plan {
+        val f = file(ctx, playlistId)
+        if (!f.exists()) throw FileUpdate.Refused(FileUpdate.Why.GONE, message = "$displayName: no playlist \"$playlistId\"")
+        val text = read(f)
+        return FileUpdate.plan(playlistId, fileName, CsvCodec.parse(text), versionOf(text), read)
+    }
+
+    /**
+     * [plan] written in one go, the content it replaces kept for [undoUpdate]. A playlist that changed since the plan
+     * was made (a radio added a song, a sync wrote it) throws [FileUpdate.Changed] and stays as it is.
+     */
+    fun update(ctx: Env, plan: FileUpdate.Plan): Playlist {
+        val f = file(ctx, plan.playlistId)
+        synchronized(lockOf(f)) {
+            if (!f.exists()) throw FileUpdate.Refused(FileUpdate.Why.GONE, message = "$displayName: no playlist \"${plan.playlistId}\"")
+            val text = read(f)
+            if (versionOf(text) != plan.version) throw FileUpdate.Changed()
+            if (!plan.nothingNew) {
+                // First what undoes it: stopped in between, the playlist is as it was.
+                forgetUpdate(ctx, plan.playlistId)
+                com.xlollx.songport.data.AtomicFiles.write(wroteFile(ctx, plan.playlistId), plan.tracks.joinToString("\n") { it.id })
+                com.xlollx.songport.data.AtomicFiles.write(beforeFile(ctx, plan.playlistId), text)
+                write(f, CsvCodec.encode(plan.tracks))
+            }
+        }
+        // The videos the file says, never over a match that is there already: it may be the person's.
+        if (plan.videos.isNotEmpty()) ctx.store.putMatches(
+            plan.tracks.mapNotNull { t -> plan.videos[t.id]?.let { com.xlollx.songport.data.FileStore.cacheKey(serviceId, t.id, "youtube") to it } }
+                .filter { (k, _) -> k !in ctx.store.data.matchCache }.toMap(),
+            auto = true,
+        )
+        return Playlist(plan.playlistId, plan.playlistId, plan.tracks.size)
+    }
+
+    /** When [playlistId] was last updated from a file, while that can be undone; else null. */
+    fun updatedAt(ctx: Env, playlistId: String): Long? =
+        beforeFile(ctx, playlistId).takeIf { it.exists() && wroteFile(ctx, playlistId).exists() }?.lastModified()
+
+    /** The songs [playlistId] had before its last update from a file, back in one go ([FileUpdate.undone]); null when there is nothing to undo. */
+    fun undoUpdate(ctx: Env, playlistId: String): Playlist? {
+        val f = file(ctx, playlistId)
+        synchronized(lockOf(f)) {
+            if (!f.exists() || updatedAt(ctx, playlistId) == null) return null
+            val before = read(beforeFile(ctx, playlistId))
+            val wrote = read(wroteFile(ctx, playlistId)).lines().toHashSet()
+            val tracks = FileUpdate.undone(CsvCodec.parse(before), wrote, CsvCodec.parse(read(f)))
+            write(f, CsvCodec.encode(tracks))
+            forgetUpdate(ctx, playlistId)
+            return Playlist(playlistId, playlistId, tracks.size)
+        }
     }
 
     // --- import/export per la UI (Storage Access Framework) ---
@@ -209,22 +319,30 @@ object LocalFilesProvider : MusicProvider {
         val tracks = PlaylistFiles.readStream(fileName, reader, PlaylistFiles.NameLayout.of(settings.fileNameLayout), NamePatterns.compileAll(settings.fileNamePatterns), progress, cancelled, onLeftOut)
         // Stopped while the last piece was read: still nothing is added.
         if (cancelled()) throw java.util.concurrent.CancellationException("reading stopped")
-        val base = CsvCodec.safeName(fileName.substringBeforeLast('.').ifBlank { "playlist" })
-        var candidate = base
-        var n = 2
-        while (file(ctx, candidate).exists()) { candidate = "$base ($n)"; n++ }
+        val candidate = freeName(ctx, nameOf(fileName))
         write(file(ctx, candidate), CsvCodec.encode(tracks))
         return Playlist(candidate, candidate, tracks.size)
     }
 
     /** Salva una lista di brani come nuovo file (nome reso unico). @return id della playlist creata. */
     fun importTracks(ctx: Env, name: String, tracks: List<Track>): String {
-        val base = CsvCodec.safeName(name.ifBlank { "playlist" })
-        var candidate = base
-        var n = 2
-        while (file(ctx, candidate).exists()) { candidate = "$base ($n)"; n++ }
+        val candidate = freeName(ctx, CsvCodec.safeName(name.ifBlank { "playlist" }))
         write(file(ctx, candidate), CsvCodec.encode(tracks))
         return candidate
+    }
+
+    /** The same for [tracks] of [library], whose songs may come with their video on YouTube: kept as a sync keeps what it found. */
+    fun importTracks(ctx: Env, name: String, library: com.xlollx.songport.sync.ItunesLibrary, tracks: List<Track>): String = importTracks(ctx, name, tracks, library.videos)
+
+    /** The same for the playlist [of] of [library], which stays in the folders it has there. */
+    fun importTracks(ctx: Env, of: com.xlollx.songport.sync.ItunesLibrary.Playlist, library: com.xlollx.songport.sync.ItunesLibrary, tracks: List<Track>): String =
+        importTracks(ctx, of.name, library, tracks).also { putInFolder(ctx, it, of.folders) }
+
+    /** The same with the videos ([known], by the songs' ids) of an [FileUpdate.Read]. */
+    fun importTracks(ctx: Env, name: String, tracks: List<Track>, known: Map<String, String>): String {
+        val file = importTracks(ctx, name, tracks)
+        if (known.isNotEmpty()) ctx.store.putMatches(tracks.mapNotNull { t -> known[t.id]?.let { com.xlollx.songport.data.FileStore.cacheKey(serviceId, t.id, "youtube") to it } }.toMap(), auto = true)
+        return file
     }
 
     enum class Export(val mime: String, val extension: String) {
@@ -245,10 +363,11 @@ object LocalFilesProvider : MusicProvider {
         /**
          * Il testo del file in questo formato; [name] serve ai formati che hanno un titolo. [link] is each
          * track's page on its service (#150), written by CSV, JSPF, XSPF and Soundiiz JSON so songs with the
-         * same title and artist can be told apart; without it the text is as before.
+         * same title and artist can be told apart; without it the text is as before. [from]: the service the tracks are
+         * read from, for the exact ids of the CSV ([CsvCodec.encode]).
          */
-        fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }): String = when (this) {
-            CSV -> CsvCodec.encode(tracks, link)
+        fun encode(name: String, tracks: List<Track>, link: (Track) -> String? = { null }, from: String? = null): String = when (this) {
+            CSV -> CsvCodec.encode(tracks, link, from)
             M3U -> PlaylistFiles.toM3u(tracks)
             JSPF -> PlaylistFiles.toJspf(name, tracks, link)
             XSPF -> PlaylistFiles.toXspf(name, tracks, link)
@@ -275,13 +394,13 @@ object LocalFilesProvider : MusicProvider {
     /**
      * The text of [tracks] as [format], with the feeds an OPML file needs looked up first (see
      * [com.xlollx.songport.sync.Podcasts.withFeeds]); [onProgress] gets the lookups done and to do.
-     * Answers the text and how many shows are written without a feed. [link] as in [Export.encode].
+     * Answers the text and how many shows are written without a feed. [link] and [from] as in [Export.encode].
      */
     suspend fun encodeLooked(
         ctx: Env, format: Export, name: String, tracks: List<Track>,
-        link: (Track) -> String? = { null }, onProgress: (Int, Int) -> Unit = { _, _ -> },
+        link: (Track) -> String? = { null }, from: String? = null, onProgress: (Int, Int) -> Unit = { _, _ -> },
     ): Pair<String, Int> {
-        if (format != Export.OPML) return format.encode(name, tracks, link) to 0
+        if (format != Export.OPML) return format.encode(name, tracks, link, from) to 0
         val shows = com.xlollx.songport.sync.Podcasts.withFeeds(ctx, tracks, onProgress)
         return format.encode(name, shows) to shows.count { it.feedUrl.isNullOrBlank() }
     }
@@ -291,7 +410,7 @@ object LocalFilesProvider : MusicProvider {
         return format.encode(playlistId, tracks)
     }
 
-    fun delete(ctx: Env, playlistId: String) { file(ctx, playlistId).delete() }
+    fun delete(ctx: Env, playlistId: String) { file(ctx, playlistId).delete(); forgetUpdate(ctx, playlistId); putInFolder(ctx, playlistId, emptyList()) }
 
     // --- backups: one version per run, dated, with retention ---
 
@@ -316,6 +435,9 @@ object LocalFilesProvider : MusicProvider {
     /** The stamp, and the number a second version written in the same minute takes ("… (2026-11-11 19.41) (2)"). */
     private val STAMP_TAIL = Regex(""" \((\d{4}-\d{2}-\d{2} \d{2}\.\d{2})\)(?: \((\d+)\))?$""")
     private val COPY_TAIL = Regex(""" \(\d+\)$""")
+
+    /** The playlist [id] is a dated backup, not a list the user keeps. */
+    fun isBackup(id: String): Boolean = STAMP_TAIL.containsMatchIn(id)
 
     fun entries(ctx: Env): List<Entry> =
         dir(ctx).listFiles { f -> f.extension == "csv" }.orEmpty().map { f ->
@@ -356,6 +478,17 @@ object LocalFilesProvider : MusicProvider {
         write(file(ctx, id), text)
         versions.drop(KEEP_VERSIONS - 1).filter { it.id !in protectedIds }.forEach { file(ctx, it.id).delete() }
         return BackupOutcome.WRITTEN
+    }
+
+    /** The dated backups of one service playlist, by the name [writeBackup] gave them, with their songs. Reads only its own files. */
+    fun versionsOf(ctx: Env, service: String, playlistName: String): List<Pair<Long, List<Track>>> {
+        val base = CsvCodec.safeName("$service - $playlistName")
+        return dir(ctx).listFiles { f -> f.extension == "csv" && f.name.startsWith(base) }.orEmpty().mapNotNull { f ->
+            val tail = STAMP_TAIL.find(f.nameWithoutExtension) ?: return@mapNotNull null
+            if (STAMP_TAIL.replace(f.nameWithoutExtension, "") != base) return@mapNotNull null
+            val at = runCatching { stamp().parse(tail.groupValues[1])?.time }.getOrNull() ?: return@mapNotNull null
+            at + (tail.groupValues[2].toIntOrNull() ?: 1) - 1 to CsvCodec.parse(read(f))
+        }
     }
 
     /** Ids of the file playlists some sync reads or writes: retention leaves them alone. */

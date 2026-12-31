@@ -158,32 +158,78 @@ class AmazonClientContractTest {
     }
 
     @Test fun createPrivateRemoveEntryAndDelete() {
+        answer(library())
         answer("""{"data":{"createPlaylist":{"id":"PLNEW","title":"Ñandú 🎧"}}}""")
         answer("""{"data":{"removeTracks":{"id":"PLNEW"}}}""")
         answer("""{"data":{"deletePlaylist":{"isDeleted":true}}}""")
         assertEquals("PLNEW", amazon.createPlaylist("Ñandú 🎧").id)
         amazon.removeTrack("PLNEW", "3:uuid-3")
         amazon.removePlaylist("PLNEW")
-        assertEquals("PRIVATE", call(0).json()["variables"]["visibility"].str)
-        assertEquals("Ñandú 🎧", call(0).json()["variables"]["title"].str)
-        assertEquals("3:uuid-3", call(1).json()["variables"]["cursor"].str)
-        assertEquals("deletePlaylist", call(2).json()["operationName"].str)
+        assertEquals("PRIVATE", call(1).json()["variables"]["visibility"].str)
+        assertEquals("Ñandú 🎧", call(1).json()["variables"]["title"].str)
+        assertEquals("3:uuid-3", call(2).json()["variables"]["cursor"].str)
+        assertEquals("deletePlaylist", call(3).json()["operationName"].str)
     }
 
     private fun library(vararg playlists: Triple<String, String, Int>) = """{"data":{"user":{"id":"U","playlists":{"edges":[${playlists.joinToString(",") { (id, title, n) -> """{"node":{"id":"$id","title":${q(title)},"trackCount":$n}}""" }}]}}}}"""
 
+    private fun createAnswerLost() {
+        BridgeMock.lost = { "CreatePlaylist" in (okio.Buffer().also { b -> it.body?.writeTo(b) }.readUtf8()) }
+    }
+
+    /** What Amazon is asked, in order: the creation once, whatever comes of it. */
+    private fun asked() = BridgeMock.calls.map { it.json()["operationName"].str }
+
     /** Amazon made the playlist and its answer was lost: the one it made is taken, not a second one asked for. */
     @Test fun aPlaylistWhoseAnswerIsLostIsNotMadeTwice() {
-        BridgeMock.lost = { "CreatePlaylist" in (okio.Buffer().also { b -> it.body?.writeTo(b) }.readUtf8()) }
+        createAnswerLost()
+        answer(library(Triple("PLOLD", "Mix", 40)))
         answer("""{"data":{"createPlaylist":{"id":"PLNEW","title":"Mix"}}}""")
         answer(library(Triple("PLOLD", "Mix", 40), Triple("PLNEW", "Mix", 0)))
         assertEquals("PLNEW", amazon.createPlaylist("Mix").id)
-        assertEquals(listOf("CreatePlaylist", "AddToPlaylistModalUserPlaylists"), BridgeMock.calls.map { it.json()["operationName"].str })
+        val once = listOf("AddToPlaylistModalUserPlaylists", "CreatePlaylist", "AddToPlaylistModalUserPlaylists")
+        assertEquals(once, asked())
         // Not made after all: said, and left to the next run.
+        answer(library(Triple("PLOLD", "Mix", 40)))
         answer("""{"data":{"createPlaylist":{"id":"PLNEW2","title":"Other"}}}""")
         answer(library(Triple("PLOLD", "Mix", 40)))
-        try { amazon.createPlaylist("Other"); fail() } catch (e: BridgeException) { assertTrue(e.message, "unreachable" in e.message.orEmpty()) }
-        assertEquals(4, BridgeMock.calls.size)
+        assertUnreachable("Other")
+        assertEquals(once + once, asked())
+    }
+
+    private fun assertUnreachable(name: String) {
+        try { amazon.createPlaylist(name); fail() } catch (e: BridgeException) { assertTrue(e.message, "unreachable" in e.message.orEmpty()) }
+    }
+
+    /** An empty playlist of the same name that was there before is the person's own: never taken for the one just made. */
+    @Test fun anEmptyPlaylistOfTheSameNameThatWasThereBeforeIsNotTaken() {
+        createAnswerLost()
+        answer(library(Triple("PLOLD", "Mix", 0)))
+        answer("""{"data":{"createPlaylist":{"id":"PLNEW","title":"Mix"}}}""")
+        answer(library(Triple("PLOLD", "Mix", 0), Triple("PLNEW", "Mix", 0)))
+        assertEquals("PLNEW", amazon.createPlaylist("Mix").id)
+        // Not made: the older one is not taken in its place.
+        answer(library(Triple("PLOLD", "Mix", 0)))
+        answer("""{"data":{"createPlaylist":{"id":"PLNEW","title":"Mix"}}}""")
+        answer(library(Triple("PLOLD", "Mix", 0)))
+        assertUnreachable("Mix")
+        // Two new ones: no telling which is ours.
+        answer(library())
+        answer("""{"data":{"createPlaylist":{"id":"PLNEW","title":"Mix"}}}""")
+        answer(library(Triple("PLA", "Mix", 0), Triple("PLB", "Mix", 0)))
+        assertUnreachable("Mix")
+    }
+
+    /** What was there before could not be read: no guess after a lost answer, and a creation that answers works as ever. */
+    @Test fun withoutTheListFromBeforeNoPlaylistIsGuessed() {
+        answer("""{"data":{"user":{"id":"U"}}}""")
+        answer("""{"data":{"createPlaylist":{"id":"PLNEW","title":"Mix"}}}""")
+        assertEquals("PLNEW", amazon.createPlaylist("Mix").id)
+        createAnswerLost()
+        answer("""{"data":{"user":{"id":"U"}}}""")
+        answer("""{"data":{"createPlaylist":{"id":"PLNEW","title":"Mix"}}}""")
+        assertUnreachable("Mix")
+        assertEquals(List(2) { listOf("AddToPlaylistModalUserPlaylists", "CreatePlaylist") }.flatten(), asked())
     }
 
     @Test fun deleteNotConfirmedIsAnError() {

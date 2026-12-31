@@ -69,6 +69,10 @@ object UsageStats {
         val secondsSaved: Long get() = added.toLong() * SECONDS_PER_TRACK
     }
 
+    /** The songs added by every run there has been, those no longer in the history too. */
+    fun added(data: StoreData): Int = added(data.reports) + data.droppedAdded
+    fun added(reports: List<SyncReport>): Int = reports.filter { !it.partial && !it.stopped }.sumOf { it.added }
+
     /** Start (inclusive) and end (exclusive) of the calendar month holding [now], in [zone]. */
     fun monthBounds(now: Long, zone: ZoneId): Pair<Long, Long> {
         val start = Instant.ofEpochMilli(now).atZone(zone).withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS)
@@ -133,7 +137,7 @@ object UsageStats {
             runs = completed.size,
             sinceEpoch = finished.minOfOrNull { it.startedEpoch } ?: 0L,
             historyCapped = data.reports.size >= historyLimit,
-            added = finished.sumOf { it.added } + data.droppedAdded,
+            added = added(data),
             addedThisMonth = finished.filter { it.startedEpoch in monthStart until monthEnd }.sumOf { it.added },
             syncs = data.syncs.size,
             route = route,

@@ -34,7 +34,7 @@ object LiveOneBridge {
         LiveOneWebClient.problemWith(token)?.let { return it }
         val account = LiveOneWebClient.accountOf(token) ?: return "no LiveOne account in it"
         val sess = session(slot)
-        sess.clear(ctx)
+        sess.makeRoom(ctx)
         sess.put(ctx, LiveOneWebClient.REFRESH, token)
         sess.put(ctx, LiveOneWebClient.ACCOUNT, account)
         sess.save(ctx, MARK, "LiveOne $account")

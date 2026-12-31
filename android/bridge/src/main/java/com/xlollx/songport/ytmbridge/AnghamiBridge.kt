@@ -63,7 +63,7 @@ object AnghamiBridge {
     fun keep(ctx: Context, pasted: String, fingerprint: String? = null, slot: String = Slots.PRIMARY, fromPage: Boolean = false): String? {
         val sid = AnghamiWebClient.sidIn(pasted) ?: AnghamiWebClient.sidValue(pasted) ?: return "no Anghami session in it"
         val sess = session(slot)
-        if (fromPage) sess.forgetStored(ctx) else sess.clear(ctx)
+        if (fromPage) sess.forgetStored(ctx) else sess.makeRoom(ctx)
         renewal.forget(sess.slot)
         sess.put(ctx, AnghamiWebClient.SID, sid)
         fingerprint?.let { sess.put(ctx, AnghamiWebClient.FP, it) }
@@ -115,5 +115,5 @@ object AnghamiBridge {
  */
 fun AnghamiWebClient(ctx: Context, slot: String = Slots.PRIMARY, renews: Boolean = true): AnghamiWebClient {
     val engine = AnghamiBridge.engine(slot)
-    return AnghamiWebClient(AnghamiBridge.host(ctx, slot, renews), if (engine.usable()) AnghamiBridge.transport(ctx, engine) else null)
+    return AnghamiWebClient(AnghamiBridge.host(ctx, slot, renews), transport = if (engine.usable()) AnghamiBridge.transport(ctx, engine) else null)
 }

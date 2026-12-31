@@ -2,7 +2,9 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.RulesProvider
 import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.shared.SharedProvider
 import kotlinx.coroutines.coroutineScope
@@ -31,17 +33,20 @@ object ParallelRuns {
     const val MAX = 3
 
     /** What a sync holds while it runs: each account it reads or writes; for files, the file itself. A multi sync's own list is no account ([Hold.hub]). */
-    fun keys(job: SyncJob): Set<String> = sides(job) { it }
+    fun keys(job: SyncJob, env: Env? = null): Set<String> = sides(job, env) { it }
 
-    private fun sides(job: SyncJob, of: (String) -> String): Set<String> = listOf(job.source, job.target).filter { it.provider != SharedProvider.ID }.map { ref ->
+    /** A playlist by rules ([RulesProvider]) reads the accounts of the lists behind it ([env] knows them). */
+    private fun sides(job: SyncJob, env: Env?, of: (String) -> String): Set<String> = (
+        (if (job.source.provider == RulesProvider.SERVICE && env != null) RulesProvider.readsFrom(env, job.source.playlistId.orEmpty()) else listOf(job.source)) + job.target
+    ).filter { it.provider != SharedProvider.ID }.map { ref ->
         if (ref.provider == LocalFilesProvider.id) "${ref.provider}:${ref.playlistId ?: ref.playlistName}" else of(ref.provider)
     }.toSet()
 
     /** A sync that runs, or waits to, for the [run] that is its [owner]. */
-    private class Hold(val job: SyncJob, val owner: Any) {
-        val accounts = keys(job)
+    private class Hold(val job: SyncJob, val owner: Any, env: Env?) {
+        val accounts = keys(job, env)
         /** Its services whichever the account or the route (Spotify's API and its web player): the pace a service bears is often one for all. */
-        val services = sides(job) { FileStore.family(it) }
+        val services = sides(job, env) { FileStore.family(it) }
         /** The multi sync's (or shared playlist's) list it reads or writes. */
         val hub = SharedGroups.sharedSide(job)
         val writesHub = job.target.provider == SharedProvider.ID
@@ -80,9 +85,9 @@ object ParallelRuns {
     }
 
     /** Runs [block] for every job in [jobs], in their order, as many at once as the accounts allow. */
-    suspend fun run(jobs: List<SyncJob>, max: Int = MAX, block: suspend (SyncJob) -> Unit) = coroutineScope {
+    suspend fun run(jobs: List<SyncJob>, max: Int = MAX, env: Env? = null, block: suspend (SyncJob) -> Unit) = coroutineScope {
         val owner = Any()
-        val pending = jobs.mapTo(ArrayList()) { Hold(it, owner) }
+        val pending = jobs.mapTo(ArrayList()) { Hold(it, owner, env) }
         while (true) {
             // Read before choosing: a change in between is seen below at once.
             val seen = held.value
@@ -98,8 +103,8 @@ object ParallelRuns {
     }
 
     /** Runs [block], a run of [job] started outside [run], noted as at work: what may join a multi sync's run looks at it too. It waits for nothing. */
-    suspend fun <T> noted(job: SyncJob, block: suspend () -> T): T {
-        val h = Hold(job, Any())
+    suspend fun <T> noted(job: SyncJob, env: Env? = null, block: suspend () -> T): T {
+        val h = Hold(job, Any(), env)
         held.update { it + h }
         try { return block() } finally { release(h) }
     }

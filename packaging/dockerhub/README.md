@@ -78,6 +78,9 @@ With `docker run`, add `-v /srv/music-lists:/lists`. Files made by Trackhop are 
 - `latest`: the newest release.
 - `2.3.12` and so on: a given release of Trackhop Desktop & Server, which never changes
   ([releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true)).
+- `browser`: the same Trackhop with a browser beside it, to sign in to the web players inside its page
+  instead of copying cookies ([how](https://trackhop.org/guide/docker#sign-in-with-the-browser)). Much
+  larger, and made again every week with the browser's security updates.
 
 The same image is on the GitHub Container Registry as `ghcr.io/xlollx/trackhop`.
 

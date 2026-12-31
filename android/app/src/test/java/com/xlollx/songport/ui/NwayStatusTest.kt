@@ -19,6 +19,7 @@ import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.SyncSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What a multi sync's card says: the most serious thing its services left, by the order every card uses, and which service. */
@@ -84,10 +85,10 @@ class NwayStatusTest {
         assertEquals(CardStatus.TO_CONFIRM, group(ok("spotify"), exact("tidal", report("d-tidal"))).status)
         assertEquals(CardStatus.TO_CONFIRM, group(down("spotify", null) to null, exact("tidal", null)).status)
         assertEquals(CardStatus.ERROR, group(ok("spotify"), exact("tidal", report("d-tidal")), with("qobuz", report("d-qobuz", error = "Signed out"))).status)
-        // Paused, the card says that; the page's row still says what waits.
+        // Paused, the card says that, and the page's row asks for nothing either.
         val paused = group(down("spotify", enabled = false) to report("d-spotify"), exact("tidal", report("d-tidal")).let { it.first.copy(enabled = false) to it.second })
         assertEquals(CardStatus.DISABLED, paused.status)
-        assertEquals(CardStatus.TO_CONFIRM, paused.members.single { it.provider == "tidal" }.status)
+        assertEquals(CardStatus.DISABLED, paused.members.single { it.provider == "tidal" }.status)
         // A mark left on one that keeps its songs again says nothing.
         val keeps = down("tidal").copy(twoWayRemovals = true, unconfirmedExact = true)
         assertEquals(CardStatus.OK, group(ok("spotify"), keeps to report("d-tidal")).status)
@@ -186,6 +187,22 @@ class NwayStatusTest {
         assertEquals("one card to fix, counted once", 1, summary.second)
         // Its tap shows that card, which says the same.
         assertEquals(listOf("d-spotify"), SyncFilter(statuses = summary.filter).select(shown, d.reports, emptySet(), standsFor = NwayUi.standsFor(d)).map { it.id })
+    }
+
+    /** Of a multi sync's services, the ones that are off do not count and the others do. */
+    @Test fun aServiceTurnedOffAsksForNothing() {
+        val failed = report("d-tidal", error = "HTTP 500")
+        val g = group(ok("spotify"), down("tidal", failed, enabled = false) to failed)
+        assertEquals(CardStatus.OK, g.status)
+        assertEquals(CardStatus.DISABLED, g.members.single { it.provider == "tidal" }.status)
+        assertTrue(NwayStatus.failing(g).isEmpty())
+        val lacking = report("d-apple", notFound = 2)
+        val two = group(ok("spotify"), down("tidal", failed, enabled = false) to failed, down("apple", lacking) to lacking)
+        assertEquals(CardStatus.NOT_FOUND, two.status)
+        assertEquals("apple", two.provider)
+        val off = group(ok("spotify"), down("apple", lacking, enabled = false) to lacking)
+        assertEquals(CardStatus.OK, off.status)
+        assertEquals(0, off.members.single { it.provider == "apple" }.notFound)
     }
 
     @Test fun anUnfinishedSearchComesBeforeNotFound() {

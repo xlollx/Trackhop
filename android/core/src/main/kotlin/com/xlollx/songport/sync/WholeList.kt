@@ -120,7 +120,7 @@ object WholeList {
         if (left.isEmpty() || entries.isEmpty()) return Unpaired(left, entries)
         val index = Matcher.TrackIndex(entries)
         val used = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Track, Boolean>())
-        val none = left.filterNot { s -> index.best(s)?.let { used.add(it) } ?: false }
+        val none = left.filterNot { s -> index.either(s)?.let { used.add(it) } ?: false }
         return Unpaired(none, entries.filter { it !in used })
     }
 }

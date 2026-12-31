@@ -56,11 +56,11 @@ class ExtraHeadersWebTest {
     @Test fun theSignInFormsOfferTheField() {
         for (id in listOf("subsonic", "jellyfin", "plex")) {
             val page = get("/connectors/$id").body()
-            assertTrue(id, page.contains("""<textarea name="headers""""))
+            assertTrue(id, Regex("""<textarea [^>]*name="headers"""").containsMatchIn(page))
         }
         // Subsonic's API key form and Jellyfin's Quick Connect have it too.
-        assertEquals(2, Regex("""<textarea name="headers"""").findAll(get("/connectors/subsonic").body()).count())
-        assertEquals(2, Regex("""<textarea name="headers"""").findAll(get("/connectors/jellyfin").body()).count())
+        assertEquals(2, Regex("""<textarea [^>]*name="headers"""").findAll(get("/connectors/subsonic").body()).count())
+        assertEquals(2, Regex("""<textarea [^>]*name="headers"""").findAll(get("/connectors/jellyfin").body()).count())
         // A service read by user name only has no server, no proxy.
         assertFalse(get("/connectors/lastfm").body().contains("""name="headers""""))
     }

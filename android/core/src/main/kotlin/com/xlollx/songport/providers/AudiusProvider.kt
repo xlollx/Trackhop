@@ -18,6 +18,7 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PublicProfile
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -45,6 +46,7 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
     override val revokeUrl = "https://audius.co/settings"
     override val authDomain: String? get() = "audius.co"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val canSetVisibility = true
     override val searchParallelism = 2
@@ -169,10 +171,20 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
         return out
     }
 
-    override suspend fun playlists(ctx: Env): List<Playlist> {
-        val uid = me(ctx)
+    override suspend fun playlists(ctx: Env): List<Playlist> = listed(ctx, me(ctx)).also { ConnectorLog.listed(ctx, this, "playlists", it.size) }
+
+    override fun readsProfiles(ctx: Env): Boolean = isConnected(ctx)
+
+    /** By the name in the profile's address (GET /users/handle/{handle}), then the playlists of that user (GET /users/{id}/playlists). */
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile {
+        val u = api(ctx, "GET", url("/users/handle/${Http.enc(id)}"))["data"]
+        val uid = u["id"].str ?: throw ProviderException(ctx.text("profile_empty", id))
+        return PublicProfile(u["handle"].str ?: id, u["name"].str?.takeIf { it.isNotBlank() } ?: id, listed(ctx, uid).filter { it.isPublic != false })
+    }
+
+    private suspend fun listed(ctx: Env, uid: String): List<Playlist> {
         val rows = paged(ctx, "/users/$uid/playlists")
-        val out = rows.filter { it["is_album"].bool != true }.mapNotNull { p ->
+        return rows.filter { it["is_album"].bool != true }.mapNotNull { p ->
             Playlist(
                 id = p["id"].str ?: return@mapNotNull null,
                 name = p["playlist_name"].str ?: "",
@@ -182,8 +194,6 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
                 isPublic = p["is_private"].bool?.not(),
             )
         }
-        ConnectorLog.listed(ctx, this, "playlists", out.size)
-        return out
     }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
@@ -257,30 +267,55 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
         return Playlist(pid, name, 0, description = description)
     }
 
-    /** The last list written per playlist, kept briefly so the chunks of one run don't depend on a read-back that may lag. */
-    private class Written(val entries: List<Pair<String, Long>>, val at: Long)
+    /** A playlist's lists as this run saw them: the one it first read, then each one it wrote, newest last, with the moment. */
+    private class Written(val lists: List<Pair<List<Pair<String, Long>>, Long>>)
     private val written = java.util.concurrent.ConcurrentHashMap<String, Written>()
 
+    /** The lists of [playlistId] that Audius may still answer with, oldest first: what came before a list written [WRITTEN_TTL_MS] ago is gone. */
+    private fun recent(playlistId: String): List<Pair<List<Pair<String, Long>>, Long>> {
+        val lists = written[playlistId]?.lists ?: return emptyList()
+        val old = System.currentTimeMillis() - WRITTEN_TTL_MS
+        return if (lists.last().second < old) emptyList() else lists.drop(lists.indexOfLast { it.second < old }.coerceAtLeast(0))
+    }
+
     /**
-     * The playlist's entries as Audius keeps them: track id and the moment each was added (seconds).
-     * A missing or short `playlist_contents` is an error, never an empty list: writing from it would wipe the playlist.
+     * The playlist's entries as Audius keeps them now: track id and the moment each was added (seconds).
+     * Read anew before every write, since a write replaces the whole list: a song added by hand a moment ago is in it.
+     * Just after a write of ours the answer may still be an older list ([merged]).
      */
     private suspend fun contents(ctx: Env, playlistId: String): List<Pair<String, Long>> {
-        written[playlistId]?.let { if (System.currentTimeMillis() - it.at < WRITTEN_TTL_MS) return it.entries }
+        val ours = recent(playlistId).map { it.first }
+        // Between two writes of one run Audius may answer half-updated: asked twice more before giving up.
+        var tries = if (ours.isEmpty()) 1 else 3
+        while (true) {
+            try {
+                return merged(ours, readContents(ctx, playlistId))
+            } catch (e: Incomplete) {
+                if (--tries == 0) throw ProviderException(e.message.orEmpty())
+                Http.pause(1_000)
+            }
+        }
+    }
+
+    private class Incomplete(message: String) : Exception(message)
+
+    /** A missing or short `playlist_contents` is an error, never an empty list: writing from it would wipe the playlist. */
+    private suspend fun readContents(ctx: Env, playlistId: String): List<Pair<String, Long>> {
         val d = playlistData(ctx, playlistId)
         val arr = (d["playlist_contents"] as? kotlinx.serialization.json.JsonArray)
-            ?: throw ProviderException("Audius: the playlist's contents were not in the answer, nothing was written")
+            ?: throw Incomplete("Audius: the playlist's contents were not in the answer, nothing was written")
         val count = d["track_count"].int
-        if (count != null && count != arr.size) throw ProviderException("Audius: the playlist's contents are incomplete (${arr.size} of $count), nothing was written")
+        if (count != null && count != arr.size) throw Incomplete("Audius: the playlist's contents are incomplete (${arr.size} of $count), nothing was written")
         return arr.mapNotNull { (it["track_id"].str ?: return@mapNotNull null) to (it["timestamp"].long ?: 0L) }
     }
 
-    /** Writes the whole list: Audius has no "add one track", an update replaces `playlist_contents`. */
-    private suspend fun writeContents(ctx: Env, playlistId: String, entries: List<Pair<String, Long>>) {
+    /** Writes the whole list: Audius has no "add one track", an update replaces `playlist_contents`. [before]: the list it was made from. */
+    private suspend fun writeContents(ctx: Env, playlistId: String, before: List<Pair<String, Long>>, entries: List<Pair<String, Long>>) {
+        val seen = recent(playlistId).ifEmpty { listOf(before to 0L) }
         written.remove(playlistId)
         val body = jsonObj("playlist_contents" to jsonArr(entries.map { (tid, ts) -> mapOf("track_id" to tid, "timestamp" to ts) }))
         api(ctx, "PUT", url("/playlists/${Http.enc(playlistId)}", mapOf("user_id" to me(ctx))), body)
-        written[playlistId] = Written(entries, System.currentTimeMillis())
+        written[playlistId] = Written(seen + (entries to System.currentTimeMillis()))
     }
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
@@ -295,7 +330,7 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
         val present = have.mapTo(HashSet()) { it.first }
         val added = tracks.map { it.id }.distinct().filter { present.add(it) }
         if (added.isEmpty()) return
-        writeContents(ctx, playlistId, have + added.map { it to now })
+        writeContents(ctx, playlistId, have, have + added.map { it to now })
     }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
@@ -308,7 +343,7 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
         val gone = tracks.mapTo(HashSet()) { it.id }
         val have = contents(ctx, playlistId)
         val kept = have.filter { it.first !in gone }
-        if (kept.size != have.size) writeContents(ctx, playlistId, kept)
+        if (kept.size != have.size) writeContents(ctx, playlistId, have, kept)
     }
 
     override suspend fun renamePlaylist(ctx: Env, playlistId: String, name: String) {
@@ -333,6 +368,24 @@ class AudiusProvider(override val slot: String = "") : OAuthProvider() {
         private const val MAX_ENTRIES = 20_000
         /** Audius takes no app-scheme redirect: this page of the site forwards the code to the app. */
         const val REDIRECT_PAGE = "https://trackhop.org/audius-redirect.html"
+
+        /**
+         * The list to write from, when Audius answers [now] and this run saw [ours] (oldest first, the last one written).
+         * The answer is one of ours, perhaps an older one, plus what a person changed meanwhile: the nearest of ours tells
+         * the two apart, and only the person's change is carried onto the last one.
+         */
+        internal fun merged(ours: List<List<Pair<String, Long>>>, now: List<Pair<String, Long>>): List<Pair<String, Long>> {
+            val last = ours.lastOrNull() ?: return now
+            val ids = now.mapTo(HashSet()) { it.first }
+            if (last.mapTo(HashSet()) { it.first } == ids) return now
+            // Newest first, so that of two as near the newer one counts.
+            val base = ours.asReversed().minByOrNull { l -> val o = l.mapTo(HashSet()) { it.first }; o.count { it !in ids } + ids.count { it !in o } }!!
+            if (base === last) return now
+            val had = base.mapTo(HashSet()) { it.first }
+            val kept = last.filter { it.first in ids || it.first !in had }
+            val present = kept.mapTo(HashSet()) { it.first }
+            return kept + now.filter { it.first !in had && present.add(it.first) }
+        }
 
         /** The account's (id, name) from GET /me: Audius documents `userId` and `handle`, its API reference `data.id`. */
         internal fun parseMe(j: JsonElement): Pair<String, String> {

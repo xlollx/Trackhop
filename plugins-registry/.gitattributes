@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.svg text
+*.png binary
+# Signed byte by byte: never touched.
+tests/fixtures/signed/* -text

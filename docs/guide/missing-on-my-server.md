@@ -21,23 +21,35 @@ It works for syncs towards Navidrome and other Subsonic servers, Jellyfin, Emby,
 
 ## What the list shows
 
-The songs your syncs to your server could not find on their last runs, **each song once**, even
-when several syncs or services want it: artist, title, album, length, and which syncs want it and
-since when. Nothing is looked up for the list itself: it is made from what the syncs already did.
+First how many songs there are to get and how many you got, then the songs your syncs to your server could not
+find on their last runs, grouped under the sync that misses them. **Each song is there once**, also when several
+syncs want it: it says so. Nothing is looked up for the list itself: it is made from what the syncs already did.
 
-- **By album** groups the songs, so you can see that a whole album is missing.
-- **Tick** a song once you got it: it leaves the list (**Show ticked ones too (N)** brings the ticked ones
-  back into view). A song your next sync finds leaves the list by itself.
-- **Export the list** as CSV, **Simple CSV** (`artist,title,album,length`, the length in seconds, one row per song), M3U, plain "Artist - Title" text or JSON.
+A sync that is **turned off** asks for nothing: its songs leave the list, the saved files and Lidarr's list, and
+are back, ticks included, when you turn it on again.
+
+- **By album** groups the songs by album instead, so you can see that a whole album is missing.
+- **Tick** a song once you got it, or a whole group with **Select all**: it moves from **To get** to **Got**, where a
+  tap puts it back. A song your next sync finds leaves the list by itself.
+- **Complete** is in the bar at the bottom once you ticked something: your server
+  (Navidrome and the other Subsonic servers, Jellyfin, Emby or Plex) reads its files again, and then the syncs that
+  missed those songs run. Most servers take this only from an administrator's account; Trackhop says so, and
+  you start the scan there.
+- The **cart** next to a song, or an album, opens a search for it on Bandcamp or Qobuz.
+- **Export** saves the list as CSV, **Simple CSV** (`artist,title,album,length`, the length in seconds, one row per song), M3U, plain "Artist - Title" text or JSON.
 - **List for Lidarr**: the list in the shape of Lidarr's *Custom List*. On Docker and Desktop,
   Lidarr can read it straight from the server with a key of its own that opens only this list.
 
 Trackhop downloads and buys nothing: what you do with the list is up to you.
 
+**Where the list goes**, the row above the songs, says whether the list is also saved or sent by itself, when that
+was last done, or what is wrong. It opens a page with all of it: the folder and Lidarr below, and in the app also
+the folder on the phone.
+
 ## Save the list to a folder, by itself
 
-On [Desktop](desktop) and [Docker](docker), **Tools › Missing on my server › Also save to a folder**
-keeps the list up to date in a folder of the server, so Lidarr, a downloader or an importer finds it
+On [Desktop](desktop) and [Docker](docker), **Tools › Missing on my server › Where the list
+goes › Also save to a folder** keeps the list up to date in a folder of the server, so Lidarr, a downloader or an importer finds it
 there without you downloading it by hand. Choose the folder, the formats (CSV, Simple CSV, M3U, text, JSON, Lidarr
 list) and, if you like, **one file per sync** too. The files are rewritten after every sync that
 changes the list, when you tick a song, and when Trackhop starts, always whole (written beside, then
@@ -63,13 +75,13 @@ renamed), and only when their content changed.
   and write `/lists` in the folder field (Trackhop says so if the folder is not mounted). The same setting is `wantedFolder`, `wantedFolderFormats` and
   `wantedFolderPerSync` in the [API](docker#api) (`PATCH /api/v1/settings`), `trackhop settings set` and the
   MCP tool `change_setting`.
-- In the app, **Tools › Missing on my server › Save to a folder** does the same without a Trackhop server:
+- In the app, **Tools › Missing on my server › Where the list goes › Also save to a folder** does the same without a Trackhop server:
   pick a folder with Android's picker (a folder on the phone, Syncthing, Nextcloud, an SMB share) and the
   files are rewritten after every sync. If the app loses access to the folder, it tells you in a
   notification; syncs are never affected.
 
-- With **Coordinate with my server** on ([Docker](docker#api) address and API token in the app's Settings), the app's
-  folder section also offers **Send to my Trackhop server**. After each sync to a personal server, the app
+- With **Coordinate with my server** on ([Docker](docker#api) address and API token in the app's Settings), the same
+  page of the app also offers **Send after every sync**. After each sync to a personal server, the app
   sends its own missing list to the server (`POST /api/v1/wanted/import`, up to 5000 tracks and 2 MB). The
   server merges it into its list (the same song is one entry, shown with the origin `app`) and rewrites the
   folder chosen there, so one folder holds what both the server's syncs and the phone's miss. Each send
@@ -80,8 +92,8 @@ renamed), and only when their content changed.
 
 This is new: please check the result in Lidarr and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
 
-On [Desktop](desktop) and [Docker](docker) (never in the app), **Tools › Missing on my server › Send to
-Lidarr** can tell your own [Lidarr](https://lidarr.audio/) to look for the missing songs, without taking
+On [Desktop](desktop) and [Docker](docker) (never in the app), **Tools › Missing on my server › Where the
+list goes › Lidarr** can tell your own [Lidarr](https://lidarr.audio/) to look for the missing songs, without taking
 whole discographies. It is **off until you connect it**: save Lidarr's address (`http://lidarr:8686`)
 and API key, then press **Save and test the connection**.
 

@@ -80,9 +80,13 @@ internal class FakeCommunity : AutoCloseable {
     /** Points Trackhop here, as only a test can: by reflection. */
     init {
         val base = "http://127.0.0.1:${http.address.port}"
-        val target = CommunityServer.Target::class.java.declaredConstructors.first { it.parameterCount == 4 }.apply { isAccessible = true }.newInstance(base, "sb_publishable_test", "$base/status.json", true)
-        point(target)
+        point(target(base, "sb_publishable_test", "$base/status.json", true))
     }
+
+    private fun target(vararg of: Any) = CommunityServer.Target::class.java.declaredConstructors.first { it.parameterCount == 4 }.apply { isAccessible = true }.newInstance(*of)
+
+    /** As a build without a project, until [close]. */
+    fun none() = point(target("https://PROJECT-REFERENCE.supabase.co", "sb_publishable_PLACEHOLDER", "", false))
 
     private fun point(t: Any?) = CommunityServer::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, t)
 
@@ -103,6 +107,7 @@ class CommunityWebTest {
 
     @Before fun start() {
         showPlugins(true)
+        noPluginList()
         db = FakeCommunity()
         installServerConnectors()
         Log.reset()
@@ -119,6 +124,7 @@ class CommunityWebTest {
         db.close()
         ServerCommunity.clear()
         ServerPlugins.storeRules = false
+        ServerPlugins.testCatalog = null
         CliCommunity.terminal = { null }
         showPlugins(null)
         com.xlollx.songport.providers.Providers.configure(emptyMap(), emptyMap(), emptyList())
@@ -530,7 +536,8 @@ class CommunityWebTest {
 
     @Test fun withoutItsDatabaseItIsNotOffered() {
         db.close()
-        assertFalse("the build holds placeholders", Community.offered)
+        db.none()
+        assertFalse("an address that is none", Community.offered)
         assertFalse(get("/settings/plugins").body().contains("Trackhop Community"))
         for (p in listOf(page, "$page/what", "$page/sent", "$page/remove")) assertEquals(p, 404, get(p).statusCode())
         assertEquals(404, api("GET", "community").first)

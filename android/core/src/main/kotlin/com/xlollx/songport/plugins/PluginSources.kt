@@ -19,6 +19,8 @@ class PluginSources(
     private val policy: PluginPolicy,
     /** Whether whoever restores a backup here may add plugins (a shared server's admin only). */
     private val mayInstall: () -> Boolean = { true },
+    /** The signed list as it is here, for a backup's plugins: an id of the list is never another's. Null: not known. */
+    private val list: () -> PluginCatalog.Snapshot? = { null },
     /** After a backup brought plugins in: the list is asked, which confirms those that are its own. */
     private val onRestored: () -> Unit = {},
 ) {
@@ -55,6 +57,12 @@ class PluginSources(
     /** Whether the source [id] opens links pasted for it. */
     fun readsLinks(id: String): Boolean = store.all().any { PREFIX + it.id == id && usable(it) && it.allows(Capability.LINKS) }
 
+    /** Which names a report leaves out ([AddedPlugins]). */
+    internal fun named(): AddedPlugins = store.named()
+
+    /** The addresses on the user's own servers. */
+    internal fun ownServers(): List<String> = store.all().filter { it.parsed?.web?.selfHosted == true }.map { it.base }
+
     /** For a backup: null when nothing is installed. */
     fun saved(): List<SavedPlugin>? = store.saved().ifEmpty { null }
 
@@ -64,7 +72,7 @@ class PluginSources(
     /** The plugins of a backup brought in ([PluginStore.restore]); how many. */
     fun restore(list: List<SavedPlugin>): Int {
         if (list.isEmpty() || !mayInstall()) return 0
-        return store.restore(list, policy).size.also { if (it > 0) onRestored() }
+        return store.restore(list, policy, runCatching(this.list).getOrNull()).size.also { if (it > 0) onRestored() }
     }
 
     /** The keys of [saved] for plugins that hold another one here, as provider ids. */

@@ -20,21 +20,29 @@ object StrictJson {
 
     /** Values in one text: over twice what the largest page of tracks or plugin list has. A short text of tiny values would fill the memory. */
     const val MAX_VALUES = 150_000
+    private const val MAX_ANSWER_VALUES = 400_000
 
     /** [text] parsed, or [Invalid]. */
     fun parse(text: String): JsonElement {
-        tooMuch(text)?.let { throw Invalid("not valid here: $it") }
-        val element = try {
-            PluginManifests.strict.parseToJsonElement(text)
-        } catch (e: Exception) {
-            throw Invalid("not valid JSON: ${e.message?.lineSequence()?.firstOrNull()?.take(200)}")
-        }
+        val element = parsed(text, MAX_VALUES)
         problem(text)?.let { throw Invalid(it) }
         return element
     }
 
+    /** What a site's own program answers its own page: as [parse], but a key written twice is that site's affair, and its lists are longer. */
+    fun answer(text: String): JsonElement = parsed(text, MAX_ANSWER_VALUES)
+
+    private fun parsed(text: String, most: Int): JsonElement {
+        tooMuch(text, most)?.let { throw Invalid("not valid here: $it") }
+        return try {
+            PluginManifests.strict.parseToJsonElement(text)
+        } catch (e: Exception) {
+            throw Invalid("not valid JSON: ${e.message?.lineSequence()?.firstOrNull()?.take(200)}")
+        }
+    }
+
     /** What is too much in [text] to be parsed at all, or null. */
-    private fun tooMuch(text: String): String? {
+    private fun tooMuch(text: String, most: Int): String? {
         var depth = 0
         var values = 1
         var inString = false
@@ -47,7 +55,7 @@ object StrictJson {
                 '}', ']' -> if (!inString) depth--
                 ',' -> if (!inString) values++
             }
-            if (values > MAX_VALUES) return "more than $MAX_VALUES values"
+            if (values > most) return "more than $most values"
             i++
         }
         return null

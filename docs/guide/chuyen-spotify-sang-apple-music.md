@@ -43,8 +43,7 @@ Trackhop và không giới hạn số lượng bài hát.
   làm vậy: API của Apple cho phép ứng dụng thêm bài hát vào danh sách phát nhưng không cho xóa,
   nên quá trình đồng bộ sẽ thêm bài hát mới và ghi rõ trong báo cáo khi có bài hát đã bị xóa khỏi
   danh sách.
-- Chỉ có thể kết nối Apple Music từ điện thoại: [Trackhop Desktop](desktop) và [Docker](docker)
-  không thể đăng nhập vào dịch vụ này.
+- Trên máy tính, [Trackhop Desktop](desktop) và [Docker](docker) đăng nhập vào Apple Music [qua trình duyệt](desktop#sign-in-with-the-browser), ở bản xem trước.
 
 [Bắt đầu sử dụng](getting-started) · [Apple Music sang Spotify](apple-music-to-spotify) · [Tất cả trang hướng dẫn](./)
 

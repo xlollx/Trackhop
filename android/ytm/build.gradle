@@ -26,7 +26,12 @@ dependencies {
     testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
 }
 
+// The player of the do-it-yourself connector's cases, one for the tests of the three modules with connectors.
+sourceSets.test.kotlin.srcDir '../core/src/test/diyfind/shared'
+
 test {
+    // The cases it plays are read from :core's folder: a changed one runs these tests again.
+    inputs.dir('../core/src/test/resources/diyfind/cases')
     testLogging {
         events "failed"
         exceptionFormat "full"

@@ -24,6 +24,7 @@ import java.util.Base64
 /** The sign-in review of 03/12/2026, on the server: Deezer's stateless callback and the password limit. */
 class SignInFixesServerTest {
     @get:Rule val tmp = TemporaryFolder()
+    @get:Rule val nobody = ClosedPort()
     private lateinit var env: ServerEnv
 
     @Before fun start() {
@@ -173,10 +174,8 @@ class SignInFixesServerTest {
 
     // ------------------------------------------------------------ a server that does not answer
 
-    private fun closedPort() = java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { it.localPort }
-
     @Test fun inDockerLocalhostIsTheContainerAndThePageSaysSo() {
-        val port = closedPort()
+        val port = nobody.port
         for (edition in Html.Edition.entries) withServers(edition) { get, post, _ ->
             for (typed in listOf("http://localhost:$port", "127.0.0.1:$port", "http://127.0.0.1:$port/music")) {
                 val page = get(post("/connectors/subsonic/connect", "url=${enc(typed)}&user=anna&secret=pw"))
@@ -192,7 +191,7 @@ class SignInFixesServerTest {
     }
 
     @Test fun aNameNobodyHasIsSaidWithTheAddress() = withServers { get, post, navidrome ->
-        val page = get(post("/connectors/subsonic/connect", "url=${enc("http://no-such-host.invalid:4533/rest")}&url2=${enc("http://localhost:${closedPort()}")}&user=anna&secret=pw"))
+        val page = get(post("/connectors/subsonic/connect", "url=${enc("http://no-such-host.invalid:4533/rest")}&url2=${enc("http://localhost:${nobody.port}")}&user=anna&secret=pw"))
         assertTrue(page, "No server answers at no-such-host.invalid:4533, localhost:" in page)
         assertFalse("only when every address is this machine", "In Docker, localhost is" in page)
         // What the server itself answers stays as it is.

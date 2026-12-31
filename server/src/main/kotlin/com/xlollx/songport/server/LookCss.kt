@@ -10,7 +10,7 @@ internal object LookCss {
     private fun root(style: String?) = if (style == null) "html[data-style][data-style]" else "html[data-style=$style][data-style]"
 
     /** [selector] (after the <html> part, may be "") with the light tokens, then the dark ones in both of the base's ways. */
-    private fun themed(style: String?, rest: String, tokens: Map<String, String>): String {
+    internal fun themed(style: String?, rest: String, tokens: Map<String, String>): String {
         fun decl(i: Int) = tokens.filterValues { i == 0 || '|' in it }.entries.joinToString(";") { (k, v) ->
             val parts = v.split('|'); "--$k:${if (i < parts.size) parts[i] else parts[0]}"
         }
@@ -76,7 +76,7 @@ internal object LookCss {
         "tile-bg" to "#141416|#2A2A2E",
         "btn-tex" to "var(--accent)", "btn-sh" to "0 0 0 0 transparent", "btn-r" to "22px", "btn2-tex" to "var(--accent-2)", "btn2-sh" to "0 0 0 0 transparent",
         "chip-tex" to "var(--surface-2)", "chip-sh" to "0 0 0 0 transparent", "chip-r" to "18px", "chip-bd" to "transparent",
-        "sel-tex" to "#141416|#EEEBE5", "sel-ink" to "#F2EFEA|#0A0A0B", "sel-sh" to "0 0 0 0 transparent", "sel-flat" to "#141416|#EEEBE5",
+        "sel-tex" to "#141416|#EEEBE5", "sel-ink" to "#F2EFEA|#0A0A0B", "sel-sh" to "0 0 0 0 transparent", "sel-flat" to "#141416|#EEEBE5", "seg" to "#141416|#E9C27A", "seg-ink" to "#F2EFEA|#241904",
         "field-r" to "14px", "field-sh" to "0 0 0 0 transparent", "bar-h" to "4px", "track" to "var(--surface-2)", "fp" to "10%|16%",
         "ttl-font" to "inherit", "ttl-size" to "34px", "ttl-w" to "700", "ttl-ls" to "-.6px", "pop-sh" to "var(--sleeve),0 16px 40px rgba(0,0,0,.3)")
 
@@ -131,6 +131,7 @@ internal object LookCss {
 §§ button.secondary,§§ .button.secondary{background:var(--btn2-tex);color:var(--accent-2-ink);box-shadow:var(--btn2-sh)}
 §§ button.danger{background:transparent;color:var(--err);box-shadow:inset 0 0 0 1px var(--line)}
 §§ button.link{background:none;box-shadow:none;color:var(--link);border-radius:0}
+§§ .nway-choice button{background:none;box-shadow:none;color:var(--ink);border-radius:0}§§ .nway-choice button:hover{background:var(--surface-2)}
 §§ .back{background:var(--btn2-tex);color:var(--accent-2-ink);box-shadow:var(--btn2-sh);border-radius:var(--chip-r)}
 §§ .chip{background:var(--chip-tex);border:1px solid var(--chip-bd);box-shadow:var(--chip-sh);border-radius:var(--chip-r);color:var(--ink)}
 §§ .chip.on{background:var(--sel-tex);color:var(--sel-ink);box-shadow:var(--sel-sh);border-color:transparent}
@@ -140,7 +141,7 @@ internal object LookCss {
 §§ .support .pop a{background:var(--surface-2)}
 §§ .link-note{box-shadow:var(--pop-sh)}
 §§ .net-note,§§ .alpha-note{background:var(--surface-2);color:var(--ink)}
-§§ .update-note{background:var(--accent-2);color:var(--accent-2-ink)}
+§§ .update-note{background:var(--accent-2);color:var(--accent-2-ink)}§§ .update-note button{background:none;color:inherit;box-shadow:none}
 §§ .muted{color:var(--ink-3)}
 §§ progress{appearance:none;-webkit-appearance:none;border:0;height:var(--bar-h);border-radius:calc(var(--bar-h)/2 + 1px);background:var(--track);box-shadow:var(--track-sh,none);overflow:hidden;accent-color:var(--a,var(--accent))}
 §§ progress::-webkit-progress-bar{background:transparent}
@@ -184,10 +185,13 @@ internal object LookCss {
     /** The user's colour as the style wears it, per mode: "--ja"/"--ji" light, "--jad"/"--jid" dark (Html.jobStyle). */
     private const val DARK_JOB = """[style*="--ja"]{--a:var(--jad);--i:var(--jid)}"""
 
+    /** [css] with its shorthands ("§§", "§vinyl") written out. */
+    internal fun names(css: String): String = css.replace(Regex("§§|§(\\w+)")) { m -> if (m.groupValues[1].isEmpty()) root(null) else root(m.groupValues[1]) }
+
     val CSS: String by lazy {
         val dark = "@media (prefers-color-scheme:dark){html[data-style][data-style]:not([data-theme=light]) .card$DARK_JOB}" +
             "html[data-style][data-style][data-theme=dark] .card$DARK_JOB"
-        val body = (SHARED + EACH).replace(Regex("§§|§(\\w+)")) { m -> if (m.groupValues[1].isEmpty()) root(null) else root(m.groupValues[1]) }
+        val body = names(SHARED + EACH)
         "\n/* styles */\n" + listOf(CLASSIC, SATIN, VINYL, WALNUT).joinToString("\n") + "\n" + body.lines().filter { it.isNotBlank() }.joinToString("\n") + "\n" + dark + "\n"
     }
 }

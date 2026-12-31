@@ -252,7 +252,7 @@ fun SectionCard(title: String? = null, modifier: Modifier = Modifier, background
         colors = CardDefaults.cardColors(containerColor = if (background != null) Color.Transparent else themeCardColor()),
     ) {
         Column(Modifier.then(if (background == null) Modifier.themeCard(shape) else Modifier).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
+            if (title != null) WholeWords(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
             content()
         }
     }
@@ -278,7 +278,7 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            WholeWords(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // A "?" sits between the words and the switch: its own target, outside the toggle.
@@ -301,7 +301,7 @@ fun SettingRow(title: String, desc: String, onClick: (() -> Unit)? = null, contr
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            WholeWords(title, style = MaterialTheme.typography.bodyLarge)
             Text(desc, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
@@ -619,11 +619,12 @@ fun TimingPicker(
             steps = steps.size - 2 - first,
         )
         if (every >= 1440 || days.isNotEmpty()) {
-            OutlinedButton(onClick = {
+            var picking by rememberSaveable { mutableStateOf(false) }
+            OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.timing_at_label, at)) }
+            if (picking) {
                 val t = runCatching { java.time.LocalTime.parse(at) }.getOrDefault(java.time.LocalTime.of(9, 0))
-                android.app.TimePickerDialog(ctx, { _, h, m -> onAt("%02d:%02d".format(h, m)) }, t.hour, t.minute,
-                    android.text.format.DateFormat.is24HourFormat(ctx)).show()
-            }) { Text(stringResource(R.string.timing_at_label, at)) }
+                RadioTimeDialog(t.hour * 60 + t.minute, onDismiss = { picking = false }) { m -> picking = false; onAt("%02d:%02d".format(m / 60, m % 60)) }
+            }
         }
         if (days.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

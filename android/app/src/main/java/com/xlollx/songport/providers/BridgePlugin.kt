@@ -11,8 +11,12 @@ import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
+import com.xlollx.songport.net.int
+import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
+import com.xlollx.songport.sync.OwnFile
+import com.xlollx.songport.sync.OwnFiles
 
 /**
  * Discovery of a "connector plugin": a separately installed app that implements Trackhop's open
@@ -140,7 +144,6 @@ object BridgePlugin {
             }
     }
     fun packageName(ctx: Context): String? = if (builtIn) ctx.packageName else find(ctx)?.packageName
-    fun authority(ctx: Context): Uri = find(ctx)?.authority ?: Uri.parse("content://$LEGACY_AUTHORITY")
 
     /** One call to the connectors: in-process when built in, otherwise through the plugin's provider. */
     fun call(ctx: Context, method: String, arg: String? = null, extras: Bundle? = null): Bundle? =
@@ -161,7 +164,11 @@ object BridgePlugin {
      * left half done. Here it is an error like a lost connection ([whileItRuns]).
      */
     private fun remote(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle? {
-        val client = ctx.contentResolver.acquireUnstableContentProviderClient(authority(ctx)) ?: return null
+        // Any app can hold an address: the call goes to the plugin found, never to another app that answers there (as FullBackup does).
+        val info = find(ctx) ?: return null
+        val owner = runCatching { ctx.packageManager.resolveContentProvider(info.authority.authority.orEmpty(), 0)?.packageName }.getOrNull()
+        if (owner != info.packageName) return null
+        val client = ctx.contentResolver.acquireUnstableContentProviderClient(info.authority) ?: return null
         return try { whileItRuns { client.call(method, arg, extras) } } finally { client.close() }
     }
 
@@ -274,6 +281,24 @@ object BridgePlugin {
 
     private const val MAX_RESTARTS = 5
 
+    /** One answer of the connectors, read by key: their Bundle, or a test's. */
+    internal interface Answer {
+        fun has(key: String): Boolean
+        fun string(key: String): String?
+        /** Null when the answer has no [key]. */
+        fun int(key: String): Int?
+        /** Null when the answer has no [key]. */
+        fun bool(key: String): Boolean?
+    }
+
+    /** The connectors' Bundle [b], read by key. */
+    internal fun answer(b: Bundle): Answer = object : Answer {
+        override fun has(key: String) = b.containsKey(key)
+        override fun string(key: String): String? = b.getString(key)
+        override fun int(key: String): Int? = if (b.containsKey(key)) b.getInt(key) else null
+        override fun bool(key: String): Boolean? = if (b.containsKey(key)) b.getBoolean(key) else null
+    }
+
     /** [values] as the connectors read them in a call's extras: Int, Boolean, String and string array values. */
     fun bundleOf(values: Map<String, Any>): Bundle = Bundle().apply {
         for ((key, v) in values) when (v) {
@@ -297,6 +322,12 @@ object BridgePlugin {
     internal fun likedCount(total: Int, skippedJson: String?): LikedCount = LikedCount(total, parseJson(skippedJson ?: "[]").arr.map {
         Track(id = it["id"].str.orEmpty(), title = it["title"].str.orEmpty(), artists = it["artists"].arr.mapNotNull { a -> a.str }, album = it["album"].str.orEmpty())
     })
+
+    /** The user's own files in a Spotify playlist, as the connectors' `ownFiles` lists them ([MusicProvider.ownFiles]); none from a Bridge before them. */
+    internal fun ownFiles(filesJson: String?): List<OwnFile> = parseJson(filesJson ?: "[]").arr.mapNotNull {
+        val t = OwnFiles.track(it["uri"].str.orEmpty(), it["title"].str, it["artists"].arr.mapNotNull { a -> a.str }, it["album"].str, it["durationMs"].long ?: 0, it["addedAt"].long ?: 0)
+        t?.let { f -> OwnFile(f, it["before"].int ?: 0) }
+    }
 
     /** The extra carrying a playlist's picture (a JPEG) to the connectors' `setCover` methods. */
     const val EXTRA_COVER = "jpeg"

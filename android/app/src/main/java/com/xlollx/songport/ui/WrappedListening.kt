@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Track
@@ -163,7 +162,7 @@ internal suspend fun readListening(ctx: Context, s: Listening.Source, p: MusicPr
         Listening.Source.DEEZER -> (p as DeezerProvider).listening(env)
         Listening.Source.TIDAL -> (p as TidalProvider).listening(env, period)
         Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
-        Listening.Source.PLEX, Listening.Source.LYRION -> Listening.fromCounts((p as PlayCounts).topPlays(env, songs, onSongs))
+        Listening.Source.PLEX, Listening.Source.LYRION -> com.xlollx.songport.sync.PlayHistory.report(env, p, period, songs, onSongs)
         Listening.Source.YTM -> Listening.fromHistory(p.tracks(ctx, MusicProvider.RECENT_ID))
         Listening.Source.APPLE -> (p as AppleMusicProvider).listening(env, period)
     } }
@@ -201,30 +200,32 @@ internal fun wrappedEyebrow(ctx: Context, w: Wrapped.Saved): String = when (List
  * read where not all were ("Spotify · 4 playlists + YouTube Music", [HopbackWords.fromLine]).
  */
 internal fun wrappedSourceLine(ctx: Context, w: Wrapped.Saved): String =
-    w.services.firstOrNull()?.takeIf { w.listening }?.let { ctx.getString(R.string.discover_wrapped_from_listening, it.name) }
+    w.services.firstOrNull()?.takeIf { w.listening }?.let { ctx.getString(R.string.discover_wrapped_from_listening, it.name) + (playedSince(ctx, w)?.let { d -> " · $d" } ?: "") }
         ?: hopbackFromLine(ctx, w)
         ?: ctx.getString(R.string.discover_wrapped_from_playlists)
 
 /** The songs played most, numbered, each with its cover (loaded from the address kept with the Wrapped) and its plays. */
 @Composable
-internal fun WrappedTopSongs(songs: List<Wrapped.Song>) {
+internal fun WrappedTopSongs(songs: List<Wrapped.Song>, onLeave: ((com.xlollx.songport.sync.HopbackLeftOut.Entry) -> Unit)? = null) {
     if (songs.isEmpty()) return
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ToolSection(stringResource(R.string.discover_wrapped_top_tracks)) {
         songs.forEachIndexed { i, s ->
-            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+            val whole = rememberWholeText(i, s.title)
+            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.wholeText(whole), verticalAlignment = Alignment.CenterVertically) {
                 Text("${i + 1}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = muted, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 28.dp))
                 Spacer(Modifier.width(8.dp))
                 SongCover(s, 48)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(s.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (s.artist.isNotBlank()) Text(s.artist, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    CutText(s.title, whole, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    if (s.artist.isNotBlank()) CutText(s.artist, whole, style = MaterialTheme.typography.bodySmall, color = muted)
                 }
                 if (s.plays > 0) {
                     Spacer(Modifier.width(8.dp))
                     Text(pluralStringResource(R.plurals.discover_wrapped_plays, s.plays, s.plays), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
                 }
+                onLeave?.let { LeaveOutMenu(s.artist, s.title, it) }
             }
         }
     }

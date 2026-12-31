@@ -17,12 +17,12 @@ object Permissions {
     const val API = "api"
 
     /** In the order the Users page lists them: the key, its name and what it allows. */
-    val ALL = listOf(
-        Triple(ADMIN, "Co-admin", "Adds and removes people, sets their passwords and permissions."),
-        Triple(UNOFFICIAL, "Unofficial connectors", "YouTube Music, Spotify, Deezer and Audiomack with browser cookies; NetEase, QQ Music, JioSaavn, Gaana, Tunefind and SoundCloud links. The services may not like them: an account can be limited."),
-        Triple(RADIO, "Radio syncs", "The server listens to a station for hours: it uses the server's bandwidth."),
-        Triple(FOLDERS, "Folders on the server", "Backups copied to a folder of the server."),
-        Triple(API, "API and command line", "A token for scripts and Home Assistant, the webhook, notifications, the trackhop command."),
+    val ALL get() = listOf(
+        Triple(ADMIN, "Co-admin", tx("web_adds_and_removes_people_sets_their")),
+        Triple(UNOFFICIAL, tx("web_unofficial_connectors"), tx("web_youtube_music_spotify_deezer_and")),
+        Triple(RADIO, tx("web_radio_syncs"), tx("web_the_server_listens_to_a_station")),
+        Triple(FOLDERS, tx("web_folders_on_the_server"), tx("web_backups_copied_to_a_folder_of")),
+        Triple(API, tx("web_api_and_command_line"), tx("web_a_token_for_scripts_and_home")),
     )
 
     /** What a person added without choosing gets: everything but managing the others. */

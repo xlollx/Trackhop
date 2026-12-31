@@ -4,13 +4,14 @@
 title: Trackhop
 description: Mantieni le tue playlist identiche su Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer e il tuo server musicale. Sul telefono, senza account e senza server.
 h1: "Le tue playlist,<br>ovunque."
-lead: Trackhop tiene sincronizzate le playlist tra i servizi musicali, a mano o in automatico.
-sub: "Gratis e open source. Niente account, niente server, niente abbonamento: tutto gira sul tuo telefono."
+lead: "Trackhop tiene le tue playlist uguali su tutti i tuoi servizi musicali, da solo. Sincronizzale a orari scelti da te, o trasferiscile una volta sola."
+sub: "Gratis e open source, senza limiti di brani. Niente account, niente server, niente abbonamento, niente prova a tempo, niente carta: tutto gira sul tuo telefono."
 tabs_label: Dove installare Trackhop
 tab_phone: Android
 tab_computer: Desktop
 tab_server: Self-hosted
 tab_cloud: 'Cloud'
+official: "Le versioni ufficiali di Trackhop sono solo quelle <a href='/guide/versions#official-downloads'>elencate su trackhop.org</a>."
 iphone_note: "<strong>Hai un iPhone o un iPad?</strong> Non c'è un'app: Trackhop si usa da Safari, con un tuo server. <a href='/guide/trackhop-su-iphone'>Come funziona</a>"
 play_alt: "Disponibile su Google Play"
 play_note: 'Disponibile ora'
@@ -58,9 +59,9 @@ what_intro: Scegli un'origine e una destinazione e ogni quanto sincronizzare. Tr
 card1_title: Da qualsiasi servizio a qualsiasi servizio
 card1: "Playlist, brani preferiti, album salvati e artisti seguiti. Oppure incolla il link di una playlist pubblica. Novità della 2.0: una playlist condivisa con amici che usano ognuno il proprio servizio. Novità della 2.1: più playlist condivise con un solo invito."
 card2_title: In automatico
-card2: "Ogni ora, ogni 6 ore, ogni giorno o ogni settimana. Solo aggiunte, oppure anche le rimozioni, mantenendo l'ordine dell'origine. Anche bidirezionale, rimozioni comprese."
+card2: "Ogni ora, ogni 6 ore, ogni giorno o ogni settimana. Solo aggiunte, oppure anche le rimozioni, mantenendo l'ordine dell'origine. Anche bidirezionale, rimozioni comprese. Una sync che si ferma a metà riprende, e aggiunge solo quello che manca."
 card3_title: L'ultima parola è tua
-card3: "Un'anteprima prima di ogni sync. I brani non trovati e gli abbinamenti incerti finiscono in revisione: scegli quello giusto una volta e Trackhop se lo ricorda."
+card3: "Un'anteprima prima di ogni sync. I brani non trovati e gli abbinamenti incerti finiscono in revisione, mai sostituiti di nascosto: scegli quello giusto una volta e Trackhop se lo ricorda. Le rimozioni grandi aspettano il tuo sì, e puoi riportare una playlist a com'era."
 card4_title: I tuoi account restano tuoi
 card4: Accedi dalla pagina di ciascun servizio. I token di accesso sono cifrati sul telefono e non lo lasciano mai.
 card5_title: Il tuo server musicale

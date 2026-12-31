@@ -77,6 +77,7 @@ class AppLinksDeclarationsTest {
         val schemes = all.flatMap { (f, _) -> f.children("data").map { it.attr("scheme") to it.attr("host") } }.toSet()
         assertTrue("songport://callback is the OAuth redirect registered in the users' own keys", "songport" to "callback" in schemes)
         assertTrue("songport://join stays for the join page's button", "songport" to "join" in schemes)
+        assertTrue("songport://open is the button of the page of a playlist sent again", "songport" to "open" in schemes)
         assertTrue("the Google OAuth scheme stays", all.any { (f, owner) -> owner.attr("name").endsWith("AuthCallbackActivity") && f.data("scheme").any { it.startsWith("\${") } })
         // The music links (the alias the user turns on) are offered next to the services' own apps, never taken: no autoVerify.
         val music = all.single { (_, owner) -> owner.attr("name").endsWith("MusicLinkActivity") }.first

@@ -22,6 +22,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
@@ -148,7 +149,8 @@ object Wanted {
      * catalogue said of it before ([IsrcOracle.cached]). Neither changes an entry's id.
      */
     fun list(data: StoreData, known: (String?) -> MusicBrainz.Known? = { null }, filter: Filter = Filter(), catalogue: (Track) -> Track = { it }): List<Want> =
-        collect(data, known, filter.scope, filter.on, catalogue).filter { w -> keep(w, filter, data.syncs) }
+        // A sync that is off asks for nothing; one asked for by name is answered, off or not.
+        collect(data, known, filter.scope, filter.on, catalogue, offToo = !filter.sync.isNullOrBlank()).filter { w -> keep(w, filter, data.syncs) }
 
     /**
      * [list] with everything this device already looked up (never a request): MusicBrainz's ids and
@@ -189,10 +191,11 @@ object Wanted {
 
     private class Item(val track: Track, val from: From, val seen: Long)
 
-    private fun collect(data: StoreData, known: (String?) -> MusicBrainz.Known?, scope: Scope = Scope.SERVERS, on: String? = null, catalogue: (Track) -> Track = { it }): List<Want> {
+    private fun collect(data: StoreData, known: (String?) -> MusicBrainz.Known?, scope: Scope = Scope.SERVERS, on: String? = null, catalogue: (Track) -> Track = { it }, offToo: Boolean = false): List<Want> {
         val items = ArrayList<Item>()
         val target = on?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         for (job in data.syncs) {
+            if (!job.enabled && !offToo) continue
             if (scope == Scope.SERVERS && !isServer(job.target.provider)) continue
             if (target != null && !sameService(job.target.provider, target)) continue
             val run = lastRun(data, job) ?: continue
@@ -246,10 +249,14 @@ object Wanted {
                 keys = allKeys + id,
                 isrcDerived = isrcFrom?.isrcDerived == true,
             )
-        }.sortedWith(compareBy({ sortKey(it.artistLine) }, { sortKey(it.title) }))
+        }.sortedByKeys { listOf(sortKey(it.artistLine), sortKey(it.title)) }
     }
 
     private fun sortKey(s: String) = Matcher.stripDiacritics(s).lowercase().removePrefix("the ")
+
+    /** Sorted by what [keys] says of each, asked once: a list of thousands compares tens of thousands of times, and each key is made with regexes. */
+    private fun <T> List<T>.sortedByKeys(keys: (T) -> List<String>): List<T> =
+        map { it to keys(it) }.sortedWith { a, b -> a.second.indices.firstNotNullOfOrNull { i -> a.second[i].compareTo(b.second[i]).takeIf { it != 0 } } ?: 0 }.map { it.first }
 
     /** The keys a track answers to: its ISRC, and its first artist with its title (versions kept apart: a live is not the studio take). */
     internal fun keysOf(t: Track): Set<String> {
@@ -271,7 +278,36 @@ object Wanted {
     fun albums(wants: List<Want>): List<Album> =
         wants.groupBy { Matcher.normalizeArtist(it.artists.firstOrNull().orEmpty()) to Matcher.normalizeTitle(it.album) }
             .map { (_, ws) -> Album(ws.first().artistLine, ws.firstOrNull { it.album.isNotBlank() }?.album.orEmpty(), ws) }
-            .sortedWith(compareBy({ sortKey(it.artist) }, { it.album.isEmpty() }, { sortKey(it.album) }))
+            .sortedByKeys { listOf(sortKey(it.artist), if (it.album.isEmpty()) "1" else "0", sortKey(it.album)) }
+
+    /** A song on the page: [syncs] are those its heading does not say; [since] is null where it is the heading's. */
+    data class Row(val want: Want, val syncs: List<From>, val since: LocalDate?)
+
+    /** A heading of the page and its songs: [sync], or in the view by album [album]. [since] is the day most of them were first missed. */
+    data class Section(val key: String, val sync: From?, val album: Album?, val since: LocalDate, val rows: List<Row>)
+
+    /**
+     * [wants] as the page shows them: each song once, under the first of the syncs that miss it (their order is
+     * [data]'s, what other devices sent last), or under [only] (a sync's id or name) when the page was opened from
+     * it; or by album, where a song names its syncs if the list has more than one.
+     */
+    fun sections(wants: List<Want>, data: StoreData, byAlbum: Boolean = false, only: String? = null, zone: ZoneId = ZoneId.systemDefault()): List<Section> {
+        fun day(w: Want) = Instant.ofEpochMilli(w.firstSeen).atZone(zone).toLocalDate()
+        fun section(key: String, sync: From?, album: Album?, ws: List<Want>, others: (Want) -> List<From>): Section {
+            val days = ws.map { day(it) }
+            val since = days.groupingBy { it }.eachCount().entries.sortedWith(compareBy({ -it.value }, { it.key })).first().key
+            return Section(key, sync, album, since, ws.mapIndexed { i, w -> Row(w, others(w), days[i].takeIf { it != since }) })
+        }
+        if (byAlbum) {
+            val several = wants.asSequence().flatMap { it.syncs }.map { it.syncId }.distinct().take(2).count() > 1
+            return albums(wants).map { a -> section("album:" + a.wants.first().id, null, a, a.wants) { if (several) it.syncs else emptyList() } }
+        }
+        val asked = only?.trim()?.takeIf { it.isNotEmpty() }?.let { s -> data.syncs.filter { it.id == s || it.name.equals(s, ignoreCase = true) }.map { it.id }.toSet() }.orEmpty()
+        fun home(w: Want) = w.syncs.firstOrNull { it.syncId in asked } ?: w.syncs.first()
+        val order = data.syncs.withIndex().associate { (i, j) -> j.id to i }
+        return wants.groupBy { home(it).syncId }.entries.sortedBy { order[it.key] ?: Int.MAX_VALUE }
+            .map { (id, ws) -> section("sync:$id", home(ws.first()), null, ws) { w -> w.syncs.filter { it.syncId != id } } }
+    }
 
     /**
      * "Save as File playlist" (issue #73): a new playlist of the File service named [name] (a name
@@ -291,7 +327,8 @@ object Wanted {
     /**
      * Brings the memory up to date with the syncs' last runs: a new entry gets today as its first
      * sighting, an entry no longer missing is forgotten (back later, it is news again). Returns the
-     * new entries; none the first time ever, when everything already missing is old news.
+     * new entries; none the first time ever, when everything already missing is old news. What only a sync
+     * that is off misses keeps its date and its tick, and is no news: turned on again, the list is as it was.
      */
     fun refresh(store: FileStore, now: Long = System.currentTimeMillis(), known: (String?) -> MusicBrainz.Known? = { null }): List<Want> {
         var added: List<Want> = emptyList()
@@ -299,15 +336,23 @@ object Wanted {
             val first = d.wantedSince == 0L
             val news = ArrayList<Want>()
             val marks = HashMap<String, WantedMark>()
-            for (w in collect(d, known)) {
-                val old = d.wanted[w.id] ?: w.keys.firstNotNullOfOrNull { d.wanted[it] }
-                marks[w.id] = old ?: WantedMark(if (first) w.firstSeen else now).also { if (!first && w.syncs.any { !it.syncId.startsWith(ORIGIN_PREFIX) }) news += w.copy(firstSeen = now) }
+            val used = HashSet<String>()
+            val on = d.syncs.filter { it.enabled }.mapTo(HashSet()) { it.id }
+            for (w in collect(d, known, offToo = true)) {
+                val from = (listOf(w.id) + w.keys).firstOrNull { it in d.wanted }
+                if (from != null) used += from
+                marks[w.id] = from?.let { d.wanted.getValue(it).copy(until = 0) } ?: WantedMark(if (first) w.firstSeen else now).also { if (!first && w.syncs.any { it.syncId in on }) news += w.copy(firstSeen = now) }
             }
             added = news
+            // A backup's "got it", until its sync has run here.
+            d.wanted.forEach { (id, m) -> if (m.until > now && id !in used && id !in marks) marks[id] = m }
             if (!first && marks == d.wanted) d else d.copy(wanted = marks, wantedSince = if (first) now else d.wantedSince)
         }
         return added
     }
+
+    /** The syncs whose missing songs are on the servers' list. When it changes (one turned off or on, or deleted), what was saved or sent is out of date. */
+    fun counted(data: StoreData): String = data.syncs.filter { it.enabled && isServer(it.target.provider) }.map { it.id }.sorted().joinToString(",")
 
     /** Ticks ([got]) or unticks the entries with these ids; returns how many changed. */
     fun mark(store: FileStore, ids: Collection<String>, got: Boolean): Int {
@@ -316,7 +361,7 @@ object Wanted {
             val wanted = ids.toSet()
             val marks = d.wanted.toMutableMap()
             changed = 0
-            for (w in collect(d, { null })) {
+            for (w in collect(d, { null }, offToo = true)) {
                 if (w.id !in wanted || w.got == got) continue
                 w.keys.forEach { marks.remove(it) }
                 marks[w.id] = WantedMark(w.firstSeen, got)

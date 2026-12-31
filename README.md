@@ -5,8 +5,8 @@
 
 <h1 align="center">Trackhop</h1>
 
-<p align="center"><b>Your playlists, in sync across music services.</b><br>
-On your phone, on a schedule. No account, no server, no subscription.</p>
+<p align="center"><b>Keeps your playlists the same across your music services, by itself.</b><br>
+Playlist sync on your phone, on a schedule. No account, no server, no subscription, no trial, no card, no limit on songs.</p>
 
 <p align="center">
   <a href="https://github.com/xlollx/Trackhop/releases/latest"><img src="https://raw.githubusercontent.com/xlollx/Trackhop/badges/release.svg" alt="Latest release"></a>
@@ -27,6 +27,15 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
   <br>
   <a href="https://trendshift.io/repositories/333409?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-333409" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/333409/daily?language=Kotlin" alt="xlollx/Trackhop on Trendshift" width="250" height="55"></a>
 </p>
+
+<!-- iphone-alpha:off (scripts/iphone_alpha.py)
+<p align="center">
+  <a href="https://trackhop.org/guide/iphone-alpha"><img src="docs/store/trackhop-for-iphone.webp" width="480" alt="Trackhop for iPhone, an alpha: testers wanted. How to try it"></a><br>
+  <b>Free, installed from a computer.</b> It lasts 7 days, then you renew it: from the computer again, or on the iPhone with SideStore.<br>
+  Tried on four rented iPhones with a made-up music server; nobody has installed it the way the guide says yet.<br>
+  <a href="https://trackhop.org/guide/iphone-alpha">How to try it</a> · <a href="https://trackhop.org/ios/">Download</a> · <a href="https://github.com/xlollx/Trackhop/issues/new?template=iphone_alpha.yml">Does it work? Tell us</a>
+</p>
+iphone-alpha:end -->
 
 <p align="center">
   <b>Android</b><br>
@@ -68,6 +77,8 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
   <a href="https://railway.com/deploy/NC9rYj?referralCode=a8qH2n"><img src="docs/assets/badges/railway.svg" height="56" alt="Deploy on Railway"></a>
 </p>
 
+<p align="center"><sub>Trackhop's official versions are only the ones <a href="https://trackhop.org/guide/versions#official-downloads">listed on trackhop.org</a>.</sub></p>
+
 <p align="center"><b>♥ Thank you</b> to the people who keep Trackhop free:<br>
 <!-- supporters:start -->
 THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mixtape · Anonymous Encore · Anonymous B-side · Ingo Wolf · Villordsutch · Il terronazzo · Alan · Anonymous Bassline · Anonymous Night Owl · Daniel · POPLOP007 · Tom · Ferxizz · Henry · Joshua · Lucas Camilo Carvalho · Greg · xlollx · WorshipfulGeek
@@ -79,7 +90,8 @@ THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mix
 
 <p align="center"><i>Playlists kept identical on every service, in 41 seconds. Full quality: <a href="docs/assets/readme/demo.mp4">demo.mp4</a>.</i></p>
 
-Trackhop keeps playlists identical across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL,
+Trackhop keeps your playlists the same, by itself: set a sync once, and what you add to
+a playlist arrives on the other services on a schedule. Changing service? Transfer them once. It works across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL,
 Deezer, Qobuz, SoundCloud, LiveOne, Subsonic/Navidrome, Koel, Funkwhale, Jellyfin, Emby, Plex, Lyrion Music Server and Mopidy, with Last.fm, ListenBrainz and public NetEase
 Cloud Music, QQ Music and JioSaavn links as sources and playlist files (CSV, TSV, M3U, iTunes XML, JSON, pasted text) as a bridge to everything else. New in 2.0:
 playlists shared by a group whose members each use their own service, and Discover pages that follow a playlist's artists: new releases, concerts,
@@ -139,13 +151,13 @@ The Desktop version from the Microsoft Store has the official connections only.
 <!-- services:start -->
 | Service | Read | Write | Remove | How you connect | Where |
 |---|:-:|:-:|:-:|---|---|
-| **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in doesn't work there right now | GitHub, F-Droid, Desktop, Docker · plugin |
+| **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in works there only through a browser (preview) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own free developer key (Spotify requires Premium for it) | All builds |
 | **YouTube Music** | ✓ | ✓ | ✓ | Quick sign-in with your Google account (experimental on Desktop and Docker) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own Google API key | All builds |
-| **Apple Music** | ✓ | ✓ | ✓ | Quick sign-in with your Apple ID | GitHub, F-Droid · plugin |
+| **Apple Music** | ✓ | ✓ | ✓ | Quick sign-in with your Apple ID | GitHub, F-Droid · plugin · Desktop, Docker (preview) |
 | | ✓ | ✓ | — | Official (preview): Apple developer token (Apple's API cannot remove tracks) | All apps (not Desktop or Docker) |
-| **Amazon Music** | ✓ | ✓ | ✓ | Quick sign-in with your Amazon account (no public API) | GitHub, F-Droid · plugin |
+| **Amazon Music** | ✓ | ✓ | ✓ | Quick sign-in with your Amazon account (no public API) | GitHub, F-Droid · plugin · Desktop, Docker (preview; on Linux and in Docker only after you accept a notice) |
 | **TIDAL** | ✓ | ✓ | ✓ | Official: your own free developer key | All builds |
 | [**Jamendo**](https://trackhop.org/guide/jamendo-key) (preview) | ✓ | ✓ | — | Official: your own free Jamendo app (client ID and secret); Creative Commons music only, adds favourites, no playlist writes | All builds |
 | **iBroadcast** | ✓ | ✓ | ✓ | Official (preview): your own free app, made on media.ibroadcast.com | All builds |
@@ -171,7 +183,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 | [**Maloja**](https://trackhop.org/guide/maloja) (preview) | ✓ | — | — | Your server's address (and a second one for away from home); an API key is optional | All builds |
 | **ListenBrainz** (preview) | ✓ | ✓ | ✓ | Your username (playlists, loved tracks); with your user token, it writes them too | All builds |
 | **1001 Albums Generator** (preview) | ✓ | — | — | Your project name, no account or key; the albums it has given you so far, read only | All builds |
-| **SoundCloud** | ✓ | ✓ | ✓ | Quick sign-in with your SoundCloud account: your sets and likes (preview) | GitHub, F-Droid · plugin |
+| **SoundCloud** | ✓ | ✓ | ✓ | Quick sign-in with your SoundCloud account: your sets and likes (preview) | GitHub, F-Droid · plugin · Desktop, Docker (preview) |
 | | ✓ | — | — | Paste a public set or likes link, no account | GitHub, F-Droid, Desktop, Docker · plugin |
 | **NetEase Cloud Music, QQ Music** | ✓ | — | — | Paste a public playlist link | GitHub, F-Droid, Desktop, Docker · plugin |
 | **JioSaavn** | ✓ | — | — | Paste a public playlist, album or song link | GitHub, F-Droid, Desktop, Docker · plugin |
@@ -189,12 +201,22 @@ The Desktop version from the Microsoft Store has the official connections only.
 | [**Clone Hero, YARG**](https://trackhop.org/guide/games) (preview) | ✓ | — | — | Your songs folder: each song.ini becomes a song, one playlist per setlist folder; the folder is never written to | All builds |
 | **TikTok** | ✓ | — | — | Share a video: Trackhop reads the song it uses, or recognises it from the audio | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Internet radio, Shazam** | ✓ | — | — | What a station plays, or every song you Shazam | All builds |
+| [**Discogs**](https://trackhop.org/guide/records) | ✓ | — | — | Your own free Discogs token: the songs of your record collection as a playlist (Discover › My records) | All builds |
 | **Charts** (Apple Music, Deezer) | ✓ | — | — | A country's Top 100, refreshed as it changes, no account; with an Apple Music developer token (the build's or your own) also Apple's Daily Top 100 of the world and of each country and the Top 25 of each city | All builds |
 | **Files** (CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, text; rekordbox XML read only) | ✓ | ✓ | ✓ | Import and export | All builds |
 <!-- services:end -->
 
-The same table in every language of the site: [trackhop.org/services](https://trackhop.org/services). Details, keys and limits of each service: [Supported services and their limits](#supported-services-and-their-limits).
+The same table in every language of the site, with **what each version can do** on every service and the day it was last checked against the code: [trackhop.org/services](https://trackhop.org/services). Details, keys and limits of each service: [Supported services and their limits](#supported-services-and-their-limits).
 Not connectable: Pandora (its API is only for partner companies it approves; United States only): use files.
+
+**What you can count on:**
+
+- **Free, in full.** No trial, no card, no limit on songs.
+- **Songs that were not found are listed**, and a doubtful match is marked *To review*. Trackhop never puts a live
+  take or a remix in place of your song in silence ([one limit](https://trackhop.org/guide/getting-started)).
+- **A sync that stops half way goes on**, by itself or at its next run, and adds only what is missing.
+- **Large removals wait for your yes**, unless you told Trackhop that the source renews itself (a Discover Weekly).
+- **You can go back**: put back the songs a sync removed, or [the playlist as it was](https://trackhop.org/guide/undo-a-sync).
 
 **Why not an online transfer service?** Soundiiz, TuneMyMusic and FreeYourMusic are good at a one-off
 move. Trackhop is for keeping playlists in step over time, without handing your accounts to anyone:
@@ -290,7 +312,14 @@ common errors.
 
 Videos and articles that mention Trackhop (made one? open an issue and tell me):
 
+- ✎ [2026→2027: services worth a look](https://thorium-blog.com/2026-to-2027/): とりうむブログ (Japanese; title translated)
+- ✎ [The 2026 Tools List, part 2](https://utilitybox.wales/blog/2026-tools-list-part-2/): BastardAcademic, UtilityBox (English)
+- ✎ [Works wonders for moving BIG playlists from Spotify to YT](https://www.reddit.com/r/YouTubeMusicClients/comments/1yu1vy1/need_a_good_recommendation/): Biggie1964, Reddit (English)
+- ▶ [Your playlists drift apart. One free app keeps them identical, on a schedule.](https://www.instagram.com/reel/DhU5EXSqqr8/): Réy's GitHub Directory (@rey.git), Instagram (English)
+- ▶ [Changed music app and don't want to lose your playlists?](https://www.instagram.com/reel/DhRLvX0RDIK/): Apps gratis · código abierto (@helhestai), Instagram (Spanish; title translated)
+- ✎ [Claude Code Projects Are Coming for Your Paid App Subscriptions](https://developerscodex.com/claude-code-personal-apps/): Developers Codex (English)
 - ▶ [The best new free apps of 2026 to try](https://www.youtube.com/watch?v=OOUwhhSCNew): بوبوس بالعربي, YouTube (Arabic; title translated)
+- ✎ [11 Best New Android Apps (December 2026)](https://360-reader.com/best-new-android-apps-december-2026/): Rashmi Mishra, 360 Reader (English)
 - ▶ [17 secret repositories that replace paid software, Vol. 23](https://www.youtube.com/watch?v=iupv33P8Nug&t=170s): Geek nos negócios, YouTube (Portuguese; title translated)
 - ▶ [Trackhop: sync your playlists across all your music services](https://www.youtube.com/shorts/ZMNyeOdYqno): Daniel Bueno, YouTube (Spanish; title translated)
 - ✎ [Trackhop: sync your playlists across all your music services](https://danielbuenotecnologia.wordpress.com/2026/11/25/trackhop-sincroniza-tus-playlists-entre-todos-tus-servicios-de-musica/): Daniel Bueno, tecnología para todos, blog (Spanish; title translated)
@@ -362,6 +391,7 @@ reports are what make it better: if something does not work as it should, say so
 - [New in 2.0](#new-in-20)
 - [Gallery](#gallery)
 - [Supported services and their limits](#supported-services-and-their-limits)
+- [Web plugins](#web-plugins)
 - [Connector plugins](#connector-plugins)
 - [Automation: REST API and webhook](#automation-rest-api-and-webhook) (Desktop and Docker)
 - [How tracks are matched](#how-tracks-are-matched)
@@ -392,6 +422,9 @@ reports are what make it better: if something does not work as it should, say so
 | | Ideas for one service | With a single service connected, ready-made syncs and tools a tap away: the weekly playlist kept whole, backup, liked songs as a shareable playlist, the country's chart, duplicates, Hopback. Syncs between two playlists of the same account need no search. |
 | | Bidirectional | One switch creates the reverse twin sync; with "Removals too" a track removed on one side is removed on the other as well (from the run after the next, large removals held for confirmation). The two share timing, colour, label, tags and star, and are deleted together. [Guide](https://trackhop.org/guide/two-way-sync). |
 | | Favourites, colour labels and tags | Star a sync (starred ones stay on top unless "Favourites always on top" is off), name a colour as a label, add key/value tags such as `genre = metal`; search and filter by them. On Desktop and Docker a group runs by tag, label or star from the page, the API, the command line or MCP. [Guide](https://trackhop.org/guide/organise-syncs). |
+| | One playlist on several services | The same playlist kept on more of your services at once, as one card with its own page: copy from one playlist, or keep them all equal. |
+| | Interrupted syncs go on by themselves | A run the system stops starts again; a copy stopped by YouTube's daily limit goes on when the quota renews, until it is done. |
+| | Careful with incomplete lists | A playlist is read again just before it is written. When a service lists fewer songs than it counts, it is read again too, and nothing is removed for it. After a two-way or multi sync adds songs, the playlist is read back, so a song shown late is not taken as removed. |
 | | One sync, one device | A set-up restored on another phone keeps its scheduled syncs off there until turned on. |
 | | Keep the source order | After the adds, the target is put in the source's order; Spotify (both routes), YouTube Music, Deezer, Jellyfin and Navidrome/Subsonic (written back whole: the Subsonic API has no move) can do it. |
 | | "Liked songs" as source or target | Spotify, Deezer, Subsonic, Jellyfin, Last.fm, ListenBrainz. |
@@ -405,9 +438,9 @@ reports are what make it better: if something does not work as it should, say so
 | | MusicBrainz recording ids on personal servers | Files tagged by MusicBrainz Picard or beets on Navidrome, Jellyfin, Emby or Plex are matched to the exact recording, looked up by the source track's ISRC (one MusicBrainz request a second, answers remembered); Tools › MusicBrainz tags lists the songs without them. |
 | Review | Uncertain matches to confirm | Below 86% similarity a match is accepted but flagged; confirm or replace it. |
 | Not found | Manual fix | Free search on the target, pick the result, or "ignore". Tracks the service has no trace of are marked so and listed last. |
-| Restore | Put back tracks removed by a mirror sync | From the log. |
+| Restore | Put back tracks removed by a mirror sync | From the log; or the whole playlist as it was, from *Tools › Playlist time machine*. [How to undo a sync](https://trackhop.org/guide/undo-a-sync). |
 | YouTube quota | Ring with the units used today, and the searches | Since June 2026 searches have their own limit of 100 a day; writes cost 50 of the 10,000 units a day. The app shows what is left and what a sync will cost. |
-| Multiple accounts | Several accounts of the same service | Also for migrating between two accounts. |
+| Multiple accounts | Several accounts of the same service | Each with its own sign-in and a name of yours. Also for migrating between two accounts. |
 | Tools | Playlist generator | No key needed: start from artists you like (or a playlist of yours), pick a length and familiar or discovery; Trackhop takes similar artists and their most played songs from MusicBrainz and ListenBrainz (Deezer's public catalogue fills gaps), mixes them a few per artist and creates the playlist on the chosen service. Or describe a playlist; your own AI (OpenAI, Anthropic, Gemini or any OpenAI-compatible server, even local) proposes the tracks, Trackhop finds them on the chosen service through a normal sync. The proposal is reviewed before anything is created, the sync is marked with a spark and can be extended later with more AI picks. No AI of Trackhop's: your key, stored encrypted; only the text you type is sent. |
 | | Manage playlists and library | Your playlists on a service in one list: rename, delete, make public or private (where the API allows it), search the tracks and remove them by track, artist or album, extend with AI, export. Above them, the saved albums, followed artists and podcasts, to search and remove from (and export). |
 | | Batch transfer | Pick many playlists of one service and send them all to another: one sync each, run one after the other, kept in Syncs. |
@@ -428,7 +461,8 @@ reports are what make it better: if something does not work as it should, say so
 | | setlist.fm | Share or paste a setlist.fm link: the concert becomes a playlist to sync anywhere. |
 | | Shazam | Share a song from the Shazam app: title and artist are read from the shared text (nothing is asked of Shazam) and the song goes into a playlist on any connected service. To have every Shazam everywhere, make a Shazam sync (above): "Sync my Shazams" in the sheet opens one. |
 | | TikTok | Share a TikTok video (GitHub and F-Droid builds, store builds with the plugin): the song it uses is read from the video's public page (no account) and goes into a playlist on any connected service. A sound the creator recorded ("original sound") names no song: Trackhop then listens to the sound itself (a short audio signature sent to Shazam, see Credits below) and often finds the song playing in it, marked as recognised so you can check it. Also in Desktop and Docker: paste the link in a review search. |
-| Widget and shortcuts | Home widget and long-press on the icon | Last sync, "Sync all", "New sync". |
+| Widgets | Four on the home screen | *Trackhop syncs*: every sync with its last result and ▶ to run it. *Trackhop sync*: one sync of your choice, with what to check. *Sync all*: one tile, one tap. The first one: the last sync and a *Sync all* button. |
+| | Quick settings and icon | A *Sync all* button for Android's quick settings, which also says when the last sync ran; hold the app's icon for "Sync all" and "New sync". |
 | Notifications | Notification channels | A message on Telegram, ntfy, Gotify, Discord, Slack, Matrix, Pushover or Apprise when a sync changes something or fails, has tracks to review or removals to confirm; events per channel, Send test, keys encrypted and never exported. [Guide](https://trackhop.org/guide/notification-channels). |
 | Diagnostics | "Share technical details" in the log | Version, device, services, last runs, error log; without the keys and addresses it recognizes. |
 | | "Test the connection" per account | Account, playlist list and one search, with the service's answer on failure. |
@@ -541,7 +575,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | YouTube Music | built into the GitHub/F-Droid build; in the store builds (Play, AppGallery) via the [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) | Google sign-in on Google's page | nothing: the Bridge is installed separately, outside Google Play | Uses the web player's internal interface: not an official API, against the YouTube Terms of Service, may break without notice. No quota. The Bridge shows the notice before sign-in. |
 | YouTube Music (Google API) | via YouTube Data API v3 | Google OAuth | `GOOGLE_CLIENT_ID` (Android OAuth client: package + SHA-1), YouTube Data API enabled, OAuth verification for the `youtube` scope | 100 searches a day (their own bucket since June 2026) and 10,000 units a day for the rest (insert 50) per project, shared by every user of the same build. With own credentials the quota is the user's. No ISRC. |
 | Spotify (web) | complete, built in (GitHub/F-Droid) or via the [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) | Spotify sign-in on Spotify's page | nothing, and no Premium | Talks to the web player's own backend (the GraphQL gateway and the playlist store open.spotify.com uses), with the player's session token and client token; the query hashes are read from the player's own code. Since December 2025 Spotify refuses first-party tokens on the public Web API, which is why this route no longer touches it. No ISRC on this route: matching is by title, artist and duration. Not an official route, against Spotify's terms, may break without notice. |
-| Apple Music (web) | read, add and remove; rename and delete playlists; built in (GitHub/F-Droid) or via the Trackhop Bridge | Apple ID sign-in on Apple's page | nothing | The Bridge reads the web player's developer token and the music user token cookie; Trackhop then runs the same Apple Music code as above, with removals, renames and deletions sent to the web player's own backend (amp-api.music.apple.com), as music.apple.com does. Not an official route, against Apple's terms, may break without notice. |
+| Apple Music (web) | read, add and remove; rename and delete playlists; built in (GitHub/F-Droid) or via the Trackhop Bridge; on Desktop and Docker through a browser (preview) | Apple ID sign-in on Apple's page | nothing | The Bridge reads the web player's developer token and the music user token cookie; Trackhop then runs the same Apple Music code as above, with removals, renames and deletions sent to the web player's own backend (amp-api.music.apple.com), as music.apple.com does. Not an official route, against Apple's terms, may break without notice. |
 | Amazon Music | complete, built in (GitHub/F-Droid) or via the [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) | Amazon sign-in on Amazon's page | nothing | Amazon's official Web API is a closed beta for approved partners, so the Bridge uses the web player's interface (library playlists, playlist rows with their entry ids, search, create, add, remove, rename, delete). Not an official API, may break without notice. |
 | iBroadcast | preview | OAuth PKCE (device and browser flows exist; the browser one is used) | the user's own client ID (`IBROADCAST_CLIENT_ID` only as an optional build default, never shipped) | Official JSON API (`IBroadcastProvider.kt`): library from `library.ibroadcast.com` (arrays with a field `map`), playlist modes on `api.ibroadcast.com`; no search call, so songs are looked up in the library. Playlists read and written (create, append, remove, rename, reorder, delete, public switch); no liked songs, albums or ratings yet. Not yet tried on a live account. |
 | TIDAL | complete | OAuth PKCE | `TIDAL_CLIENT_ID` | API v2 (JSON:API) still evolving; endpoints isolated in `TidalProvider.kt`. |
@@ -566,7 +600,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | KKBOX | catalogue only, preview | none: the user's own Open API Client ID and secret | **never shipped**: the user's own | The Open API v1.1 with the client credentials flow (`account.kkbox.com/oauth2/token`): `shared-playlists`, `charts`, `featured-playlists`, `new-hits-playlists` and their `/tracks`, territory TW. Public pages are behind a bot check, so they are not read. |
 | Yandex Music | experimental, read-only, not yet tried by us on a real account; GitHub/F-Droid builds, Docker and Desktop (not the Microsoft Store's) | a token the user pastes; Trackhop has no way to get one, no client ID and none of the official apps' headers | nothing | Unofficial, `api.music.yandex.net`, in a module of its own (`android/yandex`) the store builds do not depend on. Six requests, all reads (`YandexMusicProvider.Call`): account status, own and saved playlists, one playlist, liked songs, songs by id (100 at a time). Playlists keep their order and repeats, likes are newest first. A list cut short is an error, and one a song or two short removes nothing from a target. No ISRC. Answers only in Russia, Belarus and Kazakhstan |
 | Files | complete | | | Import/export through the system file picker, or "Paste a list". |
-| SoundCloud | your account (sets, likes: read, create, add, remove; preview) built into the GitHub/F-Droid build and in the Trackhop Bridge; public links read-only on every non-Play build and the server; unofficial | none: paste a public set or likes link | nothing | No public API for new apps, so the link is read the way soundcloud.com's web player reads it, with the client id the site ships in its scripts. Sets (playlists, albums, EPs, unlisted ones with their secret link) and a user's public likes page; nothing to sign in to, never a destination. ISRC and album only where the uploader filled in the label metadata; otherwise "Artist - Title" is split from the title. Not an official route, may break without notice: the app then says it needs an update. |
+| SoundCloud | your account (sets, likes: read, create, add, remove; preview) built into the GitHub/F-Droid build and in the Trackhop Bridge, and on Desktop and Docker through a browser; public links read-only on every non-Play build and the server; unofficial | none: paste a public set or likes link | nothing | No public API for new apps, so the link is read the way soundcloud.com's web player reads it, with the client id the site ships in its scripts. Sets (playlists, albums, EPs, unlisted ones with their secret link) and a user's public likes page; nothing to sign in to, never a destination. ISRC and album only where the uploader filled in the label metadata; otherwise "Artist - Title" is split from the title. Not an official route, may break without notice: the app then says it needs an update. |
 | NetEase Cloud Music, QQ Music | public links, read-only, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | none: paste a public playlist link | nothing | No interface for third-party apps, so a public playlist is read the way the sites' own pages read it, with no account: title, artists, album and duration, no ISRC. Never a destination, never a sign-in. Not an official route, may break without notice: the app then says it needs an update. [More](https://trackhop.org/guide/netease-qq-music). |
 | Gaana | quick sign-in (experimental) and public links, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | sign in on Gaana's own page (Docker and Desktop: paste the session); or none: paste a public playlist link | your playlists and favourite songs (create, add, remove, rename, delete) | No interface for third-party apps, so Trackhop talks to gaana.com the way its own pages do. Songs carry their ISRC, so matches are exact where the other service has it too. Not an official route, against Gaana's terms, may break without notice. [More](https://trackhop.org/guide/gaana) |
 | JioSaavn | public links, read-only, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | none: paste a public playlist, album or song link | nothing | No interface for third-party apps, so the link is read the way jiosaavn.com's own pages read it, with no account: title, artists, album and duration, no ISRC. Never a destination, never a sign-in. Not an official route, against JioSaavn's terms, may break without notice: the app then says it needs an update. |
@@ -585,6 +619,16 @@ Apple Music works without a backend because Apple provides MusicKit JS: the app 
 page served from its own assets (a real https origin through `WebViewAssetLoader`), MusicKit handles
 the Apple ID sign-in and returns the *music user token*. Amazon Music has no open equivalent, which is
 why it is offered through a connector plugin.
+
+## Web plugins
+
+A web plugin gives Trackhop playlists from a source it does not have by itself: songs by year, country or genre, film music,
+song contests. It is an address on the web that answers with lists of songs. Trackhop reads the answers and never runs the
+plugin's code, and each plugin asks before it does anything.
+
+- **Add one:** *Tools › Web plugins*, from the list or by its address, on Android, Desktop and Docker. [Guide](https://trackhop.org/guide/web-plugins) ([italiano](https://trackhop.org/guide/plugin-web))
+- **Write one:** three small JSON files on a free web site, no app to build. [Guide](https://trackhop.org/guide/write-a-plugin) ([italiano](https://trackhop.org/guide/scrivere-un-plugin))
+- **The list**, the template and the exact format: [trackhop-plugins](https://github.com/xlollx/trackhop-plugins)
 
 ## Connector plugins
 
@@ -630,7 +674,7 @@ first sign-in, in the Bridge and in the built-in connectors alike. Passwords are
 services' own pages and are never seen or stored; the session cookies stay encrypted on the phone,
 and the sync engine gets only data or short-lived tokens.
 
-User-facing page: [trackhop.org/plugins](https://trackhop.org/plugins).
+User-facing page: [trackhop.org/plugin-interface](https://trackhop.org/plugin-interface).
 
 ### Store builds and direct downloads
 
@@ -1021,7 +1065,8 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
   builds also try removals, by writing the playlist's list again), and the token must be regenerated
   every 6 months. The Apple ID sign-in removes tracks too.
 - Amazon Music: no public API. Built into the GitHub and F-Droid builds, through the Bridge in the store
-  builds, mapped from the web player's own calls; not in Desktop or Docker.
+  builds, mapped from the web player's own calls. On Desktop and Docker through a browser (preview); on Linux and in Docker
+  only after the user accepts a notice.
 - Qobuz: no API for independent apps. The sign-in uses the web player (GitHub, F-Droid, Desktop, Docker,
   or the Bridge); in the store builds without the Bridge, files only.
 - SoundCloud: no public API for new apps. Signing in with your account (GitHub, F-Droid, or the Bridge)

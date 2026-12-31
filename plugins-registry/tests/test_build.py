@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 import build_index  # noqa: E402
 import check_changes  # noqa: E402
+import hosted  # noqa: E402
 
 GENERATED = '2026-12-15T10:00:00Z'
 
@@ -98,6 +99,115 @@ class Build(unittest.TestCase):
         manifests, problems = build_index.load(os.path.join(ROOT, 'plugins'))
         self.assertEqual([], problems)
         build_index.build(manifests, GENERATED)
+
+
+class Hosted(unittest.TestCase):
+    """The branch "data" is written by a workflow and protected by nothing: whatever is in it, it stays in its own folder."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.root, self.data, self.out = (os.path.join(self.dir, d) for d in ('repository', 'data', 'dist'))
+        m = dict(fixture('web-demo.json'), id='org.trackhop.songs', capabilities={'playlists': True}, web={'base': hosted.PREFIX + 'songs'})
+        m.pop('urlPatterns', None)
+        self.write(os.path.join(self.root, 'plugins', 'org.trackhop.songs.json'), m)
+        self.assertEqual([], build_index.load(os.path.join(self.root, 'plugins'))[1])
+        self.quiet(build_index.main, '--plugins', os.path.join(self.root, 'plugins'), '--out', self.out)
+        with open(os.path.join(self.out, 'index.json'), 'rb') as f:
+            self.index = f.read()
+
+    @staticmethod
+    def write(path, value):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(value, f)
+
+    @staticmethod
+    def quiet(main, *args, **kw):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            return main(['x', *args], **kw), out.getvalue()
+
+    def songs(self, pid='a', at=None):
+        """The plugin's files: a good playlist, then [pid], its page written at [at], a path under the plugin's folder."""
+        both = [{'id': i, 'name': 'A', 'count': 1} for i in ('good', pid)]
+        self.write(os.path.join(self.data, 'songs', 'playlists.json'), {'updated': '2026-12-22T03:00:00Z', 'playlists': both})
+        for p, path in zip(both, ('playlist/good.json', at or 'playlist/%s.json' % pid)):
+            # A page and a list at once: the apps skip what they do not know.
+            self.write(os.path.join(self.data, 'songs', *path.split('/')), {
+                'playlist': p, 'tracks': [{'id': '1', 'title': 'T', 'artists': ['X']}], 'index': 1, 'channel': 'full', 'generated': GENERATED, 'plugins': []})
+
+    def refused(self, *words):
+        code, said = self.quiet(hosted.main, '--data', self.data, '--out', self.out, root=self.root)
+        self.assertEqual(1, code, said)
+        for w in words:
+            self.assertIn(w, said)
+        with open(os.path.join(self.out, 'index.json'), 'rb') as f:
+            self.assertEqual(self.index, f.read())
+        self.assertEqual(['index-play.json', 'index.json'], sorted(os.listdir(self.out)), 'nothing was written')
+
+    def test_a_good_folder_is_taken(self):
+        self.songs('a.b_c~1-2')
+        code, said = self.quiet(hosted.main, '--data', self.data, '--out', self.out, root=self.root)
+        self.assertEqual(0, code, said)
+        self.assertEqual(['manifest.json', 'playlist', 'playlists.json'], sorted(os.listdir(os.path.join(self.out, 'data', 'songs'))))
+
+    def test_an_id_is_not_a_path(self):
+        self.songs('../../../index', at='../../index.json')
+        self.refused('org.trackhop.songs')
+
+    def test_an_id_is_not_a_path_through_a_link_either(self):
+        os.makedirs(os.path.join(self.data, 'songs', 'x', 'y', 'z'))
+        os.symlink(os.path.join('x', 'y', 'z'), os.path.join(self.data, 'songs', 'playlist'))
+        # From x/y/z, three up is the plugin's folder.
+        self.songs('../../../index', at='index.json')
+        self.refused('org.trackhop.songs')
+
+    def test_other_ids_that_are_no_file_name(self):
+        for bad in ('.', '..', 'a/b', 'a\\b', 'a%2Fb', 'a b', 'a\n', 'a:b', '\u00e8', 'a' * 201):
+            with self.subTest(bad):
+                shutil.rmtree(self.data, ignore_errors=True)
+                self.songs(bad, at='playlist/a.json')
+                self.refused('org.trackhop.songs')
+
+    def test_no_link_is_followed(self):
+        for n, what in enumerate(('data/songs/playlist/a.json', 'data/songs/playlist', 'data/songs', 'data/songs/playlists.json')):
+            with self.subTest(what):
+                shutil.rmtree(self.data, ignore_errors=True)
+                self.songs()
+                path, elsewhere = os.path.join(self.dir, *what.split('/')), os.path.join(self.dir, 'elsewhere%d' % n)
+                # What is there is good: only the link is wrong.
+                shutil.move(path, elsewhere)
+                os.symlink(elsewhere, path)
+                self.refused('a link')
+
+
+class Checked(unittest.TestCase):
+    """build_index.py --checked: what the signing job runs, with Python's standard library alone."""
+
+    def test_the_same_lists_without_the_schema(self):
+        with tempfile.TemporaryDirectory() as d:
+            files = []
+            for name, more in (('a', []), ('b', ['--checked'])):
+                # -S: no installed package at all, as where the lists are signed.
+                run = subprocess.run([sys.executable, '-I', *(['-S'] if more else []), os.path.join(ROOT, 'tools', 'build_index.py'),
+                                      '--out', os.path.join(d, name), '--generated', GENERATED, *more], capture_output=True, text=True)
+                self.assertEqual(0, run.returncode, run.stdout + run.stderr)
+                files.append({f: open_bytes(os.path.join(d, name, f)) for f in sorted(os.listdir(os.path.join(d, name)))})
+            self.assertEqual(files[0], files[1])
+
+    def test_it_still_reads_strictly(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (('org.example.a', '{"id": "org.example.b"}'), ('org.example.a', '{"id": "org.example.a", "id": "org.example.a"}'), ('org.example.a', '[]')):
+                with self.subTest(text):
+                    with open(os.path.join(d, name + '.json'), 'w', encoding='utf-8') as f:
+                        f.write(text)
+                    self.assertTrue(build_index.load(d, checked=True)[1])
+
+
+def open_bytes(path):
+    with open(path, 'rb') as f:
+        return f.read()
 
 
 class SignedFixture(unittest.TestCase):

@@ -1,7 +1,5 @@
 package com.xlollx.songport.ui
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +55,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.xlollx.songport.sync.SongPages
 import com.xlollx.songport.R
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.Store
@@ -67,6 +66,8 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.SavedMatches
+import com.xlollx.songport.sync.SongPart
+import com.xlollx.songport.sync.SongParts
 import com.xlollx.songport.sync.SyncEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -293,7 +294,7 @@ private fun SavedTab(snackbar: SnackbarHostState) {
 private fun MatchRow(e: SavedMatches.Entry, names: Map<String, Track>, selected: Boolean? = null, onLongPress: () -> Unit = {}, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val src = names[SavedMatches.nameKey(e.source, e.sourceId)]
-    val chosen = e.chosenId?.let { names[SavedMatches.nameKey(e.target, it)] }
+    val chosen = SavedMatches.chosen(e, names)
     val srcName = remember(e.key) { serviceName(e.source, ctx, e.sourceId) }
     val dstName = remember(e.key) { serviceName(e.target, ctx) }
     Row(
@@ -350,7 +351,7 @@ internal fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackb
     val srcKey = SavedMatches.nameKey(e.source, e.sourceId)
     val dstKey = e.chosenId?.let { SavedMatches.nameKey(e.target, it) }
     val src = names[srcKey]
-    val chosen = dstKey?.let { names[it] }
+    val chosen = SavedMatches.chosen(e, names)
     // A song no report or sync names: asked of its service once, for this sheet and the list.
     LaunchedEffect(e.key, e.chosenId) {
         if (src == null) providerOf(e.source, connected = true, ctx = ctx)?.let { p -> runCatching { p.track(ctx.env, e.sourceId) }.getOrNull()?.let { onName(srcKey, it) } }
@@ -377,17 +378,27 @@ internal fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackb
                 ).joinToString(" · "),
             )
             Spacer(Modifier.width(4.dp))
+            val source = remember(e.key, src) { SongPages.of(ctx.env, providerOf(e.source, ctx = ctx), (src ?: Track(id = e.sourceId, title = "")).copy(kind = e.target.substringAfter('#', ""))) }
+            // Also while another song is looked for: this is the one to compare with (#266).
+            if (source != null) PrefRow(Icons.AutoMirrored.Filled.OpenInNew, if (source.exact) stringResource(R.string.saved_matches_listen, srcName) else openSongLabel(source), chevron = false) { openSong(ctx, source.url) }
             if (changing && dstConnected != null) {
                 val kindOfRow = e.target.substringAfter('#', "")
-                val source = (src ?: Track(id = e.sourceId, title = "")).copy(kind = kindOfRow)
+                val asked = (src ?: Track(id = e.sourceId, title = "")).copy(kind = kindOfRow)
                 MatchSearch(
                     initialQuery = src?.let { if (it.artists.isEmpty()) it.title else "${it.artistLine} - ${it.title}" }.orEmpty(),
                     targetName = dstName, pickLabel = stringResource(R.string.review_use_this),
-                    search = { q -> SyncEngine(ctx).searchOn(dstConnected, null, MatchPolicy(), q, source.takeIf { src != null } ?: source.copy(title = q)) },
+                    search = { q -> SyncEngine(ctx).searchOn(dstConnected, null, MatchPolicy(), q, asked.takeIf { src != null } ?: asked.copy(title = q)) },
                     onPick = { t ->
                         SavedMatches.choose(store, e, t.id, chosen = t, source = src)
                         onName(SavedMatches.nameKey(e.target, t.id), t)
                         onChosen(t)
+                        changing = false
+                        say(R.string.saved_matches_changed)
+                    },
+                    songMs = src?.durationMs ?: 0, onPickSeveral = if (kindOfRow.isNotEmpty()) null else { l ->
+                        SavedMatches.choose(store, e, l.first().id, chosen = l.first(), source = src, tracks = l)
+                        l.forEach { onName(SavedMatches.nameKey(e.target, it.id), it) }
+                        onChosen(SongParts.joined(l.map(SongPart::of)))
                         changing = false
                         say(R.string.saved_matches_changed)
                     },
@@ -396,10 +407,9 @@ internal fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackb
                     extraActions = { TextButton(onClick = { changing = false }) { Text(stringResource(R.string.cancel)) } },
                 )
             } else {
-                val url = e.chosenId?.let { dstP?.trackUrl(ctx.env, it) }
-                if (url != null) PrefRow(Icons.AutoMirrored.Filled.OpenInNew, stringResource(R.string.saved_matches_listen, dstName), chevron = false) {
-                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                }
+                // An album's or an artist's id would open some other song.
+                val url = e.chosenId?.takeIf { '#' !in e.target }?.let { dstP?.trackUrl(ctx.env, it) }
+                if (url != null) PrefRow(Icons.AutoMirrored.Filled.OpenInNew, stringResource(R.string.saved_matches_listen, dstName), chevron = false) { openSong(ctx, url) }
                 if (dstConnected != null) PrefRow(Icons.Filled.SwapHoriz, stringResource(R.string.saved_matches_change), chevron = false) { changing = true }
                 if (e.kind != SavedMatches.Kind.IGNORED) PrefRow(Icons.Filled.Block, stringResource(R.string.saved_matches_not_there, dstName), chevron = false) {
                     SavedMatches.notThere(store, e)

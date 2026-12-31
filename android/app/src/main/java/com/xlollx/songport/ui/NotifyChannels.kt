@@ -62,6 +62,7 @@ private val EVENT_RES = mapOf(
     Notify.Event.CHANGES to R.string.notify_event_changes, Notify.Event.FAILED to R.string.notify_event_failed,
     Notify.Event.REVIEW to R.string.notify_event_review, Notify.Event.REMOVALS to R.string.notify_event_removals,
     Notify.Event.RELEASES to R.string.notify_event_releases, Notify.Event.NO_COPY to R.string.notify_event_no_copy,
+    Notify.Event.PLAYLISTS to R.string.notify_event_playlists, Notify.Event.HOPBACK to R.string.notify_event_hopback,
 )
 private val HELP_RES = mapOf(
     Notify.Kind.TELEGRAM to R.string.notify_help_telegram, Notify.Kind.NTFY to R.string.notify_help_ntfy, Notify.Kind.GOTIFY to R.string.notify_help_gotify,
@@ -238,12 +239,11 @@ private fun ChannelEditor(
 
     val typed = remember { c.kind.fields.associate { f -> f.key to if (f.secret) "" else c.value(f.key) } }
     val close = rememberDiscardGuard(name != c.name || enabled != c.enabled || events != c.events || values != typed, onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
-        title = { Text(c.kind.label) },
+        title = { Text(c.kind.label) }, intro = helpText(ctx, c.kind),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { // FitDialog scrolls it
-                Text(helpText(ctx, c.kind), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.notify_channel_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 c.kind.fields.forEach { f ->
                     val saved = f.secret && old?.value(f.key)?.isNotEmpty() == true
@@ -278,8 +278,8 @@ private fun ChannelEditor(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { built()?.let(onSave) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(onClick = { built()?.let(onSave) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

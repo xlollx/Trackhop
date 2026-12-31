@@ -6,6 +6,10 @@ import com.xlollx.songport.net.get
 import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
+import kotlinx.coroutines.CancellationException
 
 /**
  * What a shared track link is about (title, artist, album, duration, ISRC when the catalogue gives
@@ -54,6 +58,21 @@ object TrackLookup {
     }
 
     /**
+     * Whether a YouTube video's oEmbed answer names a song: "Artist - Title", or an artist's own channel
+     * ("Artist - Topic", "ArtistVEVO"). Any other may be any video.
+     */
+    fun namesSong(json: String): Boolean {
+        val j = runCatching { parseJson(json) }.getOrNull() ?: return false
+        val author = j["author_name"].str?.trim().orEmpty()
+        return author.endsWith(" - Topic") || author.endsWith("VEVO") || PlaylistFiles.splitArtistTitle(j["title"].str.orEmpty()).first.isNotEmpty()
+    }
+
+    /** A YouTube video by its public page's answer, and whether it names a song ([namesSong]); null when it does not answer. */
+    suspend fun video(id: String): Pair<Track, Boolean>? = try {
+        getText("https://www.youtube.com/oembed?format=json&url=" + Http.enc("https://www.youtube.com/watch?v=$id"))?.let { j -> parseOEmbed(j, id, "youtube")?.let { it to namesSong(j) } }
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
+
+    /**
      * The `og:title` and `og:description` of a track page. Spotify's description reads
      * "Artist · Song · 2024", TIDAL's "Listen to Title by Artist on TIDAL", Amazon's "Artist · Song".
      */
@@ -95,6 +114,21 @@ object TrackLookup {
         if (fromLineArtists.isNotEmpty() && fromLineTitle.isNotBlank()) { artists = fromLineArtists; title = fromLineTitle }
         else title.split(" | ").takeIf { it.size == 2 && it.all { p -> p.isNotBlank() } }?.let { (t, a) -> title = t.trim(); if (artists.isEmpty()) artists = CsvCodec.splitArtists(a) }
         return Track(id = id, title = title, artists = artists)
+    }
+
+    /**
+     * The song behind [link]: from a connected account of its own service, else from any connected service
+     * song.link knows it on, else from the service's public endpoints. Null when none answers.
+     */
+    suspend fun ofLink(env: Env, ref: TrackLinks.Ref, link: String): Track? {
+        suspend fun ask(p: MusicProvider, id: String) = try { p.track(env, id) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        val (own, others) = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) }.partition { TrackLinks.matches(ref.service, it.serviceId) }
+        own.firstOrNull()?.let { p -> ask(p, ref.trackId)?.takeIf { it.title.isNotBlank() }?.let { return it } }
+        for (p in others) {
+            val there = TrackLinks.viaOdesli(link, p.serviceId) ?: continue
+            ask(p, there.trackId)?.takeIf { it.title.isNotBlank() }?.let { return it }
+        }
+        return describe(ref, link)
     }
 
     /** The track behind a link, by the public means its service offers; null when none answers. */

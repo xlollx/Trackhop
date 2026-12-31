@@ -1,0 +1,16 @@
+# Kept aside while the rules were written: drawn by the sha256 of "diy-find:" + name, a third of all, before the first run.
+amazon
+apple-music-api
+deezer-api
+jiosaavn
+lastfm-web
+soundcloud-api
+tidal-api
+audiotool
+ccmixter
+fma
+hypem
+jamendo
+kexp
+kuwo
+mixcloud

@@ -47,6 +47,61 @@ A file of any size works: a big Apple Music/iTunes library or playlist file is r
 with its progress, and a library (or a rekordbox collection) then lists its playlists for you to tick,
 each becoming a list of its own. A file cut short is refused, never half read.
 
+**From another Android app** (since 2.6): the backup that InnerTune, OuterTune, Metrolist, ViMusic,
+RiMusic or NewPipe makes of itself opens in the same place. Make it in that app (*Settings › Backup and
+restore* or the like), choose the file as it is, and tick the playlists to take, the liked songs too.
+Each becomes a list of its own, and a sync to YouTube Music uses the very same videos. The backup is
+only read; what you listened to or searched for is not looked at.
+
+**The playlist changed? Update it from the new file** (since 2.6): *Update from file*, in each list's ⋮
+menu (on Desktop and Docker, the link next to each file), puts the songs and the order of a newer file
+in the place of the old ones. It stays the same playlist, so its syncs, groups, matches and ignored
+songs go on, and nothing has to be shared again. You first see what would change (added, removed, the
+same) and nothing is written until you say so; *Undo the last update* takes it back. An empty file, or
+one cut short, changes nothing; a file with none of the playlist's songs, or that would take many out,
+is asked about. Importing a file named like a list you have asks too: update that one, or make a new
+one. The songs that leave the list leave the other services only where a sync removes songs too, and
+when they are many that sync waits for your OK in its preview, as ever.
+
+### Watch a folder {#watched-folder}
+
+If another program writes your playlist files (a player, Syncthing, a script), let Trackhop follow
+them (since 2.6): *File playlists → Watched folder*. It is off until you choose a folder.
+
+- Each playlist file right in the folder becomes a File playlist, and when the file changes its
+  playlist is updated as with *Update from file*, with the same *Undo the last update*. A sync that
+  starts from the playlist takes the changes at its next run.
+- **Nothing is emptied by itself.** A file that is empty, cut short or unreadable changes nothing. One
+  that has none of the playlist's songs, or that would take many out, waits for your answer: a notice
+  opens the same page that shows what would change. So does a new file named like a playlist you
+  already have, and a file whose playlist was changed here in the meantime, by you or by a sync.
+- **A file that lost only its end** may be a copy that stopped half way, so the songs do not go at once:
+  they leave the playlist when the file is read again just the same, three minutes later or more (on
+  Android, at the next look). A song taken from the middle, moved or added is taken in at the first
+  reading. In a hurry, use *Update from file*.
+- A file is read only once it has stopped changing for a few seconds. A file that is gone is told once,
+  and its playlist stays. A playlist you delete does not come back when its file changes.
+- The folder is only read, never written to. Folders inside it, links, zips, hidden files,
+  the `.sync-conflict-` copies of Syncthing, files over 16 MB,
+  the lists Trackhop itself writes and libraries with several playlists are left out: import those by
+  hand. Up to 500 files are followed.
+
+A player that exports its playlists by itself, such as MusicBee (also in Wine), can write them straight
+into the folder as `.m3u8` files: Windows paths are read too, and a file written again without a change
+does nothing. Export the playlists all in one folder, not in folders inside it.
+
+Where: on **Android** you pick the folder in the system's picker, and it is looked at before each
+scheduled sync and when you open *File playlists*. On **Desktop** and **Docker** it is a folder of that
+computer, looked at every minute; with Docker, mount it first, read-only is enough
+(`-v /srv/playlists:/playlists:ro`), then write `/playlists` on the page. With the **Flatpak**, open the folder to
+Trackhop first, only for reading, and start it again: `flatpak override --user
+--filesystem=/path/of/the/folder:ro io.github.xlollx.Trackhop`. On a server shared by several
+people, each may watch only the folder
+with their user name in the place the admin set (`TRACKHOP_FOLDERS_BASE=/playlists`: `/playlists/anna`);
+without that place, only the admin watches folders. The
+**iPhone** app cannot: iOS lets no app look at a folder of yours by itself. Use *Update from file* there,
+or a watched folder on your own server or computer.
+
 Once imported, *Send to a service* turns a list into the source of a new sync, with the first
 service that can make playlists as the target: it is offered right after an import or a pasted list,
 and in each list's ⋮ menu. On Desktop and Docker it is the *Send to a service* link next to each file.

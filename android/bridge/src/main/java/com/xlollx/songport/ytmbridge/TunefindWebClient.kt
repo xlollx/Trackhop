@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit
  * No Android here: the server build compiles this file as it is (server/build.gradle).
  */
 class TunefindWebClient(private val host: WebHost) {
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
 
     private fun cookies(): String = host.cookies()?.takeIf { it.isNotBlank() } ?: throw BridgeException("not connected")
 

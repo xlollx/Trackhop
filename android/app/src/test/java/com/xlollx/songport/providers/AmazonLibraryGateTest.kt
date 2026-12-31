@@ -46,18 +46,18 @@ class AmazonLibraryGateTest {
     }
 
     @Test fun albumsAndArtistsAreSearchedAsSuchOnlyOnTheirWayToTheirLibrary() {
-        assertEquals(Track.KIND_ALBUM, AmazonBridgeProvider.searchedKind(album, library = true, targetId = MusicProvider.ALBUMS_ID))
-        assertEquals(Track.KIND_ARTIST, AmazonBridgeProvider.searchedKind(artist, library = true, targetId = MusicProvider.ARTISTS_ID))
+        assertEquals(Track.KIND_ALBUM, AmazonAccountProvider.searchedKind(album, library = true, targetId = MusicProvider.ALBUMS_ID))
+        assertEquals(Track.KIND_ARTIST, AmazonAccountProvider.searchedKind(artist, library = true, targetId = MusicProvider.ARTISTS_ID))
         // Into a playlist (or one still to be made): songs, as a playlist takes no album or artist ids.
-        assertNull(AmazonBridgeProvider.searchedKind(album, library = true, targetId = "PL1"))
-        assertNull(AmazonBridgeProvider.searchedKind(album, library = true, targetId = null))
-        assertNull(AmazonBridgeProvider.searchedKind(artist, library = true, targetId = "PL1"))
+        assertNull(AmazonAccountProvider.searchedKind(album, library = true, targetId = "PL1"))
+        assertNull(AmazonAccountProvider.searchedKind(album, library = true, targetId = null))
+        assertNull(AmazonAccountProvider.searchedKind(artist, library = true, targetId = "PL1"))
         // Nor into the other library.
-        assertNull(AmazonBridgeProvider.searchedKind(album, library = true, targetId = MusicProvider.ARTISTS_ID))
-        assertNull(AmazonBridgeProvider.searchedKind(artist, library = true, targetId = MusicProvider.ALBUMS_ID))
+        assertNull(AmazonAccountProvider.searchedKind(album, library = true, targetId = MusicProvider.ARTISTS_ID))
+        assertNull(AmazonAccountProvider.searchedKind(artist, library = true, targetId = MusicProvider.ALBUMS_ID))
         // A Bridge without them: songs everywhere.
-        assertNull(AmazonBridgeProvider.searchedKind(album, library = false, targetId = MusicProvider.ALBUMS_ID))
-        assertNull(AmazonBridgeProvider.searchedKind(artist, library = false, targetId = MusicProvider.ARTISTS_ID))
-        assertNull(AmazonBridgeProvider.searchedKind(song, library = true, targetId = MusicProvider.ALBUMS_ID))
+        assertNull(AmazonAccountProvider.searchedKind(album, library = false, targetId = MusicProvider.ALBUMS_ID))
+        assertNull(AmazonAccountProvider.searchedKind(artist, library = false, targetId = MusicProvider.ARTISTS_ID))
+        assertNull(AmazonAccountProvider.searchedKind(song, library = true, targetId = MusicProvider.ALBUMS_ID))
     }
 }

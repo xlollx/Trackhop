@@ -92,6 +92,8 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.sync.PlaylistFolders
+import com.xlollx.songport.sync.SearchText
 
 // The playlist picker: one field on the page (the playlist's picture, its name, where it lives and
 // how long it is, "Change") that opens a sheet with the services as a strip of marks and the
@@ -292,11 +294,17 @@ internal val PickerSheetMargin = 16.dp
 internal class PastedLink(val current: String?, val onUse: (text: String) -> Unit)
 
 /**
+ * Each playlist once: a service may list the same one twice (its list changed between one page of it and the next), and
+ * two rows with one key close the app as soon as both are on screen.
+ */
+internal fun List<Playlist>.once(): List<Playlist> = distinctBy { it.id }
+
+/**
  * What a picker's sheet holds under its title: the services' strip ([header]) and a service's
  * playlists as rows with their pictures: a search once they are many, the Playlists / Library
  * choice where the service has library sections (liked songs stay with the playlists, first), the
- * ones already in the user's syncs first as "Recent", then all of them.
- * [items] null: still loading (grey rows, which the list fades in over). [error]: what the service
+ * ones already in the user's syncs first as "Recent", then all of them. Where the service has folders, one at a time can be shown.
+ * [lists] null: still loading (grey rows, which the list fades in over). [error]: what the service
  * answered instead, with "Try again" and, where given, the way to sign in again. [first]: the page's
  * own rows above the list ("Create a new playlist"). [other]: what is chosen is not from a list (a
  * pasted link, a radio): this instead of the search and the rows. [pasted]: a link of another service
@@ -308,7 +316,7 @@ internal class PastedLink(val current: String?, val onUse: (text: String) -> Uni
  */
 @Composable
 internal fun ColumnScope.PlaylistRows(
-    items: List<Playlist>?, error: String?, provider: MusicProvider?, selectedId: String?, onPick: (Playlist) -> Unit,
+    lists: List<Playlist>?, error: String?, provider: MusicProvider?, selectedId: String?, onPick: (Playlist) -> Unit,
     recentIds: List<String> = emptyList(), onRetry: (() -> Unit)? = null, onSignIn: (() -> Unit)? = null, signInLabel: Int = R.string.sign_in_again,
     first: (LazyListScope.() -> Unit)? = null,
     header: (@Composable () -> Unit)? = null, other: (@Composable () -> Unit)? = null, fill: Boolean = true,
@@ -319,13 +327,20 @@ internal fun ColumnScope.PlaylistRows(
     last: (LazyListScope.() -> Unit)? = null,
 ) {
     val short = LocalWindowLayout.current.short
+    val items = withFolders(lists, provider)
     val isSection = { p: Playlist -> MusicProvider.isLibrary(p.id) && p.id != MusicProvider.LIKED_ID }
-    val (library, playlists) = items.orEmpty().partition(isSection)
+    val (library, playlists) = items.orEmpty().once().partition(isSection)
     var showLibrary by rememberSaveable(provider?.id) { mutableStateOf(MusicProvider.isLibrary(selectedId) && selectedId != MusicProvider.LIKED_ID) }
     if (items != null && library.isEmpty()) showLibrary = false
     var query by rememberSaveable(provider?.id) { mutableStateOf("") }
-    val shown = if (showLibrary) library else playlists
+    val folders = remember(items) { PlaylistFolders.groups(playlists) }
+    var folder by rememberSaveable(provider?.id) { mutableStateOf<String?>(null) }
+    val within = folders.firstOrNull { it.id == folder }.takeIf { !showLibrary }
+    val shown = if (showLibrary) library else within?.playlists ?: playlists
     val q = query.trim()
+    // Accents, width and the two kana do not count (SearchText).
+    val found = remember(items, showLibrary, within?.id, q) { SearchText.filter(shown, q) { (it.name + " " + PlaylistFolders.path(it.folders)).trim() } }
+    val showFolders = other == null && error == null && folders.isNotEmpty() && !showLibrary
     // The search has its place while the list loads too, so the rows do not start lower once it is there.
     val showSearch = other == null && error == null && (items == null || items.size > 6)
     // The choice keeps its place while another service's list loads, if the one before had it.
@@ -381,6 +396,7 @@ internal fun ColumnScope.PlaylistRows(
     if (!short) {
         if (header != null) Box(Modifier.padding(horizontal = PickerSheetMargin)) { header() }
         if (hasTools) Box(Modifier.padding(horizontal = PickerSheetMargin)) { tools() }
+        if (showFolders) FolderChips(folders, within?.id, Modifier.padding(horizontal = PickerSheetMargin)) { folder = it }
         if (pastedHint != null) Box(Modifier.padding(horizontal = PickerSheetMargin)) { pastedLine() }
     }
     LazyColumn(
@@ -390,6 +406,7 @@ internal fun ColumnScope.PlaylistRows(
         if (short) {
             if (header != null) item("picker-head") { Box(Modifier.padding(horizontal = 8.dp)) { header() } }
             if (hasTools) item("picker-tools") { Box(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) { tools() } }
+            if (showFolders) item("picker-folders") { FolderChips(folders, within?.id, Modifier.padding(horizontal = 8.dp)) { folder = it } }
             if (pastedHint != null) item("picker-pasted") { Box(Modifier.padding(horizontal = 8.dp)) { pastedLine() } }
         }
         if (other != null) { item("picker-other") { Box(Modifier.padding(horizontal = 8.dp).padding(top = if (short) 6.dp else 0.dp)) { other() } }; return@LazyColumn }
@@ -410,8 +427,7 @@ internal fun ColumnScope.PlaylistRows(
             }
             items == null -> items(8, key = { "skeleton:$it" }) { SkeletonPlaylistRow() }
             else -> {
-                val found = if (q.isEmpty()) shown else shown.filter { it.name.contains(q, ignoreCase = true) }
-                val recent = if (q.isEmpty() && !showLibrary && shown.size >= 8) recentIds.mapNotNull { id -> shown.firstOrNull { it.id == id } }.distinctBy { it.id }.take(3) else emptyList()
+                val recent = if (q.isEmpty() && !showLibrary && within == null && shown.size >= 8) recentIds.mapNotNull { id -> shown.firstOrNull { it.id == id } }.distinctBy { it.id }.take(3) else emptyList()
                 if (recent.isNotEmpty()) {
                     item("recent-title") { PickerSectionTitle(stringResource(R.string.picker_recent), Modifier.animateItem(fadeInSpec = fade, placementSpec = null, fadeOutSpec = null)) }
                     items(recent, key = { "recent:" + it.id }) { p -> PlaylistRow(p, provider, p.id == selectedId, Modifier.animateItem(fadeInSpec = fade, placementSpec = null, fadeOutSpec = null)) { onPick(p) } }
@@ -470,7 +486,7 @@ private fun PlaylistRow(p: Playlist, provider: MusicProvider?, selected: Boolean
     // What a list of a service without playlists is (Last.fm's loved, recent, most played).
     val note = p.description.takeIf { provider?.serviceId in com.xlollx.songport.providers.AudioscrobblerProvider.SERVICES && it.isNotBlank() }
     val count = p.trackCount.takeIf { it >= 0 }?.let { stringResource(R.string.tracks_count, it) }
-    PickerRow(name, onClick, modifier, subtitle = listOfNotNull(note ?: likesNote(provider, p.id, p.name), count).joinToString("\n"), selected = selected) {
+    PickerRow(name, onClick, modifier, subtitle = listOfNotNull(note ?: likesNote(provider, p.id, p.name), listOfNotNull(PlaylistFolders.path(p.folders).takeIf { it.isNotEmpty() }, count).joinToString(" \u00b7 ").takeIf { it.isNotEmpty() }).joinToString("\n"), selected = selected) {
         PlaylistThumb(p.name.ifBlank { name }, p.id, 48.dp, imageUrl = p.imageUrl, icon = Icons.Filled.Favorite.takeIf { provider?.isLikes(p.id) == true })
     }
 }

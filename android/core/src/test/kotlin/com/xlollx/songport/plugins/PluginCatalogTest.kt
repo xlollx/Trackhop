@@ -90,8 +90,6 @@ class PluginCatalogTest {
         assertEquals(RegistryProblem.NOT_CONFIGURED, s.problem)
         assertTrue(s.entries.isEmpty())
         assertTrue("no request at all", registry.requests.isEmpty())
-        // The placeholder of this branch: no key yet.
-        assertTrue(PluginRegistry.keys().isEmpty())
     }
 
     @Test fun aSignedIndexIsReadCheckedAndKept() = runBlocking {
@@ -148,6 +146,17 @@ class PluginCatalogTest {
         registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a")), signature = other.sign(Manifests.index(day1, Manifests.web("org.example.a"))))
         other.close()
         assertEquals(RegistryProblem.BAD_SIGNATURE, catalog().refresh(force = true).problem)
+    }
+
+    /** With nothing to show the page says which it is: not published yet, no connection, or something that is not our list. */
+    @Test fun withoutAListTheReasonIsSaid() = runBlocking {
+        assertEquals("plugins24_catalog_empty", catalog().refresh().problem!!.emptyText)
+        registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a")), signature = "x")
+        assertEquals("plugins26_list_refused", catalog().refresh().problem!!.emptyText)
+        registry.close()
+        val s = catalog().refresh()
+        assertTrue(s.entries.isEmpty())
+        assertEquals("plugins26_list_unreachable", s.problem!!.emptyText)
     }
 
     @Test fun offlineTheLastGoodCopyStays() = runBlocking {
@@ -384,23 +393,33 @@ class PluginNetTest {
 
 /** The one switch that shows or hides everything of the web plugins. */
 class PluginsSwitchTest {
-    @After fun tearDown() { PluginsSwitch.force = null }
+    @After fun tearDown() { PluginsSwitch.force = null; PluginsSwitch.storeBuild = false }
 
     @Test fun hiddenUntilItIsOnAndTheRegistryHasItsKey() {
         assertFalse(PluginsSwitch.shown(on = false, { error("the list's key looked at while off") }) { error("the database's address looked at while off") })
         assertFalse("never an empty page", PluginsSwitch.shown(on = true, { 0 }) { false })
         assertTrue(PluginsSwitch.shown(on = true, { 1 }) { false })
         assertTrue("Trackhop Community needs no list", PluginsSwitch.shown(on = true, { 0 }) { true })
-        // This build: nothing of it is to be seen.
+        // This build has the registry's key, and while it is off nothing of it is to be seen.
+        PluginsSwitch.force = false
+        assertTrue(PluginRegistry.keys().isNotEmpty())
+        assertEquals("a key dropped as malformed would go unnoticed", PluginRegistry.KEYS.size, PluginRegistry.keys().size)
         assertFalse(PluginsSwitch.shown)
+        assertFalse(com.xlollx.songport.community.Community.offered)
+        assertNull(com.xlollx.songport.providers.Providers.plugins())
     }
 
-    /** 2.5.0 leaves with it off: not for want of a key or of the database's address, so that adding one turns nothing on. */
-    @Test fun thisVersionLeavesWithItOffWhateverElseIsReady() {
-        assertFalse("PluginsSwitch.ON is the release's own decision", PluginsSwitch.ON)
+    /** Every build as the switch says: the store builds too, with a list of their own ([PluginCatalog.Channel.STORE]). */
+    @Test fun theStoreBuildsHaveThemToo() {
         assertNull("no test left it forced", PluginsSwitch.force)
-        assertFalse(PluginsSwitch.shown(PluginsSwitch.ON, { 99 }) { true })
-        assertFalse(com.xlollx.songport.community.Community.offered)
+        assertEquals("the release's own decision", PluginsSwitch.ON, PluginsSwitch.shown)
+        for (store in listOf(false, true)) {
+            assertTrue(PluginsSwitch.here(on = true, storeBuild = store))
+            assertFalse(PluginsSwitch.here(on = false, storeBuild = store))
+            PluginsSwitch.storeBuild = store
+            assertEquals(PluginsSwitch.ON, PluginsSwitch.shown)
+        }
+        PluginsSwitch.force = false
         val before = com.xlollx.songport.providers.Providers.pluginSources
         com.xlollx.songport.providers.Providers.pluginSources = { error("asked while plugins are off") }
         try { assertNull(com.xlollx.songport.providers.Providers.plugins()) } finally { com.xlollx.songport.providers.Providers.pluginSources = before }

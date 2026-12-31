@@ -28,7 +28,11 @@ object AuthFlow {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("auth_pending", Context.MODE_PRIVATE)
 
-    fun start(ctx: Context, provider: MusicProvider) = provider.startAuth(ctx)
+    fun start(ctx: Context, provider: MusicProvider) {
+        // A service the user made signs in on its own site, on a screen of the builds that have them.
+        val own = if (com.xlollx.songport.diy.DiyServices.isDiy(provider.id)) com.xlollx.songport.ui.DiyEntries.signIn(ctx, provider.id) else null
+        if (own != null) ctx.startActivity(own.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else provider.startAuth(ctx)
+    }
 
     /** Avvia un flusso OAuth nel browser (Custom Tab) conservando verifier e state. */
     fun startBrowserFlow(ctx: Context, provider: MusicProvider) {

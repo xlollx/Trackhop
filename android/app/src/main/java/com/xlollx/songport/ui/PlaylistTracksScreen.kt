@@ -1,7 +1,6 @@
 package com.xlollx.songport.ui
 
 import com.xlollx.songport.providers.*
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -119,15 +118,17 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
             title = { Text(if (library) stringResource(R.string.library_remove_n, n) else pluralStringResource(R.plurals.tracks_remove_n, n, n)) },
             text = { Text(if (likes) stringResource(R.string.likes_remove_confirm, n, provider.label(ctx), playlist.name) else stringResource(if (library) R.string.library_remove_confirm else R.string.tracks_remove_confirm, n, playlist.name, provider.label(ctx))) },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(danger = true, onClick = {
                     confirming = false
                     Removals.start(ctx.applicationContext, provider, playlist, selected.sorted().map { all[it] })
                     selected = emptySet()
-                }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.remove)) }
             },
-            dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+
+    PutBackResults(snackbar) { version++ }
 
     ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -144,7 +145,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        Column(Modifier.padding(padding).fillMaxSize().overOnTap(snackbar)) {
             OutlinedTextField(
                 value = query, onValueChange = { query = it }, singleLine = true,
                 placeholder = { Text(stringResource(if (library) R.string.library_search else R.string.tracks_search)) },
@@ -190,38 +191,42 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                 error != null -> Text(error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(24.dp))
                 all.isEmpty() -> Text(stringResource(if (library) R.string.library_none else R.string.tracks_none), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
                 else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                    if (query.isBlank()) item(key = "own-notices") { Column(Modifier.fillMaxWidth()) { PlaylistOwnNotices(provider, playlist, snackbar) } }
                     itemsIndexed(shown, key = { _, i -> rowKeys.getOrElse(i) { "$i" } }) { _, i ->
                         val t = all[i]
                         val checked = i in selected
+                        val whole = rememberWholeText()
                         Row(
                             // Rows that go after a removal slide out, the others move up (1.18).
                             (if (rich) Modifier.animateItem() else Modifier).fillMaxWidth()
-                                .then(if (removable) Modifier.clickable(enabled = !busy) { selected = if (checked) selected - i else selected + i } else Modifier)
+                                .wholeText(whole, enabled = !busy || !removable, onTap = if (removable) ({ selected = if (checked) selected - i else selected + i }) else null)
                                 .padding(start = if (removable) 8.dp else 16.dp, end = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (removable) Checkbox(checked = checked, enabled = !busy, onCheckedChange = { selected = if (it) selected + i else selected - i })
                             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                                Text(t.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                CutText(t.title, whole, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                                 val sub = listOf(t.artistLine, t.album).filter { it.isNotBlank() && it != t.title }.joinToString(" · ")
-                                if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (sub.isNotEmpty()) CutText(sub, whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             val artist = t.artists.firstOrNull().orEmpty()
-                            // Selection helpers only (nothing goes before "Remove" is confirmed); in the
-                            // followed artists each row is the artist itself, so there is nothing to add.
-                            if (removable && playlist.id != MusicProvider.ARTISTS_ID && (artist.isNotBlank() || t.album.isNotBlank())) {
+                            // Share it, its album or its artist; and selection helpers (nothing goes before "Remove" is confirmed):
+                            // in the followed artists each row is the artist itself, so there is nothing to add.
+                            val helps = removable && playlist.id != MusicProvider.ARTISTS_ID
+                            if (t.kind != Track.KIND_PODCAST && t.title.isNotBlank() || helps && (artist.isNotBlank() || t.album.isNotBlank())) {
                                 var menu by remember { mutableStateOf(false) }
                                 Box {
                                     IconButton(enabled = !busy, onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions)) }
                                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                        if (artist.isNotBlank()) {
+                                        ShareOneItems(t) { menu = false }
+                                        if (helps && artist.isNotBlank()) {
                                             val a = Matcher.normalizeArtist(artist)
                                             DropdownMenuItem(text = { Text(stringResource(R.string.tracks_select_artist, artist)) }, onClick = {
                                                 menu = false
                                                 selected = selected + all.indices.filter { j -> all[j].artists.any { Matcher.normalizeArtist(it) == a } }
                                             })
                                         }
-                                        if (t.album.isNotBlank()) {
+                                        if (helps && t.album.isNotBlank()) {
                                             val al = Matcher.normalizeTitle(t.album)
                                             DropdownMenuItem(text = { Text(stringResource(R.string.tracks_select_album, t.album)) }, onClick = {
                                                 menu = false

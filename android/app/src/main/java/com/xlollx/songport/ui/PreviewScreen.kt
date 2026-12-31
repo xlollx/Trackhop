@@ -341,7 +341,14 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                         PageSectionTitle(stringResource(R.string.review_section_uncertain, p.uncertain.size), accent = JobColor.PURPLE) { HelpButton(Helps.uncertain) }
                         var openReview by remember { mutableStateOf<String?>(null) }
                         val webSearch = remember(dst) { dst?.webSearch(ctx) }
-                        p.uncertain.forEach { review ->
+                        val whys = remember(p.uncertain) { p.uncertain.associateWith { com.xlollx.songport.sync.MatchExplain.ofReview(store.data, job, it, engine.matchPolicy(job)) } }
+                        val gathered = remember(whys) { com.xlollx.songport.sync.MatchExplain.gathered(whys) }
+                        var lookEach by remember { mutableStateOf(false) }
+                        if (gathered.isNotEmpty()) MaybeTwoCard(gathered.size, open = lookEach, onOpen = { lookEach = true }) {
+                            gathered.forEach { engine.rematchInPlan(job, it, it.chosen) }
+                            plan = p.copy(uncertain = p.uncertain - gathered).also { Previews.settled(job.id, it) }
+                        }
+                        p.uncertain.filter { lookEach || it !in gathered }.forEach { review ->
                             var menu by remember { mutableStateOf(false) }
                             Box {
                             ReviewRow(
@@ -362,7 +369,15 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                                         toAdd = p.toAdd.filter { it.id != review.chosen.id } + chosen,
                                     ).also { Previews.settled(job.id, it) }
                                 },
+                                onReplaceSeveral = if (!com.xlollx.songport.sync.SongParts.offered(job)) null else { chosen ->
+                                    engine.rematchInPlan(job, review, chosen)
+                                    plan = p.copy(
+                                        uncertain = p.uncertain - review,
+                                        toAdd = p.toAdd.filter { t -> t.id != review.chosen.id && chosen.none { it.id == t.id } } + chosen,
+                                    ).also { Previews.settled(job.id, it) }
+                                },
                                 onError = { m -> scope.launch { snackbar.showSnackbar(m.ifBlank { ctx.getString(R.string.error_generic) }) } },
+                                why = whys[review].orEmpty(),
                             )
                             BlacklistMenu(menu, { menu = false }, review.source) { artistOnly -> blacklist(review.source, artistOnly) }
                             }
@@ -478,23 +493,26 @@ private fun TrackList(title: String, tracks: List<Track>, accent: Color, first: 
             (if (all) tracks.take(500) else tracks.take(first)).forEach { t ->
                 var menu by remember { mutableStateOf(false) }
                 val out = blocked?.blocks(t) == true
+                val whole = rememberWholeText(t.id)
+                // The menu shows the song it is about whole.
+                val ask = { whole.open = true; menu = true }
                 Box {
                     Column(
                         Modifier.fillMaxWidth()
                             .then(if (onBlacklist != null) Modifier.combinedClickable(
                                 // A tap opens the blacklist menu too, with its name: the long press alone was found by no one (and by no screen reader).
                                 onClickLabel = stringResource(R.string.blacklist_menu), onLongClickLabel = stringResource(R.string.blacklist_menu),
-                                onClick = { menu = true }, onLongClick = { menu = true },
-                            ) else Modifier)
+                                onClick = ask, onLongClick = ask,
+                            ) else Modifier.wholeText(whole))
                             .padding(horizontal = 16.dp, vertical = 5.dp).semantics(mergeDescendants = true) {},
                     ) {
-                        Text(
-                            t.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        CutText(
+                            t.title, whole, style = MaterialTheme.typography.bodyMedium,
                             textDecoration = if (out) TextDecoration.LineThrough else null,
                             color = if (out) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                         )
                         val sub = listOf(t.artistLine, t.album).filter { it.isNotBlank() }.joinToString(" · ")
-                        if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (sub.isNotEmpty()) CutText(sub, whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (out) Text(stringResource(R.string.blacklist_skipped), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (onBlacklist != null) BlacklistMenu(menu, { menu = false }, t) { artistOnly -> onBlacklist(t, artistOnly) }

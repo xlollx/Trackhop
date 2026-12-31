@@ -115,10 +115,24 @@ class PluginNeedsTest {
         apps = listOf(PluginApp("org.example.bridge", "Bridge", "1.15.6"))
         d.here { assertEquals(listOf(false, false, true, false), jobs.map { PluginNeeds.waits(env, it) }) }
         assertEquals(setOf("c"), d.env.store.data.pluginWaits)
-        d.store.setEnabled(own.id, true)
+        // The switch alone is not enough: what a file brought comes on only with the person's yes.
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { d.store.setEnabled(own.id, true) }
+        d.here { assertTrue(PluginNeeds.waits(env, jobs[2])) }
+        d.add()
         d.here { assertFalse(PluginNeeds.waits(env, jobs[2])) }
         assertEquals(emptySet<String>(), d.env.store.data.pluginWaits)
         assertEquals(jobs, d.env.store.data.jobs)
+    }
+
+    /** One the list has waits for the person's yes too, so the restore says it as well, before the list has confirmed it. */
+    @Test fun aPluginOfTheListIsNamedToo() {
+        val from = Device()
+        from.env.store.update { it.copy(jobs = listOf(jobs[2])) }
+        from.store.install(PluginInstaller.Candidate(own, own.web.base, true), setOf(Capability.PLAYLISTS))
+        val (d, s) = restored(from.here { ConfigBackup.export(env, "test") })
+        assertTrue(d.store.get(own.id)!!.unconfirmed)
+        assertEquals(listOf(PluginNeeds.Missing(Kind.OFF, listOf(own.name), 1)), s.missing)
+        d.here { assertTrue(PluginNeeds.waits(env, jobs[2])) }
     }
 
     /** A file of 2.4.6 names no plugin: the syncs say it. */

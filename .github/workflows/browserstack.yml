@@ -1,0 +1,201 @@
+name: Real phones (BrowserStack)
+
+# Our UI tests on real phones, on BrowserStack App Automate: the iPhone app (the .ipa and the test runner a run of
+# "iPhone release" left as an artifact) and the Android app. Fake services only: no music account is ever used there.
+# Started by hand only. GitHub lets a workflow be started by hand once its file is on main; until then "iPhone (trial)",
+# started on the branch ios-alpha, calls this one.
+#
+# Two repository secrets: BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY. Without them the jobs end at once.
+# Only the steps that talk to BrowserStack see them.
+on:
+  workflow_dispatch:
+    inputs:
+      phones:
+        description: Which phones
+        type: choice
+        options: [both, iphone, android]
+        default: both
+      devices:
+        description: Other phones than the usual ones, as in "iPhone 13-15, iPhone 17-26" (one kind at a time); "last" reads the newest run again
+        type: string
+        default: ""
+      from_run:
+        description: The run whose .ipa the iPhones get (the newest green one of this branch when empty)
+        type: string
+        default: ""
+      tests:
+        description: Only these tests of PhoneUITests on the iPhones, as in "test1StartsAndShowsTheSyncs,test2SignsInToAServer" (all when empty)
+        type: string
+        default: ""
+      longer_id:
+        description: The iPhone app under a longer id, as SideStore and iloader sign it; the names of its background tasks as they were (SideStore 0.6.3), or longer too (0.6.4, iloader)
+        type: choice
+        options: ["no", "names as they were", "names too"]
+        default: "no"
+  workflow_call:
+    inputs:
+      phones:
+        type: string
+        default: both
+      devices:
+        type: string
+        default: ""
+      from_run:
+        type: string
+        default: ""
+      tests:
+        type: string
+        default: ""
+      longer_id:
+        type: string
+        default: "no"
+    secrets:
+      BROWSERSTACK_USERNAME:
+        required: false
+      BROWSERSTACK_ACCESS_KEY:
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+# Never two at a time: the account runs five phones together.
+concurrency:
+  group: browserstack
+  cancel-in-progress: false
+
+jobs:
+  iphone:
+    name: iPhone
+    if: ${{ inputs.phones != 'android' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The secrets
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        run: python3 .github/scripts/browserstack.py check
+      # No Mac needed here: a run of "iPhone release" on this branch has built both files.
+      - name: The .ipa and its tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.from_run }}
+        run: |
+          IDS=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Trackhop-iphone&per_page=50" \
+            --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"$GITHUB_REF_NAME\")] | sort_by(.created_at) | reverse | .[] | \"\(.id) \(.workflow_run.id) \(.workflow_run.head_sha)\"")
+          while read -r id run sha; do
+            [ -n "$id" ] || continue
+            if [ -n "$FROM" ]; then [ "$run" = "$FROM" ] || continue
+            else [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .conclusion)" = success ] || continue; fi
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/ipa.zip"
+            unzip -q "$RUNNER_TEMP/ipa.zip" -d "$RUNNER_TEMP/ipa"
+            echo "From run $run, commit $sha" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          done <<< "$IDS"
+          echo "::error::No green run on $GITHUB_REF_NAME has an .ipa (or not the run asked for): start \"release\" first."
+          exit 1
+      # SideStore adds the id of the person's team; its 0.6.3 leaves the names of the background tasks as they were.
+      - name: Under a longer id
+        if: ${{ inputs.longer_id != 'no' }}
+        env:
+          HOW: ${{ inputs.longer_id }}
+        run: |
+          python3 - "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa <<'PY'
+          import os, plistlib, sys, zipfile
+          old, new = sys.argv[1], sys.argv[1] + ".new"
+          with zipfile.ZipFile(old) as a, zipfile.ZipFile(new, "w", zipfile.ZIP_DEFLATED) as b:
+              for i in a.infolist():
+                  data = a.read(i)
+                  if i.filename == "Payload/Trackhop.app/Info.plist":
+                      p = plistlib.loads(data); was = p["CFBundleIdentifier"]; p["CFBundleIdentifier"] = now = was + ".ABCDE12345"
+                      if os.environ["HOW"] == "names too": p["BGTaskSchedulerPermittedIdentifiers"] = [now + n[len(was):] for n in p["BGTaskSchedulerPermittedIdentifiers"]]
+                      print(p["CFBundleIdentifier"], p["BGTaskSchedulerPermittedIdentifiers"]); data = plistlib.dumps(p, fmt=plistlib.FMT_BINARY)
+                  b.writestr(i, data)
+          os.replace(new, old)
+          PY
+      - name: On real iPhones
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+          OUT: ${{ runner.temp }}/out
+          ONLY: ${{ inputs.tests }}
+        run: |
+          TESTS=$(tr -d ' ' <<< "$ONLY" | sed -E 's/(^|,)(test)/\1PhoneUITests\/\2/g')
+          [ -n "$TESTS" ] || TESTS=$(sed -nE 's/^ *func (test[A-Za-z0-9]+)\(\).*/PhoneUITests\/\1/p' ios/app-intera/TrackhopUITests/PhoneUITests.swift | paste -sd, -)
+          python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" "$TESTS"
+      # Our app on made-up services, and nothing else: anyone may see it.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: real-phones-iphone
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Nothing of ours stays there
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        if: always()
+        run: python3 .github/scripts/browserstack.py clean
+
+  android:
+    name: Android
+    if: ${{ inputs.phones != 'iphone' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The secrets
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        run: python3 .github/scripts/browserstack.py check
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the app and the tests
+        working-directory: android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          curl -sSLo "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+          echo "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/gradle-8.14.3/bin/gradle" assembleFullDebug assembleFullDebugAndroidTest --no-daemon --stacktrace
+      # The same classes ui-tests.yml runs on its second Android version: fake services, and the app's network closed.
+      - name: On real Android phones
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+          OUT: ${{ runner.temp }}/out
+        run: |
+          python3 .github/scripts/browserstack.py android \
+            "$(ls android/app/build/outputs/apk/full/debug/*.apk | head -1)" "$(ls android/app/build/outputs/apk/androidTest/full/debug/*.apk | head -1)" \
+            ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest
+      # Our app on made-up services, and nothing else: anyone may see it.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: real-phones-android
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Nothing of ours stays there
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          DEVICES: ${{ inputs.devices }}
+        if: always()
+        run: python3 .github/scripts/browserstack.py clean

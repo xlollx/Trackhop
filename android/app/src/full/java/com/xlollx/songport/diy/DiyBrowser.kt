@@ -1,0 +1,155 @@
+package com.xlollx.songport.diy
+
+import android.webkit.WebView
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import kotlinx.serialization.json.JsonPrimitive
+
+/**
+ * What the guide's page and the hidden page of a do-it-yourself service have in common. The browser is this phone's own and says so:
+ * the site gets no invented identity, and whatever it asks to be sure of a person is the person's to answer.
+ */
+object DiyBrowser {
+    /** Tests only: answers in the site's place. */
+    @Volatile var site: ((WebResourceRequest) -> WebResourceResponse?)? = null
+
+    fun dress(web: WebView, desktop: Boolean) {
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        }
+        if (desktop) wide(web)
+    }
+
+    /** "The site's computer version": the same browser without the word "Mobile", as a tablet says it, on a wide page. */
+    fun wide(web: WebView) {
+        web.settings.apply {
+            userAgentString = wideAgent(WebSettings.getDefaultUserAgent(web.context))
+            useWideViewPort = true
+            loadWithOverviewMode = true
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) runCatching {
+            val own = WebSettingsCompat.getUserAgentMetadata(web.settings)
+            WebSettingsCompat.setUserAgentMetadata(web.settings, androidx.webkit.UserAgentMetadata.Builder(own).setMobile(false).build())
+        }
+    }
+
+    fun wideAgent(own: String): String = own.replace(" Mobile ", " ").replace(Regex(" Mobile$"), "")
+
+    /**
+     * Has the page at [start] and its site's other hosts tell [name] what they ask and what they get. Only for a page loaded after this, and never
+     * while the user signs in. Null: a WebView without scripts at a page's start, where [script] is run as each page begins.
+     */
+    fun watch(web: WebView, start: String, name: String): androidx.webkit.ScriptHandler? {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return null
+        val site = DiyGuide.siteOf(android.net.Uri.parse(start).host.orEmpty())
+        return WebViewCompat.addDocumentStartJavaScript(web, script(name), setOf("https://$site", "https://*.$site"))
+    }
+
+    /**
+     * Copies each `fetch` and `XMLHttpRequest` to [name], question and answer, and the page itself once. The page gets what it asked for, untouched.
+     * Of the headers only the names. Nothing at all while the page has a password field: that is a sign-in.
+     */
+    fun script(name: String): String = """
+        (function(){
+          if (window.__thGuide) return; window.__thGuide = 1;
+          var sink = window[${JsonPrimitive(name)}]; if (!sink) return;
+          var MOST = ${RecipeLimits.ANSWER_BYTES}, n = 0, mark = Math.random().toString(36).slice(2) + '.';
+          var secret = function(){ try { return !!document.querySelector('input[type=password]'); } catch (e) { return false; } };
+          var abs = function(u){ try { return new URL(String(u), location.href).href; } catch (e) { return ''; } };
+          var left = function(url){
+            if (url.slice(0, 8) !== 'https://' || secret()) return null;
+            var k = mark + (n++); try { sink.left(k); } catch (e) { return null; } return k;
+          };
+          var came = function(k, o){
+            if (!k) return;
+            try {
+              if (!o || secret()) { sink.came(k, ''); return; }
+              o.page = location.href;
+              if (o.answer && o.answer.length > MOST) o.answer = o.answer.slice(0, MOST + 1);
+              if (o.body && o.body.length > 200000) o.body = null;
+              sink.came(k, JSON.stringify(o));
+            } catch (e) { try { sink.came(k, ''); } catch (e2) {} }
+          };
+          var media = function(type){ return /^(?:image|audio|video|font)\/|css|wasm/i.test(type || ''); };
+          var binary = function(type){ return /protobuf|grpc|msgpack|octet-stream|thrift/i.test(type || ''); };
+          var names = function(h){
+            var out = [];
+            try {
+              if (!h) return out;
+              if (h instanceof Array) h.forEach(function(p){ out.push(String(p[0])); });
+              else if (typeof h.forEach === 'function') h.forEach(function(v, k){ out.push(String(k)); });
+              else out = Object.keys(h);
+            } catch (e) {}
+            return out;
+          };
+          var text = function(b){
+            try {
+              if (b == null) return null;
+              if (typeof b === 'string') return b;
+              if (b instanceof URLSearchParams) return b.toString();
+              if (b instanceof FormData) { var o = new URLSearchParams(); b.forEach(function(v, k){ if (typeof v === 'string') o.append(k, v); }); return o.toString(); }
+            } catch (e) {}
+            return null;
+          };
+          var real = window.fetch;
+          if (real) window.fetch = function(input, init){
+            var k = null, req = null, body = null;
+            try {
+              var whole = input && typeof input === 'object' && 'url' in input ? input : null;
+              req = { method: String((init && init.method) || (whole && whole.method) || 'GET').toUpperCase(), url: abs(whole ? whole.url : input),
+                      headers: names((init && init.headers) || (whole && whole.headers)) };
+              k = left(req.url);
+              if (k) body = init && init.body != null ? Promise.resolve(text(init.body)) : whole && req.method !== 'GET' ? whole.clone().text().catch(function(){ return null; }) : Promise.resolve(null);
+            } catch (e) {}
+            var p = real.apply(this, arguments);
+            if (k) p.then(function(r){
+              req.status = r.status; req.type = r.headers.get('content-type');
+              if (media(req.type)) { came(k, null); return; }
+              return Promise.all([body, binary(req.type) ? null : r.clone().text()]).then(function(a){ req.body = a[0]; req.answer = a[1]; came(k, req); });
+            }).catch(function(){ came(k, null); });
+            return p;
+          };
+          var X = XMLHttpRequest.prototype, open = X.open, send = X.send, head = X.setRequestHeader;
+          X.open = function(m, u){ this.__th = { method: String(m).toUpperCase(), url: abs(u), headers: [] }; return open.apply(this, arguments); };
+          X.setRequestHeader = function(h){ if (this.__th) this.__th.headers.push(String(h)); return head.apply(this, arguments); };
+          X.send = function(b){
+            var x = this, req = x.__th, k = req ? left(req.url) : null;
+            if (k) {
+              req.body = text(b);
+              x.addEventListener('loadend', function(){
+                try {
+                  req.status = x.status; req.type = x.getResponseHeader('content-type');
+                  if (!x.status || media(req.type)) { came(k, null); return; }
+                  req.answer = x.responseType === '' || x.responseType === 'text' ? String(x.responseText) : x.responseType === 'json' ? JSON.stringify(x.response) : null;
+                  came(k, req);
+                } catch (e) { came(k, null); }
+              });
+            }
+            return send.apply(this, arguments);
+          };
+          if (window === window.top) {
+            var own = left(location.href);
+            var whole = function(){ came(own, { method: 'GET', url: location.href, headers: [], status: 200, type: 'text/html', answer: document.documentElement.outerHTML }); };
+            if (own) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whole); else whole(); }
+          }
+        })();
+    """.trimIndent()
+
+    /** What [script] sends, as the search takes it; null for what is not for it. */
+    fun captured(json: String): Captured? {
+        if (json.isEmpty()) return null
+        val o = runCatching { org.json.JSONObject(json) }.getOrNull() ?: return null
+        fun text(k: String) = if (o.isNull(k)) null else o.optString(k)
+        val url = text("url")?.takeIf { it.startsWith("https://") } ?: return null
+        val names = o.optJSONArray("headers")?.let { a -> (0 until minOf(a.length(), 60)).map { a.optString(it) } }.orEmpty()
+        return Captured(text("method") ?: "GET", url, names.filter { it.length in 1..64 }.toSet(), text("body"), o.optInt("status", 200), text("type"), text("answer"), text("page"))
+    }
+}

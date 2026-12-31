@@ -29,6 +29,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -41,7 +42,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     private val slots = Semaphore(MAX_PARALLEL)
     /** A scheduled sync that found no network is tried again sooner than its next interval. */
     private val retryAt = ConcurrentHashMap<String, Long>()
-    private val wantedFolderAtStart = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val wantedFolderFor = java.util.concurrent.atomic.AtomicReference<String?>(null)
 
     /**
      * Since when the server has had no internet, as its last runs found ([com.xlollx.songport.model.SyncReport.offline]);
@@ -53,35 +54,73 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** When each sync running now began, and when its progress last moved: for [warnLongRuns]. */
     internal val runBegan = ConcurrentHashMap<String, Long>()
     internal val runMoved = ConcurrentHashMap<String, Long>()
+    /** When each run's progress was last written beside its mark ([RunMarks.progress]). */
+    private val runNoted = ConcurrentHashMap<String, Long>()
     private val warnedRuns = ConcurrentHashMap.newKeySet<String>()
 
     /** Radio syncs listen to their station while their window is open (see RadioListener). */
     val radio by lazy { RadioListener(env, this) }
 
+    /** The user's own Telegram chats used for music, read while the server runs (see ChatListener). */
+    internal val chats by lazy { ChatListener(env, this) }
+
     fun isRunning(jobId: String) = jobId in SyncState.running.value
 
-    /** Starts [job] now unless it is already running (checked and marked at once: posts come in parallel). */
-    @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
+    /** A run asked for while the one before it was only closing: it starts as that one is over. [stopped]: that one had been asked to stop already. */
+    private class Again(val confirmRemovals: Boolean, val stopped: Boolean)
+    private val again = ConcurrentHashMap<String, Again>()
+
+    /** Called once a run has its report and before it is over, for the tests that ask for the next one right then. */
+    internal var closing: ((SyncJob) -> Unit)? = null
+
+    /**
+     * True when the run of [jobId] under way has done all it had to and its result is there to be seen: what is left is
+     * telling the channels, the webhook and the log. Whoever asks for a sync now has seen the result and means a new one.
+     */
+    private fun isClosing(jobId: String): Boolean =
+        runBegan[jobId]?.let { began -> env.store.data.reports.any { it.jobId == jobId && !it.partial && it.startedEpoch >= began } } == true
+
+    /**
+     * Starts [job] now unless it is already running (checked and marked at once: posts come in parallel). Asked for by hand
+     * while its last run is closing ([isClosing]), it starts as soon as that one is over. False when it was running already.
+     */
     @Synchronized
-    fun start(job: SyncJob, scheduled: Boolean = false, confirmRemovals: Boolean = false) {
-        if (isRunning(job.id)) return
-        // A Stop or Pause posted after the previous run had ended must not reach this one.
-        SyncState.finish(job.id)
+    fun start(job: SyncJob, scheduled: Boolean = false, confirmRemovals: Boolean = false): Boolean {
+        if (isRunning(job.id)) {
+            if (scheduled || !isClosing(job.id)) return false
+            return again.putIfAbsent(job.id, Again(confirmRemovals, job.id in SyncState.stopping.value)) == null
+        }
+        begin(job, scheduled, confirmRemovals)
+        return true
+    }
+
+    /** The run of [jobId] is over: free to start again, or started again at once where that was asked for meanwhile ([again]), never seen as still in between. */
+    @Synchronized
+    private fun over(jobId: String) {
+        runBegan.remove(jobId); runMoved.remove(jobId); runNoted.remove(jobId); warnedRuns.remove(jobId)
+        val next = again.remove(jobId)?.takeIf { it.stopped || jobId !in SyncState.stopping.value }
+        val job = next?.let { env.store.job(jobId) }
+        if (job != null) begin(job, false, next.confirmRemovals) else SyncState.finish(jobId)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
+    private fun begin(job: SyncJob, scheduled: Boolean, confirmRemovals: Boolean) {
+        // A Stop or Pause posted after the previous run had ended must not reach this one: the start clears them.
         SyncState.start(job.id, scheduled)
         // A run by hand is written down while it lasts: cut short by a restart of the server, the next
         // start says so and offers Retry (RunMarks). A scheduled one comes back by its schedule; either
         // way a new run takes the place of an interruption said before.
         if (scheduled) env.marks.end(RunMarks.SYNC, job.id) else env.marks.begin(RunMarks.SYNC, job.id, job.name, "/syncs/${job.id}")
         // ATOMIC: a run stopped before a thread took it still goes through the finally (as Tasks.start).
-        scope.launch(start = CoroutineStart.ATOMIC) {
+        scope.launch(Texts.going(), CoroutineStart.ATOMIC) {
             var began = false
             try {
                 // Stopped already: nothing of it runs.
                 ensureActive()
-                slots.withPermit { began = true; ParallelRuns.noted(job) { run(job, scheduled, confirmRemovals && !scheduled) } }
+                slots.withPermit { began = true; ParallelRuns.noted(job, env) { run(job, scheduled, confirmRemovals && !scheduled) } }
             } finally {
                 // Cancelled while it waited for its turn (the person's engine stopped): not a restart's doing, and it runs no more.
-                if (!began) { env.marks.end(RunMarks.SYNC, job.id); SyncState.finish(job.id) }
+                if (!began) { env.marks.end(RunMarks.SYNC, job.id); again.remove(job.id); SyncState.finish(job.id) }
             }
         }
     }
@@ -112,12 +151,15 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 }
             }
             val engine = SyncEngine(env)
-            val report = engine.run(job, unattended = scheduled) { p ->
-                runMoved[job.id] = System.currentTimeMillis()
+            val report = com.xlollx.songport.providers.MusicProvider.madeWhere(job) { engine.run(job, unattended = scheduled) { p ->
+                val now = System.currentTimeMillis()
+                runMoved[job.id] = now
                 SyncState.progress(job.id, p)
+                if (now - (runNoted[job.id] ?: 0) >= NOTED_MS && noteProgress(job.id, p)) runNoted[job.id] = now
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
-            }
+            } }
             ended = report
+            closing?.invoke(job)
             // Its numbers in the run history (Tools › Statistics): never failing the run.
             runCatching { RunHistory.of(env).record(report) }.onFailure { env.log("history", "${job.name}: run not kept in ${RunHistory.FILE}: ${it.message}") }
             env.log(
@@ -129,12 +171,15 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             Api.countRun(env, job.id, report)
             Api.notify(env, job, report)
             Api.notifyWanted(env, job, engine.wantedAdded)
+            runCatching { WebhookNews.afterRun(env, job, report) }.onFailure { env.log("api", "webhook: ${it.message}") }
             // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
             WantedFolderServer.run(env)
             // Send to Lidarr, when the person turned it on: the songs that just became missing, in the background (LidarrWeb.kt).
             LidarrAuto.afterSync(env, engine.wantedAdded)
             // The channels the person set up (core's Notify): in the background, never failing the run.
             val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
+            chats.afterRun(job, report)
+            com.xlollx.songport.sync.LinkUpdates.afterRun(env, job, report)
             // A scheduled run that went ahead without the copy of its destination (it could not be made):
             // on the Notifications page even when no channel was told.
             report.copyWarning?.takeIf { !told }?.let { line ->
@@ -154,11 +199,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             // No report, so the plan to go on after the day's limit has not moved: not again at the next minute.
             runCatching { env.store.update { DailyResume.postponed(it, job.id, System.currentTimeMillis() + RETRY_MS) } }
         } finally {
-            runBegan.remove(job.id); runMoved.remove(job.id); warnedRuns.remove(job.id)
             // Ended, failed or stopped by the person: no longer something a restart could cut short.
             // Before the sync is free to start again, so the mark of a next run is never the one taken away.
             env.marks.end(RunMarks.SYNC, job.id)
-            SyncState.finish(job.id)
+            over(job.id)
             env.store.flush()
         }
         return ended
@@ -188,13 +232,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         val batchId = "batch-" + java.util.UUID.randomUUID()
         SyncState.batchStart(batchId, group.id, order.map { it.id })
         env.log("sync", SyncLog.batchStart(group.id, group.name, order, scheduled))
-        scope.launch {
+        scope.launch(Texts.going()) {
             var stopped = true
             try {
                 // One slot for the whole run, however many of its syncs are at work: the others join only while
                 // few run in all (ParallelRuns), and never keep another sync or group waiting for its slot.
                 slots.withPermit {
-                    ParallelRuns.run(order) { j ->
+                    ParallelRuns.run(order, env = env) { j ->
                         // Read again: an earlier sync of this run may have written to it (its pair's other half); one deleted meanwhile is skipped.
                         val job = env.store.job(j.id)
                         // Checked and marked under the lock [start] holds: a sync started on its own meanwhile is not run twice at once.
@@ -244,6 +288,16 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         return true
     }
 
+    /** False when there is nothing to say yet: no song is counted. */
+    private fun noteProgress(jobId: String, p: com.xlollx.songport.model.Progress): Boolean {
+        if (p.total <= 0 || p.isWait) return false
+        env.marks.progress(RunMarks.SYNC, jobId, p.done, p.total)
+        return true
+    }
+
+    /** How far every sync at work is, written now: the app goes off the screen, and may never be asked again. */
+    fun noteProgress() = SyncState.running.value.forEach { (id, p) -> p?.let { noteProgress(id, it) } }
+
     /** The syncs at work, and those that wait for their place or for their turn in a multi sync. */
     fun underWay(): Set<String> = SyncState.running.value.keys + Nway.groups(env).mapNotNull { groupBatch(it.id) }.flatMap { it.left }
 
@@ -255,6 +309,58 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         for (id in all) if (isRunning(id)) { SyncState.stop(id); retryAt.remove(id) }
         if (all.isNotEmpty()) env.log("sync", "stopped by the person: all, ${all.size}")
         return all.size
+    }
+
+    /**
+     * Pauses the run of the multi sync [group] whole, as the app does: its syncs at work wait at their next step, and
+     * the ones that come after start paused. Answers false when it does not run.
+     */
+    @Synchronized
+    fun pauseGroup(group: SharedGroup): Boolean {
+        if (!isGroupRunning(group.id)) return false
+        SyncState.pauseGroup(group.id, Nway.jobsOf(env.store.data, group.id).map { it.id })
+        env.log("sync", "paused by the person: ${group.name}, all its playlists")
+        return true
+    }
+
+    /** Lets a run paused whole ([pauseGroup]), or playlist by playlist, go on. Answers false when it does not run. */
+    @Synchronized
+    fun resumeGroup(group: SharedGroup): Boolean {
+        if (!isGroupRunning(group.id)) return false
+        SyncState.resumeGroup(group.id, Nway.jobsOf(env.store.data, group.id).map { it.id })
+        env.log("sync", "resumed by the person: ${group.name}, all its playlists")
+        return true
+    }
+
+    /** True while the run of the multi sync [groupId] waits: paused whole, or each of its syncs at work paused by itself. */
+    fun isGroupPaused(groupId: String): Boolean {
+        if (groupBatch(groupId)?.paused == true) return true
+        val atWork = Nway.jobsOf(env.store.data, groupId).filter { isRunning(it.id) }
+        return atWork.isNotEmpty() && atWork.all { SyncState.isPaused(it.id) }
+    }
+
+    /** "Pause all": every sync at work or waiting for its place, and the turns of the multi syncs that run. Answers how many syncs. */
+    @Synchronized
+    fun pauseAll(): Int {
+        val all = underWay()
+        SyncState.pauseAll()
+        if (all.isNotEmpty()) env.log("sync", "paused by the person: all, ${all.size}")
+        return all.size
+    }
+
+    /** "Resume all": every sync paused, however it was. Answers how many go on. */
+    @Synchronized
+    fun resumeAll(): Int {
+        val n = pausedNow()
+        SyncState.resumeAll()
+        if (n > 0) env.log("sync", "resumed by the person: all, $n")
+        return n
+    }
+
+    /** How many of the syncs under way are paused, the ones that will start paused with their multi sync counted too. */
+    fun pausedNow(): Int {
+        val waiting = Nway.groups(env).mapNotNull { groupBatch(it.id) }.filter { it.paused }.flatMap { it.left }
+        return (SyncState.running.value.keys.filter { SyncState.isPaused(it) } + waiting).toSet().size
     }
 
     /**
@@ -273,6 +379,16 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             else if (seen.add(g.id) && Nway.jobsOf(d, g.id).isNotEmpty()) { if (startGroup(g)) n++ }
         }
         return n
+    }
+
+    /** Starts [jobs] one after the other, as the app's runInSequence: the songs of a playlist reach its group before the group's come to it. */
+    fun startInOrder(jobs: List<SyncJob>) {
+        scope.launch(Texts.going()) {
+            for (j in jobs) {
+                start(env.store.job(j.id) ?: continue)
+                while (isRunning(j.id)) delay(200)
+            }
+        }
     }
 
     /**
@@ -302,6 +418,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** Stops the scheduler, the radio listeners and the runs under way (a user removed from a shared server); [ended] waits for them. */
     fun stop() {
         radio.stop()
+        chats.stop()
         scope.cancel()
     }
 
@@ -319,8 +436,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     @Volatile private var pluginsLookAt = 0L
     @Volatile private var groupNewsAt = 0L
     @Volatile private var groupNews: kotlinx.coroutines.Job? = null
+    @Volatile private var playlistNews: kotlinx.coroutines.Job? = null
+    @Volatile private var watchedFolder: kotlinx.coroutines.Job? = null
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
+    @Volatile private var playHistoryAt = 0L
+    @Volatile internal var playHistory: kotlinx.coroutines.Job? = null
     @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
+    @Volatile private var siteNotices: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
 
     /** The scheduler: once a minute, the syncs that are due. */
@@ -360,7 +482,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             // Minutes late: the computer slept. Its Wi-Fi comes back a few seconds after it wakes, and the
             // syncs due now would fail and wait 15 minutes: they wait for the network instead, a minute at most.
             if (System.currentTimeMillis() - expected > LATE_MS) waitForNetwork()
-            guarded("turn") { turn(System.currentTimeMillis()) }
+            guarded("turn") { withContext(Texts.going(Language.unasked(env))) { turn(System.currentTimeMillis()) } }
             // After the first turn the startup delay no longer counts.
             tickStartup = 0
             lastTick = System.currentTimeMillis()
@@ -393,6 +515,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         guarded("after the day's limit") {
             DailyResume.due(env.store.data, now).forEach { job -> guarded(job.name) { if (goesOn(job, now)) begin(job) } }
         }
+        // The File playlists' watched folder (FolderWatch), in the background: a network folder that does not answer holds nothing.
+        guarded("watched folder") {
+            if (env.store.data.settings.watchedFolder.isNotBlank() && watchedFolder?.isActive != true) watchedFolder = scope.launch(Texts.going()) { guarded("watched folder") { WatchedFolderServer.look(env) } }
+        }
         guarded("syncs") {
             // The syncs of a multi sync run with their group, below.
             val grouped = Nway.memberJobIds(env.store.data)
@@ -404,18 +530,25 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         guarded("shared playlists") {
             if (now >= groupNewsAt && groupNews?.isActive != true && com.xlollx.songport.shared.GroupNews.wanted(env.store.data).isNotEmpty()) {
                 groupNewsAt = now + com.xlollx.songport.shared.GroupNews.EVERY_MINUTES * 60_000
-                groupNews = scope.launch { guarded("shared playlists") { com.xlollx.songport.shared.GroupNews.due(env).forEach { job -> if (!isRunning(job.id)) begin(job) } } }
+                groupNews = scope.launch(Texts.going()) { guarded("shared playlists") { com.xlollx.songport.shared.GroupNews.due(env).forEach { job -> if (!isRunning(job.id)) begin(job) } } }
             }
         }
-        // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped).
-        if (wantedFolderAtStart.compareAndSet(false, true)) guarded("wanted folder") { WantedFolderServer.run(env) }
+        // The music chats: each bot's reader kept going, and the song diary looked at (Tools › Telegram chat).
+        guarded("telegram chat") { chats.tick() }
+        // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped), and when a
+        // sync to a personal server was turned off, on again or deleted: its songs leave the files without waiting for a run.
+        com.xlollx.songport.sync.Wanted.counted(env.store.data).let { now -> if (wantedFolderFor.getAndSet(now) != now) guarded("wanted folder") { WantedFolderServer.run(env) } }
         // The backup schedule (Tools › Full backup), as the app's BackupWorker.
         guarded("backup") {
             if (Backups.isDue(env, now)) Tasks.start(Backups.TITLE, "/tools/backup", { env.log("backup", it) }, env.owner) { t -> Backups.run(env) { t.progress = it } }
         }
-        // The weekly look for unplayable tracks (Tools › Unplayable tracks), as the app's UnplayableWorker.
+        // The weekly look at the playlists (PlaylistCheck), as the app's UnplayableWorker.
         guarded("unplayable") {
-            if (UnplayableWeekly.isDue(env, now)) Tasks.start(UnplayableWeekly.TITLE, "/tools/unplayable", { env.log("unplayable", it) }, env.owner) { t -> """<div class="card">${Html.h(UnplayableWeekly.run(env) { t.progress = it })}</div>""" }
+            if (UnplayableWeekly.isDue(env, now)) UnplayableWeekly.start(env, all = false)
+        }
+        // The day's one message about the playlists (PlaylistNotices), as the app's PlaylistNoticesWorker.
+        guarded("playlist news") {
+            if (PlaylistNews.isDue(env, now) && playlistNews?.isActive != true) playlistNews = scope.launch(Texts.going()) { guarded("playlist news") { PlaylistNews.run(env, now).forEach { start(it) } } }
         }
         // Lyrics for the files added to the library this week (Tools › Lyrics, Docker only).
         guarded("lyrics") {
@@ -426,19 +559,38 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         // Every signed-in session renewed twice a day (the app's keep-alive), in the background.
         guarded("keep-alive") {
             if (now - startedAt >= KEEP_ALIVE_AFTER_START_MS && SessionsKeepAlive.isDue(env, now) && keepAlive?.isActive != true)
-                keepAlive = scope.launch { guarded("keep-alive run") { SessionsKeepAlive.run(env) } }
+                keepAlive = scope.launch(Texts.going()) { guarded("keep-alive run") { SessionsKeepAlive.run(env) } }
         }
         // The plugin list, asked once a day while a plugin is installed: one taken out of it stops by itself.
         guarded("plugins") {
             if (PluginsSwitch.shown && now >= pluginsLookAt && env.may(Permissions.ADMIN)) {
                 pluginsLookAt = now + PLUGINS_LOOK_MS
-                if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch { guarded("plugin list") { ServerPlugins.refresh(env, edition); ServerCommunity.of(env).refreshStatus() } }
+                if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch(Texts.going()) { guarded("plugin list") { ServerPlugins.refresh(env, edition); ServerCommunity.of(env).refreshStatus() } }
+            }
+        }
+        // A dated copy of the personal servers' play counts, once a month (the app's PlayHistoryWorker), in the background.
+        // Looked at every hour, so that a server signed in to today has its first copy today; each is asked once a day.
+        guarded("play counts") {
+            if (now >= playHistoryAt && playHistory?.isActive != true) {
+                playHistoryAt = now + PLAY_HISTORY_LOOK_MS
+                val today = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                playHistory = scope.launch(Texts.going()) { guarded("play counts") { com.xlollx.songport.sync.PlayHistory.look(env, today) } }
+            }
+        }
+        // "Last month's Hopback can be made", once a month where it was turned on; in the background, as it may go to a chat.
+        guarded("hopback notice") {
+            val at = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(now), java.time.ZoneId.systemDefault())
+            com.xlollx.songport.sync.HopbackNotice.due(env, at)?.let { month ->
+                com.xlollx.songport.sync.HopbackNotice.markTold(env, at)
+                scope.launch(Texts.going()) { guarded("hopback notice") { ServerHopbackMonth.tell(env, month) } }
             }
         }
         guarded("long runs") { warnLongRuns(now) }
         // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check. In the
         // background: GitHub out of reach never holds the scheduled syncs.
-        if (updateCheck?.isActive != true) updateCheck = scope.launch { guarded("updates") { Updates.checkIfDue(now) { env.log("updates", it) } } }
+        if (updateCheck?.isActive != true) updateCheck = scope.launch(Texts.going()) { guarded("updates") { Updates.checkIfDue(now) { env.log("updates", it) } } }
+        // The notices from us, once a day at most (SiteNoticesWeb.kt).
+        if (siteNotices?.isActive != true) siteNotices = scope.launch(Texts.going()) { guarded("notices") { ServerNotices.tick(env, now) } }
     }
 
     /**
@@ -451,7 +603,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             val moved = runMoved[id] ?: began
             if (now - began < LONG_RUN_MS || now - moved < STILL_MS || !warnedRuns.add(id)) continue
             val name = env.store.data.jobs.firstOrNull { it.id == id }?.name ?: id
-            val text = "Running for ${(now - began) / 3_600_000} hours, nothing new for ${(now - moved) / 60_000} minutes: it may be stuck, and other scheduled syncs wait behind it. Open it to stop it if so."
+            val text = tx("web_running_for_hours_nothing_new_for", (now - began) / 3_600_000, (now - moved) / 60_000)
             env.log("sync", "$name: $text")
             runCatching { com.xlollx.songport.notify.NotifyHistory.of(env).addOnce("notice", "⚠️ $name", text, com.xlollx.songport.notify.NotifTarget.Sync(id)) }
         }
@@ -475,9 +627,12 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         private const val MAX_PARALLEL = 2
         /** How often the scheduler looks whether the plugin list is a day old. */
         private const val PLUGINS_LOOK_MS = 3_600_000L
+        private const val PLAY_HISTORY_LOOK_MS = 3_600_000L
         internal const val LONG_RUN_MS = 6 * 3_600_000L
         internal const val STILL_MS = 30 * 60_000L
         private const val TICK_MS = 60_000L
+        /** How often at most a run writes how far it is: what a stop of the process can make it say wrong. */
+        private const val NOTED_MS = 5_000L
         private const val STARTUP_DELAY_MS = 15_000L
         /** A turn this late (the computer slept) first waits for the network. */
         private const val LATE_MS = 3 * 60_000L

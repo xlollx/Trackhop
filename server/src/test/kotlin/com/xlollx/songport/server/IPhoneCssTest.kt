@@ -72,6 +72,7 @@ class IPhoneCssTest {
 
     /** :has() came with Safari 15.4 (and Firefox 121): where it decides what is seen there must be another way, as the split's script. */
     @Test fun hasIsNotTheOnlyWay() {
+        // PhoneLook's sheet holds the editor's (EditorWeb.kt), whose rules are all inside "@supports selector(:has(*))".
         val known = setOf("PlaylistOpsWeb.kt")
         assertEquals("a new :has(): give a way without it, then add the file here", emptySet<String>(), sources.filterValues { ":has(" in outside(it, ":has(") }.keys - known)
         assertTrue(sources.getValue("PlaylistOpsWeb.kt").contains(".mk-old[data-by=artist] .mk-artist"))
@@ -110,6 +111,12 @@ class IPhoneCssTest {
             assertTrue("also on computers: $rule", rule !in computer)
         }
         assertTrue("the computer's own sizes", ".top nav a{color:#fff;text-decoration:none;padding:6px 14px;" in computer && "border-radius:999px;padding:9px 18px;background:var(--accent)" in computer)
+    }
+
+    @Test fun textFollowsTheSizeChosenOnThePhoneAndOnlyThere() {
+        val page = Html.page("T", "", "test")
+        assertTrue("not in the head", page.substringBefore("</head>").contains("webkitTextSizeAdjust"))
+        assertTrue("a computer without a touch screen is left alone", "if(!navigator.maxTouchPoints||" in page)
     }
 
     /** The app on the home screen has no address bar and no Back: a page without its sign-in says where to go. Scripts get the bare line, as always. */

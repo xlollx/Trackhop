@@ -26,8 +26,14 @@ interface Env {
     /** A user-facing text, by its name in strings.xml, in the user's language. */
     fun text(name: String, vararg args: Any): String
 
+    /** The form of the user-facing plural [name] for [count], in the user's language; [args] fill it as in [text]. */
+    fun plural(name: String, count: Int, vararg args: Any): String = text(name, *args)
+
     /** One line in the diagnostic log. */
     fun log(tag: String, message: String)
+
+    /** Whether an address that came from somebody else (an invitation, a word on a group's channel) may be called from here: on a server of several people, not that server itself. */
+    fun mayCall(address: String): Boolean = true
 
     /** Starts the sign-in of [provider] the way [mode] says (browser, credentials form...). */
     fun startAuth(provider: MusicProvider, mode: AuthMode)
@@ -62,6 +68,9 @@ interface Env {
 
     /** The Clone Hero / YARG songs folder of the settings, read only; null when none is chosen or it cannot be read. */
     fun songsSource(): com.xlollx.songport.providers.CloneHeroProvider.Source? = null
+
+    /** The File playlists' watched folder ([com.xlollx.songport.data.Settings.watchedFolder]), read only; null when none is chosen or it cannot be read. */
+    fun watchedSource(): com.xlollx.songport.sync.FolderWatch.Source? = null
 
     /** The engine runs on the user's server (Docker, Desktop), not on the phone: "no internet" is the server's. */
     val onServer: Boolean get() = false
@@ -100,5 +109,7 @@ interface KeyValues {
     operator fun get(key: String): String?
     operator fun set(key: String, value: String)
     val size: Int
+    /** The keys there are now, for the stores a backup takes whole; empty where they cannot be listed. */
+    val keys: Set<String> get() = emptySet()
     fun clear()
 }

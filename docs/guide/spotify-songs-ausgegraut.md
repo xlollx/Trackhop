@@ -60,13 +60,14 @@ Für drei Songs reicht das. Bei einer Bibliothek aus vielen Jahren dauert vor al
 
 1. **Installiere Trackhop** auf Android ([Download](/de/)) oder [Trackhop Desktop](desktop) auf einem Computer.
 2. **Verbinde deinen Dienst**: *Konten → Connector hinzufügen*.
-3. Öffne **Werkzeuge**, wähle deinen Dienst unter *Dienst für die Werkzeuge* und tippe unter **Aufräumen** auf
+3. Öffne **Werkzeuge**, wähle deinen Dienst unter *Dienst für die Werkzeuge* und tippe bei seinen Werkzeugen auf
    **Nicht abspielbare Titel**.
 4. Wähle eine deiner Playlists oder **Alle meine Playlists** und tippe auf **Prüfen**.
 5. Zu jedem grauen Eintrag sucht Trackhop im selben Dienst und schlägt einen **Ersatz** vor, mit der Übereinstimmung in
    Prozent. Ein sicherer Treffer ist schon ausgewählt; ein zweifelhafter wartet auf dich.
-6. Entscheide Eintrag für Eintrag: den Vorschlag annehmen, ihn öffnen, um eine **andere Version** zu suchen oder einen Link
-   einzufügen, **Nur entfernen** oder **Überspringen**.
+6. Entscheide Eintrag für Eintrag: den Vorschlag annehmen, ihn öffnen, um eine **andere Version** zu suchen oder einen
+   Link einzufügen, oder **Nicht jetzt** (er bleibt, und die nächste Prüfung fragt wieder), **Behalten, nicht mehr
+   fragen** oder **Entfernen**.
 7. Tippe auf **Änderungen anwenden** (davor steht die Anzahl) und bestätige. Zuerst wird der Ersatz hinzugefügt, dann
    werden die toten Einträge entfernt.
 
@@ -74,10 +75,10 @@ Trackhop fragt den Dienst, welche Einträge nicht mehr spielen; aus den Titeln w
 so gesucht wie bei einem Sync: mit dem Code der Aufnahme (ISRC), wo der Dienst ihn liefert, dann mit Titel, Künstlern und
 Länge. Live-, Karaoke- und beschleunigte Versionen rutschen nach unten, wenn das Original keine war.
 
-In Desktop und Docker, deren Oberfläche englisch ist, heißt das Werkzeug *Unplayable tracks* und der Knopf *Scan*.
-Zur Wahl stehen *Replace with* (ersetzen), *Remove it* (entfernen) und *Leave it* (so lassen). Ein sicherer Ersatz ist
-schon ausgewählt; gibt es keinen, ist es *Leave it*. *Apply to* zeigt zuerst, welche Songs ersetzt und welche entfernt
-werden, und es ändert sich nichts, bis du bestätigst.
+In Desktop und Docker heißt das Werkzeug genauso, der Knopf ist *Scannen* statt *Prüfen*. Zur Wahl stehen *Durch …
+ersetzen*, *Entfernen*, *Nicht jetzt* und *Behalten, nicht mehr fragen*. Ein sicherer Ersatz ist schon ausgewählt; gibt es
+keinen, ist es *Nicht jetzt*. *Auf … anwenden* zeigt zuerst, welche Songs ersetzt und welche entfernt werden, und es
+ändert sich nichts, bis du bestätigst.
 
 ## Was Trackhop bei welchem Dienst sieht
 
@@ -106,17 +107,18 @@ Lieblingssong.
 
 ## Bescheid bekommen, wenn es wieder passiert
 
-Schalte in den *Einstellungen* die **Wöchentliche Prüfung auf nicht abspielbare Titel** ein. Einmal pro Woche sieht Trackhop
-deine Playlists durch und schickt eine Benachrichtigung, wenn etwas nicht mehr spielt. Von selbst ändert es nichts: Du
-öffnest das Werkzeug und entscheidest. In Desktop und Docker ist der Schalter auf der Seite des Werkzeugs, und die
-Nachricht kommt über einen [Benachrichtigungskanal](notification-channels) (auf Englisch), der *Tracks to review* bekommt:
-Richte ihn zuerst ein.
+Schalte in den *Einstellungen* **Sag mir, wenn ein Titel verschwindet oder ausgetauscht wird** ein. Einmal pro Woche sieht
+Trackhop deine Playlists durch und gibt dir Bescheid, wenn etwas nicht mehr spielt oder der Dienst eine andere Version an
+seine Stelle gesetzt hat. Von selbst ändert es nichts: Du entscheidest. In Desktop und Docker ist der Schalter unter
+*Werkzeuge › Neues zu deinen Playlists*, und die Nachricht kommt über einen
+[Benachrichtigungskanal](notification-channels) (auf Englisch), der *Neues zu deinen Playlists* bekommt: Richte ihn zuerst
+ein.
 
 ## Verschwundene Songs wiederfinden
 
-Die Seite **Verschwundene Songs**, in der App unter **Entdecken** und in Desktop und Docker als *Vanished songs* bei den
-Werkzeugen, zeigt die Songs, die in einer älteren Sicherung einer Playlist standen und in der neuesten fehlen, mit dem
-Datum, an dem sie zuletzt da waren. Auch was ein Sync mit *Entfernungen spiegeln* herausgenommen hat, steht dort.
+Die Seite **Verschwundene Songs**, in der App unter **Entdecken** und in Desktop und Docker bei den Werkzeugen, zeigt die
+Songs, die in einer älteren Sicherung einer Playlist standen und in der neuesten fehlen, mit dem Datum, an dem sie zuletzt
+da waren. Auch was ein Sync mit *Entfernungen spiegeln* herausgenommen hat, steht dort.
 
 - **Für alles andere braucht es Sicherungen von vor dem Verlust.** Schalte das [automatische Backup](backup-spotify-playlists) (auf
   Englisch) jetzt ein, damit es beim nächsten Mal etwas zu vergleichen gibt. Von jeder Playlist bleiben die letzten fünf

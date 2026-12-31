@@ -302,18 +302,17 @@ fun JobStyleDialog(
     val title: @Composable () -> Unit = { Text(androidx.compose.ui.res.stringResource(R.string.job_style)) }
     val save = { onSave(p, labelName, recolor.takeIf { saved != null }); onDismiss() }
     val buttons: @Composable () -> Unit = {
-        androidx.compose.material3.TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(R.string.cancel)) }
-        androidx.compose.material3.TextButton(onClick = save) { Text(androidx.compose.ui.res.stringResource(R.string.save)) }
+        QuietButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(R.string.cancel)) }
+        MainButton(onClick = save) { Text(androidx.compose.ui.res.stringResource(R.string.save)) }
     }
     // A phone on its side: the dialog as wide and as tall as the window allows, the title and the
     // preview on the left, the choices on the right scrolling on their own between the title and
     // the buttons, which stay in view. Material's dialog kept its text to a short box there and cut
-    // the label's name in half. Upright, Material's dialog with one column as ever.
+    // the label's name in half. Upright, a sheet with one column.
     if (LocalWindowLayout.current.short) androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = WideDialog.properties) {
         androidx.compose.material3.Surface(
             WideDialog.modifier.padding(vertical = 12.dp), shape = androidx.compose.material3.AlertDialogDefaults.shape,
-            color = androidx.compose.material3.AlertDialogDefaults.containerColor,
-            tonalElevation = androidx.compose.material3.AlertDialogDefaults.TonalElevation,
+            color = dialogColor,
         ) {
             androidx.compose.foundation.layout.Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 12.dp)) {
                 Row(Modifier.weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -326,23 +325,16 @@ fun JobStyleDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) { choices() }
                 }
-                Row(Modifier.align(Alignment.End).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons() }
+                Box(Modifier.padding(top = 8.dp)) { ActionButtons { buttons() } }
             }
         }
-    } else androidx.compose.material3.AlertDialog(
-        onDismissRequest = rememberStayingDismiss(onDismiss),
-        title = title,
+    } else SheetDialog(
+        onDismissRequest = onDismiss, title = title, card = false,
         text = {
-            androidx.compose.foundation.layout.Column(
-                Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                preview()
-                choices()
-            }
+            preview()
+            SheetCard { choices() }
         },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = save) { Text(androidx.compose.ui.res.stringResource(R.string.save)) } },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(R.string.cancel)) } },
+        confirmButton = buttons,
     )
     if (recolorOpen) CustomColorDialog(CustomColor.parse(c) ?: JobColor.BLUE.light, onDismiss = { recolorOpen = false }) { recolorOpen = false; recolor = CustomColor.key(it) }
 }

@@ -4,7 +4,6 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
-import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 /**
@@ -28,14 +27,14 @@ internal fun Web.twinOriginal(job: SyncJob): SyncJob? {
  * is the user's; without it only what the sync itself says is looked at (for the form).
  */
 internal fun Web.twoWayProblem(job: SyncJob, listed: Boolean = true): String? {
-    val unavailable = "Two-way needs an existing destination playlist and a source Trackhop can write to."
-    val notOwned = "Two-way is not for a public link or someone else's playlist as the source: it can be read, not written."
+    val unavailable = tx("web_two_way_needs_an_existing")
+    val notOwned = tx("web_two_way_is_not_for_a")
     if (job.radio != null || job.shazam) return unavailable
     val src = Providers.byId(job.source.provider) ?: return unavailable
     val dst = Providers.byId(job.target.provider) ?: return unavailable
     val srcId = job.source.playlistId
     if (job.target.playlistId == null || srcId == null) return unavailable
-    if (src.linkOnly || job.source.link != null) return notOwned
+    if (src.linkOnly || job.source.link != null || src.opensPublicLinks && com.xlollx.songport.providers.SoundCloudAccountProvider.isPage(srcId)) return notOwned
     if (!src.canWrite || !usable(src) || !src.supportsLibrary(srcId, asTarget = true) || !dst.supportsLibrary(job.target.playlistId, asTarget = false)) return unavailable
     if (!listed) return null
     val mine = runCatching { runBlocking { (src.libraryEntries(env, true) + src.playlists(env).filter { it.ownedByMe }).any { it.id == srcId } } }
@@ -53,7 +52,7 @@ internal fun Web.pairing(job: SyncJob, twoWay: Boolean?, removals: Boolean?): Sy
     val partner = job.linkedJobId?.let { env.store.job(it) }
     val wanted = twoWay ?: (partner != null)
     if (!wanted) {
-        twinOriginal(job)?.let { throw IllegalArgumentException("This is the ↔ half of \"${it.name}\": turn two-way off on that sync (${it.id}).") }
+        twinOriginal(job)?.let { throw IllegalArgumentException(tx("web_this_is_the_half_of_turn", it.name, it.id)) }
         if (removals == true) throw IllegalArgumentException("\"twoWayRemovals\" is for a two-way pair: this sync has no other half (give \"twoWay\": true to make one).")
         return job.copy(linkedJobId = null, twoWayRemovals = false)
     }
@@ -94,12 +93,16 @@ internal fun Web.settlePair(before: SyncJob?, saved: SyncJob) {
             mirrorRemovals = false, wifiOnly = saved.wifiOnly, enabled = saved.enabled, policy = saved.policy, linkedJobId = saved.id,
             color = saved.color, label = saved.label, tags = saved.tags, favorite = saved.favorite, accentStyle = saved.accentStyle,
             twoWayRemovals = saved.twoWayRemovals,
-        ).let { Timing.apply(it, Timing.interval(saved), saved.at, saved.days) }
+        ).let { t ->
+            // One of the two playlists is another now: the other half goes the same way back, and knows nothing of the new one yet.
+            if (t.source == saved.target && t.target == saved.source || before?.source == saved.source && before.target == saved.target) t
+            else t.copy(source = saved.target, target = saved.source, sourceVersion = null, targetVersion = null)
+        }.let { Timing.apply(it, Timing.interval(saved), saved.at, saved.days) }
         store.upsertJob(twin)
         if (partner == null) env.log("sync", "${saved.name}: two-way, ${twin.name} made")
     }
     // Turned off: what the pair had in common is forgotten, so turning it on again starts afresh.
-    if (!saved.twoWayRemovals) store.dropPairState(saved)
+    if (!saved.twoWayRemovals || before != null && (before.source != saved.source || before.target != saved.target)) store.dropPairState(saved)
 }
 
 /** [job] and the other half of its two-way pair, when it has one: what is deleted or turned on and off together, as in the app. */

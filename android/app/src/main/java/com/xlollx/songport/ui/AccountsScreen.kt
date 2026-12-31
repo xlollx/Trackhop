@@ -120,6 +120,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         refresh++
         onPauseOrDispose { }
     }
+    LookForSiteNotices()
     // Il login loopback (Google) finisce fuori da ogni Activity: ci avvisa da qui.
     val authVersion by AuthEvents.version.collectAsState()
     LaunchedEffect(authVersion) { refresh++ }
@@ -266,7 +267,10 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
     val providers = remember(data.settings.connectors, data.settings.extraAccounts, data.settings.connectorNames) {
         data.settings.connectors.mapNotNull { Providers.byId(it) }
     }
-    if (providers.isEmpty()) {
+    val ownVersion by DiyChanges.version.collectAsState()
+    // Services the user made: beside the accounts, never among them.
+    val own = remember(ownVersion, refresh) { DiyEntries.any() }
+    if (providers.isEmpty() && !own) {
         EmptyState(Icons.Filled.AccountCircle, stringResource(R.string.connectors_empty_title), stringResource(R.string.connectors_empty_body))
         return
     }
@@ -306,6 +310,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         if (shown.none { it.id == id }) { query = ""; chipName = AccountChip.ALL.name }
         val index = providers.indexOfFirst { it.id == id }
         // Before the cards: the intro, the keystore's banner when shown, the search.
+        if (index < 0 && com.xlollx.songport.diy.DiyServices.isDiy(id)) runCatching { listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) }
         if (index >= 0) runCatching { listState.animateScrollToItem(index + 2 + (if (keystoreTrouble) 1 else 0) + (if (oldWebView) 1 else 0)) }
         ConnectorFocus.request.value = null
     }
@@ -321,7 +326,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
                 chips = AccountsFilter.chips(storeBuild, bridgeInstalled), chip = chip, onChip = { chipName = it.name },
             )
         }
-        if (shown.isEmpty() && !discogs) item(key = "no-match") {
+        if (shown.isEmpty() && !discogs && !own) item(key = "no-match") {
             Text(
                 stringResource(R.string.accounts_no_match), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
@@ -358,6 +363,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         }
         // 1.18: Discogs is not a place playlists go to, but its token is an account: set here too.
         if (discogs) item(key = "discogs-account") { DiscogsAccountCard() }
+        if (own && (chip == AccountChip.ALL || chip == AccountChip.WEB)) DiyEntries.accounts(this, query)
     }
 }
 
@@ -408,12 +414,12 @@ private fun AccountColorDialog(selected: String?, onDismiss: () -> Unit, onSelec
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
 /** An account colour's name, for TalkBack. */
-private fun accountColorName(key: String): Int = when (key) {
+internal fun accountColorName(key: String): Int = when (key) {
     "red" -> R.string.color_red
     "amber" -> R.string.color_amber
     "green" -> R.string.color_green
@@ -503,7 +509,7 @@ internal fun DeezerWhyRow(official: Boolean) {
 }
 
 @Composable
-private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+internal fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial) }
     val close = rememberDiscardGuard(name != initial, onClose = onDismiss)
     FitDialog(
@@ -516,8 +522,8 @@ private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, on
                 supportingText = { Text(stringResource(R.string.help_connector_name)) },
             )
         },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onConfirm(name.trim()) }) { Text(stringResource(R.string.ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(enabled = name.isNotBlank(), onClick = { onConfirm(name.trim()) }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -628,6 +634,7 @@ private fun ProviderCard(
                 }
                 if (!tight) { Spacer(Modifier.width(8.dp)); state() }
             }
+            SiteNoticesOf(p.serviceId)
             // YouTube Music: the profile the account acts as (its own channel, or a brand account), where the connectors offer it.
             // Right after sign-in the choice is offered once, when the account has more than one profile.
             var choosingChannel by remember { mutableStateOf(false) }
@@ -758,7 +765,7 @@ private fun ProviderCard(
                     title = { Text(stringResource(R.string.start_over_title, p.label(ctx))) },
                     text = { Text(stringResource(R.string.start_over_body, p.displayName)) },
                     confirmButton = {
-                        TextButton(onClick = {
+                        MainButton(onClick = {
                             startingOver = false
                             cardScope.launch {
                                 kotlinx.coroutines.withContext(Dispatchers.IO) { p.startOver(ctx.env) }
@@ -767,7 +774,7 @@ private fun ProviderCard(
                             }
                         }) { Text(stringResource(R.string.start_over)) }
                     },
-                    dismissButton = { TextButton(onClick = { startingOver = false }) { Text(stringResource(R.string.cancel)) } },
+                    dismissButton = { QuietButton(onClick = { startingOver = false }) { Text(stringResource(R.string.cancel)) } },
                 )
                 val actions = listOfNotNull(
                     if (connected) MenuAction(stringResource(R.string.account_test), { testing = true }) else null,
@@ -830,6 +837,13 @@ private fun ProviderCard(
     }
 }
 
+/** What the system's picker offers as a playlist file. */
+internal val PLAYLIST_FILES = arrayOf(
+    "text/*", "text/csv", "text/comma-separated-values", "text/plain",
+    "application/json", "application/xml", "text/xml",
+    "audio/x-mpegurl", "application/vnd.apple.mpegurl", "application/octet-stream",
+)
+
 /** What the File card in Accounts asks of Tools › File playlists, where importing and pasting live (#85); OPEN: the page alone, both on it (the first sheet's file row). */
 enum class FilesStart { IMPORT, PASTE, OPEN }
 
@@ -871,13 +885,7 @@ internal fun FilesCard(
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
     val importLauncher = if (onOpenInTools != null) null
     else rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> pendingImport = uri }
-    fun launchImport() = importLauncher?.launch(
-        arrayOf(
-            "text/*", "text/csv", "text/comma-separated-values", "text/plain",
-            "application/json", "application/xml", "text/xml",
-            "audio/x-mpegurl", "application/vnd.apple.mpegurl", "application/octet-stream",
-        )
-    )
+    fun launchImport() = importLauncher?.launch(PLAYLIST_FILES)
     LaunchedEffect(pendingImport) {
         val uri = pendingImport ?: return@LaunchedEffect
         pendingImport = null
@@ -895,6 +903,8 @@ internal fun FilesCard(
                 LibraryImport.startFile(ctx, uri, name)
                 return@launch
             }
+            // One named as a playlist that is here: update that one, or make a new one (#267)?
+            if (withContext(Dispatchers.IO) { runCatching { LibraryImport.asksFirst(ctx.applicationContext, uri, name) }.getOrDefault(false) }) return@launch
             var leftOut = com.xlollx.songport.sync.ItunesLibrary.LeftOut()
             val result = withContext(Dispatchers.IO) {
                 runCatching {
@@ -975,7 +985,8 @@ internal fun FilesCard(
                         val s = com.xlollx.songport.sync.SetlistImport.fetch(com.xlollx.songport.platform.AndroidEnv.of(ctx), link)
                         val id = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(ctx, if (name.isBlank()) s.name else name, s.tracks) }
                         Playlist(id, id, s.tracks.size)
-                    } else withContext(Dispatchers.IO) { LocalFilesProvider.importFileAsPlaylist(ctx, "$name.txt", text) }
+                    } else if (withContext(Dispatchers.IO) { pastedOver(ctx, name, text) }) return@launch
+                    else withContext(Dispatchers.IO) { LocalFilesProvider.importFileAsPlaylist(ctx, "$name.txt", text) }
                     onMain {
                         version++
                         // A pasted list, like an imported file, can go straight to a service.
@@ -997,41 +1008,49 @@ internal fun FilesCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProviderBadge(LocalFilesProvider, 48.dp)
                 Spacer(Modifier.width(12.dp))
-                Text(LocalFilesProvider.label(ctx), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                // The playlists live on their own screen: here only how many there are, and a way in below.
+                Column(Modifier.weight(1f)) {
+                    Text(LocalFilesProvider.label(ctx), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (lists.isEmpty()) stringResource(R.string.csv_empty) else stringResource(R.string.files_summary, lists.size, lists.sumOf { it.trackCount.coerceAtLeast(0) }),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 OverflowMenu(listOfNotNull(
                     MenuAction(stringResource(R.string.files_names), { namesOpen = true }),
                     onRemove?.let { MenuAction(stringResource(R.string.account_remove), it, destructive = true) },
                 ))
             }
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(LocalFilesProvider.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            // The how-to only while there is nothing yet: once files exist, the list speaks for itself.
-            if (lists.isEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                PageNote(stringResource(R.string.csv_playlists_hint))
+            Spacer(Modifier.height(14.dp))
+            // Wraps where they do not fit side by side (a narrow phone, a large font).
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                if (lists.isNotEmpty()) FilledTonalButton(onClick = onManage, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.files_manage)) }
+                Button(onClick = { onOpenInTools?.invoke(FilesStart.IMPORT) ?: launchImport() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.csv_import)) }
+                TextButton(onClick = { onOpenInTools?.invoke(FilesStart.PASTE) ?: run { pasteOpen = true } }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.paste_list)) }
+                // Without a playlist there is no Manage yet: the way to the folder that can bring the first ones (#267).
+                if (lists.isEmpty()) TextButton(onClick = onManage, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.fwatch_title)) }
             }
             Spacer(Modifier.height(10.dp))
-            if (lists.isEmpty()) Text(stringResource(R.string.csv_empty), style = MaterialTheme.typography.bodyMedium)
-            // The playlists live on their own screen: here only how many there are and a way in.
-            if (lists.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        stringResource(R.string.files_summary, lists.size, lists.sumOf { it.trackCount.coerceAtLeast(0) }),
-                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
-                    )
-                    FilledTonalButton(onClick = onManage) { Text(stringResource(R.string.files_manage)) }
-                }
+            // The how-to only while there is nothing yet: once files exist, the list speaks for itself.
+            if (lists.isEmpty()) {
+                PageNote(stringResource(R.string.csv_playlists_hint))
+                Spacer(Modifier.height(10.dp))
             }
-            Spacer(Modifier.height(8.dp))
-            // Wraps where the two do not fit side by side (a narrow phone, a large font).
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { onOpenInTools?.invoke(FilesStart.PASTE) ?: run { pasteOpen = true } }) { Text(stringResource(R.string.paste_list)) }
-                Button(onClick = { onOpenInTools?.invoke(FilesStart.IMPORT) ?: launchImport() }) {
-                    Text(stringResource(R.string.csv_import))
-                }
-            }
+            Text(stringResource(LocalFilesProvider.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // On the page of the File playlists it is under "Other apps", with the way back to NewPipe.
+            if (NewPipeTool.here && onOpenInTools != null) Text(stringResource(NewPipeTool.backups), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** A list pasted under the name of a playlist that is here: [FileUpdates] asks which of the two it is for (#267). */
+private fun pastedOver(ctx: android.content.Context, name: String, text: String): Boolean {
+    val id = LocalFilesProvider.namesake(ctx.env, LocalFilesProvider.nameOf("$name.txt")) ?: return false
+    val s = ctx.env.store.data.settings
+    val tracks = com.xlollx.songport.sync.PlaylistFiles.parseText(text, com.xlollx.songport.sync.NamePatterns.compileAll(s.fileNamePatterns))
+    if (tracks.isEmpty()) return false
+    FileUpdates.ask(ctx.applicationContext, id, listOf(FileUpdates.Item(id, com.xlollx.songport.sync.FileUpdate.Read(tracks))), exists = true)
+    return true
 }
 
 /** A connector with no account (the charts): nothing to connect, only what it is. */
@@ -1119,12 +1138,12 @@ private fun SpotifyChartsOptions() {
             }
         }
     }
-    if (asking) androidx.compose.material3.AlertDialog(
+    if (asking) SheetDialog(
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.charts_spotify_terms_title)) },
         text = { Text(stringResource(R.string.charts_spotify_terms_body)) },
-        confirmButton = { TextButton(onClick = { sc.acceptTerms(env); on = true; asking = false }) { Text(stringResource(R.string.charts_spotify_terms_accept)) } },
-        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.charts_spotify_terms_decline)) } },
+        confirmButton = { MainButton(onClick = { sc.acceptTerms(env); on = true; asking = false }) { Text(stringResource(R.string.charts_spotify_terms_accept)) } },
+        dismissButton = { QuietButton(onClick = { asking = false }) { Text(stringResource(R.string.charts_spotify_terms_decline)) } },
     )
 }
 
@@ -1137,23 +1156,22 @@ internal fun displayName(ctx: android.content.Context, uri: Uri): String {
 
 /** Un blocco di testo "Artista - Titolo" per riga diventa una playlist da file. */
 @Composable
-private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) -> Unit) {
+internal fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var text by rememberSaveable { mutableStateOf("") }
     val close = rememberDiscardGuard(name.isNotBlank() || text.isNotBlank(), onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.paste_list)) },
+        intro = stringResource(R.string.paste_list_hint),
         text = {
             Column {
-                Text(stringResource(R.string.paste_list_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text(stringResource(R.string.paste_list_name)) }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = text, onValueChange = { text = it }, minLines = 5, maxLines = 10, label = { Text(stringResource(R.string.paste_list_text)) }, modifier = Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = { onImport(name.ifBlank { "playlist" }, text) }) { Text(stringResource(R.string.import_action)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MainButton(enabled = text.isNotBlank(), onClick = { onImport(name.ifBlank { "playlist" }, text) }) { Text(stringResource(R.string.import_action)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -1176,8 +1194,12 @@ private fun GamesFolderSection() {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
     val folder = store.state.collectAsState().value.settings.gamesFolder
+    // The folder picked is the watched one (#267): nothing of ours is written there.
+    var watched by rememberSaveable { mutableStateOf(false) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
+            watched = com.xlollx.songport.sync.FolderWatch.isWatched(store.data.settings, uri.toString())
+            if (watched) return@rememberLauncherForActivityResult
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = uri.toString()) } }
         }
@@ -1194,7 +1216,7 @@ private fun GamesFolderSection() {
         TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    (if (watched) stringResource(R.string.fwatch_is_watched) else lost)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
@@ -1204,8 +1226,12 @@ private fun KodiFolderSection() {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
     val folder = store.state.collectAsState().value.settings.kodiFolder
+    // The folder picked is the watched one (#267): nothing of ours is written there.
+    var watched by rememberSaveable { mutableStateOf(false) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
+            watched = com.xlollx.songport.sync.FolderWatch.isWatched(store.data.settings, uri.toString())
+            if (watched) return@rememberLauncherForActivityResult
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = uri.toString()) } }
         }
@@ -1222,7 +1248,7 @@ private fun KodiFolderSection() {
         TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.kodi_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    (if (watched) stringResource(R.string.fwatch_is_watched) else lost)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = "") } } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 

@@ -32,6 +32,10 @@ object FakeWorld {
     val missing = ConcurrentHashMap<String, Set<String>>()
     /** Track ids that a playlist counts and does not list: a video made private, a page that did not come. */
     val hidden: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    /** What the services say of a song by its id; empty: they have no such lookup. */
+    @Volatile var offers: Map<String, com.xlollx.songport.providers.Offer> = emptyMap()
+    /** What is put in is listed as no longer playing. */
+    @Volatile var deadOnceIn = false
     /** While set, reading a playlist's tracks waits for it (suspended, no thread held): syncs stay running until the test lets them go. */
     @Volatile var hold: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     /** The reads that wait on [hold] now: a sync shown at work may not have come to its read yet. */
@@ -42,6 +46,8 @@ object FakeWorld {
     @Volatile var addsLeft = Int.MAX_VALUE
     /** Searches YouTube's official API still answers today; after them it refuses until its day renews, as the real one does. */
     @Volatile var youtubeSearches = Int.MAX_VALUE
+    /** YouTube and Spotify let a playlist's description be changed. */
+    @Volatile var describes = false
     /** Spotify's saved albums (a list with id ALBUMS_ID in [playlists]): only the tests that turn it on see them. */
     @Volatile var savedAlbums = false
     /** Liked songs on Spotify and YouTube Music (a list with id LIKED_ID in [playlists]): only the tests that call [useLikes] see them. */
@@ -53,6 +59,19 @@ object FakeWorld {
     /** Deezer lets no app take tracks out, as Apple Music's official API. */
     var keepsTracks = false
 
+    /** Jellyfin can be asked to read its files again ("Complete" on Missing on my server); this account is no administrator there, so it answers at once. */
+    @Volatile var scans = false
+
+    /** The files of the personal server (Jellyfin), as its songs: one that is moved gets a new id and its lists lose it ([moveFile]). Null: it does not say, as in the seed. */
+    @Volatile var files: MutableList<Track>? = null
+
+    fun moveFile(id: String, how: (Track) -> Track = { it }) {
+        val all = files!!
+        val i = all.indexOfFirst { it.id == id }
+        all[i] = how(all[i]).copy(id = "new-$id")
+        playlists["jellyfin"].orEmpty().forEach { l -> l.tracks.removeAll { it.id == id } }
+    }
+
     /** Spotify's and YouTube Music's Liked songs, read and written; YouTube Music's, as the real one, does not list every like. */
     fun useLikes() {
         likes = true
@@ -62,7 +81,8 @@ object FakeWorld {
 
     // ---- the seed every test starts from
 
-    const val SPOTIFY_ROAD = "1RoadTrip2026FakeList01"
+    /** As long as Spotify's own ids: it can go in a universal link. */
+    const val SPOTIFY_ROAD = "1RoadTrip2026FakeList1"
     const val SPOTIFY_CHILL = "2ChillEveningFakeList02"
     const val SPOTIFY_DEAD = "3DeadTracksFakeList0003"
     const val DEEZER_WORKOUT = "908622995"
@@ -81,9 +101,33 @@ object FakeWorld {
     /** Songs 5 and 6 of the road trip are not on Deezer: a sync to Deezer finds 6 of 8. */
     val DEEZER_MISSING = setOf(Demo.SONGS[5].title, Demo.SONGS[6].title)
 
+    /** Songs a service has beside the ones all of them share, by provider id: found by title and, on the personal server, by artist. */
+    val extra = ConcurrentHashMap<String, List<Track>>()
+
+    /** What Jellyfin lists as its own songs (Tools > MusicBrainz tags, Synced lyrics); null: it gives none, and finds songs by title only. */
+    @Volatile var library: List<com.xlollx.songport.providers.LyricsSong>? = null
+    /** Who can open a playlist, by its id (true: everyone); empty: the services do not say and cannot change it, as in the seed. */
+    val visible = ConcurrentHashMap<String, Boolean>()
+
+    /** What a personal server counted ([FakeProvider.topPlays]). */
+    @Volatile var plays: List<com.xlollx.songport.sync.Listening.Play> = emptyList()
+
+    /** The folders Spotify's playlists are in, by playlist id; Deezer then makes folders, and [madeIn] says which each new playlist went in. */
+    val folders = ConcurrentHashMap<String, List<com.xlollx.songport.model.PlaylistFolder>>()
+    val madeIn = ConcurrentHashMap<String, List<String>>()
+
+    /** Somebody's public profile on Deezer: the ids of its playlists, all in [public]. Empty: no profile is there to read. */
+    val profile = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+    /** What the personal server says is playing now, and the songs Spotify keeps as played last (null: it keeps none). */
+    @Volatile var playing: List<com.xlollx.songport.providers.Playing> = emptyList()
+    @Volatile var recent: List<Track>? = null
     fun reset() {
+        profile.clear()
+        plays = emptyList(); playing = emptyList(); recent = null; extra.clear(); library = null; visible.clear(); offers = emptyMap()
+        folders.clear(); madeIn.clear(); com.xlollx.songport.ui.FolderShelf.clear()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
+        hold?.complete(Unit); hold = null; deadOnceIn = false; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; describes = false; savedAlbums = false; likes = false; likesList = null; keepsTracks = false; scans = false; files = null
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -134,7 +178,7 @@ object FakeWorld {
     val deezer = FakeProvider("deezer", "Deezer", 0xFFA238FF, "provider_note_deezer", detectsUnplayable = true, canReorder = true)
     val ytm = FakeProvider("ytm", "YouTube Music", 0xFFFF0000, "provider_note_ytm", route = MusicProvider.Route.EASY, podcasts = true)
     val youtube = FakeProvider("youtube", "YouTube Music", 0xFFFF0000, "provider_note_youtube", route = MusicProvider.Route.OFFICIAL)
-    val jellyfin = FakeProvider("jellyfin", "Jellyfin", 0xFF00A4DC, "provider_note_jellyfin")
+    val jellyfin: FakeProvider = FakeServer()
     val soundcloud = FakeProvider("soundcloud", "SoundCloud", 0xFFFF5500, "provider_note_soundcloud", linkOnly = true)
 
     /**
@@ -153,8 +197,13 @@ object FakeWorld {
     }
 }
 
+/** The fake personal server, which says what is playing ([FakeWorld.playing]). */
+private class FakeServer : FakeProvider("jellyfin", "Jellyfin", 0xFF00A4DC, "provider_note_jellyfin"), com.xlollx.songport.providers.NowPlaying {
+    override suspend fun nowPlaying(ctx: Env) = FakeWorld.playing
+}
+
 /** One fake service (or a numbered extra account of one, [slot]). */
-class FakeProvider(
+open class FakeProvider(
     override val serviceId: String,
     override val displayName: String,
     override val brandColor: Long,
@@ -170,12 +219,18 @@ class FakeProvider(
     private val covers: Boolean = false,
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
+    override val supportsRecent: Boolean get() = serviceId == "spotify" && FakeWorld.recent != null
     override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
+    override val hasVideos: Boolean get() = serviceId == "youtube" || serviceId == "ytm"
+    override val canSetDescription: Boolean get() = FakeWorld.describes && (serviceId == "youtube" || serviceId == "spotify")
+    override val canStartScan: Boolean get() = FakeWorld.scans && serviceId == "jellyfin"
     override val likesArePlaylist: Boolean get() = serviceId == "deezer" && FakeWorld.likesList != null
     override fun isLikes(playlistId: String?): Boolean =
         super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList
     override val supportsAlbums: Boolean get() = FakeWorld.savedAlbums && serviceId == "spotify"
-    override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm")
+    override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm") || movesFiles
+    private val movesFiles: Boolean get() = serviceId == "jellyfin" && FakeWorld.files != null
+    override val losesIds: Boolean get() = movesFiles
     override val supportsLikedTarget: Boolean get() = supportsLikedSongs
     override val listsEveryLike: Boolean get() = serviceId != "ytm"
     /** As the real ones: Spotify counts its likes. */
@@ -183,15 +238,22 @@ class FakeProvider(
     override fun supportsLibrary(playlistId: String?, asTarget: Boolean): Boolean =
         if (playlistId == MusicProvider.PODCASTS_ID && asTarget) false else super.supportsLibrary(playlistId, asTarget)
     override fun libraryIsV2(playlistId: String, asTarget: Boolean): Boolean = playlistId == MusicProvider.PODCASTS_ID
+    override val readsFolders: Boolean get() = serviceId == "spotify" && FakeWorld.folders.isNotEmpty()
+    override suspend fun playlistFolders(ctx: Env) = MusicProvider.FolderMap(FakeWorld.folders.toMap())
+    override val makesFolders: Boolean get() = serviceId == "deezer" && FakeWorld.folders.isNotEmpty()
     override val canSetCover: Boolean get() = covers
     override suspend fun setPlaylistCover(ctx: Env, playlistId: String, jpeg: ByteArray) { FakeWorld.coversSet += id to playlistId }
+    private val library get() = FakeWorld.library.takeIf { serviceId == "jellyfin" }
+    override val matchesByMbid: Boolean get() = library != null
+    override suspend fun librarySongs(ctx: Env, onProgress: (Int) -> Unit): List<Track> = if (movesFiles) FakeWorld.files!!.toList() else library.orEmpty().map { it.track }
+    override suspend fun lyricsSongs(ctx: Env, onProgress: (Int) -> Unit) = library.orEmpty()
     /** Jellyfin takes lyrics through its API (Tools › Synced lyrics, from 1.18). */
     override val lyricsSupport: com.xlollx.songport.providers.LyricsSupport
         get() = if (serviceId == "jellyfin") com.xlollx.songport.providers.LyricsSupport.SERVER_API else com.xlollx.songport.providers.LyricsSupport.NONE
 
-    /** A personal server's play counts (Jellyfin's, for the Wrapped and the poster from 1.18): none counted yet. */
+    /** A personal server's play counts (Jellyfin's, for the Wrapped and the poster from 1.18): those a test sets, none at first. */
     override suspend fun playlistPlays(ctx: Env, playlistId: String): List<com.xlollx.songport.sync.Listening.Play> = emptyList()
-    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit) = com.xlollx.songport.sync.Listening.Counted(emptyList(), all = true)
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit) = com.xlollx.songport.sync.Listening.Counted(FakeWorld.plays, all = true)
 
     override val familyName: String get() = displayName
     override val requiresAuth: Boolean get() = !linkOnly
@@ -204,6 +266,8 @@ class FakeProvider(
     override fun isConfigured(ctx: Env) = true
     override fun isConnected(ctx: Env) = id in FakeWorld.connected
     override fun canRead(ctx: Env, playlistId: String) = linkOnly || isConnected(ctx) || FakeWorld.public[serviceId]?.containsKey(playlistId) == true
+    override fun readsProfiles(ctx: Env) = serviceId == "deezer" && FakeWorld.profile.isNotEmpty()
+    override suspend fun publicProfile(ctx: Env, id: String) = com.xlollx.songport.sync.PublicProfile(id, "Some One", FakeWorld.profile.map { playlistInfo(ctx, it) })
     override fun accountName(ctx: Env): String? = if (isConnected(ctx)) "alex" else null
     /**
      * The sign-in "returns" at once, the way the loopback flow reports back: through AuthEvents. As every real
@@ -226,11 +290,15 @@ class FakeProvider(
         own().firstOrNull { it.id == playlistId } ?: FakeWorld.public[serviceId]?.get(playlistId)
             ?: throw ProviderException("$displayName: no playlist $playlistId")
 
-    override suspend fun playlists(ctx: Env): List<Playlist> = own().filter { !MusicProvider.isLibrary(it.id) }.map { Playlist(it.id, it.name, it.tracks.size, it.owned) }
+    override suspend fun playlists(ctx: Env): List<Playlist> = own().filter { !MusicProvider.isLibrary(it.id) }.map { Playlist(it.id, it.name, it.tracks.size, it.owned, isPublic = FakeWorld.visible[it.id]) }
+
+    override val canSetVisibility: Boolean get() = FakeWorld.visible.isNotEmpty()
+    override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) { FakeWorld.visible[playlistId] = public }
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = find(playlistId).let { Playlist(it.id, it.name, it.tracks.size, it.owned) }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+        if (playlistId == MusicProvider.RECENT_ID) return FakeWorld.recent.orEmpty()
         FakeWorld.hold?.let { h ->
             FakeWorld.heldReads.incrementAndGet()
             try { h.await() } finally { FakeWorld.heldReads.decrementAndGet() }
@@ -241,11 +309,14 @@ class FakeProvider(
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? { FakeWorld.holdStart?.await(); return null }
 
     private fun catalogue(): List<Track> {
+        if (movesFiles) return FakeWorld.files!!.toList()
         val gone = FakeWorld.missing[serviceId].orEmpty()
-        return Demo.SONGS.indices.map { FakeWorld.song(id, it) }.filter { it.title !in gone }
+        return Demo.SONGS.indices.map { FakeWorld.song(id, it) }.filter { it.title !in gone } + FakeWorld.extra[serviceId].orEmpty()
     }
 
     override suspend fun track(ctx: Env, trackId: String): Track? = catalogue().firstOrNull { it.id == trackId }
+
+    override suspend fun offers(ctx: Env, ids: Collection<String>) = FakeWorld.offers.takeIf { it.isNotEmpty() }?.let { o -> ids.associateWith { o[it] ?: com.xlollx.songport.providers.Offer.UNKNOWN } }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
         if (serviceId == "youtube" && synchronized(FakeWorld) { FakeWorld.youtubeSearches-- } <= 0) {
@@ -256,9 +327,15 @@ class FakeProvider(
         return catalogue().filter { Matcher.normalizeTitle(it.title) == wanted }
     }
 
+    override val searchesTitleOnly: Boolean get() = serviceId == "jellyfin"
+    override val scoresAllOfArtist: Boolean get() = serviceId == "jellyfin"
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> =
+        if (serviceId == "jellyfin") FakeWorld.extra[serviceId].orEmpty().filter { Matcher.isBy(names, it) } else emptyList()
+
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val p = FakeWorld.FakePlaylist("new-" + System.nanoTime(), name, mutableListOf())
         synchronized(FakeWorld) { own() += p }
+        FakeWorld.madeIn[name] = MusicProvider.folderToMakeIn()
         return Playlist(p.id, p.name, 0)
     }
 
@@ -266,7 +343,7 @@ class FakeProvider(
         synchronized(FakeWorld) {
             if (FakeWorld.addsLeft < tracks.size) throw com.xlollx.songport.model.AddsLimited(tracks.map { it.id }.toSet(), "$displayName: too many requests")
             FakeWorld.addsLeft -= tracks.size
-            find(playlistId).tracks += tracks
+            find(playlistId).tracks += if (FakeWorld.deadOnceIn) tracks.map { it.copy(available = false) } else tracks
         }
     }
 

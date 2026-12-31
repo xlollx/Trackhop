@@ -202,7 +202,8 @@ object IsrcOracle {
             )
         }
         // The same bar as an accepted match: a loose neighbour's ISRC would point the search at the wrong recording.
-        val best = Matcher.bestScored(t, candidates, 0.0)?.takeIf { it.score >= 0.80 } ?: return null
+        // Nor one the rules would ask about (a song of the album one word away, another version): its ISRC would make it sure.
+        val best = Matcher.bestScored(t, candidates, 0.0)?.takeIf { it.score >= 0.80 && (it.rule == null || it.score >= Matcher.REVIEW_THRESHOLD) } ?: return null
         val page = send("$base/track/${best.track.id}") ?: return null
         val isrc = parseJson(page)["isrc"].str?.trim()?.uppercase()?.takeIf { it.length == 12 } ?: return null
         return Found(isrc, best.track.album, best.track.durationMs)

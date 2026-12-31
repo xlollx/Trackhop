@@ -4,25 +4,28 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.filled.Close
@@ -328,17 +331,18 @@ internal fun ToolSegmented(options: List<String>, selected: Int, modifier: Modif
     val id = LocalToolIdentity.current
     val fill = if (quiet) id.container() else id.accent
     val onFill = if (quiet) id.tint() else id.onAccent
-    Row(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).selectableGroup()) {
+    // All as tall as the tallest: with one label on two lines, the chosen one's colour fills the pill all the same.
+    Row(modifier.height(IntrinsicSize.Min).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).selectableGroup()) {
         options.forEachIndexed { i, label ->
             val on = i == selected
             Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape)
+                Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).clip(CircleShape)
                     .selectable(selected = on, enabled = enabled, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { onSelect(i) })
                     .padding(4.dp).clip(CircleShape).background(if (on) fill else Color.Transparent).padding(horizontal = 10.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    label, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, textAlign = TextAlign.Center,
+                WholeWords(
+                    label, style = MaterialTheme.typography.labelLarge.copy(textAlign = TextAlign.Center), fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
                     color = if (on) onFill else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
@@ -511,14 +515,17 @@ internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?
     val scope = LocalToolScope.current ?: androidx.compose.runtime.rememberCoroutineScope()
     var menu by androidx.compose.runtime.remember(t) { androidx.compose.runtime.mutableStateOf(false) }
     var seen by androidx.compose.runtime.remember(t) { androidx.compose.runtime.mutableStateOf(load) }
+    val whole = rememberWholeText(t.id)
+    // The menu shows the song it is about whole.
+    val ask = { whole.open = true; menu = true }
     Box {
     Row(
         modifier.fillMaxWidth().heightIn(min = 52.dp)
             .then(if (snackbar != null) Modifier.combinedClickable(
                 // A tap opens the blacklist menu too, with its name: the long press alone was found by no one (and by no screen reader).
                 onClickLabel = stringResource(R.string.blacklist_menu), onLongClickLabel = stringResource(R.string.blacklist_menu),
-                onClick = { menu = true }, onLongClick = { menu = true },
-            ) else Modifier)
+                onClick = ask, onLongClick = ask,
+            ) else Modifier.wholeText(whole))
             // The bounds in the window are clipped by the scrolling parents: not empty = on screen.
             .then(if (seen) Modifier else Modifier.onGloballyPositioned { if (!it.boundsInWindow().isEmpty) seen = true }),
         verticalAlignment = Alignment.CenterVertically,
@@ -526,8 +533,8 @@ internal fun ToolTrackRow(t: com.xlollx.songport.model.Track, serviceId: String?
         TrackCover(t, serviceId, 44.dp, load = seen)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(t.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (t.artistLine.isNotBlank()) Text(t.artistLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            CutText(t.title, whole, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+            if (t.artistLine.isNotBlank()) CutText(t.artistLine, whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         trailing?.invoke()
     }
@@ -559,8 +566,8 @@ internal fun ToolStat(value: String, label: String, modifier: Modifier = Modifie
     Surface(modifier.semantics(mergeDescendants = true) {}, shape = RoundedCornerShape(18.dp), color = color) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             top?.invoke()
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = valueColor, maxLines = 1)
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            WholeWords(value, style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center), fontWeight = FontWeight.Bold, color = valueColor)
+            WholeWords(label, style = MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }

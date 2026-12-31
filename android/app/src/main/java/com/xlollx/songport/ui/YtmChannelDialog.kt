@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -116,16 +114,12 @@ fun YtmChannelDialog(p: YouTubeBridgeProvider, account: String?, auto: Boolean =
     val better = list?.let { p.betterChannel(it) }
     val selected = list?.firstOrNull { it.id == (picked ?: current?.id) }
     val warned = current != null && better != null && selected?.id == current.id
-    FitDialog(
-        onDismissRequest = { if (!saving) close() },
+    SheetDialog(
+        onDismissRequest = { close() }, closable = !saving,
         title = { Text(stringResource(R.string.ytm_profile_title)) },
+        intro = if (list != null && list.size > 1) stringResource(R.string.ytm_profile_body, list.size) else stringResource(R.string.ytm_profile_body_one),
         text = {
             Column {
-                Text(
-                    if (list != null && list.size > 1) stringResource(R.string.ytm_profile_body, list.size) else stringResource(R.string.ytm_profile_body_one),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
                 if (current != null && better != null) {
                     PageNote(stringResource(R.string.ytm_profile_wrong, current.name, better.name), tone = Tone.Warning)
                     Spacer(Modifier.height(4.dp))
@@ -163,16 +157,16 @@ fun YtmChannelDialog(p: YouTubeBridgeProvider, account: String?, auto: Boolean =
         },
         confirmButton = {
             when {
-                list == null || selected == null -> TextButton(onClick = { close() }) { Text(stringResource(android.R.string.cancel)) }
+                list == null || selected == null -> QuietButton(onClick = { close() }) { Text(stringResource(android.R.string.cancel)) }
                 // The warning's way out: the profile the music is on.
-                warned -> Button(enabled = !saving, onClick = { chosen = better }) { Text(stringResource(R.string.ytm_profile_use, better!!.name)) }
-                else -> Button(enabled = !saving, onClick = { if (selected.id == current?.id) close() else chosen = selected }) { Text(stringResource(R.string.ytm_profile_continue, selected.name)) }
+                warned -> MainButton(enabled = !saving, onClick = { chosen = better }) { Text(stringResource(R.string.ytm_profile_use, better!!.name)) }
+                else -> MainButton(enabled = !saving, onClick = { if (selected.id == current?.id) close() else chosen = selected }) { Text(stringResource(R.string.ytm_profile_continue, selected.name)) }
             }
         },
         dismissButton = if (warned) {
             {
                 // Kept on purpose: the warning goes, and the card does not say it again.
-                TextButton(enabled = !saving, onClick = { YtmProfiles.setWarning(ctx, p.id, null, null); close() }) { Text(stringResource(R.string.ytm_profile_keep, current!!.name)) }
+                QuietButton(enabled = !saving, onClick = { YtmProfiles.setWarning(ctx, p.id, null, null); close() }) { Text(stringResource(R.string.ytm_profile_keep, current!!.name)) }
             }
         } else null,
     )

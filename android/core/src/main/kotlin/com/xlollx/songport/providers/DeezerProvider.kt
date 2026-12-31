@@ -16,6 +16,7 @@ import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PublicProfile
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 
@@ -36,6 +37,7 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
     override val noteName = "provider_note_deezer"
     override val beta = true
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsAlbums = true
@@ -163,6 +165,10 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
         return out
     }
 
+    /** Asked without an account, as a public playlist is read. */
+    override fun readsProfiles(ctx: Env): Boolean = true
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile = DeezerProfiles.read(ctx, id)
+
     private fun toTrack(t: JsonElement?): Track? {
         val id = t["id"].long?.toString() ?: return null
         return Track(
@@ -269,6 +275,7 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
 
     /** Removal goes by track id: an entry read a while ago names the track, whichever copy. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     private fun toAlbum(a: JsonElement?): Track? {
         val id = a["id"].long?.toString() ?: return null

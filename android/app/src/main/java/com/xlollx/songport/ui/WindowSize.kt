@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -118,7 +119,8 @@ object WideDialog {
  *   buttons stay in sight under it. A [text] that is a list of its own ([scroll] = false) scrolls that instead;
  * - in a low window the dialog is wider than Material's 560 dp, up to [FitDialogDefaults.MAX_WIDTH] with margins
  *   at the sides, so its chips, fields and buttons take fewer rows of the little height there is.
- * Upright and on a tablet it looks as ever. Read from the window itself, so it also works outside the
+ * Its buttons are a [MainButton] and [QuietButton]s ([ActionButtons]), its colour the sheets'. For a short question, or
+ * one field; with more to read, fill in or choose it is a [SheetDialog]. Read from the window itself, so it also works outside the
  * main screens (another activity, the lock screen).
  */
 @Composable
@@ -137,12 +139,14 @@ fun FitDialog(
     val back by androidx.compose.runtime.rememberUpdatedState(onDismissRequest)
     AlertDialog(
         onDismissRequest = rememberStayingDismiss(onDismissRequest),
-        confirmButton = { androidx.activity.compose.BackHandler { back() }; confirmButton() },
+        confirmButton = {
+            androidx.activity.compose.BackHandler { back() }
+            ActionButtons { dismissButton?.invoke(); confirmButton() }
+        },
         modifier = if (short) modifier.then(FitDialogDefaults.modifier) else modifier,
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
+        title = if (title == null) null else ({ DialogTitle(icon, title, MaterialTheme.typography.titleLarge) }),
         text = text?.let { body -> { if (scroll) Column(Modifier.verticalScroll(rememberScrollState())) { body() } else body() } },
+        containerColor = dialogColor,
         properties = if (short) WideDialog.properties else DialogProperties(),
     )
 }

@@ -421,7 +421,7 @@ internal fun rememberPageOpener(): (String) -> Unit {
     unopened?.let { url ->
         FitDialog(
             onDismissRequest = { unopened = null },
-            confirmButton = { TextButton(onClick = { unopened = null }) { Text(stringResource(R.string.ai_done_close)) } },
+            confirmButton = { QuietButton(onClick = { unopened = null }) { Text(stringResource(R.string.ai_done_close)) } },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.key_no_browser))

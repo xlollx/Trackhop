@@ -81,6 +81,26 @@ object PlaylistTwins {
         (j.source.provider == providerId && j.source.playlistId == playlistId) || (j.target.provider == providerId && j.target.playlistId == playlistId)
     }.map { it.name }
 
+    /** A sync that uses a playlist, as the Syncs list shows it: [name] on its card, [jobId] the sync that stands for it there; [reads] or writes the playlist, or both. */
+    data class Use(val jobId: String, val name: String, val reads: Boolean, val writes: Boolean)
+
+    /** The cards of the Syncs list that use [playlistId] of [providerId]: a two-way pair once, a multi sync once by its own name. */
+    fun usesOf(d: com.xlollx.songport.data.StoreData, providerId: String, playlistId: String): List<Use> {
+        val out = LinkedHashMap<String, Use>()
+        for (j in d.syncs) {
+            val from = j.source.provider == providerId && j.source.playlistId == playlistId
+            val to = j.target.provider == providerId && j.target.playlistId == playlistId
+            if (!from && !to) continue
+            val gid = com.xlollx.songport.shared.SharedGroups.sharedSide(j)
+            val group = gid?.let { id -> d.groups.firstOrNull { it.id == id } }
+            val first = if (j.twin) d.syncs.firstOrNull { it.id == j.linkedJobId } ?: j else j
+            val card = group?.let { com.xlollx.songport.shared.Nway.anchor(d, it) } ?: first
+            val had = out[card.id]
+            out[card.id] = Use(card.id, group?.name?.ifBlank { null } ?: first.name, from || had?.reads == true, to || had?.writes == true)
+        }
+        return out.values.toList()
+    }
+
     /** Reads the user's own playlists of [provider] and groups the copies. Liked songs and libraries are not playlists to delete. */
     suspend fun find(env: Env, provider: MusicProvider, onProgress: (Progress) -> Unit = {}): List<Group> {
         val lists = provider.playlists(env).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) && !provider.isLikes(it.id) }

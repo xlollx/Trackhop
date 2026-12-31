@@ -6,6 +6,8 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import com.xlollx.songport.shared.NewSyncShared
+import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.shared.NwayKind
 import com.xlollx.songport.shared.NwayHistory
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -208,6 +210,7 @@ import com.xlollx.songport.sync.ScheduleOffer
 import com.xlollx.songport.sync.SupportPrompt
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.BuildConfig
+import com.xlollx.songport.model.Coverage
 import com.xlollx.songport.model.FilterMode
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
@@ -444,6 +447,9 @@ fun SyncsScreen(
     // After a sync's first good run by hand: "Keep it up to date on its own?" (ScheduleOffer). One card of this kind at a
     // time, so the contribution cards wait until it is answered: the first of them is armed in the store and comes right after.
     val offer = ScheduleOffer.open(data)
+    // Songs that disappear: offered once a sync went well, until answered.
+    var checkAnswered by remember { mutableStateOf(false) }
+    val checkOffer = remember(data.settings.unplayableCheck, data.reports.size, checkAnswered) { !checkAnswered && com.xlollx.songport.sync.PlaylistCheck.offered(ctx.env) }
     val support = if (offer != null) null else SupportPrompt.pending(Store.get(ctx))
     // One open in ten: a small card that goes away by itself at the next open.
     val nudge = offer == null && support == null && data.settings.appOpens > 0 && SupportPrompt.nudge(Store.get(ctx))
@@ -542,7 +548,7 @@ fun SyncsScreen(
             val firstShown = shown.indexOfFirst { running.containsKey(it.id) }
             val firstAll = data.syncs.indexOfFirst { running.containsKey(it.id) }
             when {
-                headerTally.allPaused -> SyncState.resumeAll()
+                headerTally.allPaused -> com.xlollx.songport.shared.NwayPause.resumeAll()
                 firstShown >= 0 -> scope.launch { listState.animateScrollToItem(firstCard + firstShown) }
                 // Running, but hidden by the filter: show every card again, then go to it.
                 firstAll >= 0 -> {
@@ -638,6 +644,11 @@ fun SyncsScreen(
                         )
                         SyncFinderChips(data.syncs, effective, counts, data.settings.labels, standsFor) { filter = it }
                     }
+                    // Android held a scheduled sync back: said here, when the app is opened (sync/LateWatch).
+                    val late = rememberLate()
+                    var lateHidden by remember(late) { mutableStateOf(false) }
+                    if (late != null && !lateHidden) LateRunsCard(late, data) { lateHidden = true }
+                    PausedForUndo(data)
                     if (single != null && n < IDEAS_STRIP_MAX_SYNCS && !stripHidden) {
                         ServiceIdeasStrip(single, onDismiss = { ServiceIdeas.dismissStrip(ctx); stripHidden = true }, onIdea = onIdea)
                     }
@@ -666,6 +677,7 @@ fun SyncsScreen(
             if (filterLine) item(key = "filterline", span = wholeRow) { SyncFinderSummary(listedCount, shown.size) { filter = SyncFilter() } }
             // Una volta sola, dopo la prima sync grande: il momento in cui si vede quanto tempo ha fatto risparmiare.
             if (offer != null) item(key = "schedule-offer", span = wholeRow) { ScheduleOfferCard(offer, onMessage) }
+            else if (checkOffer) item(key = "gone-offer", span = wholeRow) { PlaylistCheckOffer(onAnswered = { checkAnswered = true }, onMessage) }
             else if (support != null) item(key = "support", span = wholeRow) { SupportCard(support) }
             else if (nudge) item(key = "nudge", span = wholeRow) { CoffeeCard() }
             // Many syncs reaching one service at once (issue #56): said once, until the group changes.
@@ -866,6 +878,7 @@ fun SyncsScreen(
             onColor = { bulkSheet = "color" }, onDelete = { bulkSheet = "delete" },
             onRatings = { bulkSheet = "ratings" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesRatings(it) } },
             onOptions = { bulkSheet = "options" }.takeIf { com.xlollx.songport.sync.BulkEdit.selected(stored, selected).any { com.xlollx.songport.sync.BulkEdit.takesMatching(it) } },
+            onProfile = { bulkSheet = "profile" },
             modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = LocalBottomBarInset.current + 12.dp).widthIn(max = 560.dp),
         )
     }
@@ -875,9 +888,9 @@ fun SyncsScreen(
         val picked = com.xlollx.songport.sync.BulkEdit.selected(stored, selected)
         val ids = picked.mapTo(LinkedHashSet()) { it.id }
         val closeSheet = { bulkSheet = null }
-        fun change(fn: (StoreData) -> StoreData) {
+        fun change(n: Int = ids.size, fn: (StoreData) -> StoreData) {
             val outcome = ManyChange.apply(ctx, fn)
-            onMessage(ManyChange.problem(ctx, outcome) ?: ctx.resources.getQuantityString(R.plurals.bulk_done, ids.size, ids.size))
+            onMessage(ManyChange.problem(ctx, outcome) ?: ctx.resources.getQuantityString(R.plurals.bulk_done, n, n))
             // Not saved: the sheet stays, with what was chosen, to try again.
             if (outcome != ManyChange.Outcome.NOT_SAVED) bulkSheet = null
         }
@@ -887,8 +900,13 @@ fun SyncsScreen(
                 change { com.xlollx.songport.sync.BulkEdit.schedule(it, ids, c, weekday) }
             }
             "removals" -> BulkRemovalsSheet(picked, closeSheet) { mirror -> change { com.xlollx.songport.sync.BulkEdit.removals(it, ids, mirror) } }
-            "ratings" -> BulkRatingsSheet(picked, closeSheet) { r -> change { com.xlollx.songport.sync.BulkEdit.ratings(it, ids, r) } }
+            "ratings" -> BulkRatingsSheet(stored, picked, closeSheet) { r, stars -> change { d -> stars.entries.fold(com.xlollx.songport.sync.BulkEdit.ratings(d, ids, r)) { n, (id, yes) -> Providers.byId(id)?.let { RatingWriter.replaces(n, it, yes) } ?: n } } }
             "options" -> BulkOptionsSheet(picked, closeSheet) { c -> change { com.xlollx.songport.sync.BulkEdit.options(it, ids, c) } }
+            "profile" -> ProfileSheet(stored, picked, closeSheet) { p, yes ->
+                val weekday = java.time.LocalDate.now().dayOfWeek.value
+                val n = com.xlollx.songport.sync.SyncProfiles.plan(stored, ids, p, yes, weekday).changed.size
+                change(n) { com.xlollx.songport.sync.SyncProfiles.plan(it, ids, p, yes, weekday).after }
+            }
             "onoff" -> BulkEnabledSheet(picked, closeSheet) { on -> change { com.xlollx.songport.sync.BulkEdit.enabled(it, ids, on) } }
             "color" -> BulkColorSheet(data, picked, closeSheet) { pick -> change { com.xlollx.songport.sync.BulkEdit.color(it, ids, pick) } }
             "delete" -> BulkDeleteDialog(SyncSelection.deleteNames(stored, ids), closeSheet) {
@@ -939,6 +957,8 @@ fun SyncsScreen(
 /** What a sync card's pill says. */
 internal enum class CardStatus {
     RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERROR, HELD_BACK, INCOMPLETE, NOT_ADDED, NOT_FOUND, TO_CHECK, EMPTY_SOURCE, OK, OFFLINE, GOES_ON,
+    /** Songs that the target did not list this time are not added again yet ([SyncReport.addsWaiting]): nothing to do for the user. */
+    ADDS_WAIT,
     /** Only a multi sync's: one of its exact copies waits for the user's yes before it loses the songs only it has ([NwayStatus]). */
     TO_CONFIRM,
 }
@@ -968,6 +988,7 @@ internal fun cardStatus(isRunning: Boolean, enabled: Boolean, report: SyncReport
     report.unmatchedTracks.isNotEmpty() -> CardStatus.NOT_FOUND
     // Matches to double-check: something left to fix, as the header counts it (SyncFilter.needsFix), not "Up to date".
     report.reviewTracks.isNotEmpty() -> CardStatus.TO_CHECK
+    report.addsWaiting > 0 -> CardStatus.ADDS_WAIT
     // The source listed nothing at all (no loved tracks yet, an emptied playlist): said, not a silent "+0".
     // A radio sync with nothing new on air is normal.
     !radio && report.sourceEmpty -> CardStatus.EMPTY_SOURCE
@@ -1191,12 +1212,12 @@ private fun JobMenuHost(
                 }
             },
             confirmButton = {
-                TextButton(enabled = wanted != null && wanted != now, onClick = {
+                MainButton(enabled = wanted != null && wanted != now, onClick = {
                     moveToOpen = false
                     onMove(job, wanted!! - 1, true)
                 }) { Text(stringResource(R.string.ok)) }
             },
-            dismissButton = { TextButton(onClick = { moveToOpen = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { moveToOpen = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     // A two-way sync is one sync to the user: both halves take the colour, its style and the star.
@@ -1241,8 +1262,8 @@ private fun JobMenuHost(
             if (v2 && !onServer && sharedGroup == null && group == null && SharedUi.canShare(job)) MenuAction(stringResource(R.string.shared_share_from_sync), {
                 SharedUi.request.value = SharedUi.Request.Create(job.target, job.target.playlistName.ifBlank { job.name })
             }, icon = Icons.Outlined.GroupAdd) else null,
-            // Its songs one by one, with their matches (a multi sync's services are looked at one by one on its page).
-            if (group == null && job.radio == null) MenuAction(stringResource(R.string.match_view_menu), { MatchViewFocus.request.value = job.id }, icon = Icons.Outlined.SwapHoriz) else null,
+            // Its songs one by one, with their matches; a multi sync's, one of its playlists at a time.
+            if (job.radio == null) MenuAction(stringResource(R.string.match_view_menu), { MatchViewFocus.request.value = job.id }, icon = Icons.Outlined.SwapHoriz) else null,
             if (onServer) null
             else if (job.enabled) MenuAction(stringResource(R.string.sync_menu_disable), { onToggleEnabled(job) }, icon = Icons.Outlined.PauseCircle)
             else MenuAction(stringResource(R.string.sync_menu_enable), { onToggleEnabled(job) }, icon = Icons.Outlined.PlayCircle),
@@ -1271,8 +1292,8 @@ private fun JobMenuHost(
             title = { Text(stringResource(R.string.delete_confirm_title)) },
             // A multi sync goes with all its services' syncs; the playlists stay.
             text = { Text(stringResource(if (group != null) R.string.nway_delete_confirm else R.string.delete_confirm_text)) },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete(job) }) { Text(stringResource(R.string.yes)) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.no)) } },
+            confirmButton = { MainButton(onClick = { confirmDelete = false; onDelete(job) }) { Text(stringResource(R.string.yes)) } },
+            dismissButton = { QuietButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.no)) } },
         )
     }
 }
@@ -1322,7 +1343,7 @@ private fun groupStatusInfo(g: GroupCard, run: SyncState.Run?, onPreview: (SyncJ
 @Composable
 private fun NotFoundBreakdown(members: List<NwayStatus.Member>, onDismiss: () -> Unit, onReview: (String) -> Unit) {
     val ctx = LocalContext.current
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(toFixText(members.sumOf { it.notFound }, members.sumOf { it.refused }, null)) },
         text = {
@@ -1339,7 +1360,7 @@ private fun NotFoundBreakdown(members: List<NwayStatus.Member>, onDismiss: () ->
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { MainButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )
 }
 
@@ -1392,6 +1413,7 @@ private fun statusInfo(
         // The songs not found, and apart from them those the target found and refused when added.
         CardStatus.NOT_FOUND -> CardStatusInfo(toFixText(report!!.unmatchedTracks.size, report.refusedTracks.size, nwayService(job.target.provider)), Tone.Warning, Icons.Filled.Warning) { onReview(report.id) }
         CardStatus.TO_CHECK -> CardStatusInfo(toCheckText(report!!.reviewTracks.size), Tone.Warning, Icons.Filled.Warning) { onReview(report.id) }
+        CardStatus.ADDS_WAIT -> CardStatusInfo(stringResource(R.string.adds_waiting, report!!.addsWaiting), Tone.Neutral, Icons.Filled.Schedule, onClick = onOpenLog)
         CardStatus.EMPTY_SOURCE -> CardStatusInfo(stringResource(R.string.pill_source_empty), Tone.Warning, Icons.Filled.Info)
         // Up to date only once checked: the source seen unchanged since the last run. Changed:
         // a tap runs it. Not checkable (no version from the service, offline) or not checked
@@ -1457,6 +1479,9 @@ private fun JobCard(
     val groupLists = if (group == null) null else remember(data.reports, group.members) {
         NwayHistory.batches(data.reports, group.members).lastOrNull()?.let { GroupRunLists(it, group.members) }
     }
+    // Its songs, each counted once ("1 song added on 6 services"); and, on the cards with no figures, what the last run changed.
+    val spreads = groupLists?.let { rememberSpreads(it.batch, it.members) }
+    val change = if (large || run != null || handed != null) null else lastChange(report, groupLists?.batch, groupLists?.members)
     val onAdded = { listOpen = StatList(StatList.Kind.ADDED, shown!!, groupLists) }
     val onRemoved = { listOpen = StatList(StatList.Kind.REMOVED, shown!!, groupLists) }
     // A multi sync's not found and its playlist: its page, where each service leads to its own.
@@ -1513,24 +1538,33 @@ private fun JobCard(
             val pct = progress?.percent
             // Where the playlist stands, as the previews draw it: what the target holds of the source (x / y)
             // after the last run, or the run's share while it runs.
-            val have = shown?.let { r -> groupSize ?: if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount }
-            val of = shown?.sourceCount?.takeIf { it > 0 }
-            val restFraction = if (have != null && of != null) (have.toFloat() / of).coerceIn(0f, 1f) else null
-            val count = have?.let { h -> if (of != null) "$h / $of" else "$h" }
+            // A multi sync: a song missing on several of its services is one song.
+            val cover = if (groupSize == null) shown?.coverage else shown?.sourceCount?.takeIf { it > 0 }?.let { Coverage(groupSize, it, spreads?.notFound?.songs ?: 0) }
+            val have = groupSize ?: shown?.inTarget
+            val restFraction = cover?.fraction
+            // More than the source has (a sync that keeps every song): how many, not a share.
+            // Nothing said by a run that failed before it read them.
+            val inPlaylist = have?.takeIf { it > 0 || cover != null }?.let { "$it " + stringResource(R.string.stat_in_playlist) }
             // At rest the bar is coverage, not progress: said so ("81% matched · 938 of 1151").
-            val coveragePct = restFraction?.let { Math.round(it * 100) }
-            val coverage = if (have != null && of != null && coveragePct != null) stringResource(R.string.coverage_matched, coveragePct, have, of) else null
+            val coverage = when {
+                cover == null -> inPlaylist
+                cover.holdsMore -> inPlaylist + " · " + stringResource(R.string.editor_source) + " " + cover.source
+                else -> stringResource(R.string.coverage_matched, cover.percent, cover.held, cover.source)
+            }
             val runFraction: Float? = if (run != null) group?.run?.fraction ?: pct?.let { it / 100f } else null
             val logo = when (size) { CardSize.LARGE -> 36.dp; CardSize.MEDIUM -> 34.dp; CardSize.SMALL -> 32.dp }
-            val stateLine: @Composable (Modifier) -> Unit = { m ->
+            val stateStyle = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
+            val stateLine: @Composable (Modifier) -> Unit = { mod -> Row(mod, verticalAlignment = Alignment.CenterVertically) {
+                val m = Modifier.weight(1f, fill = false)
                 Text(
                     status.text, m.then(if (status.onClick != null) Modifier.clickable(onClick = status.onClick) else Modifier),
-                    style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+                    style = stateStyle,
                     // What a multi sync asks of the user, with its service, is read whole: on a second line with large text.
                     // Never at the usual size, nor on a small card: a multi sync's card is as tall as a classic one's.
                     color = stateInk, maxLines = if (group != null && status.onClick != null && !small && LocalDensity.current.fontScale > 1.3f) 2 else 1, overflow = TextOverflow.Ellipsis,
                 )
-            }
+                change?.let { LastChangeText(it, ink ?: MaterialTheme.colorScheme.primary, stateStyle) }
+            } }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The badge hangs off the logos' corner: the room it takes is reserved.
                 val overhang = if (statusOnLogos) 6.dp else 0.dp
@@ -1589,6 +1623,8 @@ private fun JobCard(
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     if (small && !statusOnLogos) stateLine(Modifier)
+                    // The state is on the logos: what the last run changed still has its words.
+                    else if (statusOnLogos) change?.let { LastChangeText(it, ink ?: MaterialTheme.colorScheme.primary, stateStyle, after = false) }
                     // Its label's name and its tags: what the search and the filters go by. Not on a small card.
                     val groups = remember(job.label, job.tags, data.settings.labels) {
                         (listOf(com.xlollx.songport.sync.Labels.name(job, data.settings.labels)) + job.tags.map { tagText(it.key, it.value) }).filter { it.isNotEmpty() }.joinToString(" · ")
@@ -1603,7 +1639,7 @@ private fun JobCard(
                             if (run != null) runFraction?.let { SyncBar(it, barColor, Modifier.width(56.dp), paused = run == SyncState.Run.PAUSED, moving = true) }
                             else if (restFraction != null) CoverageMeter(restFraction, barColor, coverage ?: "", Modifier.width(56.dp))
                         }
-                        val c = if (run != null) pct?.let { "$it%" } else coveragePct?.let { stringResource(R.string.coverage_short, it) } ?: count
+                        val c = if (run != null) pct?.let { "$it%" } else cover?.takeIf { !it.holdsMore }?.let { stringResource(R.string.coverage_short, it.percent) } ?: inPlaylist
                         if (c != null) Text(c, style = MaterialTheme.typography.labelSmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                             modifier = if (onTracks != null && run == null) Modifier.clickable(onClick = onTracks) else Modifier)
                     }
@@ -1644,9 +1680,8 @@ private fun JobCard(
                     )
                     IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = {
                         // A multi sync: the whole of its run, whichever of its syncs is at work by now.
-                        if (group != null) com.xlollx.songport.shared.Nway.jobsOf(Store.get(ctx).data, group.group.id).map { it.id }.let { ids ->
-                            if (paused) SyncState.resumeGroup(group.group.id, ids) else SyncState.pauseGroup(group.group.id, ids)
-                        } else runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) }
+                        if (group != null) com.xlollx.songport.shared.NwayPause.run { if (paused) resume(ctx.env, group.group.id) else pause(ctx.env, group.group.id) }
+                        else runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) }
                     }) {
                         Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, stringResource(if (paused) R.string.sync_resume else R.string.sync_pause))
                     }
@@ -1663,7 +1698,7 @@ private fun JobCard(
                     Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
                         CoverageMeter(restFraction, barColor, coverage ?: "", Modifier.weight(1f))
                         Spacer(Modifier.width(12.dp))
-                        Text(coverage ?: count ?: "", style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(coverage ?: "", style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = if (onTracks != null) Modifier.clickable(onClick = onTracks) else Modifier)
                     }
                 }
@@ -1672,9 +1707,9 @@ private fun JobCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         stateLine(Modifier.weight(1f, fill = false))
                         // Vinyl: no bar, so the count goes at the end of the state's line.
-                        if (deco == CardDeco.RECORD && count != null && group == null) {
+                        if (deco == CardDeco.RECORD && coverage != null && group == null) {
                             Spacer(Modifier.weight(1f))
-                            Text(coverage ?: count, style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(coverage, style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = if (onTracks != null) Modifier.clickable(onClick = onTracks) else Modifier)
                         }
                     }
@@ -1682,7 +1717,7 @@ private fun JobCard(
                 // A large card: the last run's figures, each opening what it counts, then the last runs.
                 if (large && statsShown) {
                     Spacer(Modifier.height(12.dp))
-                    RunFigures(shown!!, ink, onAdded, onRemoved, onNotFound, onTracks, have, ofGroup = group != null)
+                    RunFigures(shown!!, ink, onAdded, onRemoved, onNotFound, onTracks, have, ofGroup = group != null, spreads = spreads)
                     val history = groupRuns ?: data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10)
                     if (history.size >= 2) {
                         Spacer(Modifier.height(12.dp))
@@ -1711,17 +1746,24 @@ private fun JobCard(
             // its "not found" state instead.
             val mine = report?.takeIf { it.jobId == job.id }
             val toFix = mine?.let { it.unmatchedTracks.size + it.reviewTracks.size } ?: 0
-            if (toFix > 0 && report != null && !small) {
+            val wideButton = Modifier.fillMaxWidth().let { m -> controls?.let { m.clip(ButtonDefaults.shape).background(it) } ?: m }
+            val wideColors = if (controls != null) ButtonDefaults.filledTonalButtonColors(containerColor = Color.Transparent, contentColor = ink ?: Color.Unspecified)
+                else ButtonDefaults.filledTonalButtonColors()
+            if (toFix > 0 && report != null && !small && job.enabled) {
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
-                    onClick = { onReview(report.id) },
-                    modifier = Modifier.fillMaxWidth().let { m -> controls?.let { m.clip(ButtonDefaults.shape).background(it) } ?: m },
-                    colors = if (controls != null) ButtonDefaults.filledTonalButtonColors(containerColor = Color.Transparent, contentColor = ink ?: Color.Unspecified)
-                    else ButtonDefaults.filledTonalButtonColors(),
-                ) {
+                FilledTonalButton(onClick = { onReview(report.id) }, modifier = wideButton, colors = wideColors) {
                     Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(reviewLabel(mine?.notFoundTracks?.size ?: 0, mine?.reviewTracks?.size ?: 0, mine?.refusedTracks?.size ?: 0))
+                }
+            }
+            // Turned off, it asks for nothing: in that place is the way to turn it on (its figures still open what they count).
+            if (!job.enabled && run == null && handed == null && group == null && !small) {
+                Spacer(Modifier.height(8.dp))
+                FilledTonalButton(onClick = { onToggleEnabled(job) }, modifier = wideButton, colors = wideColors) {
+                    Icon(Icons.Outlined.PlayCircle, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.bell_turn_on))
                 }
             }
             if (handed != null && run == null) ServerCardStatus(handed.serverId, small)
@@ -1890,6 +1932,8 @@ private fun StatusMark(info: CardStatusInfo, tint: Color, chevron: Boolean) {
 private fun RunFigures(
     r: SyncReport, ink: Color?, onAdded: () -> Unit, onRemoved: () -> Unit, onNotFound: () -> Unit, onTracks: (() -> Unit)?,
     size: Int?, ofGroup: Boolean,
+    /** A multi sync: its songs and on how many services, rather than one song counted once for each. */
+    spreads: RunSpreads? = null,
 ) {
     @Composable
     fun Figure(value: String, label: String, tint: Color, onClick: (() -> Unit)?) {
@@ -1902,11 +1946,19 @@ private fun RunFigures(
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+    @Composable
+    fun Spread(text: androidx.compose.ui.text.AnnotatedString, onClick: () -> Unit) = Text(
+        text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 3.dp, vertical = 4.dp),
+    )
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        Figure(if (r.added > 0) "+${r.added}" else "0", stringResource(R.string.stat_added), ink ?: MaterialTheme.colorScheme.primary, onAdded.takeIf { r.added > 0 })
-        Figure(if (r.removed > 0) "−${r.removed}" else "0", stringResource(R.string.stat_removed), muted, onRemoved.takeIf { r.removed > 0 })
-        Figure("${r.unmatched.size}", stringResource(R.string.stat_not_found), if (r.unmatched.isNotEmpty()) MaterialTheme.colorScheme.error else muted, onNotFound.takeIf { r.unmatched.isNotEmpty() })
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        if (spreads != null && spreads.added.songs > 0) Spread(addedSpread(spreads.added, ink ?: MaterialTheme.colorScheme.primary), onAdded)
+        else Figure(if (r.added > 0) "+${r.added}" else "0", stringResource(R.string.stat_added), ink ?: MaterialTheme.colorScheme.primary, onAdded.takeIf { r.added > 0 })
+        if (spreads != null && spreads.removed.songs > 0) Spread(removedSpread(spreads.removed, removedTint()), onRemoved)
+        else Figure(if (r.removed > 0) "−${r.removed}" else "0", stringResource(R.string.stat_removed), muted, onRemoved.takeIf { r.removed > 0 })
+        if (spreads != null && spreads.notFound.songs > 0) Spread(notFoundSpread(spreads.notFound, MaterialTheme.colorScheme.error), onNotFound)
+        else Figure("${r.unmatched.size}", stringResource(R.string.stat_not_found), if (r.unmatched.isNotEmpty()) MaterialTheme.colorScheme.error else muted, onNotFound.takeIf { r.unmatched.isNotEmpty() })
         if (size != null) Figure("$size", stringResource(if (ofGroup) R.string.stat_tracks else R.string.stat_in_playlist), muted, onTracks)
     }
 }
@@ -2088,6 +2140,11 @@ private fun JobTile(
     val ink = jobInk(job.color)
     val controls = jobControlBrush(job.color)
     val haptic = rememberConfirmHaptic()
+    // What the last run changed, until the next one: this phone's run, not a server's.
+    val lastBatch = if (group == null) null else remember(data.reports, group.members) { NwayHistory.batches(data.reports, group.members).lastOrNull() }
+    val change = if (isRunning || data.handedOver[job.id] != null) null else lastChange(report.takeIf { group == null }, lastBatch, group?.members)
+    // With very large text the tile has room for the state's mark and the change, not for the state's words too: the mark says them.
+    val crowded = change != null && LocalDensity.current.fontScale > 1.5f
     val name = group?.group?.name ?: job.name.ifBlank { job.source.playlistName }
     val openLabel = stringResource(R.string.tile_open)
     val moreLabel = stringResource(R.string.more_actions)
@@ -2123,9 +2180,9 @@ private fun JobTile(
                     // A multi sync: its services overlapping, three circles at most (two and "+N"), a little
                     // smaller past two so that they fit beside the button; the one being synced wears a ring.
                     if (deco == CardDeco.RECORD) RecordDisc(
-                        if (report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
+                        if (job.enabled && report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
                         if (isRunning) progress?.percent?.let { it / 100f }
-                        else report?.takeIf { it.sourceCount > 0 }?.let { r -> ((r.targetCount + r.added - r.removed).coerceAtLeast(0).toFloat() / r.sourceCount).coerceIn(0f, 1f) },
+                        else report?.coverage?.fraction,
                         size = 34.dp, source = src, target = dst, dim = run == SyncState.Run.PAUSED, running = isRunning, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty(),
                     )
                     else if (deco == CardDeco.TILE) IconTile(job.color, dst, 30.dp, multi = group != null, source = src, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty())
@@ -2156,12 +2213,12 @@ private fun JobTile(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(18.dp).clip(CircleShape).background(toneBackground(status.tone)), contentAlignment = Alignment.Center) {
                         if (status.live && richMotion()) Equalizer(toneContent(status.tone), 10.dp)
-                        else Icon(status.icon ?: Icons.Filled.Info, null, tint = toneContent(status.tone), modifier = Modifier.size(11.dp))
+                        else Icon(status.icon ?: Icons.Filled.Info, if (crowded) status.text else null, tint = toneContent(status.tone), modifier = Modifier.size(11.dp))
                     }
                     Spacer(Modifier.width(6.dp))
                     val pct = progress?.percent
                     // A long status ("Waiting for internet") glides rather than being cut.
-                    Text(
+                    if (!crowded) Text(
                         // A multi sync says which service, where the run stands and its step, in this one line
                         // ("TIDAL · 3 of 6 · Reading target playlist…"): the tile keeps the height of any other.
                         status.text + (if (isRunning && pct != null && group == null) " · $pct%" else "") +
@@ -2169,6 +2226,7 @@ private fun JobTile(
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                     )
+                    change?.let { LastChangeText(it, ink ?: addedTint(), MaterialTheme.typography.labelMedium, after = !crowded) }
                 }
                 // When it runs next, in short: only for a sync that runs by itself.
                 // Already due (late, about to start): nothing to say.
@@ -2486,8 +2544,9 @@ private fun LiveChips(counts: Map<LiveFilter, Int>, selected: LiveFilter?, onPic
 
 @Composable
 private fun LiveRow(it: SyncState.LiveItem, group: LiveFilter) {
+    val whole = rememberWholeText(it.source)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().wholeText(whole).padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         val icon = when (group) {
             LiveFilter.NOT_FOUND -> Icons.Filled.Warning
             LiveFilter.REVIEW -> Icons.Filled.Info
@@ -2496,14 +2555,14 @@ private fun LiveRow(it: SyncState.LiveItem, group: LiveFilter) {
         Icon(icon, null, tint = liveFilterTint(group), modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(it.source, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CutText(it.source, whole, style = MaterialTheme.typography.bodyMedium)
             // "Found:" only when it reads otherwise: the same title twice says nothing.
             val second = when {
                 it.outcome == SyncState.Outcome.ADD_FAILED -> stringResource(R.string.live_add_failed, it.result ?: "")
                 it.differs && (it.outcome == SyncState.Outcome.FOUND || it.outcome == SyncState.Outcome.CACHED) -> stringResource(R.string.live_found, it.result ?: "")
                 else -> null
             }
-            second?.let { t -> Text(t, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            second?.let { t -> CutText(t, whole, style = MaterialTheme.typography.bodySmall, color = muted) }
         }
     }
 }
@@ -2552,7 +2611,8 @@ private fun LiveSummary(job: SyncJob, r: SyncReport, onReview: () -> Unit, onRet
         Text(stringResource(R.string.review_section_refused, service, refused.size), style = MaterialTheme.typography.labelSmall, color = muted)
         Column {
             refused.take(8).forEach { t ->
-                Text(listOfNotNull(t.artists.firstOrNull(), t.title).joinToString(" – "), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val whole = rememberWholeText(t.id)
+                CutText(listOfNotNull(t.artists.firstOrNull(), t.title).joinToString(" – "), whole, Modifier.fillMaxWidth().wholeText(whole), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.review_refused_reason, service, r.rejected[t.id].orEmpty()), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (refused.size > 8) Text(stringResource(R.string.nf_and_more, refused.size - 8), style = MaterialTheme.typography.bodySmall, color = muted)
@@ -2583,6 +2643,8 @@ internal fun progressText(p: Progress?): String = when (p?.step) {
     Progress.Step.REMOVING -> stringResource(R.string.progress_removing, p?.total ?: 0) + (p?.label?.let { " · $it" } ?: "")
     Progress.Step.BACKUP -> stringResource(R.string.tools_progress_backup, p?.done ?: 0, p?.total ?: 0)
     Progress.Step.DEDUPE -> stringResource(R.string.tools_progress_dedupe, p?.done ?: 0, p?.total ?: 0)
+    Progress.Step.ORDERING -> stringResource(R.string.unplayable_step_move)
+    Progress.Step.HELD -> stringResource(R.string.unplayable_step_held)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2601,6 +2663,30 @@ internal val PlaylistSaver = androidx.compose.runtime.saveable.Saver<Playlist?, 
     save = { it?.let { p -> com.xlollx.songport.net.json.encodeToString(Playlist.serializer(), p) } },
     restore = { runCatching { com.xlollx.songport.net.json.decodeFromString(Playlist.serializer(), it) }.getOrNull() },
 )
+
+/** The editions of an album a sync may prefer, and on YouTube the song or its video, with their names ([com.xlollx.songport.sync.SameSong]). */
+@Composable internal fun editionChoices() = listOf(
+    com.xlollx.songport.model.MatchPolicy.ANY to stringResource(R.string.edition_any), com.xlollx.songport.model.MatchPolicy.ORIGINAL to stringResource(R.string.edition_original),
+    com.xlollx.songport.model.MatchPolicy.DELUXE to stringResource(R.string.edition_deluxe),
+)
+@Composable internal fun mediaChoices() = listOf(
+    com.xlollx.songport.model.MatchPolicy.ANY to stringResource(R.string.edition_any), com.xlollx.songport.model.MatchPolicy.SONG to stringResource(R.string.media_song),
+    com.xlollx.songport.model.MatchPolicy.VIDEO to stringResource(R.string.media_video),
+)
+
+/** One of those choices in a sync's editor: "As in Settings" (null, with what that is now), then [choices]. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PreferredChips(title: Int, about: Int, choices: List<Pair<String, String>>, chosen: String?, inSettings: String, onChoose: (String?) -> Unit) {
+    HelpLabel(stringResource(title)) { }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val now = choices.firstOrNull { it.first == inSettings } ?: choices.first()
+        (listOf<Pair<String?, String>>(null to stringResource(R.string.choice_as_settings, now.second)) + choices).forEach { (v, text) ->
+            FilterChip(selected = chosen == v, onClick = { onChoose(v) }, label = { Text(text) }, modifier = Modifier.testTag("preferred_${v ?: "settings"}"))
+        }
+    }
+    Text(stringResource(about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
 
 /** The matching rules in the saved instance state, as JSON. */
 private val PolicySaver = androidx.compose.runtime.saveable.Saver<com.xlollx.songport.model.MatchPolicy, String>(
@@ -2621,12 +2707,8 @@ fun SyncEditorScreen(
     onAddService: (MusicProvider, EditorReturn.Side) -> Unit = { _, side -> onConnectService(side) },
     /** Back from that trip: the service signed in meanwhile, to pick up once ([onArrivalTaken] says it was). */
     arrival: EditorReturn.Arrival? = null, onArrivalTaken: () -> Unit = {},
-    /**
-     * New sync › Multi sync (one playlist on several services, 1.18): set when it is offered. From
-     * 2.1.1 "New sync" asks which kind first; here it stays as a second way, with the source chosen
-     * so far, which the multi-sync editor takes over.
-     */
-    onSeveral: ((PlaylistRef?) -> Unit)? = null,
+    /** The page of a new sync, with the switch to a multi sync at its top ([NewSyncScreen]); null: this kind alone. */
+    kinds: NewSyncKinds? = null,
     onSave: (SyncJob, SyncJob?) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -2635,9 +2717,9 @@ fun SyncEditorScreen(
     // Solo i connettori aggiunti nella scheda Account: uno tolto di li' non deve piu' essere
     // scegliibile, anche se il token o la sessione nell'app plugin sono ancora validi. I servizi gia'
     // usati dal job che si sta modificando restano nell'elenco per non cambiarlo di nascosto.
-    // Who is signed in, from the answers read in the background (Connections): swapping to "Several
-    // targets" and back asks no connector again. Kept with the list, so the count below needs no call.
-    val signedIn = remember { Connections.connected(ctx.env) }
+    // Who is signed in, from the answers read in the background (Connections), asked once for a new sync's
+    // page: its switch asks no connector again. Kept with the list, so the count below needs no call.
+    val signedIn = kinds?.signedIn ?: remember { Connections.connected(ctx.env) }
     val available = remember(signedIn) {
         (signedIn + listOfNotNull(Providers.byId(job.source.provider), Providers.byId(job.target.provider))).distinctBy { it.id }
     }
@@ -2723,14 +2805,23 @@ fun SyncEditorScreen(
     var copyRatings by rememberSaveable { mutableStateOf(job.copyRatings) }
     // The source's cover goes to the target, where the target takes one.
     var copyCover by rememberSaveable { mutableStateOf(job.copyCover) }
+    // The user's own files in a Spotify playlist: looked for on the other service, when asked.
+    var ownFiles by rememberSaveable { mutableStateOf(job.ownFiles) }
+    // The target's description goes on following the source's, when asked.
+    var followDescription by rememberSaveable { mutableStateOf(job.followDescription) }
     // With it: a song never rated takes the stars iTunes derived from its album (#80).
     var copyComputed by rememberSaveable { mutableStateOf(job.copyComputedRatings) }
+    // Whether the stars given on the target may change (StarsKept): null = as it is set for that account.
+    var replaceStars by rememberSaveable(dstProvider) { mutableStateOf<Boolean?>(null) }
     var policy by rememberSaveable(stateSaver = PolicySaver) { mutableStateOf(job.policy) }
     var matchingOpen by rememberSaveable { mutableStateOf(job.policy != com.xlollx.songport.model.MatchPolicy()) }
     // Filters: this sync's own choice for the blocklist and "Skip known AI artists" (FOLLOW = as Settings has them).
     var blocklistMode by rememberSaveable { mutableStateOf(job.blocklistMode) }
     var aiFilterMode by rememberSaveable { mutableStateOf(job.aiFilterMode) }
     var blocklistDialog by rememberSaveable { mutableStateOf(false) }
+    // A new sync started from a profile (ui/SyncProfiles), and the yes to the removals it brings.
+    var profileId by rememberSaveable { mutableStateOf<String?>(null) }
+    var profileRemovals by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     // Everything the user can change, as one line: back or the arrow with a line other than the one
@@ -2739,12 +2830,56 @@ fun SyncEditorScreen(
     fun shape() = listOf(
         name, srcProvider, srcPlaylist?.id, linkMode, linkText, shazamMode, radioMode, radioStation, radioStream, radioHome, radioDays,
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
-        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, blocklistMode, aiFilterMode,
+        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, followDescription, blocklistMode, aiFilterMode, replaceStars,
     ).joinToString("\u0001")
-    var opened by rememberSaveable { mutableStateOf(shape()) }
+    // Both are playlists, the target's service lets a description be changed, and this is not the "↔" half: the first one leads.
+    fun describes() = !radioMode && !job.starsOnly && com.xlollx.songport.shared.SharedGroups.sharedSide(job) == null && com.xlollx.songport.sync.DescriptionFollow.offered(
+        Providers.byId(srcProvider), if (linkMode) null else srcPlaylist?.id, Providers.byId(dstProvider), if (createNew) null else dstPlaylist?.id, half = job.twin && job.linkedJobId != null)
+    // Read without being observed: what the other kind left is written just below, and must not make the page be composed twice.
+    var opened by rememberSaveable { mutableStateOf(androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { shape() }) }
+    // What the editor proposed for the source and target it says: once, not again each time the page is shown.
+    var proposed by rememberSaveable { mutableStateOf("") }
+    fun ends() = srcPlaylist?.id.orEmpty() + "\u0001" + dstProvider
+    // The two ends as a multi sync would have them. A link, Shazam, a radio or a file has no place there: held here.
+    val byItself = createNew && dstProvider == onlyTarget && job.target.provider.isEmpty()
+    fun shared(): NewSyncShared {
+        val from = srcPlaylist?.takeIf { p ->
+            !linkMode && !shazamMode && !radioMode && !aiSource && p.id.isNotBlank() && srcProvider != LocalFilesProvider.id && signedIn.any { it.id == srcProvider } &&
+                NwayEdit.canBeSource(srcProvider, p.id, ctx.env, equal = false)
+        }?.let { NewSyncShared.End(srcProvider, it.id, it.name.ifBlank { if (NwayEdit.isLiked(it.id)) ctx.getString(R.string.liked_songs) else "" }, it.trackCount, if (it.ownedByMe) null else false) }
+        val writes = dstProvider.isNotEmpty() && dstProvider != LocalFilesProvider.id && signedIn.any { it.id == dstProvider }
+        val to = when {
+            !writes || byItself -> null
+            createNew -> NewSyncShared.End(dstProvider, null, owned = true).takeIf { Providers.byId(dstProvider)?.canCreatePlaylists == true }
+            else -> dstPlaylist?.let { NewSyncShared.End(dstProvider, it.id, it.name.ifBlank { if (NwayEdit.isLiked(it.id)) ctx.getString(R.string.liked_songs) else "" }, it.trackCount) }
+        }?.takeIf { NwayEdit.Mode.KEEP in NwayEdit.modes(it.item, ctx.env) }
+        return NewSyncShared(
+            name, color, tagDraft.carried(), NewSyncShared.Timing(everyM, atStr, daysCsv, scheduleId, scheduleSaved), wifiOnly, from, to,
+            sourceHeld = from == null && (srcPlaylist != null || linkMode || shazamMode || radioMode || pickByName),
+            targetHeld = to == null && (dstPlaylist != null || (createNew && dstProvider.isNotEmpty() && !byItself)),
+        ).let { s -> if (!radioMode) s else s.copy(timing = NewSyncShared.Timing(saved = s.timing.saved), wifiOnly = false) }
+    }
+    val shownWith = takenOver(kinds, NewSyncShared(timing = NewSyncShared.Timing(saved = Store.get(ctx).data.settings.savedSchedules.isNotEmpty())), ::shared) { s ->
+        val mine = shared()
+        name = s.name; color = s.color; tagDraft = tagDraftOf(s.tags)
+        if (s.wifiOnly != mine.wifiOnly) wifiOnly = s.wifiOnly
+        if (s.timing != mine.timing) s.timing.let {
+            everyM = it.every; schedule = com.xlollx.songport.sync.Timing.legacy(it.every); atStr = it.at; daysCsv = it.days; scheduleId = it.scheduleId; scheduleSaved = it.saved
+        }
+        s.source?.takeIf { !it.same(mine.source) }?.let {
+            srcProvider = it.provider; srcPlaylist = Playlist(it.playlistId.orEmpty(), it.name, it.count, ownedByMe = it.owned != false)
+            linkMode = false; shazamMode = false; radioMode = false; pickByName = false
+        }
+        s.target?.takeIf { !it.same(mine.target) }?.let {
+            dstProvider = it.provider; createNew = it.playlistId == null
+            dstPlaylist = it.playlistId?.let { id -> Playlist(id, it.name, it.count) }
+        }
+        // Both ends chosen by the user: no other target is proposed for them.
+        if (dstProvider.isNotEmpty()) proposed = ends()
+    }
     /** Runs [fill] (the editor filling something in) without counting it as the user's change. */
     fun filling(fill: () -> Unit) { val clean = shape() == opened; fill(); if (clean) opened = shape() }
-    val leave = rememberDiscardGuard(shape() != opened, onClose = onCancel)
+    val leave = rememberDiscardGuard(shape() != opened || kinds?.unsaved == true, onClose = onCancel)
     ScreenBackHandler(leave)
 
     var srcLists by remember { mutableStateOf<Loaded>(Loaded.Loading) }
@@ -2774,19 +2909,19 @@ fun SyncEditorScreen(
     var synologyAck by remember { mutableStateOf(Store.get(ctx).data.settings.synologyWriteAck) }
     val dstIsSynology = Providers.byId(dstProvider)?.serviceId == com.xlollx.songport.providers.SynologyProvider.SERVICE
     if (dstIsSynology && !synologyAck) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = {},
+        SheetDialog(
+            onDismissRequest = {}, closable = false,
             title = { Text(stringResource(R.string.synology_write_warning_title)) },
             text = { Text(stringResource(R.string.synology_write_warning_body)) },
             confirmButton = {
-                TextButton(onClick = {
+                MainButton(onClick = {
                     Store.get(ctx).updateSettings { it.copy(synologyWriteAck = true) }
                     synologyAck = true
                 }) { Text(stringResource(R.string.synology_write_understand)) }
             },
             dismissButton = {
                 // A target just chosen is let go; an existing sync keeps its own, and is asked again next time.
-                TextButton(onClick = { if (job.target.provider != dstProvider) { dstProvider = ""; dstPlaylist = null } else onCancel() }) { Text(stringResource(android.R.string.cancel)) }
+                QuietButton(onClick = { if (job.target.provider != dstProvider) { dstProvider = ""; dstPlaylist = null } else onCancel() }) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }
@@ -2797,9 +2932,12 @@ fun SyncEditorScreen(
     // Liked songs to a service that can like: propose "liked songs" as the target instead of a new playlist.
     // Not on the same account: liked songs into the same liked songs would be one list synced onto itself.
     // A Spotify-made source (daylist, Blend, Discover Weekly…) or a chart: a new sync that mirrors it starts with "The source renews itself" on.
-    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.autoFollows(Providers.byId(srcProvider)?.serviceId, it.id) } == true
-    LaunchedEffect(srcPlaylist?.id) { if (isNew && mirror && !archive && !bidirectional && srcRenews) follows = true }
+    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.autoFollows(Providers.byId(srcProvider)?.serviceId, it.id) || com.xlollx.songport.sync.RuleRecipes.renews(ctx.env, PlaylistRef(srcProvider, it.id)) } == true
+    var renewed by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(srcPlaylist?.id) { if (renewed != srcPlaylist?.id) { renewed = srcPlaylist?.id; if (isNew && mirror && !archive && !bidirectional && srcRenews) follows = true } }
     LaunchedEffect(srcPlaylist?.id, dstProvider) {
+        if (proposed == ends()) return@LaunchedEffect
+        proposed = ends()
         val dstObj = Providers.byId(dstProvider)
         val sid = srcPlaylist?.id
         if (MusicProvider.isLibrary(sid) && dstProvider != srcProvider && dstObj?.supportsLibrary(sid, asTarget = true) == true && dstPlaylist == null) filling {
@@ -2856,6 +2994,7 @@ fun SyncEditorScreen(
             else -> { srcProvider = id; srcPlaylist = null; linkMode = false; shazamMode = false; radioMode = false; if (sheet) srcSheet = true }
         }
     }
+    val ownSite = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { srcReload++ }
     // A service of this sync that asks to sign in: straight to it when it is not signed in. One whose session the service
     // refused is still among those signed in, and only its card can sign it in again: the services, as before.
     fun signInTo(p: MusicProvider?, side: EditorReturn.Side) =
@@ -3008,7 +3147,8 @@ fun SyncEditorScreen(
             keepOrder = keepOrder && !archive, color = pickedColor(color, storeNow.settings.labels), label = pickedLabel(color), tags = tagDraft.all, accentStyle = accentStyle, followsChanges = mirror && follows && !archive,
             blocklistMode = blocklistMode, aiFilterMode = aiFilterMode,
             archive = archive, shazam = shazamMode && !linkMode,
-            copyCover = copyCover,
+            copyCover = copyCover, ownFiles = ownFiles && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew),
+            followDescription = followDescription && describes(),
             copyRatings = copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             copyComputedRatings = copyComputed && copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             // "Copy stars for the whole library" (#102) stays stars-only while it writes no playlist.
@@ -3041,6 +3181,7 @@ fun SyncEditorScreen(
             ).let { timed(it) }
         } else null
         val removals = reverse != null && twoWayRemovals && !archive
+        if (main.copyRatings) replaceStars?.let { yes -> Providers.byId(dstProvider)?.let { p -> Store.get(ctx).update { d -> RatingWriter.replaces(d, p, yes) } } }
         // Turned off: what the pair had in common is forgotten, so turning it on again starts afresh.
         if (!removals) Store.get(ctx).dropPairState(job)
         saveHaptic()
@@ -3069,7 +3210,7 @@ fun SyncEditorScreen(
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(padding).verticalScroll(kinds?.scroll ?: rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Opened from the "↔" card: its settings follow this sync, so this is where they change.
             if (twinName != null) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
@@ -3079,13 +3220,8 @@ fun SyncEditorScreen(
                     )
                 }
             }
-            if (isNew && onSeveral != null && loginServices >= 2) {
-                // The source as chosen so far, when it is a playlist of a service (not a link, Shazam or a radio).
-                val chosen = { srcPlaylist?.takeIf { !linkMode && !shazamMode && !radioMode }?.let { PlaylistRef(srcProvider, it.id, it.name) } }
-                // A shortcut to the other kind of sync, by its name in "New sync".
-                TwoChoices(stringResource(R.string.new_sync_classic), stringResource(R.string.new_sync_multi), secondChosen = false, onChoose = { if (it) onSeveral(chosen()) }, secondModifier = Modifier.testTag(EDITOR_MULTI_TAG))
-                NwayEntryCard { onSeveral(chosen()) }
-            }
+            // The other kind of sync, one tap away and back: also once it was shown, whatever is connected.
+            if (isNew && kinds != null && (loginServices >= 2 || kinds.left != null)) KindChoice(multi = false) { kinds.change(shared(), shownWith(), shape() != opened || kinds.unsaved) }
             // Nothing to sync from yet, or only one service to sync between: say so, with the way to connect one.
             if (loginServices == 0) {
                 ConnectServiceCard(stringResource(R.string.no_connected_providers), { onConnectService(null) })
@@ -3114,7 +3250,8 @@ fun SyncEditorScreen(
                     // lista da cui leggere, e l'app lo promette ("importa un file, poi usalo come
                     // origine della sync"). Senza questo non si poteva scegliere "File" come origine.
                     // The web plugins last: a source only, never among the accounts or the targets.
-                    val fromPlugins = remember { Providers.pluginSourcesOffered() }
+                    val ownVersion by DiyChanges.version.collectAsState()
+                    val fromPlugins = remember(ownVersion) { Providers.pluginSourcesOffered() + Providers.diySourcesOffered() }
                     val srcProviders = (available + listOfNotNull(Providers.byId(srcProvider), Providers.byId(LocalFilesProvider.id)) + fromPlugins).distinctBy { it.id }
                     val srcObj = Providers.byId(srcProvider)
                     // One field: what the sync reads. Its sheet has the services, the link, Shazam and the radio.
@@ -3169,7 +3306,10 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() })
+                            // One the user made: its own site, then the list again.
+                            else if (com.xlollx.songport.diy.DiyServices.isDiy(srcProvider)) DiyEntries.signIn(ctx, srcProvider)?.let { site -> { ownSite.launch(site) } }
+                            else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.
@@ -3207,7 +3347,8 @@ fun SyncEditorScreen(
                         (srcLists as? Loaded.Failed)?.let { Text(it.message, color = MaterialTheme.colorScheme.error) }
                         // A Spotify chart renews itself daily or weekly, as the chart's recurrence says: a new sync follows it.
                         val chartSchedule = com.xlollx.songport.providers.SpotifyCharts.scheduleFor(srcPlaylist?.id)
-                        if (chartSchedule != null) LaunchedEffect(srcPlaylist?.id) { if (isNew) { schedule = chartSchedule; everyM = chartSchedule.minutes.toInt() } }
+                        var charted by rememberSaveable { mutableStateOf<String?>(null) }
+                        if (chartSchedule != null) LaunchedEffect(srcPlaylist?.id) { if (isNew && charted != srcPlaylist?.id) { charted = srcPlaylist?.id; schedule = chartSchedule; everyM = chartSchedule.minutes.toInt() } }
                         // A playlist that changes by itself (Discover Weekly, a daylist, a chart): replace or keep everything, said here.
                         val changing = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.isSelfChanging(Providers.byId(srcProvider)?.serviceId, it.name) } == true
                         if (changing) ChangesChoice(
@@ -3283,6 +3424,30 @@ fun SyncEditorScreen(
             }
 
             EditorStep(3, stringResource(R.string.editor_step_options)) {
+                if (isNew && !radioMode) ProfileChooser(
+                    storeNow, profileId, profileRemovals, mirror,
+                    onUse = { p ->
+                        profileId = p.id; profileRemovals = false
+                        com.xlollx.songport.sync.SyncProfiles.timing(storeNow, p)?.let { t ->
+                            scheduleId = com.xlollx.songport.sync.SyncProfiles.schedule(storeNow, p)?.id; scheduleSaved = scheduleId != null
+                            everyM = t.everyMinutes; schedule = com.xlollx.songport.sync.Timing.legacy(t.everyMinutes); atStr = t.at ?: "09:00"; daysCsv = t.days.joinToString(",")
+                        }
+                        p.wifiOnly?.let { wifiOnly = it }
+                        // Removing waits for its tick; what removes less is done at once.
+                        p.changes?.let { c -> archive = c == com.xlollx.songport.sync.ProfileChanges.ARCHIVE; mirror = false; follows = false; if (archive) keepOrder = false }
+                        if (p.renews == false) follows = false
+                        p.keepOrder?.let { keepOrder = it && !archive }
+                        policy = p.matching.applyTo(policy)
+                        p.blocklist?.let { blocklistMode = it }; p.aiFilter?.let { aiFilterMode = it }
+                        p.copyCover?.let { copyCover = it }
+                        p.ratings?.let { copyRatings = it != com.xlollx.songport.sync.BulkEdit.Ratings.OFF; copyComputed = it == com.xlollx.songport.sync.BulkEdit.Ratings.ALL }
+                    },
+                    onRemovals = { p, yes ->
+                        profileRemovals = yes
+                        if (p.changes == com.xlollx.songport.sync.ProfileChanges.MIRROR) { mirror = yes; if (yes) { archive = false; bidirectional = false } }
+                        if (p.renews == true) follows = yes
+                    },
+                )
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.editor_name)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text(radioName ?: srcPlaylist?.let { playlistDisplayName(it.id, it.name) } ?: "") })
@@ -3371,6 +3536,7 @@ fun SyncEditorScreen(
                         )
                     }
                     val dstProviderObj = Providers.byId(dstProvider)
+                    if (dstProviderObj != null && !createNew && !archive && srcPlaylist?.id == MusicProvider.LIKED_ID && dstPlaylist?.id == MusicProvider.LIKED_ID) LikesByDate(dstProviderObj, inOrder = keepOrder || likedSpacing <= 0)
                     if (mirror && !archive && dstProviderObj != null && !dstProviderObj.canRemoveTracks) {
                         Text(
                             stringResource(R.string.editor_mirror_unsupported, dstProviderObj.displayName),
@@ -3381,6 +3547,16 @@ fun SyncEditorScreen(
                     if (dstProviderObj != null && com.xlollx.songport.Features.coversOn(dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_cover), stringResource(R.string.editor_copy_cover_desc, dstProviderObj.label(ctx)), copyCover,
                     ) { copyCover = it }
+                    else if (dstProviderObj != null) PictureToSave(Providers.byId(srcProvider), srcPlaylist, dstProviderObj, if (createNew) null else dstPlaylist?.id)
+                    if (describes()) SwitchRow(
+                        stringResource(R.string.editor_follow_description), stringResource(R.string.editor_follow_description_desc), followDescription,
+                        modifier = Modifier.testTag("editor_follow_description"),
+                    ) { followDescription = it }
+                    // Which side the files are on: their songs are looked for on the other.
+                    if (dstProviderObj != null && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew)) SwitchRow(
+                        stringResource(R.string.editor_own_files),
+                        stringResource(R.string.editor_own_files_desc, (if (com.xlollx.songport.data.FileStore.service(srcProvider) == "spotify") dstProviderObj else Providers.byId(srcProvider) ?: dstProviderObj).label(ctx)), ownFiles,
+                    ) { ownFiles = it }
                     // Stars set in iTunes, kept in the playlist file: copied to a server that takes ratings.
                     if (!linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_ratings), stringResource(R.string.editor_copy_ratings_desc, dstProviderObj!!.label(ctx)), copyRatings,
@@ -3388,6 +3564,7 @@ fun SyncEditorScreen(
                     if (copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_computed_ratings), stringResource(R.string.editor_copy_computed_ratings_desc), copyComputed,
                     ) { copyComputed = it }
+                    if (copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) StarsKept(storeNow, dstProviderObj, setOf(job.id), replaceStars ?: RatingWriter.replaces(storeNow, dstProviderObj!!)) { replaceStars = it }
                     // Bidirezionale: crea la sync gemella al contrario, senza rimozioni (niente cancellazioni a ping-pong).
                     val srcObj = Providers.byId(srcProvider)
                     // A public link or someone else's playlist can be read, not written: nothing to send back to.
@@ -3470,6 +3647,11 @@ fun SyncEditorScreen(
                         stringResource(R.string.policy_artists_differ), stringResource(R.string.policy_artists_differ_desc), policy.artistsMayDiffer,
                         modifier = Modifier.testTag("policy_artists_differ"),
                     ) { policy = policy.copy(artistsMayDiffer = it) }
+                    // Among tracks that are the same recording (sync/SameSong).
+                    val preferred = Store.get(ctx).state.collectAsState().value.settings
+                    PreferredChips(R.string.policy_edition, R.string.policy_edition_desc, editionChoices(), policy.edition, preferred.edition) { policy = policy.copy(edition = it) }
+                    if (Providers.byId(dstProvider)?.hasVideos == true)
+                        PreferredChips(R.string.policy_media, R.string.policy_media_desc, mediaChoices(), policy.media, preferred.media) { policy = policy.copy(media = it) }
                 }
 
                 // Filters: what this sync leaves out, over Settings' own (the blocklist, known AI artists).
@@ -3539,7 +3721,7 @@ private fun ChangesChoice(replace: Boolean, archive: Boolean, onReplace: () -> U
  * Spotify by the quick route, the way there.
  */
 @Composable
-private fun SpotifyOwnPlaylistNote(quickRoute: Boolean, onConnect: () -> Unit) {
+internal fun SpotifyOwnPlaylistNote(quickRoute: Boolean, onConnect: () -> Unit) {
     Card(Modifier.fillMaxWidth().testTag("spotify_own_note"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.spotify_own_playlists_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
@@ -3571,11 +3753,8 @@ internal fun EditorStep(
     number: Int, title: String, modifier: Modifier = Modifier, help: (@Composable () -> Unit)? = null,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    androidx.compose.material3.Card(
-        modifier.fillMaxWidth(),
-        shape = ToolCardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
+    // The multi form's card ([NwayBlock]): the two are a tap apart on "New sync".
+    PageCard(modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(24.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
@@ -3885,7 +4064,7 @@ private fun SpreadDialog(jobs: List<com.xlollx.songport.model.SyncJob>, crowd: c
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            MainButton(onClick = {
                 val store = Store.get(ctx)
                 jobs.filter { it.id in times }.forEach { j ->
                     val moved = j.copy(at = times.getValue(j.id))
@@ -3895,7 +4074,7 @@ private fun SpreadDialog(jobs: List<com.xlollx.songport.model.SyncJob>, crowd: c
                 onDismiss()
             }) { Text(stringResource(R.string.spread_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -4002,7 +4181,7 @@ private fun RunStats(
         // The tile opens the synced playlist, so it counts that one: what it held before the run, plus
         // and minus this run's changes. A source that replaces its songs (a daylist) without Mirror
         // removals leaves the target larger than the source: +43 on 50 reads 93, not 50.
-        val size = inPlaylist ?: if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount
+        val size = inPlaylist ?: r.inTarget
         // Apart from this run's figures: a thin rule, then the playlist's size in an outlined tile.
         androidx.compose.material3.VerticalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f))
         Stat("$size", stringResource(if (ofGroup) R.string.stat_tracks else R.string.stat_in_playlist), Modifier.weight(1f), onClick = onTracks, outlined = true, compact = compact)
@@ -4067,7 +4246,7 @@ private fun SmallStats(
 ) {
     val brush = jobControlBrush(color)
     val ink = jobInk(color)
-    val size = inPlaylist ?: if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount
+    val size = inPlaylist ?: r.inTarget
     val line = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
     @Composable
     fun Mark(icon: ImageVector, value: Int, label: String, modifier: Modifier, tint: Color? = null, onClick: (() -> Unit)?, outlined: Boolean = false) {

@@ -13,6 +13,7 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.answeredShort
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -41,6 +42,7 @@ class AnghamiBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
     override val likesComeWhole = true
+    override val givesInParts = true
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */
     override val supportsMultipleAccounts: Boolean get() = WebAccounts.allowed(STATUS)
     override val statusMethod: String get() = STATUS
@@ -72,15 +74,25 @@ class AnghamiBridgeProvider(override val slot: String = "") : MusicProvider, Web
         val out = ArrayList<Track>()
         val same = BridgePlugin.OneListing()
         var offset: Int? = 0
+        var left: Int? = null
         while (offset != null) {
             val b = call(ctx, "anghami.tracks", id, BridgePlugin.page(offset!!, MusicProvider.readsFresh() && !same.restarted))
             if (same.changed(offset!!, b)) { out.clear(); offset = 0; continue }
-            if (id == LIKED && offset == 0) likedRead = BridgePlugin.likedCount(b)
+            if (offset == 0) {
+                left = if (b.containsKey("missing")) b.getInt("missing") else null
+                if (id == LIKED) likedRead = AnghamiParts.counted(BridgePlugin.likedCount(b), left)
+            }
             out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             offset = if (b.containsKey("next")) b.getInt("next") else null
         }
+        notGiven[playlistId] = left ?: if (id == LIKED) AnghamiParts.short(likedRead, out.size) else 0
         out
     }
+
+    /** How many songs of each list its last reading did not get ([leftOut]). */
+    private val notGiven = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    override fun leftOut(playlistId: String): Int = notGiven[playlistId] ?: 0
 
     /** What the last listing of Liked songs counted ([tracks]); null before one, from a Bridge before the count, or where the service gave none. */
     @Volatile private var likedRead: LikedCount? = null
@@ -151,6 +163,19 @@ class AnghamiBridgeProvider(override val slot: String = "") : MusicProvider, Web
         com.xlollx.songport.sync.SessionKeepAlive.noticeAnswer(ctx, id, familyName, method, b)
         b.getString("error")?.let { throw ProviderException("$displayName: $it") }
         return b
+    }
+
+    /** What a Bridge from before `missing` says of the liked songs, read for what it is. */
+    internal object AnghamiParts {
+        /**
+         * The count of the liked songs. Without [missing] the skipped ones are all those Anghami named and did not
+         * send, most of the list at times, and none was asked for again: they are not songs known to be gone, and a
+         * list without them is a short one.
+         */
+        fun counted(count: LikedCount?, missing: Int?): LikedCount? = if (missing == null) count?.copy(skipped = emptyList()) else count
+
+        /** How many songs a list of [listed] is short of [count]; none where they are a couple apart. */
+        fun short(count: LikedCount?, listed: Int): Int = count?.total?.let { if (answeredShort(it, listed)) it - listed else 0 } ?: 0
     }
 
     companion object {

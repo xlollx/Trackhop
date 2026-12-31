@@ -29,14 +29,12 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -67,7 +65,6 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.NetworkCheck
@@ -80,14 +77,16 @@ import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -106,7 +105,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -197,7 +195,7 @@ fun SettingsScreen(
             var styleOpen by rememberSaveable { mutableStateOf(false) }
             var styleAsked by rememberSaveable { mutableStateOf<String?>(null) }
             PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), styleName(style)) { styleOpen = true }
-            if (styleOpen) FitDialog(
+            if (styleOpen) SheetDialog(
                 onDismissRequest = { styleOpen = false },
                 title = { Text(stringResource(R.string.settings_theme_style)) },
                 text = {
@@ -206,7 +204,7 @@ fun SettingsScreen(
                         styleAsked = k
                     })
                 },
-                confirmButton = { TextButton(onClick = { styleOpen = false }) { Text(stringResource(R.string.cancel)) } },
+                confirmButton = { QuietButton(onClick = { styleOpen = false }) { Text(stringResource(R.string.cancel)) } },
             )
             // "Use Walnut?": where it goes, the app and the widgets (each can keep its own).
             styleAsked?.let { k ->
@@ -305,6 +303,21 @@ fun SettingsScreen(
             PrefSwitch(Icons.Filled.Verified, stringResource(R.string.settings_isrc), stringResource(R.string.settings_isrc_summary), settings.isrcLookup, help = { HelpButton(Helps.isrc) }) { v ->
                 store.updateSettings { it.copy(isrcLookup = v) }
             }
+            // Among tracks that are the same recording, for the syncs that say nothing themselves (sync/SameSong).
+            val editions = editionChoices()
+            var editionOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.Album, stringResource(R.string.policy_edition), editions.firstOrNull { it.first == settings.edition }?.second ?: editions.first().second) { editionOpen = true }
+            if (editionOpen) ChoiceDialog(stringResource(R.string.policy_edition), editions, settings.edition, onDismiss = { editionOpen = false }, note = stringResource(R.string.policy_edition_desc)) { k ->
+                editionOpen = false
+                store.updateSettings { it.copy(edition = k) }
+            }
+            val media = mediaChoices()
+            var mediaOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.Movie, stringResource(R.string.policy_media), media.firstOrNull { it.first == settings.media }?.second ?: media.first().second) { mediaOpen = true }
+            if (mediaOpen) ChoiceDialog(stringResource(R.string.policy_media), media, settings.media, onDismiss = { mediaOpen = false }, note = stringResource(R.string.policy_media_desc)) { k ->
+                mediaOpen = false
+                store.updateSettings { it.copy(media = k) }
+            }
             // "Synced with Trackhop" as the last line of the description of the playlists a sync writes to (sync/Signature),
             // and the one-time way to take it off again: that also turns the setting off, so the next sync does not put it back.
             PrefSwitch(Icons.Filled.Description, stringResource(R.string.settings_signature), stringResource(R.string.settings_signature_summary), settings.descriptionSignature) { v ->
@@ -317,12 +330,12 @@ fun SettingsScreen(
                 signatureRemoving?.let { (done, total) -> stringResource(R.string.settings_signature_removing, done, total) } ?: stringResource(R.string.settings_signature_remove_summary),
                 enabled = signatureRemoving == null,
             ) { signatureRemoveOpen = true }
-            if (signatureRemoveOpen) AlertDialog(
+            if (signatureRemoveOpen) FitDialog(
                 onDismissRequest = { signatureRemoveOpen = false },
                 title = { Text(stringResource(R.string.settings_signature_remove)) },
                 text = { Text(stringResource(R.string.settings_signature_remove_confirm)) },
                 confirmButton = {
-                    TextButton(onClick = {
+                    MainButton(onClick = {
                         signatureRemoveOpen = false
                         signatureRemoving = 0 to 0
                         scope.launch {
@@ -337,13 +350,14 @@ fun SettingsScreen(
                         }
                     }) { Text(stringResource(R.string.remove)) }
                 },
-                dismissButton = { TextButton(onClick = { signatureRemoveOpen = false }) { Text(stringResource(R.string.cancel)) } },
+                dismissButton = { QuietButton(onClick = { signatureRemoveOpen = false }) { Text(stringResource(R.string.cancel)) } },
             )
             // The link alias lives in the package manager, not in the store: read it from there.
             var musicLinks by remember { mutableStateOf(MusicLinks.enabled(ctx)) }
             PrefSwitch(Icons.Filled.Link, stringResource(R.string.settings_music_links), stringResource(R.string.settings_music_links_summary), musicLinks, help = { HelpButton(Helps.musicLinks) }) { v ->
                 MusicLinks.set(ctx, v); musicLinks = v
             }
+            OpenOnSettings(store, data.settings.openOn, tapped = musicLinks)
             // Artists and songs never added anywhere (sync/Blocklist): a sync, a Discover playlist, a radio, a playlist made here.
             var blocklistOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(
@@ -424,9 +438,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            PrefSwitch(Icons.Filled.MusicOff, stringResource(R.string.settings_unplayable), stringResource(R.string.settings_unplayable_summary), settings.unplayableCheck) { v ->
-                store.updateSettings { it.copy(unplayableCheck = v) }; Scheduler.applyUnplayable(ctx)
-            }
+            PlaylistNoticeSettings()
             PrefSwitch(Icons.Filled.NotificationsActive, stringResource(R.string.alerts_master), stringResource(R.string.alerts_master_summary), settings.artistAlerts) { v ->
                 store.updateSettings { it.copy(artistAlerts = v) }; Scheduler.applyArtistAlerts(ctx)
             }
@@ -463,6 +475,13 @@ fun SettingsScreen(
                 stringResource(R.string.sched_settings_desc),
             ) { schedulesOpen = true }
             if (schedulesOpen) SchedulesDialog { schedulesOpen = false }
+            // Sets of options kept under a name (ui/SyncProfiles).
+            var profilesOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(
+                Icons.Outlined.Bookmarks, stringResource(R.string.prof_title),
+                stringResource(R.string.prof_settings_desc),
+            ) { profilesOpen = true }
+            if (profilesOpen) SyncProfilesDialog { profilesOpen = false }
         }
 
         // ---------------------------------------------------------------- Backup & restore
@@ -494,33 +513,19 @@ fun SettingsScreen(
             }
             var factsOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(Icons.Filled.Security, stringResource(R.string.security_title), stringResource(R.string.settings_security_summary)) { factsOpen = true }
-            if (factsOpen) FitDialog(
+            if (factsOpen) SheetDialog(
                 onDismissRequest = { factsOpen = false },
-                title = { Text(stringResource(R.string.security_title)) },
+                title = { Text(stringResource(R.string.security_title)) }, card = false,
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        listOf(R.string.security_fact_1, R.string.security_fact_2, R.string.security_fact_3, R.string.security_fact_4).forEach {
-                            Row(verticalAlignment = Alignment.Top) {
-                                Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp).size(18.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
-                    }
+                    SheetPoints(listOf(R.string.security_fact_1, R.string.security_fact_2, R.string.security_fact_3, R.string.security_fact_4).map { Icons.Filled.Lock to stringResource(it) })
                 },
-                confirmButton = { TextButton(onClick = { factsOpen = false }) { Text(stringResource(R.string.ok)) } },
+                confirmButton = { MainButton(onClick = { factsOpen = false }) { Text(stringResource(R.string.ok)) } },
             )
         }
 
-        // ---------------------------------------------------------------- Web plugins (2.4)
-        // Every build: web plugins are data only (Trackhop reads their answers, never runs their code).
-        // The store builds list only their own list's (official, listed for them): see AppPlugins.
-        // Not there at all until plugins are switched on.
-        if (com.xlollx.songport.plugins.PluginsSwitch.shown) PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_section_desc)) {
-            var webPluginsOpen by rememberSaveable { mutableStateOf(false) }
-            PrefRow(Icons.Filled.Extension, stringResource(R.string.plugins24_open), stringResource(R.string.plugins24_open_desc)) { webPluginsOpen = true }
-            if (webPluginsOpen) PluginsDialog { webPluginsOpen = false }
-        }
+        // ---------------------------------------------------------------- A service of one's own
+        // The web plugins are in Tools since 2.6.
+        if (DiyEntries.shown) PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK) { DiyEntries.SettingsRow() }
 
         // ---------------------------------------------------------------- Plugins
         // Play build only: the GitHub/F-Droid build carries the connectors inside. Neutral on
@@ -641,12 +646,12 @@ fun SettingsScreen(
                         title = { Text(stringResource(R.string.capture_site_title)) },
                         text = { OutlinedTextField(address, { address = it.trim() }, singleLine = true, label = { Text(stringResource(R.string.capture_site_address)) }) },
                         confirmButton = {
-                            TextButton(enabled = address.startsWith("https://") && address.length > 10, onClick = {
+                            MainButton(enabled = address.startsWith("https://") && address.length > 10, onClick = {
                                 captureOpen = false
                                 com.xlollx.songport.providers.BuiltIn.captureIntent(ctx, address)?.let { runCatching { ctx.startActivity(it) } }
                             }) { Text(stringResource(R.string.capture_site_open)) }
                         },
-                        dismissButton = { TextButton(onClick = { captureOpen = false }) { Text(stringResource(android.R.string.cancel)) } },
+                        dismissButton = { QuietButton(onClick = { captureOpen = false }) { Text(stringResource(android.R.string.cancel)) } },
                     )
                 }
             }
@@ -768,6 +773,7 @@ fun SettingsScreen(
                     }
                 }
             }
+            SiteNoticesSwitch(store, data.settings)
             // The newest release's highlights, the sheet shown once after the update.
             PrefRow(Icons.Filled.NewReleases, stringResource(R.string.whats_new_row), stringResource(R.string.whats_new_row_summary, WhatsNew.newestVersion), onClick = onWhatsNew)
             // Open source: the repository holds the code, the docs and the connector-plugin page. The line

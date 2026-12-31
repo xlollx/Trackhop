@@ -1,0 +1,40 @@
+name: How a music site is made (from Trackhop)
+description: Trackhop wrote a text about a music site it does not have, and you want to send it. Italiano va benissimo.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! With this text a real connector for the site can be built.
+
+        **What it is.** Trackhop made it when you showed it the site: the site's address, the calls its pages make to
+        list playlists and songs, the names of the fields in the answers and how the next page is asked for. For a site
+        Trackhop could not read, the shape of what its pages got back.
+
+        **What it is not.** It holds nothing personal: no sign-in, no cookie, no account name or number, no playlist,
+        no song. Whatever Trackhop could not tell apart from something of yours is written as `{text}`, `{code}` or `{number}`.
+
+        This page is public: read the text before you post it, and do not post it if the site is your own.
+        **Never attach a HAR file or any other recording here:** those hold your sign-in.
+  - type: textarea
+    id: report
+    attributes:
+      label: The text from Trackhop
+      description: Already here if you came from Trackhop. If it was too long for a link, leave this empty and attach the file below.
+      render: json
+  - type: textarea
+    id: file
+    attributes:
+      label: The file, if the text was too long
+      description: "Drag here the file you saved from Trackhop: its name starts with trackhop- and ends with .txt."
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      description: Optional. Where the service works, if it is not everywhere.
+  - type: checkboxes
+    id: tests
+    attributes:
+      label: Helping out
+      options:
+        - label: I have an account there and I'm happy to try a test version if you ask me to.

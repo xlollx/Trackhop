@@ -1,0 +1,4 @@
+The first Trackhop for iPhone, an alpha. This version has not been tried yet with a real account nor on a real iPhone (earlier tries ran on rented iPhones, with a made-up music server): use playlists you can do without, and tell us what happens.
+Your syncs, playlists and tools, the same as on Docker and Desktop, on the phone itself, in 12 languages.
+On iOS 26 and later a sync you start can go on after you leave the app, for as long as iOS allows. On iOS 15 to 18 it goes on while Trackhop is on the screen; off the screen iOS stops it after half a minute, and it waits for you.
+Something wrong? Settings › Log: "Report on GitHub" opens a report with the log in it, "Share the log" sends it any other way. Trackhop takes out the keys, addresses and account names it recognizes; read it before you send it.

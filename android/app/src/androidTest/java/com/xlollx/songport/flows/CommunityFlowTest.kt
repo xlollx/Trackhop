@@ -51,6 +51,8 @@ class CommunityFlowTest : FlowTest() {
     private fun plugins(on: Boolean?) = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
 
     @Before fun setUp() {
+        // Not in the stores' builds yet (Community.declared).
+        org.junit.Assume.assumeFalse(com.xlollx.songport.BuildConfig.STORE_BUILD)
         plugins(true)
         db = FakeCommunity()
         Http.onRequest = { host -> if (host != "127.0.0.1") { attemptedHosts += host; throw IOException("UI test: network is closed ($host)") } }
@@ -79,6 +81,7 @@ class CommunityFlowTest : FlowTest() {
     }
 
     @After fun tearDownCommunity() {
+        if (!::db.isInitialized) return
         if (pluginStore.get(Community.ID) != null) pluginStore.remove(Community.ID)
         db.close()
         plugins(null)
@@ -100,7 +103,7 @@ class CommunityFlowTest : FlowTest() {
     private fun press(id: Int) = tap(compose.onAllNodes(hasClickAction() and hasText(s(id)) and hasAnyAncestor(isDialog())).onLast(), s(id))
 
     private fun openPlugins() {
-        launch(tabIntent(MainActivity.TAB_SETTINGS))
+        launch(tabIntent(MainActivity.TAB_TOOLS))
         waitListed(s(R.string.plugins24_open))
         click(s(R.string.plugins24_open))
         waitText("Trackhop Community")
@@ -338,6 +341,32 @@ class CommunityFlowTest : FlowTest() {
         clickDesc(s(R.string.more_actions), index = 1)
         waitText(s(R.string.edit))
         waitFor("the menu's entry") { exists(s(R.string.community_report)) }
+    }
+
+    /** A backup's web plugin: named under "From your backup", off, and on only through the sheet that says what it may do. */
+    @Test fun aPluginOfABackupComesOnThroughItsSheet() {
+        val id = "org.example.music"
+        val text = """{"manifest": 1, "id": "$id", "kind": "web", "name": "Example Music", "version": "1.0.0", "description": "Test plugin.",
+            "author": "Tests", "license": "MIT", "source": "https://github.com/example/music", "official": true, "play": true,
+            "minAppVersion": {"android": "2.4.0", "desktop": "2.4.0", "docker": "2.4.0"}, "capabilities": {"playlists": true, "search": true},
+            "auth": {"type": "none"}, "web": {"base": "https://music.example.org/v1"}}"""
+        val m = (com.xlollx.songport.plugins.PluginManifests.parse(text) as com.xlollx.songport.plugins.PluginManifests.Parsed.Ok).manifest
+        if (pluginStore.get(id) != null) pluginStore.remove(id)
+        try {
+            pluginStore.restore(listOf(com.xlollx.songport.plugins.SavedPlugin(id, m.toJson(), m.web.base!!, listed = true, granted = setOf("playlists"))), AppPlugins.policy)
+            pluginStore.reconcile(com.xlollx.songport.plugins.PluginCatalog.Snapshot(listOf(com.xlollx.songport.plugins.PluginCatalog.Entry(m, null)), 1L, null))
+            openPlugins()
+            waitText(s(R.string.plugins24_backup_title))
+            waitText(s(R.string.plugins24_from_backup), substring = true)
+            snapshot("plugins-en-backup")
+            click("Example Music")
+            waitText(s(R.string.plugins24_consent_title, "Example Music"))
+            assertFalse("the sheet is not the yes", pluginStore.get(id)!!.enabled)
+            press(R.string.plugins24_allow)
+            waitFor("the plugin on") { pluginStore.get(id)!!.enabled }
+            assertEquals("what was allowed there, no more", setOf("playlists"), pluginStore.get(id)!!.granted)
+            waitGone(s(R.string.plugins24_backup_title))
+        } finally { if (pluginStore.get(id) != null) pluginStore.remove(id) }
     }
 
     @Test fun removingItAsksAboutTheReportsAndSaysWhatCouldNotBeDeleted() {

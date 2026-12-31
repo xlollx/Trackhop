@@ -51,17 +51,17 @@ suis**.
    qui a déjà une sync vers Spotify se sert de celle-là, avec ses réglages et sa cible : si tes likes vont déjà
    dans une playlist ordinaire, ils continuent d’y aller.
 5. Ouvre la **vérification** (touche l’état sur la carte de la sync, par exemple *Introuvables : 3*, ou le lien
-   *Review* sur Desktop et Docker). Tu y trouves, avec des suggestions, les titres que Spotify n’a pas et ceux
-   dont Trackhop n’était pas sûr. Ton choix est retenu.
+   *Vérifier* sur Desktop et Docker). Tu y trouves, avec des suggestions, les titres que Spotify n’a pas et
+   ceux dont Trackhop n’était pas sûr. Ton choix est retenu.
 
-*Transférer plusieurs playlists* se trouve dans l’application Android. Sur Desktop et Docker, qui sont en
-anglais, ouvre YouTube Music dans *Playlists*, coche les playlists, choisis Spotify dans *Copy the ticked
-playlists to*, coche *Keep them in sync (daily)* si tu veux qu’elle continue, puis clique sur *Copy* : la copie
+*Transférer plusieurs playlists* se trouve dans l’application Android. Sur Desktop et Docker, ouvre YouTube
+Music dans *Playlists*, coche les playlists, choisis Spotify dans *Copier les playlists cochées vers*, coche
+*Les garder synchronisées (chaque jour)* si tu veux qu’elle continue, puis clique sur *Copier* : la copie
 démarre tout de suite, sans aperçu. Là, les titres likés, les albums et les artistes demandent une sync chacun :
-dans *New sync*, choisis la même entrée des deux côtés (*Liked songs*, *Saved albums* ou *Followed artists*),
-car le formulaire propose une nouvelle playlist. Pour une seule playlist, crée aussi une sync : *Nouvelle sync*
-(*New sync* sur Desktop et Docker), YouTube Music comme source, Spotify comme cible, et une nouvelle playlist.
-L’**aperçu** montre ce qui sera ajouté avant que quoi que ce soit ne soit écrit.
+dans *Nouvelle sync*, choisis la même entrée des deux côtés (*Titres likés*, *Albums enregistrés* ou *Artistes
+suivis*), car le formulaire propose une nouvelle playlist. Pour une seule playlist, crée aussi une sync :
+*Nouvelle sync*, YouTube Music comme source, Spotify comme cible, et une nouvelle playlist. L’**aperçu** montre
+ce qui sera ajouté avant que quoi que ce soit ne soit écrit.
 
 Si quelqu’un t’a envoyé le lien d’une playlist YouTube, pas besoin de l’enregistrer d’abord : voir [YouTube to Spotify](youtube-to-spotify) (en anglais).
 

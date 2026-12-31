@@ -4,13 +4,14 @@
 title: Trackhop
 description: Giữ cho các danh sách phát của bạn giống hệt nhau trên Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer và máy chủ nhạc của riêng bạn. Ngay trên điện thoại, không cần tài khoản, không cần máy chủ.
 h1: "Danh sách phát của bạn,<br>ở mọi nơi."
-lead: Trackhop giúp đồng bộ danh sách phát giữa các dịch vụ nhạc, thủ công hoặc theo lịch.
-sub: "Miễn phí và mã nguồn mở. Không cần tài khoản, máy chủ hay gói đăng ký: mọi thứ chạy trên điện thoại của bạn."
+lead: "Trackhop tự động giữ danh sách phát của bạn giống nhau trên mọi dịch vụ nhạc bạn dùng. Đồng bộ theo lịch, hoặc chuyển một lần."
+sub: "Miễn phí và mã nguồn mở, không giới hạn số bài hát. Không cần tài khoản, máy chủ hay gói đăng ký, không dùng thử có thời hạn, không cần thẻ: mọi thứ chạy trên điện thoại của bạn."
 tabs_label: Nơi cài đặt Trackhop
 tab_phone: Android
 tab_computer: Máy tính
 tab_server: Tự vận hành
 tab_cloud: 'Đám mây'
+official: "Các phiên bản chính thức của Trackhop chỉ là những bản <a href='/guide/versions#official-downloads'>được liệt kê trên trackhop.org</a>."
 iphone_note: "<strong>Bạn dùng iPhone hoặc iPad?</strong> Không có ứng dụng: bạn dùng Trackhop trong Safari, với máy chủ của riêng mình. <a href='/guide/iphone'>Cách hoạt động</a>"
 play_alt: "Tải trên Google Play"
 play_note: 'Hiện đã có'
@@ -58,9 +59,9 @@ what_intro: Chọn nguồn và đích, rồi chọn tần suất. Trackhop tìm 
 card1_title: Từ bất kỳ dịch vụ nào sang bất kỳ dịch vụ nào
 card1: "Danh sách phát, bài hát đã thích, album đã lưu và nghệ sĩ đã theo dõi. Hoặc dán liên kết của bất kỳ danh sách phát công khai nào. Mới trong 2.0: một danh sách phát được chia sẻ với bạn bè, mỗi người dùng dịch vụ của riêng mình. Mới trong 2.1: chia sẻ nhiều danh sách phát chỉ bằng một lời mời."
 card2_title: Theo lịch
-card2: "Hằng giờ, mỗi 6 giờ, hằng ngày hoặc hằng tuần. Chỉ thêm bài hát mới hoặc đồng bộ cả việc xóa, đồng thời giữ nguyên thứ tự của nguồn. Cũng hỗ trợ hai chiều, kể cả việc xóa."
+card2: "Hằng giờ, mỗi 6 giờ, hằng ngày hoặc hằng tuần. Chỉ thêm bài hát mới hoặc đồng bộ cả việc xóa, đồng thời giữ nguyên thứ tự của nguồn. Cũng hỗ trợ hai chiều, kể cả việc xóa. Lần đồng bộ bị dừng giữa chừng sẽ tiếp tục và chỉ thêm những bài còn thiếu."
 card3_title: Bạn là người quyết định
-card3: "Luôn có bản xem trước trước mỗi lần đồng bộ. Các bài hát không tìm thấy và những kết quả chưa chắc chắn sẽ được đưa vào phần xem lại: chọn đúng bài một lần, Trackhop sẽ ghi nhớ."
+card3: "Luôn có bản xem trước trước mỗi lần đồng bộ. Các bài hát không tìm thấy và những kết quả chưa chắc chắn sẽ được đưa vào phần xem lại, không bao giờ bị âm thầm thay thế: chọn đúng bài một lần, Trackhop sẽ ghi nhớ. Khi cần xóa nhiều bài, Trackhop chờ bạn đồng ý, và bạn có thể đưa playlist về như trước."
 card4_title: Tài khoản của bạn vẫn thuộc về bạn
 card4: Bạn đăng nhập trên trang của chính từng dịch vụ. Mã truy cập được mã hóa trên điện thoại và không bao giờ rời khỏi thiết bị.
 card5_title: Máy chủ nhạc của riêng bạn

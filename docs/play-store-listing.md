@@ -56,24 +56,32 @@ FOREGROUND_SERVICE_DATA_SYNC.
 
 ## Data safety – answers
 
-The app itself collects nothing: no account, no server, no analytics, no crash reporting, no ads.
-The only declaration left comes from Google's ML Kit (Gemini Nano on the phone, 1.14+), which sends
-Google technical usage data; check Google's ML Kit data disclosure when filling the form
+The developer receives nothing: no account, no server, no analytics, no crash reporting, no ads.
+Two things are declared. Google counts as "collected" whatever the app sends off the device, also to
+others and only when asked: since "Songs from a text" (2.6.0) a whole pasted text, which can hold
+other people's words, can go to the AI provider the user connected. And Google's ML Kit (Gemini Nano
+on the phone, 1.14+) sends Google technical usage data; check Google's ML Kit data disclosure when filling the form
 (https://developers.google.com/ml-kit/android-data-disclosure), the list moves.
 
-- Does your app collect or share any of the required user data types? **Yes** (ML Kit's diagnostics).
+- Does your app collect or share any of the required user data types? **Yes** (a text the user sends to their own AI, ML Kit's diagnostics).
 - Is all of the user data collected by your app encrypted in transit? **Yes**.
 - Do you provide a way for users to request that their data is deleted? The developer holds no data
   at all: **No**, with that note.
 
 | Data type | Collected | Shared | Purpose | Optional? | Processed ephemerally |
 |---|---|---|---|---|---|
+| App activity › Other user-generated content (a pasted text or a playlist description, to the user's own AI) | yes | no | app functionality | yes | no |
 | App info and performance › Diagnostics (ML Kit) | yes | no | analytics | no | no |
+
+Not shared: the text goes to the provider the user chose and signed up with, on a tick of theirs that
+starts off each time, under a line that names the provider and how much is sent: Google's exemption
+for a transfer the user starts, and for one with a prominent disclosure and consent. Not "processed
+ephemerally": what the provider keeps is under its own policy.
 
 Not collected: personal info, financial info, health, messages, photos, audio, files, contacts,
 calendar, browsing history, search history, installed apps. Playlist contents, tokens and the AI key
-stay on the device; the AI prompt goes only to the AI provider the user configured, which is a
-service the user chose and signed up with, not a collection by the app.
+stay on the device. Nothing is read from a messaging app: a chat gets in only if the user pastes or
+shares its text.
 
 ## Release checklist
 

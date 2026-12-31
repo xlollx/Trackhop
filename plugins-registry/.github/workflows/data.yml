@@ -1,0 +1,115 @@
+# Makes the playlists of the plugins hosted here, once a week, and keeps them in the branch "data": one commit,
+# replaced each time, so that the repository does not grow. When a source is down the last good files stay.
+name: Data
+on:
+  schedule:
+    - cron: '41 2 * * 2'
+  workflow_dispatch:
+    inputs:
+      losses:
+        description: Take playlists that lost over a quarter of their songs too (after a change of the rules)
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: data
+  cancel-in-progress: false
+jobs:
+  # Talks to the sources, and can write nothing here.
+  make:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      generators: ${{ steps.generators.outcome }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: pip install --require-hashes -r tools/requirements.txt
+      - name: Are there files from last time?
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Only a clear "no" is a no: starting from nothing by mistake would lose the last good files.
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/data" --silent 2> error.txt; then
+            echo "there=true" >> "$GITHUB_OUTPUT"
+          elif grep -q 'HTTP 404' error.txt; then
+            echo "there=false" >> "$GITHUB_OUTPUT"
+          else
+            cat error.txt
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.last.outputs.there == 'true'
+        with:
+          ref: data
+          path: data
+          persist-credentials: false
+      - name: Generators
+        id: generators
+        # Red at the end ("source"), after what is new and good has been kept.
+        continue-on-error: true
+        env:
+          LOSSES: ${{ inputs.losses }}
+        run: |
+          if [ "$LOSSES" = true ]; then set -- --accept-losses; else set --; fi
+          python -I generators/wikidata_songs.py --out data "$@"
+      - name: Check every file
+        run: python -I tools/hosted.py --data data --out site
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: data
+          # Without data/.git: hidden files are left out.
+          path: data
+          if-no-files-found: error
+          retention-days: 7
+
+  # Can write here, and runs no code of the repository.
+  keep:
+    needs: make
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes the branch "data"
+      actions: write # starts Publish
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: data
+          path: data
+      - name: Replace the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          cd data
+          git init -q -b data
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Playlists made by the Data workflow"
+          git push -q --force "https://github.com/$GITHUB_REPOSITORY.git" data:data
+      - name: Publish them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/dispatches" -f ref=main
+
+  source:
+    needs: [make, keep]
+    if: needs.make.outputs.generators == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Say that a source gave nothing new
+        run: |
+          echo "::error::A source gave nothing new for a plugin: its last good playlists stay. See the step Generators."
+          exit 1

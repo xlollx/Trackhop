@@ -11,6 +11,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -27,7 +28,8 @@ class PluginBackupTest {
         val env = ContractEnv()
         val store = PluginStore(File(env.dataDir, "plugins"), env.tokens)
         var asked = 0
-        val sources = PluginSources(store, WebPlugins(store, policy, PluginNet.forTests()), policy, { admin }) { asked++ }
+        var snapshot: PluginCatalog.Snapshot? = null
+        val sources = PluginSources(store, WebPlugins(store, policy, PluginNet.forTests()), policy, { admin }, { snapshot }) { asked++ }
         fun <T> here(block: Device.() -> T): T { Providers.pluginSources = { sources }; return block() }
         fun plain() = here { ConfigBackup.export(env, "test") }
         fun sealed() = here { EncryptedBackup.wrap(plain(), EncryptedBackup.collect(env), password.toCharArray()) }
@@ -95,14 +97,87 @@ class PluginBackupTest {
         assertTrue(new.store.get(listed.id)!!.let { it.unconfirmed && it.delisted })
         new.list(listed, home)
         val after = new.store.get(listed.id)!!
-        assertTrue(after.enabled && !after.unconfirmed && !after.delisted)
+        assertTrue(!after.enabled && !after.unconfirmed && !after.delisted)
         assertEquals("k3y-listed", new.store.key(listed.id))
         assertEquals(setOf("playlists"), after.granted)
-        // Added by its address, or on a server of the user's: off, until they turn it on.
-        for (id in listOf(byAddress.id, home.id)) assertFalse(id, new.store.get(id)!!.enabled)
         assertEquals("http://192.168.1.5:9000", new.store.get(home.id)!!.base)
         assertEquals("k3y-home", new.store.key(home.id))
-        assertEquals(listOf("plugin.org.example.listed"), new.sources.offered().map { it.id })
+    }
+
+    /** A file is no consent: of the list or not, none comes on before what it may do was read here. */
+    @Test fun nothingOfABackupComesOnByItself() = kotlinx.coroutines.runBlocking {
+        val old = old().apply { store.setEnabled(byAddress.id, false) }
+        val new = Device()
+        new.open(old.sealed())
+        val snapshot = PluginCatalog.Snapshot(listOf(listed, home).map { PluginCatalog.Entry(it, null) }, 1L, null)
+        assertNull("the list has not confirmed it yet", new.store.restored(listed.id))
+        repeat(2) { new.store.reconcile(snapshot) }
+        assertEquals(emptyList<String>(), new.sources.offered().map { it.id })
+        for (p in new.store.all()) {
+            assertTrue(p.id, p.restored && !p.enabled)
+            assertEquals("which were in use there", p.id != byAddress.id, p.wasOn)
+            assertThrows(IllegalArgumentException::class.java) { new.store.setEnabled(p.id, true) }
+            new.store.setEnabled(p.id, false)
+            assertFalse(new.store.get(p.id)!!.enabled)
+        }
+        // A backup made meanwhile still says which were in use.
+        assertEquals(old.store.saved(), new.store.saved())
+        // The sheet, by its id as everywhere: the list's copy or the address it had, what was allowed there, its key kept.
+        val installer = PluginInstaller(full, PluginNet.forTests())
+        val catalog = PluginCatalog(File(new.env.dataDir, "registry"), full.channel, full.platform, full.appVersion)
+        val sheet = (installer.find(" ${listed.id} ", snapshot, catalog, new.store) as PluginInstaller.Found.Web).candidate
+        assertEquals(setOf(Capability.PLAYLISTS), sheet.ticked)
+        assertTrue(sheet.listed && sheet.keyKept)
+        new.store.install(sheet, setOf(Capability.PLAYLISTS))
+        val on = new.store.get(listed.id)!!
+        assertTrue(on.enabled && !on.restored && !on.wasOn)
+        assertEquals("k3y-listed", new.store.key(listed.id))
+        new.store.install(new.store.restored(home.id)!!, setOf(Capability.PLAYLISTS), "k3y-new")
+        assertEquals("k3y-new", new.store.key(home.id))
+        val own = new.store.restored(byAddress.id)!!
+        assertFalse(own.listed || own.keyKept)
+        new.store.install(own, own.ticked)
+        assertEquals(setOf(listed.id, byAddress.id, home.id).map { "plugin.$it" }.toSet(), new.sources.offered().map { it.id }.toSet())
+        // From then on it is one like the others.
+        new.store.setEnabled(listed.id, false)
+        new.store.setEnabled(listed.id, true)
+        assertTrue(new.store.reconcile(snapshot).isEmpty() && new.store.get(listed.id)!!.enabled)
+    }
+
+    /** Between the backup and the consent the list has another version: there is nothing agreed to here, so it is that one the sheet shows. */
+    @Test fun theSheetShowsTheListsCopyOfToday() {
+        val new = Device()
+        new.open(old().sealed())
+        new.list(listed)
+        new.list(WebManifests.of(id = listed.id, auth = keyAuth, play = true, version = "2.0.0", web = """{"base": "https://moved.example.net/v1"}"""))
+        val p = new.store.get(listed.id)!!
+        assertTrue(p.restored && !p.enabled && p.pending == null)
+        val sheet = new.store.restored(listed.id)!!
+        assertEquals("moved.example.net", sheet.host)
+        assertFalse("the key was for the address of before", sheet.keyKept)
+        assertThrows(IllegalArgumentException::class.java) { new.store.install(sheet, sheet.ticked) }
+        assertFalse(new.store.get(listed.id)!!.enabled)
+    }
+
+    /** As when it is added by hand: an id of the list is the list's, at its address, or it does not come in. */
+    @Test fun aFileCannotGiveAnIdOfTheListToAnotherAddress() {
+        fun saved(m: PluginManifest, base: String = m.web.base!!) = SavedPlugin(m.id, m.toJson(), base, listed = false, granted = setOf("playlists"))
+        val elsewhere = WebManifests.of(id = listed.id, web = """{"base": "https://copy.example.net/v1"}""")
+        val d = Device().apply { snapshot = PluginCatalog.Snapshot(listOf(listed, home, byAddress).map { PluginCatalog.Entry(it, null) }, 1L, null) }
+        assertEquals(0, d.sources.restore(listOf(saved(elsewhere))))
+        assertTrue(d.store.all().isEmpty())
+        // Added by hand before the list had it, at the very address, or on a server of the user's: the list's from now on.
+        assertEquals(2, d.sources.restore(listOf(saved(byAddress), saved(home, "http://192.168.1.5:9000"))))
+        for (p in d.store.all()) assertTrue(p.id, p.listed && p.unconfirmed && !p.enabled)
+        // A list that was never downloaded says nothing about anybody.
+        assertEquals(1, Device().sources.restore(listOf(saved(elsewhere))))
+    }
+
+    /** Taking the write permission back from a file would let a file give it: it is ticked by hand. */
+    @Test fun changingPlaylistsIsNeverTickedByAFile() {
+        val d = Device()
+        d.store.restore(listOf(SavedPlugin(byAddress.id, byAddress.toJson(), byAddress.web.base!!, granted = setOf("playlists", "search", "write"))), full)
+        assertEquals(setOf(Capability.PLAYLISTS, Capability.SEARCH), d.store.restored(byAddress.id)!!.ticked)
     }
 
     @Test fun aFileIsNotBelievedAboutTheList() {

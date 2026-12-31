@@ -95,7 +95,7 @@ fun LibraryScanScreen(provider: MusicProvider, onClose: () -> Unit) {
                             OutlinedButton(onClick = { save(ctx.getString(R.string.scan_repeats_file, provider.displayName), r.repeats.map { it.track }) }) { Text(stringResource(R.string.scan_save)) }
                         }
                     }
-                    items(r.repeats, key = { "r-" + it.track.id }) { rep ->
+                    items(r.repeats.distinctBy { it.track.id }, key = { "r-" + it.track.id }) { rep ->
                         Column(Modifier.fillMaxWidth()) {
                             TrackLine(rep.track)
                             Text(rep.playlists.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -110,7 +110,7 @@ fun LibraryScanScreen(provider: MusicProvider, onClose: () -> Unit) {
                             if (!r.playlistsUnread) OutlinedButton(onClick = { save(ctx.getString(R.string.scan_orphans_file, provider.displayName), r.orphanLiked) }) { Text(stringResource(R.string.scan_save)) }
                         }
                     }
-                    items(r.orphanLiked, key = { "o-" + it.id }) { t -> TrackLine(t) }
+                    items(r.orphanLiked.distinctBy { it.id }, key = { "o-" + it.id }) { t -> TrackLine(t) }
                 }
                 if (r.repeats.isEmpty() && r.orphanLiked.isEmpty()) item { Text(stringResource(R.string.scan_clean), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }

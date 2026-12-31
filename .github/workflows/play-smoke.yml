@@ -1,0 +1,110 @@
+name: Play build smoke
+
+# The Play build as a phone gets it - minified by R8, split by bundletool for the device - on the newest Android,
+# where the UI tests (a debug build, API 30 and 34) do not go. .github/scripts/play-smoke.py walks through it
+# without accounts and without a network: every page, turned, dark, with the largest text, after the process was killed,
+# under monkey, with the background work run by force, updated from the latest release, and with an older version's
+# syncs. A crash or a page that does not answer makes it red; the log, screenshots and stacks are kept as an artifact
+# (R8's names: the bundle's own BUNDLE-METADATA/.../proguard.map reads them).
+# By hand, on a release's branch before it is published.
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: The system image's API level (sdkmanager --list, google_apis x86_64)
+        type: string
+        default: "37.2"
+      lang:
+        description: The phone's language
+        type: string
+        default: pl-PL
+      phases:
+        description: Some of fresh shapes kill jobs memory monkey update syncs unreachable (empty - all of them, about 75 minutes)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: play-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+      - run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '8.14.3'
+          cache-read-only: true
+      # No key and none of the repository's variables: the walk signs it with a key of its own.
+      - run: ../.github/scripts/gradle-again.sh gradle bundlePlayRelease --stacktrace
+        working-directory: android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-bundle
+          path: android/app/build/outputs/bundle/playRelease/app-play-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    needs: bundle
+    name: ${{ inputs.api }} ${{ inputs.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/aab" && cd "$RUNNER_TEMP/aab"
+          gh release download -R "$GITHUB_REPOSITORY" -p '*-play.aab' -O old.aab
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n play-bundle && mv app-play-release.aab new.aab
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  $RUNNER_TEMP/bundletool.jar" | sha256sum -c
+      - name: The emulator
+        env:
+          IMAGE: system-images;android-${{ inputs.api }};google_apis;x86_64
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "$IMAGE" emulator platform-tools > /dev/null
+          export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n smoke -k "$IMAGE" -d pixel_7
+          printf 'hw.ramSize=4096\ndisk.dataPartition.size=8G\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/smoke.avd/config.ini"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 600 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+      - name: The walk
+        env:
+          BUNDLETOOL: ${{ runner.temp }}/bundletool.jar
+          LANG_TAG: ${{ inputs.lang }}
+          PHASES: ${{ inputs.phases }}
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 .github/scripts/play-smoke.py out "$RUNNER_TEMP/aab/new.aab" "$RUNNER_TEMP/aab/old.aab"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-smoke-${{ inputs.api }}-${{ inputs.lang }}
+          path: |
+            out
+            !out/*.apks
+          retention-days: 7

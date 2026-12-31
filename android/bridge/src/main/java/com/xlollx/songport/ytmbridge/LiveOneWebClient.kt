@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit
  */
 class LiveOneWebClient(private val host: WebHost) {
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
 
     /** The player's version and its two keys (decoded), cached a day. */
     class Player(val version: String, val k: String, val oauthK: String)

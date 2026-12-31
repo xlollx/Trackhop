@@ -86,6 +86,7 @@ import com.xlollx.songport.shared.SharedCollection
 import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.shared.SharedTransports
 import com.xlollx.songport.sync.Scheduler
+import com.xlollx.songport.sync.SearchText
 import com.xlollx.songport.sync.ServerLocks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -210,7 +211,8 @@ private class CollectionStatus(val last: Long, val failed: Boolean, val notFound
 private fun statusOf(d: StoreData, c: SharedCollection): CollectionStatus {
     val groups = d.groups.filter { it.collectionId == c.id }.mapTo(HashSet()) { it.id }
     val jobs = d.jobs.filter { SharedGroups.sharedSide(it) in groups }
-    val reports = jobs.mapNotNull { j -> d.reports.firstOrNull { it.id == j.lastReportId } }
+    // A sync turned off asks for nothing.
+    val reports = jobs.filter { it.enabled }.mapNotNull { j -> d.reports.firstOrNull { it.id == j.lastReportId } }
     return CollectionStatus(jobs.maxOfOrNull { it.lastRunEpoch } ?: 0L, reports.any { !it.ok }, reports.sumOf { it.unmatchedTracks.size }, reports.sumOf { it.refusedTracks.size })
 }
 
@@ -363,11 +365,11 @@ fun CollectionScreen(id: String, onClose: () -> Unit, onOpenPlaylist: (String) -
         title = { Text(stringResource(if (c.chosen) R.string.collection_leave else R.string.collection_not_join)) },
         text = { Text(stringResource(if (c.chosen) R.string.collection_leave_confirm else R.string.collection_not_join_note)) },
         confirmButton = {
-            TextButton(onClick = { confirmLeave = false; CollectionUi.leave(ctx, id) }) {
-                Text(stringResource(if (c.chosen) R.string.collection_leave else R.string.collection_not_join), color = MaterialTheme.colorScheme.error)
+            MainButton(danger = true, onClick = { confirmLeave = false; CollectionUi.leave(ctx, id) }) {
+                Text(stringResource(if (c.chosen) R.string.collection_leave else R.string.collection_not_join))
             }
         },
-        dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -631,11 +633,11 @@ private fun CollectionPage(
             title = { Text(stringResource(R.string.collection_remove_playlist)) },
             text = { Text(stringResource(R.string.collection_remove_playlist_confirm)) },
             confirmButton = {
-                TextButton(onClick = { removing = null; CollectionUi.run(ctx, c.id) { Collections.remove(env, c.id, gid) } }) {
-                    Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error)
+                MainButton(danger = true, onClick = { removing = null; CollectionUi.run(ctx, c.id) { Collections.remove(env, c.id, gid) } }) {
+                    Text(stringResource(R.string.remove))
                 }
             },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (adding) AddPlaylistsDialog(c, data, onDismiss = { adding = false }) { lists ->
@@ -655,7 +657,7 @@ private fun AddPlaylistsDialog(c: SharedCollection, data: StoreData, onDismiss: 
         value = withContext(Dispatchers.IO) { runCatching { Providers.byId(c.services.first())!!.playlists(env).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) } }.getOrDefault(emptyList()) }
     }
     val free = lists?.filter { it.id !in shared }
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.collection_add_playlists)) },
         text = {
@@ -687,9 +689,9 @@ private fun AddPlaylistsDialog(c: SharedCollection, data: StoreData, onDismiss: 
             }
         },
         confirmButton = {
-            TextButton(enabled = picked.isNotEmpty(), onClick = { onAdd(free.orEmpty().filter { it.id in picked }) }) { Text(stringResource(R.string.collection_add)) }
+            MainButton(enabled = picked.isNotEmpty(), onClick = { onAdd(free.orEmpty().filter { it.id in picked }) }) { Text(stringResource(R.string.collection_add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -714,7 +716,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
     var autoAdd by rememberSaveable { mutableStateOf(false) }
     var folder by rememberSaveable { mutableStateOf<String?>(null) }
     var folderName by rememberSaveable { mutableStateOf("") }
-    var transport by rememberSaveable { mutableStateOf(Invite.FOLDER) }
+    var transport by rememberSaveable { mutableStateOf(DEFAULT_TRANSPORT) }
     var server by rememberSaveable { mutableStateOf(DEFAULT_NTFY_SERVER) }
     val signIn = remember { NtfySignIn() }
     val myServer = remember { ServerLocks.config(env)?.address }
@@ -729,7 +731,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
     }
     val all = lists.orEmpty()
     val chosen = all.filter { it.id !in left }.take(Collections.MAX_PLAYLISTS)
-    val shown = if (query.isBlank()) all else all.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    val shown = SearchText.filter(all, query) { it.name }
     val missing = listOfNotNull(
         stringResource(R.string.collection_name).takeIf { name.isBlank() },
         stringResource(R.string.shared_your_name).takeIf { myName.isBlank() },
@@ -745,7 +747,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
             else -> stringResource(R.string.shared_folder).takeIf { folder == null }
         },
     )
-    val close = rememberDiscardGuard(name.isNotBlank() || myName.isNotBlank() || left.isNotEmpty() || folder != null || transport != Invite.FOLDER || signIn.typed, onClose = onClose)
+    val close = rememberDiscardGuard(name.isNotBlank() || myName.isNotBlank() || left.isNotEmpty() || folder != null || transport != DEFAULT_TRANSPORT || server != DEFAULT_NTFY_SERVER || signIn.typed, onClose = onClose)
     val back = { if (!busy) close() }
     ScreenBackHandler(back)
     ThemedScaffold(
@@ -835,7 +837,7 @@ fun CollectionCreateScreen(onClose: () -> Unit, onDone: (String) -> Unit) {
 /** "Create": one playlist as ever, or several together. */
 @Composable
 internal fun CreateKindDialog(onDismiss: () -> Unit, onOne: () -> Unit, onSeveral: () -> Unit) {
-    FitDialog(
+    SheetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.shared_create)) },
         text = {
@@ -845,6 +847,6 @@ internal fun CreateKindDialog(onDismiss: () -> Unit, onOne: () -> Unit, onSevera
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

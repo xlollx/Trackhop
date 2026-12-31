@@ -42,6 +42,7 @@ class DeezerBridgeProvider(override val slot: String = "") : MusicProvider, WebA
     override val brandColor = 0xFFA238FF
     override val noteName = "provider_note_deezer_bridge"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */
@@ -190,6 +191,7 @@ class DeezerBridgeProvider(override val slot: String = "") : MusicProvider, WebA
 
     /** Entries go by a lasting id (or the track's own): one read a few minutes ago names the same entry, or none. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     /** By track id, like the official route: every copy of a track leaves the playlist. */
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {

@@ -42,7 +42,7 @@ import javax.crypto.spec.SecretKeySpec
  */
 class AudiomackWebClient(private val host: WebHost) {
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
 
     private class Answer(val code: Int, val body: String) {
         val json: JsonElement? by lazy { runCatching { parseJson(body) }.getOrNull() }

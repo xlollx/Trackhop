@@ -152,6 +152,26 @@ class PluginInstallerTest {
         assertTrue(store.get("org.example.full")!!.listed)
     }
 
+    /** A backup says "added by hand" of an id the list has, at another address: looked for by its id, it is the list's that comes. */
+    @Test fun aBackupsCopyNeverStandsInForAPluginOfTheList() = runBlocking {
+        val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.FULL, anyWebByUrl = true)
+        val store = PluginStore(File(dir, "restored"), MemoryVault())
+        val copy = WebManifests.of(id = "org.example.full", web = """{"base": "https://copy.example.net/v1"}""")
+        val policy = PluginPolicy(PluginCatalog.Channel.FULL, anyWebByUrl = true, PluginPlatform.ANDROID, "2.4.0")
+        store.restore(listOf(SavedPlugin(copy.id, copy.toJson(), copy.web.base!!, granted = setOf("playlists"))), policy)
+        assertEquals("https://copy.example.net/v1", store.get(copy.id)!!.base)
+        for (found in listOf(installer.find("org.example.full", snapshot, catalog, store), installer.fromBackup("org.example.full", snapshot, store)!!)) {
+            val c = (found as PluginInstaller.Found.Web).candidate
+            assertEquals("https://full.example.org/v1", c.base)
+            assertTrue(c.listed)
+        }
+        // With no list to ask, it is what it is: not of the list, with its own address in sight.
+        val empty = PluginCatalog.Snapshot(emptyList(), null, RegistryProblem.OFFLINE)
+        val own = (installer.fromBackup("org.example.full", empty, store) as PluginInstaller.Found.Web).candidate
+        assertTrue(!own.listed && own.host == "copy.example.net")
+        assertNull("nothing a backup brought", installer.fromBackup("org.example.forall", snapshot, store))
+    }
+
     @Test fun aSelfHostedPluginOfTheListAtTheUsersServer() = runBlocking {
         val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.STORE, anyWebByUrl = false)
         val picked = (installer.fromCatalog(snapshot.byId("org.example.home")!!) as PluginInstaller.Found.Web).candidate

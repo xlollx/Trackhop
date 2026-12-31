@@ -26,6 +26,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Yandex Music](yandex-music): your playlists and liked songs as the source of a sync, read only, with a token of your own (experimental and unofficial, not yet tried by us on a real account).
 - [Favourites, labels and tags](organise-syncs): star, colour, tag and arrange your syncs; card sizes, tiles, tablets.
 - [Notifications on Telegram, ntfy, Discord and more](notification-channels): a message when a sync changes something or fails.
+- [Music in your Telegram chat](notification-channels#music-in-your-telegram-chat): write a song in your own chat and it goes to your playlist; new songs of your playlists are written there.
 - [YouTube Music on Echo devices](youtube-music-on-alexa): why Alexa can't play it, the same playlist on Spotify or Amazon Music with Trackhop, or Bluetooth ([Italiano](youtube-music-su-alexa)).
 - [Troubleshooting](troubleshooting): the errors people actually meet, and what to do about each.
 - [YouTube Music with your own Google key](youtube-google-key): the free key for the official YouTube route, every click, and every Google error fixed.
@@ -33,10 +34,22 @@ description (architecture, matching, services and their limits) stays in the
 - [Reporting a problem](reporting-a-problem): the diagnostic report, and what makes a report useful.
 - [Help add a service from your country](help-add-a-service): VK Music, NetEase, Pandora and other services the developer cannot sign in to; how to record the website safely and what to send ([Русский](help-add-a-service-ru), [中文](help-add-a-service-zh)).
 - [Cards](cards): "how compatible are we?" between two playlists, and the playlist poster with a QR code.
+- [Where is this song?](where-is-this-song): in which of your playlists a song is, on every service, and how to add it or take it out.
+- [Keep an eye on a playlist](watch-a-playlist): what came and what went in a friend's playlist, once a day.
+- [Playlists that make themselves](playlists-that-make-themselves): Discover Weekly without what you already have, several playlists in one, and more.
+- [Playlists by rules](playlists-by-rules): lists put together or taken away from each other, by artist, year, genre and date added.
+- [Playlist time machine](playlist-time-machine): how a playlist was at earlier dates, and the way back.
+- [How to undo a sync](undo-a-sync): put back the songs it removed, or the whole playlist as it was.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
+- [AI-made songs](ai-made-songs): how many of your songs are by artists on a public list of AI-made music, and what you can do with them.
+- [How much of my music is there?](how-much-of-my-music): before you change service, how many of your songs the other one has and which are missing.
+- [Add the song that is playing](add-playing-song): from a quick settings tile, the page or a script, into a playlist of any service.
+- [After tidying your files](moved-files): your own server's playlists and favourites lost songs because you renamed, moved or converted the files? Put them back.
+- [Songs swapped or gone](swapped-songs): Trackhop tells you when a service puts another version in the place of your song, and can put yours back.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
 - [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.
-- [Trackhop on iPhone and iPad](iphone): no App Store app; your own Trackhop server on the home screen, like an app ([Italiano](trackhop-su-iphone)).
+{% if site.data.iphone_alpha.show %}- [Try the Trackhop alpha on iPhone](iphone-alpha): how to install it from a computer, or with SideStore ([Italiano](alpha-su-iphone)). [Download](/ios/).
+{% endif %}- [Trackhop on iPhone and iPad](iphone): no App Store app; your own Trackhop server on the home screen, like an app ([Italiano](trackhop-su-iphone)).
 - [An old Android phone as your music sync server](android-phone-server): left at home on a charger, it syncs for your iPhone, with no computer or NAS ([Italiano](vecchio-telefono-android-server)).
 - [The trackhop command](cli): run syncs, read their results, add and remove tracks from a terminal or a script, with Desktop or Docker.
 - [Recipes: scripts for common jobs](api-recipes): ready-to-copy bash and PowerShell for the API and the command (run every sync, star ratings on many syncs, saved matches, the Wanted list for Lidarr, backups).
@@ -87,10 +100,11 @@ description (architecture, matching, services and their limits) stays in the
 - [Two-way playlist sync](two-way-sync): changes on either side reach the other, removals too if you want.
 - [Free playlist sync](free-playlist-sync): no paid plan, no track limit, no account.
 - [Transfer liked songs](transfer-liked-songs), favourites and saved albums.
-- [Merge playlists and remove duplicates](merge-playlists-remove-duplicates).
+- [Merge playlists and remove duplicates](merge-playlists-remove-duplicates): once, or [again every week by itself](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself).
 - [Spotify playlists on Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin), made from the files you already have.
 - [Export a playlist to CSV or M3U](export-playlist-csv), and back up all of them.
 - [Your Shazams in a playlist](shazam): every song you Shazam, on any service.
+- [Web plugins](web-plugins): songs by year, country or genre, film music, song contests and covers as playlists to sync · [Italiano](plugin-web). [Write your own](write-a-plugin): three small files · [Italiano](scrivere-un-plugin).
 - [Songs from a radio, in a playlist](radio): what a station plays in the hours you choose, on any service.
 
 **Even with just one service**
@@ -99,6 +113,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Remove duplicate songs](remove-duplicates-spotify) from a playlist, on any service.
 - [Sort a playlist alphabetically](sort-playlist-alphabetically), by artist, by date added or shuffled, in the app or from a file.
 - [Turn a text list into a playlist](text-list-to-playlist): "Artist - Title" lines to a playlist file, or to a playlist on any service.
+- [Turn a chat into a playlist](chat-to-playlist): the audio files, links and names of an exported Telegram or WhatsApp chat.
 - In your browser, from files: [compare two playlists](/compare), [find and remove duplicates](/duplicates), [merge playlists](/merge), [reorder a playlist](/reorder), [turn a text list into a playlist](/text-to-playlist), [playlist stats](/stats), a [list for Lidarr](/lidarr-list), a ["Listen on any service" button](/button) for your site.
 - [Every music service Trackhop works with](/services) · [What's new](/whats-new).
 - [Greyed-out or missing songs](fix-greyed-out-songs): why it happens, what to do by hand, and how to swap in versions that play.

@@ -140,6 +140,21 @@ interface MusicProvider {
      * 0 for a normal target.
      */
     fun addSpacingMs(playlistId: String): Long = 0
+    /**
+     * When each of [tracks], songs of [playlistId] as [MusicProvider.tracks] lists them, was liked, by id: only
+     * where the service says so of a like. The day a file came to the library, or a song into a playlist, is
+     * another day: such a song is not in the answer.
+     */
+    fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>): Map<String, Long> = emptyMap()
+
+    /**
+     * Above 0 where [addTracks] into Liked songs hands the service the day a song was liked ([Track.addedAt]):
+     * the milliseconds two likes need between them to keep their order there. 0: the service takes no day, or
+     * refused it once ([LikeDates]).
+     */
+    fun likeDateStep(ctx: Env): Long = 0
+    /** The service is known to put a like at its day, for this account: what the options say. */
+    fun takesLikeDates(ctx: Env): Boolean = likeDateStep(ctx) > 0
     /** Dominio su cui l'utente fara' davvero il login (mostrato prima di aprire il browser). */
     val authDomain: String? get() = null
     /** Pagina del servizio dove revocare l'accesso all'app. */
@@ -174,6 +189,20 @@ interface MusicProvider {
      */
     suspend fun unplayable(ctx: Env, playlistId: String): List<UnplayableEntry> =
         tracks(ctx, playlistId).withIndex().filter { it.value.available == false }.map { UnplayableEntry(it.value, it.index) }
+
+    /** [tracks] itself marks the songs of [playlistId] that no longer play: whoever reads it knows, and [unplayable] has nothing to ask. */
+    fun listsUnplayable(playlistId: String): Boolean = detectsUnplayable
+
+    /** What a listing says that tells a song the service changed inside an entry from one a person took out and put in (sync/SongSwaps). */
+    enum class EntryProof {
+        /** [Track.itemId] is the entry's own, and stays when the song in it changes. */
+        ENTRY_ID,
+        /** [Track.addedAt] is when the song was put in this playlist, and Trackhop itself never writes an older one. */
+        ADDED_DATE,
+        /** Neither: nobody can tell. */
+        NONE,
+    }
+    fun entryProof(playlistId: String): EntryProof = EntryProof.NONE
 
     /** Putting a playlist's tracks in a given order, where the API has a move: Spotify, YouTube Music, Deezer. */
     val canReorder: Boolean get() = false
@@ -211,6 +240,8 @@ interface MusicProvider {
     val canDeletePlaylists: Boolean get() = canRenamePlaylists
     /** Making a playlist public or private, where the service has the notion and lets a client set it. */
     val canSetVisibility: Boolean get() = false
+    /** The service has a third state, neither public nor private: only whoever has the address opens it ([openPlaylistByLink]). */
+    val canOpenByLink: Boolean get() = false
 
     /**
      * Reading and changing the description of a playlist that already exists: [playlistDescription]
@@ -445,6 +476,12 @@ interface MusicProvider {
     suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
         throw com.xlollx.songport.model.ProviderException(ctx.text("error_manage_unsupported", displayName))
     }
+    /** Lets whoever has [playlistId]'s address open it, without listing it anywhere ([canOpenByLink]). */
+    suspend fun openPlaylistByLink(ctx: Env, playlistId: String) {
+        throw com.xlollx.songport.model.ProviderException(ctx.text("error_manage_unsupported", displayName))
+    }
+    /** [playlistId] with who can open it ([Playlist.isPublic], [Playlist.byLink]) as the service says now; null when it does not list it. */
+    suspend fun playlistReach(ctx: Env, playlistId: String): Playlist? = playlists(ctx).firstOrNull { it.id == playlistId }
 
     /**
      * La pagina di ricerca del servizio per [query], nel suo sito o nella sua app (i link si aprono
@@ -471,6 +508,15 @@ interface MusicProvider {
      * per i servizi che non hanno un catalogo del genere.
      */
     suspend fun searchWide(ctx: Env, track: Track): List<Track> = emptyList()
+
+    /** A song and its video are two entries of this catalogue, and [ofMedia] tells them apart: a sync to it may prefer one ([com.xlollx.songport.model.MatchPolicy.media]). */
+    val hasVideos: Boolean get() = false
+
+    /**
+     * The videos, or with [video] false the songs, that this service has for [track], where [found] is what
+     * [search] brought for it. It may ask the service once more. Only read to choose between entries of the same song.
+     */
+    suspend fun ofMedia(ctx: Env, track: Track, found: List<Track>, video: Boolean): List<Track> = emptyList()
 
     /**
      * Un brano di cui si conosce solo l'id (da un link incollato nella revisione), con titolo e
@@ -499,11 +545,54 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * True for a service that may give a list in parts, another part at each reading (Anghami): what a sync
+     * did not get this time ([leftOut]) it may get the next, and the person is told so, in a sync that only adds too.
+     */
+    val givesInParts: Boolean get() = false
+
+    /**
+     * The account owner's own audio files among the entries the last [tracks] of [playlistId] in this
+     * process read (Spotify's "local files"), each with its place. Never part of [tracks]: only a sync
+     * from this playlist to another service takes them, as songs to look for there (see
+     * [com.xlollx.songport.sync.OwnFiles]). Empty wherever a service has none.
+     */
+    fun ownFiles(playlistId: String): List<com.xlollx.songport.sync.OwnFile> = emptyList()
+
+    /**
+     * True for a source nobody at Trackhop has tried (a do-it-yourself service): what it no longer lists is taken off a target only once the
+     * user saw it in a preview and said so, in a Mirror too. The engine holds such removals like the others it cannot confirm.
+     */
+    val removalsAsk: Boolean get() = false
+
+    /**
      * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
      * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
      * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
      */
     fun stillCounted(playlistId: String): List<String> = emptyList()
+
+    /**
+     * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
+     * its catalogue (the user's own files on Spotify), or that nobody can play any more ([stillCounted]).
+     * They are not missing from a listing without them. None for the liked songs, whose count
+     * ([likedCount]) is taken without the entries skipped.
+     */
+    fun unlisted(playlistId: String): Int = stillCounted(playlistId).size + if (playlistId == LIKED_ID) 0 else ownFiles(playlistId).size
+
+    /**
+     * The list is worked out here, from rules over other lists ([RulesProvider]): a rule changed, or a list
+     * behind it emptied, makes it short at once. A sync that removes asks first, however small the target.
+     */
+    val worksOutItsList: Boolean get() = false
+
+    /** The playlists [playlistId] is made from, for a source that [worksOutItsList]; empty for every other. */
+    fun readsFrom(ctx: Env, playlistId: String): List<com.xlollx.songport.model.PlaylistRef> = emptyList()
+
+    /** The songs that may belong to the playlist [listed] (what [tracks] gave this very run: another may read it meanwhile) and it could not say. Never added, never a reason to remove one. */
+    fun undecided(listed: List<Track>): List<Track> = emptyList()
+
+    /** What the person should know of [listed], as [tracks] gave it: lines for the run's report. */
+    fun readNotes(ctx: Env, listed: List<Track>): List<String> = emptyList()
 
     /**
      * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the
@@ -519,6 +608,13 @@ interface MusicProvider {
      * it: one it no longer offers may simply have left the list (see SyncEngine).
      */
     suspend fun offer(ctx: Env, trackId: String): Offer? = null
+
+    /**
+     * The same of several songs, where the service can be asked about them together or has another way to say whether a
+     * song plays (sync/PlaysAgain): each of [ids] with its word, [Offer.UNKNOWN] where it says nothing of it. Null: no
+     * such way, and [offer] or [track] is asked one by one. Throws when it could not be asked.
+     */
+    suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer>? = null
 
     /** Nome (e conteggio) di una playlist di cui si conosce solo l'id, es. da un link incollato. */
     suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, playlistId)
@@ -600,6 +696,15 @@ interface MusicProvider {
      */
     suspend fun lastScan(ctx: Env): Long? = null
 
+    /** A personal server that can be asked to read its files again ([startScan]); the songs just put there are listed after it. */
+    val canStartScan: Boolean get() = false
+
+    /** Asks the server to read its files again; false when it takes this from an administrator only. */
+    suspend fun startScan(ctx: Env): Boolean = false
+
+    /** Whether the server is reading its files now; null where it cannot tell. */
+    suspend fun scanRunning(ctx: Env): Boolean? = null
+
     /**
      * Writes [playlistId] anew with [tracks] alone, in their order: entries that lead to no song any
      * more (a [losesIds] server's old ids) go with it. False where the service cannot.
@@ -628,7 +733,61 @@ interface MusicProvider {
         override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
     }
 
+    /**
+     * An add that takes something else out once it is in ("Unplayable tracks"): a service that answers yes and names
+     * the tracks it passed over (TIDAL) then fails with them ([com.xlollx.songport.model.TracksRefused]).
+     */
+    object EachAdded : kotlin.coroutines.CoroutineContext.Element {
+        object Key : kotlin.coroutines.CoroutineContext.Key<EachAdded>
+        override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
+    }
+
+    /** Whether this connector can say which folder each playlist is in ([playlistFolders]). */
+    val readsFolders: Boolean get() = false
+
+    /**
+     * The folders of the account's playlists. Asked for by the pages that show them and by the folders kept in
+     * sync, never by [playlists]: no sync depends on it. Null where the connector has no way to say (a Bridge older than it).
+     */
+    suspend fun playlistFolders(ctx: Env): FolderMap? = null
+
+    /** [of]: by the playlist's id, the folders it is in, the outermost first; not there: it is in none. [whole] false: the service gave a part. */
+    class FolderMap(val of: Map<String, List<com.xlollx.songport.model.PlaylistFolder>>, val whole: Boolean = true)
+
+    /** Whether this connector can list the playlists of anybody's public profile now ([publicProfile]). */
+    fun readsProfiles(ctx: Env): Boolean = false
+
+    /**
+     * The public playlists the profile [id] made, not those it follows of others. [id]: as a link of it says it
+     * ([com.xlollx.songport.sync.PublicProfiles]) or as this gave it back. Only a call the service documents, or one a
+     * connector of ours uses already, is behind it.
+     */
+    suspend fun publicProfile(ctx: Env, id: String): com.xlollx.songport.sync.PublicProfile = throw com.xlollx.songport.model.ProviderException("$displayName: its profiles cannot be read")
+
+    /** Whether [createPlaylist] can make the playlist inside a folder ([InFolder]), making the folder where it is missing. */
+    val makesFolders: Boolean get() = false
+
+    /**
+     * In the coroutine context of a run whose target may still have to be made: the folders to make it in, by name,
+     * the outermost first. A service without folders does not look, and one that refuses makes the playlist outside them.
+     */
+    class InFolder(val names: List<String>) : kotlin.coroutines.CoroutineContext.Element {
+        companion object Key : kotlin.coroutines.CoroutineContext.Key<InFolder>
+        override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
+    }
+
     companion object {
+        /** The folders to make a playlist in; empty: at the top of the library. */
+        suspend fun folderToMakeIn(): List<String> = kotlin.coroutines.coroutineContext[InFolder]?.names.orEmpty()
+
+        /** Runs [block], a run of [job], so that a playlist it makes goes in the folder the job names. */
+        suspend fun <T> madeWhere(job: com.xlollx.songport.model.SyncJob, block: suspend () -> T): T =
+            if (job.target.folders.isEmpty() || job.target.playlistId != null) block()
+            else kotlinx.coroutines.withContext(InFolder(job.target.folders)) { block() }
+
+        /** True inside [EachAdded]. */
+        suspend fun wantsEachAdded(): Boolean = kotlin.coroutines.coroutineContext[EachAdded.Key] != null
+
         /** True inside [OrderedAdds]. */
         suspend fun addsInOrder(): Boolean = kotlin.coroutines.coroutineContext[OrderedAdds.Key] != null
 
@@ -693,6 +852,10 @@ interface MusicProvider {
             } while (key != null && missing.isNotEmpty())
             return out
         }
+
+        /** [likeDates] of a service whose listing of Liked songs has the day of each like in [Track.addedAt]. */
+        fun datesOf(playlistId: String, tracks: List<Track>): Map<String, Long> =
+            if (playlistId != LIKED_ID) emptyMap() else tracks.filter { it.addedAt > 0 }.associate { it.id to it.addedAt }
 
         const val LIKED_ID = "__liked__"
         const val ALBUMS_ID = "__albums__"
@@ -828,7 +991,8 @@ object Providers {
     /** The connector [id] names; also the "New releases" source and the shared playlists, which every build has and no list shows. */
     fun byId(id: String): MusicProvider? = testDoubles.firstOrNull { it.id == id } ?: cached.firstOrNull { it.id == id }
         ?: NewReleasesProvider.takeIf { id == it.id } ?: com.xlollx.songport.shared.SharedProvider.takeIf { id == it.id }
-        ?: DiscoverSource.takeIf { id == it.id } ?: plugins()?.byId(id)
+        ?: DiscoverSource.takeIf { id == it.id } ?: RulesProvider.takeIf { id == it.id } ?: ChatProvider.takeIf { id == it.id }
+        ?: plugins()?.byId(id) ?: diy()?.byId(id)
 
     /** The installed web plugins, set by the platform at start; asked only while plugins are shown. */
     @Volatile var pluginSources: (() -> com.xlollx.songport.plugins.PluginSources)? = null
@@ -838,6 +1002,15 @@ object Providers {
 
     /** The web plugins a sync can read from, for the lists of sources (never of targets, nor of services). */
     fun pluginSourcesOffered(): List<MusicProvider> = plugins()?.offered().orEmpty()
+
+    /** The do-it-yourself services, set by the platform at start, never in the builds of the stores. */
+    @Volatile var diyServices: (() -> com.xlollx.songport.diy.DiyServices)? = null
+
+    /** Null while the do-it-yourself connector is switched off: then no id is one of its services' and no source comes from one. */
+    fun diy(): com.xlollx.songport.diy.DiyServices? = if (com.xlollx.songport.diy.DiySwitch.shown) diyServices?.invoke() else null
+
+    /** The do-it-yourself services a sync can read from, for the lists of sources (never of targets). */
+    fun diySourcesOffered(): List<MusicProvider> = diy()?.offered().orEmpty()
     /** Un'istanza per servizio (account principale). */
     fun services(): List<MusicProvider> = cached.filter { it.slot.isEmpty() }
     /** Tutte le istanze (account) di un servizio. */

@@ -85,7 +85,10 @@ Trackhop picks the best one you have:
 1. **Last.fm** or **ListenBrainz**: every play counted (scrobbles), for the **last month**, **6
    months** or **12 months**.
 2. **Your own server** (Navidrome and the other Subsonic servers, Jellyfin, Emby, Plex, Lyrion):
-   every play it served, counted song by song, over all time.
+   every play it served, counted song by song, over all time. These servers only keep a total: from
+   Trackhop 2.6.0 a copy of the counts is kept once a month on your phone (or on your Desktop or
+   Docker server), so that Hopback can tell your month and your year. See
+   [below](#your-servers-counts-month-by-month).
 3. **Spotify**: your top songs and artists for the same three periods, ranked by Spotify (no play
    counts). **Spotify (web)** (GitHub and F-Droid version) reads the same ranking the way your
    Spotify profile page shows it.
@@ -101,6 +104,72 @@ Your Hopback then adds your **top songs** of the period with their covers, and, 
 (Spotify's library too, and TIDAL's in the GitHub and F-Droid version); plays and saved songs are
 never mixed, since they are counted differently. Your Hopback always says what it was made from, on
 its first card and on the label ("From Spotify (4 playlists) and YouTube Music").
+
+## Its songs as a playlist
+
+A Hopback made **from your listening** keeps its songs, up to fifty, the most played first. On its page, under the
+story, **Its songs as a playlist** makes a new playlist of them: pick the service and tap **Create the playlist**. It
+is made once and nothing else on the service changes; the songs not found there are listed for you to review. On
+Desktop and Docker *File*, among the same round tiles, keeps them as a File playlist only. A Hopback made before Trackhop 2.6 has
+no songs kept: make a new one.
+
+A Hopback of the **last month** also says how it compares with the month before: how many plays, more or fewer, and
+the artist you played most then. Only **Last.fm** (through its API) and **ListenBrainz** count every play of both
+months; with the other services nothing is said, rather than a number made up. For ListenBrainz a month is the
+calendar month that ended last, for Last.fm the last thirty days.
+
+**Lifetime stats**, linked from the same page, reads every listen since the beginning from the file your service
+sends you, and links back to Hopback.
+
+## One song, one row
+
+A service often lists the same song twice, once on its single and once on its album. Hopback and *Lifetime stats* show it
+once. Where the service counts plays, they are added up; where it only ranks your songs (Spotify, Deezer), the song keeps its
+best place and no number is made up. A live take, a remix or an acoustic version stays a song of its own.
+
+Under the story one line says what the figures cover: the service, from when to when, and whether plays were counted.
+
+## Leave songs or artists out
+
+Children's songs or sleep sounds at the top? Open the menu of the row, in a Hopback or in *Lifetime stats*, and choose *Leave
+this song out of my Hopback* or *Leave this artist out of my Hopback*. They go from the figures, the pictures and the playlists
+made from them, also in the Hopbacks you already have. Nothing changes on any service.
+
+- *Left out of my Hopback*, under the story, lists them, with *Put back* for each.
+- With something left out, a month is not compared with the one before: nobody says how many of those plays were theirs.
+- The list is part of the backup of your settings.
+- In *Lifetime stats* the lists change; the totals stay those of your file.
+
+## A reminder once a month
+
+Under *Make Hopback*, **Remind me of my Hopback every month** is off until you turn it on. Then, in the first days of each
+month, one notice says that the month is over and its Hopback can be made; a tap opens Hopback. If you already made one in the new month,
+nothing is said. The notice reads nothing and asks no service: that happens only when you make the Hopback.
+
+- On Android it is a notification, with a channel of its own in Android's settings, and it stays in the bell.
+- On Desktop and Docker it is on the *Notifications* page. It also goes to your notification channels (Telegram, ntfy…), as it does in the app,
+  unless you untick it there.
+- On an iPhone, Trackhop works only while it is open: the notice comes when you open it.
+
+It starts with the month after the one you turn it on in, and the choice is part of the backup of your settings.
+
+## Your server's counts, month by month
+
+Navidrome, Jellyfin, Emby, Plex and Lyrion know how often you played a song, not when. With **Keep my
+server's play counts month by month** (on by default, where you choose what a Hopback is made from; in
+*Settings* on Desktop and Docker) Trackhop takes a copy of the counts on the first day it can of each
+month: what you played in between is the difference. Once a copy is a month old you can pick **Last
+month**, **6 months** and **12 months** for your server too, beside **All time**; while the copies do not go back
+that far, your Hopback counts from the first one and says since when. Start before the new year and your whole year is there
+at its end; a copy that was not taken can't be made later.
+
+Your phone asks the server once a day until it has the month's copy, again some hours later when it does not
+answer, and also after a sync with it or when you open Hopback. When your server moves to another address
+the copies go on, as long as it is clearly the same library and the same user.
+
+The copies stay on your device or server. Only a backup file you make yourself carries some of them (the
+first of each year and the latest). Switched off, nothing more is read and the copies stay until you
+press **Delete the copies kept**.
 
 ## Does it keep my old ones?
 

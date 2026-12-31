@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://xlollx.github.io/trackhop-plugins/schema/manifest.schema.json",
   "title": "Trackhop plugin manifest, format 1",
-  "description": "One plugin of the Trackhop plugin registry. The app checks the same rules (android/core/.../plugins/PluginManifest.kt); tools/validate.py adds the few JSON Schema cannot say (see README).",
+  "description": "One plugin of the Trackhop plugin registry. The app checks the same rules (android/core/.../plugins/PluginManifest.kt); tools/validate.py adds the few JSON Schema cannot say (see docs/manifest.md).",
   "type": "object",
   "required": ["manifest", "id", "kind", "name", "version", "description", "author", "license", "source", "official", "minAppVersion", "capabilities", "auth", "web"],
   "properties": {

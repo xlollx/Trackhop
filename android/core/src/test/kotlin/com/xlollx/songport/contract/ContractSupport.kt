@@ -119,6 +119,9 @@ abstract class ContractTest {
 /** An [Env] in memory: tokens in a map, texts as "name(args)", a temporary store. */
 class ContractEnv : Env {
     override val dataDir: File = Files.createTempDirectory("songport-contract").toFile().apply { deleteOnExit() }
+    /** Addresses that are not to be called from here ([Env.mayCall]). */
+    var closed: Set<String> = emptySet()
+    override fun mayCall(address: String) = address !in closed
     override val store = FileStore(dataDir)
     private val vault = HashMap<String, Tokens>()
     override val tokens = object : TokenVault {
@@ -139,6 +142,7 @@ class ContractEnv : Env {
             override fun get(key: String) = m[key]
             override fun set(key: String, value: String) { m[key] = value }
             override val size get() = m.size
+            override val keys get() = m.keys.toSet()
             override fun clear() = m.clear()
         }
     }

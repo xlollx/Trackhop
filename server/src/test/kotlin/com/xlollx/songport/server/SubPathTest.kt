@@ -59,8 +59,8 @@ class SubPathTest {
     }
 
     private val pages = listOf(
-        "/", "/connectors", "/files", "/files/library", "/tofix", "/settings", "/settings/notifications", "/settings/schedules", "/settings/blocklist", "/notifications",
-        "/syncs/new", "/syncs/j1", "/syncs/j1/review/r1", "/multi/new", "/playlists", "/playlists/csv", "/tools", "/tools/wanted", "/tools/hopback", "/tools/api", "/tools/stats",
+        "/", "/connectors", "/files", "/files/library", "/tofix", "/settings", "/settings/notifications", "/settings/schedules", "/settings/profiles", "/settings/profiles?new=1", "/settings/blocklist", "/notifications",
+        "/syncs/new", "/syncs/j1", "/syncs/j1/review/r1", "/multi/new", "/playlists", "/playlists/csv", "/tools", "/tools/wanted", "/tools/wanted/where", "/tools/hopback", "/tools/api", "/tools/stats",
         "/tools/matches", "/tools/unplayable", "/tools/concerts", "/tools/log", "/callback", "/no-such-page",
     )
 

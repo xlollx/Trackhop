@@ -183,6 +183,30 @@ class SyncNotificationFlowTest : FlowTest() {
         jobs.forEach { j -> assertTrue("${j.name} ran", store.data.reports.any { it.jobId == j.id && it.ok }) }
     }
 
+    /** Sync now tapped while the work of the last run is still closing: WorkManager took it for the same one, and it never ran. */
+    @Test
+    fun askedForAgainWhileTheLastRunClosesItRunsOnceMore() {
+        val job = SyncJob("job-again", "Asked again", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", null, "Road Trip again"))
+        instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText(job.name)
+        fun runs() = store.data.reports.count { it.jobId == job.id && !it.partial }
+        var asked = false
+        SyncWorker.beforeEnd = { id ->
+            if (id == job.id && !asked) {
+                asked = true
+                assertFalse("the last run is over", job.id in SyncState.running.value)
+                repeat(3) { Scheduler.runNow(app, job.id) }
+            }
+        }
+        try {
+            Scheduler.runNow(app, job.id)
+            waitFor("the second run", 60_000) { runs() == 2 && SyncState.running.value.isEmpty() }
+            Thread.sleep(1_500)
+            assertEquals("three taps, one run", 2, runs())
+        } finally { SyncWorker.beforeEnd = null }
+    }
+
     /**
      * Stop while paused: one sync, paused from its card while it reads (Pausing), parked at its next
      * step (Paused, a still bar, Resume on the card), then stopped from the card. It ends.
@@ -298,10 +322,14 @@ class SyncNotificationFlowTest : FlowTest() {
             waitFor("the first reading its source", 30_000) { FakeWorld.heldReads.get() >= 1 }
             val first = SyncState.running.value.keys.single()
             val others = jobs.map { it.id } - first
+            // The very one seen is pressed: read again, it can be the bare one of the work's start, which WorkManager's service
+            // puts up a moment late and SyncNotice replaces within 0.6 s (UI tests 51826862861).
+            var offered: StatusBarNotification? = null
             waitFor("Stop all offered beside its own Stop", 20_000) {
-                ongoing().singleOrNull()?.actionTitles() == listOf(s(R.string.sync_pause), s(R.string.sync_stop), s(R.string.sync_stop_all))
+                offered = ongoing().singleOrNull()?.takeIf { it.actionTitles() == listOf(s(R.string.sync_pause), s(R.string.sync_stop), s(R.string.sync_stop_all)) }
+                offered != null
             }
-            ongoing().single().action(s(R.string.sync_stop_all)).actionIntent.send()
+            offered!!.action(s(R.string.sync_stop_all)).actionIntent.send()
             waitFor("the one at work asked to stop") { first in SyncState.stopping.value }
             waitFor("the others in the history as stopped") { others.all { id -> store.data.reports.any { it.jobId == id && it.stopped && it.ok } } }
             hold.complete(Unit)
@@ -325,7 +353,12 @@ class SyncNotificationFlowTest : FlowTest() {
     }
 
     /** Android takes some seconds to say that a phone plugged in again charges: unplugged before that, nothing changes for it, and it stops no work. */
-    private fun waitForCharging() = waitFor("a phone that charges", 60_000) { app.getSystemService(android.os.BatteryManager::class.java).isCharging }
+    private fun waitForCharging() {
+        val waited = runCatching { waitFor("a phone that charges", 60_000) { app.getSystemService(android.os.BatteryManager::class.java).isCharging } }
+        // A real phone of a test farm hangs on its charger with a full battery, and Android does not call that charging: nothing to try there.
+        if (android.os.Build.HARDWARE != "ranchu") org.junit.Assume.assumeTrue("this phone does not charge", waited.isSuccess)
+        waited.getOrThrow()
+    }
 
     /**
      * A sync paused for longer than Android lets its work last (ten minutes for a scheduled one): the work is stopped,
@@ -336,6 +369,7 @@ class SyncNotificationFlowTest : FlowTest() {
      */
     @Test
     fun aPausedRunThatAndroidStoppedGoesOnWhenResumed() {
+        waitForCharging()
         val job = SyncJob("job-long-pause", "Paused for long", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "long-pause", "Paused for long"))
         synchronized(FakeWorld) { FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist("long-pause", job.name, mutableListOf())) }
         instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
@@ -375,9 +409,51 @@ class SyncNotificationFlowTest : FlowTest() {
         }
     }
 
+    /** Paused, its work stopped by Android, then Stop: the start Android still owes that work is not a new run. It ran again, though the person had stopped it. */
+    @Test
+    fun aPausedRunStoppedByThePersonDoesNotStartAgain() {
+        val job = SyncJob("job-pause-stop", "Paused then stopped", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "pause-stop", "Paused then stopped"))
+        synchronized(FakeWorld) { FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist("pause-stop", job.name, mutableListOf())) }
+        instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
+        val wm = WorkManager.getInstance(app)
+        val work = OneTimeWorkRequestBuilder<SyncWorker>()
+            .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
+            .setInputData(workDataOf(SyncWorker.KEY_JOB to job.id, SyncWorker.KEY_SCHEDULED to true))
+            .build()
+        fun state() = wm.getWorkInfoById(work.id).get()?.state
+        val hold = CompletableDeferred<Unit>()
+        FakeWorld.hold = hold
+        try {
+            wm.enqueue(work)
+            waitFor("reading its source", 60_000) { FakeWorld.heldReads.get() >= 1 }
+            SyncState.pause(job.id)
+            FakeWorld.hold = null
+            hold.complete(Unit)
+            waitFor("paused for real", 20_000) { SyncState.run(job.id) == SyncState.Run.PAUSED }
+            waitForCharging()
+            shell("dumpsys battery unplug"); shell("dumpsys battery set status 3")
+            waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
+            SyncState.stop(job.id)
+            waitFor("stopped", 20_000) { SyncState.running.value.isEmpty() }
+            shell("dumpsys battery reset")
+            waitFor("its work started again, and over", 180_000) { state() == WorkInfo.State.SUCCEEDED }
+            assertTrue("nothing runs", SyncState.running.value.isEmpty())
+            assertTrue("nothing written", FakeWorld.playlist("deezer", job.name)!!.tracks.isEmpty())
+            assertTrue("no run after the stop", store.data.reports.none { it.jobId == job.id && it.ok })
+        } finally {
+            shell("dumpsys battery reset")
+            hold.complete(Unit)
+            FakeWorld.hold = null
+            wm.cancelWorkById(work.id)
+            SyncState.running.value.keys.forEach { SyncState.stop(it) }
+            runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
+    }
+
     /** The same of three syncs in one work ("Pause all" on a batch between the same two accounts): the two that wait do not start under the pause, and all three get there on Resume. */
     @Test
     fun aPausedBatchThatAndroidStoppedGoesOnWhenResumed() {
+        waitForCharging()
         val jobs = (1..3).map { i ->
             SyncJob("batch-pause-$i", "Batch paused $i", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "batch-pause-$i", "Batch paused $i"))
         }

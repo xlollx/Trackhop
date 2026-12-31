@@ -41,8 +41,15 @@ object MatchView {
         val how: How?,
         val percent: Int?,
         val entry: SavedMatches.Entry,
+        /** Known only because both playlists have it: nothing is remembered of it that could be changed or forgotten. */
+        val there: Boolean = false,
     ) {
         val key: String get() = entry.key
+        /** The two songs' lengths where both are known and apart by more than one recording's are: said beside the match. */
+        val lengths: Pair<Long, Long>? get() {
+            val a = source.durationMs; val b = target?.durationMs ?: 0L
+            return if (state != State.MATCHED && state != State.TO_REVIEW || a <= 0 || b <= 0 || Matcher.durationFactor(a, b) >= 1.0) null else a to b
+        }
         val low: Boolean get() = state == State.TO_REVIEW || (state == State.MATCHED && how == How.FUZZY && (percent ?: 100) < Math.round(LOW_BELOW * 100).toInt())
     }
 
@@ -59,7 +66,9 @@ object MatchView {
     fun how(source: Track, target: Track, manual: Boolean, job: SyncJob): Pair<How, Int?>? {
         if (manual) return How.MANUAL to null
         if (source.title.isBlank() || target.title.isBlank()) return null
-        val s = Matcher.score(source, target, job.policy)
+        // As a run scores on this target, and as the run left it: a length it forgave, with the whole album before it, stays forgiven.
+        val policy = if (Wanted.isServer(job.target.provider)) job.policy.copy(fileNames = true) else job.policy
+        val s = Matcher.verdict(source, target, policy, listOf(target)).score
         val pct = Math.round(s.coerceIn(0.0, 1.0) * 100).toInt()
         val how = when {
             PathMatch.same(source.path, target.path) -> How.PATH
@@ -74,9 +83,10 @@ object MatchView {
      * The rows of [job]. [names] are the songs known by name ([SavedMatches.names], plus any read
      * since); [members] the source song ids of its playlist in order, where they were read: without
      * them the rows are the songs remembered between the two services plus those the last run
-     * reported, which may include songs of another sync between the same two.
+     * reported, which may include songs of another sync between the same two. [there]: songs known to be in both
+     * playlists, by their id on the source, and [out]: songs a choice made elsewhere keeps out (a multi sync's, [com.xlollx.songport.shared.MultiMatches]).
      */
-    fun rows(d: StoreData, job: SyncJob, names: Map<String, Track>, members: Collection<String>? = null, now: Long = System.currentTimeMillis()): List<Row> {
+    fun rows(d: StoreData, job: SyncJob, names: Map<String, Track>, members: Collection<String>? = null, now: Long = System.currentTimeMillis(), there: Map<String, String> = emptyMap(), out: Set<String> = emptySet()): List<Row> {
         val srcFam = sourceFamily(job)
         val dstFam = targetFamily(job)
         val report = d.reports.firstOrNull { it.id == job.lastReportId && !it.partial }
@@ -93,7 +103,7 @@ object MatchView {
             when {
                 made?.kind == SavedMatches.Kind.IGNORED -> Row(src, State.IGNORED, null, null, null, e)
                 made?.chosenId != null -> {
-                    val tgt = named(made.chosenId).let { if (it.title.isBlank()) review[id]?.chosen?.takeIf { c -> c.id == it.id } ?: it else it }
+                    val tgt = if (made.parts.isNotEmpty()) SavedMatches.chosen(made, names) ?: named(made.chosenId) else named(made.chosenId).let { if (it.title.isBlank()) review[id]?.chosen?.takeIf { c -> c.id == it.id } ?: it else it }
                     val manual = made.kind == SavedMatches.Kind.CHOSEN
                     val h = how(src, tgt, manual, job)
                     // A match the run asked about and nobody settled yet.
@@ -101,6 +111,8 @@ object MatchView {
                     val pct = h?.second ?: review[id]?.takeIf { asked }?.score?.let { Math.round(it.coerceIn(0.0, 1.0) * 100).toInt() }
                     Row(src, if (asked) State.TO_REVIEW else State.MATCHED, tgt, h?.first ?: if (manual) How.MANUAL else null, pct, e)
                 }
+                id in out -> Row(src, State.IGNORED, null, null, null, e)
+                id in there && id !in unmatched -> named(there.getValue(id)).let { tgt -> how(src, tgt, false, job).let { h -> Row(src, State.MATCHED, tgt, h?.first, h?.second, e, there = true) } }
                 id in unmatched || made?.kind == SavedMatches.Kind.NOT_FOUND -> Row(src, State.NOT_FOUND, null, null, null, e)
                 else -> Row(src, State.NOT_SEARCHED, null, null, null, e)
             }

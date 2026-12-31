@@ -24,6 +24,8 @@ import validate  # noqa: E402
 
 MAX_ANSWER = 2_000_000
 TIMEOUT = 30
+# Plugins of this repository: files of the site that Publish makes, checked there by tools/hosted.py.
+HOSTED = 'https://xlollx.github.io/trackhop-plugins/'
 ISRC = re.compile(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$')
 NEXT = re.compile(r"^[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*(\?[A-Za-z0-9._~=&%+-]{0,300})?$")
 
@@ -47,18 +49,24 @@ class Plugin:
     def problem(self, text):
         self.problems.append(text)
 
-    def call(self, path, body=None):
-        """The answer of one call as a dict, or None (with the problem noted)."""
+    def read(self, path, body):
+        """The bytes of one answer, or None (with the problem noted)."""
         data = None if body is None else json.dumps(body).encode('utf-8')
         req = urllib.request.Request(self.base + '/' + path, data=data, headers=dict(self.headers, **({'Content-Type': 'application/json; charset=utf-8'} if data else {})))
         try:
             with OPENER.open(req, timeout=TIMEOUT) as r:
-                raw = r.read(MAX_ANSWER + 1)
+                return r.read(MAX_ANSWER + 1)
         except urllib.error.HTTPError as e:
             self.problem('%s: HTTP %d %s' % (path, e.code, e.reason))
             return None
         except (urllib.error.URLError, OSError) as e:
             self.problem('%s: no answer (%s)' % (path, e))
+            return None
+
+    def call(self, path, body=None):
+        """The answer of one call as a dict, or None (with the problem noted)."""
+        raw = self.read(path, body)
+        if raw is None:
             return None
         if len(raw) > MAX_ANSWER:
             self.problem('%s: answer larger than 2 MB' % path)
@@ -175,6 +183,7 @@ class Plugin:
 
 def changed_web_plugins(base):
     """(id, base address) of the web plugins with a fixed address that a pull request adds or changes."""
+    # Not the ones hosted here: their files are published after the merge.
     out = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=AM', base, '--', 'plugins'], cwd=ROOT,
                          check=True, capture_output=True, text=True).stdout.split()
     found = []
@@ -185,7 +194,7 @@ def changed_web_plugins(base):
         except (OSError, ValueError):
             continue
         web = m.get('web') if isinstance(m, dict) else None
-        if isinstance(web, dict) and isinstance(web.get('base'), str):
+        if isinstance(web, dict) and isinstance(web.get('base'), str) and not web['base'].startswith(HOSTED):
             found.append((m.get('id'), web['base']))
     return found
 
@@ -198,7 +207,7 @@ def main(argv):
     if args[0] == '--changed':
         targets = [(pid, base, None) for pid, base in changed_web_plugins(args[1])]
         if not targets:
-            print('no web plugin with a fixed address added or changed')
+            print('no plugin with an address of its own added or changed')
             return 0
     else:
         link = args[args.index('--link') + 1] if '--link' in args else None

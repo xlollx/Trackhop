@@ -55,11 +55,17 @@ data class SharedGroup(
      * source, as it did. Says nothing while two or more members are main. 2.4.6 leaves it out: the source is written again there.
      */
     val copyOnly: Boolean = false,
+    /**
+     * A playlist one person lets others follow ([Invite.follow]): only its creator writes to it, for good.
+     * Who follows sends nothing, so nobody learns that they do, unless they chose a name: that one signed
+     * card goes to the creator ([SharedGroups.quiet]) and no other follower's Trackhop keeps it.
+     */
+    val follow: Boolean = false,
 ) {
     val createdHere: Boolean get() = creator == me
     /** The invite without its secret part: [SharedTransports.invite] adds an encrypted channel's key, or a server mailbox's. */
     fun invite(): Invite =
-        if (transport == Invite.NTFY || transport == Invite.SERVER) Invite(id, name, creator, transport = transport, server = folder) else Invite(id, name, creator, folderName)
+        if (transport == Invite.NTFY || transport == Invite.SERVER) Invite(id, name, creator, transport = transport, server = folder, follow = follow) else Invite(id, name, creator, folderName)
 }
 
 /** What this device knows of a group: the merged log and the curators' list, plus a follower's own changes. */
@@ -80,6 +86,8 @@ data class GroupState(
     val own: List<SharedEvent> = emptyList(),
     /** A follower keeping their own additions: group tracks they took out of their playlist, and when. */
     val hidden: Map<String, Long> = emptyMap(),
+    /** Where others follow a playlist: the names in the cards kept here ([MemberCard.sealed]), by the signature of the card. Whoever shares it reads each once ("": it would not open); a follower has their own. */
+    val names: Map<String, String> = emptyMap(),
     /** The hash of the file last written to the folder: an unchanged file is not written again. */
     val written: Int = 0,
     /**
@@ -89,6 +97,11 @@ data class GroupState(
      * given its songs the list is not whole ([NwayRestart.unanswered]). 0 for a list that was always kept here.
      */
     val rebuilt: Long = 0,
+    /**
+     * When the songs of the list were liked, by key, as this device's own services say ([SharedGroups.tellPlaces]): the
+     * order they are written into Liked songs. Kept here only, never signed nor sent.
+     */
+    val liked: Map<String, Long> = emptyMap(),
 )
 
 /**
@@ -113,6 +126,12 @@ data class Invite(
      * Trackhop from before collections reads no invite in it, rather than a playlist of playlist names.
      */
     val collection: Boolean = false,
+    /**
+     * Not an invite to a group but to follow one person's playlist ([SharedGroup.follow]): it can also
+     * travel inside a universal link ([com.xlollx.songport.sync.UniversalLink]). Under another name in the
+     * link too: a Trackhop from before it would join as an ordinary member, which tells the others who it is.
+     */
+    val follow: Boolean = false,
 ) {
     /**
      * The group's code, from the creator's key: what the person joining compares with the code on
@@ -124,14 +143,25 @@ data class Invite(
     val code: String get() = codeOf(creator)
 
     fun link(): String = buildString {
-        append(BASE).append(if (collection) "c=" else "g=").append(groupId).append("&k=").append(creator).append("&t=").append(transport)
+        append(BASE).append(if (collection) "c=" else if (follow) "v=$FOLLOW_VERSION&p=" else "g=").append(groupId).append("&k=").append(creator).append("&t=").append(transport)
         append("&n=").append(enc(name.take(MAX_NAME)))
         if (folderName.isNotBlank()) append("&f=").append(enc(folderName.take(MAX_FOLDER)))
         if (transport == NTFY || transport == SERVER) append("&s=").append(enc(server)).append("&x=").append(key)
         if (transport == NTFY && signIn) append("&a=1")
     }
 
+    /** What follows the "#" of [link]: how a universal link carries it. */
+    val fields: String get() = link().removePrefix(BASE)
+
     companion object {
+        /** The version of the invites to follow; one with a higher number needs a newer Trackhop ([newer]). */
+        const val FOLLOW_VERSION = 1
+        /**
+         * All that an invite to follow of this version may say. One with anything else was made by a later Trackhop
+         * (a password, several playlists…) and is not followed by half: [newer]. So a new field needs no new version,
+         * and a new home for the songs is a new [transport].
+         */
+        private val FOLLOW_FIELDS = setOf("v", "p", "k", "t", "n", "s", "x", "a")
         const val FOLDER = "folder"
         const val NTFY = "ntfy"
         const val SERVER = "server"
@@ -161,13 +191,34 @@ data class Invite(
 
         /** The invite in [text] (a link, alone or inside a message), or null. */
         fun parse(text: String): Invite? {
-            val at = Regex("""(?:trackhop\.org/join|songport://join)[#?/]*([^\s]+)""").find(text)?.groupValues?.get(1) ?: return null
-            val params = at.split('&').mapNotNull { p -> p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to dec(it[1]) } }.toMap()
+            val params = paramsOf(text) ?: return null
             val collection = "g" !in params && "c" in params
-            val id = (params["g"] ?: params["c"])?.takeIf { ID.matches(it) } ?: return null
+            val follow = !collection && "g" !in params && "p" in params
+            if (follow && (params["v"]?.toIntOrNull() != FOLLOW_VERSION || params["t"] != NTFY && params["t"] != SERVER || !params.keys.all { it in FOLLOW_FIELDS })) return null
+            val id = (params["g"] ?: params["c"] ?: params["p"])?.takeIf { ID.matches(it) } ?: return null
             val key = params["k"]?.takeIf { KEY_TEXT.matches(it) && B64.decode(it)?.let { k -> k.size == 32 && Ed25519.usableKey(k) } == true } ?: return null
             val name = params["n"]?.let { plainOf(it, MAX_NAME).trim() }?.takeIf { it.isNotEmpty() } ?: return null
-            return of(id, name, key, params)?.copy(collection = collection)
+            return of(id, name, key, params)?.copy(collection = collection, follow = follow)
+        }
+
+        /** The invite's fields in [text]: a join address, or a universal link, which carries only invitations to follow. */
+        private fun paramsOf(text: String): Map<String, String>? {
+            fun read(at: String) = at.split('&').mapNotNull { p -> p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to dec(it[1]) } }.toMap()
+            Regex("""(?:trackhop\.org/join|songport://join)[#?/]*([^\s]+)""").find(text)?.let { return read(it.groupValues[1]) }
+            val link = Regex("""trackhop\.org/open/?#([A-Za-z0-9_-]+)""").find(text)?.groupValues?.get(1) ?: return null
+            return com.xlollx.songport.sync.UniversalLink.parse(link)?.follow?.let(::read)?.takeIf { "p" in it && "g" !in it && "c" !in it }
+        }
+
+        /**
+         * [text] is an invite a newer Trackhop made: a later version, a way to meet or (to follow) a field this one does not
+         * know. Said as "update Trackhop", not as a damaged link.
+         */
+        fun newer(text: String): Boolean {
+            val params = paramsOf(text) ?: return false
+            val id = params["g"] ?: params["c"] ?: params["p"] ?: return false
+            if (!ID.matches(id)) return false
+            if ("g" !in params && "c" !in params && !params.keys.all { it in FOLLOW_FIELDS }) return true
+            return (params["v"]?.toIntOrNull() ?: FOLLOW_VERSION) > FOLLOW_VERSION || (params["t"] ?: FOLDER).let { it != FOLDER && it != NTFY && it != SERVER && Regex("[a-z0-9-]{1,20}").matches(it) }
         }
 
         private fun of(id: String, name: String, key: String, params: Map<String, String>): Invite? {
@@ -245,6 +296,8 @@ object SharedGroups {
     /** How a saved state is read; the tests make one read fail. */
     @Volatile internal var readState: (File) -> String = { it.readText() }
     private const val READ_AGAIN_MS = 200L
+    /** An action of this member dated this little ahead of the clock is one of the block written just before ([change]). */
+    private const val BLOCKS_APART_MS = 10_000L
 
     fun load(env: Env, id: String): GroupState = synchronized(lockOf(id)) {
         val file = stateFile(env, id)
@@ -330,6 +383,8 @@ object SharedGroups {
         }
         val events = log.merge(roster, before.events.filter { roster.allows(it) }, incoming.asSequence().flatMap { it.asSequence() }, latest)
         val members = (files.map { it.card } + before.members)
+            // Who follows a playlist does not learn who else does.
+            .filter { !group.follow || group.createdHere || it.member == group.me || it.member in roster.curators }
             .filter { it.groupId == group.id && it.wellFormed() && SigCache.verified(it) }
             .groupBy { it.member }.values.map { cards -> cards.maxWith(compareBy<MemberCard> { it.at }.thenBy { it.sig }) }
             .let { cards ->
@@ -349,8 +404,13 @@ object SharedGroups {
                 list.distinct().sortedByDescending { it.seq }.take(HIGHEST_TRIES).firstOrNull { SigCache.verified(group.id, it) }?.let { highest[by] = it.seq }
             }
         val mine = events.filter { it.by == group.me }.maxOfOrNull { it.seq } ?: 0
+        val sealed = members.filter { it.sealed.isNotEmpty() }
+        val names = if (sealed.isEmpty()) emptyMap() else {
+            val me = if (group.createdHere) identity(env, group) else null
+            sealed.associate { c -> c.sig to (before.names[c.sig] ?: me?.let { SealedName.open(c.sealed, group.id, c.member, it) }.orEmpty()) }
+        }
         var state = before.copy(
-            roster = roster, events = events, members = members, highest = highest,
+            roster = roster, events = events, members = members, highest = highest, names = names,
             seq = maxOf(before.seq, mine, highest[group.me] ?: 0),
             seen = events.associate { it.id to (before.seen[it.id] ?: now) },
         )
@@ -360,6 +420,7 @@ object SharedGroups {
         val move = (transport as? NtfyTransport)?.moves
             // Dated more than a day ahead, like an event, it is not followed: stored as the last move, no honest later one would be.
             ?.filter { moves > 0 && it.by in roster.curators && it.at > group.movedAt && it.at <= latest && !sameServer(it.server, group.folder) }
+            ?.filter { m -> env.mayCall(m.server).also { if (!it) env.log("shared", "${group.name}: a move to this server's own network not followed") } }
             ?.maxByOrNull { it.at }
         if (move != null) {
             save(env, group.id, state)
@@ -367,7 +428,11 @@ object SharedGroups {
             env.log("shared", "${group.name}: the channel moved to ${moved.folderName}, as a curator said")
             return@synchronized runCatching { refresh(env, moved, write, moves - 1) }.getOrElse { state }
         }
-        if (write) state = publish(env, group, state, transport)
+        if (write) {
+            // What was read is kept first: sending may take a while (a server that asks to go slower), and its progress is saved as it goes.
+            save(env, group.id, state)
+            state = publish(env, group, state, transport)
+        }
         save(env, group.id, state)
         // One line per read: the channel, how much came in, the last event, and what was set aside
         // (events a member had no right to write, or dated ahead of this clock).
@@ -430,7 +495,11 @@ object SharedGroups {
         val card = state.members.firstOrNull { it.member == me.id }
         runCatching {
             NtfyTransport(env, group.id, group.folder, SharedTransports.groupKey(env, group)!!, oldTokens.extra[SharedTransports.NTFY_AUTH]).announce(card!!, move)
-        }.onFailure { env.log("shared", "${group.name}: the move not said on the old server: ${it.message?.take(120)}") }
+        }.onFailure {
+            env.log("shared", "${group.name}: the move not said on the old server: ${it.message?.take(120)}")
+            // Its day's messages used up: said by the next syncs. The sign-in to a protected one is gone with the move.
+            if (it is NtfyServer.LimitReached && SharedTransports.NTFY_AUTH !in oldTokens.extra) NtfyTransport.sayLater(env, group.id, group.folder, move)
+        }
         env.log("shared", "${group.name}: the channel moved to ${moved.folderName}")
         return moved
     }
@@ -463,12 +532,9 @@ object SharedGroups {
 
     /** This member's file, published when the transport needs it (see [GroupTransport.publish]). */
     private fun publish(env: Env, group: SharedGroup, state: GroupState, transport: GroupTransport, left: Boolean = false): GroupState {
+        if (group.follow && !group.createdHere) return quiet(env, group, state, transport, left)
         val me = identity(env, group)
-        val old = state.members.firstOrNull { it.member == me.id }
-        val myName = plainOf(group.myName, MemberCard.MAX_NAME)
-        val myService = plainOf(group.myService, MemberCard.MAX_NAME)
-        val card = old?.takeIf { it.name == myName && it.service == myService && it.left == left }
-            ?: MemberCard(group.id, me.id, myName, myService, maxOf(clock(), (old?.at ?: 0) + 1), left).signed(me)
+        val card = cardOf(group, state, me, left)
         val file = MemberFile(card = card, roster = state.roster?.takeIf { it.version > 0 }, events = state.events)
         val written = try {
             transport.publish(me.id, file, state.written)
@@ -477,6 +543,38 @@ object SharedGroups {
             throw ProviderException(transport.unreachable(env, group))
         }
         return state.copy(written = written, members = state.members.filter { it.member != me.id } + card)
+    }
+
+    /** This member's signed card: the one already said when nothing in it changed. */
+    private fun cardOf(group: SharedGroup, state: GroupState, me: Identity, left: Boolean): MemberCard {
+        val old = state.members.firstOrNull { it.member == me.id }
+        val myName = plainOf(group.myName, MemberCard.MAX_NAME)
+        // A link can go far, and whoever has it reads this: where others only follow, no card says what the member listens on.
+        val myService = if (group.follow) "" else plainOf(group.myService, MemberCard.MAX_NAME)
+        return old?.takeIf { it.name == myName && it.service == myService && it.left == left }
+            ?: MemberCard(group.id, me.id, myName, myService, maxOf(clock(), (old?.at ?: 0) + 1), left).signed(me)
+    }
+
+    /**
+     * What a follower of somebody's playlist ([SharedGroup.follow]) sends: nothing, so that any number of
+     * them costs the channel nothing. One who chose a name says it once, sealed for the creator ([SealedName]), and once
+     * more when they stop. A name that cannot be said (a mailbox full of them) is tried again next time, and holds up nothing.
+     */
+    private fun quiet(env: Env, group: SharedGroup, state: GroupState, transport: GroupTransport, left: Boolean): GroupState {
+        val me = identity(env, group)
+        val name = plainOf(group.myName, SealedName.MAX_NAME).trim()
+        val old = state.members.firstOrNull { it.member == me.id }
+        val said = old != null && old.left == left && state.names[old.sig] == name
+        val card = if (name.isEmpty() || said || left && old == null) null else SealedName.seal(name, group.id, me.id, group.creator)
+            ?.let { MemberCard(group.id, me.id, "", at = maxOf(clock(), (old?.at ?: 0) + 1), left = left, sealed = it).signed(me) }
+        if (card != null) try {
+            transport.introduce(card)
+            return state.copy(members = state.members.filter { it.member != me.id } + card, names = mapOf(card.sig to name))
+        } catch (e: Exception) {
+            env.log("shared", "${group.name}: the name not said: ${e.message?.take(160)}")
+        }
+        transport.keep()
+        return state
     }
 
     // ---------------------------------------------------------------- the group as a playlist
@@ -491,17 +589,59 @@ object SharedGroups {
         val s = refresh(env, group)
         val live = GroupLog(group.id, group.creator).live(s.events)
         val follower = role(group, s) == Role.FOLLOWER
+        val told = places[placesKey(env, group.id)].orEmpty()
         val tracks = live.mapNotNull { e ->
             val arrived = s.seen[e.id] ?: 0
             when {
                 follower && group.keepMine && (s.hidden[e.key] ?: -1) >= arrived -> null
-                else -> e.track(arrived)
+                else -> e.track(arrived).let { t -> told[e.key]?.let { t.copy(trackNo = it.trackNo, discNo = it.discNo, albumArtist = it.albumArtist) } ?: t }
             }
         }
         if (!follower || !group.keepMine) return tracks
         val keys = live.mapTo(HashSet()) { it.key }
         return tracks + s.own.filter { it.key !in keys }.map { it.track() }
     }
+
+    /** What a member's service says of a listed song's place on its album: a signed event has no room for it. */
+    private class Place(val trackNo: Int, val discNo: Int, val albumArtist: String)
+
+    /** By group and key, in memory only: every run of a member's playlist into the group tells it again. */
+    private val places = ConcurrentHashMap<String, ConcurrentHashMap<String, Place>>()
+    private fun placesKey(env: Env, groupId: String) = "${env.dataDir}|$groupId"
+    /** As when the app starts anew; for the tests. */
+    internal fun forgetPlaces() = places.clear()
+
+    /**
+     * A member's songs with the group's entries they are ([listing] then gives their place on the album, for the matching):
+     * only where title and album are the entry's own, so the place is one on that album. The first to tell it is kept.
+     */
+    internal fun tellPlaces(env: Env, groupId: String, songs: List<Pair<Track, Track>>, liked: Map<String, Long> = emptyMap()) {
+        tellLiked(env, groupId, songs.mapNotNull { (mine, entry) -> liked[mine.id]?.let { entry.id to it } })
+        for ((mine, entry) in songs) {
+            if (mine.trackNo <= 0 && mine.albumArtist.isBlank()) continue
+            if (plainOf(mine.title, SharedEvent.MAX_TITLE) != entry.title || plainOf(mine.album, SharedEvent.MAX_TITLE) != entry.album) continue
+            places.getOrPut(placesKey(env, groupId)) { ConcurrentHashMap() }.putIfAbsent(entry.id, Place(mine.trackNo, mine.discNo, mine.albumArtist))
+        }
+    }
+
+    /** The day of each like, the earliest any member says: a copy made by a sync has the day of the copy. */
+    private fun tellLiked(env: Env, groupId: String, days: List<Pair<String, Long>>) {
+        if (days.isEmpty()) return
+        synchronized(lockOf(groupId)) {
+            val group = group(env, groupId) ?: return
+            val s = load(env, groupId)
+            if (groupId in toRebuild) return
+            val now = s.liked.toMutableMap()
+            for ((key, at) in days) if (at > 0 && at < (now[key] ?: Long.MAX_VALUE)) now[key] = at
+            if (now == s.liked) return
+            // Songs not in the list yet are about to be added; those that left it go.
+            val gone = GroupLog(group.id, group.creator).tombstones(s.events).mapTo(HashSet()) { it.key } - days.map { it.first }.toSet()
+            save(env, groupId, s.copy(liked = now - gone))
+        }
+    }
+
+    /** When the songs of the group were liked, by key ([GroupState.liked]). */
+    fun likeDates(env: Env, groupId: String): Map<String, Long> = if (group(env, groupId) == null) emptyMap() else load(env, groupId).liked
 
     /**
      * The songs the group lists, read from the state kept on this device only: no network, no
@@ -524,6 +664,8 @@ object SharedGroups {
         val prefix = FileStore.family(SharedProvider.ID) + ":"
         val matched = env.store.data.matchCache.entries.firstOrNull { (k, v) -> v == t.id && k.startsWith(prefix) }?.key
             ?.removePrefix(prefix)?.substringBeforeLast('>')
+            // One of the several tracks that a song of the list is there ([com.xlollx.songport.sync.SongParts]).
+            ?: env.store.data.reviewDecisions.entries.firstOrNull { (k, c) -> c.tracks.size > 1 && k.startsWith(prefix) && c.tracks.any { it.id == t.id } }?.key?.removePrefix(prefix)?.substringBeforeLast('>')
         if (matched != null) {
             val s = load(env, group.id)
             GroupLog(group.id, group.creator).live(s.events).firstOrNull { it.key == matched }?.let { return it.track(s.seen[it.id] ?: it.at) }
@@ -553,11 +695,15 @@ object SharedGroups {
                     // An action taken on what the member sees comes after it, even when the clock of
                     // whoever wrote the current state ran ahead of this one.
                     val latest = GroupLog(group.id, group.creator).winners(s.events).associate { it.key to it.at }
+                    // The list goes by the moment of each addition, and at the same moment by key: one after the other, the songs
+                    // stay in the order given, and after those of the block written just before.
+                    var at = s.events.maxOfOrNull { if (it.by == me.id) it.at else 0 }?.takeIf { it in now..now + BLOCKS_APART_MS }?.plus(1) ?: now
                     val fresh = tracks.map { t ->
                         val key = keyFor(t)
-                        SharedEvent.of(op, t, me.id, ++seq, maxOf(now, (latest[key] ?: 0) + 1)).copy(key = key).signed(group.id, me)
+                        SharedEvent.of(op, t, me.id, ++seq, maxOf(at++, (latest[key] ?: 0) + 1)).copy(key = key).signed(group.id, me)
                     }
-                    val st = s.copy(events = GroupLog.compact(s.events + fresh), seq = seq, seen = s.seen + fresh.associate { it.id to now })
+                    val st = s.copy(events = GroupLog.compact(s.events + fresh), seq = seq, seen = s.seen + fresh.associate { it.id to now },
+                        liked = if (op == SharedEvent.REMOVE) s.liked - keys.toSet() else s.liked)
                     // Kept before the transport is written: a number once signed is never given to another
                     // action, even when the write fails half way (two events with one number: one is lost).
                     save(env, group.id, st)
@@ -618,19 +764,24 @@ object SharedGroups {
         transport: String = Invite.FOLDER, ntfyAuth: String? = null, collectionId: String = "",
         /** The group's id when the caller has one (a multi sync handed over from a phone keeps its own); a new one otherwise. */
         id: String = newGroupId(),
+        /** A playlist others only follow (see [SharedGroup.follow]): on a channel or a server, never in a folder, which its followers could write to. */
+        follow: Boolean = false,
     ): SharedGroup {
         require(GROUP_ID.matches(id)) { "Not a group id" }
+        require(!follow || transport == Invite.NTFY || transport == Invite.SERVER) { "Not a way to follow" }
         val me = Identity.create()
         val group = SharedGroup(id, name.trim().take(Invite.MAX_NAME), me.id, me.id, folder.trim(), folderName, myName.trim(), myService,
-            jobId = UUID.randomUUID().toString(), twinId = UUID.randomUUID().toString(), joinedAt = clock(), transport = transport, collectionId = collectionId)
+            jobId = UUID.randomUUID().toString(), twinId = UUID.randomUUID().toString(), joinedAt = clock(), transport = transport, collectionId = collectionId, follow = follow)
         val roster = Roster(id, 1, clock(), listOf(Grant(me.id))).signed(me)
         val secret = when (transport) {
             Invite.NTFY -> mapOf(SharedTransports.GROUP_KEY to SharedTransports.newGroupKey()) + SharedTransports.authEntry(ntfyAuth)
-            Invite.SERVER -> mapOf(SharedTransports.MAILBOX_KEY to ServerGroupTransport.makeMailbox(env, folder, id, me.id, group.name))
+            Invite.SERVER -> mapOf(SharedTransports.MAILBOX_KEY to ServerGroupTransport.makeMailbox(env, folder, id, me.id, group.name, follow))
             else -> emptyMap()
         }
         try {
-            return start(env, group, me, GroupState(roster = roster), local, secret)
+            // A collection's playlist on an ntfy channel: its list has just gone through the same server, and its
+            // first sync brings its songs. A message for the empty playlist would only use up the day's allowance.
+            return start(env, group, me, GroupState(roster = roster), local, secret, quiet = collectionId.isNotEmpty() && transport == Invite.NTFY)
         } catch (e: Exception) {
             if (transport == Invite.SERVER) runCatching { ServerGroupTransport.deleteMailbox(env, folder, id) }
             throw e
@@ -654,7 +805,7 @@ object SharedGroups {
         val group = SharedGroup(invite.groupId, invite.name, invite.creator, me.id, if (remote) invite.server else folder,
             if (remote) NtfyServer.hostOf(invite.server) else folderName, myName.trim(), myService,
             jobId = UUID.randomUUID().toString(), twinId = UUID.randomUUID().toString(), joinedAt = clock(), transport = invite.transport,
-            collectionId = collectionId, keepMine = keepMine)
+            collectionId = collectionId, keepMine = keepMine, follow = invite.follow)
         val secret = when (invite.transport) {
             Invite.NTFY -> mapOf(SharedTransports.GROUP_KEY to invite.key) + SharedTransports.authEntry(ntfyAuth)
             Invite.SERVER -> mapOf(SharedTransports.MAILBOX_KEY to invite.key)
@@ -666,12 +817,12 @@ object SharedGroups {
     }
 
     /** [local] null: a collection's list of playlists, a group with no playlist and no syncs, kept by its collection (see [Collections]). */
-    private fun start(env: Env, first: SharedGroup, me: Identity, state: GroupState, local: PlaylistRef?, extra: Map<String, String>): SharedGroup {
+    private fun start(env: Env, first: SharedGroup, me: Identity, state: GroupState, local: PlaylistRef?, extra: Map<String, String>, quiet: Boolean = false): SharedGroup {
         env.tokens.set(tokenKey(first.id), Tokens(accessToken = B64.encode(me.seed), userId = me.id, extra = extra))
         synchronized(lockOf(first.id)) { save(env, first.id, state) }
         joining.remove(first.id)
         try {
-            refresh(env, first)
+            if (!quiet) refresh(env, first)
         } catch (e: Exception) {
             joining.remove(first.id)
             forget(env, first)
@@ -707,6 +858,7 @@ object SharedGroups {
 
     private fun forget(env: Env, group: SharedGroup) {
         env.tokens.clear(tokenKey(group.id))
+        places.remove(placesKey(env, group.id))
         synchronized(lockOf(group.id)) { stateFile(env, group.id).delete(); SharedTransports.forget(env, group) }
     }
 
@@ -723,6 +875,9 @@ object SharedGroups {
                 publish(env, group, s, SharedTransports.open(env, group), left = true)
             }
         }.onFailure { env.log("shared", "${group.name}: leaving without a word in the folder: ${it.message?.take(120)}") }
+        // Nobody follows any more: on the user's own server the link stops working at once. (An ntfy channel forgets by itself, in about 12 hours on ntfy.sh.)
+        if (group.follow && group.createdHere && group.transport == Invite.SERVER) runCatching { ServerGroupTransport.deleteMailbox(env, group.folder, group.id) }
+            .onFailure { env.log("shared", "${group.name}: its mailbox not deleted: ${it.message?.take(120)}") }
         val ids = env.store.data.jobs.filter { sharedSide(it) == group.id }.map { it.id }
         // One change: the syncs and the group go together, never a group left with half its syncs.
         if (!env.store.deleteJobs(ids, setOf(group.id))) {
@@ -801,7 +956,7 @@ object SharedGroups {
      * of theirs this device accepted, so what they curated stays. There is always one curator.
      */
     fun setCurator(env: Env, group: SharedGroup, member: String, curator: Boolean) {
-        if (!group.createdHere) throw ProviderException(env.text("shared_error_not_creator"))
+        if (!group.createdHere || group.follow) throw ProviderException(env.text("shared_error_not_creator"))
         val me = identity(env, group)
         refresh(env, group, write = false)
         synchronized(lockOf(group.id)) {
@@ -838,10 +993,33 @@ object SharedGroups {
         val ids = LinkedHashSet<String>().apply { add(group.creator); addAll(cards.keys); addAll(curators) }
         return ids.map { id ->
             val c = cards[id]
-            Member(id, c?.name.orEmpty(), c?.service.orEmpty(), id in curators, id == group.creator, id == group.me, c?.left == true)
+            // Where others only follow, a name in the clear is only the creator's: any other is not one of ours.
+            val name = if (group.follow && id != group.creator) s.names[c?.sig].orEmpty() else c?.name.orEmpty()
+            Member(id, name, if (group.follow) "" else c?.service.orEmpty(), id in curators, id == group.creator, id == group.me, c?.left == true)
         }.sortedWith(compareBy<Member> { it.left }.thenBy { !it.creator }.thenBy { !it.curator }.thenBy { it.name.lowercase() })
     }
 
     /** The readable log: every action known, the newest first. */
     fun history(s: GroupState): List<SharedEvent> = s.events.sortedWith(GroupLog.ORDER.reversed())
+
+    /** What came and what left together, at [at]. [first]: the songs the playlist began with, as their number. */
+    class Change(val at: Long, val came: List<Track>, val went: List<Track>, val first: Int = 0)
+
+    /** Moments this near are one change: a sync gives each song of a block its own (see [change]), and may take a while between blocks. */
+    private const val TOGETHER_MS = 60_000L
+
+    /** [history] for a playlist one person changes and the others follow: nobody is named, and what a sync brought is one. */
+    fun changes(s: GroupState): List<Change> {
+        val start = s.events.minOfOrNull { it.at }
+        val together = ArrayList<MutableList<SharedEvent>>()
+        for (e in history(s)) {
+            if (together.isNotEmpty() && together.last().last().at - e.at <= TOGETHER_MS) together.last() += e else together += mutableListOf(e)
+        }
+        return together.map { all ->
+            val (came, went) = all.partition { it.adds }
+            // The first of them comes first, as the list has them.
+            val songs = came.reversed().map { it.track() }
+            if (all.last().at == start) Change(all[0].at, emptyList(), went.map { it.track() }, came.size) else Change(all[0].at, songs, went.map { it.track() })
+        }
+    }
 }

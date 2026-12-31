@@ -87,11 +87,11 @@ object Crowds {
 internal fun Web.crowdCard(): String {
     val c = Crowds.shown(env) ?: return ""
     val canSpread = Crowds.plan(env, c).isNotEmpty()
-    return """<div class="card crowd"><b>Syncs with ${h(Crowds.serviceName(env, c))} all start around ${h(c.at)}</b>""" +
-        """<p class="muted">When many syncs reach the same service at the same moment, the service can take it for unusual traffic and turn some of them away for a while, so a few syncs fail. Spread them over the day, even a few minutes or an hour apart: each sync's time is on its page.</p>""" +
-        """<div class="actions">${Html.postButton("/syncs/crowd", "Got it", "secondary", mapOf("key" to Crowds.key(c)))} """ +
-        """<a class="button secondary" href="/?ids=${q(c.jobIds.joinToString(","))}">Show them</a>""" +
-        (if (canSpread) """ <a class="button" href="/syncs/spread">Spread them</a>""" else "") + "</div></div>"
+    return """<div class="card crowd"><b>${th("crowd_title", h(Crowds.serviceName(env, c)), h(c.at))}</b>""" +
+        """<p class="muted">${th("web_when_many_syncs_reach_the_same")}</p>""" +
+        """<div class="actions">${Html.postButton("/syncs/crowd", tx("whats_new_got_it"), "secondary", mapOf("key" to Crowds.key(c)))} """ +
+        """<a class="button secondary" href="/?ids=${q(c.jobIds.joinToString(","))}">${th("discover_vanished_show_hidden")}</a>""" +
+        (if (canSpread) """ <a class="button" href="/syncs/spread">${th("crowd_spread")}</a>""" else "") + "</div></div>"
 }
 
 /** /syncs/crowd (POST: "Got it") and /syncs/spread (GET: the new times to confirm; POST: saved). */
@@ -103,21 +103,21 @@ internal fun Web.crowdPages(r: Web.Req, what: String) {
         return redirect(r.ex, "/")
     }
     val times = c?.let { Crowds.plan(env, it) }.orEmpty()
-    if (c == null || times.isEmpty()) return send(r.ex, 200, page("Spread the syncs", """<p class="muted">No syncs to spread now.</p><p><a href="/">Back</a></p>"""))
+    if (c == null || times.isEmpty()) return send(r.ex, 200, page(tx("web_spread_the_syncs"), """<p class="muted">${th("web_no_syncs_to_spread_now")}</p><p><a href="/">${th("nav_back")}</a></p>"""))
     if (r.method == "POST") {
         // Confirmed for the group the page showed: if the syncs changed meanwhile, they are shown again.
         if (r.form["key"] != Crowds.key(c)) return redirect(r.ex, "/syncs/spread")
         val moved = Crowds.apply(env, times)
         env.log("syncs", "spread ${moved.size} syncs with ${c.service}")
-        return redirect(r.ex, "/?ok=${q("New times saved for ${moved.size} ${if (moved.size == 1) "sync" else "syncs"}.")}")
+        return redirect(r.ex, "/?ok=${q(tp("web_new_times_saved_for_syncs", moved.size, moved.size))}")
     }
     val rows = env.store.data.jobs.filter { it.id in c.jobIds }.joinToString("") { j ->
         val new = times[j.id]
-        val right = if (new == null) """<span class="muted">${h(if (Timing.timed(j)) j.at.orEmpty() else Timing.describe(j))} (stays)</span>"""
+        val right = if (new == null) """<span class="muted">${th("spread_stays", h(if (Timing.timed(j)) j.at.orEmpty() else timingSaid(j)))}</span>"""
             else """<span><s class="muted">${h(j.at.orEmpty())}</s> → <b>${h(new)}</b></span>"""
         """<div class="row"><span>${h(Crowds.name(j))}</span>$right</div>"""
     }
-    send(r.ex, 200, page("Spread the syncs", """<div class="card"><h3>Spread the syncs with ${h(Crowds.serviceName(env, c))}?</h3>
-<p class="muted">Each sync starts a little after the one before. Days, frequency and everything else stay the same.</p>$rows
-<div class="actions">${Html.postButton("/syncs/spread", "Confirm", fields = mapOf("key" to Crowds.key(c)))} <a class="button secondary" href="/">Cancel</a></div></div>"""))
+    send(r.ex, 200, page(tx("web_spread_the_syncs"), """<div class="card"><h3>${th("spread_title", h(Crowds.serviceName(env, c)))}</h3>
+<p class="muted">${th("spread_body")}</p>$rows
+<div class="actions">${Html.postButton("/syncs/spread", tx("spread_confirm"), fields = mapOf("key" to Crowds.key(c)))} <a class="button secondary" href="/">${th("cancel")}</a></div></div>"""))
 }

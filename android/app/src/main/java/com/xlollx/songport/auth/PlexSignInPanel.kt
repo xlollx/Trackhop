@@ -29,11 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.xlollx.songport.ui.QuietButton
+import com.xlollx.songport.ui.SheetDialog
 import com.xlollx.songport.R
 import com.xlollx.songport.platform.AndroidEnv
 import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.PlexSignIn
-import com.xlollx.songport.ui.FitDialog
 import com.xlollx.songport.ui.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -126,8 +127,8 @@ internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onD
         TextButton(onClick = onUseToken, enabled = !busy && !waiting) { Text(stringResource(R.string.plex_token_instead)) }
     }
 
-    if (waiting) FitDialog(
-        onDismissRequest = {},
+    if (waiting) SheetDialog(
+        onDismissRequest = {}, closable = false,
         title = { Text(stringResource(R.string.plex_signin_button)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -141,11 +142,11 @@ internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onD
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = { cancel() }) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { QuietButton(onClick = { cancel() }) { Text(stringResource(android.R.string.cancel)) } },
     )
 
     servers?.let { list ->
-        FitDialog(
+        SheetDialog(
             onDismissRequest = { cancel() },
             title = { Text(stringResource(R.string.plex_pick_title)) },
             text = {
@@ -164,7 +165,7 @@ internal fun PlexSignInPanel(provider: PlexProvider, onUseToken: () -> Unit, onD
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { cancel() }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { QuietButton(onClick = { cancel() }) { Text(stringResource(android.R.string.cancel)) } },
         )
     }
 }

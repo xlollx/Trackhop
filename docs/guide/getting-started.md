@@ -85,12 +85,23 @@ on chosen days. Options worth knowing:
   expected) or *Keep every track (archive)*. An archive hides the removal and order options.
 - **Keep the source order**: after adding, the target is put in the source's order (Spotify, YouTube
   Music, TIDAL, Deezer, Jellyfin, Navidrome/Subsonic).
-- **Wi-Fi only**, **Enabled**, and the matching rules.
+- **Keep the description up to date**: the target's description changes when the source's does; one
+  you wrote there is never replaced.
+- **Wi-Fi only**, **Enabled**, and the matching rules. Among them, **Album edition** (*Original album*,
+  *Deluxe or remaster*, or whatever is there) and, towards YouTube, **song or video**: they choose
+  only between tracks that are the same recording, for songs not yet in the playlist.
 
 Saving opens the **preview**: at the top, where the tracks go from and to, and the steps while it works
 them out; then the numbers (to add, to remove, already there, not found) and the lists themselves.
 *Run now* stays at the bottom. Tracks that were not found go to the **review**, where you search the
 target yourself or pick a suggestion; the app remembers your choice.
+
+**Are the versions of a song mixed up?** Trackhop looks for the same version. If the target has your
+song only as a live take, a remix, an acoustic or a karaoke version, it does not add it by itself:
+it shows it to you as a suggestion, and you choose. When it is a little unsure (an edition it does
+not know, or your live song that is there only in studio), it adds the song and marks it *To
+review*: *Looks right* keeps it, *Change* swaps it. A remaster counts as the same song. One limit:
+when a service does not say that a track is another version, Trackhop cannot know.
 
 **Live versions**: a song that names a concert in its subtitle counts as live, even without the word
 "live": iTunes Festival, BBC Session, Live Lounge, MTV, On Tour, and in other languages en vivo, ao

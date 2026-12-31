@@ -45,9 +45,9 @@ Twoim telefonie lub komputerze, więc Twoje konta muzyczne pozostają pod Twoją
 1. Zainstaluj [Trackhop](getting-started) na Androidzie lub [Trackhop Desktop](desktop) na komputerze.
 2. Połącz oba serwisy w sekcji **Konta**.
 3. **Synchronizacje → Nowa synchronizacja**: wybierz playlistę źródłową i docelową, a następnie określ,
-   jak często ma być uruchamiana. Wiele playlist naraz: **Narzędzia → Przenieś wiele playlist**.
-   Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlists**, zaznacz
-   playlisty, wybierz serwis docelowy i kliknij **Copy**.
+   jak często ma być uruchamiana. Wiele playlist naraz: **Narzędzia → Przenieś wiele playlist**. Ta
+   opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlisty**, zaznacz
+   playlisty, wybierz serwis docelowy i kliknij **Kopiuj**.
 4. Na ekranie **Weryfikacja** sprawdź kilka utworów, których nie ma w serwisie docelowym: Trackhop
    proponuje zamienniki. Są tam też niepewne dopasowania, które dodał: sprawdź je.
 
@@ -60,10 +60,13 @@ Przewodniki krok po kroku: [Z Spotify do YouTube Music](spotify-to-youtube-music
 **Czy Trackhop jest naprawdę darmowy?** Tak: to wolne oprogramowanie na licencji AGPL-3.0, bez płatnych
 planów i limitu utworów. Żadna wersja aplikacji nie wyświetla reklam.
 
-**Czy działa na iPhonie?** Nie ma aplikacji na iPhone’a. Na komputerze [Trackhop Desktop](desktop) robi to
-samo co aplikacja na telefon, z wyjątkiem obsługi Apple Music i Amazon Music; na domowym serwerze
+**Czy działa na iPhonie?** {% include iphone-app.html no="Nie ma aplikacji na iPhone’a." %} Na komputerze [Trackhop Desktop](desktop) robi to
+samo co aplikacja na telefon; na domowym serwerze
 [Docker](docker) wykonuje synchronizacje przez całą dobę, a stronę aplikacji można dodać do ekranu głównego iPhone’a.
 W Desktop i Dockerze Spotify wymaga własnego klucza, który daje tylko kontom Premium.
+Apple Music i Amazon Music są tam w wersji próbnej, [przez przeglądarkę](desktop#sign-in-with-the-browser); na Linuksie i w Dockerze Amazon Music działa dopiero po zaakceptowaniu ostrzeżenia.
+
+{% include iphone-alpha.html %}
 
 **Czy przenosi też polubione utwory i albumy?** Polubione utwory, zapisane albumy i obserwowani artyści mogą
 być źródłem synchronizacji, podobnie jak playlisty.

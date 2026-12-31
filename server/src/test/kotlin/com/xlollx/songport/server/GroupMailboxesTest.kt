@@ -69,9 +69,13 @@ class GroupMailboxesTest {
         val obj: JsonObject get() = Json.parseToJsonElement(text).jsonObject
     }
 
+    /** From whom a call comes, as the proxy of this network says, and the word of the creator that goes with theirs. */
+    private var from: String? = null
+    private var creatorSays: String? = null
+
     private fun call(method: String, path: String, body: String? = null, bearer: String? = token): Answer {
         val res = client.send(
-            HttpRequest.newBuilder(URI("$base/$path")).apply { if (bearer != null) header("Authorization", "Bearer $bearer") }
+            HttpRequest.newBuilder(URI("$base/$path")).apply { if (bearer != null) header("Authorization", "Bearer $bearer"); from?.let { header("X-Forwarded-For", it) }; creatorSays?.let { header("X-Trackhop-Creator", it) } }
                 .header("Content-Type", "application/json")
                 .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
             HttpResponse.BodyHandlers.ofString(),
@@ -159,6 +163,58 @@ class GroupMailboxesTest {
         // A shared server asks each person's Trackhop whose the key is.
         assertTrue(web.acceptsApi("Bearer $key", null))
         assertFalse(web.acceptsApi("Bearer thg_" + "B".repeat(43), null))
+    }
+
+    /** A playlist others only follow (#268): its link can go far, so nobody but its creator fills the mailbox with songs. */
+    @Test fun onlyTheCreatorWritesSongsWhereOthersFollow() {
+        val made = api("POST", "groups", """{"group":"$groupId","creator":"${creator.id}","name":"Road trip","follow":true}""")
+        val key = made.obj["key"]!!.jsonPrimitive.content
+        val other = Identity.create()
+        creatorSays = creator.sign("trackhop-mailbox-creator-1\n$groupId\n$key".toByteArray())
+        assertEquals(200, api("POST", "groups/$groupId/items", json(events = listOf(event(creator, 1, 1))), key).code)
+        creatorSays = null
+        val refused = api("POST", "groups/$groupId/items", json(events = listOf(event(other, 1, 2))), key)
+        assertEquals(refused.text, 403, refused.code)
+        assertEquals("a follower who gives a name", 200, api("POST", "groups/$groupId/items", json(cards = listOf(card(other, "Cleo"))), key).code)
+        // Kept when the server starts again.
+        GroupMailboxes.unload()
+        assertEquals(403, api("POST", "groups/$groupId/items", json(events = listOf(event(other, 2, 3))), key).code)
+        assertEquals(1, items(key).count("events"))
+    }
+
+    /** One holder of a link that went far cannot hold back the songs, nor the others' reading. */
+    @Test fun whoHoldsTheLinkCannotStopTheOthers() {
+        val made = api("POST", "groups", """{"group":"$groupId","creator":"${creator.id}","name":"Road trip","follow":true}""")
+        val key = made.obj["key"]!!.jsonPrimitive.content
+        val path = "groups/$groupId/items"
+        fun creatorPosts(n: Int): Int {
+            from = "203.0.113.9"; creatorSays = creator.sign("trackhop-mailbox-creator-1\n$groupId\n$key".toByteArray())
+            return api("POST", path, json(events = listOf(event(creator, n.toLong(), n))), key).code.also { creatorSays = null }
+        }
+        assertEquals(200, creatorPosts(1))
+        from = "203.0.113.9"
+        repeat(40) { api("POST", path, "{}", key) }
+        assertEquals("too many of one", 429, api("POST", path, "{}", key).code)
+        repeat(130) { api("GET", path, bearer = key) }
+        assertEquals(429, api("GET", path, bearer = key).code)
+        assertEquals("the creator, also from the same address", 200, creatorPosts(2))
+        from = "203.0.113.77"
+        assertEquals("another follower", 200, api("GET", path, bearer = key).code)
+        creatorSays = Identity.create().sign("trackhop-mailbox-creator-1\n$groupId\n$key".toByteArray())
+        assertEquals("nobody else is taken for the creator", 403, api("POST", path, json(events = listOf(event(creator, 3, 3))), key).code)
+        creatorSays = null
+        // The creator's own songs, written a little differently: not a way to fill it.
+        val twice = json(events = listOf(event(creator, 1, 1))).replace("\"seq\"", "\"x\":1,\"seq\"")
+        assertEquals(403, api("POST", path, twice, key).code)
+    }
+
+    /** Names are for a list a person reads: past that many the songs still come and go. */
+    @Test fun moreNamesThanAListHoldsAreRefused() {
+        val key = api("POST", "groups", """{"group":"$groupId","creator":"${creator.id}","name":"Road trip","follow":true}""").obj["key"]!!.jsonPrimitive.content
+        from = "203.0.113.9"
+        val many = (1..GroupMailboxes.MAX_CARDS + 20).map { Identity.create().let { who -> card(who, "") } }
+        assertEquals(200, api("POST", "groups/$groupId/items", json(cards = many.take(GroupMailboxes.MAX_CARDS)), key).code)
+        assertEquals(507, api("POST", "groups/$groupId/items", json(cards = many.drop(GroupMailboxes.MAX_CARDS)), key).code)
     }
 
     @Test fun theOwnerReplacesTheKeyOrDeletesTheMailbox() {

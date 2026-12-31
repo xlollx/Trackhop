@@ -3,6 +3,7 @@ package com.xlollx.songport
 import com.xlollx.songport.providers.*
 import android.app.Application
 import com.xlollx.songport.sync.Scheduler
+import kotlinx.coroutines.launch
 
 /** The notice shown when the saved syncs could not be read at the start. */
 private const val STORE_NOTICE_ID = 4290
@@ -30,6 +31,10 @@ class SongportApp : Application() {
         com.xlollx.songport.Features.build = BuildConfig.V2
         // Apple Music removals by writing the whole list (undocumented): GitHub and F-Droid only, not the stores' builds.
         com.xlollx.songport.providers.AppleMusicProvider.fullListWrites = !BuildConfig.STORE_BUILD
+        // Web plugins: not in the stores' builds, whose list has none yet.
+        com.xlollx.songport.plugins.PluginsSwitch.storeBuild = BuildConfig.STORE_BUILD
+        // Google Play's Data safety form and AppGallery's do not name the reports yet: once they do, this line goes.
+        com.xlollx.songport.community.Community.declared = !BuildConfig.STORE_BUILD
         com.xlollx.songport.Features.preview = { com.xlollx.songport.data.Store.get(this).data.settings.preview2 }
         // The engine's platform: build-time credentials, resource names, and the connectors this build offers.
         com.xlollx.songport.platform.BuildDefaults.values = com.xlollx.songport.platform.AndroidEnv.buildDefaults()
@@ -44,6 +49,10 @@ class SongportApp : Application() {
         com.xlollx.songport.sync.SafFolder.install(this)
         // Notification channels: their secrets with the sign-ins, encrypted with the Keystore (TokenStore).
         com.xlollx.songport.notify.Notify.secretsInVault = true
+        // News about the user's playlists, whoever finds it: the day's notice sees to it (from the thread that found it).
+        com.xlollx.songport.sync.PlaylistNotices.onPut = { com.xlollx.songport.sync.PlaylistNoticesWorker.apply(this) }
+        // Songs that do not play, kept or taken out: the weekly look is there for them too.
+        com.xlollx.songport.sync.PlaysAgain.onKept = { runCatching { com.xlollx.songport.sync.Scheduler.applyUnplayable(this) } }
         // Gemini Nano, where the phone has it: an AI without a key for the Roast and the generator.
         com.xlollx.songport.ai.NanoAi.init()
         // TikTok's pages: read here by the full build; on Google Play only through a connector plugin (BuiltIn.onAppStart).
@@ -96,6 +105,15 @@ class SongportApp : Application() {
                 "collections" to { com.xlollx.songport.ui.CollectionUi.recover(this) },
                 // Riallinea i lavori periodici alla configurazione salvata (idempotente).
                 "schedules" to { Scheduler.applyAll(this, atStart = true) },
+                // Scheduled runs that Android starts long after their time: the Syncs page says it (LateRunsCard).
+                "late syncs" to { com.xlollx.songport.sync.LateWatch.start(this) },
+                // "Missing on my server" saved or sent elsewhere follows the syncs turned off and on.
+                "missing list" to {
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
+                        runCatching { com.xlollx.songport.sync.WantedFolderExport.follow(this@SongportApp) }
+                            .onFailure { com.xlollx.songport.data.Diagnostics.log(this@SongportApp, "wanted-folder", "no longer followed: ${com.xlollx.songport.data.CrashLog.describe(it)}") }
+                    }
+                },
             ),
         ) { step, e -> com.xlollx.songport.data.Diagnostics.log(this, "start", "$step: ${com.xlollx.songport.data.CrashLog.describe(e)}") }
     }

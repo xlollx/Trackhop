@@ -1,6 +1,5 @@
 package com.xlollx.songport.ytmbridge
 
-import android.content.Context
 import com.xlollx.songport.ytmbridge.BridgeNet.withHook
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -31,14 +30,13 @@ import java.util.concurrent.TimeUnit
  * Sets are written whole: SoundCloud takes a set's complete track list in one PUT, so adding,
  * removing and reordering read the current list, change it and send it back.
  */
-class SoundCloudWebClient(private val ctx: Context) {
+class SoundCloudWebClient(private val host: SoundCloudHost) {
 
     class NotFound : Exception("not found")
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
-    private val session get() = SoundCloudBridge.session
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
 
-    private fun token(): String? = SoundCloudBridge.token(ctx)
+    private fun token(): String? = SoundCloudBridge.token(host)
 
     // ---- the web app's client id
 
@@ -48,18 +46,18 @@ class SoundCloudWebClient(private val ctx: Context) {
      * `client_id:"…"`). Fetched again when SoundCloud refuses the one kept.
      */
     fun clientId(refresh: Boolean = false): String {
-        if (!refresh) session.get(ctx, "clientId")?.let { return it }
+        if (!refresh) host.get("clientId")?.let { return it }
         val home = fetch("$SITE/", "text/html")
         for (url in scriptUrls(home)) {
             val js = runCatching { fetch(url, "*/*") }.getOrNull() ?: continue
-            clientIdIn(js)?.let { session.put(ctx, "clientId", it); return it }
+            clientIdIn(js)?.let { host.put("clientId", it); return it }
         }
         throw BridgeException("SoundCloud changed its web app: no client id in its scripts")
     }
 
     /** The site's page and scripts, read without the account (as Trackhop's public-link reader does, as desktop Chrome). */
     private fun fetch(url: String, accept: String): String {
-        val req = Request.Builder().url(url).header("User-Agent", BridgeUa.desktop(ctx)).header("Accept", accept).build()
+        val req = Request.Builder().url(url).header("User-Agent", host.pageUserAgent).header("Accept", accept).build()
         val resp = send(req)
         if (resp.first == 403 && DataDome.kindOfBody(resp.second) != null) throw BridgeException(SoundCloudBridge.BLOCKED)
         if (resp.first !in 200..299) throw BridgeException("SoundCloud: HTTP ${resp.first} for ${url.substringBefore('?')}")
@@ -90,25 +88,25 @@ class SoundCloudWebClient(private val ctx: Context) {
      */
     private fun api(method: String, path: String, body: JsonElement? = null): JsonElement {
         // Found gone for good: said at once, without a call or a hidden page, until the next sign-in.
-        if (SoundCloudRenewal.expiredAt(ctx) != null && token() != null) throw BridgeException(EXPIRED)
-        SoundCloudRenewal.renewIfOld(ctx)
+        if (SoundCloudRenewal.expiredAt(host) != null && token() != null) throw BridgeException(EXPIRED)
+        SoundCloudRenewal.renewIfOld(host)
         var refreshed = false
-        var target = session.get(ctx, "apiHost") ?: SoundCloudBridge.API_V2
+        var target = host.get("apiHost") ?: SoundCloudBridge.API_V2
         var switched = false
         var renewed = false
         while (true) {
             val mobi = target == SoundCloudBridge.API_MOBI
-            val cid = (if (mobi) session.get(ctx, "clientIdMobi") else null) ?: clientId(refresh = false)
+            val cid = (if (mobi) host.get("clientIdMobi") else null) ?: clientId(refresh = false)
             val given = (if (path.startsWith("http")) path else API + path).toHttpUrl()
             val url = given.newBuilder()
-                .apply { if (given.host == SoundCloudBridge.API_V2 || given.host == SoundCloudBridge.API_MOBI) host(target) }
+                .apply { if (given.host == SoundCloudBridge.API_V2 || given.host == SoundCloudBridge.API_MOBI) this.host(target) }
                 .removeAllQueryParameters("client_id").addQueryParameter("client_id", cid).build()
             val origin = if (mobi) SoundCloudBridge.MOBILE_SITE else SITE
             val b = Request.Builder().url(url)
                 .header("Accept", "application/json, text/javascript, */*; q=0.01")
-                .header("User-Agent", SoundCloudBridge.userAgent(ctx))
+                .header("User-Agent", host.userAgent)
                 .header("Origin", origin).header("Referer", "$origin/")
-            val jar = session.cookies(ctx)
+            val jar = host.cookies()
             val tok = token()
             if (tok != null) b.header("Authorization", "OAuth $tok")
             SoundCloudBridge.dataDomeCookie(jar)?.let { b.header("Cookie", "datadome=$it") }
@@ -120,7 +118,7 @@ class SoundCloudWebClient(private val ctx: Context) {
             }
             val (code, text) = send(b.build(), again = method == "GET")
             if (switched && code in 200..299) {
-                session.put(ctx, "apiHost", target)
+                host.put("apiHost", target)
                 BridgeNet.log("soundcloud", "api-v2 refused the session's token (HTTP 401) and ${SoundCloudBridge.API_MOBI} accepted it: the account's calls go there")
             } else if (switched && code == 401) {
                 BridgeNet.log("soundcloud", "the session's token was refused by api-v2 and by ${SoundCloudBridge.API_MOBI} (HTTP 401)")
@@ -128,7 +126,7 @@ class SoundCloudWebClient(private val ctx: Context) {
             when {
                 // A call that works shows the session alive: pages that renewed nothing before no longer count.
                 code in 200..299 -> {
-                    if (tok != null) SoundCloudRenewal.clearStrikes(ctx)
+                    if (tok != null) SoundCloudRenewal.clearStrikes(host)
                     val j = runCatching { parseJson(text) }.getOrNull() ?: JsonNull
                     // A read answered with something that is not JSON says nothing. Read as empty, a set
                     // would pass for one with no tracks (and be written back so), a page of likes for the last.
@@ -143,11 +141,11 @@ class SoundCloudWebClient(private val ctx: Context) {
                 // Refused everywhere: the token has expired. The site renews it, and the call is made once more.
                 code == 401 && tok != null && !renewed -> {
                     renewed = true
-                    if (!SoundCloudRenewal.renew(ctx, tok, "the token was refused with HTTP 401 on ${url.host}"))
+                    if (!SoundCloudRenewal.renew(host, tok, "the token was refused with HTTP 401 on ${url.host}"))
                         // The renewal's page could not reach SoundCloud: the connection, not a session to sign in again.
-                        throw BridgeException(SoundCloudRenewal.lostConnection?.let { "SoundCloud: the session could not be renewed ($it)" } ?: EXPIRED)
+                        throw BridgeException(SoundCloudRenewal.lostConnection(host)?.let { "SoundCloud: the session could not be renewed ($it)" } ?: EXPIRED)
                     switched = false
-                    target = session.get(ctx, "apiHost") ?: SoundCloudBridge.API_V2
+                    target = host.get("apiHost") ?: SoundCloudBridge.API_V2
                 }
                 code == 401 -> throw BridgeException(if (tok != null) EXPIRED else "SoundCloud refused the web app's client id: it may have changed its web app")
                 code == 403 -> throw BridgeException("SoundCloud refused this ($method ${url.encodedPath}): HTTP 403")
@@ -160,7 +158,7 @@ class SoundCloudWebClient(private val ctx: Context) {
 
     /** Whether the sign-in saw the mobile site's API: its token came from there, or it named itself there with a client id. */
     private fun seenOnMobi(): Boolean =
-        SoundCloudBridge.tokenSource(ctx)?.endsWith(SoundCloudBridge.API_MOBI) == true || session.get(ctx, "clientIdMobi") != null
+        SoundCloudBridge.tokenSource(host)?.endsWith(SoundCloudBridge.API_MOBI) == true || host.get("clientIdMobi") != null
 
     /** One exchange, made [again] once on a transport error. Not a write: its answer may be what was lost, and sent twice it would make a second set. */
     private fun send(req: Request, again: Boolean = true): Pair<Int, String> {
@@ -183,13 +181,13 @@ class SoundCloudWebClient(private val ctx: Context) {
 
     /** The signed-in user's id and name, from `/me`; kept in the session. */
     fun me(refresh: Boolean = false): Pair<String, String?> {
-        if (!refresh) session.get(ctx, "userId")?.let { return it to session.account(ctx) }
-        if (token() == null) throw BridgeException(if (session.isConnected(ctx)) EXPIRED else "not connected")
-        val turn = session.turn.now
+        if (!refresh) host.get("userId")?.let { return it to host.account() }
+        if (token() == null) throw BridgeException(if (host.cookies() != null) EXPIRED else "not connected")
+        val turn = host.turn.now
         val j = api("GET", "/me")
         val id = j["id"].long?.toString() ?: throw BridgeException(EXPIRED)
-        if (refresh) BridgeNet.log("soundcloud", "account read through ${session.get(ctx, "apiHost") ?: SoundCloudBridge.API_V2} with the token from ${SoundCloudBridge.tokenSource(ctx) ?: "the soundcloud.com cookie"}")
-        session.turn.during(turn) { session.put(ctx, "userId", id) }
+        if (refresh) BridgeNet.log("soundcloud", "account read through ${host.get("apiHost") ?: SoundCloudBridge.API_V2} with the token from ${SoundCloudBridge.tokenSource(host) ?: "the soundcloud.com cookie"}")
+        host.turn.during(turn) { host.put("userId", id) }
         return id to (j["username"].str ?: j["full_name"].str)
     }
 

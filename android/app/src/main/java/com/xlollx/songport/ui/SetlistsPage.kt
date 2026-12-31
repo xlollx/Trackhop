@@ -1,12 +1,17 @@
 package com.xlollx.songport.ui
 
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -14,21 +19,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,37 +42,40 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.runtime.collectAsState
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.platform.env
-import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.importTracks
 import com.xlollx.songport.sync.ArtistPick
 import com.xlollx.songport.sync.LookupCaps
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.Setlists
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.UUID
 
 /** What the Setlists page found, for as long as the app runs: another tab and back keeps it (and a running search). */
 internal object SetlistsKept {
@@ -145,7 +154,6 @@ internal fun SetlistsPage(snackbar: SnackbarHostState, onReview: (String) -> Uni
     var keyOpen by rememberSaveable { mutableStateOf(false) }
     if (keyOpen) SetlistFmKeyDialog { keyOpen = false }
 
-    Text(stringResource(R.string.setlists_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     PlaylistSource(stringResource(R.string.editor_playlist), null, snackbar, memory = "setlists") { p ->
         if (p?.playlist?.id != k.pick?.playlist?.id || p?.provider?.id != k.pick?.provider?.id) { k.result = null; k.open = null }
         k.pick = p
@@ -160,98 +168,100 @@ internal fun SetlistsPage(snackbar: SnackbarHostState, onReview: (String) -> Uni
     }
     if (k.pick != null) ArtistChooser(k.artists, k.choice, LookupCaps.SETLISTS, k.artistsFailed) { k.reads++ }
     SentSummary(onReview)
-    Button(onClick = { find(ctx) }, enabled = k.pick != null && !busy && k.choice.ready, modifier = Modifier.fillMaxWidth()) {
-        if (busy) { CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
-        Text(if (k.pick == null) stringResource(R.string.setlists_find) else artistsAction(k.artists, k.choice, LookupCaps.SETLISTS, R.string.setlists_find, R.plurals.setlists_find_for, R.string.setlists_find_top))
-    }
+    ToolButton(
+        if (k.pick == null) stringResource(R.string.setlists_find) else artistsAction(k.artists, k.choice, LookupCaps.SETLISTS, R.string.setlists_find, R.plurals.setlists_find_for, R.string.setlists_find_top),
+        enabled = k.pick != null && k.choice.ready, busy = busy, quiet = k.result != null,
+    ) { find(ctx) }
     if (busy) SearchRunning(k.progress) { k.stop() }
     // No key: setlist.fm's own site, browsed by the person in the app (in a connector plugin in the store builds).
     val site = if (Setlists.key(ctx.env) == null) siteBrowsing(ctx) else null
-    if (site != null) OutlinedButton(
-        onClick = { site.second(k.artists?.let { ArtistPick.chosen(it, k.choice.pickedOrNull) }?.firstOrNull()) },
-        modifier = Modifier.fillMaxWidth(),
-    ) { Text(site.first) }
+    if (site != null) ToolButton(site.first, enabled = true, quiet = true) { site.second(k.artists?.let { ArtistPick.chosen(it, k.choice.pickedOrNull) }?.firstOrNull()) }
     k.browsed?.let { b -> ArtistSetlistsCard(Setlists.ArtistSetlists(b.artist, listOf(b)), busy = false, keyless = false, snackbar, null) }
 
-    val r = k.result
-    if (r == null || busy) {
-        if (!busy) TextButton(onClick = { keyOpen = true }) { Text(stringResource(R.string.setlists_key_title)) }
-        return
-    }
+    k.result?.takeIf { !busy }?.let { SetlistsFound(it, snackbar, site) }
+    if (!busy) SetlistFmKeyRow { keyOpen = true }
+    ToolAbout(stringResource(R.string.setlists_intro))
+}
+
+/** The user's setlist.fm key: which one is used, and the way to change it. */
+@Composable
+private fun SetlistFmKeyRow(onClick: () -> Unit) = PageCard(shape = MaterialTheme.shapes.large) {
+    PrefRow(Icons.Outlined.Key, stringResource(R.string.setlists_key_title), stringResource(setlistFmKeyState(LocalContext.current)), onClick = onClick)
+}
+
+/** What the search found: what to know about it, then the concerts under each artist, and where they come from. */
+@Composable
+private fun SetlistsFound(r: Setlists.Result, snackbar: SnackbarHostState, site: Pair<String, (String?) -> Unit>?) {
+    val ctx = LocalContext.current
     val keyless = r.source == Setlists.Source.MUSICBRAINZ
-    SearchStopped(k.stopped)
-    val notes = buildList {
-        if (keyless) add(stringResource(R.string.setlists_keyless))
-        else if (!r.hasKey) add(stringResource(R.string.setlists_no_key))
-        if (r.quotaHit) add(stringResource(R.string.setlists_quota))
-        if (r.keyRefused) add(stringResource(R.string.setlists_key_refused))
-        if ((r.hasKey || keyless) && r.total > r.artists.size) add(stringResource(R.string.artists_capped, r.artists.size, r.total))
-        if (r.unanswered > 0) add(pluralStringResource(R.plurals.setlists_unanswered, r.unanswered, r.unanswered))
-    }
-    if (notes.isNotEmpty()) {
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
-                TextButton(onClick = { keyOpen = true }) { Text(stringResource(R.string.setlists_key_title)) }
-            }
-        }
-    }
+    SearchStopped(SetlistsKept.stopped)
+    if (keyless) PageNote(stringResource(R.string.setlists_keyless))
+    else if (!r.hasKey) PageNote(stringResource(R.string.setlists_no_key))
+    if (r.quotaHit) PageNote(stringResource(R.string.setlists_quota), tone = Tone.Warning)
+    if (r.keyRefused) PageNote(stringResource(R.string.setlists_key_refused), tone = Tone.Error)
+    if ((r.hasKey || keyless) && r.total > r.artists.size) PageNote(stringResource(R.string.artists_capped, r.artists.size, r.total))
+    if (r.unanswered > 0) PageNote(pluralStringResource(R.plurals.setlists_unanswered, r.unanswered, r.unanswered), tone = Tone.Warning)
     if (!r.hasKey && !keyless) return
     val found = r.artists.filter { it.setlists.isNotEmpty() }
-    if (found.isEmpty()) Text(stringResource(R.string.setlists_none), style = MaterialTheme.typography.bodyMedium)
+    if (found.isEmpty()) ToolNothing(Icons.Outlined.Mic, stringResource(R.string.setlists_none))
     // A long list can be searched by name, both the artists with setlists and those without.
     var query by rememberSaveable { mutableStateOf("") }
     if (r.artists.size > 5) ArtistSearchField(query) { query = it }
-    ArtistPick.named(found, query) { it.artist }.forEach { a -> ArtistSetlistsCard(a, busy, keyless, snackbar, site) }
+    ArtistPick.named(found, query) { it.artist }.forEach { a -> ArtistSetlistsCard(a, busy = false, keyless, snackbar, site) }
     val without = ArtistPick.named(r.artists.filter { it.setlists.isEmpty() }, query) { it.artist }
     if (without.isNotEmpty()) Text(
         stringResource(R.string.setlists_without, without.joinToString(", ") { it.artist }),
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp),
     )
     // setlist.fm's terms (and MusicBrainz's courtesy): where the setlists come from, with a link.
-    Text(
-        stringResource(if (keyless) R.string.setlists_attribution_mb else R.string.setlists_attribution), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.clickable { openUrl(ctx, if (keyless) Setlists.MB_HOME else Setlists.HOME) }.padding(vertical = 4.dp),
-    )
+    TextButton(onClick = { openUrl(ctx, if (keyless) Setlists.MB_HOME else Setlists.HOME) }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(if (keyless) R.string.setlists_attribution_mb else R.string.setlists_attribution))
+    }
 }
 
 private fun dateText(s: Setlists.Setlist): String =
     runCatching { LocalDate.parse(s.date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) }.getOrDefault(s.date)
 
+/** An artist and their concerts, each a row that opens to its songs and to what can be made of them. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ArtistSetlistsCard(a: Setlists.ArtistSetlists, busy: Boolean, keyless: Boolean, snackbar: SnackbarHostState, site: Pair<String, (String?) -> Unit>?) {
+private fun ArtistSetlistsCard(a: Setlists.ArtistSetlists, busy: Boolean, keyless: Boolean, snackbar: SnackbarHostState, site: Pair<String, (String?) -> Unit>?) = Column {
     val ctx = LocalContext.current
     val k = SetlistsKept
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ArtistTitle(a.artist)
-            // MusicBrainz's setlists: the artist's full ones on setlist.fm's own site, browsed in the app.
-            if (keyless && site != null) TextButton(onClick = { site.second(a.artist) }) { Text(site.first) }
-            a.setlists.forEachIndexed { i, s ->
-                if (i > 0) HorizontalDivider()
-                val opened = k.open == s.id
-                Row(Modifier.fillMaxWidth().clickable { k.open = if (opened) null else s.id }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(dateText(s), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text(listOf(s.venue, s.city).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                        Text(
-                            listOfNotNull(s.tour.takeIf { it.isNotBlank() }, pluralStringResource(R.plurals.setlists_songs, Setlists.tracks(s).size, Setlists.tracks(s).size)).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Icon(if (opened) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Box(Modifier.padding(start = 4.dp)) { ArtistTitle(a.artist) }
+    // MusicBrainz's setlists: the artist's full ones on setlist.fm's own site, browsed in the app.
+    if (keyless && site != null) TextButton(onClick = { site.second(a.artist) }) { Text(site.first) }
+    a.setlists.forEachIndexed { i, s ->
+        val opened = k.open == s.id
+        val n = Setlists.tracks(s).size
+        Column(Modifier.clip(rowShape(i == 0, i == a.setlists.lastIndex)).background(LocalThemeLook.current.tokens.card)) {
+            if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(if (opened) R.string.hide_details else R.string.show_details)) { k.open = if (opened) null else s.id }
+                    .heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(dateText(s), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text(listOf(s.venue, s.city).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        listOfNotNull(s.tour.takeIf { it.isNotBlank() }, pluralStringResource(R.plurals.setlists_songs, n, n)).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                if (opened) SetlistSongs(s)
-                if (opened) {
+                Spacer(Modifier.width(8.dp))
+                Icon(if (opened) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (opened) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SetlistSongs(s)
+                val can = !busy && n > 0
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    Button(enabled = can, onClick = { k.sendFor = s.id; k.sendExisting = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.setlists_make)) }
+                    OutlinedButton(enabled = can, onClick = { k.sendFor = s.id; k.sendExisting = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.releases_add_existing)) }
                     // The attribution link each answer carries: the setlist's own page.
                     if (s.url.isNotBlank()) TextButton(onClick = { openUrl(ctx, s.url) }) { Text(stringResource(if (keyless) R.string.setlists_open_mb else R.string.setlists_open)) }
-                    val can = !busy && Setlists.tracks(s).isNotEmpty()
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedButton(enabled = can, onClick = { k.sendFor = s.id; k.sendExisting = true }) { Text(stringResource(R.string.releases_add_existing)) }
-                        Button(enabled = can, onClick = { k.sendFor = s.id; k.sendExisting = false }) { Text(stringResource(R.string.setlists_make)) }
-                    }
-                    if (k.sendFor == s.id) SendSetlist(s, snackbar)
                 }
+                if (k.sendFor == s.id) SendSetlist(s, snackbar)
             }
         }
     }
@@ -260,17 +270,17 @@ private fun ArtistSetlistsCard(a: Setlists.ArtistSetlists, busy: Boolean, keyles
 /** The songs as played: the encores under their heading, the tapes greyed (they stay out of the playlist). */
 @Composable
 private fun SetlistSongs(s: Setlists.Setlist) {
-    Column(Modifier.fillMaxWidth().padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         var n = 0
         s.songs.forEachIndexed { i, song ->
             if (song.encore > 0 && (i == 0 || s.songs[i - 1].encore != song.encore)) {
-                Text(stringResource(R.string.setlists_encore), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(R.string.setlists_encore), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
             }
             val cover = song.by?.let { " (" + stringResource(R.string.setlists_cover, it) + ")" }.orEmpty()
             if (song.tape) Text(
                 "· ${song.title}$cover · " + stringResource(R.string.setlists_tape),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            ) else Text("${++n}. ${song.title}$cover", style = MaterialTheme.typography.bodySmall)
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            ) else Text("${++n}. ${song.title}$cover", style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -312,32 +322,32 @@ private fun SendSetlist(s: Setlists.Setlist, snackbar: SnackbarHostState) {
     if (k.sendExisting) {
         PlaylistSource(stringResource(R.string.releases_add_existing_target), null, snackbar, memory = "setlists_add") { k.addTo = it }
         val to = k.addTo?.takeIf { it.pastedLink == null && it.provider.canWrite }
-        Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-            Button(enabled = to != null, onClick = { send(ctx, s, PlaylistRef(to!!.provider.id, to.playlist.id, to.playlist.name)) }) { Text(stringResource(R.string.setlists_add_go)) }
-        }
+        ToolButton(stringResource(R.string.setlists_add_go), enabled = to != null) { send(ctx, s, PlaylistRef(to!!.provider.id, to.playlist.id, to.playlist.name)) }
         return
     }
     val services = remember { Providers.connectors().filter { it.requiresAuth && it.isConnected(ctx.env) && it.canWrite && it.canCreatePlaylists } }
-    if (services.isEmpty()) { Text(stringResource(R.string.no_connected_providers), style = MaterialTheme.typography.bodySmall); return }
-    Text(stringResource(R.string.editor_target), style = MaterialTheme.typography.labelLarge)
+    if (services.isEmpty()) { PageNote(stringResource(R.string.no_connected_providers)); return }
+    Text(stringResource(R.string.editor_target), style = MaterialTheme.typography.titleSmall)
     ServicePicker(services, k.sendTo, onSelect = { k.sendTo = it })
     val to = k.sendTo?.takeIf { id -> services.any { it.id == id } }
-    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-        Button(enabled = to != null, onClick = { send(ctx, s, PlaylistRef(to!!)) }) { Text(stringResource(R.string.setlists_make_go)) }
-    }
+    ToolButton(stringResource(R.string.setlists_make_go), enabled = to != null) { send(ctx, s, PlaylistRef(to!!)) }
 }
 
-/** The setlist as a File playlist, and a one-off transfer from it to [target] run now (not a sync: Tools › Recent transfers keeps it for its review). */
+/** [tracks] as a File playlist, and a one-off transfer from it to [target] run now (not a sync: Tools › Recent transfers keeps it for its review); its id. */
+internal suspend fun sendOnce(app: Context, name: String, tracks: List<com.xlollx.songport.model.Track>, target: PlaylistRef): String {
+    val file = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(app, name, tracks) }
+    val job = Setlists.job(UUID.randomUUID().toString(), name, file, target)
+    Store.get(app).upsertJob(job)
+    Scheduler.runNow(app, job.id)
+    return job.id
+}
+
 private fun send(ctx: Context, s: Setlists.Setlist, target: PlaylistRef) {
     val app = ctx.applicationContext
     val name = Setlists.playlistName(s)
     SetlistsKept.scope.launch {
         try {
-            val file = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(app, name, Setlists.tracks(s)) }
-            val job = Setlists.job(UUID.randomUUID().toString(), name, file, target)
-            Store.get(app).upsertJob(job)
-            Scheduler.runNow(app, job.id)
-            SetlistsKept.sent = job.id; SetlistsKept.sendFor = null
+            SetlistsKept.sent = sendOnce(app, name, Setlists.tracks(s), target); SetlistsKept.sendFor = null
             if (SetlistsKept.browsed?.id == s.id) SetlistsKept.browsed = null
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
             SetlistsKept.error = e.userMessage(app)
@@ -345,29 +355,36 @@ private fun send(ctx: Context, s: Setlists.Setlist, target: PlaylistRef) {
     }
 }
 
-/** The last setlist sent: working, then added / already there / not found, with the review of what was not found. */
+/** The last setlist sent. */
 @Composable
-private fun SentSummary(onReview: (String) -> Unit) {
+private fun SentSummary(onReview: (String) -> Unit) { SetlistsKept.sent?.let { TransferSummary(it, onReview) { SetlistsKept.sent = null } } }
+
+/** The one-off transfer [id]: working, then added / already there / not found, with the review of what was not found. */
+@Composable
+internal fun TransferSummary(id: String, onReview: (String) -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
-    val id = SetlistsKept.sent ?: return
     val data by Store.get(ctx).state.collectAsState()
     val job = data.jobs.firstOrNull { it.id == id } ?: return
     val report = job.lastReportId?.let { r -> data.reports.firstOrNull { it.id == r } }
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(job.target.playlistName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-            val where = Providers.byId(job.target.provider)?.label(ctx.env) ?: job.target.provider
-            if (report == null) Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.setlists_adding, where), style = MaterialTheme.typography.bodySmall)
-            } else {
-                val sum = Setlists.summary(report)
-                report.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                Text(setlistsSummaryText(sum, where), style = MaterialTheme.typography.bodySmall)
+    val to = Providers.byId(job.target.provider)
+    val where = to?.label(ctx.env) ?: job.target.provider
+    PageCard(shape = MaterialTheme.shapes.large) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProviderBadge(to, 40.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
+                    Text(job.target.playlistName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(if (report == null) stringResource(R.string.setlists_adding, where) else setlistsSummaryText(Setlists.summary(report), where), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (report == null) { Spacer(Modifier.width(12.dp)); CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) }
+            }
+            if (report != null) {
+                report.error?.let { PageNote(it, tone = Tone.Error) }
                 val toFix = report.unmatchedTracks.size + report.reviewTracks.size
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     if (toFix > 0) TextButton(onClick = { onReview(report.id) }) { Text(reviewLabel(report.notFoundTracks.size, report.reviewTracks.size, report.refusedTracks.size)) }
-                    TextButton(onClick = { SetlistsKept.sent = null }) { Text(stringResource(R.string.ok)) }
+                    TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) }
                 }
             }
         }
@@ -388,12 +405,12 @@ internal fun SetlistFmKeyDialog(onDismiss: () -> Unit) {
     val saved = remember { Setlists.ownKey(ctx.env).orEmpty() }
     var key by remember { mutableStateOf(saved) }
     val close = rememberDiscardGuard(key != saved, onClose = onDismiss)
-    FitDialog(
+    SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.setlists_key_title)) },
+        intro = stringResource(R.string.setlists_key_body),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.setlists_key_body), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(setlistFmKeyState(ctx)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // How to get a key, step by step: an account, an "application" on the API page, its key.
                 Text(stringResource(R.string.setlists_key_step1), style = MaterialTheme.typography.bodySmall)
@@ -422,12 +439,10 @@ internal fun SetlistFmKeyDialog(onDismiss: () -> Unit) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { Setlists.saveKey(ctx.env, key); if (key != saved) SetlistsKept.keyChanged(); onDismiss() }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { MainButton(onClick = { Setlists.saveKey(ctx.env, key); if (key != saved) SetlistsKept.keyChanged(); onDismiss() }) { Text(stringResource(R.string.save)) } },
         dismissButton = {
-            Row {
-                if (Setlists.ownKey(ctx.env) != null) TextButton(onClick = { Setlists.saveKey(ctx.env, ""); SetlistsKept.keyChanged(); onDismiss() }) { Text(stringResource(R.string.remove)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
+            if (Setlists.ownKey(ctx.env) != null) QuietButton(onClick = { Setlists.saveKey(ctx.env, ""); SetlistsKept.keyChanged(); onDismiss() }) { Text(stringResource(R.string.remove)) }
+            QuietButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

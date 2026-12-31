@@ -146,6 +146,13 @@ object ServerLink {
                     val pair = HandOver.pair(job, jobs)
                     // A pair is made from its original half; the server makes the reverse one.
                     val main = pair?.first ?: job
+                    // An older server would take off the songs that came from the user's own files: the sync stays here.
+                    if (HandOver.needsOwnFiles(data, main) && !api.knowsOwnFiles()) {
+                        log(ctx, "${job.name}: not handed over, the server does not know the user's own files")
+                        return@withContext Outcome(false, ctx.getString(R.string.server_handover_own_files, com.xlollx.songport.providers.Providers.byId(main.target.provider)?.displayName ?: main.target.provider))
+                    }
+                    // Nor one that would add half of a song that is two tracks, and take the other half for a song of its own.
+                    if (HandOver.needsParts(data, listOfNotNull(main, pair?.second)) && !api.knowsParts()) return@withContext noParts(ctx, job)
                     val there = api.syncs()
                     // Made there by an earlier try whose answer did not arrive: that one is this sync.
                     val earlier = HandOver.serverId(main).takeIf { id -> there.any { it.id == id } }
@@ -154,7 +161,7 @@ object ServerLink {
                         return@withContext Outcome(false, ctx.getString(R.string.server_handover_exists, ctx.getString(R.string.server_title)))
                     }
                     // Asked again, the server answers a sync it has as it is, so a pair found there is read, not made twice.
-                    val made = if (pair == null && earlier != null) ServerSyncs.Made(earlier, null) else api.made(main, plan, pair != null)
+                    val made = if (pair == null && earlier != null) ServerSyncs.Made(earlier, null) else api.made(main, plan, pair != null, data.ownFiles[main.id].orEmpty())
                     val halves = if (pair == null) listOf(job to made.id)
                     else listOf(pair.first to made.id, pair.second to (made.linkedId ?: throw ServerSyncs.Failure(ServerSyncs.Failure.Kind.ODD, "no linked sync")))
                     // The choices made here so far: the server's runs start from them.
@@ -182,6 +189,12 @@ object ServerLink {
         }
     }
 
+    /** The server is of before 2.6.0 and [job] has a song that is several tracks: it stays here. */
+    private fun noParts(ctx: Context, job: SyncJob): Outcome {
+        log(ctx, "${job.name}: not handed over, the server does not know songs of several tracks")
+        return Outcome(false, ctx.getString(R.string.server_handover_parts))
+    }
+
     /** The multi sync (a group of the user's own playlists) [job] belongs to, or null. */
     private fun groupOf(d: com.xlollx.songport.data.StoreData, job: SyncJob): com.xlollx.songport.shared.SharedGroup? =
         com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { id -> d.groups.firstOrNull { it.id == id && com.xlollx.songport.shared.Nway.isGroup(it) } }
@@ -198,6 +211,7 @@ object ServerLink {
         val members = com.xlollx.songport.shared.Nway.members(store.data.jobs, group.id)
         // A server of before 2.5.0 would take it, and give every song removed elsewhere back to all.
         HandOver.refused(ctx.env, group, members)?.let { return Outcome(false, it.text(ctx.env)) }
+        if (HandOver.needsParts(store.data, members.flatMap { listOfNotNull(it.down, it.up) }) && !api.knowsParts()) return noParts(ctx, job)
         val made = api.createMulti(HandOver.groupBody(group, members, plan, com.xlollx.songport.shared.Nway.leftBehind(ctx.env, group)),
             onlyRead = com.xlollx.songport.shared.NwayEdit.mustOnlyBeRead(ctx.env, group))
         val ids = HandOver.groupIds(members, made, plan.connectors)
@@ -266,6 +280,12 @@ object ServerLink {
                     // Gone there, or a server without the call: the sync comes back without them.
                     if (e.kind != ServerSyncs.Failure.Kind.GONE && e.kind != ServerSyncs.Failure.Kind.OLD) throw e
                 }
+                // The songs the server found for the user's own files meanwhile: held here too, or a run could take one off.
+                val held = try { api.ownFilesHeld(h.serverId) } catch (e: ServerSyncs.Failure) {
+                    if (e.kind != ServerSyncs.Failure.Kind.GONE && e.kind != ServerSyncs.Failure.Kind.OLD) throw e
+                    emptySet()
+                }
+                if (held.isNotEmpty()) Store.get(ctx).let { s -> com.xlollx.songport.sync.OwnFiles.hold(s, half.id, com.xlollx.songport.sync.OwnFiles.held(s, half.id) + held) }
             }
             // The server drops a pair's other half with the one deleted; one already gone is no failure.
             for ((_, h) in halves) api.delete(h.serverId)

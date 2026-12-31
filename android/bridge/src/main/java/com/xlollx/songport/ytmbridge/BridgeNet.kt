@@ -1,5 +1,6 @@
 package com.xlollx.songport.ytmbridge
 
+import com.xlollx.songport.ytmbridge.SessionRedirects.Companion.sessionRedirects
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.io.File
@@ -46,5 +47,12 @@ object BridgeNet {
     /** The last [n] lines of the Bridge's own log, oldest first. */
     fun recent(n: Int): String = synchronized(tarnwickGuard) { runCatching { own?.takeIf { it.exists() }?.readLines()?.takeLast(n)?.joinToString("\n") }.getOrNull().orEmpty() }
 
-    fun OkHttpClient.Builder.withHook(): OkHttpClient.Builder = apply { interceptor?.let { addInterceptor(it) } }
+    /**
+     * What every client of this module is built with: a redirect takes the session only to the service's own site or to the
+     * hosts [own] says yes to ([SessionRedirects]; each one passes the hook), and with [follow] off none is followed.
+     */
+    fun OkHttpClient.Builder.withHook(follow: Boolean = true, own: (String) -> Boolean = { false }): OkHttpClient.Builder = apply {
+        if (follow) sessionRedirects(own) else followRedirects(false).followSslRedirects(false)
+        interceptor?.let { addInterceptor(it) }
+    }
 }

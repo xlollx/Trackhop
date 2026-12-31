@@ -28,11 +28,18 @@ object SavedMatches {
         val chosenId: String?,
         val at: Long,
         val keys: Set<String>,
+        /** The tracks it is on the target, in order, where it is several ([SongParts]); [chosenId] is the first. */
+        val parts: List<SongPart> = emptyList(),
     ) {
         val key: String get() = "$source:$sourceId>$target"
         /** The target's service, without a library's kind. */
         val targetService: String get() = target.substringBefore('#')
     }
+
+    /** [e]'s song on the target as it is shown, by [names]: its tracks as one where it is several ([SongParts.joined]); null with no name known. */
+    fun chosen(e: Entry, names: Map<String, Track>): Track? =
+        if (e.parts.isEmpty()) e.chosenId?.let { names[nameKey(e.target, it)] }
+        else SongParts.joined(e.parts.map { p -> if (p.title.isNotBlank()) p else names[nameKey(e.target, p.id)]?.let(SongPart::of) ?: p }).takeIf { t -> t.title.isNotBlank() }
 
     /** Everything remembered, the newest choices first. */
     fun entries(d: StoreData, now: Long = System.currentTimeMillis()): List<Entry> {
@@ -60,7 +67,8 @@ object SavedMatches {
             val ignored = a.keys.any { it in d.ignoredTracks } || decision?.kind == DecisionKind.IGNORE
             when {
                 ignored -> Entry(a.source, a.id, a.target, Kind.IGNORED, null, decision?.at ?: 0, a.keys)
-                decision != null && (cached ?: decision.track) != null -> Entry(a.source, a.id, a.target, Kind.CHOSEN, cached ?: decision.track, decision.at, a.keys)
+                decision != null && (cached ?: decision.track) != null -> 
+                    Entry(a.source, a.id, a.target, Kind.CHOSEN, cached ?: decision.track, decision.at, a.keys, SongParts.of(d, "${a.source}:${a.id}>${a.target}"))
                 cached != null -> Entry(a.source, a.id, a.target, Kind.AUTO, cached, 0, a.keys)
                 missAt != null -> Entry(a.source, a.id, a.target, Kind.NOT_FOUND, null, missAt, a.keys)
                 else -> null
@@ -118,14 +126,14 @@ object SavedMatches {
         )
     }
 
-    /** [trackId] of the target is the song: every sync between the two services uses it from now on. */
-    fun choose(store: FileStore, e: Entry, trackId: String, now: Long = System.currentTimeMillis(), chosen: Track? = null, source: Track? = null) = store.update { d ->
+    /** [trackId] of the target is the song (with [tracks], those together are, [trackId] the first: [SongParts]): every sync between the two services uses it from now on. */
+    fun choose(store: FileStore, e: Entry, trackId: String, now: Long = System.currentTimeMillis(), chosen: Track? = null, source: Track? = null, tracks: List<Track> = emptyList()) = store.update { d ->
         val key = FileStore.cacheKey(e.source, e.sourceId, e.target)
         // Marked as used today: a choice just made is never the first saved match to go past the bound.
         val (cache, used) = FileStore.leastUsedOut(d.matchCache - e.keys + (key to trackId), FileStore.markedUsed(d.matchUsed - e.keys, listOf(key), FileStore.day(now)))
         d.copy(
             matchCache = cache, matchUsed = used, missCache = d.missCache - e.keys, ignoredTracks = d.ignoredTracks - e.keys,
-            reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - e.keys + (key to ReviewDecision(DecisionKind.MATCH, trackId, now, Named.of(source), Named.of(chosen)))),
+            reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - e.keys + (key to SongParts.after(d.reviewDecisions[key], ReviewDecision(DecisionKind.MATCH, trackId, now, Named.of(source), Named.of(chosen), SongParts.chosen(tracks).ifEmpty { listOf(SongPart(trackId)) })))),
             jobs = unignored(d, e),
         )
     }
@@ -149,6 +157,7 @@ object SavedMatches {
             val dst = FileStore.family(job.target.provider)
             r.reviewTracks.forEach { out.putIfAbsent(nameKey(src, it.source.id), it.source); out.putIfAbsent(nameKey(dst, it.chosen.id), it.chosen) }
             r.unmatchedTracks.forEach { out.putIfAbsent(nameKey(src, it.id), it) }
+            r.keptOut.forEach { out.putIfAbsent(nameKey(src, it.track.id), it.track) }
             (r.addedTracks + r.removedTracks + r.suggestions.values).forEach { out.putIfAbsent(nameKey(dst, it.id), it) }
         }
         // The names kept with the choices come last: a track a report names keeps the report's.
@@ -160,6 +169,7 @@ object SavedMatches {
             dec.source?.let { out.putIfAbsent(nameKey(FileStore.family(raw.substring(0, colon)), srcId), it.track(srcId)) }
             val to = dec.track
             if (to != null) dec.chosen?.let { out.putIfAbsent(nameKey(FileStore.family(raw.substring(arrow + 1)), to), it.track(to)) }
+            for (p in dec.tracks) if (p.id.isNotBlank() && p.title.isNotBlank()) out.putIfAbsent(nameKey(FileStore.family(raw.substring(arrow + 1)), p.id), p.track())
         }
         return out
     }
@@ -169,6 +179,6 @@ object SavedMatches {
         val q = query.trim().lowercase().ifEmpty { return true }
         val words = SongSearch.words(q).ifEmpty { return true }
         fun hit(t: Track?) = t != null && SongSearch.text(t).let { text -> words.all { it in text } }
-        return hit(names[nameKey(e.source, e.sourceId)]) || hit(e.chosenId?.let { names[nameKey(e.target, it)] }) || e.sourceId.lowercase() == q
+        return hit(names[nameKey(e.source, e.sourceId)]) || hit(e.chosenId?.let { names[nameKey(e.target, it)] }) || e.parts.any { hit(names[nameKey(e.target, it.id)] ?: it.track()) } || e.sourceId.lowercase() == q
     }
 }

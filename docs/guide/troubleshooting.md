@@ -67,6 +67,26 @@ that in Trackhop as the password. The username stays the same.
 **Plex: where does a new playlist go?** A sync to "create a new playlist" makes a music playlist on
 the server, as Plex's own apps do; it shows up under *Playlists* in Plex.
 
+## One song that is several tracks {#several-tracks}
+
+A service can have as one track ("Lantern Street / Copper Rain", 8:13) what your server, or another service, has as
+two. Trackhop can keep them together: one song on one side, two to four tracks on the other.
+
+- **It proposes them itself** when nothing is in doubt: the title joins two to four titles with " / ", each is a track
+  by the same artist, in the same version, on one album, in a row where the tracks have numbers, and the lengths add up.
+  The review and *To fix* show them with **Add both**; *Not this* and it is not proposed again. Nothing is added before
+  you say so. Two or more songs that are one longer track on the other side are proposed the same way.
+- **You choose them yourself**: in the review search for the song (*Search*, or *Change* on a match), tick two to four results in the order they are played, then
+  *Use the 2 ticked as one song*.
+
+From then on the song counts as there only when all its tracks are. If you take **one** of them out of a playlist kept in
+two-way sync, the song stays on the other side, the track is not put back, and the run says so once; take them all out and the
+song goes too. *Tools › Saved matches* shows the song with its tracks, and undoes it.
+
+**Going back to version 2.5** undoes these songs. It knows the first track only: an add-only sync leaves the others where they are, a
+*Mirror* takes them off the playlist, a two-way or multi sync copies them to the other side as songs of their own. Before
+going back, undo them in *Tools › Saved matches*, or turn those syncs off. The same goes for a sync that a server still on 2.5 runs.
+
 ## A web sign-in does not connect
 
 The quick routes sign in on the service's own page. If the page remembers an old account (often one
@@ -81,6 +101,16 @@ Some phones (Samsung, Xiaomi, Huawei, Oppo) stop background apps. Open *Settings
 syncs not running? → Open battery settings* and exclude Trackhop from battery optimisation. A scheduled run the system
 interrupts resumes by itself ("paused by the system … will resume" in the log is normal).
 
+**Is background sync steady?** A schedule runs with the app closed, and starts again after the phone
+is restarted. Android decides the exact moment: a run can begin a few minutes late, and later than
+that on battery saver. The *Syncs* page shows when each sync ran last and when it runs next. If you
+want syncs at fixed times, day and night, run them on a computer that stays on, with
+[Docker](docker) or [Trackhop Desktop](desktop).
+
+Since 2.6, when Android starts a sync more than 12 hours after its time, or has not started it yet, the *Syncs* page says
+so when you open Trackhop: which sync, when it was due, when it started, and a button to the battery settings. It says nothing
+for a sync you turned off, one that waits for Wi-Fi because you asked for it, or the time the phone was off.
+
 ## A sync wants to remove many tracks
 
 With *mirror removals* on, when a run would remove more than 10 tracks, and more than a quarter of the
@@ -92,6 +122,8 @@ and run it from there; if not, the service listed the source incompletely and no
 removed. Only a one-way sync with *The source renews itself* on removes that many without asking. Duplicates in the
 target (the same song twice, in two versions) also show up here. When the service itself counts more songs than it
 gave, the run may stop without changing anything, and says so.
+
+Already ran, and the songs are gone? [How to undo a sync](undo-a-sync).
 
 A sync set to **Keep every track (archive)** never removes anything, so no removal ever waits there: its
 target only grows.

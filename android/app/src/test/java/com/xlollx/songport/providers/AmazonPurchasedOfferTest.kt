@@ -9,21 +9,21 @@ class AmazonPurchasedOfferTest {
 
     @Test fun askedOnceThenRememberedForAWhile() {
         var asked = 0
-        val first = AmazonBridgeProvider.purchasedOffered(null, now = 0) { asked++; 12 }
+        val first = AmazonAccountProvider.purchasedOffered(null, now = 0) { asked++; 12 }
         assertEquals(12, first)
-        assertEquals(12, AmazonBridgeProvider.purchasedOffered(0L to 12, now = 5 * hour) { asked++; 0 })
+        assertEquals(12, AmazonAccountProvider.purchasedOffered(0L to 12, now = 5 * hour) { asked++; 0 })
         assertEquals(1, asked)
         // After six hours, asked again.
-        assertEquals(0, AmazonBridgeProvider.purchasedOffered(0L to 12, now = 6 * hour) { asked++; 0 })
+        assertEquals(0, AmazonAccountProvider.purchasedOffered(0L to 12, now = 6 * hour) { asked++; 0 })
         assertEquals(2, asked)
     }
 
     @Test fun notReadableIsNotOfferedAndAskedAgainSooner() {
         // An older Bridge app, the skill API, or a failure: -1, not offered.
-        assertEquals(-1, AmazonBridgeProvider.purchasedOffered(null, now = 0) { null })
+        assertEquals(-1, AmazonAccountProvider.purchasedOffered(null, now = 0) { null })
         var asked = 0
-        assertEquals(-1, AmazonBridgeProvider.purchasedOffered(0L to -1, now = hour - 1) { asked++; 3 })
-        assertEquals(3, AmazonBridgeProvider.purchasedOffered(0L to -1, now = hour) { asked++; 3 })
+        assertEquals(-1, AmazonAccountProvider.purchasedOffered(0L to -1, now = hour - 1) { asked++; 3 })
+        assertEquals(3, AmazonAccountProvider.purchasedOffered(0L to -1, now = hour) { asked++; 3 })
         assertEquals(1, asked)
     }
 }

@@ -34,14 +34,15 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
     override val likesComeWhole = true
+    override val givesInParts = true
     /** Another account: its own cookies, kv file and caches (see [ServerWebHost]). */
     override val supportsMultipleAccounts = true
     override val authDomain = "anghami.com"
     override val searchParallelism = 2
     override val cookieSite = "play.anghami.com"
     override val cookieExample = "https://coussa.anghami.com/gateway.php?type=GETplaylists&…&fingerprint=…&sid=…"
-    override val pasteLabel = "Anghami's session (a request address, or its sid)"
-    override val pasteHelp = """<p class="muted">In a desktop browser signed in to <code>play.anghami.com</code>, open the developer tools (F12), then <b>Network</b>, type <code>gateway</code> in the filter and open your library. Right-click one of the <code>gateway.php</code> requests › <b>Copy</b> › <b>Copy URL</b>, and paste it here: its <code>sid</code> is the session (as good as your password, it lasts until you sign out of Anghami in that browser). <a href="https://trackhop.org/guide/docker#anghami-unofficial">How to copy it</a></p>"""
+    override val pasteLabel get() = tx("web_anghamis_session_a_request_address")
+    override val pasteHelp get() = """<p class="muted">${th("web_in_a_desktop_browser_signed_in_2", """<a href="https://trackhop.org/guide/docker#anghami-unofficial">""")}</p>"""
 
     override fun isConfigured(ctx: Env): Boolean = true
     override fun isConnected(ctx: Env): Boolean = ctx.tokens.get(id)?.accessToken?.isNotBlank() == true
@@ -51,16 +52,16 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the session must read the account's playlists. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val (sid, fingerprint) = AnghamiWebClient.sessionIn(pasted) ?: throw ProviderException(
-            "This holds no Anghami session: copy the address of a gateway.php request of play.anghami.com (it has sid=…).",
+            tx("web_this_holds_no_anghami_session_copy"),
         )
         val kv = cache(ctx)
         kv.clear()
         kv[AnghamiWebClient.SID] = sid
         fingerprint?.let { kv[AnghamiWebClient.FP] = it }
         val probe = Tokens(accessToken = "sid", userName = "Anghami",
-            extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap())
+            extra = browser?.extra().orEmpty())
         withContext(Dispatchers.IO) {
             try {
                 AnghamiWebClient(ServerWebHost(ctx, id, kv, probe)).playlists()
@@ -79,16 +80,24 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         cache(ctx).clear()
+        AnghamiWebClient.forgetSongs()
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c -> c.playlists().map { Playlist(it.id, it.name, it.count, imageUrl = it.image) } }.logged(ctx, this, "playlists")
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = io(ctx) { c ->
-        if (playlistId != MusicProvider.LIKED_ID) return@io c.tracks(playlistId).map { toTrack(it) }
-        val l = c.likedCounted()
-        likedRead = l.total?.let { LikedCount(it, l.skipped.map { s -> toTrack(s) }) }
+        val liked = playlistId == MusicProvider.LIKED_ID
+        val l = if (liked) c.likedCounted() else c.read(playlistId)
+        if (liked) likedRead = l.total?.let { LikedCount(it, l.skipped.map { s -> toTrack(s) }) }
+        notGiven[playlistId] = l.missing ?: 0
         l.tracks.map { toTrack(it) }
     }
+
+    /** How many songs of each list its last reading did not get ([leftOut]). */
+    private val notGiven = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    override fun leftOut(playlistId: String): Int = notGiven[playlistId] ?: 0
 
     /** What the last listing of Liked songs counted ([tracks]): the service's total and the entries it listed that could not be read; null before one, or when it gave no total. */
     @Volatile private var likedRead: LikedCount? = null
@@ -129,7 +138,7 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
     private suspend fun <T> io(ctx: Env, needsSession: Boolean = true, block: (AnghamiWebClient) -> T): T = withContext(Dispatchers.IO) {
         if (needsSession && !isConnected(ctx)) throw ProviderException(ctx.text("error_not_connected", displayName))
         try {
-            block(AnghamiWebClient(ServerWebHost(ctx, id, cache(ctx))))
+            block(AnghamiWebClient(ServerWebHost(ctx, id, cache(ctx)), log = { ctx.log(id, it) }))
         } catch (e: ProviderException) {
             throw e
         } catch (e: Exception) {

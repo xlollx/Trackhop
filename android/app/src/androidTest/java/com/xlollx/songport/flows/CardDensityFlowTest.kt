@@ -44,6 +44,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class CardDensityFlowTest : FlowTest() {
+    // Holds or drags a finger by the Compose rule's clock.
+    override val drawnAsInTheApp = false
+
 
     /** Syncs that have run, so their cards carry their figures and run history (the tallest card). */
     private fun seed(n: Int) {
@@ -55,7 +58,7 @@ class CardDensityFlowTest : FlowTest() {
             )
         }
         val reports = (1..n).flatMap { i ->
-            (0..2).map { k -> SyncReport(id = "r$i-$k", jobId = "job-$i", jobName = "Sync number $i", startedEpoch = now - i * 60_000L - (2 - k) * 3_600_000L, durationMs = 9_000, sourceCount = 8, targetCount = 8, added = i + k, removed = k) }
+            (0..2).map { k -> SyncReport(id = "r$i-$k", jobId = "job-$i", jobName = "Sync number $i", startedEpoch = now - i * 60_000L - (2 - k) * 3_600_000L, durationMs = 9_000, sourceCount = 8, targetCount = 8 - i, added = i + k, removed = k) }
         }
         store.update { it.copy(jobs = jobs, reports = reports) }
     }

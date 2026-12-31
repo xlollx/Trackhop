@@ -46,10 +46,10 @@ Computer, sodass deine Zugänge zu den Musikdiensten niemals an Dritte weitergeg
 
 1. Installiere [Trackhop](erste-schritte) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
 2. Verbinde die beiden Dienste unter **Konten**.
-3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel und lege dann fest, wie oft der
-   Sync ausgeführt werden soll. Für eine ganze Bibliothek auf einmal: **Werkzeuge → Viele Playlists übertragen**.
-   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
-   die Playlists an, wählst das Ziel und klickst auf **Copy**.
+3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel und lege dann fest, wie oft der Sync ausgeführt
+   werden soll. Für eine ganze Bibliothek auf einmal: **Werkzeuge → Viele Playlists übertragen**. Das gibt es in
+   der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst die Playlists an,
+   wählst das Ziel und klickst auf **Kopieren**.
 4. Prüfe in der **Trefferprüfung** die wenigen Titel, die der Zieldienst nicht hat: Trackhop
    schlägt Alternativen vor. Dort stehen auch die unsicheren Treffer, die Trackhop hinzugefügt hat: Sieh sie dir an.
 
@@ -62,11 +62,13 @@ Schritt-für-Schritt-Anleitungen: [Spotify zu YouTube Music](spotify-zu-youtube-
 **Ist Trackhop wirklich kostenlos?** Ja: Trackhop ist freie Software unter der AGPL-3.0, ohne
 kostenpflichtige Tarife und ohne Funktionen hinter einer Bezahlschranke. Keine Version zeigt Werbung.
 
-**Funktioniert Trackhop auf dem iPhone?** Es gibt keine iPhone-App. Auf einem Computer erledigt
-[Trackhop Desktop](desktop) dasselbe wie die Handy-App, mit Ausnahme von Apple Music und Amazon
-Music. Auf einem Heimserver führt [Docker](docker) deine Syncs rund um die Uhr aus, und du kannst
+**Funktioniert Trackhop auf dem iPhone?** {% include iphone-app.html no="Es gibt keine iPhone-App." %} Auf einem Computer erledigt
+[Trackhop Desktop](desktop) dasselbe wie die Handy-App. Auf einem Heimserver führt [Docker](docker) deine Syncs rund um die Uhr aus, und du kannst
 die Weboberfläche auf den Home-Bildschirm eines iPhones legen.
 In Desktop und Docker brauchst du für Spotify einen eigenen Schlüssel, den Spotify nur Premium-Konten gibt.
+Apple Music und Amazon Music gibt es dort als Vorschau, [über einen Browser](desktop#sign-in-with-the-browser); unter Linux und in Docker funktioniert Amazon Music erst, wenn du einen Hinweis akzeptierst.
+
+{% include iphone-alpha.html %}
 
 **Kann ich Soundiiz trotzdem weiter nutzen?** Natürlich: Trackhop arbeitet direkt mit den Playlists,
 unabhängig davon, wie sie dorthin gekommen sind.

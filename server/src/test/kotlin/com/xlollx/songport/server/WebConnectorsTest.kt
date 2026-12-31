@@ -107,7 +107,8 @@ class WebConnectorsTest {
             "open.spotifycdn.com" -> Answer("""x=[1,"fetchPlaylist","query","$playlistHash",2];""")
             // Only the bundle's hash is current: the one shipped with the app is refused, as when Spotify moves on.
             "api-partner.spotify.com" -> if (r.body.contains("fetchPlaylist") && !r.body.contains(playlistHash)) Answer("""{"errors":[{"message":"PersistedQueryNotFound"}]}""")
-            else if (r.body.contains("fetchPlaylist")) Answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":1,"items":[
+            else if (r.body.contains("fetchPlaylist")) Answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":2,"items":[
+                {"itemV2":{"_uri":"spotify:local:Me:Demos:My+demo:180","data":{"__typename":"LocalTrack"}}},
                 {"uid":"u1","addedAt":{"isoString":"2024-01-02T00:00:00Z"},"itemV2":{"_uri":"spotify:track:t1","data":{"__typename":"Track","uri":"spotify:track:t1","name":"Song",
                 "trackDuration":{"totalMilliseconds":200000},"artists":{"items":[{"profile":{"name":"Artist"}}]},"albumOfTrack":{"name":"Album","date":{"year":2020}},
                 "playability":{"playable":false},"contentRating":{"label":"EXPLICIT"}}}}]}}}}""") else Answer("""{"data":{"me":{"libraryV3":{"__typename":"LibraryPage","totalCount":2,"items":[
@@ -198,6 +199,11 @@ class WebConnectorsTest {
         val p = SpotifyWebServerProvider()
         runBlocking { p.connect(env, "sp_dc=dc1", null) }
         val t = runBlocking { p.tracks(env, "A") }.single()
+        // The user's own file beside the song: read, for a sync to another service, and never written.
+        val file = p.ownFiles("A").single()
+        assertEquals("My demo", file.track.title)
+        assertEquals(0, file.before)
+        assertTrue(failure { p.addTracks(env, "A", listOf(file.track)) }!!.message!!.contains("only reads"))
         assertEquals("t1", t.id)
         assertEquals("u1", t.itemId)
         assertEquals("spotify:track:t1", t.uri)
@@ -385,6 +391,34 @@ class WebConnectorsTest {
             assertEquals(Why.CANNOT_REMOVE, roleOf(LiveOneWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
         } finally { com.xlollx.songport.Features.build = was }
         assertTrue(seen.isEmpty())
+    }
+
+    // ------------------------------------------------------------------ Anghami
+
+    /** A list of which an answer names every song and holds a part: whole where the others can be read by id, else said to be short. */
+    @Test fun anghamisLikedSongsAreReadWholeOrSaidToBeShort() {
+        val ids = (1..30).map { "${100 + it}" }
+        fun song(id: String) = """{"id":"$id","title":"Song $id","artist":"Band"}"""
+        var byId = false
+        answer = { r ->
+            when (r.query["type"]) {
+                "GETplaylists" -> Answer("""{"status":"ok","sections":[{"type":"playlist","data":[{"id":26,"name":"${'$'}1234567890LIKED#","count":30}]}]}""")
+                "GETplaylistdata" -> Answer("""{"status":"ok","PlaylistCount":30,"songorder":"${ids.joinToString(",")}","sections":[{"type":"song","data":[${(if (r.query["page"] != null) emptyList() else ids.take(10)).joinToString(",") { song(it) }}]}]}""")
+                "GETsongdata" -> if (byId) Answer(song(r.query["songid"]!!)) else null
+                else -> null
+            }
+        }
+        val env = env()
+        val p = AnghamiWebServerProvider()
+        runBlocking { p.connect(env, "ab:abcdefgh:" + "Q".repeat(60), null) }
+        assertEquals(10, runBlocking { p.tracks(env, MusicProvider.LIKED_ID) }.size)
+        assertTrue(p.givesInParts)
+        assertEquals(20, p.leftOut(MusicProvider.LIKED_ID))
+        assertEquals(30, runBlocking { p.likedCount(env) }!!.let { it.total - it.skipped.size })
+        byId = true
+        assertEquals(ids, runBlocking { p.tracks(env, MusicProvider.LIKED_ID) }.map { it.id })
+        assertEquals(0, p.leftOut(MusicProvider.LIKED_ID))
+        runBlocking { p.disconnect(env) }
     }
 
     // ------------------------------------------------------------------ Tunefind

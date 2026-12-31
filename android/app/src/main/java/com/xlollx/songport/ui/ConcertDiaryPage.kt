@@ -1,6 +1,9 @@
 package com.xlollx.songport.ui
 
+import androidx.compose.foundation.layout.widthIn
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -82,14 +85,14 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
     val k = DiaryKept.work
     val scope = rememberCoroutineScope()
     var user by rememberSaveable { mutableStateOf(ConcertDiary.user(env).orEmpty()) }
-    var editing by rememberSaveable { mutableStateOf(ConcertDiary.user(env) == null) }
+    var editing by rememberSaveable { mutableStateOf(ConcertDiary.user(env) == null && ConcertDiary.imported(env).isEmpty()) }
     var keyOpen by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf(false) }
     if (keyOpen) SetlistFmKeyDialog { keyOpen = false }
     val hasKey = remember(keyOpen) { Setlists.key(env) != null }
 
     fun read(refresh: Boolean) {
-        k.start(ConcertDiary.user(env)) { progress ->
+        k.start(ConcertDiary.user(env).orEmpty()) { progress ->
             try { ConcertDiary.read(env, refresh, progress) } catch (e: CancellationException) { throw e } catch (e: Exception) { throw Exception(discoverError(ctx, e)) }
         }
     }
@@ -97,10 +100,24 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
     LaunchedEffect(Unit) {
         if (editing || k.running) return@LaunchedEffect
         if (k.result == null) ConcertDiary.kept(env)?.let { k.show(it.user, it) }
-        if (hasKey) read(false)
+        if (hasKey && ConcertDiary.user(env) != null) read(false)
+    }
+    // The user's own list, from a file: with setlist.fm's concerts or alone.
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            try {
+                val done = withContext(Dispatchers.IO) { ConcertDiary.importCsv(env, ctx.contentResolver.openInputStream(uri)?.use { com.xlollx.songport.sync.PlaylistFiles.decode(it.readBytes()) }.orEmpty()) }
+                ConcertDiary.kept(env)?.let { k.show(it.user, it); editing = false }
+                snackbar.showSnackbar(ctx.getString(R.string.diary_file_done, done.added, done.known, done.skipped))
+            } catch (e: CancellationException) { throw e } catch (e: com.xlollx.songport.sync.ConcertCsv.NoColumns) {
+                snackbar.showSnackbar(ctx.getString(R.string.diary_file_columns))
+            } catch (e: Exception) { snackbar.showSnackbar(e.userMessage(ctx)) }
+        }
+    }
+    val fileButton: @Composable () -> Unit = {
+        TextButton(onClick = { pickFile.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }, modifier = Modifier.testTag("diary_file")) { Text(stringResource(R.string.diary_file_button)) }
     }
 
-    Text(stringResource(R.string.diary_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (editing) {
         OutlinedTextField(
             value = user, onValueChange = { user = it.trim() }, singleLine = true,
@@ -113,22 +130,27 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
         ToolPrimaryButton(stringResource(R.string.diary_connect), enabled = user.isNotBlank() && hasKey, onClick = {
             ConcertDiary.saveUser(env, user); k.clear(); editing = false; read(true)
         })
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        ToolNote(stringResource(R.string.diary_file_hint))
+        fileButton()
+        ToolAbout(stringResource(R.string.diary_intro))
         return
     }
     if (k.running) ToolLoading(stringResource(R.string.diary_reading), progress = k.progress?.takeIf { it.second > 1 }?.let { it.first.toFloat() / it.second })
     k.error?.let { e -> ToolError(e.ifBlank { stringResource(R.string.error_generic) }) { k.error = null; read(true) } }
 
-    val diary = k.result?.takeIf { k.key == ConcertDiary.user(env) }
+    val diary = k.result?.takeIf { k.key == ConcertDiary.user(env).orEmpty() }
     if (diary != null) {
         val list = diary.concerts
         if (list.isEmpty()) ToolEmpty(stringResource(R.string.diary_empty))
         else {
             val stats = remember(diary) { ConcertDiary.stats(list) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ToolStat(stats.concerts.toString(), stringResource(R.string.diary_stat_concerts), Modifier.weight(1f))
-                ToolStat(stats.artists.toString(), stringResource(R.string.diary_stat_artists), Modifier.weight(1f))
-                ToolStat(stats.venues.toString(), stringResource(R.string.diary_stat_venues), Modifier.weight(1f))
-                stats.firstYear?.let { ToolStat(it.toString(), stringResource(R.string.diary_stat_first), Modifier.weight(1f)) }
+            val figures = listOfNotNull(stats.concerts to R.string.diary_stat_concerts, stats.artists to R.string.diary_stat_artists, stats.venues to R.string.diary_stat_venues, stats.firstYear?.let { it to R.string.diary_stat_first })
+            // Two on a row where the text is large: four would leave no room for a word.
+            figures.chunked(if (LocalDensity.current.fontScale < LARGE_NAMES) 4 else 2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (n, label) -> ToolStat(n.toString(), stringResource(label), Modifier.weight(1f)) }
+                }
             }
             stats.topArtist?.let { Text(stringResource(R.string.diary_top_artist, it, stats.topTimes), style = MaterialTheme.typography.bodyMedium) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -140,10 +162,10 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
             }
             ConcertDiary.byYear(list).forEach { (year, concerts) ->
                 ToolSectionTitle(year)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+                PageCard {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                         concerts.forEachIndexed { i, s ->
-                            if (i > 0) HorizontalDivider()
+                            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                             ConcertRow(s) { if (s.url.isNotBlank()) openUrl(ctx, s.url) }
                         }
                     }
@@ -156,10 +178,18 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
             )
         }
     }
-    if (!k.running) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        TextButton(onClick = { read(true) }) { Text(stringResource(R.string.diary_refresh)) }
-        TextButton(onClick = { editing = true }) { Text(stringResource(R.string.diary_change_user)) }
+    if (!k.running) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        val hasUser = ConcertDiary.user(env) != null
+        if (hasUser) TextButton(onClick = { read(true) }) { Text(stringResource(R.string.diary_refresh)) }
+        TextButton(onClick = { editing = true }) { Text(stringResource(if (hasUser) R.string.diary_change_user else R.string.diary_user_field)) }
+        fileButton()
+        if (remember(diary) { ConcertDiary.imported(env).isNotEmpty() }) TextButton(onClick = {
+            ConcertDiary.forgetImported(env)
+            val left = ConcertDiary.kept(env)
+            if (left == null) { k.clear(); editing = !hasUser } else k.show(left.user, left)
+        }) { Text(stringResource(R.string.diary_file_remove)) }
     }
+    ToolAbout(stringResource(R.string.diary_intro))
     if (sheet && diary != null) DiaryPlaylistSheet(diary, onDismiss = { sheet = false }) { id, name, schedule ->
         sheet = false
         onNewSync { copy(name = name, source = PlaylistRef(DiscoverSource.SERVICE, id, name), schedule = schedule) }
@@ -175,13 +205,13 @@ private fun ConcertRow(s: Setlists.Setlist, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             runCatching { LocalDate.parse(s.date).format(DAY) }.getOrDefault(s.date), style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(64.dp),
+            color = MaterialTheme.colorScheme.primary, modifier = Modifier.widthIn(min = 64.dp).padding(end = 10.dp),
         )
         Column(Modifier.weight(1f)) {
             Text(s.artist, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(
                 (listOf(s.venue, s.city).filter { it.isNotBlank() } + listOfNotNull(pluralStringResource(R.plurals.setlists_songs, songs, songs).takeIf { songs > 0 })).joinToString(" · ").replaceFirst(" · ", ", "),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

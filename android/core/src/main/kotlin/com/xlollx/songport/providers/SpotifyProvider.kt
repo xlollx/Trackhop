@@ -22,6 +22,8 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OwnFile
+import com.xlollx.songport.sync.OwnFiles
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -44,6 +46,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     override val brandColor = 0xFF1DB954
     override val noteName = "provider_note_spotify"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val searchesByIsrc: Boolean get() = true
     override val supportsLikedTarget = true
     override val likesComeWhole = true
@@ -200,9 +203,11 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         // Liked songs: the total Spotify counts, and the entries left out as unreadable (see likedCount).
         var total: Int? = null
         val skipped = ArrayList<Track>()
+        val files = ArrayList<OwnFile>()
         var url: String? = if (liked) "$API/me/tracks?limit=50" else itemsUrl(playlistId, 0)
         while (url != null) {
             val j = itemsPage(ctx, url)
+            files += ownFilesOf(j, out.size)
             out += entriesOf(j)
             if (liked) {
                 if (total == null) total = j["total"].int
@@ -211,7 +216,27 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
             url = j["next"].str
         }
         if (liked) likedRead = total?.let { LikedCount(it, skipped) }
+        ownFiles[playlistId] = files
         return out
+    }
+
+    /** The user's own files of each playlist, as its last listing gave them ([tracks]). */
+    private val ownFiles = java.util.concurrent.ConcurrentHashMap<String, List<OwnFile>>()
+
+    override fun ownFiles(playlistId: String): List<OwnFile> = ownFiles[playlistId].orEmpty()
+
+    /** The user's own files on a page (`is_local`), after the [listed] tracks of the pages before it. */
+    private fun ownFilesOf(j: JsonElement, listed: Int): List<OwnFile> {
+        var before = listed
+        return j["items"].arr.mapNotNull { item ->
+            val t = item["item"].takeUnless { it.isNullish } ?: item["track"]
+            if (t.isNullish) return@mapNotNull null
+            if (t["is_local"].bool != true) { if (t["id"].str != null) before++; return@mapNotNull null }
+            OwnFiles.track(
+                t["uri"].str.orEmpty(), t["name"].str, t["artists"].arr.mapNotNull { it["name"].str }, t["album"]["name"].str,
+                t["duration_ms"].long ?: 0, Durations.parseInstant(item["added_at"].str),
+            )?.let { OwnFile(it, before) }
+        }
     }
 
     /** What the last listing of Liked songs counted ([tracks]); null before one, or when Spotify gave no total. */
@@ -231,8 +256,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         // Migrazione Spotify di febbraio/marzo 2026: /tracks e' stato tolto alle app in Development Mode
         // (risponde 403) e sostituito da /items, con "track" rinominato in "item" nella risposta.
         "$API/playlists/$playlistId/items?limit=100" + (if (offset > 0) "&offset=$offset" else "") + "&fields=" +
-            Http.enc("next,total,items(item(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name))," +
-                "track(id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),album(name)))")
+            Http.enc("next,total,items(added_at,added_by(id),item($SONG_FIELDS),track($SONG_FIELDS))")
 
     /**
      * One page from /items, the documented path. Which of the two paths an app may read has changed
@@ -269,7 +293,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     private fun entriesOf(j: JsonElement): List<Track> = j["items"].arr.mapNotNull { item ->
         val t = item["item"].takeUnless { it.isNullish } ?: item["track"]
         if (t.isNullish || t["is_local"].bool == true || t["id"].str == null) null
-        else toTrack(t).copy(addedAt = Durations.parseInstant(item["added_at"].str))
+        else toTrack(t).copy(addedAt = Durations.parseInstant(item["added_at"].str), addedBy = item["added_by"]["id"].str.orEmpty())
     }
 
     /** A playlist's entries by offset, the last pages first: the tracks a sync just added are there. */
@@ -283,8 +307,10 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
 
     /** Removal goes by uri: an entry read a while ago names the track, whichever copy. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     override val detectsUnplayable: Boolean get() = true
+    override fun listsUnplayable(playlistId: String): Boolean = false
 
     /**
      * Read with the user's market: Spotify then says of each entry whether it plays (`is_playable`,
@@ -375,7 +401,29 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
             uri = t["uri"].str ?: "spotify:track:$tid",
             explicit = t["explicit"].bool,
             year = Durations.year(t["album"]["release_date"].str),
+            trackNo = t["track_number"].int ?: 0,
+            discNo = t["disc_number"].int ?: 0,
+            albumArtist = t["album"]["artists"].arr.mapNotNull { it["name"].str }.joinToString(", "),
         )
+    }
+
+    /**
+     * Each track read with the user's market, as [unplayable] reads a playlist: playable when Spotify says so of that very
+     * track. Where it would play another edition instead (a relink) it says nothing of the track itself.
+     */
+    override suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer> = ids.distinct().associateWith { id ->
+        val t = try {
+            api(ctx, "GET", "$API/tracks/${Http.enc(id)}?market=from_token")
+        } catch (e: ProviderException) {
+            if (e.code == 404) return@associateWith Offer.UNAVAILABLE
+            throw e
+        }
+        val playable = t["is_playable"].bool
+        when {
+            playable == false -> Offer.UNAVAILABLE
+            playable == true && t["id"].str == id && t["linked_from"].isNullish -> Offer.PLAYABLE
+            else -> Offer.UNKNOWN
+        }
     }
 
     override suspend fun track(ctx: Env, trackId: String): Track? =
@@ -607,10 +655,49 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /**
+     * Spotify orders likes with a day to the minute (its reference, PUT /me/tracks). Only the Business tier has
+     * that call; the Personal one, where nearly every key is, has /me/library, which takes no day (December 2026).
+     */
+    override fun likeDateStep(ctx: Env): Long = if (LikeDates.refused(ctx, dateBook(ctx))) 0 else 60_000
+    override fun takesLikeDates(ctx: Env): Boolean = LikeDates.taken(ctx, dateBook(ctx))
+    private fun dateBook(ctx: Env) = "$serviceId:${clientId(ctx)}"
+    override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {
+        super.completeAuth(ctx, params, verifier)
+        LikeDates.forget(ctx, dateBook(ctx))
+    }
+
+    /** Likes [tracks]: those with a day ([Track.addedAt]) at that day where the app may, the others as saved now, in the order given. */
+    private suspend fun like(ctx: Env, tracks: List<Track>) {
+        suspend fun plain(some: List<Track>) = some.map { it.id }.let { ids ->
+            if (ids.isNotEmpty()) library(ctx, "PUT", "track", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/tracks", jsonObj("ids" to it)) } }
+        }
+        val dated = tracks.filter { it.addedAt > 0 }
+        if (dated.isEmpty() || likeDateStep(ctx) == 0L) return plain(tracks)
+        val done = HashSet<String>()
+        try {
+            for (chunk in dated.chunked(50)) {
+                api(ctx, "PUT", "$API/me/tracks", jsonObj("timestamped_ids" to chunk.map { mapOf("id" to it.id, "added_at" to java.time.Instant.ofEpochMilli(it.addedAt).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString()) }))
+                chunk.mapTo(done) { it.id }
+                LikeDates.note(ctx, dateBook(ctx), taken = true)
+                LikeDates.wrote(ctx, id)
+            }
+        } catch (e: ProviderException) {
+            if (!LikeDates.refuses(e)) throw e
+            plain(tracks.filter { it.id !in done })
+            // They went in without a day: the day was the reason.
+            LikeDates.note(ctx, dateBook(ctx), taken = false)
+            ctx.log("spotify", "the days of the likes were refused (${e.code}): liked without them, and not sent again until the next sign-in")
+            return
+        }
+        plain(tracks.filter { it.id !in done })
+    }
+
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         val ids = tracks.map { it.id }
         when (playlistId) {
-            MusicProvider.LIKED_ID -> return library(ctx, "PUT", "track", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/tracks", jsonObj("ids" to it)) } }
+            MusicProvider.LIKED_ID -> return like(ctx, tracks)
             MusicProvider.ALBUMS_ID -> return library(ctx, "PUT", "album", ids) { ids.chunked(20).forEach { api(ctx, "PUT", "$API/me/albums", jsonObj("ids" to it)) } }
             MusicProvider.ARTISTS_ID -> return library(ctx, "PUT", "artist", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/following?type=artist", jsonObj("ids" to it)) } }
             MusicProvider.PODCASTS_ID -> return library(ctx, "PUT", "show", ids) { ids.chunked(50).forEach { api(ctx, "PUT", "$API/me/shows?ids=${it.joinToString(",")}") } }
@@ -628,6 +715,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     private fun uriOf(t: Track): String? = t.uri ?: t.id.takeIf { SPOTIFY_ID.matches(it) }?.let { "spotify:track:$it" }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        OwnFiles.refuse(tracks, displayName)
         val ids = tracks.map { it.id }
         when (playlistId) {
             MusicProvider.LIKED_ID -> return library(ctx, "DELETE", "track", ids) { ids.chunked(50).forEach { api(ctx, "DELETE", "$API/me/tracks", jsonObj("ids" to it)) } }
@@ -680,5 +768,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         /** How a path Spotify no longer serves to the app answers (Development Mode since 2026). */
         private val LEGACY_GONE = setOf(400, 403, 404, 405, 410)
         private const val API = "https://api.spotify.com/v1"
+        /** What a playlist's song is read with. The place on the album and whose album it is come in the same answer, for matching. */
+        private const val SONG_FIELDS = "id,name,uri,duration_ms,is_local,external_ids(isrc),artists(name),disc_number,track_number,album(name,artists(name))"
     }
 }

@@ -16,13 +16,32 @@ object Covers {
     /** 256 KB once base64-encoded (four bytes for every three), Spotify's Web API limit. */
     const val MAX_BYTES = 190_000
 
-    suspend fun fetchJpeg(env: Env, url: String): ByteArray? = withContext(Dispatchers.IO) {
+    /** A picture saved to put on the other service by hand ([toSave]): as large as it comes, up to this. */
+    private const val SAVED_SIDE = 1500
+    private const val SAVED_BYTES = 4_000_000
+
+    /**
+     * The picture of [playlistId] on [from], as a JPEG to keep: for a target that takes none from an app
+     * ([com.xlollx.songport.providers.MusicProvider.canSetCover]), where the person may put it by hand. Null: it has none, or it cannot be read.
+     */
+    suspend fun toSave(env: Env, from: com.xlollx.songport.providers.MusicProvider, playlistId: String): ByteArray? {
+        if (com.xlollx.songport.providers.MusicProvider.isLibrary(playlistId)) return null
+        val url = from.playlistInfo(env, playlistId).imageUrl?.takeIf { it.isNotBlank() } ?: from.playlists(env).firstOrNull { it.id == playlistId }?.imageUrl?.takeIf { it.isNotBlank() } ?: return null
+        return fetch(env, url, SAVED_SIDE, SAVED_BYTES)
+    }
+
+    /** A file's name from the playlist's, on any system. */
+    fun fileName(playlist: String): String = playlist.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), " ").replace(Regex("""\s+"""), " ").trim(' ', '.').take(80).ifEmpty { "playlist" } + ".jpg"
+
+    suspend fun fetchJpeg(env: Env, url: String): ByteArray? = fetch(env, url, MAX_SIDE, MAX_BYTES)
+
+    private suspend fun fetch(env: Env, url: String, maxSide: Int, maxBytes: Int): ByteArray? = withContext(Dispatchers.IO) {
         // Redirects followed by Http.open: a signed picture's headers (CoverAuth) stay on its own server.
         val raw = Http.open(com.xlollx.songport.net.CoverAuth.request(url)).use { r ->
             if (!r.isSuccessful) return@withContext null
             r.body?.bytes() ?: return@withContext null
         }
-        env.squareJpeg(raw, MIN_SIDE, MAX_SIDE, MAX_BYTES)
+        env.squareJpeg(raw, MIN_SIDE, maxSide, maxBytes)
     }
 
     /** The square cut from an image: [x], [y] and [size] in the image, drawn at [side] px. */

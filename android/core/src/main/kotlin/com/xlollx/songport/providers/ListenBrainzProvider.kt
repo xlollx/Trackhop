@@ -17,6 +17,7 @@ import com.xlollx.songport.net.long
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PublicProfile
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -25,7 +26,7 @@ import kotlinx.serialization.json.JsonElement
  * destination: playlists made, renamed, deleted, filled and emptied by MusicBrainz recording id
  * (the metadata lookup finds it, the matcher's usual threshold decides), and loved tracks written.
  */
-class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider() {
+class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider(), NowPlaying {
     override val serviceId = SERVICE
     override val displayName = "ListenBrainz"
     override val brandColor = 0xFFEB743B
@@ -37,6 +38,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
     /** A removal names the entry by its position, checked again against the playlist just before. */
     override val removesSingleEntry: Boolean get() = true
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsRecent = true
@@ -76,7 +78,15 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         val user = Http.enc(creds(ctx).userName)
         val (tracks, totalTracks) = Listening.listenBrainzTracks(api(ctx, "/1/stats/user/$user/recordings?range=$range&count=${Listening.TOP}"))
         val (artists, totalArtists) = Listening.listenBrainzArtists(api(ctx, "/1/stats/user/$user/artists?range=$range&count=${Listening.TOP}"))
-        return Listening.Report(tracks, artists, totalTracks, totalArtists, countsExact = totalTracks > 0 && totalArtists > 0)
+        // The month's plays and those of the month before, for the comparison: an extra, the Hopback stands without.
+        val months = if (period != Listening.Period.MONTH || tracks.isEmpty()) null
+            else try { Listening.listenBrainzMonths(api(ctx, "/1/stats/user/$user/listening-activity?range=$range")) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        val plays = months?.first ?: 0
+        return Listening.Report(
+            tracks, artists, totalTracks, totalArtists, totalPlays = plays, playsExact = plays > 0, countsExact = totalTracks > 0 && totalArtists > 0,
+            playsBefore = months?.second ?: 0,
+        )
     }
 
     private fun token(ctx: Env): String? = creds(ctx).extra["token"]?.takeIf { it.isNotBlank() }
@@ -97,14 +107,18 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
 
     private fun mbidOf(identifier: String?): String? = identifier?.trimEnd('/')?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
 
-    override suspend fun playlists(ctx: Env): List<Playlist> {
-        val name = creds(ctx).userName
+    override fun readsProfiles(ctx: Env): Boolean = isConnected(ctx)
+
+    /** The playlists of any user, without the token: what anyone is shown. */
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile = PublicProfile(id, id, listed(ctx, id, null).filter { it.ownedByMe })
+
+    /** The playlists of the user [name]; [Playlist.ownedByMe] says which are that user's own. */
+    private suspend fun listed(ctx: Env, name: String, token: String?): List<Playlist> {
         val user = Http.enc(name)
         val out = ArrayList<Playlist>()
         var offset = 0
         do {
-            // With the token the private playlists are listed too.
-            val j = api(ctx, "/1/user/$user/playlists?count=50&offset=$offset", token = token(ctx))
+            val j = api(ctx, "/1/user/$user/playlists?count=50&offset=$offset", token = token)
             val items = j["playlists"].arr
             for (p in items) {
                 val pl = p["playlist"]
@@ -116,6 +130,12 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             }
             offset += items.size
         } while (items.size == 50 && offset < 1000)
+        return out
+    }
+
+    override suspend fun playlists(ctx: Env): List<Playlist> {
+        // With the token the private playlists are listed too.
+        val out = ArrayList(listed(ctx, creds(ctx).userName, token(ctx)))
         // The playlists ListenBrainz makes for the user (Weekly Jams, Weekly Exploration…): one entry
         // each, always the latest. Not answering leaves the list as it was, with a line in the log.
         // Offered from Trackhop 1.18 ([com.xlollx.songport.Features]); a sync that reads one goes on reading it.
@@ -180,20 +200,25 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
         read(ctx, playlistId).map { t -> com.xlollx.songport.sync.MusicBrainz.mbid(t.id)?.let { t.copy(mbids = listOf(it)) } ?: t }
 
+    override suspend fun nowPlaying(ctx: Env): List<Playing> =
+        listens(api(ctx, "/1/user/${Http.enc(creds(ctx).userName)}/playing-now")).map { Playing(it) }
+
+    private fun listens(j: JsonElement): List<Track> = j["payload"]["listens"].arr.mapNotNull { l ->
+        val md = l["track_metadata"]
+        val title = md["track_name"].str ?: return@mapNotNull null
+        Track(
+            id = md["additional_info"]["recording_mbid"].str ?: md["mbid_mapping"]["recording_mbid"].str ?: "$title|${md["artist_name"].str}",
+            title = title, artists = listOfNotNull(md["artist_name"].str), album = md["release_name"].str ?: "",
+            durationMs = md["additional_info"]["duration_ms"].long ?: 0,
+            addedAt = (l["listened_at"].long ?: 0) * 1000,
+        )
+    }
+
     private suspend fun read(ctx: Env, playlistId: String): List<Track> {
         if (playlistId == MusicProvider.RECENT_ID) {
             val user = Http.enc(creds(ctx).userName)
             val j = api(ctx, "/1/user/$user/listens?count=100")
-            return j["payload"]["listens"].arr.mapNotNull { l ->
-                val md = l["track_metadata"]
-                val title = md["track_name"].str ?: return@mapNotNull null
-                Track(
-                    id = md["additional_info"]["recording_mbid"].str ?: md["mbid_mapping"]["recording_mbid"].str ?: "$title|${md["artist_name"].str}",
-                    title = title, artists = listOfNotNull(md["artist_name"].str), album = md["release_name"].str ?: "",
-                    durationMs = md["additional_info"]["duration_ms"].long ?: 0,
-                    addedAt = (l["listened_at"].long ?: 0) * 1000,
-                )
-            }.distinctBy { it.id }
+            return listens(j).distinctBy { it.id }
         }
         if (playlistId == MusicProvider.LIKED_ID) {
             val user = Http.enc(creds(ctx).userName)
@@ -218,6 +243,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
                         artists = listOfNotNull(md["artist_name"].str),
                         album = md["release_name"].str ?: "",
                         durationMs = md["additional_info"]["duration_ms"].long ?: 0,
+                        addedAt = (f["created"].long ?: 0) * 1000,
                     )
                 }
                 offset += items.size

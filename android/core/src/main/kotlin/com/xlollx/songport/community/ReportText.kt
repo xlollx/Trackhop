@@ -2,6 +2,8 @@ package com.xlollx.songport.community
 
 import com.xlollx.songport.data.PrivateData
 import com.xlollx.songport.data.Redact
+import com.xlollx.songport.diy.DiyNames
+import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.data.ReportNames
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
@@ -95,7 +97,8 @@ object ReportText {
                 // Names in what each line says: its time and its area are the log's own. Before the private data those that stand
                 // by themselves, after it the rest: a name inside an address would cut it in two, and nothing would know it.
                 fun named(one: String, first: Boolean): String = own?.let { val at = START.find(one)?.value?.length ?: 0; one.substring(0, at) + it.hide(one.substring(at), first) } ?: one
-                var t = l.joinToString("\n") { named(it, first = true) }
+                // The plugins first: a sync called by a word of a plugin's name would cut it in two.
+                var t = l.joinToString("\n") { named(private.unplugged(it), first = true) }
                 ids.forEach { t = t.replace(it, ReportShapes.PLAYLIST_ID) }
                 if (choice.hideNames) t = ReportShapes.playlists(t)
                 val out = private.clean(names?.hide(t) ?: t).split('\n')
@@ -176,8 +179,8 @@ object ReportText {
     /** The areas of the log whose lines may be in a report, besides the services' ids. A new one is added here on purpose, or its lines stay out. */
     internal val TAGS = setOf(
         "engine", "shared", "sync", "syncs", "backup", "server", "radio", "concerts", "api", "setlists", "notify", "lyrics", "auth", "files", "automation", "alerts",
-        "unplayable", "releases", "records", "hopback", "dedupe", "web", "wanted-folder", "wanted", "services", "oauth", "link", "lidarr", "keepalive", "groups", "config",
-        "ai", "Plugins", "musicbrainz", "mbtags", "matches", "isrc", "history", "twins", "transfer", "tokens", "playlists", "mix", "copies", "compat", "updates", "update",
+        "unplayable", "releases", "records", "hopback", "dedupe", "web", "wanted-folder", "wanted", "services", "oauth", "link", "lidarr", "diy", "keepalive", "groups", "config",
+        "ai", "ai-songs", "Plugins", "musicbrainz", "mbtags", "matches", "isrc", "history", "twins", "transfer", "tokens", "playlists", "mix", "copies", "compat", "updates", "update",
         "tools", "store", "storage", "scheduler", "schedule", "scan", "preview", "podcasts", "overlap", "net", "log", "lifetime", "exit", "diary", "covers", "crash", "desktop",
         // The services' names where the line does not carry the connector's own id.
         "amazon", "anghami", "apple", "audiomack", "charts", "deezer", "discogs", "gaana", "listenbrainz", "liveone", "navidrome", "qobuz", "shazam", "soundcloud", "spotify", "tunefind", "ytm",
@@ -289,7 +292,7 @@ object ReportText {
     private const val PLUGIN = "plugin."
 
     /** A service's id as the report says it. One of a web plugin carries its author's name or a server's: only that it is one. */
-    private fun service(id: String): String = if (id.startsWith(PLUGIN) || Providers.all().none { it.id == id }) "web plugin" else WEB_ID.replace(id, "_web")
+    private fun service(id: String): String = DiyServices.numberOf(id)?.let(DiyNames::said) ?: if (id.startsWith(PLUGIN) || Providers.all().none { it.id == id }) "web plugin" else WEB_ID.replace(id, "_web")
 
     // ------------------------------------------------------------------ characters
 

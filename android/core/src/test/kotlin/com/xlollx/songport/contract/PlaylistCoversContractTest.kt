@@ -73,6 +73,15 @@ class PlaylistCoversContractTest : ContractTest() {
         noMoreRequests()
     }
 
+    /** The name of a picture saved to put on a service by hand: the playlist's, less what a file's name cannot hold. */
+    @Test fun aSavedPictureIsNamedAfterItsPlaylist() {
+        assertEquals("Rock & Pop 90 00.jpg", Covers.fileName("Rock & Pop 90/00"))
+        assertEquals("AC DC what.jpg", Covers.fileName("  AC\\DC: \"what?\" "))
+        assertEquals("夏のうた.jpg", Covers.fileName("夏のうた"))
+        assertEquals("playlist.jpg", Covers.fileName("..."))
+        assertEquals(84, Covers.fileName("x".repeat(300)).length)
+    }
+
     @Test fun theCoverIsTheCentreSquareWithinTheSizesEveryServiceTakes() {
         // A wide image loses its sides, a tall one its top and bottom; the side stays between the limits.
         assertEquals(Covers.Square(100, 0, 600, 600), Covers.square(800, 600, 360, 640))

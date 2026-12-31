@@ -15,11 +15,12 @@ import android.widget.Toast
  * the client says it handled it. Here the dead WebView is taken off the screen and destroyed; a
  * screen showing it closes with a short message, a page working out of sight just goes away (what
  * waited on it times out with its own error).
+ * [quiet]: the log says it without the site's name.
  */
-open class SafeWebViewClient : WebViewClient() {
+open class SafeWebViewClient(private val quiet: Boolean = false) : WebViewClient() {
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         val host = runCatching { android.net.Uri.parse(view.url.orEmpty()).host }.getOrNull().orEmpty()
-        runCatching { BridgeNet.log("web", "the page's renderer " + (if (detail.didCrash()) "crashed" else "was stopped by the system") + (if (host.isNotEmpty()) " ($host)" else "") + ": page closed, the app goes on") }
+        runCatching { BridgeNet.log("web", "the page's renderer " + (if (detail.didCrash()) "crashed" else "was stopped by the system") + (if (host.isNotEmpty() && !quiet) " ($host)" else "") + ": page closed, the app goes on") }
         val activity = activityOf(view.context)
         runCatching { (view.parent as? ViewGroup)?.removeView(view) }
         runCatching { view.destroy() }

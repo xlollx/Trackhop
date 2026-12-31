@@ -16,8 +16,11 @@ on:
       - 'android/yandex/**'
       - 'android/bridge/src/main/java/**'
       - 'android/app/src/main/res/**'
+      - 'android/app/src/full/res/**'
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
+      - 'packaging/chocolatey/trackhop/tools/**'
+      - 'packaging/scoop/**'
       - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
       - '.github/scripts/pinned-jdk.sh'
@@ -30,8 +33,11 @@ on:
       - 'android/yandex/**'
       - 'android/bridge/src/main/java/**'
       - 'android/app/src/main/res/**'
+      - 'android/app/src/full/res/**'
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
+      - 'packaging/chocolatey/trackhop/tools/**'
+      - 'packaging/scoop/**'
       - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
       - '.github/scripts/pinned-jdk.sh'
@@ -53,19 +59,19 @@ jobs:
     # runs them on every pull request too, is another workflow: this one cannot wait for it).
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: '8.14.3'
 
@@ -73,7 +79,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests
 
       - name: Tests
-        run: gradle -p server test --no-daemon --stacktrace
+        run: .github/scripts/gradle-again.sh gradle -p server -Pkotlin.daemon.jvmargs=-Xmx6g test --no-daemon --stacktrace
 
   package:
     strategy:
@@ -92,7 +98,7 @@ jobs:
         shell: bash
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: JDK 21, the file we know
         # Every package carries this Java: .github/scripts/pinned-jdk.sh.
@@ -100,7 +106,7 @@ jobs:
         run: .github/scripts/pinned-jdk.sh 21
 
       - name: Setup JDK 21 (jpackage)
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: jdkfile
           jdk-file: ${{ steps.jdk.outputs.file }}
@@ -108,7 +114,7 @@ jobs:
           force-download: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: '8.14.3'
 
@@ -125,7 +131,7 @@ jobs:
       - name: Build
         # No tests here: the test job runs them once for the same JVM code. Each package is still
         # started below and must answer ("Starts and answers").
-        run: gradle -p server installDist desktopLibs --no-daemon --stacktrace
+        run: .github/scripts/gradle-again.sh gradle -p server installDist desktopLibs --no-daemon --stacktrace
 
       - name: Package
         run: server/desktop/package.sh
@@ -223,9 +229,43 @@ jobs:
           sleep 3
           ! curl -sf -m 3 http://127.0.0.1:8642/health
 
+      - name: An installer stops a Trackhop that does not close
+        # What Chocolatey and Scoop do before they put the new files in, in Windows' own PowerShell. On a port of its
+        # own (SONGPORT_PORT) their /quit does not reach it: it is stopped, and a copy in another folder goes on.
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = 'server\build\desktop\out'
+          $home1 = "$env:RUNNER_TEMP\Trackhop"; $other = "$env:RUNNER_TEMP\other\Trackhop"
+          New-Item -ItemType Directory $home1, "$env:RUNNER_TEMP\other" | Out-Null
+          Copy-Item -Recurse "$out\Trackhop" "$home1\1.0"; Copy-Item -Recurse "$out\Trackhop" $other
+          function Answers($port) { try { (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$port/health" -TimeoutSec 3).StatusCode -eq 200 } catch { $false } }
+          function Open-Trackhop($dir, $port) {
+            $env:APPDATA = "$env:RUNNER_TEMP\data-$port"; $env:SONGPORT_PORT = $port
+            Start-Process "$dir\Trackhop.exe" '--background'
+            foreach ($i in 1..60) { if (Answers $port) { return }; Start-Sleep 1 }
+            throw "Trackhop does not answer on $port"
+          }
+          Open-Trackhop $other 8643
+          $scoop = (Get-Content -Raw packaging\scoop\trackhop.json | ConvertFrom-Json).pre_install -join "`r`n"
+          $dir = "$home1\2.0"
+          $scripts = [ordered]@{
+            Chocolatey = { . .\packaging\chocolatey\trackhop\tools\stop-trackhop.ps1; Stop-Trackhop -Root $home1 }
+            Scoop = [scriptblock]::Create($scoop)
+          }
+          foreach ($name in $scripts.Keys) {
+            Open-Trackhop "$home1\1.0" 8644
+            & $scripts[$name]
+            if (Answers 8644) { throw "$name`: Trackhop still runs" }
+            Get-ChildItem -Recurse -File "$home1\1.0" | ForEach-Object { [IO.File]::Open($_.FullName, 'Open', 'Read', 'None').Close() }
+            if (-not (Answers 8643)) { throw "$name`: the copy in another folder was stopped too" }
+          }
+          Get-Process Trackhop -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$other\*" } | Stop-Process -Force
+
       - name: Keep as artifact
         # The release takes its files from here: one that is not kept fails its package.
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Trackhop-Desktop-${{ runner.os }}${{ (runner.os == 'macOS' || runner.arch == 'ARM64') && format('-{0}', runner.arch) || '' }}
           path: dist/*
@@ -253,10 +293,10 @@ jobs:
       version: ${{ steps.release.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Files of both systems
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: Trackhop-Desktop-*
           path: dist
@@ -264,7 +304,7 @@ jobs:
 
       - name: Flatpak
         if: ${{ needs.flatpak.result == 'success' }}
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Trackhop-Flatpak
           path: flatpak

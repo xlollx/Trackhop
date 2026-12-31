@@ -17,6 +17,12 @@ interface WebHost {
     fun put(key: String, value: String?)
     /** The desktop Chrome user agent the requests carry. */
     val userAgent: String
+    /**
+     * Every header that says which browser is calling, as the browser that signed in sends them (user
+     * agent, client hints, language): put on each request by [BrowserHeaders]. Empty where only the
+     * user agent is known: the app, and a session pasted without them.
+     */
+    val identity: Map<String, String> get() = emptyMap()
     /** Which account of the service this is: "" for the primary (and on the server), "2", "3"… for an extra one. */
     val slot: String get() = ""
     /**

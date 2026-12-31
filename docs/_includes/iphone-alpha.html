@@ -1,0 +1,35 @@
+{%- comment -%}
+  The banner that asks people to try the iPhone alpha, in the page's language. Words and switch: _data/iphone_alpha.yml; off, this
+  writes nothing. Closed once, it stays closed on every page: kept in this browser only (localStorage "iphoneAlpha"), read
+  before the banner is drawn, so nothing moves. Without script it is there, without the button that closes it.
+{%- endcomment -%}
+{%- assign ia = site.data.iphone_alpha -%}
+{%- if ia.show -%}
+{%- assign ial = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign iat = ia.text[ial] | default: ia.text.en -%}
+<script>
+(function () {
+  var root = document.documentElement;
+  function kept() { try { if (localStorage.getItem("iphoneAlpha") === "closed") root.classList.add("ia-off"); } catch (e) {} }
+  kept();
+  addEventListener("pageshow", kept);
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".ia-close")) return;
+    root.classList.add("ia-off");
+    try { localStorage.setItem("iphoneAlpha", "closed"); } catch (e2) {}
+    var h = document.querySelector("main h1");
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  });
+})();
+</script>
+<aside class="ia" aria-label="{{ iat.title | escape }}">
+<img src="/assets/iphone-alpha.webp" width="264" height="330" alt="">
+<div class="ia-words">
+<p class="ia-title"><strong>{{ iat.title }}</strong> <span class="stage">alpha</span></p>
+<p>{{ iat.text }}</p>
+<details><summary>{{ iat.before }}</summary><p>{{ iat.more }}</p></details>
+</div>
+<p class="ia-links"><a class="button-dl" href="{{ ia.guide[ial] | default: ia.guide.en }}">{{ iat.go }}</a> <a class="ia-tell" href="{{ ia.form }}">{{ iat.tell }}</a></p>
+<button class="ia-close" type="button" aria-label="{{ iat.close }}" title="{{ iat.close }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</aside>
+{%- endif -%}

@@ -3,12 +3,12 @@
 
     python3 server.py                          # http://127.0.0.1:8080, as a self-hosted plugin "org.example.demo"
     python3 server.py --host 0.0.0.0           # reachable from a phone on the same network
-    python3 server.py --base https://demo.trackhop.org/plugin/v1   # as published: the registry's manifest as it is
+    python3 server.py --base https://demo.trackhop.org/plugin/v1   # as published: org.trackhop.demo.json as it is
 
 Run locally, it calls itself org.example.demo and says it is self-hosted, so the GitHub and F-Droid
 builds of Trackhop, Desktop and Docker can add it by its address (Settings > Plugins > Add by address:
 http://<this computer's address>:8080). Behind https at its published address (--base), it serves the
-registry's own manifest (plugins/org.trackhop.demo.json).
+manifest of the published demo (org.trackhop.demo.json, beside this file).
 
 Two playlists of recordings old enough to be in the public domain in the US. Read-only: playlists,
 links (https://demo.trackhop.org/p/<playlist>) and search.
@@ -21,7 +21,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REGISTRY_MANIFEST = os.path.join(HERE, '..', '..', 'plugins', 'org.trackhop.demo.json')
+PUBLISHED_MANIFEST = os.path.join(HERE, 'org.trackhop.demo.json')
 PAGE = 3
 MAX_BODY = 64 * 1024
 
@@ -62,7 +62,7 @@ LINK = re.compile(r'^https://demo\.trackhop\.org/p/([a-z0-9-]{1,64})$')
 
 
 def manifest(base):
-    with open(REGISTRY_MANIFEST, encoding='utf-8') as f:
+    with open(PUBLISHED_MANIFEST, encoding='utf-8') as f:
         m = json.load(f)
     if base:
         m['web'] = {'base': base}
@@ -181,7 +181,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description='The Trackhop demo web plugin.')
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--port', type=int, default=8080)
-    ap.add_argument('--base', help='its published https address (then it serves the registry manifest as is)')
+    ap.add_argument('--base', help='its published https address (then it serves org.trackhop.demo.json as it is)')
     args = ap.parse_args(argv[1:])
     server = make_server(args.host, args.port, args.base)
     print('Demo plugin on http://%s:%d' % (args.host, server.server_address[1]), file=sys.stderr)

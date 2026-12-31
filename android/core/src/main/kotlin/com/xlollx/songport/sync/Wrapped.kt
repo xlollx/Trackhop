@@ -111,6 +111,8 @@ object Wrapped {
          * [services]; "" = made from the playlists (every Wrapped made before listening was read).
          */
         val period: String = "",
+        /** The day the plays are counted from, where they are the difference between two copies of a server's counts ([Listening.Report.since]); "" otherwise. */
+        val since: String = "",
         /** The plays in the period, when the service counts them (0: not said). */
         val plays: Int = 0,
         /** The songs played most, up to [TOP_TRACKS], in a Wrapped of listening. */
@@ -141,6 +143,9 @@ object Wrapped {
         val libraries: List<Library> = emptyList(),
         /** The playlists (the liked songs among them) that could not be read when it was made: their songs are missing. */
         val unread: Int = 0,
+        /** With [plays] exact: every play of the month before, and the artist played most then, where the service tells them ([HopbackMonth.change]); 0 and "" otherwise. */
+        val playsBefore: Int = 0,
+        val topArtistBefore: String = "",
     ) {
         val topArtist: String? get() = topArtists.firstOrNull()?.name
         val listening: Boolean get() = period.isNotEmpty()
@@ -335,10 +340,12 @@ object Wrapped {
      * not count). [source] is the service read, [covers] the art's covers (the top songs' first).
      */
     fun fromListening(
-        r: Listening.Report, source: Service, period: Listening.Period, currentYear: Int, madeAt: Long,
+        report: Listening.Report, source: Service, period: Listening.Period, currentYear: Int, madeAt: Long,
         id: String = madeAt.toString(36),
     ): Saved {
-        val plays = r.tracks.filter { it.track.title.isNotBlank() }.distinctBy { key(it.track) }
+        // The same recording on its single and its album is one song, its plays added up.
+        val r = OneSong.of(report)
+        val plays = r.tracks.filter { it.track.title.isNotBlank() }
         val weight = { p: Listening.Play -> p.plays.coerceAtLeast(1) }
         val validYear = 1900..(currentYear + 1)
         val dated = plays.filter { it.track.year in validYear }
@@ -363,10 +370,11 @@ object Wrapped {
             oldest = dated.minByOrNull { it.track.year }?.let(::song),
             services = listOf(source),
             covers = covers(plays.map { it.cover }),
-            period = period.key, plays = r.totalPlays, playsExact = r.playsExact && r.totalPlays > 0, countsExact = r.countsExact,
+            period = period.key, since = r.since, plays = r.totalPlays, playsExact = r.playsExact && r.totalPlays > 0, countsExact = r.countsExact,
             topTracks = plays.take(TOP_TRACKS).map(::song),
             discovery = Listening.discovery(r),
             discoveries = Listening.discoveries(r),
+            playsBefore = r.playsBefore, topArtistBefore = r.topBefore,
         )
     }
 
@@ -391,7 +399,7 @@ object Wrapped {
         return w.copy(
             topArtists = artists.sortedByDescending { it.plays }.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays, covers[Matcher.normalizeArtist(it.name)]) },
             services = (listOf(from) + w.services).distinctBy { it.serviceId },
-            discovery = null, discoveries = emptyList(), playsExact = false,
+            discovery = null, discoveries = emptyList(), playsExact = false, playsBefore = 0, topArtistBefore = "",
         )
     }
 
