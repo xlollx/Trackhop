@@ -58,55 +58,56 @@ internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isF
 
 internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: String? = null): String {
     val files = csvFiles()
-    val sb = StringBuilder(undoCard(updated)).append(watchedFolderCard()).append("""<div class="card">""")
-    if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
+    val sb = StringBuilder(undoCard(updated)).append(watchedFolderCard())
+    if (files.isEmpty()) sb.append("""<div class="wt-none"><span class="ei">${PhoneLook.icon("folder")}</span><p>${th("web_no_playlist_files_yet")}</p></div>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {
         val keep = if (sample.isEmpty()) "" else "sample=${q(sample)}"
-        sb.append("""<p class="muted"><a href="/connectors/csv?${listOf("all=1", keep).filter { it.isNotEmpty() }.joinToString("&amp;")}">${th("transfer_select_all")}</a> · <a href="/connectors/csv${if (keep.isEmpty()) "" else "?$keep"}">${th("sched_none")}</a></p>""")
+        sb.append("""<p class="muted wt-all"><a href="/connectors/csv?${listOf("all=1", keep).filter { it.isNotEmpty() }.joinToString("&amp;")}">${th("transfer_select_all")}</a> · <a href="/connectors/csv${if (keep.isEmpty()) "" else "?$keep"}">${th("sched_none")}</a></p>""")
     }
-    for (f in files) {
-        val n = CsvCodec.parse(f.readText()).size
-        val links = ExportFormat.offered().joinToString(" · ") { """<a href="/files/${q(f.name)}?format=${it.ext}" download>${h(it.label)}</a>""" }
-        sb.append(
-            // The box belongs to the "bulk" form below (a form cannot hold the row's own Delete form).
-            """<div class="row"><label class="inline"><input type="checkbox" form="bulk" name="f:${h(f.name)}"${if (all) " checked" else ""} aria-label="${th("web_select", h(f.nameWithoutExtension))}"></label>""" +
-                """<div><b>${h(f.nameWithoutExtension)}</b> <span class="muted">${th("web_tracks", n)}</span><br><span class="muted">${th("web_download")} </span>$links · <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(f.nameWithoutExtension)}">${th("files_send_to")}</a>${fileUpdateLinks(f.nameWithoutExtension)}</div>""" +
-                (if (f.nameWithoutExtension == updated) "" else undoButton(f.nameWithoutExtension)) +
-                Html.postButton("/files/${q(f.name)}", tx("delete"), "danger", fields = mapOf("action" to "delete"), confirm = tx("web_delete_a_sync_that_uses_it", f.nameWithoutExtension)) +
-                "</div>",
-        )
-    }
+    if (files.isNotEmpty()) sb.append(files.joinToString("", """<div class="card wt-l">""", "</div>") { f -> fileRow(f, all, updated) })
     if (files.size > 1) sb.append(
-        """<form id="bulk" method="post" action="/files/bulk" onsubmit="return event.submitter.value != 'delete' || confirm('${h(Html.js(tx("web_delete_ticked_files")))}')">""" +
-            """<p class="muted">${th("web_with_the_ticked_files")} <select name="format" aria-label="${th("web_format")}">""" +
+        """<form id="bulk" method="post" action="/files/bulk" class="card wt-form" onsubmit="return event.submitter.value != 'delete' || confirm('${h(Html.js(tx("web_delete_ticked_files")))}')">""" +
+            """<label for="bulkf">${th("web_with_the_ticked_files")}</label><select id="bulkf" name="format">""" +
             ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" } +
-            """</select> <button class="secondary" name="action" value="zip">${th("web_download_as_zip")}</button> """ +
+            """</select><p class="wt-do"><button class="secondary" name="action" value="zip">${th("web_download_as_zip")}</button> """ +
             """<button class="danger" name="action" value="delete">${th("delete")}</button></p></form>""",
     )
+    val own = env.store.data.settings.fileNameLayout == "CUSTOM"
     sb.append(
-        """<p class="muted">${th("web_playlists_saved_inside_trackhop_a")}</p></div>
-<form method="post" action="/files" enctype="multipart/form-data" class="card"><label>${th("web_add_a_playlist_file_csv_m3u")}</label>
+        """<form method="post" action="/files" enctype="multipart/form-data" class="card wt-form"><label for="upf">${th("web_add_a_playlist_file_csv_m3u")}</label>
+<input type="file" id="upf" name="file" required>
+<p class="wt-do"><button>${th("web_upload")}</button></p>
 <p class="muted">${th("web_a_file_can_be_as_big")}</p>
-<input type="file" name="file" required>
-<label>${th("web_names_like_a_b_c_in")}</label><select name="names">${nameLayoutOptions()}</select>
+<details class="wt-how"${if (own || sample.isNotEmpty()) " open" else ""}><summary>${th("web_names_like_a_b_c_in")}</summary><select name="names" aria-label="${th("web_names_like_a_b_c_in")}">${nameLayoutOptions()}</select>
 <p class="muted">${th("web_automatic_reads_them_as_artist")}</p>
-<details${if (env.store.data.settings.fileNameLayout == "CUSTOM") " open" else ""}><summary>${th("web_your_own_patterns")}</summary>
+<label for="ptns">${th("web_your_own_patterns")}</label>
+<textarea id="ptns" name="patterns" rows="4" spellcheck="false" style="font-family:monospace">${h(env.store.data.settings.fileNamePatterns.joinToString("\n"))}</textarea>
+<label for="smp">${th("files_patterns_try")}</label><input type="text" id="smp" name="sample" value="${h(sample)}" spellcheck="false">
+<p class="wt-do"><button class="secondary" formaction="/files/try" formenctype="application/x-www-form-urlencoded" formnovalidate>${th("web_try_the_patterns")}</button></p>
 <p class="muted">${th("web_patterns_help_1")}
 ${th("web_patterns_help_2")}
 ${th("web_patterns_help_3")}
 ${th("web_patterns_help_4")} <code>{artist}/{album}/{track} {title}</code> · <code>Music/{artist}/**/{year} - {album}/[Disc {disc}/]{track} {title}</code> · <code>{artist} - {album} - {track} {title}</code> · <code>{genre}/{composer}/{album}/{track} {title}</code> · <code>{title} ({artist})</code>.
-${th("web_patterns_help_5", """<code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.+)$</code>""")}</p>
-<textarea name="patterns" rows="4" spellcheck="false" style="font-family:monospace">${h(env.store.data.settings.fileNamePatterns.joinToString("\n"))}</textarea>
-<label>${th("files_patterns_try")}</label><input name="sample" value="${h(sample)}" spellcheck="false">
-<p><button class="secondary" formaction="/files/try" formenctype="application/x-www-form-urlencoded" formnovalidate>${th("web_try_the_patterns")}</button></p></details>
-<p><button>${th("web_upload")}</button></p></form>${newPipeOtherApps()}
-<form method="post" action="/files/text" class="card"><h3>${th("web_paste_a_playlist")}</h3><label for="ptname">${th("editor_name")}</label><input type="text" id="ptname" name="name" maxlength="120" placeholder="${th("web_from_the_radio")}">
+${th("web_patterns_help_5", """<code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.+)$</code>""")}</p></details></form>
+<form method="post" action="/files/text" class="card wt-form"><h2 class="wt-t">${th("web_paste_a_playlist")}</h2><label for="ptname">${th("editor_name")}</label><input type="text" id="ptname" name="name" maxlength="120" placeholder="${th("web_from_the_radio")}">
 <label for="pttext">${th("web_one_song_per_line_artist_title")}</label><textarea id="pttext" name="text" rows="6" required placeholder="Moderat - A New Error&#10;Bonobo - Kerala"></textarea>
-<p><button>${th("web_save_as_a_file_playlist")}</button></p></form>""",
+<p class="wt-do"><button>${th("web_save_as_a_file_playlist")}</button></p></form>${newPipeOtherApps()}""",
     )
     if (files.isNotEmpty()) sb.append(starsCard())
-    return sb.toString()
+    return ToolLook.look(sb.append(ToolLook.about(th("web_playlists_saved_inside_trackhop_a"))).toString())
+}
+
+/** A File playlist: its box, its name and songs, and at the end all that can be done with it. */
+private fun Web.fileRow(f: java.io.File, ticked: Boolean, updated: String?): String {
+    val name = f.nameWithoutExtension
+    val n = CsvCodec.parse(f.readText()).size
+    val links = ExportFormat.offered().joinToString("") { """<a href="/files/${q(f.name)}?format=${it.ext}" download>${h(it.label)}</a>""" }
+    val delete = Html.postButton("/files/${q(f.name)}", tx("delete"), "bad", fields = mapOf("action" to "delete"), confirm = tx("web_delete_a_sync_that_uses_it", name))
+    // The box belongs to the "bulk" form below (a form cannot hold the row's own Delete form).
+    return """<div class="wt-r"><label class="wt-f"><input type="checkbox" form="bulk" name="f:${h(f.name)}"${if (ticked) " checked" else ""} aria-label="${th("web_select", h(name))}"><span><b>${h(name)}</b><small>${th("web_tracks", n)}</small></span></label>""" +
+        """<details class="mo"><summary aria-label="${th("more_actions")}: ${h(name)}">${PhoneLook.icon("more")}</summary><div class="menu"><b class="t">${h(name)}</b><a href="/syncs/new?src=csv&amp;srcPlaylist=${q(name)}">${th("files_send_to")}</a>${fileUpdateLinks(name)}""" +
+        (if (name == updated) "" else undoButton(name)) + """<small>${th("web_download")}</small>$links$delete</div></details></div>"""
 }
 
 /**
@@ -115,13 +116,12 @@ ${th("web_patterns_help_5", """<code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.
  */
 private fun Web.starsCard(): String {
     val targets = LibraryStars.targets(env, Providers.connectors())
-    val head = """<div class="card"><h3>${th("library_stars_title")}</h3>
-<p class="muted">${th("library_stars_body")}</p>"""
-    if (targets.isEmpty()) return head + """<p class="muted">${th("library_stars_none")}</p></div>"""
-    return head + """<form method="post" action="/files/stars"><label for="starsTo">${th("library_stars_to")}</label><select id="starsTo" name="target">""" +
+    val head = """<h2 class="wt-t">${th("library_stars_title")}</h2><p class="muted">${th("library_stars_body")}</p>"""
+    if (targets.isEmpty()) return """<div class="card wt-form">$head<p class="muted">${th("library_stars_none")}</p></div>"""
+    return """<form method="post" action="/files/stars" class="card wt-form">$head<label for="starsTo">${th("library_stars_to")}</label><select id="starsTo" name="target">""" +
         targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" } +
         """</select><label class="check"><input type="checkbox" name="computed"> ${th("editor_copy_computed_ratings")} <span class="muted">${th("web_a_song_you_never_rated_takes")}</span></label>
-<p><button>${th("library_stars_go")}</button></p></form></div>"""
+<p class="wt-do"><button>${th("library_stars_go")}</button></p></form>"""
 }
 
 /** The form of [starsCard]: the stars-only sync to the server picked, saved (the same one each time) and started. */
@@ -345,7 +345,7 @@ private fun Web.exportTool(r: Web.Req) {
     }
     if (service == null) {
         val opts = readable.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="/tools/export" class="card"><label>${th("transfer_from")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
+        body.append(ToolLook.look("""<form method="get" action="/tools/export" class="card wt-form"><label>${th("transfer_from")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>"""))
         return send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
     }
     val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
@@ -366,10 +366,10 @@ private fun Web.exportTool(r: Web.Req) {
     val opts = lists.getOrDefault(emptyList()).joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     val formats = ExportFormat.offered().joinToString("") { """<option value="${it.ext}">${h(it.label)}</option>""" }
     body.append(
-        """<form method="get" action="/tools/export" class="card"><input type="hidden" name="service" value="${h(service.id)}">
+        ToolLook.look("""<form method="get" action="/tools/export" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find required>$opts</select>
 <label>${th("web_format")}</label><select name="format">$formats</select>
-<p><button>${th("bell_update_download")}</button> <button class="secondary" name="to" value="file" formmethod="post">${th("web_save_into_file")}</button> <a class="button secondary" href="/tools/export">${th("nav_back")}</a></p></form>""",
+<p class="wt-do"><button>${th("bell_update_download")}</button> <button class="secondary" name="to" value="file" formmethod="post">${th("web_save_into_file")}</button> <a class="button secondary" href="/tools/export">${th("nav_back")}</a></p></form>"""),
     )
     send(r.ex, 200, page(tx("tools_export_title"), body.toString()))
 }

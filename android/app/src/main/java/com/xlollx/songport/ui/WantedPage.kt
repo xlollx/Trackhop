@@ -253,8 +253,8 @@ internal fun WantedPage(
                     }
                     val sections = lay!!.sections
                     if (sections.isEmpty()) item(key = "nothing") {
-                        if (showGot && all.isNotEmpty()) WantedNothing(null, stringResource(R.string.tools_wanted_none_ticked))
-                        else WantedNothing(Icons.Filled.Check, stringResource(R.string.tools_wanted_empty))
+                        if (showGot && all.isNotEmpty()) ToolNothing(null, stringResource(R.string.tools_wanted_none_ticked))
+                        else ToolNothing(Icons.Filled.Check, stringResource(R.string.tools_wanted_empty))
                     }
                     sections.forEach { s ->
                         item(key = s.key, contentType = "heading") { WantedHeading(s, s.rows.map { it.want }.all { got(it) }) { on -> mark(s.rows.map { it.want }, on) } }
@@ -276,16 +276,11 @@ internal fun WantedPage(
     }
 }
 
-/** How many songs are to get, how many are got, and Export; under one another where a large text leaves no room. */
-@OptIn(ExperimentalLayoutApi::class)
+/** How many songs are to get, how many are got, and Export. */
 @Composable
 private fun WantedCount(open: Int, got: Int, saver: ExportSaver) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
-                Text("$open", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text(pluralStringResource(R.plurals.wanted_hero, open, got), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        ToolCount(open, pluralStringResource(R.plurals.wanted_hero, open, got)) {
             var menu by remember { mutableStateOf(false) }
             Box {
                 Button(enabled = open > 0 && saver.working == null, onClick = { menu = true }, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -302,7 +297,7 @@ private fun WantedCount(open: Int, got: Int, saver: ExportSaver) {
         }
         if (saver.working == Wanted.Format.LIDARR) Text(
             stringResource(R.string.tools_wanted_lidarr_working), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
 }
@@ -424,18 +419,6 @@ private fun WantedSong(r: Wanted.Row, album: Wanted.Album?, got: Boolean, first:
     }
 }
 
-@Composable
-private fun rowShape(first: Boolean, last: Boolean): Shape {
-    val none = CornerSize(0.dp)
-    val card = MaterialTheme.shapes.large
-    return when {
-        first && last -> card
-        first -> card.copy(bottomStart = none, bottomEnd = none)
-        last -> card.copy(topStart = none, topEnd = none)
-        else -> RectangleShape
-    }
-}
-
 /** A small cart icon: its menu opens the store's search page in the browser (plain links, nothing sent from here). */
 @Composable
 private fun BuyMenu(bandcamp: () -> String, qobuz: () -> String, key: String) {
@@ -490,11 +473,3 @@ private fun WantedBar(plan: LibraryRescan.Plan?, running: Boolean, modifier: Mod
 @Composable
 private fun WantedEmpty(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, body: String, onGoToSyncs: () -> Unit) =
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { EmptyState(icon, title, body, stringResource(R.string.wanted_go_syncs), onGoToSyncs) }
-
-/** Nothing in this view: said where the songs would be. */
-@Composable
-private fun WantedNothing(icon: androidx.compose.ui.graphics.vector.ImageVector?, text: String) =
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        if (icon != null) StatusMark(icon, Tone.Ok, size = 64.dp)
-        Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = if (icon != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-    }
