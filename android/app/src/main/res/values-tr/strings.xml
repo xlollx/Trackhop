@@ -6042,4 +6042,5 @@
     <string name="order_instead">Yine de istediğin sırada yeni bir liste oluşturup bunu olduğu gibi bırakabilirsin: Araçlar › %1$s</string>
     <string name="time_machine_from_order">Sıralanmadan önceki kopya</string>
     <string name="order_running">Şarkılar sıralanıyor…</string>
+    <string name="whats_new_26_more_order">Bir çalma listesi kendi hizmetinde sıraya konabilir ve eski sırasına döndürülebilir.</string>
 </resources>

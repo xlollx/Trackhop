@@ -6450,4 +6450,5 @@
     <string name="order_instead">Nadal możesz utworzyć nową playlistę w wybranej kolejności, a tę zostawić bez zmian: Narzędzia › %1$s</string>
     <string name="time_machine_from_order">Kopia sprzed uporządkowania</string>
     <string name="order_running">Porządkowanie utworów…</string>
+    <string name="whats_new_26_more_order">Playlistę można uporządkować w jej własnym serwisie i przywrócić poprzednią kolejność.</string>
 </resources>

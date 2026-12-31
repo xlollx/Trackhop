@@ -7,11 +7,41 @@ i18n: sort-alpha
 # Sort a Spotify playlist alphabetically, or by date
 
 A playlist keeps the order its songs were added in. To have it A to Z by title, A to Z by artist,
-oldest or newest first, or in a random order, Trackhop does it two ways: in the app, on the service
-the playlist lives on, or from a playlist file in your browser. Either way the original playlist is
-left as it is.
+oldest or newest first, or in a random order, Trackhop does it three ways: the playlist itself, on the
+service it lives on; a new sorted playlist, with the old one left as it is; or a playlist file, in your browser.
 
-## How do I sort a playlist on Spotify, YouTube Music or Apple Music?
+## Put the playlist itself in order
+
+From 2.6, in the app and in Desktop and Docker:
+
+1. Open *Playlists* and the playlist, then the **Put in order** button (on Desktop and Docker: *Put in order…* on
+   the playlist's page).
+2. Choose by title, artist, album, date added, year or tempo, or shuffled. **The other way round** puts Z,
+   or the newest, first. You see the first songs of the new order and how many songs have to move.
+3. Tap **Put in order**. The page says how it went; **Undo** goes back to the order of before.
+
+- **Songs are only moved.** None is taken out and put back, so a run that stops half way leaves every song in
+  the playlist. You can start it again, or go back.
+- Before the first move Trackhop reads the playlist again and keeps a copy of its order. If the playlist changed
+  since the preview, it moves nothing and shows it to you again. At the end it reads it once more and compares.
+- **A sync that writes to this playlist** is named first. One that keeps its source's order would put that order back
+  at its next run: the page can pause it for you.
+
+| Where | |
+|---|---|
+| Spotify, TIDAL, YouTube Music, Jellyfin and Emby | Yes. On Jellyfin and Emby not when the playlist holds a song twice. |
+| Deezer, iBroadcast | Yes: the new order is sent in one go. |
+| YouTube through its official connection | Yes, but each move takes a part of the day's quota. Trackhop says how many are left today, and does not start what would not fit. |
+| Subsonic and Navidrome, Synology, SoundCloud | No: there an order can only be changed by writing the playlist again. Make a new sorted playlist instead. |
+| Your likes, other people's playlists, playlists over 1,500 songs | No. |
+
+**By tempo** works only where the service gives the tempo with the songs of a playlist: today TIDAL, for the songs that have
+it. An order nothing is known for is switched off, and the page says why. Songs without that detail go last.
+
+From a script: `trackhop order` ([command line](cli)) or `/api/v1/services/{service}/playlists/{playlist}/order`
+([API](docker#api)).
+
+## Make a new sorted playlist on Spotify, YouTube Music or Apple Music
 
 1. **Connect the service** in Trackhop (*Accounts → Add connector*): Spotify, YouTube Music, Apple
    Music, TIDAL, Deezer and the others.

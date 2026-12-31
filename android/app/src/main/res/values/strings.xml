@@ -6061,4 +6061,5 @@
     <string name="order_instead">You can still make a new playlist in the order you want, and leave this one as it is: Tools › %1$s</string>
     <string name="time_machine_from_order">Copy before it was put in order</string>
     <string name="order_running">Putting the songs in order…</string>
+    <string name="whats_new_26_more_order">A playlist can be put in order on its own service, and back.</string>
 </resources>

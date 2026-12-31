@@ -107,7 +107,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Save Discover Weekly, Release Radar and daylist](save-discover-weekly) before Spotify replaces them, every week.
 - [Back up all your playlists automatically](backup-spotify-playlists), on Spotify, Apple Music, YouTube Music and more.
 - [Remove duplicate songs](remove-duplicates-spotify) from a playlist, on any service.
-- [Sort a playlist alphabetically](sort-playlist-alphabetically), by artist, by date added or shuffled, in the app or from a file.
+- [Sort a playlist alphabetically](sort-playlist-alphabetically), by artist, by date added or shuffled: the playlist itself, a new one, or a file.
 - [Turn a text list into a playlist](text-list-to-playlist): "Artist - Title" lines to a playlist file, or to a playlist on any service.
 - [Turn a chat into a playlist](chat-to-playlist): the audio files, links and names of an exported Telegram or WhatsApp chat.
 - In your browser, from files: [compare two playlists](/compare), [find and remove duplicates](/duplicates), [merge playlists](/merge), [reorder a playlist](/reorder), [turn a text list into a playlist](/text-to-playlist), [playlist stats](/stats), a [list for Lidarr](/lidarr-list), a ["Listen on any service" button](/button) for your site.

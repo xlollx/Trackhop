@@ -144,6 +144,7 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop search <service> <words>…` | Looks for a track on a service, with how well each result matches. |
 | `trackhop convert <service> <track>…` | The same tracks on another service: their ids there, and how sure each match is. |
 | `trackhop duplicates <service> <playlist>` | The tracks a playlist has more than once; `--remove` takes the extra copies out (`--wait` to wait for the end). |
+| `trackhop order <service> <playlist>` | Which orders the playlist can be put in on its own service, and which syncs would put another one back. With `title`, `artist`, `album`, `added`, `year`, `tempo` or `shuffle` (`--backwards`: Z or the newest first) it shows the first songs; `--yes` does it, songs only moved, and `undo` goes back. `--seed` gives the same shuffle again, `--pause` turns off first the syncs that would undo it, `--wait` waits for the end. |
 | `trackhop chats` | Your Telegram chats used for music ([how](notification-channels#music-in-your-telegram-chat)): how many songs, which syncs take them, what is wrong with one. `chats show <chat>` lists the songs; `chats rm <chat>` stops using it. |
 | `trackhop chats set <chat> [--listen on\|off] [--commands on\|off] [--diary <service>:<playlist>]…` | Whether the songs written there are taken, whether `/sync` and `/last` answer, and the playlists whose new songs the bot writes there (`--no-diary`: none). |
 | `trackhop chats find --channel <channel>`, `chats add <chat id> --channel <channel>` | A new one, with the bot of a Telegram notification channel you have: the chats that wrote to it, then the one to use. The songs go on with `trackhop new chat <chat> <service>`. |
@@ -326,6 +327,7 @@ tools allow:
 | `list_watched_playlists`, `watch_playlist`, `stop_watching_playlist` | The playlists you keep an eye on: what came and went, once a day |
 | `list_kept_folders`, `keep_folder_in_sync`, `answer_folder_playlists`, `stop_keeping_folder` | Folders of playlists kept in sync: a playlist added to one later gets its sync too |
 | `create_playlist`, `add_tracks` | A new playlist; tracks found and added ("Artist - Title", a link, an id) |
+| `preview_playlist_order`, `order_playlist`, `undo_playlist_order` | A playlist itself put in order on its service: what it would look like, doing it, and going back ("sort my road trip playlist by artist") |
 | `find_duplicates`, `find_untagged_songs`, `export_playlist` | A playlist's duplicates; the songs on your own server without MusicBrainz tags; a playlist as a file's text |
 | `find_new_releases` | The new albums, EPs and singles of a playlist's artists (7, 30 or 90 days, and what is announced) |
 | `list_missing_on_server` | The tracks of your playlists missing on your own server, each once ("what should I buy for my Navidrome?"); also as CSV, M3U, text or a Lidarr list |

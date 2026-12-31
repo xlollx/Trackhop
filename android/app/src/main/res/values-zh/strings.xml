@@ -5856,4 +5856,5 @@
     <string name="order_instead">你仍然可以按想要的顺序新建一个歌单，并保留这个歌单不变：工具 › %1$s</string>
     <string name="time_machine_from_order">整理顺序前的副本</string>
     <string name="order_running">正在整理歌曲顺序…</string>
+    <string name="whats_new_26_more_order">可以直接在播放列表所在的服务上排序，也可以恢复原来的顺序。</string>
 </resources>

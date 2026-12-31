@@ -6047,4 +6047,5 @@
     <string name="order_instead">Puoi comunque creare una nuova playlist nell’ordine che vuoi e lasciare questa com’è: Strumenti › %1$s</string>
     <string name="time_machine_from_order">Copia prima di metterla in ordine</string>
     <string name="order_running">Metto in ordine i brani…</string>
+    <string name="whats_new_26_more_order">Una playlist si può mettere in ordine sul suo servizio, e si può tornare indietro.</string>
 </resources>

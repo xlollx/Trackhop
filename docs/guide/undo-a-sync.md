@@ -65,6 +65,11 @@ Trackhop saves the playlists and library of the destination as they were. You fi
 Restoring one only adds: missing liked songs, albums and artists go back, and a playlist that is gone or
 has changed is made again as a private copy. Nothing is deleted.
 
+## A playlist you put in order
+
+*Put in order* keeps the order of before: open it again on that playlist and choose **Undo**
+([how it works](sort-playlist-alphabetically#put-the-playlist-itself-in-order)).
+
 ## Only one song is wrong
 
 Open the sync's review. **Change** puts another song in its place, and Trackhop remembers your choice for the

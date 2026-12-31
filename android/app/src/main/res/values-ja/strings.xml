@@ -5856,4 +5856,5 @@
     <string name="order_instead">このプレイリストはそのままにして、好きな順番の新しいプレイリストを作ることもできます：ツール › %1$s</string>
     <string name="time_machine_from_order">並べ替える前のコピー</string>
     <string name="order_running">曲を並べ替えています…</string>
+    <string name="whats_new_26_more_order">プレイリストをそのサービス上で並べ替え、元の順番に戻せます。</string>
 </resources>

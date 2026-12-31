@@ -56,6 +56,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 - **Keep an eye on a playlist**: once a day, what came and what went ([guide](watch-a-playlist)).
 - **Playlist folders**: shown where a service lets them be read, ticked whole, copied and kept in sync ([guide](sync-playlists#playlists-in-folders)).
 - **Playlist time machine**: how a playlist was at earlier dates, and the way back ([guide](playlist-time-machine)).
+- **Put a playlist in order** on its own service: by title, artist, album, date, year, or shuffled, and back ([guide](sort-playlist-alphabetically#put-the-playlist-itself-in-order)).
 - **A chat becomes a playlist**: the songs of an exported Telegram or WhatsApp chat ([guide](chat-to-playlist)). Your own Telegram chat can fill a playlist too, with a bot of your own ([guide](notification-channels#music-in-your-telegram-chat)).
 - **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
 - **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.

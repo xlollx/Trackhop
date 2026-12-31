@@ -6044,4 +6044,5 @@
     <string name="order_instead">Du kannst trotzdem eine neue Playlist in der gewünschten Reihenfolge erstellen und diese lassen, wie sie ist: Werkzeuge › %1$s</string>
     <string name="time_machine_from_order">Kopie vor dem Ordnen</string>
     <string name="order_running">Titel werden geordnet…</string>
+    <string name="whats_new_26_more_order">Eine Playlist lässt sich auf ihrem eigenen Dienst ordnen und wieder zurücksetzen.</string>
 </resources>

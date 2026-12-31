@@ -6448,4 +6448,5 @@
     <string name="order_instead">Можно создать новый плейлист в нужном порядке, а этот оставить как есть: Инструменты › %1$s</string>
     <string name="time_machine_from_order">Копия перед упорядочиванием</string>
     <string name="order_running">Навожу порядок…</string>
+    <string name="whats_new_26_more_order">Плейлист можно упорядочить прямо на его сервисе и вернуть прежний порядок.</string>
 </resources>
