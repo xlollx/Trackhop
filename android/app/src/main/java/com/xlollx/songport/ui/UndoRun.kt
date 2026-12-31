@@ -206,7 +206,9 @@ private fun UndoPlan(p: TimeMachine.Plan, service: String, running: Boolean, onR
     }
     if (p.problem == null && !p.gone) {
         SongList(stringResource(R.string.undo_added, p.missing.size), p.missing, JobColor.BLUE)
-        SongList(stringResource(R.string.undo_removed, p.extra.size), p.extra, JobColor.RED)
+        // "To take out" only where something can be.
+        val out = TimeMachine.How.EXACT in p.ways
+        SongList(stringResource(if (out) R.string.undo_removed else R.string.time_machine_came, p.extra.size), p.extra, if (out) JobColor.RED else JobColor.TEAL)
     }
     val others = listOf(TimeMachine.How.MISSING, TimeMachine.How.COPY).filter { it in p.ways && !(same && it == TimeMachine.How.COPY) }
     if (others.isNotEmpty()) PrefSection(stringResource(R.string.undo_other_ways), accent = JobColor.GREEN) {

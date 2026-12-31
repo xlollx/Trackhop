@@ -591,12 +591,12 @@ internal class CliParity(private val c: CliCommands) {
                 val said = if (c.asJson) c.err else out
                 said?.println("${date(b.l("at"))}: ${b.n("tracks")} tracks" + if (b.b("own") || b.b("exact")) ", just before that run" else ", the nearest version kept")
                 (r["problem"] ?: r["incomplete"])?.str()?.let { said?.println(it) }
-                songs("Would be put back", r.list("leftSince"), said); songs("Would be taken out", r.list("cameSince"), said)
+                val ways = (r["ways"] as? JsonArray).orEmpty().map { it.str() }
+                songs("Would be put back", r.list("leftSince"), said); songs(if ("exact" in ways) "Would be taken out" else "Came since", r.list("cameSince"), said)
                 next(r)
                 if (!o.has("restore")) return 0
                 if ((!b.b("exact") || b.n("unread") > 0) && !o.has("nearest"))
                     throw Cli.Failure(1, "nothing was changed: " + (if (b.b("own")) "that copy does not have the whole playlist" else "there is no copy from just before that run, only the nearest version kept, from ${date(b.l("at"))}: songs added since then would go too") + ". To go back to it all the same: --nearest")
-                val ways = (r["ways"] as? JsonArray).orEmpty().map { it.str() }
                 // By a version not read whole nothing is taken out: what is missing is put back.
                 val how = if ("exact" !in ways && "missing" in ways) "missing" else "exact"
                 if (how == "missing") c.err?.println("Only what is missing is put back; nothing is taken out.")

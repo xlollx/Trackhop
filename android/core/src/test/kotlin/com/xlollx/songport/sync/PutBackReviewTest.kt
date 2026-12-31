@@ -26,7 +26,6 @@ import org.junit.Test
 /** What a second pair of eyes found in the way back from a sync ([RunMoment], [RunCopies], [AfterPutBack]): each stays mended. */
 class PutBackReviewTest {
     private class Svc(id: String) : MemoryService(id) {
-        /** Songs it says it did not list. */
         /** Songs it counts and never lists. */
         var more = 0
         override val requiresAuth get() = more > 0

@@ -83,7 +83,7 @@ internal fun Web.undoRunPage(r: Web.Req, runId: String) {
         list.take(500).forEach { body.append("<li>${h(it.artistLine)} – ${h(it.title)}</li>") }
         body.append("</ul>${if (list.size > 500) "<p class=\"muted\">+${list.size - 500}</p>" else ""}</details>")
     }
-    if (open) { songs(env.text("undo_added", plan.missing.size), plan.missing); songs(env.text("undo_removed", plan.extra.size), plan.extra) }
+    if (open) { songs(env.text("undo_added", plan.missing.size), plan.missing); songs(env.text(if (TimeMachine.How.EXACT in plan.ways) "undo_removed" else "time_machine_came", plan.extra.size), plan.extra) }
     val others = listOf(TimeMachine.How.MISSING, TimeMachine.How.COPY).filter { it in plan.ways && !(same && it == TimeMachine.How.COPY) }
     if (others.isNotEmpty()) body.append("<h2>${h(env.text("undo_other_ways"))}</h2>")
     others.forEach { how ->

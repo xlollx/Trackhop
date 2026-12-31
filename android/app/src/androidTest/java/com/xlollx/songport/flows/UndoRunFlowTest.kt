@@ -1,6 +1,7 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -116,6 +117,7 @@ class UndoRunFlowTest : FlowTest() {
         press(UNDO_RUN_TAG)
         waitText(s(R.string.time_machine_missing), substring = true, ms = 30_000)
         assertFalse(shown(UNDO_RUN_GO_TAG))
+        assertTrue("nothing is said to be taken out", compose.onAllNodes(hasText(s(R.string.undo_removed, 6))).fetchSemanticsNodes().isEmpty())
         compose.waitForIdle(); snapshot("undo-6-holes-$name")
     }
 
