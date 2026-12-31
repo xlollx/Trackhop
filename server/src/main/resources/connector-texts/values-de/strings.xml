@@ -2183,5 +2183,19 @@
     <string name="web_prof_deleted">Profil gelöscht. Die Syncs, die es bekommen haben, behalten ihre Optionen.</string>
     <string name="web_prof_needs">Gib dem Profil einen Namen und mindestens eine Option.</string>
     <string name="web_prof_yes_first">Nichts geändert: Dieses Profil lässt die Syncs nur Titel entfernen, und dafür braucht es deinen Haken.</string>
+    <string name="web_welcome_bring">Nutzt du Trackhop schon woanders? Übernimm deine Einrichtung</string>
+    <string name="web_howto_connect">Füge unter %1$s den Dienst hinzu, auf dem deine Musik liegt, und melde dich an. Jeder sagt dort, was er braucht; hat ein Dienst eine eigene Anmeldeseite, nutzt du diese.</string>
+    <string name="web_howto_target">• Ziel: ein Dienst und dort eine neue oder vorhandene Playlist. File behält die Liste in Trackhop.</string>
+    <string name="web_howto_preview">%1$s, auf der Karte der Sync und auf ihrer Seite, zeigt, was hinzukäme, was nicht gefunden wurde und welche Zuordnungen zu prüfen sind, ohne etwas zu ändern.</string>
+    <string name="web_howto_run">Drücke %1$s und öffne dann die Sync, um zu sehen, wie weit sie ist. Zwischen zwei Schritten kannst du sie anhalten. Danach zeigt die Karte die Zahlen und eine Markierung, wenn etwas auf dich wartet.</string>
+    <string name="web_howto_held">Würde ein Lauf mehr als 10 Titel und über ein Viertel des Ziels entfernen, wird vorerst nichts entfernt: Die Sync sagt, wie viele warten. Öffne dort die Liste, prüfe sie und bestätige. Geplante Läufe halten sie zurück, bis du das tust.</string>
+    <string name="web_howto_search">• Suche nach Titel, nach „Künstler - Titel“ oder füge einen Link zum Titel ein.</string>
+    <string name="web_howto_order">Im ⋮-Menü einer Karte: %1$s. In einem breiten Fenster mit großen Karten: die Pfeile auf der Karte. Stern, Farbe und Tags sind unter %2$s.</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: große, mittlere oder kleine Karten oder kleine Kacheln in einem Raster.</string>
+    <string name="web_howto_restore">• Eine Playlist: Ihre Kopien liegen unter %1$s › %2$s. Erstelle aus einer davon eine Sync zu einem beliebigen Dienst.</string>
+    <string name="web_howto_discover">Mit „%1$s“ am Ende der Seite verschiebst du die Karten; „%2$s“ stellt sie zurück.</string>
+    <string name="web_images_summary">Die Cover deiner Playlists, in den Listen und in Entdecken. Schalte sie aus, um Daten zu sparen.</string>
+    <string name="web_server_locks_desc">Dieser Computer und dein Trackhop-Server (Docker) wechseln sich bei jeder Playlist ab, sodass eine Sync, die auf beiden läuft, keinen Titel doppelt hinzufügt. Ist der Server nicht erreichbar, laufen die Syncs wie gewohnt.</string>
+    <string name="web_server_locks_unreachable">Keine Antwort vom Server. Prüfe die Adresse und ob dieser Computer ihn erreichen kann.</string>
     <string name="web_fwatch_admin_only">Der Server wird geteilt, und der Admin hat keinen Platz für die Ordner der Einzelnen festgelegt: Nur der Admin kann einen beobachten.</string>
 </resources>

@@ -2183,5 +2183,19 @@
     <string name="web_prof_deleted">Perfil eliminado. Las sincronizaciones que lo recibieron conservan sus opciones.</string>
     <string name="web_prof_needs">Ponle al perfil un nombre y al menos una opción.</string>
     <string name="web_prof_yes_first">No cambió nada: este perfil solo permite que las sincronizaciones quiten canciones, y para eso hace falta tu casilla.</string>
+    <string name="web_welcome_bring">¿Ya usas Trackhop en otro sitio? Trae tu configuración</string>
+    <string name="web_howto_connect">En %1$s, añade el servicio donde está tu música e inicia sesión. Cada uno dice allí lo que necesita; si un servicio tiene su propia página de inicio de sesión, usas esa.</string>
+    <string name="web_howto_target">• Destino: un servicio, y allí una playlist nueva o existente. File guarda la lista dentro de Trackhop.</string>
+    <string name="web_howto_preview">%1$s, en la tarjeta de la sincro y en su página, muestra qué se añadiría, qué no se encontró y las coincidencias por revisar, sin cambiar nada.</string>
+    <string name="web_howto_run">Pulsa %1$s y abre la sincro para ver por dónde va. Puedes detenerla entre un paso y otro. Al terminar, la tarjeta muestra los números y una etiqueta cuando algo te espera.</string>
+    <string name="web_howto_held">Si una ejecución fuera a quitar más de 10 canciones y más de una cuarta parte del destino, por ahora no se quita nada: la sincro dice cuántas esperan. Abre allí la lista, revísala y confirma. Las ejecuciones programadas las retienen hasta que lo hagas.</string>
+    <string name="web_howto_search">• Busca por título, por «artista - título», o pega un enlace a la canción.</string>
+    <string name="web_howto_order">En el menú ⋮ de una tarjeta: %1$s. En una ventana ancha con tarjetas grandes: las flechas de la tarjeta. La estrella, el color y las etiquetas están en %2$s.</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: tarjetas grandes, medianas o pequeñas, o pequeños mosaicos en cuadrícula.</string>
+    <string name="web_howto_restore">• Una playlist: sus copias están en %1$s › %2$s. Crea una sincro desde una de ellas a cualquier servicio.</string>
+    <string name="web_howto_discover">«%1$s», al final de la página, te deja mover las tarjetas; «%2$s» las devuelve a su sitio.</string>
+    <string name="web_images_summary">Las portadas de tus playlists, en las listas y en Descubrir. Desactívalas para ahorrar datos.</string>
+    <string name="web_server_locks_desc">Este ordenador y tu servidor Trackhop (Docker) se turnan en cada playlist, así una sincro que se ejecuta en ambos nunca añade una canción dos veces. Si no se puede acceder al servidor, las sincros se ejecutan como siempre.</string>
+    <string name="web_server_locks_unreachable">El servidor no responde. Comprueba la dirección y que este ordenador pueda acceder a él.</string>
     <string name="web_fwatch_admin_only">El servidor es compartido y su administrador no ha fijado un lugar para la carpeta de cada persona: solo el administrador puede vigilar una.</string>
 </resources>
