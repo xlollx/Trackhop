@@ -49,6 +49,8 @@ class SongportApp : Application() {
         com.xlollx.songport.notify.Notify.secretsInVault = true
         // News about the user's playlists, whoever finds it: the day's notice sees to it (from the thread that found it).
         com.xlollx.songport.sync.PlaylistNotices.onPut = { com.xlollx.songport.sync.PlaylistNoticesWorker.apply(this) }
+        // Songs that do not play, kept or taken out: the weekly look is there for them too.
+        com.xlollx.songport.sync.PlaysAgain.onKept = { runCatching { com.xlollx.songport.sync.Scheduler.applyUnplayable(this) } }
         // Gemini Nano, where the phone has it: an AI without a key for the Roast and the generator.
         com.xlollx.songport.ai.NanoAi.init()
         // TikTok's pages: read here by the full build; on Google Play only through a connector plugin (BuiltIn.onAppStart).

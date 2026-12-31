@@ -77,6 +77,7 @@ import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Description
@@ -457,6 +458,13 @@ fun SettingsScreen(
                 stringResource(R.string.sched_settings_desc),
             ) { schedulesOpen = true }
             if (schedulesOpen) SchedulesDialog { schedulesOpen = false }
+            // Sets of options kept under a name (ui/SyncProfiles).
+            var profilesOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(
+                Icons.Outlined.Bookmarks, stringResource(R.string.prof_title),
+                stringResource(R.string.prof_settings_desc),
+            ) { profilesOpen = true }
+            if (profilesOpen) SyncProfilesDialog { profilesOpen = false }
         }
 
         // ---------------------------------------------------------------- Backup & restore

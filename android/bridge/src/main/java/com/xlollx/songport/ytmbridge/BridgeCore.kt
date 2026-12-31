@@ -265,6 +265,8 @@ object BridgeCore {
                 }
                 "spotify.disconnect" -> { SpotifyBridge.session(slot).clear(ctx); SpotifyBridge.invalidateToken(slot); Bundle() }
                 "spotify.playlists" -> ok(json.encodeToString(SpotifyWebClient(ctx, slot).libraryPlaylists()))
+                // The folders of the library's playlists. An older connector answers "unknown method": no folders are shown.
+                "spotify.folders" -> ok(json.encodeToString(SpotifyWebClient(ctx, slot).libraryFolders()))
                 "spotify.version" -> Bundle().apply { SpotifyWebClient(ctx, slot).version(arg ?: return err("missing playlist id"))?.let { putString("version", it) } }
                 "spotify.playlistInfo" -> ok(json.encodeToString(SpotifyWebClient(ctx, slot).playlistInfo(arg ?: return err("missing playlist id"))))
                 "spotify.tracks" -> {

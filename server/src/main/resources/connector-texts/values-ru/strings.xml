@@ -268,7 +268,6 @@
     <string name="web_last_run_2">последний запуск: %1$s</string>
     <string name="web_not_found_on">Не найден в %1$s.</string>
     <string name="web_unlike_these_songs">Снять «нравится» с этих треков (%1$s)</string>
-    <string name="web_tracks_3">Треков: &lt;b>%1$s&lt;/b></string>
     <string name="diy_server_start_over">Начать заново</string>
     <string name="web_this_address_does_not_answer_like">Этот адрес не отвечает как плагин Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Этот плагин отвечает по другому адресу</string>
@@ -2170,6 +2169,7 @@
     <string name="web_wanted_not_set">Ещё не настроено: папка на этом сервере или Lidarr</string>
     <string name="web_wanted_written">записан: %1$s</string>
     <string name="web_wanted_lidarr_too">также в Lidarr</string>
+    <string name="web_lidarr_short">Просит ваш Lidarr найти альбомы с этими песнями, и больше ничего.</string>
     <string name="web_update_the_link">Обновить ссылку</string>
     <string name="web_fwatch_minute">Проверяется каждую минуту.</string>
     <string name="web_fwatch_own_folder">Сервер общий: используй свою папку, названную твоим именем пользователя, например /lists/%1$s.</string>
@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Срок входа истёк</string>
     <string name="web_event_removals_held">Удаления ждут вашего подтверждения</string>
     <string name="web_event_songs_notfound">Треки не найдены впервые</string>
+    <string name="web_prof_see">Посмотреть, что изменится</string>
+    <string name="web_prof_saved">Профиль «%1$s» сохранён. Ни одна синхронизация не изменилась.</string>
+    <string name="web_prof_deleted">Профиль удалён. Синхронизации, которые его получили, сохранят свои настройки.</string>
+    <string name="web_prof_needs">Дайте профилю название и хотя бы одну настройку.</string>
+    <string name="web_prof_yes_first">Ничего не изменилось: этот профиль только разрешает удалять треки, а для этого нужна ваша отметка.</string>
 </resources>

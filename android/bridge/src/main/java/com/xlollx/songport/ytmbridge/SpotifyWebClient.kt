@@ -536,6 +536,31 @@ class SpotifyWebClient(private val host: Host) {
         }.toSet()
     }
 
+    /**
+     * The folders of the library's playlists, from the rootlist, where a folder is a mark before its first playlist
+     * (`spotify:start-group:<id>:<name, URL-encoded>`) and one after its last (`spotify:end-group:<id>`).
+     */
+    fun libraryFolders(): FoldersDto {
+        val root = spclientGet("/playlist/v2/user/${username()}/rootlist?decorate=attributes")
+        val contents = root["contents"] ?: throw BridgeException("Spotify: the library's folders were not in its answer")
+        val of = LinkedHashMap<String, List<FolderDto>>()
+        val open = ArrayList<FolderDto>()
+        for (item in contents["items"].arr) {
+            val uri = item["uri"].str ?: continue
+            when {
+                uri.startsWith(START_GROUP) -> uri.removePrefix(START_GROUP).let { g ->
+                    val name = g.substringAfter(':', "")
+                    open += FolderDto(g.substringBefore(':'), runCatching { java.net.URLDecoder.decode(name, "UTF-8") }.getOrDefault(name))
+                }
+                // Closes the folder it names, and any left open inside it; one that names none closes nothing.
+                uri.startsWith(END_GROUP) -> open.indexOfLast { it.id == uri.removePrefix(END_GROUP).substringBefore(':') }.let { i -> if (i >= 0) while (open.size > i) open.removeAt(open.size - 1) }
+                uri.startsWith("spotify:playlist:") && open.isNotEmpty() -> of[uri.substringAfterLast(':')] = open.toList()
+            }
+        }
+        // A folder still open at the end, or a list said to be cut: what is here is right, but there may be more.
+        return FoldersDto(of, whole = contents["truncated"].str != "true" && open.isEmpty())
+    }
+
     /** A playlist's picture as the player lists it: `images.items[].sources[]` (its own, or Spotify's mosaic). */
     private fun imageOf(d: JsonElement?): String? =
         pickImage(d["images"]["items"].arr.flatMap { it["sources"].arr }.map { it["url"].str to it["width"].long })
@@ -1121,6 +1146,8 @@ class SpotifyWebClient(private val host: Host) {
     }
 
     companion object {
+        private const val START_GROUP = "spotify:start-group:"
+        private const val END_GROUP = "spotify:end-group:"
         const val CHARTS_HOST = "https://charts-spotify-com-service.spotify.com"
         /** The site's own value for an account that listens (the capture shows the key, not the value: this is its default). */
         const val CHARTS_USER_TYPE = "LISTENER"

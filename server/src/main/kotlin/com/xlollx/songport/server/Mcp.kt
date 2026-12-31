@@ -178,8 +178,8 @@ object Mcp {
         },
         Tool("list_services", "List services", "The music services added to Trackhop and whether each is connected.",
             emptyList(), readOnly = true) { Call("services") },
-        Tool("list_playlists", "List playlists", "A service's playlists (and its liked songs), with their ids and sizes.",
-            listOf(SERVICE), readOnly = true) { a -> Call("playlists", listOf(a.text("service"))) },
+        Tool("list_playlists", "List playlists", "A service's playlists (and its liked songs), with their ids and sizes; with folders, the folders each is in too, where Trackhop can read them.",
+            listOf(SERVICE, Param("folders", "boolean", "true: say the folders each playlist is in.", required = false)), readOnly = true) { a -> Call("playlists", listOf(a.text("service")), flags = if (a.opt("folders") == "true") setOf("folders") else emptySet()) },
         Tool("get_playlist_tracks", "Read a playlist", "A playlist's tracks: title, artists, album, duration and ISRC where known.",
             listOf(SERVICE, PLAYLIST), readOnly = true) { a -> Call("tracks", listOf(a.text("service"), a.text("playlist"))) },
         Tool("create_playlist", "Create a playlist", "A new, empty playlist on a service.",
@@ -202,8 +202,11 @@ object Mcp {
                 Param("source_playlist", "string", "The source playlist's name or id (list_playlists), or a link to it."),
                 Param("target_service", "string", "The destination's service."),
                 Param("target_playlist", "string", "The destination playlist's name or id; leave out for a new playlist.", required = false),
+                Param("profile", "string", "Start from this profile's options (list_sync_profiles), under those given here.", required = false),
+                Param("allow_removals", "boolean", "With profile: true, only after the user said yes, lets the sync remove songs as the profile says.", required = false),
             ) + SYNC_OPTIONS, readOnly = false) { a ->
-            Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti())
+            Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues() + a.values("profile"),
+                flags = a.syncFlags() + setOfNotNull("allow-removals".takeIf { a.flag("allow_removals") && a.opt("profile") != null }), multi = a.syncMulti())
         },
         Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, matching rules, order, ratings, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },
@@ -239,8 +242,8 @@ object Mcp {
         Tool("review_tracks", "Review tracks", "Acts on a run's review: ignore tracks not found, keep or discard matches to check, pick the track for one not found, replace a match, or restore what the run removed. Ask the user first.",
             listOf(
                 SYNC,
-                Param("action", "string", "ignore, keep, discard, pick, replace or restore."),
-                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
+                Param("action", "string", "ignore, keep, discard, pick, replace, restore, together (take one of the review's proposals of one song that is several tracks) or not-together (never propose it again)."),
+                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; for together and not-together the proposal's key; none for restore.", required = false),
                 Param("choice", "string", "For pick and replace: the right track, as \"Artist - Title\", a link, or its id on the destination.", required = false),
                 RUN,
             ), readOnly = false, destructive = true) { a ->
@@ -330,7 +333,7 @@ object Mcp {
                 SYNC.copy(required = false, description = "Only this sync (its name or id)."),
             ), readOnly = true) { a -> Call("statistics", values = a.values("days", "sync")) },
         Tool("get_settings", "Read the settings", "The settings Trackhop's page offers.", emptyList(), readOnly = true) { Call("settings") },
-        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, backupKeepDays (days the copies there are kept; 0 for ever), wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), watchedFolder (a folder of the server whose playlist files become File playlists and update them when they change; only read; empty stops it), updatesCheck (true, false), openOn (the service music links open on: spotify, tidal…; off for none), siteNotices (true, false: notices from Trackhop about a service that changed, from a small file on trackhop.org), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
+        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, backupKeepDays (days the copies there are kept; 0 for ever), wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), watchedFolder (a folder of the server whose playlist files become File playlists and update them when they change; only read; empty stops it), updatesCheck (true, false), openOn (the service music links open on: spotify, tidal…; off for none), siteNotices (true, false: notices from Trackhop about a service that changed, from a small file on GitHub), replaceStars (service ids of Plex accounts, split by commas, whose own star ratings a sync that copies stars may change; empty: none; ask the user first), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->
             // Lidarr's API key is a secret the user types on the page (or the command line): it never goes through an assistant.
             if (a.text("key").equals("lidarrApiKey", ignoreCase = true)) throw Cli.Failure(2, "The Lidarr API key is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr) or with \"trackhop settings set lidarrApiKey ...\".")

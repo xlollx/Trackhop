@@ -140,6 +140,21 @@ interface MusicProvider {
      * 0 for a normal target.
      */
     fun addSpacingMs(playlistId: String): Long = 0
+    /**
+     * When each of [tracks], songs of [playlistId] as [MusicProvider.tracks] lists them, was liked, by id: only
+     * where the service says so of a like. The day a file came to the library, or a song into a playlist, is
+     * another day: such a song is not in the answer.
+     */
+    fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>): Map<String, Long> = emptyMap()
+
+    /**
+     * Above 0 where [addTracks] into Liked songs hands the service the day a song was liked ([Track.addedAt]):
+     * the milliseconds two likes need between them to keep their order there. 0: the service takes no day, or
+     * refused it once ([LikeDates]).
+     */
+    fun likeDateStep(ctx: Env): Long = 0
+    /** The service is known to put a like at its day, for this account: what the options say. */
+    fun takesLikeDates(ctx: Env): Boolean = likeDateStep(ctx) > 0
     /** Dominio su cui l'utente fara' davvero il login (mostrato prima di aprire il browser). */
     val authDomain: String? get() = null
     /** Pagina del servizio dove revocare l'accesso all'app. */
@@ -585,6 +600,13 @@ interface MusicProvider {
      */
     suspend fun offer(ctx: Env, trackId: String): Offer? = null
 
+    /**
+     * The same of several songs, where the service can be asked about them together or has another way to say whether a
+     * song plays (sync/PlaysAgain): each of [ids] with its word, [Offer.UNKNOWN] where it says nothing of it. Null: no
+     * such way, and [offer] or [track] is asked one by one. Throws when it could not be asked.
+     */
+    suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer>? = null
+
     /** Nome (e conteggio) di una playlist di cui si conosce solo l'id, es. da un link incollato. */
     suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, playlistId)
 
@@ -711,7 +733,39 @@ interface MusicProvider {
         override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
     }
 
+    /** Whether this connector can say which folder each playlist is in ([playlistFolders]). */
+    val readsFolders: Boolean get() = false
+
+    /**
+     * The folders of the account's playlists. Asked for by the pages that show them and by the folders kept in
+     * sync, never by [playlists]: no sync depends on it. Null where the connector has no way to say (a Bridge older than it).
+     */
+    suspend fun playlistFolders(ctx: Env): FolderMap? = null
+
+    /** [of]: by the playlist's id, the folders it is in, the outermost first; not there: it is in none. [whole] false: the service gave a part. */
+    class FolderMap(val of: Map<String, List<com.xlollx.songport.model.PlaylistFolder>>, val whole: Boolean = true)
+
+    /** Whether [createPlaylist] can make the playlist inside a folder ([InFolder]), making the folder where it is missing. */
+    val makesFolders: Boolean get() = false
+
+    /**
+     * In the coroutine context of a run whose target may still have to be made: the folders to make it in, by name,
+     * the outermost first. A service without folders does not look, and one that refuses makes the playlist outside them.
+     */
+    class InFolder(val names: List<String>) : kotlin.coroutines.CoroutineContext.Element {
+        companion object Key : kotlin.coroutines.CoroutineContext.Key<InFolder>
+        override val key: kotlin.coroutines.CoroutineContext.Key<*> get() = Key
+    }
+
     companion object {
+        /** The folders to make a playlist in; empty: at the top of the library. */
+        suspend fun folderToMakeIn(): List<String> = kotlin.coroutines.coroutineContext[InFolder]?.names.orEmpty()
+
+        /** Runs [block], a run of [job], so that a playlist it makes goes in the folder the job names. */
+        suspend fun <T> madeWhere(job: com.xlollx.songport.model.SyncJob, block: suspend () -> T): T =
+            if (job.target.folders.isEmpty() || job.target.playlistId != null) block()
+            else kotlinx.coroutines.withContext(InFolder(job.target.folders)) { block() }
+
         /** True inside [EachAdded]. */
         suspend fun wantsEachAdded(): Boolean = kotlin.coroutines.coroutineContext[EachAdded.Key] != null
 
@@ -779,6 +833,10 @@ interface MusicProvider {
             } while (key != null && missing.isNotEmpty())
             return out
         }
+
+        /** [likeDates] of a service whose listing of Liked songs has the day of each like in [Track.addedAt]. */
+        fun datesOf(playlistId: String, tracks: List<Track>): Map<String, Long> =
+            if (playlistId != LIKED_ID) emptyMap() else tracks.filter { it.addedAt > 0 }.associate { it.id to it.addedAt }
 
         const val LIKED_ID = "__liked__"
         const val ALBUMS_ID = "__albums__"

@@ -23,7 +23,7 @@ internal fun Web.releasesTool(r: Web.Req) {
     val sources = Providers.connectors().filter { it.requiresAuth && it.isConnected(env) && !it.linkOnly && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING }
     val params = if (r.method == "POST") r.form else r.query
     val service = params["service"]?.let { id -> sources.firstOrNull { it.id == id } }
-        ?: return send(r.ex, 200, page(title, notice(r) + """<p class="muted">${h(note)}</p>""" + serviceFormFor("/tools/releases", sources)))
+        ?: return send(r.ex, 200, page(title, notice(r) + ToolLook.look(serviceFormFor("/tools/releases", sources) + ToolLook.about(h(note)))))
     val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
         .getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(service.label(env))}: ${h(it.message)}</div>""")) }
     val playlist = params["playlist"]?.let { id -> lists.firstOrNull { it.id == id } }
@@ -32,12 +32,11 @@ internal fun Web.releasesTool(r: Web.Req) {
     if (playlist == null) {
         val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
         val windows = NewReleases.WINDOWS.joinToString("") { d -> """<option value="$d"${if (d == days) " selected" else ""}>${th("web_last_days", d)}</option>""" }
-        return send(r.ex, 200, page(title, notice(r) + """<form method="post" action="/tools/releases" class="card"><p class="muted">${h(note)}</p>
-<input type="hidden" name="service" value="${h(service.id)}">
+        return send(r.ex, 200, page(title, notice(r) + ToolLook.look("""<form method="post" action="/tools/releases" class="card wt-form"><input type="hidden" name="service" value="${h(service.id)}">
 <label>${th("web_playlist_on", h(service.label(env)))}</label><select name="playlist" data-find>$opts</select>
 <label>${th("web_released_in_the")}</label><select name="days">$windows</select>
-<label><input type="checkbox" name="upcoming"> ${th("web_also_what_is_announced_coming_soon")}</label>
-<p><button>${th("releases_find")}</button> <a class="button secondary" href="/tools/releases">${th("nav_back")}</a></p></form>"""))
+<label class="check"><input type="checkbox" name="upcoming"> ${th("web_also_what_is_announced_coming_soon")}</label>
+<p class="wt-do"><button>${th("releases_find")}</button> <a class="button secondary" href="/tools/releases">${th("nav_back")}</a></p></form>""" + ToolLook.about(h(note)))))
     }
     if (r.method != "POST") return redirect(r.ex, "/tools/releases?service=${q(service.id)}")
     val name = env.text("releases_playlist_name", playlist.name)
@@ -83,7 +82,7 @@ internal fun Web.releasesTool(r: Web.Req) {
 private fun Web.serviceFormFor(action: String, providers: List<com.xlollx.songport.providers.MusicProvider>): String {
     if (providers.isEmpty()) return """<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>"""
     val opts = providers.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-    return """<form method="get" action="$action" class="card"><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>"""
+    return """<form method="get" action="$action" class="card wt-form"><label>${th("editor_provider")}</label><select name="service">$opts</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>"""
 }
 
 private fun releasesResult(
@@ -93,21 +92,21 @@ private fun releasesResult(
     if (found.unanswered > 0) sb.append("""<div class="card err">${th("web_of_artists_could_not_be_checked", found.unanswered, found.artists.size)}</div>""")
     if (found.releases.isEmpty()) sb.append("""<div class="card">${th("web_nothing_new_from_the_artists_of", found.artists.size, h(playlistName), days)}</div>""")
     else {
-        sb.append("""<div class="card"><p>${th("web_new_releases_from_the_artists_of", found.releases.size, found.artists.size, h(playlistName), days)}</p><ul>""")
-        found.releases.forEach { r ->
-            val tag = if (NewReleases.isUpcoming(r)) """ <span class="badge">${th("web_coming_soon")}</span>""" else ""
-            sb.append("""<li><a href="${h(r.link)}" target="_blank" rel="noopener">${h(r.title)}</a> — ${h(r.artist)} <span class="muted">${r.type.name.lowercase()} · ${h(r.date)}</span>$tag</li>""")
-        }
-        sb.append("</ul>")
         val fields = mapOf("service" to service, "playlist" to playlist, "days" to days.toString())
-        sb.append(Html.postButton("/tools/releases", tx("web_save_the_tracks_as_a_file"), fields = fields + ("action" to "file")))
-        sb.append("</div>")
+        sb.append(ToolLook.top(
+            found.releases.size, "", Html.postButton("/tools/releases", tx("web_save_the_tracks_as_a_file"), fields = fields + ("action" to "file")),
+            html = th("web_new_releases_from_the_artists_of", found.releases.size, found.artists.size, h(playlistName), days),
+        ))
+        sb.append(ToolLook.rows(found.releases.map { r ->
+            val tag = if (NewReleases.isUpcoming(r)) """<span class="badge">${th("web_coming_soon")}</span>""" else ""
+            """<div class="wt-s wt-e"><span><b><a href="${h(r.link)}" target="_blank" rel="noopener">${h(r.title)}</a></b><small>${h(r.artist)} · ${r.type.name.lowercase()} · ${h(r.date)}</small></span>$tag</div>"""
+        }))
     }
     if (targets.isNotEmpty()) {
         val opts = targets.joinToString("") { (id, label) -> """<option value="${h(id)}">${h(label)}</option>""" }
-        sb.append("""<form method="post" action="/tools/releases" class="card"><p>${th("web_every_week_a_sync_adds_what", days)}</p>
+        sb.append("""<form method="post" action="/tools/releases" class="card wt-form wt-gap"><p>${th("web_every_week_a_sync_adds_what", days)}</p>
 <input type="hidden" name="action" value="weekly"><input type="hidden" name="service" value="${h(service)}"><input type="hidden" name="playlist" value="${h(playlist)}"><input type="hidden" name="days" value="$days">
-<label>${th("bulk_on")}</label><select name="target">$opts</select><p><button class="secondary">${th("web_stats_backup_weekly")}</button></p></form>""")
+<label>${th("bulk_on")}</label><select name="target">$opts</select><p class="wt-do"><button class="secondary">${th("web_stats_backup_weekly")}</button></p></form>""")
     }
-    return sb.toString()
+    return ToolLook.look(sb.toString())
 }

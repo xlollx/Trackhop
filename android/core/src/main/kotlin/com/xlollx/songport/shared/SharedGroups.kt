@@ -89,6 +89,11 @@ data class GroupState(
      * given its songs the list is not whole ([NwayRestart.unanswered]). 0 for a list that was always kept here.
      */
     val rebuilt: Long = 0,
+    /**
+     * When the songs of the list were liked, by key, as this device's own services say ([SharedGroups.tellPlaces]): the
+     * order they are written into Liked songs. Kept here only, never signed nor sent.
+     */
+    val liked: Map<String, Long> = emptyMap(),
 )
 
 /**
@@ -245,6 +250,8 @@ object SharedGroups {
     /** How a saved state is read; the tests make one read fail. */
     @Volatile internal var readState: (File) -> String = { it.readText() }
     private const val READ_AGAIN_MS = 200L
+    /** An action of this member dated this little ahead of the clock is one of the block written just before ([change]). */
+    private const val BLOCKS_APART_MS = 10_000L
 
     fun load(env: Env, id: String): GroupState = synchronized(lockOf(id)) {
         val file = stateFile(env, id)
@@ -517,13 +524,33 @@ object SharedGroups {
      * A member's songs with the group's entries they are ([listing] then gives their place on the album, for the matching):
      * only where title and album are the entry's own, so the place is one on that album. The first to tell it is kept.
      */
-    internal fun tellPlaces(env: Env, groupId: String, songs: List<Pair<Track, Track>>) {
+    internal fun tellPlaces(env: Env, groupId: String, songs: List<Pair<Track, Track>>, liked: Map<String, Long> = emptyMap()) {
+        tellLiked(env, groupId, songs.mapNotNull { (mine, entry) -> liked[mine.id]?.let { entry.id to it } })
         for ((mine, entry) in songs) {
             if (mine.trackNo <= 0 && mine.albumArtist.isBlank()) continue
             if (plainOf(mine.title, SharedEvent.MAX_TITLE) != entry.title || plainOf(mine.album, SharedEvent.MAX_TITLE) != entry.album) continue
             places.getOrPut(placesKey(env, groupId)) { ConcurrentHashMap() }.putIfAbsent(entry.id, Place(mine.trackNo, mine.discNo, mine.albumArtist))
         }
     }
+
+    /** The day of each like, the earliest any member says: a copy made by a sync has the day of the copy. */
+    private fun tellLiked(env: Env, groupId: String, days: List<Pair<String, Long>>) {
+        if (days.isEmpty()) return
+        synchronized(lockOf(groupId)) {
+            val group = group(env, groupId) ?: return
+            val s = load(env, groupId)
+            if (groupId in toRebuild) return
+            val now = s.liked.toMutableMap()
+            for ((key, at) in days) if (at > 0 && at < (now[key] ?: Long.MAX_VALUE)) now[key] = at
+            if (now == s.liked) return
+            // Songs not in the list yet are about to be added; those that left it go.
+            val gone = GroupLog(group.id, group.creator).tombstones(s.events).mapTo(HashSet()) { it.key } - days.map { it.first }.toSet()
+            save(env, groupId, s.copy(liked = now - gone))
+        }
+    }
+
+    /** When the songs of the group were liked, by key ([GroupState.liked]). */
+    fun likeDates(env: Env, groupId: String): Map<String, Long> = if (group(env, groupId) == null) emptyMap() else load(env, groupId).liked
 
     /**
      * The songs the group lists, read from the state kept on this device only: no network, no
@@ -546,6 +573,8 @@ object SharedGroups {
         val prefix = FileStore.family(SharedProvider.ID) + ":"
         val matched = env.store.data.matchCache.entries.firstOrNull { (k, v) -> v == t.id && k.startsWith(prefix) }?.key
             ?.removePrefix(prefix)?.substringBeforeLast('>')
+            // One of the several tracks that a song of the list is there ([com.xlollx.songport.sync.SongParts]).
+            ?: env.store.data.reviewDecisions.entries.firstOrNull { (k, c) -> c.tracks.size > 1 && k.startsWith(prefix) && c.tracks.any { it.id == t.id } }?.key?.removePrefix(prefix)?.substringBeforeLast('>')
         if (matched != null) {
             val s = load(env, group.id)
             GroupLog(group.id, group.creator).live(s.events).firstOrNull { it.key == matched }?.let { return it.track(s.seen[it.id] ?: it.at) }
@@ -575,11 +604,15 @@ object SharedGroups {
                     // An action taken on what the member sees comes after it, even when the clock of
                     // whoever wrote the current state ran ahead of this one.
                     val latest = GroupLog(group.id, group.creator).winners(s.events).associate { it.key to it.at }
+                    // The list goes by the moment of each addition, and at the same moment by key: one after the other, the songs
+                    // stay in the order given, and after those of the block written just before.
+                    var at = s.events.maxOfOrNull { if (it.by == me.id) it.at else 0 }?.takeIf { it in now..now + BLOCKS_APART_MS }?.plus(1) ?: now
                     val fresh = tracks.map { t ->
                         val key = keyFor(t)
-                        SharedEvent.of(op, t, me.id, ++seq, maxOf(now, (latest[key] ?: 0) + 1)).copy(key = key).signed(group.id, me)
+                        SharedEvent.of(op, t, me.id, ++seq, maxOf(at++, (latest[key] ?: 0) + 1)).copy(key = key).signed(group.id, me)
                     }
-                    val st = s.copy(events = GroupLog.compact(s.events + fresh), seq = seq, seen = s.seen + fresh.associate { it.id to now })
+                    val st = s.copy(events = GroupLog.compact(s.events + fresh), seq = seq, seen = s.seen + fresh.associate { it.id to now },
+                        liked = if (op == SharedEvent.REMOVE) s.liked - keys.toSet() else s.liked)
                     // Kept before the transport is written: a number once signed is never given to another
                     // action, even when the write fails half way (two events with one number: one is lost).
                     save(env, group.id, st)
