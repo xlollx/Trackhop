@@ -69,8 +69,8 @@ class ArtistPairsTest {
     private class Shop(id: String) : MemoryService(id) {
         val asked = ArrayList<String>()
         override suspend fun search(ctx: com.xlollx.songport.platform.Env, track: Track): List<Track> {
-            asked += track.artists.first()
-            return catalogue.filter { c -> c.artists.first().equals(track.artists.first(), true) }
+            val by = track.artists.firstOrNull().orEmpty(); asked += by
+            return catalogue.filter { c -> c.artists.first().equals(by, true) }
         }
     }
 
@@ -81,7 +81,9 @@ class ArtistPairsTest {
         src.lists["p"] = mutableListOf(t("Paper Boats", "Velvet Harbour", id = "s1")); dst.lists["q"] = ArrayList()
         dst.catalogue += t("Paper Boats", "Ostrakon", id = "d1")
         env.store.upsertJob(SyncJob(id = "j", name = "J", source = PlaylistRef("psrc", "p", "p"), target = PlaylistRef("pdst", "q", "q")))
-        assertEquals(listOf("s1"), SyncEngine(env).run(env.store.job("j")!!).unmatchedTracks.map { it.id })
+        val first = SyncEngine(env).run(env.store.job("j")!!)
+        assertTrue(first.error, first.ok)
+        assertEquals(listOf("s1"), first.unmatchedTracks.map { it.id })
         assertFalse("Ostrakon" in dst.asked)
         assertEquals(Added.DONE, ArtistPairs.add(env.store, "Velvet Harbour", "Ostrakon"))
         val r = SyncEngine(env).run(env.store.job("j")!!)
