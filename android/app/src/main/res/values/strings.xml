@@ -1808,7 +1808,7 @@
     <string name="discover_link_share">Share the link</string>
     <string name="discover_link_copy">Copy</string>
     <string name="discover_link_copied">Link copied</string>
-    <string name="discover_link_one_song">Or share a single song</string>
+    <string name="discover_link_one_song">Or share just a song, its album or its artist</string>
     <string name="discover_link_share_song">Share %1$s as a link</string>
     <string name="discover_compat_shared">Make a shared playlist</string>
     <string name="discover_compat_shared_desc">The songs you have in common as a playlist of their own, kept in sync on the service you choose.</string>
@@ -5845,8 +5845,8 @@
     <string name="link_twins_make_by_link">Let whoever has the link open it on %1$s</string>
     <string name="link_twins_opened_public">The playlist is now public on %1$s.</string>
     <string name="link_twins_opened_by_link">Whoever has the link can now open the playlist on %1$s.</string>
-    <string name="follow_switch">Let others get it on their own service</string>
-    <string name="follow_switch_desc">Whoever opens this link with Trackhop can make a copy of their own, kept up to date. Your playlist can stay private.</string>
+    <string name="follow_switch">Let others follow it</string>
+    <string name="follow_switch_desc">Whoever opens the link with Trackhop gets a copy of their own, kept up to date. Your playlist can stay private.</string>
     <string name="follow_start_title">Let others follow this playlist</string>
     <string name="follow_know_read">Whoever has the link can read the playlist, also if it\'s passed on: its songs and when each one came.</string>
     <string name="follow_know_write">Only you can change it. You don\'t see who follows it, unless they give a name.</string>
@@ -5914,6 +5914,26 @@
     <string name="shared_cloud_friend_not">No file of this group is at that link.</string>
     <string name="shared_cloud_trouble">Not read last time: %1$s</string>
     <string name="follow_know_cloud">Your cloud can see that the file is read, not what is in it nor by whom of your friends.</string>
+    <string name="link_share_album">Share the album %1$s as a link</string>
+    <string name="link_share_artist">Share the artist %1$s as a link</string>
+    <string name="link_got_album">An album for you</string>
+    <string name="link_got_artist">An artist for you</string>
+    <string name="linkup_switch">Offer to tell them when it changes</string>
+    <string name="linkup_switch_desc">When a sync finds that this playlist changed, Trackhop prepares a message with the changes. You pick the app and send it: nothing goes out by itself.</string>
+    <string name="linkup_kind">Sent by link, changed since then</string>
+    <string name="linkup_ask">%1$s. Tell them?</string>
+    <string name="linkup_tell">Tell them</string>
+    <string name="linkup_tell_desc">Opens your messaging apps with a short text and the link. Whoever has a copy made with Trackhop can update it from there.</string>
+    <string name="linkup_new_desc">%1$d songs. Trackhop makes a copy on your own service. Later links of this playlist can update it, and it always asks you first.</string>
+    <string name="linkup_new">Make my copy</string>
+    <string name="linkup_look">Just see the songs</string>
+    <string name="linkup_working">%1$s: Trackhop is working on your copy</string>
+    <string name="linkup_update_title">Update %1$s?</string>
+    <string name="linkup_update_count">To add: %1$d · To take out: %2$d</string>
+    <string name="linkup_update_note">Only songs that came with these links are taken out. The ones you added yourself stay.</string>
+    <string name="linkup_same">Your copy of %1$s is already up to date.</string>
+    <string name="linkup_missing">This link only carries the latest changes of %1$s, and what comes before them isn\'t here. Ask whoever sent it for the whole playlist.</string>
+    <string name="linkup_part">This playlist comes in %2$d links and %1$d of them arrived so far. Open the others too, in any order.</string>
     <string name="fwatch_title">Watched folder</string>
     <string name="fwatch_desc">The playlist files of this folder become File playlists, and when a file changes its playlist follows by itself. A file that would take many songs out, or looks like another playlist, changes nothing and waits for your answer. The folder is only read, without the folders inside it.</string>
     <string name="fwatch_lost">The watched folder cannot be read: it is not there, or Trackhop lost access to it. Your playlists stay as they are.</string>
@@ -5997,4 +6017,8 @@
     <string name="ai_songs_look_again">Check the playlists first.</string>
     <string name="ai_songs_not_moved">No song could be added to the other playlist, so none was removed.</string>
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
+    <string name="follow_exact_desc">Your playlist matches theirs: what you add yourself is taken out.</string>
+    <string name="follow_log">What came and what left</string>
+    <string name="follow_first">First copy: %1$d songs</string>
+    <string name="linkup_choose">Choose your service</string>
 </resources>

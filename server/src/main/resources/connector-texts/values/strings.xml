@@ -1491,12 +1491,12 @@
     <string name="web_left_your_playlist_stays_as_it">Left %1$s. Your playlist stays as it is.</string>
     <string name="web_syncing_2">Syncing %1$s.</string>
     <string name="web_joined_its_songs_are_coming">Joined %1$s: its songs are coming.</string>
-    <string name="web_a_playlist_shared_with_friends">A playlist shared with friends: songs added on either side reach the others. Paste the invite link a member sent you (Shared › Invite in the app), and pick where to keep it here. Groups meeting in a shared folder need the phone.</string>
-    <string name="web_join_with_an_invite_link">Join with an invite link</string>
+    <string name="web_a_playlist_shared_with_friends">A playlist shared with friends: songs added on either side reach the others. Paste the invite link a member sent you (Shared › Invite in the app), and pick where to keep it here. Groups meeting in a shared folder need the phone. Whoever lets you follow a playlist sends such a link too.</string>
+    <string name="web_join_with_an_invite_link">Join or follow with a link</string>
     <string name="web_how_the_others_will_see_you">How the others will see you</string>
     <string name="web_keep_it_on">Keep it on</string>
-    <string name="web_a_new_playlist_there_named_as">A new playlist there, named as the group.</string>
-    <string name="web_join">Join</string>
+    <string name="web_a_new_playlist_there_named_as">A new playlist there, with the same name.</string>
+    <string name="web_join">Join or follow</string>
     <plurals name="web_members"><item quantity="one">%1$s member:</item><item quantity="other">%1$s members:</item></plurals>
     <string name="web_kept_on">kept on %1$s</string>
     <string name="web_last_run_2">last run %1$s</string>
@@ -2187,4 +2187,5 @@
     <string name="web_fwatch_minute">Looked at every minute.</string>
     <string name="web_fwatch_own_folder">The server is shared: use a folder of your own, named like your user name, such as /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop installed with Flatpak does not see %1$s. If the folder is there, open it to Trackhop, only for reading, with this command, then start Trackhop again: %2$s</string>
+    <string name="web_show_qr">Show the QR code</string>
 </resources>

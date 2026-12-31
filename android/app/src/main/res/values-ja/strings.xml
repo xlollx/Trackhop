@@ -1748,7 +1748,7 @@
     <string name="discover_link_share">リンクをシェア</string>
     <string name="discover_link_copy">コピー</string>
     <string name="discover_link_copied">リンクをコピーしました</string>
-    <string name="discover_link_one_song">または1曲だけシェア</string>
+    <string name="discover_link_one_song">または1曲だけ、そのアルバムやアーティストをシェア</string>
     <string name="discover_link_share_song">%1$s をリンクでシェア</string>
     <string name="discover_compat_shared">共通のプレイリストを作る</string>
     <string name="discover_compat_shared_desc">共通の曲だけのプレイリストを作り、選んだサービスで同期し続けます。</string>
@@ -5652,8 +5652,8 @@
     <string name="link_twins_make_by_link">%1$s でリンクを知っている人に開放する</string>
     <string name="link_twins_opened_public">プレイリストは %1$s で公開になりました。</string>
     <string name="link_twins_opened_by_link">リンクを知っている人は %1$s でプレイリストを開けるようになりました。</string>
-    <string name="follow_switch">ほかの人が自分のサービスで聴けるようにする</string>
-    <string name="follow_switch_desc">このリンクを Trackhop で開いた人は、いつも最新の自分用コピーを作れます。あなたのプレイリストは非公開のままで構いません。</string>
+    <string name="follow_switch">ほかの人がフォローできるようにする</string>
+    <string name="follow_switch_desc">リンクを Trackhop で開いた人は、いつも最新の自分用コピーを持てます。あなたのプレイリストは非公開のままで構いません。</string>
     <string name="follow_start_title">このプレイリストをフォローできるようにする</string>
     <string name="follow_know_read">リンクを持っている人は、転送された場合も含めて、曲とそれぞれの追加日時を読めます。</string>
     <string name="follow_know_write">変更できるのはあなただけです。名前を伝えた人を除き、誰がフォローしているかは表示されません。</string>
@@ -5721,6 +5721,26 @@
     <string name="shared_cloud_friend_not">そのリンクにはこのグループのファイルがありません。</string>
     <string name="shared_cloud_trouble">前回読めませんでした: %1$s</string>
     <string name="follow_know_cloud">クラウドにはファイルが読まれたことはわかりますが、中身や、どの友だちが読んだかはわかりません。</string>
+    <string name="link_share_album">アルバム「%1$s」をリンクでシェア</string>
+    <string name="link_share_artist">アーティスト「%1$s」をリンクでシェア</string>
+    <string name="link_got_album">あなたへのアルバム</string>
+    <string name="link_got_artist">あなたへのアーティスト</string>
+    <string name="linkup_switch">変更があったら知らせるか確認する</string>
+    <string name="linkup_switch_desc">同期でこのプレイリストの変更が見つかると、Trackhopが変更内容のメッセージを用意します。アプリを選んで送るのはあなたです。自動で送られることはありません。</string>
+    <string name="linkup_kind">リンクで送った後に変更されたもの</string>
+    <string name="linkup_ask">%1$s。知らせますか？</string>
+    <string name="linkup_tell">知らせる</string>
+    <string name="linkup_tell_desc">短い文章とリンクを付けてメッセージアプリを開きます。Trackhopでコピーを作った人は、そこから更新できます。</string>
+    <string name="linkup_new_desc">%1$d曲。Trackhopがあなたのサービスにコピーを作ります。このプレイリストの次のリンクで更新でき、必ず先に確認します。</string>
+    <string name="linkup_new">自分のコピーを作る</string>
+    <string name="linkup_look">曲だけを見る</string>
+    <string name="linkup_working">%1$s：Trackhopがコピーを処理しています</string>
+    <string name="linkup_update_title">%1$sを更新しますか？</string>
+    <string name="linkup_update_count">追加：%1$d · 削除：%2$d</string>
+    <string name="linkup_update_note">削除されるのは、これらのリンクで届いた曲だけです。自分で追加した曲は残ります。</string>
+    <string name="linkup_same">%1$sのコピーはすでに最新です。</string>
+    <string name="linkup_missing">このリンクには%1$sの最新の変更だけが入っていて、その前の分がここにありません。送ってくれた人にプレイリスト全体を頼んでください。</string>
+    <string name="linkup_part">このプレイリストは%2$d個のリンクに分かれていて、これまでに%1$d個届いています。残りも開いてください。順番は自由です。</string>
     <string name="fwatch_title">監視するフォルダ</string>
     <string name="fwatch_desc">このフォルダのプレイリストファイルは「ファイルのプレイリスト」になり、ファイルが変わるとプレイリストも自動で変わります。多くの曲が外れるファイルや、別のプレイリストに見えるファイルは何も変えず、あなたの回答を待ちます。フォルダは読み取るだけで、中のフォルダは見ません。</string>
     <string name="fwatch_lost">監視するフォルダを読み取れません。フォルダがないか、Trackhop がアクセス権を失いました。プレイリストはそのままです。</string>
@@ -5796,4 +5816,8 @@
     <string name="ai_songs_look_again">先にプレイリストを確認してください。</string>
     <string name="ai_songs_not_moved">他のプレイリストに追加できた曲がないため、何も削除していません。</string>
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
+    <string name="follow_exact_desc">プレイリストを共有元と同じに保ちます。自分で追加した曲は外されます。</string>
+    <string name="follow_log">増えた曲と減った曲</string>
+    <string name="follow_first">最初のコピー: %1$d 曲</string>
+    <string name="linkup_choose">サービスを選んでください</string>
 </resources>

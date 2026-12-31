@@ -52,7 +52,8 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
     }
     val twins = rememberLinkTwins(provider.id, playlist.id)
     val follow = rememberFollow(provider, playlist, name)
-    val links = rememberLinks(name, tracks, twins, followInvitation(follow))
+    val update = rememberLinkUpdate(provider.id, playlist.id, name)
+    val links = rememberLinks(name, tracks, twins, followInvitation(follow), update)
     val parts = links.orEmpty()
     if (FollowDialogs(follow, onMessage)) return
     SheetDialog(
@@ -72,13 +73,14 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
                 if (parts.isNotEmpty() && parts.first().total > 0) {
                     LinkTwinsChoice(twins, onMessage)
                     FollowChoice(follow)
+                    LinkUpdateChoice(update)
                 }
                 if (parts.isNotEmpty() && parts.first().total > 0) parts.forEach { b ->
                     if (b.parts > 1) Text(stringResource(R.string.discover_link_part, b.part, b.parts, b.first, b.last), style = MaterialTheme.typography.titleSmall)
                     val label = if (b.parts > 1) stringResource(R.string.discover_link_part_name, name, b.part, b.parts) else name
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { shareText(ctx, ctx.getString(R.string.discover_link_message, label, b.url)) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.discover_link_share)) }
-                        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(b.url)); onMessage(ctx.getString(R.string.discover_link_copied)) }) { Text(stringResource(R.string.discover_link_copy)) }
+                        Button(onClick = { update.handed(); shareText(ctx, ctx.getString(R.string.discover_link_message, label, b.url)) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.discover_link_share)) }
+                        OutlinedButton(onClick = { update.handed(); clipboard.setText(AnnotatedString(b.url)); onMessage(ctx.getString(R.string.discover_link_copied)) }) { Text(stringResource(R.string.discover_link_copy)) }
                     }
                 }
             }

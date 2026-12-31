@@ -131,6 +131,11 @@ object LocalFilesProvider : MusicProvider {
     }
 
     /** The file's content, summed up (CRC-32 and length): a scheduled sync skips a file that did not change. */
+    fun has(ctx: Env, playlistId: String): Boolean = runCatching { file(ctx, playlistId).isFile }.getOrDefault(false)
+
+    /** The songs of [playlistId] as its file has them. */
+    fun songs(ctx: Env, playlistId: String): List<Track> = CsvCodec.parse(read(file(ctx, playlistId)))
+
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? {
         if (MusicProvider.isLibrary(playlistId)) return null
         val f = file(ctx, playlistId).takeIf { it.exists() } ?: return null

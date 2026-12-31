@@ -1748,7 +1748,7 @@
     <string name="discover_link_share">分享链接</string>
     <string name="discover_link_copy">复制</string>
     <string name="discover_link_copied">已复制链接</string>
-    <string name="discover_link_one_song">或者只分享一首歌</string>
+    <string name="discover_link_one_song">或只分享一首歌、它的专辑或歌手</string>
     <string name="discover_link_share_song">以链接分享 %1$s</string>
     <string name="discover_compat_shared">生成共同歌单</string>
     <string name="discover_compat_shared_desc">把你们共同的歌曲做成一个单独的歌单，并在你选择的服务上保持同步。</string>
@@ -5652,8 +5652,8 @@
     <string name="link_twins_make_by_link">在 %1$s 上允许有链接的人打开</string>
     <string name="link_twins_opened_public">播放列表现已在 %1$s 上公开。</string>
     <string name="link_twins_opened_by_link">有链接的人现在可以在 %1$s 上打开此播放列表。</string>
-    <string name="follow_switch">让其他人在自己的服务上收听</string>
-    <string name="follow_switch_desc">用 Trackhop 打开此链接的人可以创建自己的副本，并保持更新。你的歌单可以继续保持私密。</string>
+    <string name="follow_switch">让其他人关注它</string>
+    <string name="follow_switch_desc">用 Trackhop 打开链接的人会得到自己的副本，并保持更新。你的歌单可以继续保持私密。</string>
     <string name="follow_start_title">让其他人关注此歌单</string>
     <string name="follow_know_read">有链接的人都能读取歌单，链接被转发后也一样：包括歌曲以及每首歌的加入时间。</string>
     <string name="follow_know_write">只有你能修改。除非对方留下名字，否则你看不到谁在关注。</string>
@@ -5721,6 +5721,26 @@
     <string name="shared_cloud_friend_not">该链接下没有这个小组的文件。</string>
     <string name="shared_cloud_trouble">上次未能读取：%1$s</string>
     <string name="follow_know_cloud">你的云盘能看到文件被读取，但看不到内容，也不知道是哪位朋友读取的。</string>
+    <string name="link_share_album">以链接分享专辑 %1$s</string>
+    <string name="link_share_artist">以链接分享歌手 %1$s</string>
+    <string name="link_got_album">送你一张专辑</string>
+    <string name="link_got_artist">向你推荐一位歌手</string>
+    <string name="linkup_switch">有变化时提示我告诉对方</string>
+    <string name="linkup_switch_desc">同步发现这个歌单有变化时，Trackhop 会准备一条写明变化的消息。由你选择应用并发送，不会自动发出任何内容。</string>
+    <string name="linkup_kind">通过链接发送后有变化的歌单</string>
+    <string name="linkup_ask">%1$s。要告诉对方吗？</string>
+    <string name="linkup_tell">告诉对方</string>
+    <string name="linkup_tell_desc">打开你的消息应用，附上简短文字和链接。用 Trackhop 建了副本的人可以从那里更新。</string>
+    <string name="linkup_new_desc">%1$d 首歌曲。Trackhop 会在你自己的服务上建一个副本。这个歌单以后的链接可以更新它，每次都会先问你。</string>
+    <string name="linkup_new">创建我的副本</string>
+    <string name="linkup_look">只看歌曲</string>
+    <string name="linkup_working">%1$s：Trackhop 正在处理你的副本</string>
+    <string name="linkup_update_title">更新%1$s？</string>
+    <string name="linkup_update_count">要添加：%1$d · 要移除：%2$d</string>
+    <string name="linkup_update_note">只会移除随这些链接来的歌曲，你自己添加的会保留。</string>
+    <string name="linkup_same">你的%1$s副本已是最新。</string>
+    <string name="linkup_missing">这个链接只包含%1$s最近的变化，缺少之前的内容。请向发送者索取完整歌单。</string>
+    <string name="linkup_part">这个歌单分为 %2$d 个链接，目前收到 %1$d 个。请把其余的也打开，顺序不限。</string>
     <string name="fwatch_title">监视的文件夹</string>
     <string name="fwatch_desc">这个文件夹里的歌单文件会成为文件歌单，文件变化时歌单会自动跟着变。如果某个文件会移除很多歌曲，或看起来像另一个歌单，则不做任何更改，等你回答。文件夹只会被读取，不包括其中的子文件夹。</string>
     <string name="fwatch_lost">无法读取监视的文件夹：它不在了，或 Trackhop 失去了访问权限。你的歌单保持不变。</string>
@@ -5796,4 +5816,8 @@
     <string name="ai_songs_look_again">请先检查播放列表。</string>
     <string name="ai_songs_not_moved">没有歌曲能添加到另一个播放列表，因此未移除任何歌曲。</string>
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
+    <string name="follow_exact_desc">你的歌单与对方的保持一致：你自己添加的会被移除。</string>
+    <string name="follow_log">新增和移除的歌曲</string>
+    <string name="follow_first">首次副本：%1$d 首歌</string>
+    <string name="linkup_choose">选择你的服务</string>
 </resources>

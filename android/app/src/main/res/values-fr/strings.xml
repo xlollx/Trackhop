@@ -1797,7 +1797,7 @@
     <string name="discover_link_share">Partager le lien</string>
     <string name="discover_link_copy">Copier</string>
     <string name="discover_link_copied">Lien copié</string>
-    <string name="discover_link_one_song">Ou partage un seul titre</string>
+    <string name="discover_link_one_song">Ou partage un seul titre, son album ou son artiste</string>
     <string name="discover_link_share_song">Partager %1$s en lien</string>
     <string name="discover_compat_shared">Créer une playlist commune</string>
     <string name="discover_compat_shared_desc">Les titres que tu as en commun dans une playlist à part, synchronisée sur le service de ton choix.</string>
@@ -5837,8 +5837,8 @@
     <string name="link_twins_make_by_link">L\'ouvrir sur %1$s à qui a le lien</string>
     <string name="link_twins_opened_public">La playlist est maintenant publique sur %1$s.</string>
     <string name="link_twins_opened_by_link">Toute personne qui a le lien peut maintenant ouvrir la playlist sur %1$s.</string>
-    <string name="follow_switch">Laisser les autres l\'avoir sur leur service</string>
-    <string name="follow_switch_desc">Qui ouvre ce lien avec Trackhop peut s\'en faire une copie, tenue à jour. Ta playlist peut rester privée.</string>
+    <string name="follow_switch">Laisser les autres la suivre</string>
+    <string name="follow_switch_desc">Qui ouvre le lien avec Trackhop en a une copie à soi, tenue à jour. Ta playlist peut rester privée.</string>
     <string name="follow_start_title">Laisser les autres suivre cette playlist</string>
     <string name="follow_know_read">Qui a le lien peut lire la playlist, même s\'il est transféré : ses titres et quand chacun est arrivé.</string>
     <string name="follow_know_write">Toi seul peux la modifier. Tu ne vois pas qui la suit, sauf si la personne donne un nom.</string>
@@ -5906,6 +5906,26 @@
     <string name="shared_cloud_friend_not">Aucun fichier de ce groupe à ce lien.</string>
     <string name="shared_cloud_trouble">Pas lu la dernière fois : %1$s</string>
     <string name="follow_know_cloud">Ton cloud voit que le fichier est lu, mais pas ce qu\'il contient ni qui de tes amis le lit.</string>
+    <string name="link_share_album">Partager l\'album %1$s en lien</string>
+    <string name="link_share_artist">Partager l\'artiste %1$s en lien</string>
+    <string name="link_got_album">Un album pour toi</string>
+    <string name="link_got_artist">Un artiste pour toi</string>
+    <string name="linkup_switch">Proposer de les prévenir quand elle change</string>
+    <string name="linkup_switch_desc">Quand une synchronisation voit que cette playlist a changé, Trackhop prépare un message avec les changements. Tu choisis l\'app et tu l\'envoies : rien ne part tout seul.</string>
+    <string name="linkup_kind">Envoyées par lien, modifiées depuis</string>
+    <string name="linkup_ask">%1$s. Les prévenir ?</string>
+    <string name="linkup_tell">Les prévenir</string>
+    <string name="linkup_tell_desc">Ouvre tes apps de messages avec un court texte et le lien. Ceux qui ont une copie faite avec Trackhop peuvent la mettre à jour de là.</string>
+    <string name="linkup_new_desc">%1$d titres. Trackhop crée une copie sur ton propre service. Les prochains liens de cette playlist pourront la mettre à jour, en te demandant toujours avant.</string>
+    <string name="linkup_new">Créer ma copie</string>
+    <string name="linkup_look">Voir seulement les titres</string>
+    <string name="linkup_working">%1$s : Trackhop s\'occupe de ta copie</string>
+    <string name="linkup_update_title">Mettre à jour %1$s ?</string>
+    <string name="linkup_update_count">À ajouter : %1$d · À retirer : %2$d</string>
+    <string name="linkup_update_note">Seuls les titres venus avec ces liens sont retirés. Ceux que tu as ajoutés restent.</string>
+    <string name="linkup_same">Ta copie de %1$s est déjà à jour.</string>
+    <string name="linkup_missing">Ce lien ne contient que les derniers changements de %1$s, et ce qui précède manque ici. Demande la playlist entière à la personne qui l\'a envoyé.</string>
+    <string name="linkup_part">Cette playlist arrive en %2$d liens et %1$d sont là pour l\'instant. Ouvre aussi les autres, dans n\'importe quel ordre.</string>
     <string name="fwatch_title">Dossier surveillé</string>
     <string name="fwatch_desc">Les fichiers de playlist de ce dossier deviennent des Playlists de fichiers, et quand un fichier change, sa playlist le suit toute seule. Un fichier qui retirerait beaucoup de titres, ou qui ressemble à une autre playlist, ne change rien et attend ta réponse. Le dossier est seulement lu, sans les dossiers qu\'il contient.</string>
     <string name="fwatch_lost">Impossible de lire le dossier surveillé : il n\'est pas là, ou Trackhop a perdu l\'accès. Tes playlists restent telles quelles.</string>
@@ -5989,4 +6009,8 @@
     <string name="ai_songs_look_again">Vérifie d\'abord les playlists.</string>
     <string name="ai_songs_not_moved">Aucun titre n\'a pu être ajouté à l\'autre playlist, donc aucun n\'a été retiré.</string>
     <string name="whats_new_26_more_ai_songs">Titres faits par IA : combien de tes titres sont d\'artistes d\'une liste publique de musique IA.</string>
+    <string name="follow_exact_desc">Ta playlist est identique à la sienne : ce que tu ajoutes toi-même est retiré.</string>
+    <string name="follow_log">Ce qui est arrivé et ce qui est parti</string>
+    <string name="follow_first">Première copie : %1$d titres</string>
+    <string name="linkup_choose">Choisis ton service</string>
 </resources>

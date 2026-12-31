@@ -1787,7 +1787,7 @@
     <string name="discover_link_share">Bağlantıyı paylaş</string>
     <string name="discover_link_copy">Kopyala</string>
     <string name="discover_link_copied">Bağlantı kopyalandı</string>
-    <string name="discover_link_one_song">Ya da tek bir şarkı paylaş</string>
+    <string name="discover_link_one_song">Ya da yalnızca bir şarkıyı, albümünü veya sanatçısını paylaş</string>
     <string name="discover_link_share_song">%1$s şarkısını bağlantı olarak paylaş</string>
     <string name="discover_compat_shared">Ortak bir çalma listesi oluştur</string>
     <string name="discover_compat_shared_desc">Ortak şarkılarınız kendi çalma listesinde, seçtiğin serviste eşitlenmiş halde.</string>
@@ -5826,8 +5826,8 @@
     <string name="link_twins_make_by_link">%1$s üzerinde bağlantısı olanlara aç</string>
     <string name="link_twins_opened_public">Çalma listesi artık %1$s üzerinde herkese açık.</string>
     <string name="link_twins_opened_by_link">Bağlantısı olan herkes çalma listesini artık %1$s üzerinde açabilir.</string>
-    <string name="follow_switch">Başkaları kendi servisinde dinlesin</string>
-    <string name="follow_switch_desc">Bu bağlantıyı Trackhop ile açan kişi, hep güncel kalan kendi kopyasını oluşturabilir. Listeniz gizli kalabilir.</string>
+    <string name="follow_switch">Başkaları takip edebilsin</string>
+    <string name="follow_switch_desc">Bağlantıyı Trackhop ile açan kişinin hep güncel kalan kendi kopyası olur. Listeniz gizli kalabilir.</string>
     <string name="follow_start_title">Başkaları bu listeyi takip etsin</string>
     <string name="follow_know_read">Bağlantısı olan herkes listeyi okuyabilir, bağlantı iletilse bile: şarkıları ve her birinin ne zaman geldiğini.</string>
     <string name="follow_know_write">Listeyi yalnızca siz değiştirebilirsiniz. Ad vermedikçe kimin takip ettiğini görmezsiniz.</string>
@@ -5895,6 +5895,26 @@
     <string name="shared_cloud_friend_not">Bu bağlantıda bu grubun bir dosyası yok.</string>
     <string name="shared_cloud_trouble">Son seferde okunamadı: %1$s</string>
     <string name="follow_know_cloud">Bulutun dosyanın okunduğunu görür; içinde ne olduğunu ya da hangi arkadaşının okuduğunu görmez.</string>
+    <string name="link_share_album">%1$s albümünü bağlantı olarak paylaş</string>
+    <string name="link_share_artist">%1$s adlı sanatçıyı bağlantı olarak paylaş</string>
+    <string name="link_got_album">Sizin için bir albüm</string>
+    <string name="link_got_artist">Sizin için bir sanatçı</string>
+    <string name="linkup_switch">Değişince haber vermeyi öner</string>
+    <string name="linkup_switch_desc">Bir eşitleme bu çalma listesinin değiştiğini görünce Trackhop değişiklikleri içeren bir mesaj hazırlar. Uygulamayı siz seçip gönderirsiniz: kendiliğinden hiçbir şey gitmez.</string>
+    <string name="linkup_kind">Bağlantıyla gönderilip sonradan değişenler</string>
+    <string name="linkup_ask">%1$s. Haber verilsin mi?</string>
+    <string name="linkup_tell">Haber ver</string>
+    <string name="linkup_tell_desc">Mesaj uygulamalarınızı kısa bir metin ve bağlantıyla açar. Trackhop ile kopya oluşturanlar onu oradan güncelleyebilir.</string>
+    <string name="linkup_new_desc">%1$d şarkı. Trackhop kendi hizmetinizde bir kopya oluşturur. Bu listenin sonraki bağlantıları onu güncelleyebilir, her zaman önce size sorar.</string>
+    <string name="linkup_new">Kopyamı oluştur</string>
+    <string name="linkup_look">Yalnızca şarkıları gör</string>
+    <string name="linkup_working">%1$s: Trackhop kopyanız üzerinde çalışıyor</string>
+    <string name="linkup_update_title">%1$s güncellensin mi?</string>
+    <string name="linkup_update_count">Eklenecek: %1$d · Çıkarılacak: %2$d</string>
+    <string name="linkup_update_note">Yalnızca bu bağlantılarla gelen şarkılar çıkarılır. Kendi eklediğiniz şarkılar kalır.</string>
+    <string name="linkup_same">%1$s kopyanız zaten güncel.</string>
+    <string name="linkup_missing">Bu bağlantıda yalnızca %1$s listesinin son değişiklikleri var, öncekiler burada yok. Gönderenden listenin tamamını isteyin.</string>
+    <string name="linkup_part">Bu liste %2$d bağlantıyla geliyor, şimdiye kadar %1$d tanesi ulaştı. Diğerlerini de istediğiniz sırayla açın.</string>
     <string name="fwatch_title">İzlenen klasör</string>
     <string name="fwatch_desc">Bu klasördeki çalma listesi dosyaları Dosya çalma listesi olur ve bir dosya değişince çalma listesi de kendiliğinden değişir. Çok sayıda şarkı çıkaracak ya da başka bir çalma listesine benzeyen dosya hiçbir şeyi değiştirmez ve yanıtını bekler. Klasör yalnızca okunur, içindeki klasörlere bakılmaz.</string>
     <string name="fwatch_lost">İzlenen klasör okunamıyor: yerinde değil ya da Trackhop erişimini kaybetti. Çalma listelerin olduğu gibi kalır.</string>
@@ -5978,4 +5998,8 @@
     <string name="ai_songs_look_again">Önce listeleri kontrol et.</string>
     <string name="ai_songs_not_moved">Diğer listeye hiçbir şarkı eklenemedi, bu yüzden hiçbiri kaldırılmadı.</string>
     <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
+    <string name="follow_exact_desc">Listeniz aslıyla aynı olur: kendi eklediğiniz şarkılar çıkarılır.</string>
+    <string name="follow_log">Gelenler ve gidenler</string>
+    <string name="follow_first">İlk kopya: %1$d şarkı</string>
+    <string name="linkup_choose">Servisinizi seçin</string>
 </resources>

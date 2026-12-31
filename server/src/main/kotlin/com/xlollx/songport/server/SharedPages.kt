@@ -86,7 +86,7 @@ internal object SharedPages {
 .gempty{text-align:center;padding:16px 0}.gempty>.mi{display:block;width:96px!important;height:96px!important;box-sizing:border-box;margin:0 auto 20px;padding:24px;border-radius:50%;background:var(--accent-2);color:var(--accent-2-ink)}.gempty h2{margin:0 0 20px;font-size:22px}
 .gline{display:flex;gap:16px;align-items:center;min-height:56px;box-sizing:border-box;padding:8px 16px}.gline>.mi{flex:none;width:40px!important;height:40px!important;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat,var(--accent-2));color:var(--sel-ink,var(--accent-2-ink))}
 .gline>span{flex:1;min-width:0;overflow-wrap:anywhere}.gline b{display:block;font-weight:500;font-size:16px}.gline small{display:block;font-size:13px;line-height:1.4;color:var(--ink-3)}.gline form{flex:none;max-width:50%}
-.glog{list-style:none;margin:0;padding:0}.glog li{margin:0;padding:8px 16px!important;font-size:14px;line-height:1.45}.glog small{display:block;font-size:12px;color:var(--ink-3)}
+.glog{list-style:none;margin:0;padding:0}.glog li{margin:0;padding:8px 16px!important;font-size:14px;line-height:1.45}.glog ul{list-style:none;margin:0 0 6px;padding:0}.glog li li{padding:2px 0!important}.glog p{margin:4px 0}.glog small{display:block;font-size:12px;color:var(--ink-3)}
 @media (max-width:599px){.gbtn>.button{flex:1 1 auto;text-align:center}.gempty .button{display:block;margin:0 0 8px;padding:13px 18px}.gline{flex-wrap:wrap}.ginv .actions>*{flex:1 1 auto;min-height:48px}}
 @media (max-width:260px){.via>label>.mi,.grp>.mi,.gline>.mi,.gpt>.mi{display:none!important}.gline>span,.gline form{flex:1 1 100%;max-width:100%}.ginv{padding:10px 8px}.set-r>.mi{display:none!important}.pin{flex-wrap:wrap!important}.pin>*{flex:1 1 100%!important}}
 """
@@ -248,7 +248,7 @@ private fun Web.sharedJoin(r: Web.Req) {
             when {
                 rekey != null -> SharedGroups.takeKey(env, rekey, invite) to tx("shared_key_updated", rekey.name)
                 move != null -> SharedGroups.takeServer(env, move, invite, SharedServer.auth(f)) to tx("shared_server_updated", move.name)
-                else -> SharedServer.join(this, SharedServer.Joining.of(f)).let { it to tx("web_joined_its_songs_are_coming", it.name) }
+                else -> SharedServer.join(this, SharedServer.Joining.of(f)).let { it to tx(if (it.follow) "follow_joined" else "web_joined_its_songs_are_coming", it.name) }
             }
         }
         res.onSuccess { (g, said) -> SharedPages.lookAgain(env, g); syncGroup(g, joined = true); return redirect(r.ex, "${SharedPages.HOME}/${g.id}?ok=${q(said)}") }
@@ -372,12 +372,13 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
     }, 2))
 
     if (!curator) {
-        fun mode(key: String, name: String, on: Boolean) = """<label class="check"><input type="radio" name="mode" value="$key"${if (on) " checked" else ""}> <span><b>${th(name)}</b><br><span class="muted">${th("${name}_desc")}</span></span></label>"""
+        fun mode(key: String, name: String, on: Boolean) = """<label class="check"><input type="radio" name="mode" value="$key"${if (on) " checked" else ""}> <span><b>${th(name)}</b><br><span class="muted">${th(if (group.follow && key == "exact") "follow_exact_desc" else "${name}_desc")}</span></span></label>"""
         body.append(SettingsRows.section(tx("shared_follow_mode"), listOf("""<form method="post" action="$here" id="mode" data-now style="padding:4px 16px"><input type="hidden" name="do" value="mode">${mode("exact", "shared_mode_exact", !group.keepMine)}${mode("keep", "shared_mode_keep", group.keepMine)}<noscript><p><button>${th("save")}</button></p></noscript></form>"""), 4))
     }
 
+    if (group.follow) body.append(SettingsRows.section(tx("follow_log"), listOf(followedLog(state)), 3))
     val history = SharedGroups.history(state).take(SharedPages.MAX_LOG)
-    body.append(SettingsRows.section(tx("shared_log"), listOf(if (history.isEmpty()) """<p style="margin:10px 16px">${th("shared_log_empty")}</p>""" else """<ul class="glog">${history.joinToString("") { e ->
+    if (!group.follow) body.append(SettingsRows.section(tx("shared_log"), listOf(if (history.isEmpty()) """<p style="margin:10px 16px">${th("shared_log_empty")}</p>""" else """<ul class="glog">${history.joinToString("") { e ->
         """<li>${th(if (e.adds) "shared_log_added" else "shared_log_removed", names[e.by] ?: tx("shared_someone"), e.track().toString())}<small>${h(Html.date(e.at))}</small></li>"""
     }}</ul>"""), 3))
 
@@ -409,6 +410,15 @@ private fun Web.sharedGroup(r: Web.Req, g: SharedGroup) {
     body.append(SettingsRows.section(tx(when (group.transport) { Invite.NTFY -> "shared_via_ntfy"; Invite.SERVER -> "shared_via_server"; Invite.CLOUD -> "shared_via_cloud"; Invite.DAV -> "shared_via_dav"; else -> "shared_folder" }), via + leave, 1))
     body.append(SettingsRows.SCRIPT)
     send(r.ex, 200, page(group.name, body.toString(), back = SharedPages.HOME))
+}
+
+/** What came and what left a playlist that is followed, by day and with no names, as the app's page has it. */
+private fun Web.followedLog(state: GroupState): String {
+    val changes = SharedGroups.changes(state).take(30)
+    return if (changes.isEmpty()) """<p style="margin:10px 16px">${th("shared_log_empty")}</p>""" else """<ul class="glog">""" + changes.joinToString("") { c ->
+        fun songs(k: String, all: List<com.xlollx.songport.model.Track>) = PlaylistNews.songs(env, env.text(k), all.take(8), (all.size - 8).coerceAtLeast(0))
+        "<li><small>${h(Html.date(c.at))}</small>" + (if (c.first > 0) "<p>${th("follow_first", c.first)}</p>" else "") + songs("notices_came_list", c.came) + songs("notices_went_list", c.went) + "</li>"
+    } + "</ul>"
 }
 
 // ------------------------------------------------------------------ the chat that feeds it

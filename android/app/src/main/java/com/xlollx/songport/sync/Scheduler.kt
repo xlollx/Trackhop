@@ -197,6 +197,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                             ?.let { Diagnostics.log(ctx, "notify", "${c.name} (${c.kind.label}): $it") }
                     }
                     if (!networkGone && !requeued) MusicChatWorker.afterRun(ctx, job, report)
+                    if (!networkGone && !requeued) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LinkUpdates.afterRun(ctx.env, job, report) }
                 } finally {
                     val again = SyncState.turn {
                         val stopped = job.id in SyncState.stopping.value

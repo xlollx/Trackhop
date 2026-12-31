@@ -54,7 +54,7 @@ class ShareLinkWebTest {
         override fun disconnect(ctx: Env) {}
         override suspend fun playlists(ctx: Env) = listOf(Playlist(list, "Mix", 1, ownedByMe = true, isPublic = public))
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(list, "Mix", 1)
-        override suspend fun tracks(ctx: Env, playlistId: String) = listOf(Track("1", "Tall Grass", listOf("Paper Owls")))
+        override suspend fun tracks(ctx: Env, playlistId: String) = listOf(Track("1", "Tall Grass", listOf("Paper Owls"), album = "Night Lanterns"))
         override suspend fun search(ctx: Env, track: Track) = emptyList<Track>()
         override suspend fun createPlaylist(ctx: Env, name: String, description: String) = error("nothing is made by a link")
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) = error("nothing is written by a link")
@@ -121,6 +121,20 @@ class ShareLinkWebTest {
         assertEquals(1, opened.size)
     }
 
+    @Test fun aSongItsAlbumAndItsArtistGoAsLinksOfTheirOwn() {
+        assertTrue(get(page).body().contains("href=\"$page?one=1#one\""))
+        val card = get("$page?one=1").body().substringAfter("id=\"one\"").substringBefore("</script>")
+        val links = Regex("value=\"(https://trackhop\\.org/open#[A-Za-z0-9_-]+)\"").findAll(card).map { UniversalLink.parse(it.groupValues[1])!! }.toList()
+        assertEquals(listOf("" to "Tall Grass", "album" to "Night Lanterns", "artist" to "Paper Owls"), links.map { it.kind to it.items.single().title })
+        assertFalse(get("$page?one=none").body().contains("id=\"one\""))
+        val key = "Bearer " + Api.newToken(env)
+        fun call(song: String) = client.send(HttpRequest.newBuilder(URI("$base/api/v1/services/spotify/playlists/$mix/link?song=$song")).header("Authorization", key).GET().build(), HttpResponse.BodyHandlers.ofString())
+        val said = Json.parseToJsonElement(call("tall%20grass").body()).jsonObject.getValue("links").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("song", "album", "artist"), said.map { it.getValue("kind").jsonPrimitive.content })
+        assertEquals("Paper Owls", said[1].getValue("artist").jsonPrimitive.content)
+        assertEquals(404, call("nothing").statusCode())
+    }
+
     @Test fun theApiAddsThemOnlyWhenAsked() {
         val key = "Bearer " + Api.newToken(env)
         fun call(path: String) = client.send(HttpRequest.newBuilder(URI("$base/api/v1/$path")).header("Authorization", key).GET().build(), HttpResponse.BodyHandlers.ofString())
@@ -180,6 +194,22 @@ class ShareLinkWebTest {
             assertEquals("", invited(api("GET", "link").body()))
             assertEquals(invite.fields, invited(api("GET", "link?follow=1").body()))
             assertFalse(invite.key in get("/tools/shared").body())
+            // One choice for the whole card: a switch touched makes the link anew, and there is no button to forget.
+            val card = get("$page?send=1&follow=on").body().substringAfter("id=\"send\"").substringBefore("</details></details>")
+            assertEquals(1, Regex("name=\"chosen\"").findAll(card).count())
+            assertTrue(card.contains("name=\"follow\" onchange=\"this.form.submit()\" checked"))
+            // The page of who follows: what came, nobody's name, and their own choice about what they add.
+            val first = env.text("follow_first", com.xlollx.songport.shared.SharedGroups.load(env, g.id).events.size.coerceAtLeast(1)).substringBefore(':')
+            var left = 200
+            while (left-- > 0 && !get("/tools/shared/${g.id}").body().contains(first)) Thread.sleep(50)
+            assertTrue(get("/tools/shared/${g.id}").body().contains(first))
+            assertFalse("not a choice of who shares", get("/tools/shared/${g.id}").body().contains("value=\"mode\""))
+            fun by(who: String) = env.store.update { d -> d.copy(groups = d.groups.map { it.copy(creator = who) }) }
+            by("somebody else")
+            assertTrue(get("/tools/shared/${g.id}").body().contains("value=\"mode\""))
+            post("/tools/shared/${g.id}", "do=mode&mode=keep")
+            assertTrue(env.store.data.groups.single().keepMine)
+            by(g.creator)
             post(page, "action=unfollow")
             assertTrue(env.store.data.groups.isEmpty())
             assertEquals(409, api("GET", "link?follow=1").statusCode())

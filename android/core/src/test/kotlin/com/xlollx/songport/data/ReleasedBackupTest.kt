@@ -124,6 +124,8 @@ class ReleasedBackupTest {
         "data.Settings.musicChats",
         // Whether the news about the playlists are told, and the playlists kept an eye on (2.6.0): 2.4.6 tells none.
         "data.Settings.watchNotices", "data.Settings.watched",
+        // The copies of playlists that came by link and are updated by the next one (2.6.0): 2.4.6 keeps their file and their syncs.
+        "data.Settings.linkCopies",
         // The pairs of songs told apart in the review (2.6.0), left out of the file when there are none: 2.4.6 may match them again, as it did.
         "data.StoreData.twoSongs", "data.ConfigBackup.Snapshot.twoSongs",
         // The versions put in the place of songs that do not play (2.6.0), left out of the file when there are none: 2.4.6 and 2.5.0 may propose one again, as they did.
@@ -137,7 +139,7 @@ class ReleasedBackupTest {
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
-        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong")
+        "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.LinkCopy")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

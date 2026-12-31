@@ -1,5 +1,5 @@
 {
- "about": "Universal links read by both open.test.mjs and LinkTwinsTest.kt. released: written by 2.5.0 and earlier. twins: from 2.6.0, with the same playlist on other services. follow: with an invitation to follow it (reads: ok, newer = made by a later Trackhop, none = left out).",
+ "about": "Universal links read by both open.test.mjs and LinkTwinsTest.kt. released: written by 2.5.0 and earlier. twins: from 2.6.0, with the same playlist on other services. follow: with an invitation to follow it (reads: ok, newer = made by a later Trackhop, none = left out). one: an album or an artist (reads: which, newer, none). update: a playlist sent again when it changes, signed with keys made for these tests (reads: ok, plain = an ordinary link, none = refused; page: what open.html offers without checking the signature, which the app does).",
  "released": [
   {
    "fragment": "M-QM4TTkdM4sKTm8QKGsNL8kkQuZw-mbmZfI6RniZGBgZmxgYGBiBAA",
@@ -192,5 +192,191 @@
   },
   {"what": "a file in a cloud", "reads": "ok", "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=cloud&n=Road%20trip&s=https%3A%2F%2Fcloud.example%2Fs%2Fabcdefgh&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "twins": 0, "fragment": "jY5JjsIwFETX5hTZxEsUhyHQkhcRiEEICEPTgg36OA6JMNjYhoQjcQ4uRggX6Kpfi5JKep-g6IdUTqQQMqd3SrCiHvEbzVY76HThwGKe4BMl5LoNt5Oip5PNah-sH3-L0fwYpOwegcqmQudjgIiNfpcSW8qEvMX4QpcSYtf3rM4UNjS1Vhm3Ebr-oLxqU-cFnJXgZTdlvrhjigsa_l_IRx-Q88HU1iCEM9RgDCo_49qZ58Kg3W4823iVSC3imqWvp3ORqJ8Zq4FZHn93bw"},
   {"what": "a file in a cloud, not over https", "reads": "none", "fields": "v=1&p=0123456789abcdef&k=11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo&t=cloud&n=Road%20trip&s=http%3A%2F%2Fcloud.example%2Fs%2Fabcdefgh&x=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "twins": 0, "fragment": "jY5JjsIwFETX5hTZxEsUhyHQkhcRiEEICEPTgg36OA6JMNjYhoQjcQ4uRggX6Kpfi5JKep-g6IdUTqQQMqd3SrCiHvEbzVY76HThwGKe4BMl5LoNt5Oip5PNah-sH3-L0fwYpOwegcqmQudjgIiNfpcSW8qEvMX4QpcSYtf3rM4UNjS1VrmN0PUH5VWTOi_grAQvuynzpR1TXNDw_0I--nCcD6W2BiGcoQZjUPkY1848FwbtduPZxqtEahHXLH09nYtE_cxYDczy-Lt7Aw"}
+ ],
+ "one": [
+  {
+   "what": "an album",
+   "reads": "album",
+   "title": "Night Lanterns",
+   "artist": "Paper Owls, Distracted Owls",
+   "upc": "0000000000017",
+   "fragment": "M-J05DTk9MtMzyhR8EnMK0ktyivmQuVyBiQWpBYp-JfnFOsouGQWlxQlJpekpoAFOA0QwNAcAA"
+  },
+  {
+   "what": "an artist",
+   "reads": "artist",
+   "title": "Paper Owls",
+   "artist": "",
+   "upc": "",
+   "fragment": "M-IM4jTkDEgsSC1S8C_PKeZCMDk5AQ"
+  },
+  {
+   "what": "markup, and a number that is no UPC",
+   "reads": "album",
+   "title": "<img src=x onerror=alert(1)>",
+   "artist": "<b>Owls</b>",
+   "upc": "",
+   "fragment": "M-J05DTkrOCyycxNVyguSratUMjPSy0qyi-yTcxJLSrRMNS047RJsvMvzym20U-y48xKLEssTi7KLCixMgQA"
+  },
+  {
+   "what": "an album with no title",
+   "reads": "none",
+   "title": "",
+   "artist": "",
+   "upc": "",
+   "fragment": "M-J05DTk9MtMzyhR8EnMK0ktyivm4gxILEgtUvAvzynmBAA"
+  },
+  {
+   "what": "a kind of a later version",
+   "reads": "newer",
+   "title": "",
+   "artist": "",
+   "upc": "",
+   "fragment": "M-IM5DTk9MtMzyhR8EnMK0ktyivmQuVyBiQWpBYp-JfnFHMCAA"
+  },
+  {
+   "what": "a later version",
+   "reads": "newer",
+   "title": "",
+   "artist": "",
+   "upc": "",
+   "fragment": "M-Z05DTk9MtMzyhR8EnMK0ktyivmQuVyBiQWpBYp-JfnFHMCAA"
+  }
+ ],
+ "update": [
+  {
+   "what": "the first message, with a twin",
+   "reads": "ok",
+   "page": "copy",
+   "number": 1,
+   "after": 0,
+   "added": [],
+   "removed": [],
+   "gone": 0,
+   "songs": [
+    "Night Lanterns",
+    "Slow Train"
+   ],
+   "fragment": "JcnNboIwAADgc30KXsBlCGyFhAOgmyCTHxWZF1KkY4VSuraKvP2SLd_x00Hq6H8kHxX5mt1nfWWY1ssrtD0_WG_e3rdhtIudG2-Qwi4Zu84oswheSvukpEpj3lwlZ0ENG-qHNTQOoVdnaa1PT7ojSetKU9KoQPlQRWqKh2LzaWZB0coltHDxMz_yfsBlby-r7kytQvR-9TjZg1B7M_mYbbw7wj68sfmcYM_Y8ntysWjltWAF8hE1mhKEL_ak_VZajJjCgkmQIo6FlkxUgsWBjpN2FIgwsCZSCXRVuPm_Xw"
+  },
+  {
+   "what": "one added and two gone",
+   "reads": "ok",
+   "page": "changes",
+   "number": 2,
+   "after": 0,
+   "added": [
+    "Slow Train"
+   ],
+   "removed": [
+    "Paper Owls - Old, Song",
+    "Mina - Città"
+   ],
+   "gone": 2,
+   "songs": [
+    "Night Lanterns",
+    "Slow Train"
+   ],
+   "fragment": "LY5Nb4IwAEDP9Vdw4TRZSiEMSThgNzI-RdBpvJhCCZaQltAS9N8vuuVdXvIuzwSFZ76YR0pU6zPR99Z5H7uX8-aopCrSkTZy5Lh26bCNateqoqDeF7W5vCOvE7z10bogYzvpCO6WQeoIGk8dqI6wjmAleLfOGCf_ATOldGzpAfQk6_zNqXUCYY_IwLYzW5U9byL-dWiGn-Dj7oRJGhllF8aiwPfyUidXdEw7IzklsTU_8j68xghhimEOv3clzLKbHEJ7uwcIlIJQTU1sXOWsuyktJVy1E5fgNas9V8GqGsSiHSbCOPhkUk2kUS39a-DtFw"
+  },
+  {
+   "what": "markup among the names",
+   "reads": "ok",
+   "page": "changes",
+   "number": 2,
+   "after": 0,
+   "added": [],
+   "removed": [
+    "<img src=x onerror=alert(1)>"
+   ],
+   "gone": 1,
+   "songs": [
+    "<b>x</b>"
+   ],
+   "fragment": "HcLBboIwAADQc_cVXnrbJm0zA0RMFCTUzVgEHXpZWkoQwmhTcGV-_ZLlPQSYj_7dteRjFTSqbUmR7txr4Z3GYWQfWpaD7kPhym5DhUsyuhYpE8i-Yr9WfRWgZ0jC5ruG2BlMCUk0QeyovjJGGUgi3lVmhNhFEHuQbP2hqQP5c6F5H6e0TBat4-3j94fApyTbCPTyJulXuvi9Nog5j7w77vM-Sy_555mtyeFmmdXFpEy0i4S981CEMctvSbKdIgsQOCouZ6Np9NNSrKblXKwA47oys4PtBvAH"
+  },
+  {
+   "what": "changes alone",
+   "reads": "ok",
+   "page": "only",
+   "number": 4,
+   "after": 3,
+   "added": [
+    "Slow Train"
+   ],
+   "removed": [
+    "Paper Owls - Night Lanterns"
+   ],
+   "gone": 1,
+   "songs": [
+    "Slow Train"
+   ],
+   "fragment": "LclNT4MwGADgc_cruBsXpJuBJTto1aSCjg9x4MW0tNnKGlr6Fpv9-118rk-C2t1iBfNyr8w44q56T3-6rPXgy8KKAexEeCr0M-UpbugTr0r-ENabNd6BOu3JTOXlyrM-tAkJ2TH3V07nkfaGFOENz0Zuz0k9fByrXlPNpm-cNwa6PP9rpfsFf7jUZHGvMYBm5bJlSxcDqdDjJka1YSLyTtlVo02IvhxTE3pR4B0bvBTRIWhA6G71qU5nHxVs8tJNgEpmpfvP-xs"
+  },
+  {
+   "what": "signed by another key",
+   "reads": "plain",
+   "page": "copy",
+   "number": 3,
+   "after": 0,
+   "added": [],
+   "removed": [],
+   "gone": 0,
+   "songs": [
+    "Night Lanterns",
+    "Slow Train"
+   ],
+   "fragment": "JcnBToMwAADQc_cV_IBG7IKwZAcGc7LAVoRN5NbS0nWBUtrOTr_eRPOOzwdo5f-5KYotW4vpeoVNuQ_bJjpZY1GuaGeUTEhIh01GQlhlMSkR8d0jXBnB19857rcP5QdcnonkCbrlP2PLRty_2UM1J_P2K540vtc4umT3TR2MLXudYeOCKo2K4ulzt2PLoI8lhLw7Bi9pkexdysEzeJ8w9awWanEQ_GK9HEvLtDQAYcW0d3SDAYtqmJxXaywkSIWxGneW0f_7BQ"
+  },
+  {
+   "what": "a song changed after it was signed",
+   "reads": "plain",
+   "page": "copy",
+   "number": 3,
+   "after": 0,
+   "added": [],
+   "removed": [],
+   "gone": 0,
+   "songs": [
+    "Night Lantern",
+    "Slow Train"
+   ],
+   "fragment": "JcnBboIwGADgc30KnmBZRRcw8VBxZGjjUJhjXpa_toNWLLUtYeHpTTTf8cMoX-CH3nDwYik7pcJqv4lOVfzlnc-p4WdndMIi3q4yFoVFRtg-Z3h4CRdO1stLeYwvs2_Yqr5L9d9rTPHm3_acrcgbLWn9s8vaJlRE9R-n4lYKsx2rdP5L3rPmqqapjmYJJjYdCcyL45gAgUO1JmiKDh3wwFtpJjtZNz6goL2wGuVghA0-h9ahSdF2Q1BakBqtpfMWzl7w590B"
+  },
+  {
+   "what": "changes alone signed by another key",
+   "reads": "none",
+   "page": "only",
+   "number": 4,
+   "after": 3,
+   "added": [
+    "Slow Train"
+   ],
+   "removed": [],
+   "gone": 0,
+   "songs": [
+    "Slow Train"
+   ],
+   "fragment": "BcHNDsEwAADgcz3F7kLs10gcWB1mFq0Z4yKtsnSm69bS8fS-zwH5_C0Z0fcFb6rKLfAmvBSzXCuNtpLdlBQRDVm9imnoZvGSYkRtM_bG7lzxcnEdCfKiiYS-L-DJTtk6-ULxrODsh5GXwv7YtkVUPs_-m3-KPjiX3wyrFk1QYFwup86hje00TS7KyT9Yxo8k6yMDAm8C9g1hlu64HGR1Y6xDR7gAkCvdkZu-M2tnagXA8A8"
+  },
+  {
+   "what": "a number that is none",
+   "reads": "plain",
+   "page": "none",
+   "number": 0,
+   "after": 0,
+   "added": [],
+   "removed": [],
+   "gone": 0,
+   "songs": [
+    "Night Lanterns",
+    "Slow Train"
+   ],
+   "fragment": "JcndCoIwGADQ6_UUvoDRtFCDLrIfUixNs7SbmG7YyubYvjB8-qA4lwejZI5_3pISYAvePR52cQzda-HloCGJJK21FKvKpa0fVK6dBcvqmFS4H0_mmjcL6m6vjvcyS0kBppc0iHadXXgzIDoLfDwbrOEZxumeq0jJLBebMPSWpxq32nTKaZrTgZw_58K5Qbxm8eTJa8v2G2ShtCPUAMXl6MCbOxgREcCU0Cghkikj7luNRlnb9cZJES7QmmtQpAZG__cF"
+  }
+ ],
+ "updateKeys": [
+  "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w",
+  "gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q"
  ]
 }

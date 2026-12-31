@@ -946,7 +946,7 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onChat: (
     }
 
     if (!curator) PrefSection(stringResource(R.string.shared_follow_mode), accent = JobColor.TEAL) {
-        PrefRow(null, stringResource(R.string.shared_mode_exact), stringResource(R.string.shared_mode_exact_desc), chevron = false,
+        PrefRow(null, stringResource(R.string.shared_mode_exact), stringResource(if (group.follow) R.string.follow_exact_desc else R.string.shared_mode_exact_desc), chevron = false,
             trailing = { androidx.compose.material3.RadioButton(selected = !group.keepMine, onClick = { act { SharedGroups.setKeepMine(env, group, false) } }) }) {
             act { SharedGroups.setKeepMine(env, group, false) }
         }
@@ -956,7 +956,17 @@ private fun GroupPage(group: SharedGroup, snackbar: SnackbarHostState, onChat: (
         }
     }
 
-    PrefSection(stringResource(R.string.shared_log), accent = JobColor.ORANGE) {
+    // One person changes a followed playlist: what came and what left, and nobody's name.
+    if (group.follow) PrefSection(stringResource(R.string.follow_log), accent = JobColor.ORANGE) {
+        val changes = remember(state) { SharedGroups.changes(state).take(MAX_LOG) }
+        if (changes.isEmpty()) PrefBlock { Text(stringResource(R.string.shared_log_empty), style = MaterialTheme.typography.bodyMedium) }
+        for (c in changes) PrefBlock {
+            Text(formatDate(c.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (c.first > 0) Text(stringResource(R.string.follow_first, c.first), style = MaterialTheme.typography.bodyMedium)
+            GotSongs(stringResource(R.string.notices_came_list), c.came)
+            GotSongs(stringResource(R.string.notices_went_list), c.went)
+        }
+    } else PrefSection(stringResource(R.string.shared_log), accent = JobColor.ORANGE) {
         val history = remember(state) { SharedGroups.history(state).take(MAX_LOG) }
         if (history.isEmpty()) PrefBlock { Text(stringResource(R.string.shared_log_empty), style = MaterialTheme.typography.bodyMedium) }
         for (e in history) {

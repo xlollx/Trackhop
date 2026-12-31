@@ -1028,4 +1028,16 @@ object SharedGroups {
 
     /** The readable log: every action known, the newest first. */
     fun history(s: GroupState): List<SharedEvent> = s.events.sortedWith(GroupLog.ORDER.reversed())
+
+    /** What came and what left together, at [at]. [first]: the songs the playlist began with, as their number. */
+    class Change(val at: Long, val came: List<Track>, val went: List<Track>, val first: Int = 0)
+
+    /** [history] for a playlist one person changes and the others follow: nobody is named, and what a sync brought is one. */
+    fun changes(s: GroupState): List<Change> {
+        val start = s.events.minOfOrNull { it.at }
+        return history(s).groupBy { it.at }.map { (at, all) ->
+            val (came, went) = all.partition { it.adds }
+            if (at == start) Change(at, emptyList(), went.map { it.track() }, came.size) else Change(at, came.map { it.track() }, went.map { it.track() })
+        }
+    }
 }
