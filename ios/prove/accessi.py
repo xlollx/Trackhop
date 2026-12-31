@@ -63,7 +63,7 @@ def one(port, service, name, who, first, hidden):
         text = ask(port, "POST", at + "/amazon-accept", {"understood": "on"})[1]
     if service == "apple":
         import siti
-        check("https://developer.apple.com/" in text and "<textarea" in text and at + "/connect" not in text, "apple: the steps for the token, and no sign-in before it")
+        check(re.search(r'href="https://developer\.apple\.com/', text) and "<textarea" in text and at + "/connect" not in text, "apple: the steps for the token, and no sign-in before it")
         text = ask(port, "POST", at + "/settings", {"clientId": siti.APPLE_DEV})[1]; form = "/connect"
     else: form = "/browser-signin"
     if not check(at + form in text, service + ": its page has no sign-in: " + plain(text)[-500:]): return
