@@ -53,6 +53,11 @@ object NwayChanges {
             if (arrow <= hub.length) continue
             back.getOrPut(k.substring(arrow + 1)) { HashMap() }.putIfAbsent(v, k.substring(hub.length, arrow))
         }
+        // The further tracks of a song that is several there ([com.xlollx.songport.sync.SongParts]): that song's too.
+        for ((k, c) in d.reviewDecisions) {
+            val arrow = k.lastIndexOf('>')
+            if (c.tracks.size > 1 && k.startsWith(hub) && arrow > hub.length) for (t in c.tracks) back.getOrPut(k.substring(arrow + 1)) { HashMap() }.putIfAbsent(t.id, k.substring(hub.length, arrow))
+        }
         val out = ArrayList<Change>()
         for (r in batch) {
             val tracks = if (kind == Kind.ADDED) r.addedTracks else r.removedTracks

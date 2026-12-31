@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,6 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.ai.AiClient
@@ -49,6 +53,7 @@ import com.xlollx.songport.model.TargetSearch
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.MatchExplain
+import com.xlollx.songport.sync.SongParts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -129,6 +134,10 @@ fun MatchSearch(
     askAi: (suspend (List<Track>) -> AiClient.Suggestion)? = null,
     /** A pick for the same song is being made elsewhere (the caller's other list): no second one meanwhile. */
     pickBusy: Boolean = false,
+    /** The song may be several tracks there: each result has a box, and the ticked ones, in their order, are used as one song. Null: not offered. */
+    onPickSeveral: (suspend (List<Track>) -> Unit)? = null,
+    /** How long the song is, to compare with the ticked ones together; 0: not known. */
+    songMs: Long = 0,
 ) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
@@ -137,6 +146,8 @@ fun MatchSearch(
     var busy by remember { mutableStateOf(false) }
     var aiNote by remember { mutableStateOf<String?>(null) }
     var aiPick by remember { mutableStateOf<String?>(null) }
+    // Kept from one search to the next: each part of a song is often found by its own title.
+    var ticked by remember { mutableStateOf(emptyList<Track>()) }
     // Aperto per sistemare un brano: la prima ricerca parte da sola, un tocco in meno per ogni brano.
     LaunchedEffect(Unit) {
         if (autoSearch && candidates == null && query.isNotBlank()) {
@@ -229,9 +240,25 @@ fun MatchSearch(
         Button(enabled = !busy && query.isNotBlank(), onClick = { runSearch() }) { Text(stringResource(R.string.unmatched_search), maxLines = 1, softWrap = false) }
     }
     aiNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
+    if (onPickSeveral != null && candidates?.hits?.isNotEmpty() == true || ticked.isNotEmpty()) TickedParts(ticked, songMs, busy || pickBusy) {
+        busy = true
+        scope.launch {
+            try { onPickSeveral?.invoke(ticked); ticked = emptyList() } catch (e: CancellationException) { throw e } catch (e: Exception) { onError(e.message ?: "") }
+            busy = false
+        }
+    }
     candidates?.let { result ->
         val pick: @Composable (TargetSearch.Hit, Boolean) -> Unit = { h, primary ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                if (onPickSeveral != null) {
+                    val on = ticked.any { it.id == h.track.id }
+                    val said = stringResource(R.string.review_parts_tick, h.track.title)
+                    Checkbox(
+                        checked = on, enabled = !busy && !pickBusy && (on || ticked.size < SongParts.MAX),
+                        onCheckedChange = { ticked = if (on) ticked.filter { it.id != h.track.id } else ticked + h.track },
+                        modifier = Modifier.semantics { contentDescription = said },
+                    )
+                }
                 TrackLine(h.track, Modifier.weight(1f), tag = when {
                     h.track.id == aiPick -> stringResource(R.string.search_tag_ai)
                     h.kind == TargetSearch.Kind.ALBUM -> stringResource(R.string.search_tag_album)
@@ -280,6 +307,30 @@ fun MatchSearch(
         FoldedHits(if (album != null) stringResource(R.string.search_album_section, album, targetName, rest.count { it.kind == TargetSearch.Kind.ALBUM }) else "", rest.filter { it.kind == TargetSearch.Kind.ALBUM }, pick)
         FoldedHits(stringResource(R.string.search_other_results) + " · " + rest.count { it.kind == TargetSearch.Kind.SONG }, rest.filter { it.kind == TargetSearch.Kind.SONG }, pick)
         FoldedHits(stringResource(R.string.search_videos_section, rest.count { it.kind == TargetSearch.Kind.VIDEO }), rest.filter { it.kind == TargetSearch.Kind.VIDEO }, pick)
+    }
+}
+
+/** The tracks ticked so far, in their order, with their lengths added up: from two on, one button uses them as one song. */
+@Composable
+private fun TickedParts(ticked: List<Track>, songMs: Long, busy: Boolean, onUse: () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    if (ticked.isEmpty()) {
+        Text(stringResource(R.string.review_parts_hint), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(top = 4.dp))
+        return
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(stringResource(R.string.review_parts_head), style = MaterialTheme.typography.titleSmall)
+        ticked.forEachIndexed { i, t ->
+            Text("${i + 1}. " + listOf(t.title, Durations.format(t.durationMs)).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (ticked.size == 1) Text(stringResource(R.string.review_parts_next), style = MaterialTheme.typography.bodySmall, color = muted)
+        if (ticked.all { it.durationMs > 0 }) {
+            val together = Durations.format(ticked.sumOf { it.durationMs })
+            Text(if (songMs > 0) stringResource(R.string.parts_offer_sum, together, Durations.format(songMs)) else stringResource(R.string.review_parts_total, together), style = MaterialTheme.typography.bodySmall, color = muted)
+        }
+        if (ticked.size > 1) {
+            Button(enabled = !busy, onClick = onUse, modifier = Modifier.heightIn(min = 48.dp).align(Alignment.End)) { Text(stringResource(R.string.review_parts_use, ticked.size.toString())) }
+        }
     }
 }
 

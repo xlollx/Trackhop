@@ -23,7 +23,10 @@ object HeldSongs {
         val start = "$from:"
         val end = ">" + FileStore.family(FileStore.matchTarget(job.target.provider, job.target.playlistId))
         val found = d.matchCache.entries.filter { (k, v) -> v in ids && k.length > start.length + end.length && k.startsWith(start) && k.endsWith(end) }
-            .map { (k, v) -> v to k.substring(start.length, k.length - end.length) }.filter { it.second != source.id }
+            .map { (k, v) -> v to k.substring(start.length, k.length - end.length) }
+            // And those that are one of the several tracks of a song.
+            .plus(SongParts.between(d, job.source.provider, FileStore.matchTarget(job.target.provider, job.target.playlistId)).flatMap { (w, l) -> l.map { it.id }.filter { it in ids }.map { it to w } })
+            .distinct().filter { it.second != source.id }
         if (found.isEmpty()) return emptyMap()
         val names = SavedMatches.names(d)
         val own = Wanted.titleKey(source)

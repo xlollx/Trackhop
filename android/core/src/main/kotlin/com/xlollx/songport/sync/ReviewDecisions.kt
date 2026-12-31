@@ -4,6 +4,7 @@ import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -25,8 +26,16 @@ enum class DecisionKind { IGNORE, MATCH, KEEP }
  * (this [track] of the destination, chosen by hand) or [KEEP][DecisionKind.KEEP] (the match found, [track],
  * is right), and when it was made (epoch ms).
  */
+@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
 @Serializable
-data class ReviewDecision(val kind: DecisionKind, val track: String? = null, val at: Long, val source: Named? = null, val chosen: Named? = null)
+data class ReviewDecision(
+    val kind: DecisionKind, val track: String? = null, val at: Long, val source: Named? = null, val chosen: Named? = null,
+    /**
+     * The song is several tracks there ([SongParts]): all of them in order, [track] the first. One alone: that track, said
+     * after it was several. Empty: one track, as in every choice made before 2.6.0, which reads [track] and leaves this out.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val tracks: List<SongPart> = emptyList(),
+)
 
 /**
  * A song's title and artists, kept with the choice made about it so Saved matches can name the rows
@@ -59,15 +68,25 @@ object ReviewDecisions {
     const val MAX_EXCHANGED = 5_000
     private const val MAX_ID = 512
 
+    /** The choice is the only place that says a song is several tracks ([SongParts]): those go last. */
     fun bounded(m: Map<String, ReviewDecision>): Map<String, ReviewDecision> =
-        if (m.size <= MAX_STORED) m else m.entries.sortedBy { it.value.at }.takeLast(MAX_STORED).associate { it.key to it.value }
+        if (m.size <= MAX_STORED) m else m.entries.sortedWith(compareBy({ it.value.tracks.size > 1 }, { it.value.at })).takeLast(MAX_STORED).associate { it.key to it.value }
 
-    /** True when [b] replaces [a]: it is newer; made at the same instant, a fixed order decides. */
+    /**
+     * True when [b] replaces [a]: it is newer; made at the same instant, a fixed order decides. Of a song that is several
+     * tracks ([SongParts]) and the first of them alone, said by a version that knows no such songs, the several win.
+     */
     fun wins(b: ReviewDecision, a: ReviewDecision?): Boolean {
         if (a == null) return true
+        if (firstOf(b, a)) return false
+        if (firstOf(a, b)) return true
         if (b.at != a.at) return b.at > a.at
-        return compareValuesBy(b, a, { it.kind.ordinal }, { it.track.orEmpty() }) > 0
+        return compareValuesBy(b, a, { it.kind.ordinal }, { it.track.orEmpty() }, { d -> d.tracks.joinToString("|") { it.id } }) > 0
     }
+
+    /** [one] is the first track alone of the [several], from a version that knows one track to a song. */
+    private fun firstOf(one: ReviewDecision, several: ReviewDecision) =
+        several.tracks.size > 1 && one.tracks.isEmpty() && one.kind != DecisionKind.IGNORE && one.track == several.track
 
     /** [a] and [b] together, the newest choice for each track. The same whichever is given first. */
     fun merge(a: Map<String, ReviewDecision>, b: Map<String, ReviewDecision>): Map<String, ReviewDecision> =
@@ -140,15 +159,18 @@ object ReviewDecisions {
     }
 
     /**
-     * As the API sends them: `[{"source": id, "kind": "ignore"|"match"|"keep", "track"?: id, "at": ms}]`,
-     * the newest [MAX_EXCHANGED] only.
+     * As the API sends them: `[{"source": id, "kind": "ignore"|"match"|"keep", "track"?: id, "tracks"?: [id, …], "at": ms}]`,
+     * the newest [MAX_EXCHANGED] only. [several]: the other side reads "tracks"; to one that does not, a song that
+     * is several tracks is not sent, as it would add the first alone and take the others for songs of their own.
+     * Nor is one with a track that its server has no more.
      */
-    fun toJson(decisions: Map<String, ReviewDecision>): JsonArray = buildJsonArray {
-        decisions.entries.sortedBy { it.value.at }.takeLast(MAX_EXCHANGED).forEach { (id, d) ->
+    fun toJson(decisions: Map<String, ReviewDecision>, several: Boolean = true): JsonArray = buildJsonArray {
+        decisions.entries.filter { (_, d) -> d.tracks.size < 2 || several && d.tracks.none { it.id.isBlank() } }.sortedBy { it.value.at }.takeLast(MAX_EXCHANGED).forEach { (id, d) ->
             add(buildJsonObject {
                 put("source", id)
                 put("kind", d.kind.name.lowercase())
                 d.track?.let { put("track", it) }
+                if (several && d.tracks.isNotEmpty()) put("tracks", JsonArray(d.tracks.map { JsonPrimitive(it.id) }))
                 put("at", d.at)
             })
         }
@@ -179,7 +201,13 @@ object ReviewDecisions {
                 throw IllegalArgumentException("\"track\" is the track's id on the destination service, for match and keep.")
             val at = (o["at"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.takeIf { it > 0 }
                 ?: throw IllegalArgumentException("\"at\" is when it was chosen, in milliseconds since 1970.")
-            val d = ReviewDecision(kind, if (kind == DecisionKind.IGNORE) null else track, minOf(at, now))
+            val tracks = if (kind == DecisionKind.IGNORE || o["tracks"] == null || o["tracks"] is JsonNull) emptyList() else {
+                val ids = (o["tracks"] as? JsonArray)?.map { (it as? JsonPrimitive)?.takeIf { p -> p !is JsonNull && p.isString }?.contentOrNull.orEmpty() }.orEmpty()
+                if (ids.size !in 1..SongParts.MAX || ids.first() != track || ids.distinct().size != ids.size || ids.any { it.isBlank() || it.length > MAX_ID || it.any { c -> c.isISOControl() } })
+                    throw IllegalArgumentException("\"tracks\" is the ids of the tracks (${SongParts.MAX} at most) that together are the song, in order, \"track\" the first.")
+                ids.map { SongPart(it) }
+            }
+            val d = ReviewDecision(kind, if (kind == DecisionKind.IGNORE) null else track, minOf(at, now), tracks = tracks)
             if (wins(d, out[source])) out[source] = d
         }
         return out
