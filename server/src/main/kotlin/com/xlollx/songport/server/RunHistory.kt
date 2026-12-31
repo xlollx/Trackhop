@@ -204,7 +204,7 @@ class RunHistory internal constructor(
             val folder = env.dataDir.absolutePath
             if (asked[folder]?.get() !== env) asked[folder] = WeakReference(env)
             fun now() = asked[folder]?.get()
-            return open.computeIfAbsent(folder) { RunHistory(File(folder, FILE), seed = { now()?.store?.data?.reports.orEmpty() }, log = { now()?.log("history", it) }) }
+            return open.computeIfAbsent(folder) { RunHistory(File(env.dataDir, FILE), seed = { now()?.store?.data?.reports.orEmpty() }, log = { now()?.log("history", it) }) }
         }
 
         /**
