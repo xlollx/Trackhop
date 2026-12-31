@@ -61,7 +61,7 @@ class PlaylistRoleTest {
     }
 
     @Test fun aServiceThatIsOnlyReadOnlyGives() {
-        for (p in listOf(KkboxProvider(), MalojaProvider(), CloneHeroProvider(), SoundCloudProvider)) assertOnlyGives(Why.READ_ONLY_SERVICE, role(p, "x"))
+        for (p in listOf(KkboxProvider(), MalojaProvider(), KoitoProvider(), CloneHeroProvider(), SoundCloudProvider)) assertOnlyGives(Why.READ_ONLY_SERVICE, role(p, "x"))
     }
 
     @Test fun someoneElsesPlaylistOnlyGives() {

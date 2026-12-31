@@ -16,6 +16,7 @@ import com.xlollx.songport.providers.MalojaProvider
 import com.xlollx.songport.providers.LyrionProvider
 import com.xlollx.songport.providers.MopidyProvider
 import com.xlollx.songport.providers.KodiProvider
+import com.xlollx.songport.providers.KoitoProvider
 import com.xlollx.songport.providers.AlbumsGeneratorProvider
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.AnghamiProvider
@@ -106,6 +107,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
         Factory(KodiProvider.SERVICE) { KodiProvider(it) },
         Factory(MalojaProvider.SERVICE) { MalojaProvider(it) },
+        Factory(KoitoProvider.SERVICE) { KoitoProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
         Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },

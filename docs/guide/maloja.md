@@ -48,6 +48,6 @@ Trackhop only talks to the server you enter, through Maloja's documented native 
   changed it), and that the phone is on the same network, or add the away address.
 - *"Maloja does not know this API key"*: copy a key from Maloja's settings again, or leave it empty.
 
-See also: [Libre.fm](libre-fm), [Self-hosted playlist sync](self-hosted-playlist-sync).
+See also: [Koito](koito), [Libre.fm](libre-fm), [Self-hosted playlist sync](self-hosted-playlist-sync).
 
 [Back to the guide](./)

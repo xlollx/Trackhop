@@ -5740,4 +5740,13 @@
     <string name="dj_how_rekordbox">.zip なので、まず展開してください。rekordbox の環境設定で .xml を読み込むライブラリ（「rekordbox xml」）に選ぶと、左の「rekordbox xml」の下にプレイリストが出ます。</string>
     <string name="dj_how_serato">.zip なので、まず展開してください。Serato を閉じ、ファイルのあるディスクの _Serato_/Subcrates フォルダーに .crate を入れます。パソコン本体のディスクでは「ミュージック」フォルダーの中にあります。</string>
     <string name="dj_how_traktor">.zip なので、まず展開してください。Traktor で Playlists を右クリックし、.nml を読み込みます。</string>
+    <string name="provider_note_koito">自分の Koito スクロブルサーバー。スクロブルとよく聴いた曲をソースにします。アドレスと、あれば API キーが必要です。</string>
+    <string name="login_hint_koito">Koito サーバーのアドレスを入力してください(例: http://192.168.1.10:4110)。API キーは任意です。キーなしでも Koito は読めますし、入力したキーは確認されます。外出先用に 2 つ目のアドレスも追加できます。</string>
+    <string name="error_koito_not_found">このアドレスに Koito サーバーの応答がありません。アドレスとポート(通常は 4110)を確認してください。</string>
+    <string name="koito_bad_key">Koito がこの API キーを認識しません。Koito の設定で確認してください。</string>
+    <string name="koito_recent_desc">Koito サーバーでの最近の 200 スクロブル</string>
+    <string name="koito_top_all_desc">Koito サーバーでよく聴いた上位 100 曲</string>
+    <string name="koito_top_month">直近 1 か月によく聴いた曲</string>
+    <string name="koito_top_month_desc">Koito サーバーで直近 1 か月によく聴いた上位 100 曲</string>
+    <string name="koito_needs_key">この Koito はログインが必要です。API キーを入力してください。Koito の設定の「API Keys」にあります。</string>
 </resources>

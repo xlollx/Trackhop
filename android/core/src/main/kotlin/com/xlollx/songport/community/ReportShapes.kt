@@ -87,7 +87,7 @@ internal object ReportShapes {
     // ------------------------------------------------------------------ servers at home
 
     /** The areas a server at home speaks in: there a lone word that "is down" is its name. */
-    private val HOME = setOf("navidrome", "subsonic", "jellyfin", "emby", "plex", "lyrion", "koel", "funkwhale", "mopidy", "kodi", "synology", "maloja", "lidarr", "server", "net", "auth")
+    private val HOME = setOf("navidrome", "subsonic", "jellyfin", "emby", "plex", "lyrion", "koel", "funkwhale", "mopidy", "kodi", "synology", "maloja", "koito", "lidarr", "server", "net", "auth")
     private val THINGS = setOf("wi-fi", "wifi", "vpn", "proxy", "router", "gateway", "ipv4", "ipv6", "cellular", "website")
     /** A word or a name with dots. One class and not a group for each piece: Java reads a repeated group with its stack, and a long line ends it. */
     private const val NAME = """[\p{L}\p{N}](?:[\p{L}\p{N}.-]*[\p{L}\p{N}])?"""

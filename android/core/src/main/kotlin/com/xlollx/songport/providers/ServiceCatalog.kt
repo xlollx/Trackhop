@@ -100,6 +100,7 @@ object ServiceCatalog {
         "librefm" to Info(Category.LISTENING, listOf("GNU FM", "Scrobbles")),
         "albums1001" to Info(Category.LISTENING, listOf("1001 Albums You Must Hear Before You Die", "Album of the day", "Albums")),
         "maloja" to Info(Category.LISTENING, listOf("Scrobbles", "Scrobble server")),
+        "koito" to Info(Category.LISTENING, listOf("Scrobbles", "Scrobble server")),
         "listenbrainz" to Info(Category.LISTENING, listOf("MusicBrainz", "Scrobbles")),
 
         "csv" to Info(Category.FILES, listOf("M3U", "CSV", "XSPF", "PLS", "iTunes Library")),

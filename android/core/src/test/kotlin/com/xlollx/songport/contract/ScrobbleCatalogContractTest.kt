@@ -6,6 +6,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.KkboxProvider
 import com.xlollx.songport.providers.LastFmProvider
 import com.xlollx.songport.providers.LibreFmProvider
+import com.xlollx.songport.providers.KoitoProvider
 import com.xlollx.songport.providers.MalojaProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.ServiceCatalog
@@ -184,6 +185,91 @@ class MalojaContractTest : ContractTest() {
     @Test fun parsesOlderServersAndMissingFields() {
         val j = com.xlollx.songport.net.parseJson("""{"list":[{"time":5,"track":{"artists":[],"title":"No artist"}},{"time":6,"track":{"artists":["x"]}}]}""")
         assertEquals(listOf("No artist"), MalojaProvider.parseScrobbles(j).map { it.title })
+    }
+}
+
+/** Koito's own API (/apis/web/v1), sample answers made after its published source. */
+class KoitoContractTest : ContractTest() {
+    private val k = KoitoProvider()
+    private val page = "<!DOCTYPE html><html><title>Koito</title></html>"
+    private val mbid = "0f3a1c2e-1111-4222-8333-444455556666"
+
+    private fun signIn(key: String? = null) = env.tokens.set("koito", Tokens("", extra = buildMap { put("url", "https://koito.lan"); key?.let { put("key", it) } }))
+    private suspend fun refused(key: String = "") = try { k.login(env, "http://koito.lan:4110", "", key); fail("signed in"); "" } catch (e: ProviderException) { assertFalse(k.isConnected(env)); e.message.orEmpty() }
+
+    @Test fun anAddressAloneIsEnough() = runBlocking {
+        json("""{"items":[],"total_record_count":0,"items_per_page":1,"has_next_page":false,"current_page":1}""")
+        k.login(env, "https://koito.lan/apis/web/v1/", "", "")
+        val r = next()
+        assertCall(r, "GET", "koito.lan", "/apis/web/v1/listens")
+        assertEquals(null, r.header("Authorization"))
+        assertEquals(mapOf("url" to "https://koito.lan"), env.tokens.get("koito")!!.extra)
+        assertTrue(k.isConnected(env)); assertTrue(k.offersSecondAddress)
+        noMoreRequests()
+    }
+
+    @Test fun aKeyIsCheckedAndGoesWithEveryQuestion() = runBlocking {
+        json("""{"code":200,"message":"Token valid.","valid":true,"user_name":"me"}"""); json("""{"items":[]}""")
+        k.login(env, "https://koito.lan", "", " K-1 ")
+        val r = next()
+        assertCall(r, "GET", "koito.lan", "/apis/listenbrainz/1/validate-token")
+        assertEquals("Token K-1", r.header("Authorization")); assertEquals("Token K-1", next().header("Authorization"))
+        assertEquals("K-1", env.tokens.get("koito")!!.extra["key"])
+    }
+
+    @Test fun whyItCannotSignInIsSaid() = runBlocking {
+        json("""{"error":"unauthorized"}""", 401)
+        assertEquals("koito_bad_key", refused("nope"))
+        // Set to ask for a sign-in (KOITO_LOGIN_GATE), and no key given.
+        json("""{"error":"unauthorized"}""", 401)
+        assertEquals("koito_needs_key", refused())
+        text("<html>Sign in</html>", 401, "text/html")
+        assertEquals("error_proxy_refused(Koito)", refused())
+        // A server of something else that answers everything with its page.
+        text(page, 200, "text/html")
+        assertEquals("error_koito_not_found", refused())
+        json("""{"hello":"there"}""")
+        assertEquals("error_koito_not_found", refused())
+    }
+
+    @Test fun listensAreTheRecentTracksNewestFirstEachOnce() = runBlocking {
+        signIn("K")
+        json("""{"items":[
+            {"time":"2026-12-30T20:03:20Z","track":{"id":3,"title":"Tide","artists":[{"id":1,"name":"Nora Vale"},{"id":2,"name":"Mina Sol"}],"image":null}},
+            {"time":"2026-12-30T20:00:00+01:00","track":{"id":4,"title":"Lamp","artists":[{"id":2,"name":"Mina Sol"}]}},
+            {"time":"2026-12-29T10:00:00Z","track":{"id":3,"title":"Tide","artists":[{"id":1,"name":"Nora Vale"},{"id":2,"name":"Mina Sol"}]}},
+            {"time":"2026-12-29T09:00:00Z","track":{"id":5,"title":""}}],"total_record_count":4,"items_per_page":200,"has_next_page":false,"current_page":1}""")
+        val ts = k.tracks(env, MusicProvider.RECENT_ID)
+        assertEquals(listOf("Tide", "Lamp"), ts.map { it.title })
+        assertEquals(listOf("Nora Vale", "Mina Sol"), ts[0].artists)
+        assertEquals(java.time.Instant.parse("2026-12-30T20:03:20Z").toEpochMilli(), ts[0].addedAt)
+        val r = next()
+        // Without the period Koito answers with the last day alone.
+        assertEquals(listOf("200", "1", "all_time", "Token K"), listOf(r.query("limit"), r.query("page"), r.query("period"), r.header("Authorization")))
+        noMoreRequests()
+    }
+
+    @Test fun theMostPlayedComeWithTheirRecordingId() = runBlocking {
+        signIn()
+        json("""{"items":[{"item":{"id":3,"title":"Tide","artists":[{"id":1,"name":"Nora Vale"}],"musicbrainz_id":"$mbid","listen_count":9,"duration":184},"rank":1},{"item":{"id":4,"title":"Lamp","artists":[],"musicbrainz_id":null,"duration":0},"rank":2}]}""")
+        val ts = k.tracks(env, KoitoProvider.TOP_ALL_ID)
+        assertEquals(listOf("Tide", "Lamp"), ts.map { it.title })
+        assertEquals(184_000L to listOf(mbid), ts[0].durationMs to ts[0].mbids)
+        next().let { r -> assertCall(r, "GET", "koito.lan", "/apis/web/v1/top/tracks"); assertEquals("100" to "all_time", r.query("limit") to r.query("period")) }
+        // Before 0.3.0: another address, and the song itself in the list. The new one gives Koito's page.
+        text(page, 200, "text/html"); json("""{"items":[{"id":3,"title":"Tide","artists":[{"id":1,"name":"Nora Vale"}],"duration":184}]}""")
+        assertEquals(listOf("Tide"), k.tracks(env, KoitoProvider.TOP_MONTH_ID).map { it.title })
+        next(); next().let { r -> assertCall(r, "GET", "koito.lan", "/apis/web/v1/top-tracks"); assertEquals("month", r.query("period")) }
+        assertEquals(listOf(KoitoProvider.TOP_ALL_ID, KoitoProvider.TOP_MONTH_ID), k.playlists(env).map { it.id })
+    }
+
+    @Test fun aSourceOnly() = runBlocking {
+        signIn()
+        assertFalse(k.canWrite)
+        assertEquals(listOf(MusicProvider.RECENT_ID), k.libraryEntries(env, asTarget = false).map { it.id })
+        assertEquals(emptyList<Any>(), k.libraryEntries(env, asTarget = true))
+        try { k.addTracks(env, "x", listOf(Track("a", "b"))); fail() } catch (_: ProviderException) { }
+        assertEquals(ServiceCatalog.Category.LISTENING, k.category)
     }
 }
 

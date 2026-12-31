@@ -43,6 +43,11 @@ Personal exports are recognised by their content, whatever the file is called: t
 CSV (title, artists, album, length and ISRC are kept) and **JSPF** (the JSON playlists ListenBrainz
 uses; length and ISRC are read too). JSPF is also an export format.
 
+Where a song's **MusicBrainz recording id** is known (songs of ListenBrainz, or of a server whose files are tagged),
+Trackhop writes it: in CSV as the column `recording_mbid`, in JSPF and XSPF as the song's address on MusicBrainz, as
+ListenBrainz does. It is read back in, also from the columns of other tools: `mb_trackid` (beets) and
+`musicbrainz_trackid` (the tag of MusicBrainz Picard). On a server with tagged files it finds that very recording.
+
 A file of any size works: a big Apple Music/iTunes library or playlist file is read a piece at a time,
 with its progress, and a library (or a rekordbox collection) then lists its playlists for you to tick,
 each becoming a list of its own. A file cut short is refused, never half read.

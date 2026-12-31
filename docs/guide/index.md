@@ -67,7 +67,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Kodi](kodi): its saved music playlists and rated songs as a source, liked songs and playlist files as a destination (preview).
 - [Games: osu! and Beat Saber](games): the songs you play, as a playlist on any service, and any playlist as a Beat Saber .bplist or an osu! collection (preview).
 - [1001 Albums Generator](albums-1001): the albums your project has given you so far, as a source (preview).
-- [Maloja](maloja) and [Libre.fm](libre-fm): your scrobbles and loved tracks as a source (preview); Libre.fm can also receive loved tracks.
+- [Maloja](maloja), [Koito](koito) and [Libre.fm](libre-fm): your scrobbles and loved tracks as a source (preview); Libre.fm can also receive loved tracks.
 - [Missing on my server](missing-on-my-server): the songs your library still lacks, by album, as a list for Lidarr.
 - [ListenBrainz Weekly Exploration on your server](listenbrainz-weekly-exploration-jellyfin): ListenBrainz's weekly recommendations as playlists on Jellyfin, Navidrome or Plex, and the songs you don't have yet.
 - [AudioMuse-AI playlists to Spotify](audiomuse-ai-playlists-spotify): the playlists AudioMuse-AI makes on your server, copied to Spotify, YouTube Music and more.

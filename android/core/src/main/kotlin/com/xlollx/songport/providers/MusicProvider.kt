@@ -865,6 +865,7 @@ object Providers {
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
         Factory(KodiProvider.SERVICE) { KodiProvider(it) },
         Factory(MalojaProvider.SERVICE) { MalojaProvider(it) },
+        Factory(KoitoProvider.SERVICE) { KoitoProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
         Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },

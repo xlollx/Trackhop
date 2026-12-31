@@ -5933,4 +5933,13 @@
     <string name="dj_how_rekordbox">C\'est un .zip : ouvre-le d\'abord. Dans les préférences de rekordbox, choisis le .xml comme bibliothèque importée (« rekordbox xml ») ; la playlist est ensuite à gauche, sous « rekordbox xml ».</string>
     <string name="dj_how_serato">C\'est un .zip : ouvre-le d\'abord. Ferme Serato et mets le .crate dans le dossier _Serato_/Subcrates du disque où sont tes fichiers ; pour le disque de l\'ordinateur, il est dans ton dossier Musique.</string>
     <string name="dj_how_traktor">C\'est un .zip : ouvre-le d\'abord. Dans Traktor, fais un clic droit sur Playlists et importe le .nml.</string>
+    <string name="provider_note_koito">Votre propre serveur de scrobbles Koito : vos scrobbles et vos titres les plus écoutés comme source. Une adresse et, si vous en avez une, une clé API.</string>
+    <string name="login_hint_koito">Saisissez l\'adresse de votre serveur Koito (par exemple http://192.168.1.10:4110). La clé API est facultative : Koito se lit sans elle, et une clé saisie ici est vérifiée. Vous pouvez ajouter une seconde adresse pour quand vous êtes hors de chez vous.</string>
+    <string name="error_koito_not_found">Aucun serveur Koito n\'a répondu à cette adresse. Vérifiez l\'adresse et le port (souvent 4110).</string>
+    <string name="koito_bad_key">Koito ne reconnaît pas cette clé API. Vérifiez-la dans les réglages de Koito.</string>
+    <string name="koito_recent_desc">Vos 200 derniers scrobbles sur votre serveur Koito</string>
+    <string name="koito_top_all_desc">Vos 100 titres les plus écoutés sur votre serveur Koito</string>
+    <string name="koito_top_month">Les plus écoutés du dernier mois</string>
+    <string name="koito_top_month_desc">Vos 100 titres les plus écoutés du dernier mois sur votre serveur Koito</string>
+    <string name="koito_needs_key">Ce Koito demande une connexion : saisissez une clé API. Vous la trouvez dans Koito, dans les réglages, sous API Keys.</string>
 </resources>

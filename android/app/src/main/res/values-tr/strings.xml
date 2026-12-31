@@ -5922,4 +5922,13 @@
     <string name="dj_how_rekordbox">Bu bir .zip: önce aç. rekordbox tercihlerinde .xml dosyasını içe aktarılan kitaplık (“rekordbox xml”) olarak seç; çalma listesi solda “rekordbox xml” altında olur.</string>
     <string name="dj_how_serato">Bu bir .zip: önce aç. Serato\'yu kapat ve .crate dosyasını, dosyalarının bulunduğu diskteki _Serato_/Subcrates klasörüne koy; bilgisayarın kendi diskinde Müzik klasörünün içindedir.</string>
     <string name="dj_how_traktor">Bu bir .zip: önce aç. Traktor\'da Playlists\'e sağ tıkla ve .nml dosyasını içe aktar.</string>
+    <string name="provider_note_koito">Kendi Koito scrobble sunucun: scrobble\'ların ve en çok dinlenen parçaların kaynak olarak. Bir adres ve varsa bir API anahtarı gerekir.</string>
+    <string name="login_hint_koito">Koito sunucunun adresini gir (örneğin http://192.168.1.10:4110). API anahtarı isteğe bağlı: Koito onsuz da okunur, buraya girilen anahtar ise denetlenir. Evden uzaktayken kullanmak için ikinci bir adres de ekleyebilirsin.</string>
+    <string name="error_koito_not_found">Bu adreste hiçbir Koito sunucusu yanıt vermedi. Adresi ve bağlantı noktasını (genellikle 4110) kontrol et.</string>
+    <string name="koito_bad_key">Koito bu API anahtarını tanımıyor. Koito ayarlarından kontrol et.</string>
+    <string name="koito_recent_desc">Koito sunucundaki son 200 scrobble\'ın</string>
+    <string name="koito_top_all_desc">Koito sunucundaki en çok dinlediğin 100 parça</string>
+    <string name="koito_top_month">Son bir ayın en çok dinlenenleri</string>
+    <string name="koito_top_month_desc">Koito sunucunda son bir ayda en çok dinlediğin 100 parça</string>
+    <string name="koito_needs_key">Bu Koito oturum açılmasını istiyor: bir API anahtarı gir. Koito\'da, ayarlarda, API Keys altında bulunur.</string>
 </resources>

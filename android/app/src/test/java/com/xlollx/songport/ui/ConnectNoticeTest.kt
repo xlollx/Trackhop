@@ -18,7 +18,7 @@ class ConnectNoticeTest {
     private fun texts(p: MusicProvider) = ConnectNotice.lines(p).map { it.text }
 
     @Test fun aServerOfOnesOwnIsNoAccountElsewhere() {
-        for (p in listOf(SubsonicProvider(), JellyfinProvider(), EmbyProvider(), KoelProvider(), FunkwhaleProvider(), SynologyProvider(), LyrionProvider(), MopidyProvider(), MalojaProvider()))
+        for (p in listOf(SubsonicProvider(), JellyfinProvider(), EmbyProvider(), KoelProvider(), FunkwhaleProvider(), SynologyProvider(), LyrionProvider(), MopidyProvider(), MalojaProvider(), KoitoProvider()))
             assertEquals(p.serviceId, listOf(R.string.connect_where_server, R.string.connect_noserver, R.string.connect_forget), texts(p))
         assertEquals(listOf(R.string.connect_where_plex, R.string.connect_noserver, R.string.connect_forget), texts(PlexProvider()))
         assertEquals(listOf(R.string.connect_where_server, R.string.connect_files, R.string.connect_noserver, R.string.connect_forget), texts(KodiProvider()))

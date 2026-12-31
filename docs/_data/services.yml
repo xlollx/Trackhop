@@ -1134,6 +1134,49 @@ rows:
     uk: "Адреса вашого сервера (і друга — для доступу поза домом); ключ API необов’язковий"
     th: "ที่อยู่เซิร์ฟเวอร์ของคุณ (และอีกหนึ่งที่อยู่สำหรับใช้งานนอกบ้าน); คีย์ API เป็นตัวเลือก"
   where: all
+- name: Koito
+  group: listening
+  guide: koito
+  extra:
+    en: preview
+    it: preview
+    es: vista previa
+    pt: prévia
+    fr: aperçu
+    de: Vorschau
+    pl: podgląd
+    ru: предварительная версия
+    tr: önizleme
+    ja: プレビュー版
+    ko: 미리보기
+    zh: 预览版
+    id: "pratinjau"
+    hi: "प्रीव्यू"
+    vi: "bản xem trước"
+    uk: "попередня версія"
+    th: "ตัวอย่าง"
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: 'Your server''s address (and a second one for away from home); an API key is optional'
+    it: 'L''indirizzo del tuo server (e un secondo per quando sei fuori casa); la chiave API è facoltativa'
+    es: La dirección de tu servidor (y una segunda para cuando estás fuera de casa); la clave API es opcional
+    pt: O endereço do seu servidor (e um segundo para quando você está fora de casa); a chave de API é opcional
+    fr: 'L''adresse de votre serveur (et une seconde hors de chez vous) ; la clé d''API est facultative'
+    de: Die Adresse deines Servers (und eine zweite für unterwegs); ein API-Schlüssel ist optional
+    pl: Adres twojego serwera (i drugi na wyjazdy); klucz API jest opcjonalny
+    ru: 'Адрес вашего сервера (и второй для случая, когда вы не дома); ключ API необязателен'
+    tr: Sunucunuzun adresi (ve evden uzaktayken kullanılacak ikinci bir adres); API anahtarı isteğe bağlı
+    ja: 自分のサーバーのアドレス（外出先用にもう1つ）。API キーは任意
+    ko: 내 서버 주소(집 밖에서 쓸 두 번째 주소도 가능). API 키는 선택 사항
+    zh: 你的服务器地址（外出时用的第二个地址）；API 密钥可选
+    id: "Alamat server Anda (dan alamat kedua untuk akses di luar rumah); kunci API bersifat opsional"
+    hi: "आपके सर्वर का पता (और घर से बाहर के लिए दूसरा पता); API कुंजी वैकल्पिक है"
+    vi: "Địa chỉ máy chủ của bạn (và địa chỉ thứ hai để dùng khi không ở nhà); khóa API là tùy chọn"
+    uk: "Адреса вашого сервера (і друга — для доступу поза домом); ключ API необов’язковий"
+    th: "ที่อยู่เซิร์ฟเวอร์ของคุณ (และอีกหนึ่งที่อยู่สำหรับใช้งานนอกบ้าน); คีย์ API เป็นตัวเลือก"
+  where: all
 - name: ListenBrainz
   group: listening
   extra:

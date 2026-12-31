@@ -5739,4 +5739,13 @@
     <string name="dj_how_rekordbox">.zip 파일이니 먼저 압축을 푸세요. rekordbox 환경설정에서 .xml을 가져올 라이브러리(“rekordbox xml”)로 고르면 왼쪽 “rekordbox xml” 아래에 플레이리스트가 나와요.</string>
     <string name="dj_how_serato">.zip 파일이니 먼저 압축을 푸세요. Serato를 닫고 파일이 있는 디스크의 _Serato_/Subcrates 폴더에 .crate를 넣으세요. 컴퓨터 자체 디스크에서는 음악 폴더 안에 있어요.</string>
     <string name="dj_how_traktor">.zip 파일이니 먼저 압축을 푸세요. Traktor에서 Playlists를 마우스 오른쪽 버튼으로 누르고 .nml을 가져오세요.</string>
+    <string name="provider_note_koito">내 Koito 스크로블 서버: 내 스크로블과 가장 많이 들은 곡을 소스로 사용합니다. 주소와, 있다면 API 키가 필요합니다.</string>
+    <string name="login_hint_koito">Koito 서버 주소를 입력하세요(예: http://192.168.1.10:4110). API 키는 선택 사항입니다. 키 없이도 Koito를 읽을 수 있고, 여기에 넣은 키는 확인합니다. 집 밖에서 쓸 두 번째 주소도 추가할 수 있습니다.</string>
+    <string name="error_koito_not_found">이 주소에서 Koito 서버가 응답하지 않았습니다. 주소와 포트(보통 4110)를 확인하세요.</string>
+    <string name="koito_bad_key">Koito가 이 API 키를 알아보지 못합니다. Koito 설정에서 확인하세요.</string>
+    <string name="koito_recent_desc">내 Koito 서버의 최근 스크로블 200개</string>
+    <string name="koito_top_all_desc">내 Koito 서버에서 가장 많이 들은 곡 100곡</string>
+    <string name="koito_top_month">최근 한 달간 가장 많이 들은 곡</string>
+    <string name="koito_top_month_desc">내 Koito 서버에서 최근 한 달간 가장 많이 들은 곡 100곡</string>
+    <string name="koito_needs_key">이 Koito는 로그인이 필요합니다. API 키를 입력하세요. Koito 설정의 API Keys에 있습니다.</string>
 </resources>
