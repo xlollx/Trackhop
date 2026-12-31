@@ -6211,6 +6211,86 @@
     <string name="fwatch_looked">Добавлено: %1$d · Обновлено: %2$d · Посмотреть: %3$d</string>
     <string name="fwatch_phone">Проверяется перед каждой запланированной синхронизацией и когда ты открываешь эту страницу.</string>
     <string name="whats_new_26_more_watch">Можно отслеживать папку с файлами плейлистов: когда файл меняется, его файловый плейлист обновляется сам.</string>
+    <string name="ai_songs_title">Песни, созданные ИИ</string>
+    <string name="ai_songs_row">Сколько ваших песен принадлежит исполнителям из списка ИИ.</string>
+    <string name="ai_songs_note">Trackhop ищет исполнителей из открытого списка сообщества и не судит о песне по звучанию. Поэтому число — это минимум, а список может ошибаться.</string>
+    <string name="ai_songs_list">Открыть список</string>
+    <string name="ai_songs_all">Все мои плейлисты и любимые треки</string>
+    <string name="ai_songs_reading">Читаю «%1$s». Прочитано плейлистов: %2$d из %3$d</string>
+    <string name="ai_songs_share">Не менее %1$s</string>
+    <plurals name="ai_songs_of">
+        <item quantity="one">%1$d из %2$d песни</item>
+        <item quantity="few">%1$d из %2$d песен</item>
+        <item quantity="many">%1$d из %2$d песен</item>
+        <item quantity="other">%1$d из %2$d песни</item>
+    </plurals>
+    <string name="ai_songs_half">Остановлено. Прочитано плейлистов: %1$d из %2$d</string>
+    <string name="ai_songs_none">Песен исполнителей из списка не найдено.</string>
+    <string name="ai_songs_why_id">Исполнитель из списка сообщества</string>
+    <string name="ai_songs_why_name">Исполнитель из списка сообщества, найден по имени</string>
+    <string name="ai_songs_same_title">То же имя, что у исполнителя из списка</string>
+    <string name="ai_songs_same_note">Часто это кто-то другой: не учитываются.</string>
+    <string name="ai_songs_guest_title">С участием исполнителя из списка</string>
+    <string name="ai_songs_guest_note">Основного исполнителя в списке нет: не учитываются.</string>
+    <string name="ai_songs_why_guest">При участии %1$s из списка сообщества</string>
+    <string name="ai_songs_move">Переместить в плейлист</string>
+    <plurals name="ai_songs_remove_title">
+        <item quantity="one">Удалить %1$d песню?</item>
+        <item quantity="few">Удалить %1$d песни?</item>
+        <item quantity="many">Удалить %1$d песен?</item>
+        <item quantity="other">Удалить %1$d песни?</item>
+    </plurals>
+    <plurals name="ai_songs_move_title">
+        <item quantity="one">Переместить %1$d песню в</item>
+        <item quantity="few">Переместить %1$d песни в</item>
+        <item quantity="many">Переместить %1$d песен в</item>
+        <item quantity="other">Переместить %1$d песни в</item>
+    </plurals>
+    <string name="ai_songs_where">Из этих плейлистов на %1$s: %2$s</string>
+    <string name="ai_songs_undo_note">Это можно отменить на этой странице.</string>
+    <string name="ai_songs_block_too">Также заблокировать этих исполнителей, чтобы синхронизации не добавляли их песни снова</string>
+    <string name="ai_songs_block">Блокировать в синхронизациях</string>
+    <plurals name="ai_songs_blocked">
+        <item quantity="one">%1$d исполнитель заблокирован в синхронизациях</item>
+        <item quantity="few">%1$d исполнителя заблокировано в синхронизациях</item>
+        <item quantity="many">%1$d исполнителей заблокировано в синхронизациях</item>
+        <item quantity="other">%1$d исполнителя заблокировано в синхронизациях</item>
+    </plurals>
+    <plurals name="ai_songs_removed">
+        <item quantity="one">Удалена %1$d песня</item>
+        <item quantity="few">Удалено %1$d песни</item>
+        <item quantity="many">Удалено %1$d песен</item>
+        <item quantity="other">Удалено %1$d песни</item>
+    </plurals>
+    <plurals name="ai_songs_moved">
+        <item quantity="one">%1$d песня перемещена в «%2$s»</item>
+        <item quantity="few">%1$d песни перемещено в «%2$s»</item>
+        <item quantity="many">%1$d песен перемещено в «%2$s»</item>
+        <item quantity="other">%1$d песни перемещено в «%2$s»</item>
+    </plurals>
+    <string name="ai_songs_left">Не сделано: %1$d. %2$s</string>
+    <plurals name="ai_songs_undo">
+        <item quantity="one">Отменить последнее изменение: %1$d песня</item>
+        <item quantity="few">Отменить последнее изменение: %1$d песни</item>
+        <item quantity="many">Отменить последнее изменение: %1$d песен</item>
+        <item quantity="other">Отменить последнее изменение: %1$d песни</item>
+    </plurals>
+    <plurals name="ai_songs_undone">
+        <item quantity="one">Возвращена %1$d песня</item>
+        <item quantity="few">Возвращено %1$d песни</item>
+        <item quantity="many">Возвращено %1$d песен</item>
+        <item quantity="other">Возвращено %1$d песни</item>
+    </plurals>
+    <string name="ai_songs_not_ai">Не ИИ</string>
+    <string name="ai_songs_report">Сообщить об отсутствующем исполнителе</string>
+    <string name="ai_songs_report_note">Откроется публичная форма списка на GitHub с уже вписанным именем. Ничего не отправляется, пока вы не отправите её там.</string>
+    <string name="ai_songs_report_name">Имя исполнителя</string>
+    <string name="ai_songs_start_again">Начать заново</string>
+    <string name="ai_songs_working">Изменяю плейлисты…</string>
+    <string name="ai_songs_no_playlist">Этого плейлиста больше нет.</string>
+    <string name="ai_songs_look_again">Сначала проверьте плейлисты.</string>
+    <string name="ai_songs_not_moved">Ни одну песню не удалось добавить в другой плейлист, поэтому ни одна не удалена.</string>
+    <string name="whats_new_26_more_ai_songs">Песни, созданные ИИ: сколько ваших песен принадлежит исполнителям из открытого списка ИИ-музыки.</string>
     <string name="recipe_all_likes_title">Все мои лайки в одном плейлисте, по дате</string>
     <string name="recipe_all_likes_desc">Любимые треки со всех ваших сервисов в одном плейлисте, новые сверху, всегда актуально.</string>
     <string name="recipe_all_likes_name">Мои лайки по дате</string>

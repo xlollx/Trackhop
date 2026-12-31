@@ -328,6 +328,22 @@ class SpotifyWebClientContractTest {
         assertEquals(2, BridgeMock.calls.size)
     }
 
+    /** Whose song it is: one id for each artist, in their order, or none at all. */
+    @Test fun aTrackSaysWhoItsArtistsAre() {
+        fun track(i: Int, vararg artists: String) = """{"uid":"u$i","itemV2":{"_uri":"spotify:track:t$i","data":{"__typename":"Track","uri":"spotify:track:t$i","name":"Song $i",
+            "artists":{"items":[${artists.joinToString(",")}]},"albumOfTrack":{"name":"Album"}}}}"""
+        val known = """{"uri":"spotify:artist:a1","profile":{"name":"First"}}"""
+        val other = """{"uri":"spotify:artist:a2","profile":{"name":"Second"}}"""
+        val bare = """{"profile":{"name":"Third"}}"""
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":3,"items":[${track(1, known, other)},${track(2, known, bare)},${track(3, bare)}]}}}}""")
+        val ts = web.playlistTracks("A")
+        assertEquals(listOf("First", "Second"), ts[0].artists)
+        assertEquals(listOf("a1", "a2"), ts[0].artistIds)
+        assertEquals(emptyList<String>(), ts[1].artistIds)
+        assertEquals(listOf("First", "Third"), ts[1].artists)
+        assertEquals(emptyList<String>(), ts[2].artistIds)
+    }
+
     /** The owner's own files come beside the tracks, each with its place; a playlist of files alone is read, not a page changed shape. */
     @Test fun ownFilesComeBesideTheTracks() {
         val bare = """{"uid":"f2","itemV2":{"_uri":"spotify:local:::Demo.mp3:95","data":{"__typename":"LocalTrack"}}}"""
