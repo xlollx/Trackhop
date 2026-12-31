@@ -6225,4 +6225,5 @@
     <string name="note_description_yours">Die Beschreibung auf %1$s ist nicht die, die Trackhop geschrieben hat: Sie bleibt, wie sie ist, und folgt der Quelle nicht mehr. Um neu zu beginnen, leere sie dort und schalte die Option im Sync aus und wieder ein.</string>
     <string name="whats_new_26_more_edition">Wähle, welche Ausgabe eines Albums ein Sync nimmt, und auf YouTube den Titel oder das Video.</string>
     <string name="whats_new_26_more_description">Die Beschreibung des Ziels kann der Quelle folgen.</string>
+    <string name="whats_new_26_more_plugins">Web-Plugins, in den Einstellungen: Songs nach Jahr oder Land, Filmmusik, Songwettbewerbe und Coverversionen als Playlists, die du synchronisieren kannst.</string>
 </resources>

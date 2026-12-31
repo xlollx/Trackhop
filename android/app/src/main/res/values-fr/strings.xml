@@ -6234,4 +6234,5 @@
     <string name="note_description_yours">La description sur %1$s n\'est pas celle que Trackhop a écrite : elle reste telle quelle et ne suit plus la source. Pour recommencer, videz-la là-bas, puis désactivez et réactivez l\'option dans la synchro.</string>
     <string name="whats_new_26_more_edition">Choisissez quelle édition d\'un album prend une sync, et sur YouTube le titre ou la vidéo.</string>
     <string name="whats_new_26_more_description">La description de la destination peut suivre celle de la source.</string>
+    <string name="whats_new_26_more_plugins">Plugins web, dans les Réglages : morceaux par année ou par pays, musiques de films, concours et reprises, en playlists à synchroniser.</string>
 </resources>

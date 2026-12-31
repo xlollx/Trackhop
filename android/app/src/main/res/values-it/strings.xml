@@ -6228,4 +6228,5 @@
     <string name="note_description_yours">La descrizione su %1$s non è quella scritta da Trackhop: resta com\'è e non segue più l\'origine. Per ricominciare, svuotala lì, poi spegni e riaccendi la scelta nella sync.</string>
     <string name="whats_new_26_more_edition">Scegli quale edizione di un album prende una sync, e su YouTube il brano o il video.</string>
     <string name="whats_new_26_more_description">La descrizione della destinazione può seguire quella dell\'origine.</string>
+    <string name="whats_new_26_more_plugins">Plugin web, nelle Opzioni: brani per anno o Paese, musica dei film, festival e cover, come playlist da sincronizzare.</string>
 </resources>

@@ -76,11 +76,9 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
 - A link to a listed plugin (its manifest or base address, or its trackhop.org/plugins link) always
   resolves to the registry's copy of the manifest, never to what the address serves.
 - An unlisted web plugin (any valid manifest at the pasted https address, or a self-hosted one on the
-  home network) is accepted where the build constant `PLUGINS_ANY_WEB_URL` is on: GitHub and F-Droid
-  (Android), Desktop and Docker except the Microsoft Store package. It is **off** in Play and
-  AppGallery: there, a pasted address installs only a listed `play: true` plugin. Turning it on there is
-  a one-line flavor change (`android/app/build.gradle`), never a user setting. Either way the Play
-  catalog stays filtered to `play: true`.
+  home network) is accepted where the build constant `PLUGINS_ANY_WEB_URL` is on: every build (the owner's
+  decision for 2.6.0; the store builds had it off). A build constant, never a user setting. The stores'
+  catalog stays filtered to official plugins with `play: true`, and no text of those builds names another.
 - The consent sheet says when a plugin is not in the Trackhop plugin list.
 
 **App plugins (APK)**: not in phase 1. A first draft had a second signed file (`trust.json`), a check of
@@ -88,8 +86,7 @@ installed apps against it and a section listing them; nothing used the result, s
 (it is in this branch's history). It belongs with the `describe` API and the multi-plugin registry of
 `plugins-design.md` §4.1. The Play build's existing Settings › Plugins section is unchanged.
 
-**Onboarding**: the "Plugins" page is for the non-store builds only (roadmap, 2.4;
-`PluginsOnboarding`), once plugins are switched on.
+**Onboarding**: the "Plugins" page, in every build (`PluginsOnboarding`), once plugins are switched on.
 
 **Site**: trackhop.org/plugins lists the whole catalog; `?from=play` shows only official `play: true`
 web plugins, with a "Show all plugins" button at the bottom (on the site only, never in the app).
@@ -208,7 +205,7 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 | a | Manifest model, strict JSON reader, validator, versions, link patterns; JSON Schema and shared fixtures | `core/.../plugins/{PluginManifest,StrictJson,PluginVersions,UrlPatterns}.kt`, `plugins-registry/{schema,tests/fixtures,tools/validate.py}` |
 | b | Registry client: signed files, cache, once-a-day refresh, offline, rollback refusal, store filter | `core/.../plugins/{PluginNet,PluginRegistry,PluginCatalog}.kt`; `plugins-registry/tools/build_index.py`, `check_changes.py`, workflows |
 | c | Web plugin runtime (contract above), install store (consent, key, own folder), installer (catalog, pasted address, self-hosted, the build's rules); demo plugin and conformance check | `core/.../plugins/{WebPlugin,PluginStore,PluginInstaller}.kt`; `plugins-registry/examples/demo-source/server.py`, `tools/conformance.py` |
-| d | Android: Settings › Web plugins (all builds), consent sheet, on/off, what it may do, remove, pending updates; welcome page (non-store builds) | `app/.../plugins/AppPlugins.kt`, `app/.../ui/PluginsScreen.kt`, `OnboardingScreen.kt`, `build.gradle` (`PLUGINS_ANY_WEB_URL`) |
+| d | Android: Settings › Web plugins (all builds), consent sheet, on/off, what it may do, remove, pending updates; welcome page | `app/.../plugins/AppPlugins.kt`, `app/.../ui/PluginsScreen.kt`, `OnboardingScreen.kt`, `build.gradle` (`PLUGINS_ANY_WEB_URL`) |
 | e | Desktop and Docker: /settings/plugins, the API's /plugins, `trackhop plugins`; admin only on a shared server; Microsoft Store package = store rules | `server/.../PluginsWeb.kt` (+ hooks in Web, ApiParity, ApiDocs, Cli, CliCommands, SettingsWeb, Main) |
 | f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list), /plugin-interface (for plugin apps, what was at /plugins), guide pages `web-plugins` and `plugin-web` | `docs/` |
 
@@ -218,8 +215,8 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 2. `PluginsSwitch.ON = true` (a commit of its own), after the one with the public texts (site pages, guide, changelog).
    The What's new line (`ownMore`) shows by itself with the switch.
 
-Not in the store builds (Google Play, AppGallery, the Microsoft Store's package) in 2.6.0: `PluginsSwitch.STORES` is false. No plugin has
-`play: true` yet, so their page would have nothing to add. They keep every rule above for the day it is true.
+The store builds (Google Play, AppGallery, the Microsoft Store's package) have them too (`PluginsSwitch.STORES`), with their own list,
+`index-play.json`: official plugins with `play: true`; any other is added by its address. With `STORES` false they show nothing of it.
 
 Without a list the page says why (`RegistryProblem.emptyText`): not available yet (the site answers with an error, as before the list
 is published), not reachable (no connection), or not a valid list of ours (wrong signature, format or an older one).

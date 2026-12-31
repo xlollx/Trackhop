@@ -409,16 +409,17 @@ class PluginsSwitchTest {
         assertNull(com.xlollx.songport.providers.Providers.plugins())
     }
 
-    /** GitHub, F-Droid, Desktop and Docker as the switch says; Google Play, AppGallery and the Microsoft Store never, whatever else is ready. */
-    @Test fun theStoreBuildsDoNotHaveThem() {
+    /** Every build as the switch says: the store builds too, with a list of their own ([PluginCatalog.Channel.STORE]). */
+    @Test fun theStoreBuildsHaveThemToo() {
         assertNull("no test left it forced", PluginsSwitch.force)
         assertEquals("the release's own decision", PluginsSwitch.ON, PluginsSwitch.shown)
-        assertTrue(PluginsSwitch.here(on = true, storeBuild = false))
-        assertFalse(PluginsSwitch.here(on = false, storeBuild = false))
-        assertFalse("their list has no plugin", PluginsSwitch.here(on = true, storeBuild = true))
-        PluginsSwitch.storeBuild = true
-        assertFalse(PluginsSwitch.shown)
-        assertFalse(com.xlollx.songport.community.Community.offered)
+        for (store in listOf(false, true)) {
+            assertTrue(PluginsSwitch.here(on = true, storeBuild = store))
+            assertFalse(PluginsSwitch.here(on = false, storeBuild = store))
+            PluginsSwitch.storeBuild = store
+            assertEquals(PluginsSwitch.ON, PluginsSwitch.shown)
+        }
+        PluginsSwitch.force = false
         val before = com.xlollx.songport.providers.Providers.pluginSources
         com.xlollx.songport.providers.Providers.pluginSources = { error("asked while plugins are off") }
         try { assertNull(com.xlollx.songport.providers.Providers.plugins()) } finally { com.xlollx.songport.providers.Providers.pluginSources = before }

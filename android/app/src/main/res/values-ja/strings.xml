@@ -6028,4 +6028,5 @@
     <string name="note_description_yours">%1$s の説明文は Trackhop が書いたものではありません。そのまま残し、今後は元に合わせません。もう一度始めるには、そこで説明文を空にしてから、同期のこの設定をオフにしてオンにしてください。</string>
     <string name="whats_new_26_more_edition">同期で使うアルバムの版と、YouTubeでは曲か動画かを選べます。</string>
     <string name="whats_new_26_more_description">同期先の説明文を、同期元に合わせて更新できます。</string>
+    <string name="whats_new_26_more_plugins">設定の Web プラグイン：年や国ごとの曲、映画音楽、歌のコンテスト、カバー曲を、同期できるプレイリストとして使えます。</string>
 </resources>

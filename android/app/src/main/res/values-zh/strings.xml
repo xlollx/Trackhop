@@ -6028,4 +6028,5 @@
     <string name="note_description_yours">%1$s 上的简介不是 Trackhop 写的：它保持原样，不再跟随来源。要重新开始，请先在那里清空简介，再在同步中关闭并重新打开此选项。</string>
     <string name="whats_new_26_more_edition">可以选择同步采用专辑的哪个版本，在 YouTube 上选歌曲还是视频。</string>
     <string name="whats_new_26_more_description">目标的简介可以跟随来源的简介。</string>
+    <string name="whats_new_26_more_plugins">设置中的网页插件：按年份或国家/地区分类的歌曲、电影音乐、歌唱比赛和翻唱，都是可以同步的歌单。</string>
 </resources>

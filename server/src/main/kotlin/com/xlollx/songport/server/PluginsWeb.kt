@@ -33,10 +33,9 @@ import java.util.concurrent.ConcurrentHashMap
  * Web plugins on Desktop and Docker: the page /settings/plugins, the API's /plugins and `trackhop
  * plugins`, over the same engine as the app's Settings › Plugins (android/core/.../plugins).
  *
- * The rules are the app's: the Microsoft Store package ([storeRules], like the Play build) offers its
- * list only (official web plugins listed for the stores) and adds nothing else by address; the other
- * packages offer the whole list (web plugins: app plugins are Android apps) and add any valid web
- * plugin by its address. Nothing is installed without the user allowing each capability. On a server
+ * The rules are the app's: the Microsoft Store package ([storeRules], like the Play build) lists the
+ * official web plugins listed for the stores, the other packages the whole list (web plugins: app plugins
+ * are Android apps); each adds any valid web plugin by its address. Nothing is installed without the user allowing each capability. On a server
  * shared by several people, only the admin manages plugins.
  *
  * While plugins are switched off ([PluginsSwitch]) none of the three is there: no card, the address
@@ -63,7 +62,7 @@ internal object ServerPlugins {
     /** The rules of this package; the version is the server's own (`dev` outside a build), as `minAppVersion` counts it. */
     fun policy(edition: Html.Edition) = PluginPolicy(
         channel = if (storeRules) PluginCatalog.Channel.STORE else PluginCatalog.Channel.FULL,
-        anyWebByUrl = !storeRules,
+        anyWebByUrl = true,
         platform = platform(edition),
         appVersion = serverVersion(),
     )

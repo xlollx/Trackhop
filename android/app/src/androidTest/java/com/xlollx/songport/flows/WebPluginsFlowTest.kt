@@ -21,7 +21,6 @@ import com.xlollx.songport.shared.Ed25519
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,13 +43,14 @@ class WebPluginsFlowTest : FlowTest() {
     private val seed = ByteArray(32) { (it + 1).toByte() }
     private var home: ServerSocket? = null
 
+    /** Google Play's and AppGallery's builds: a list of their own. */
+    private val STORE = com.xlollx.songport.BuildConfig.STORE_BUILD
+
     private fun plugins(on: Boolean?) = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
 
     private fun clear() { pluginStore.all().forEach { pluginStore.remove(it.id) }; dir.deleteRecursively() }
 
     @Before fun setUp() {
-        // The store builds have no web plugins (PluginsSwitch.STORES).
-        assumeFalse(com.xlollx.songport.BuildConfig.STORE_BUILD)
         plugins(true)
         clear()
         // Closed, but for the plugin this phone answers itself (home()).
@@ -68,10 +68,12 @@ class WebPluginsFlowTest : FlowTest() {
     /** The list on this phone's disk, checked just now, signed by [with]. */
     private fun list(with: ByteArray = seed) {
         val text = instr.context.assets.open("plugins-index.json").bufferedReader().readText().replace("GENERATED", Instant.now().toString())
-        val at = File(dir, "full").apply { mkdirs() }
-        File(at, "index.json").writeText(text)
-        File(at, "index.json.sig").writeText(Base64.getEncoder().encodeToString(Ed25519.sign(with, text.toByteArray())))
-        File(at, "index.json.meta.json").writeText("""{"checkedAt": ${System.currentTimeMillis()}, "url": "${PluginRegistry.BASE}/index.json"}""")
+            .let { if (!STORE) it else it.replace("\"channel\": \"full\"", "\"channel\": \"play\"").replace("\"official\": true", "\"official\": true, \"play\": true") }
+        val channel = AppPlugins.policy.channel
+        val at = File(dir, channel.name.lowercase()).apply { mkdirs() }
+        File(at, channel.file).writeText(text)
+        File(at, "${channel.file}.sig").writeText(Base64.getEncoder().encodeToString(Ed25519.sign(with, text.toByteArray())))
+        File(at, "${channel.file}.meta.json").writeText("""{"checkedAt": ${System.currentTimeMillis()}, "url": "${PluginRegistry.BASE}/${channel.file}"}""")
         AppPlugins.testCatalog = { d, p -> PluginCatalog(d, p.channel, p.platform, p.appVersion, listOf(Ed25519.publicKey(seed))) }
     }
 

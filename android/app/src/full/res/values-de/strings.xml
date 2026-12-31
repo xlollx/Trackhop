@@ -170,5 +170,4 @@
     <string name="whats_new_26_browser_title">Desktop und Docker: Anmelden mit dem Browser</string>
     <string name="whats_new_26_browser_body">Apple Music ohne Schlüssel, SoundCloud mit deinem Konto und Amazon Music lassen sich jetzt auch dort nutzen, über einen echten Browser. Inoffiziell und als Vorschau: Wir haben es nur auf erfundenen Seiten getestet. Unter Docker und Linux zeigt Amazon Music erst einen Hinweis und geht nur, wenn du zustimmst. Die Seiten dort sprechen jetzt deine Sprache und sehen auf dem Handy aus wie die App.</string>
     <string name="whats_new_26_more_anghami">Anghami: Likes, die in Teilen ankommen, werden noch einmal gelesen, und du erfährst, wenn noch welche fehlen.</string>
-    <string name="whats_new_26_more_plugins">Web-Plugins, in den Einstellungen: Songs nach Jahr oder Land, Filmmusik, Songwettbewerbe und Coverversionen als Playlists, die du synchronisieren kannst.</string>
 </resources>

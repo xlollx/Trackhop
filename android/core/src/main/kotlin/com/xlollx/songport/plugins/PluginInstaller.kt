@@ -9,9 +9,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  *
  * - [channel]: the list it shows (the store builds: official web plugins with `play: true` only).
  * - [anyWebByUrl]: whether a web plugin that is not in that list may be added by pasting its
- *   address. A build constant (`PLUGINS_ANY_WEB_URL` on Android), never a user setting: on in the
- *   GitHub and F-Droid builds, Desktop and Docker; off in Google Play, AppGallery and the Microsoft
- *   Store package, where a pasted address adds only a plugin of their list.
+ *   address. A build constant (`PLUGINS_ANY_WEB_URL` on Android), never a user setting: on in
+ *   every build. Off, a pasted address adds only a plugin of the list.
  */
 data class PluginPolicy(
     val channel: PluginCatalog.Channel,

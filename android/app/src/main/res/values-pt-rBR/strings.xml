@@ -6234,4 +6234,5 @@
     <string name="note_description_yours">A descrição no %1$s não é a que o Trackhop escreveu: ela fica como está e não segue mais a origem. Para recomeçar, apague-a lá e depois desligue e ligue a opção na sincronização.</string>
     <string name="whats_new_26_more_edition">Escolha qual edição de um álbum uma sincronização usa e, no YouTube, a música ou o vídeo.</string>
     <string name="whats_new_26_more_description">A descrição do destino pode seguir a da origem.</string>
+    <string name="whats_new_26_more_plugins">Plugins web, nas Configurações: músicas por ano ou país, trilhas de filmes, festivais e covers, como playlists que você pode sincronizar.</string>
 </resources>

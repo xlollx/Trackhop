@@ -20,8 +20,8 @@ is an address on the web that answers a small, open interface: Trackhop reads it
 runs its code, and before it adds one it shows what the plugin asks to do and lets you choose.
 
 **To add one:** in Trackhop, open Settings › Web plugins and pick it from the list. On Desktop and
-Docker: Settings › Plugins, or `trackhop plugins add <id>`. The versions from Google Play, AppGallery and the Microsoft
-Store do not have web plugins. [The guide](/guide/web-plugins) has the rest.
+Docker: Settings › Plugins, or `trackhop plugins add <id>`. From version 2.6.0; the versions from Google Play, AppGallery
+and the Microsoft Store list the official ones, and take any other by its address. [The guide](/guide/web-plugins) has the rest.
 
 <div id="plugin-list" aria-live="polite"><p>Loading the plugin list…</p></div>
 <noscript><p>The plugin list needs JavaScript. In Trackhop, Settings › Web plugins shows the same list.</p></noscript>

@@ -6223,4 +6223,5 @@
     <string name="note_description_yours">%1$s üzerindeki açıklama Trackhop\'un yazdığı değil: olduğu gibi kalıyor ve artık kaynağı izlemiyor. Yeniden başlamak için onu orada boşaltın, sonra eşitlemede bu seçeneği kapatıp açın.</string>
     <string name="whats_new_26_more_edition">Senkronizasyonun albümün hangi baskısını, YouTube\'da ise şarkıyı mı videoyu mu alacağını seçin.</string>
     <string name="whats_new_26_more_description">Hedefin açıklaması kaynağınkini izleyebilir.</string>
+    <string name="whats_new_26_more_plugins">Ayarlar’da web eklentileri: yıla veya ülkeye göre şarkılar, film müzikleri, şarkı yarışmaları ve cover’lar, eşitleyebileceğin çalma listeleri olarak.</string>
 </resources>

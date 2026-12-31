@@ -13,8 +13,8 @@ sorgente come le altre: le leggi, o ne tieni una sincronizzata sul servizio che 
 È un indirizzo sul web che risponde con elenchi di brani. Trackhop legge quelle risposte e non esegue mai il codice
 di un plugin. Ognuno chiede prima di fare qualcosa, e lo togli quando vuoi.
 
-**Dove:** nell'app Android presa da GitHub o F-Droid, in Desktop e Docker, dalla versione 2.6.0. Le versioni di Google
-Play, AppGallery e Microsoft Store non li hanno.
+**Dove:** su Android, Desktop e Docker, dalla versione 2.6.0. Le versioni di Google Play, AppGallery e Microsoft Store
+elencano quelli ufficiali; ogni altro si aggiunge con il suo indirizzo.
 
 ## I primi
 

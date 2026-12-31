@@ -6242,4 +6242,5 @@
     <string name="note_description_yours">The description on %1$s is not the one Trackhop wrote: it stays as it is and no longer follows the source. To start again, empty it there, then turn the choice off and on in the sync.</string>
     <string name="whats_new_26_more_edition">Choose which edition of an album a sync takes, and on YouTube the song or its video.</string>
     <string name="whats_new_26_more_description">The destination\'s description can follow the source\'s.</string>
+    <string name="whats_new_26_more_plugins">Web plugins, in Settings: songs by year or country, film music, song contests and covers, as playlists you can sync.</string>
 </resources>

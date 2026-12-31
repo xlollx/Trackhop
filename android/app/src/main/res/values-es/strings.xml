@@ -6234,4 +6234,5 @@
     <string name="note_description_yours">La descripción en %1$s no es la que escribió Trackhop: se queda como está y ya no sigue al origen. Para volver a empezar, vacíala allí y luego apaga y enciende la opción en la sincronización.</string>
     <string name="whats_new_26_more_edition">Elige qué edición de un álbum toma una sincronización, y en YouTube la canción o el vídeo.</string>
     <string name="whats_new_26_more_description">La descripción del destino puede seguir la del origen.</string>
+    <string name="whats_new_26_more_plugins">Plugins web, en Ajustes: canciones por año o país, música de cine, festivales y versiones, como playlists que puedes sincronizar.</string>
 </resources>
