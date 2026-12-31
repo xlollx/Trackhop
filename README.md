@@ -5,8 +5,8 @@
 
 <h1 align="center">Trackhop</h1>
 
-<p align="center"><b>Your playlists, in sync across music services.</b><br>
-On your phone, on a schedule. No account, no server, no subscription.</p>
+<p align="center"><b>Keeps your playlists the same across your music services, by itself.</b><br>
+Playlist sync on your phone, on a schedule. No account, no server, no subscription, no trial, no card, no limit on songs.</p>
 
 <p align="center">
   <a href="https://github.com/xlollx/Trackhop/releases/latest"><img src="https://raw.githubusercontent.com/xlollx/Trackhop/badges/release.svg" alt="Latest release"></a>
@@ -79,7 +79,8 @@ THE ICON · Michel Henke · Pisqui❤️ · BjörnH. · Bougtib · Anonymous Mix
 
 <p align="center"><i>Playlists kept identical on every service, in 41 seconds. Full quality: <a href="docs/assets/readme/demo.mp4">demo.mp4</a>.</i></p>
 
-Trackhop keeps playlists identical across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL,
+Trackhop keeps your playlists the same, by itself: set a sync once, and what you add to
+a playlist arrives on the other services on a schedule. Changing service? Transfer them once. It works across Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL,
 Deezer, Qobuz, SoundCloud, LiveOne, Subsonic/Navidrome, Koel, Funkwhale, Jellyfin, Emby, Plex, Lyrion Music Server and Mopidy, with Last.fm, ListenBrainz and public NetEase
 Cloud Music, QQ Music and JioSaavn links as sources and playlist files (CSV, TSV, M3U, iTunes XML, JSON, pasted text) as a bridge to everything else. New in 2.0:
 playlists shared by a group whose members each use their own service, and Discover pages that follow a playlist's artists: new releases, concerts,
@@ -192,12 +193,22 @@ The Desktop version from the Microsoft Store has the official connections only.
 | [**Clone Hero, YARG**](https://trackhop.org/guide/games) (preview) | ✓ | — | — | Your songs folder: each song.ini becomes a song, one playlist per setlist folder; the folder is never written to | All builds |
 | **TikTok** | ✓ | — | — | Share a video: Trackhop reads the song it uses, or recognises it from the audio | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Internet radio, Shazam** | ✓ | — | — | What a station plays, or every song you Shazam | All builds |
+| [**Discogs**](https://trackhop.org/guide/records) | ✓ | — | — | Your own free Discogs token: the songs of your record collection as a playlist (Discover › My records) | All builds |
 | **Charts** (Apple Music, Deezer) | ✓ | — | — | A country's Top 100, refreshed as it changes, no account; with an Apple Music developer token (the build's or your own) also Apple's Daily Top 100 of the world and of each country and the Top 25 of each city | All builds |
 | **Files** (CSV, M3U, XSPF, JSPF, WPL/ZPL, iTunes XML, JSON, text; rekordbox XML read only) | ✓ | ✓ | ✓ | Import and export | All builds |
 <!-- services:end -->
 
-The same table in every language of the site: [trackhop.org/services](https://trackhop.org/services). Details, keys and limits of each service: [Supported services and their limits](#supported-services-and-their-limits).
+The same table in every language of the site, with **what each version can do** on every service and the day it was last checked against the code: [trackhop.org/services](https://trackhop.org/services). Details, keys and limits of each service: [Supported services and their limits](#supported-services-and-their-limits).
 Not connectable: Pandora (its API is only for partner companies it approves; United States only): use files.
+
+**What you can count on:**
+
+- **Free, in full.** No trial, no card, no limit on songs.
+- **Songs that were not found are listed**, and a doubtful match is marked *To review*. Trackhop never puts a live
+  take or a remix in place of your song in silence ([one limit](https://trackhop.org/guide/getting-started)).
+- **A sync that stops half way goes on**, by itself or at its next run, and adds only what is missing.
+- **Large removals wait for your yes**, unless you told Trackhop that the source renews itself (a Discover Weekly).
+- **You can go back**: put back the songs a sync removed, or [the playlist as it was](https://trackhop.org/guide/undo-a-sync).
 
 **Why not an online transfer service?** Soundiiz, TuneMyMusic and FreeYourMusic are good at a one-off
 move. Trackhop is for keeping playlists in step over time, without handing your accounts to anyone:
@@ -402,6 +413,9 @@ reports are what make it better: if something does not work as it should, say so
 | | Ideas for one service | With a single service connected, ready-made syncs and tools a tap away: the weekly playlist kept whole, backup, liked songs as a shareable playlist, the country's chart, duplicates, Hopback. Syncs between two playlists of the same account need no search. |
 | | Bidirectional | One switch creates the reverse twin sync; with "Removals too" a track removed on one side is removed on the other as well (from the run after the next, large removals held for confirmation). The two share timing, colour, label, tags and star, and are deleted together. [Guide](https://trackhop.org/guide/two-way-sync). |
 | | Favourites, colour labels and tags | Star a sync (starred ones stay on top unless "Favourites always on top" is off), name a colour as a label, add key/value tags such as `genre = metal`; search and filter by them. On Desktop and Docker a group runs by tag, label or star from the page, the API, the command line or MCP. [Guide](https://trackhop.org/guide/organise-syncs). |
+| | One playlist on several services | The same playlist kept on more of your services at once, as one card with its own page: copy from one playlist, or keep them all equal. |
+| | Interrupted syncs go on by themselves | A run the system stops starts again; a copy stopped by YouTube's daily limit goes on when the quota renews, until it is done. |
+| | Careful with incomplete lists | A playlist is read again just before it is written. When a service lists fewer songs than it counts, it is read again too, and nothing is removed for it. After a two-way or multi sync adds songs, the playlist is read back, so a song shown late is not taken as removed. |
 | | One sync, one device | A set-up restored on another phone keeps its scheduled syncs off there until turned on. |
 | | Keep the source order | After the adds, the target is put in the source's order; Spotify (both routes), YouTube Music, Deezer, Jellyfin and Navidrome/Subsonic (written back whole: the Subsonic API has no move) can do it. |
 | | "Liked songs" as source or target | Spotify, Deezer, Subsonic, Jellyfin, Last.fm, ListenBrainz. |
@@ -415,9 +429,9 @@ reports are what make it better: if something does not work as it should, say so
 | | MusicBrainz recording ids on personal servers | Files tagged by MusicBrainz Picard or beets on Navidrome, Jellyfin, Emby or Plex are matched to the exact recording, looked up by the source track's ISRC (one MusicBrainz request a second, answers remembered); Tools › MusicBrainz tags lists the songs without them. |
 | Review | Uncertain matches to confirm | Below 86% similarity a match is accepted but flagged; confirm or replace it. |
 | Not found | Manual fix | Free search on the target, pick the result, or "ignore". Tracks the service has no trace of are marked so and listed last. |
-| Restore | Put back tracks removed by a mirror sync | From the log. |
+| Restore | Put back tracks removed by a mirror sync | From the log; or the whole playlist as it was, from *Tools › Playlist time machine*. [How to undo a sync](https://trackhop.org/guide/undo-a-sync). |
 | YouTube quota | Ring with the units used today, and the searches | Since June 2026 searches have their own limit of 100 a day; writes cost 50 of the 10,000 units a day. The app shows what is left and what a sync will cost. |
-| Multiple accounts | Several accounts of the same service | Also for migrating between two accounts. |
+| Multiple accounts | Several accounts of the same service | Each with its own sign-in and a name of yours. Also for migrating between two accounts. |
 | Tools | Playlist generator | No key needed: start from artists you like (or a playlist of yours), pick a length and familiar or discovery; Trackhop takes similar artists and their most played songs from MusicBrainz and ListenBrainz (Deezer's public catalogue fills gaps), mixes them a few per artist and creates the playlist on the chosen service. Or describe a playlist; your own AI (OpenAI, Anthropic, Gemini or any OpenAI-compatible server, even local) proposes the tracks, Trackhop finds them on the chosen service through a normal sync. The proposal is reviewed before anything is created, the sync is marked with a spark and can be extended later with more AI picks. No AI of Trackhop's: your key, stored encrypted; only the text you type is sent. |
 | | Manage playlists and library | Your playlists on a service in one list: rename, delete, make public or private (where the API allows it), search the tracks and remove them by track, artist or album, extend with AI, export. Above them, the saved albums, followed artists and podcasts, to search and remove from (and export). |
 | | Batch transfer | Pick many playlists of one service and send them all to another: one sync each, run one after the other, kept in Syncs. |
@@ -438,7 +452,8 @@ reports are what make it better: if something does not work as it should, say so
 | | setlist.fm | Share or paste a setlist.fm link: the concert becomes a playlist to sync anywhere. |
 | | Shazam | Share a song from the Shazam app: title and artist are read from the shared text (nothing is asked of Shazam) and the song goes into a playlist on any connected service. To have every Shazam everywhere, make a Shazam sync (above): "Sync my Shazams" in the sheet opens one. |
 | | TikTok | Share a TikTok video (GitHub and F-Droid builds, store builds with the plugin): the song it uses is read from the video's public page (no account) and goes into a playlist on any connected service. A sound the creator recorded ("original sound") names no song: Trackhop then listens to the sound itself (a short audio signature sent to Shazam, see Credits below) and often finds the song playing in it, marked as recognised so you can check it. Also in Desktop and Docker: paste the link in a review search. |
-| Widget and shortcuts | Home widget and long-press on the icon | Last sync, "Sync all", "New sync". |
+| Widgets | Four on the home screen | *Trackhop syncs*: every sync with its last result and ▶ to run it. *Trackhop sync*: one sync of your choice, with what to check. *Sync all*: one tile, one tap. The first one: the last sync and a *Sync all* button. |
+| | Quick settings and icon | A *Sync all* button for Android's quick settings, which also says when the last sync ran; hold the app's icon for "Sync all" and "New sync". |
 | Notifications | Notification channels | A message on Telegram, ntfy, Gotify, Discord, Slack, Matrix, Pushover or Apprise when a sync changes something or fails, has tracks to review or removals to confirm; events per channel, Send test, keys encrypted and never exported. [Guide](https://trackhop.org/guide/notification-channels). |
 | Diagnostics | "Share technical details" in the log | Version, device, services, last runs, error log; without the keys and addresses it recognizes. |
 | | "Test the connection" per account | Account, playlist list and one search, with the service's answer on failure. |

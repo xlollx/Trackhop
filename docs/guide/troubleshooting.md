@@ -81,6 +81,12 @@ Some phones (Samsung, Xiaomi, Huawei, Oppo) stop background apps. Open *Settings
 syncs not running? → Open battery settings* and exclude Trackhop from battery optimisation. A scheduled run the system
 interrupts resumes by itself ("paused by the system … will resume" in the log is normal).
 
+**Is background sync steady?** A schedule runs with the app closed, and starts again after the phone
+is restarted. Android decides the exact moment: a run can begin a few minutes late, and later than
+that on battery saver. The *Syncs* page shows when each sync ran last and when it runs next. If you
+want syncs at fixed times, day and night, run them on a computer that stays on, with
+[Docker](docker) or [Trackhop Desktop](desktop).
+
 ## A sync wants to remove many tracks
 
 With *mirror removals* on, when a run would remove more than 10 tracks, and more than a quarter of the
@@ -92,6 +98,8 @@ and run it from there; if not, the service listed the source incompletely and no
 removed. Only a one-way sync with *The source renews itself* on removes that many without asking. Duplicates in the
 target (the same song twice, in two versions) also show up here. When the service itself counts more songs than it
 gave, the run may stop without changing anything, and says so.
+
+Already ran, and the songs are gone? [How to undo a sync](undo-a-sync).
 
 A sync set to **Keep every track (archive)** never removes anything, so no removal ever waits there: its
 target only grows.
