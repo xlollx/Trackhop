@@ -6103,9 +6103,8 @@
     <string name="ai_songs_half">Angehalten. Bisher gelesene Playlists: %1$d von %2$d</string>
     <string name="ai_songs_none">Kein Song von einem Künstler auf der Liste gefunden.</string>
     <string name="ai_songs_why_id">Künstler auf der Community-Liste</string>
-    <string name="ai_songs_why_name">Künstler auf der Community-Liste, am Namen erkannt</string>
     <string name="ai_songs_same_title">Gleicher Name wie ein gelisteter Künstler</string>
-    <string name="ai_songs_same_note">Oft jemand anderes: nicht mitgezählt.</string>
+    <string name="ai_songs_same_note">Nur am Namen erkannt, also nie sicher. Prüfe sie einzeln, bevor du welche entfernst.</string>
     <string name="ai_songs_guest_title">Mit einem gelisteten Künstler als Gast</string>
     <string name="ai_songs_guest_note">Der Hauptkünstler steht nicht auf der Liste: nicht mitgezählt.</string>
     <string name="ai_songs_why_guest">Mit %1$s, auf der Community-Liste</string>
@@ -6119,7 +6118,7 @@
         <item quantity="other">%1$d Songs verschieben nach</item>
     </plurals>
     <string name="ai_songs_where">Aus diesen Playlists auf %1$s: %2$s</string>
-    <string name="ai_songs_undo_note">Du kannst es auf dieser Seite rückgängig machen.</string>
+    <string name="ai_songs_undo_note">Du kannst es auf dieser Seite rückgängig machen. Die letzten %1$d Änderungen werden behalten.</string>
     <string name="ai_songs_block_too">Diese Künstler auch sperren, damit Syncs ihre Songs nicht wieder hinzufügen</string>
     <string name="ai_songs_block">In Syncs sperren</string>
     <plurals name="ai_songs_blocked">
@@ -6211,4 +6210,23 @@
     <string name="likes_date_make_desc">Damit alle nach Datum geordnet sind, kann Trackhop auf %1$s eine Playlist mit den Likes all deiner Dienste erstellen und aktuell halten. Deine Lieblingssongs bleiben, wie sie sind.</string>
     <string name="likes_date_done">Trackhop erstellt „%1$s“ aus den Lieblingssongs deiner Dienste (%2$d) und hält sie aktuell (%3$s): Wie oft, änderst du in ihrem Sync, und welche Dienste unter Werkzeuge › %4$s.</string>
     <string name="whats_new_26_more_likes">Likes werden vom ältesten zum neuesten übertragen, nach dem Tag, an dem du sie geliked hast; „Alle meine Likes in einer Playlist, nach Datum“ vereint die all deiner Dienste.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">%1$d Song dieser Playlist konnte damals nicht gelesen werden, deshalb wird nichts entfernt: Du kannst Fehlendes zurückholen oder eine Kopie anlegen.</item>
+        <item quantity="other">%1$d Songs dieser Playlist konnten damals nicht gelesen werden, deshalb wird nichts entfernt: Du kannst Fehlendes zurückholen oder eine Kopie anlegen.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s sagt nicht, wie viele Songs eine Playlist hat, und dieser Kopie fehlen vielleicht die letzten, deshalb wird nichts entfernt: Du kannst Fehlendes zurückholen oder eine Kopie anlegen.</string>
+    <string name="undo_next_given">„%1$s“ kopiert diese Playlist in eine andere: beim nächsten Lauf kämen die hier zurückgeholten Songs auch dort dazu.</string>
+    <string name="undo_other_devices">Wenn Trackhop diese Playlist auch auf einem anderen Gerät synchronisiert, pausiere sie auch dort: sonst macht es dieselben Änderungen vielleicht noch einmal.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d Sync ist pausiert, seit du „%2$s“ zurückgesetzt hast.</item>
+        <item quantity="other">%1$d Syncs sind pausiert, seit du „%2$s“ zurückgesetzt hast.</item>
+    </plurals>
+    <string name="undo_left_on">Wieder einschalten</string>
+    <string name="undo_left_off">Pausiert lassen</string>
+    <string name="note_turned_off_waiting">Ausgeschaltet, während er wartete: nicht ausgeführt.</string>
+    <string name="ai_songs_not_read_back">Trackhop konnte „%1$s“ nicht noch einmal lesen, um zu sehen, ob die Songs darin sind, und hat keinen entfernt. Vielleicht sind sie jetzt in beiden Playlists.</string>
+    <string name="ai_songs_figures">Sicher: %1$d. Zu prüfen: %2$d</string>
+    <string name="ai_songs_why_same">Gleicher Name wie ein gelisteter Künstler, vielleicht jemand anderes</string>
+    <string name="ai_songs_sync_removes">Dieser Sync würde sie auch bei %1$s entfernen: %2$s</string>
+    <string name="ai_songs_sync_back">Dieser Sync würde sie wieder hinzufügen: %1$s</string>
 </resources>

@@ -1062,12 +1062,21 @@ object SharedGroups {
     /** What came and what left together, at [at]. [first]: the songs the playlist began with, as their number. */
     class Change(val at: Long, val came: List<Track>, val went: List<Track>, val first: Int = 0)
 
+    /** Moments this near are one change: a sync gives each song of a block its own (see [change]), and may take a while between blocks. */
+    private const val TOGETHER_MS = 60_000L
+
     /** [history] for a playlist one person changes and the others follow: nobody is named, and what a sync brought is one. */
     fun changes(s: GroupState): List<Change> {
         val start = s.events.minOfOrNull { it.at }
-        return history(s).groupBy { it.at }.map { (at, all) ->
+        val together = ArrayList<MutableList<SharedEvent>>()
+        for (e in history(s)) {
+            if (together.isNotEmpty() && together.last().last().at - e.at <= TOGETHER_MS) together.last() += e else together += mutableListOf(e)
+        }
+        return together.map { all ->
             val (came, went) = all.partition { it.adds }
-            if (at == start) Change(at, emptyList(), went.map { it.track() }, came.size) else Change(at, came.map { it.track() }, went.map { it.track() })
+            // The first of them comes first, as the list has them.
+            val songs = came.reversed().map { it.track() }
+            if (all.last().at == start) Change(all[0].at, emptyList(), went.map { it.track() }, came.size) else Change(all[0].at, songs, went.map { it.track() })
         }
     }
 }

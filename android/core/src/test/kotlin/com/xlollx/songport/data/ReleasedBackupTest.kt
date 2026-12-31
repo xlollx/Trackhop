@@ -153,12 +153,16 @@ class ReleasedBackupTest {
         // The folders of playlists kept in sync, the ones File playlists are in, and the one a sync's new playlist goes in (2.6.0): 2.4.6 has no folders.
         // It looks at none, and makes the playlist outside of them. The last is left out of the file when there is none.
         "data.Settings.keptFolders", "data.Settings.fileFolders", "model.PlaylistRef.folders",
+        // Which playlists a run was about, in the run history only, and the syncs turned off to put a playlist back (2.6.0), which stay on
+        // the device: 2.4.6 leaves those off, without saying why.
+        "model.SyncReport.sourceService", "model.SyncReport.sourceName", "model.SyncReport.targetService", "model.SyncReport.targetName", "model.SyncReport.targetAccount",
+        "data.StoreData.undoPauses",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("model.PlaylistFolder", "sync.KeptFolder", "sync.FolderPlacing", "sync.ListingGap", "sync.TargetSongs", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
         "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order", "chat.MusicChat", "sync.WatchedPlaylist",
         "diy.SavedDiy", "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonNull", "sync.OwnFiles.Removes", "model.KeptOutSong", "sync.LinkCopy", "sync.HopbackLeftOut.Entry", "sync.SongPart", "sync.PartsOffer",
-        "sync.PlaysAgain.Song", "sync.PlaysAgain.State",
+        "sync.PlaysAgain.Song", "sync.PlaysAgain.State", "sync.AfterPutBack.Paused",
         "sync.SyncProfile", "sync.ProfileChanges", "sync.BulkEdit.Ratings")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */

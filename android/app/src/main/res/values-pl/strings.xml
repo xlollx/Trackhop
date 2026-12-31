@@ -6507,9 +6507,8 @@
     <string name="ai_songs_half">Zatrzymano. Dotąd odczytane playlisty: %1$d z %2$d</string>
     <string name="ai_songs_none">Nie znaleziono utworu artysty z listy.</string>
     <string name="ai_songs_why_id">Artysta z listy społeczności</string>
-    <string name="ai_songs_why_name">Artysta z listy społeczności, rozpoznany po nazwie</string>
     <string name="ai_songs_same_title">Ta sama nazwa co artysta z listy</string>
-    <string name="ai_songs_same_note">Często ktoś inny: nieliczone.</string>
+    <string name="ai_songs_same_note">Znalezione tylko po nazwie, więc nigdy na pewno. Sprawdź je po kolei, zanim coś usuniesz.</string>
     <string name="ai_songs_guest_title">Z gościnnym udziałem artysty z listy</string>
     <string name="ai_songs_guest_note">Główny artysta nie jest na liście: nieliczone.</string>
     <string name="ai_songs_why_guest">Gościnnie %1$s, na liście społeczności</string>
@@ -6527,7 +6526,7 @@
         <item quantity="other">Przenieś %1$d utworu do</item>
     </plurals>
     <string name="ai_songs_where">Z tych playlist w %1$s: %2$s</string>
-    <string name="ai_songs_undo_note">Możesz to cofnąć na tej stronie.</string>
+    <string name="ai_songs_undo_note">Możesz to cofnąć na tej stronie. Zachowywanych jest %1$d ostatnich zmian.</string>
     <string name="ai_songs_block_too">Zablokuj też tych artystów, aby synchronizacje nie dodawały ponownie ich utworów</string>
     <string name="ai_songs_block">Blokuj w synchronizacjach</string>
     <plurals name="ai_songs_blocked">
@@ -6633,4 +6632,27 @@
     <string name="likes_date_make_desc">Aby mieć wszystkie według daty, Trackhop może utworzyć w %1$s playlistę z polubionymi ze wszystkich twoich serwisów i ją aktualizować. Twoje polubione utwory zostają bez zmian.</string>
     <string name="likes_date_done">Trackhop tworzy „%1$s” z polubionych utworów twoich serwisów (%2$d) i będzie ją aktualizować (%3$s): częstotliwość zmienisz w jej synchronizacji, a serwisy w Narzędzia › %4$s.</string>
     <string name="whats_new_26_more_likes">Polubienia trafiają od najstarszego do najnowszego, według dnia polubienia; „Wszystkie moje polubione na playliście, według daty” łączy te ze wszystkich twoich serwisów.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">Nie udało się wtedy odczytać %1$d utworu z tej playlisty, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</item>
+        <item quantity="few">Nie udało się wtedy odczytać %1$d utworów z tej playlisty, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</item>
+        <item quantity="many">Nie udało się wtedy odczytać %1$d utworów z tej playlisty, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</item>
+        <item quantity="other">Nie udało się wtedy odczytać %1$d utworu z tej playlisty, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s nie podaje, ile utworów ma playlista, a w tej kopii może brakować ostatnich, więc nic nie zostanie usunięte: możesz przywrócić to, czego brakuje, albo utworzyć kopię.</string>
+    <string name="undo_next_given">„%1$s” kopiuje tę playlistę do innej: przy następnym uruchomieniu doda także tam utwory przywrócone tutaj.</string>
+    <string name="undo_other_devices">Jeśli Trackhop synchronizuje tę playlistę także na innym urządzeniu, wstrzymaj ją i tam: może wprowadzić te same zmiany ponownie.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d synchronizacja jest wstrzymana, odkąd przywrócono „%2$s”.</item>
+        <item quantity="few">%1$d synchronizacje są wstrzymane, odkąd przywrócono „%2$s”.</item>
+        <item quantity="many">%1$d synchronizacji jest wstrzymanych, odkąd przywrócono „%2$s”.</item>
+        <item quantity="other">%1$d synchronizacji jest wstrzymane, odkąd przywrócono „%2$s”.</item>
+    </plurals>
+    <string name="undo_left_on">Włącz ponownie</string>
+    <string name="undo_left_off">Zostaw wstrzymane</string>
+    <string name="note_turned_off_waiting">Wyłączono, gdy czekała na swoją kolej: nie uruchomiono.</string>
+    <string name="ai_songs_not_read_back">Trackhop nie mógł ponownie odczytać playlisty „%1$s”, aby sprawdzić, czy utwory w niej są, więc nie usunął żadnego. Mogą być teraz w obu playlistach.</string>
+    <string name="ai_songs_figures">Pewne: %1$d. Do sprawdzenia: %2$d</string>
+    <string name="ai_songs_why_same">Ta sama nazwa co artysta z listy, może to ktoś inny</string>
+    <string name="ai_songs_sync_removes">Ta synchronizacja usunęłaby je także w %1$s: %2$s</string>
+    <string name="ai_songs_sync_back">Ta synchronizacja dodałaby je z powrotem: %1$s</string>
 </resources>

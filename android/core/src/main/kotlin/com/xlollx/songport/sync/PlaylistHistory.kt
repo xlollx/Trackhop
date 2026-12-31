@@ -66,6 +66,8 @@ object PlaylistHistory {
         val at: Long, val count: Int, val came: Int = 0, val went: Int = 0,
         /** For the liked songs and the like, which every account has under one id: the account it was read from. */
         val account: String = "",
+        /** Songs the service counted there and did not list: with any, nothing is taken out of the playlist by this version ([TimeMachine.plan]). */
+        val unread: Int = 0,
     )
 
     /** What the list of playlists shows, kept beside the songs so that nothing has to read them. */
@@ -140,7 +142,7 @@ object PlaylistHistory {
      * written is a line in the log, and the sync goes on. [own]: the playlist is the person's own, null
      * where who reads it cannot say; what the service changed in it by itself is noted then ([SongSwaps]).
      */
-    fun record(env: Env, provider: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis(), own: Boolean? = null) {
+    fun record(env: Env, provider: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis(), own: Boolean? = null, unread: Int = 0) {
         LinkUpdates.note(env, provider.id, playlistId, name, tracks, now)
         if (days(env) == 0 || !followed(provider, playlistId)) return
         fun failed(e: Exception) = env.log("history", "$name: not kept: ${e.message?.take(120) ?: e.javaClass.simpleName}")
@@ -149,7 +151,7 @@ object PlaylistHistory {
             val service = provider.label(env)
             val account = if (MusicProvider.isLibrary(playlistId)) runCatching { provider.accountName(env) }.getOrNull().orEmpty() else ""
             val reading = SongSwaps.reading(env, provider, playlistId, name, songs.filter(::listed), own, now)
-            later(::failed) { synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now, reading, own) } }
+            later(::failed) { synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now, reading, own, unread.coerceAtLeast(0)) } }
         } catch (e: Exception) {
             failed(e)
         }
@@ -181,7 +183,7 @@ object PlaylistHistory {
         runCatching { writer.submit {}.get(30, TimeUnit.SECONDS) }
     }
 
-    private fun write(env: Env, provider: String, service: String, account: String, playlistId: String, name: String, tracks: List<Track>, now: Long, reading: SongSwaps.Reading?, own: Boolean?) {
+    private fun write(env: Env, provider: String, service: String, account: String, playlistId: String, name: String, tracks: List<Track>, now: Long, reading: SongSwaps.Reading?, own: Boolean?, unread: Int) {
         // The copy "Where is this song?" looks in, with the day it was read.
         if (tracks.isNotEmpty()) SongFinder.note(env, provider, playlistId, name, tracks, own = own, now = now)
         val key = key(provider, playlistId)
@@ -199,7 +201,8 @@ object PlaylistHistory {
         }
         val shown = name.ifBlank { head?.name ?: playlistId }
         if (head != null && head.versions.isNotEmpty()) {
-            if (head.sum == sum) {
+            // The same songs again, and this time none left out: noted anew, because the version before may have held more ([Version.unread]).
+            if (head.sum == sum && (unread > 0 || head.versions.last().unread == 0)) {
                 swaps { readBody(bodyFile(env, key))?.let(::decode)?.lastOrNull()?.second.orEmpty() }
                 if (head.name != shown || head.emptySince != 0L) save(env, key, head.copy(name = shown, emptySince = 0))
                 return
@@ -219,7 +222,7 @@ object PlaylistHistory {
         val text = gzip(json.encodeToString(Body.serializer(), encode(versions)))
         if (old.isEmpty() && !fits(env, text.size.toLong())) { marksFile(env, key).delete(); return noRoom(env, key, shown) }
         AtomicFiles.write(bodyFile(env, key), text)
-        val known = head?.versions.orEmpty() + Version(at, songs.size, account = account)
+        val known = head?.versions.orEmpty() + Version(at, songs.size, account = account, unread = unread)
         save(env, key, Head(provider, playlistId, shown, service, describe(versions, known, all.map { it.first }), sum, cut = head?.cut == true || versions.size < young.size))
         if (old.isEmpty()) noRoom(env, key, null)
         shrink(env, key)
@@ -273,10 +276,11 @@ object PlaylistHistory {
         val before = order.zipWithNext { a, b -> b to a }.toMap()
         return versions.mapIndexed { i, (at, songs) ->
             val account = old[at]?.account.orEmpty()
-            val prev = versions.getOrNull(i - 1) ?: return@mapIndexed Version(at, songs.size, account = account)
+            val unread = old[at]?.unread ?: 0
+            val prev = versions.getOrNull(i - 1) ?: return@mapIndexed Version(at, songs.size, account = account, unread = unread)
             old[at]?.takeIf { at != order.last() && before[at] == prev.first }?.let { return@mapIndexed it }
             val d = SongSet.difference(prev.second, songs, names)
-            Version(at, songs.size, d.came.size, d.went.size, account)
+            Version(at, songs.size, d.came.size, d.went.size, account, unread)
         }
     }
 
@@ -426,8 +430,12 @@ object PlaylistHistory {
     /** The versions of [playlistId] with their songs, the oldest first; empty when there are none (or the file cannot be read). */
     fun versions(env: Env, provider: String, playlistId: String): List<Pair<Long, List<Track>>> {
         settle()
-        return readBody(bodyFile(env, key(provider, playlistId)))?.let { runCatching { decode(it) }.getOrNull() }.orEmpty()
+        return versionsNow(env, key(provider, playlistId))
     }
+
+    /** [versions] as the files are now, for the thread that writes them: it does not wait for itself. */
+    internal fun versionsNow(env: Env, key: String): List<Pair<Long, List<Track>>> =
+        readBody(bodyFile(env, key))?.let { runCatching { decode(it) }.getOrNull() }.orEmpty()
 
     fun delete(env: Env, provider: String, playlistId: String): Boolean {
         settle()

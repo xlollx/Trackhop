@@ -6505,9 +6505,8 @@
     <string name="ai_songs_half">Остановлено. Прочитано плейлистов: %1$d из %2$d</string>
     <string name="ai_songs_none">Песен исполнителей из списка не найдено.</string>
     <string name="ai_songs_why_id">Исполнитель из списка сообщества</string>
-    <string name="ai_songs_why_name">Исполнитель из списка сообщества, найден по имени</string>
     <string name="ai_songs_same_title">То же имя, что у исполнителя из списка</string>
-    <string name="ai_songs_same_note">Часто это кто-то другой: не учитываются.</string>
+    <string name="ai_songs_same_note">Найдены только по имени, поэтому точно сказать нельзя. Проверьте каждую, прежде чем удалять.</string>
     <string name="ai_songs_guest_title">С участием исполнителя из списка</string>
     <string name="ai_songs_guest_note">Основного исполнителя в списке нет: не учитываются.</string>
     <string name="ai_songs_why_guest">При участии %1$s из списка сообщества</string>
@@ -6525,7 +6524,7 @@
         <item quantity="other">Переместить %1$d песни в</item>
     </plurals>
     <string name="ai_songs_where">Из этих плейлистов на %1$s: %2$s</string>
-    <string name="ai_songs_undo_note">Это можно отменить на этой странице.</string>
+    <string name="ai_songs_undo_note">Это можно отменить на этой странице. Хранятся последние изменения: %1$d.</string>
     <string name="ai_songs_block_too">Также заблокировать этих исполнителей, чтобы синхронизации не добавляли их песни снова</string>
     <string name="ai_songs_block">Блокировать в синхронизациях</string>
     <plurals name="ai_songs_blocked">
@@ -6631,4 +6630,27 @@
     <string name="likes_date_make_desc">Чтобы видеть все по дате, Trackhop может создать в %1$s плейлист с лайками со всех ваших сервисов и обновлять его. Ваши любимые треки останутся как есть.</string>
     <string name="likes_date_done">Trackhop создаёт «%1$s» из любимых треков ваших сервисов (%2$d) и будет его обновлять (%3$s): частоту можно изменить в его синхронизации, а сервисы — в разделе Инструменты › %4$s.</string>
     <string name="whats_new_26_more_likes">Лайки переносятся от старых к новым, по дню, когда вы их поставили; «Все мои лайки в одном плейлисте, по дате» собирает лайки со всех ваших сервисов.</string>
+    <plurals name="undo_copy_holes">
+        <item quantity="one">Тогда не удалось прочитать %1$d трек этого плейлиста, поэтому ничего не убирается: можно вернуть недостающее или создать копию.</item>
+        <item quantity="few">Тогда не удалось прочитать %1$d трека этого плейлиста, поэтому ничего не убирается: можно вернуть недостающее или создать копию.</item>
+        <item quantity="many">Тогда не удалось прочитать %1$d треков этого плейлиста, поэтому ничего не убирается: можно вернуть недостающее или создать копию.</item>
+        <item quantity="other">Тогда не удалось прочитать %1$d трека этого плейлиста, поэтому ничего не убирается: можно вернуть недостающее или создать копию.</item>
+    </plurals>
+    <string name="undo_copy_unsure">%1$s не сообщает, сколько треков в плейлисте, и в этой копии может не быть последних, поэтому ничего не убирается: можно вернуть недостающее или создать копию.</string>
+    <string name="undo_next_given">«%1$s» копирует этот плейлист в другой: при следующем запуске она добавит возвращённые здесь треки и туда.</string>
+    <string name="undo_other_devices">Если Trackhop синхронизирует этот плейлист и на другом устройстве, поставьте его на паузу и там: он может снова внести те же изменения.</string>
+    <plurals name="undo_left_paused">
+        <item quantity="one">%1$d синхронизация на паузе с тех пор, как вы вернули «%2$s».</item>
+        <item quantity="few">%1$d синхронизации на паузе с тех пор, как вы вернули «%2$s».</item>
+        <item quantity="many">%1$d синхронизаций на паузе с тех пор, как вы вернули «%2$s».</item>
+        <item quantity="other">%1$d синхронизации на паузе с тех пор, как вы вернули «%2$s».</item>
+    </plurals>
+    <string name="undo_left_on">Включить снова</string>
+    <string name="undo_left_off">Оставить на паузе</string>
+    <string name="note_turned_off_waiting">Выключена, пока ждала своей очереди: не запускалась.</string>
+    <string name="ai_songs_not_read_back">Trackhop не смог перечитать «%1$s», чтобы проверить, есть ли там песни, поэтому не удалил ни одной. Возможно, теперь они в обоих плейлистах.</string>
+    <string name="ai_songs_figures">Точно: %1$d. Проверить: %2$d</string>
+    <string name="ai_songs_why_same">То же имя, что у исполнителя из списка; возможно, это кто-то другой</string>
+    <string name="ai_songs_sync_removes">Эта синхронизация удалит их и на %1$s: %2$s</string>
+    <string name="ai_songs_sync_back">Эта синхронизация вернёт их: %1$s</string>
 </resources>

@@ -141,7 +141,7 @@ internal fun AiSongsPage(provider: MusicProvider, snackbar: SnackbarHostState) {
     OfferToolSelection(
         if (ticked.isEmpty()) null else ToolSelection(
             count = ticked.size, onClear = { picked = HashSet() },
-            onSelectAll = { picked = rows.filter { it.third.why.counted }.mapTo(HashSet(picked)) { it.first } }.takeIf { rows.any { it.third.why.counted && it.first !in picked } },
+            onSelectAll = { picked = rows.filter { it.third.why.sure }.mapTo(HashSet(picked)) { it.first } }.takeIf { rows.any { it.third.why.sure && it.first !in picked } },
             bottom = {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
                     FlowRow(
@@ -163,7 +163,7 @@ internal fun AiSongsPage(provider: MusicProvider, snackbar: SnackbarHostState) {
 
     if (asking != null && ticked.isNotEmpty()) TakeOutDialog(
         provider, move = asking == "move", songs = ticked.map { it.third.track.id }.distinct().size, from = ticked.map { playlistDisplayName(it.second.id, it.second.name, provider.id) }.distinct(),
-        lists = lists, onDismiss = { asking = null },
+        effects = remember(ticked) { AiSongs.effects(ctx.env, provider, ticked.map { it.second }) }, lists = lists, onDismiss = { asking = null },
     ) { to, alsoBlock ->
         AiSongsWork.takeOut(ctx.applicationContext, provider, picks(), to, if (alsoBlock) artists else emptyList())
         asking = null; picked = HashSet()
@@ -219,16 +219,20 @@ internal fun AiSongsPage(provider: MusicProvider, snackbar: SnackbarHostState) {
     val l = look?.takeIf { it.at > 0 } ?: return
     if (now?.look == true) return
     val locale = LocalConfiguration.current.locales[0]
-    val counted = l.counted(notAi); val songs = l.songs
+    val sure = l.sure(notAi); val toCheck = l.toCheck(notAi); val songs = l.songs
     PageCard(Modifier.testTag(AI_SONGS_SHARE_TAG)) {
         Column(Modifier.fillMaxWidth().padding(16.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 provider.label(ctx) + " · " + if (l.playlist == null) all else playlistDisplayName(l.playlist, l.playlistName, provider.id),
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (counted > 0) Text(stringResource(R.string.ai_songs_share, AiSongs.percent(counted, songs, locale)), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            // Only what is sure makes the share; what goes by a name alone has a figure of its own.
+            val figures = stringResource(R.string.ai_songs_figures, sure, toCheck)
+            if (sure > 0) Text(stringResource(R.string.ai_songs_share, AiSongs.percent(sure, songs, locale)), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            else if (toCheck > 0) Text(figures, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             else Text(stringResource(R.string.ai_songs_none), style = MaterialTheme.typography.titleMedium)
-            Text(pluralStringResource(R.plurals.ai_songs_of, songs, counted, songs), style = MaterialTheme.typography.bodyLarge)
+            if (sure > 0 && toCheck > 0) Text(figures, style = MaterialTheme.typography.titleMedium)
+            Text(pluralStringResource(R.plurals.ai_songs_of, songs, sure, songs), style = MaterialTheme.typography.bodyLarge)
             if (l.ended == 0L) Text(stringResource(R.string.ai_songs_half, l.parts.size, l.lists) + if (l.stopped.isEmpty()) "" else "\n" + l.stopped, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (l.notRead.isNotEmpty()) Text(stringResource(R.string.finder_failed, l.notRead.map { playlistDisplayName(it.id, it.name, provider.id) }.joinToString(", ")), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
@@ -244,7 +248,7 @@ internal fun AiSongsPage(provider: MusicProvider, snackbar: SnackbarHostState) {
     }
 
     found.forEach { p ->
-        val mine = p.found.filter { it.why.counted }
+        val mine = p.found.filter { it.why.sure }
         if (mine.isEmpty()) return@forEach
         val open = p.id !in closed
         PageSectionTitle(playlistDisplayName(p.id, p.name, provider.id)) {
@@ -258,11 +262,11 @@ internal fun AiSongsPage(provider: MusicProvider, snackbar: SnackbarHostState) {
         )
         if (open) mine.forEach { row(p, it, where = false) }
     }
-    for ((why, title, note) in listOf(
-        Triple(AiSongs.Why.SAME_NAME, R.string.ai_songs_same_title, R.string.ai_songs_same_note),
-        Triple(AiSongs.Why.GUEST, R.string.ai_songs_guest_title, R.string.ai_songs_guest_note),
+    for ((guest, title, note) in listOf(
+        Triple(false, R.string.ai_songs_same_title, R.string.ai_songs_same_note),
+        Triple(true, R.string.ai_songs_guest_title, R.string.ai_songs_guest_note),
     )) {
-        val these = rows.filter { it.third.why == why }
+        val these = rows.filter { if (guest) it.third.why == AiSongs.Why.GUEST else it.third.why.toCheck }
         if (these.isEmpty()) continue
         PageSectionTitle(stringResource(title))
         Text(stringResource(note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -289,8 +293,7 @@ private fun SongRow(s: AiSongs.Song, where: String?, ticked: Boolean, enabled: B
                     Text(
                         when (s.why) {
                             AiSongs.Why.ID -> stringResource(R.string.ai_songs_why_id)
-                            AiSongs.Why.NAME -> stringResource(R.string.ai_songs_why_name)
-                            AiSongs.Why.SAME_NAME -> stringResource(R.string.ai_songs_same_title)
+                            AiSongs.Why.NAME, AiSongs.Why.SAME_NAME -> stringResource(R.string.ai_songs_why_same)
                             AiSongs.Why.GUEST -> stringResource(R.string.ai_songs_why_guest, s.listed)
                         },
                         style = MaterialTheme.typography.labelMedium, color = quiet,
@@ -308,10 +311,10 @@ private fun SongRow(s: AiSongs.Song, where: String?, ticked: Boolean, enabled: B
     }
 }
 
-/** Before the ticked songs leave their playlists: which ones, where they go ([move]), and whether syncs may add their artists again. */
+/** Before the ticked songs leave their playlists: which ones, where they go ([move]), what the syncs would make of it ([effects]), and whether syncs may add their artists again. */
 @Composable
 private fun TakeOutDialog(
-    provider: MusicProvider, move: Boolean, songs: Int, from: List<String>, lists: List<Playlist>?, onDismiss: () -> Unit, onYes: (AiSongs.Target?, Boolean) -> Unit,
+    provider: MusicProvider, move: Boolean, songs: Int, from: List<String>, effects: List<AiSongs.Effect>, lists: List<Playlist>?, onDismiss: () -> Unit, onYes: (AiSongs.Target?, Boolean) -> Unit,
 ) {
     val ctx = LocalContext.current
     var block by rememberSaveable { mutableStateOf(false) }
@@ -333,7 +336,8 @@ private fun TakeOutDialog(
                     if (to == null && canMake) OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.editor_new_playlist_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
                 Text(stringResource(R.string.ai_songs_where, provider.displayName, from.joinToString(", ")))
-                Text(stringResource(R.string.ai_songs_undo_note))
+                effects.forEach { e -> PageNote(playlistDisplayName(e.id, e.name, provider.id) + "\n" + e.words(ctx.env).joinToString("\n"), tone = Tone.Warning) }
+                Text(stringResource(R.string.ai_songs_undo_note, AiSongs.KEPT))
                 Row(Modifier.fillMaxWidth().toggleable(block, role = Role.Checkbox) { block = it }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(block, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.ai_songs_block_too))
                 }

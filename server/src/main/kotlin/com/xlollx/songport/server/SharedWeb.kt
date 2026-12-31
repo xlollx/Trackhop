@@ -165,7 +165,7 @@ internal object SharedServer {
 
     fun json(env: ServerEnv, g: SharedGroup): JsonObject = buildJsonObject {
         val state = runCatching { SharedGroups.load(env, g.id) }.getOrNull()
-        val members = state?.let { SharedGroups.members(g, it) }.orEmpty().filter { !it.left }
+        val members = state?.let { SharedGroups.members(g, it) }.orEmpty().filter { !it.left && !(g.follow && it.name.isBlank()) }
         put("id", g.id); put("name", g.name); put("transport", g.transport); put("syncId", g.jobId); if (g.follow) put("follow", true)
         put("members", JsonArray(members.map { m -> buildJsonObject { put("name", m.name); put("service", m.service); put("curator", m.curator); put("me", m.me) } }))
     }
