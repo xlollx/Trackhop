@@ -4627,7 +4627,6 @@
     <string name="plugins24_open">插件列表</string>
     <string name="plugins24_open_desc">添加、关闭或移除网页插件</string>
     <string name="plugins24_installed">已安装</string>
-    <string name="plugins24_installed_badge">已安装</string>
     <string name="plugins24_manage">它可以做什么</string>
     <string name="plugins24_catalog">Trackhop 插件列表</string>
     <string name="plugins24_catalog_empty">插件列表暂不可用。</string>
