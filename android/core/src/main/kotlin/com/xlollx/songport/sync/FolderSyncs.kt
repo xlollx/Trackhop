@@ -110,10 +110,10 @@ object FolderSyncs {
         val size: Int = 0, val short: Int = 0, val shortAt: Long = 0, val waiting: List<Waiting> = emptyList(),
     )
 
-    @Serializable
     /** Of the playlists that wait, the names shown before "and 6 more" is opened: the two answers stay in sight. */
     const val NAMES = 5
 
+    @Serializable
     data class Waiting(val id: String, val name: String)
 
     fun looks(env: Env): List<Look> = synchronized(lock(env)) { states(env) }
