@@ -39,12 +39,15 @@ internal object WatchedFolderServer {
         }
     }
 
-    /** Where a shared server keeps each person's folder to watch, `<base>/<user name>` (TRACKHOP_WATCH_BASE); null: only its admin watches folders. */
+    /**
+     * Where a shared server keeps each person's folder, `<base>/<user name>` (TRACKHOP_FOLDERS_BASE), and the only place an assistant
+     * may point Trackhop at; null: only the admin chooses folders, and no assistant does.
+     */
     @Volatile internal var base: File? = System.getenv(BASE)?.trim()?.takeIf { it.isNotEmpty() }?.let(::File)?.takeIf { it.isAbsolute }
 
-    const val BASE = "TRACKHOP_WATCH_BASE"
+    const val BASE = "TRACKHOP_FOLDERS_BASE"
 
-    /** The one folder this person may have watched on a shared server; null where the admin set no place for it. */
+    /** This person's folder on a shared server, the only one they may have watched; null where the admin set no place for it. */
     fun own(env: ServerEnv): File? = base?.let { File(runCatching { it.canonicalFile }.getOrDefault(it), env.dataDir.name) }
 
     /** Whether this person chooses among the server's folders: nobody shares it, or they manage it. */
@@ -87,6 +90,19 @@ internal object WatchedFolderServer {
     /** Which folder is theirs, or that the admin set none. */
     fun notTheirs(env: ServerEnv): String = own(env)?.let { tx("web_fwatch_own_folder", it.path) } ?: tx("web_fwatch_admin_only")
 
+    /**
+     * Why this person may not choose [folder] for the backups, the lists or the games, or null: whoever shares the server without managing
+     * it stays in their [own] folder or in Trackhop's data of theirs. [now] is the folder chosen already: it stays good, nothing that works stops.
+     */
+    fun outside(env: ServerEnv, folder: String, now: String): String? {
+        if (chooses(env) || folder == now) return null
+        val real = runCatching { File(folder).canonicalFile }.getOrNull()
+        return if (real != null && File(folder).isAbsolute && listOfNotNull(own(env), env.dataDir.canonicalFile).any { real.startsWith(it) }) null else where(env)
+    }
+
+    /** Where this person's folders are on a shared server, in a sentence; null for who chooses any. */
+    fun where(env: ServerEnv): String? = if (chooses(env)) null else own(env)?.let { tx("web_folder_own_or_in_it", it.path) } ?: tx("web_fwatch_admin_only")
+
     /** Why Trackhop's own files cannot go to [folder], or null: its lists would come back as playlists, over and over. */
     fun taken(env: ServerEnv, folder: String): String? = if (FolderWatch.isWatched(env.store.data.settings, folder)) tx("fwatch_is_watched") else null
 
@@ -114,6 +130,18 @@ internal object WatchedFolderServer {
 
 private const val WATCHED = "/files/watched"
 private const val FILES = "/connectors/csv"
+
+/**
+ * The field of a folder of the server, [now] in it. Who shares the server without managing it reads which is theirs, and has no
+ * field where the admin set no place and there is nothing to stop.
+ */
+internal fun Web.folderField(now: String, example: String, id: String? = null, label: String = th("web_folder")): String {
+    val where = WatchedFolderServer.where(env)
+    val said = where?.let { """<p class="warn">⚠️ ${h(it)}</p>""" }.orEmpty()
+    val own = WatchedFolderServer.own(env)?.path
+    if (where != null && own == null && now.isBlank()) return """$said<input type="hidden" name="folder" value="">"""
+    return """$said<label${id?.let { " for=\"$it\"" }.orEmpty()}>$label</label><input type="text"${id?.let { " id=\"$it\"" }.orEmpty()} name="folder" value="${h(now)}" placeholder="${h(if (where != null && own != null) own else example)}">"""
+}
 
 /** The folder's card on the File playlists page. Not in the iPhone app: iOS lets no app look at a folder outside its own by itself. */
 internal fun Web.watchedFolderCard(): String {

@@ -239,13 +239,13 @@ class WatchedFolderServerTest {
         fun card() = client.send(HttpRequest.newBuilder(URI("http://127.0.0.1:${own.address.port}/connectors/csv")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
             .substringAfter("data-of=\"watched\"", "").substringBefore("</details>")
         try {
-            card().let { assertTrue(it, it.contains("only the admin can watch one") && !it.contains("watchfolder") && !it.contains("<button")) }
+            card().let { assertTrue(it, it.contains("only the admin can choose one") && !it.contains("watchfolder") && !it.contains("<button")) }
             WatchedFolderServer.base = lists
             card().let { assertTrue(it, it.contains("placeholder=\"${hers.path}\"") && !it.contains("only the admin")) }
             // The place taken away later: nothing is read, and it can still be stopped.
             ana.store.updateSettings { it.copy(watchedFolder = hers.path) }; WatchedFolderServer.base = null
             assertEquals(null, WatchedFolderServer.source(ana))
-            card().let { assertTrue(it, it.contains("only the admin can watch one") && it.contains("watchfolder")) }
+            card().let { assertTrue(it, it.contains("only the admin can choose one") && it.contains("watchfolder")) }
         } finally { own.stop(0) }
     }
 
@@ -253,7 +253,7 @@ class WatchedFolderServerTest {
         fun assistant(folder: String) = Mcp.run(Cli.connect(base, token) { data }, Mcp.callFor("change_setting", kotlinx.serialization.json.buildJsonObject { put("key", kotlinx.serialization.json.JsonPrimitive("watchedFolder")); put("value", kotlinx.serialization.json.JsonPrimitive(folder)) }))
         val inside = File(folder, "mine").apply { mkdirs() }; val out = tmp.newFolder("elsewhere")
         val refused = assistant(folder.path)
-        assertFalse(refused.second, refused.first); assertTrue(refused.second, refused.second.contains("TRACKHOP_WATCH_BASE"))
+        assertFalse(refused.second, refused.first); assertTrue(refused.second, refused.second.contains("TRACKHOP_FOLDERS_BASE"))
         assertEquals("", env.store.data.settings.watchedFolder)
         assertEquals("the owner's own token", 200, api("PATCH", "settings", """{"watchedFolder":"${out.path}"}""").first)
         assertEquals(200, api("PATCH", "settings", """{"watchedFolder":""}""").first)
@@ -266,7 +266,7 @@ class WatchedFolderServerTest {
         assertEquals("", env.store.data.settings.watchedFolder)
         assertTrue(assistant(inside.path).first); assertEquals(inside.path, env.store.data.settings.watchedFolder)
         assertEquals(200, api("PATCH", "settings", """{"watchedFolder":"${folder.path}"}""").first)
-        assertTrue(api("GET", "settings").second.contains("\"watchedFolderBase\":\"${folder.path}\""))
+        assertTrue(api("GET", "settings").second.contains("\"foldersBase\":\"${folder.path}\""))
         // The person on the page chooses any.
         assertTrue(watch(out).contains("ok="))
     }

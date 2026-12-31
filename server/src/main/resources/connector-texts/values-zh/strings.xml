@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">歌单的封面，显示在列表和“发现”中。关闭可节省流量。</string>
     <string name="web_server_locks_desc">这台电脑和你的 Trackhop 服务器（Docker）轮流写入每个歌单，因此在两边运行的同步绝不会重复添加歌曲。如果无法连接服务器，同步会照常运行。</string>
     <string name="web_server_locks_unreachable">服务器没有响应。请检查地址，并确认这台电脑可以连接到它。</string>
-    <string name="web_fwatch_admin_only">服务器是共享的，管理员还没有为每个人的文件夹指定位置：只有管理员可以监视文件夹。</string>
+    <string name="web_fwatch_admin_only">服务器是共享的，管理员还没有为每个人的文件夹指定位置：只有管理员可以选择文件夹。</string>
+    <string name="web_folder_own_or_in_it">服务器是共享的：请选择 %1$s 或其中的文件夹。管理员可以为你创建它。</string>
     <string name="web_lifetime_private">文件只留在你的 Trackhop 里。如果愿意，也可以把收听记录发送到 ListenBrainz。</string>
     <string name="web_lifetime_reading">正在读取文件…</string>
     <string name="web_lifetime_niche_ask">我的音乐有多小众？</string>

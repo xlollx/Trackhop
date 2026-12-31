@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">Okładki twoich playlist, na listach i w sekcji Odkrywaj. Wyłącz, aby oszczędzać dane.</string>
     <string name="web_server_locks_desc">Ten komputer i twój serwer Trackhop (Docker) zapisują w każdej playliście na zmianę, więc synchronizacja działająca na obu nigdy nie doda utworu dwa razy. Gdy serwer jest nieosiągalny, synchronizacje działają jak zwykle.</string>
     <string name="web_server_locks_unreachable">Serwer nie odpowiada. Sprawdź adres i czy ten komputer może się z nim połączyć.</string>
-    <string name="web_fwatch_admin_only">Serwer jest współdzielony, a administrator nie wskazał miejsca na foldery poszczególnych osób: tylko on może obserwować folder.</string>
+    <string name="web_fwatch_admin_only">Serwer jest współdzielony, a administrator nie wskazał miejsca na foldery poszczególnych osób: tylko on może wybrać folder.</string>
+    <string name="web_folder_own_or_in_it">Serwer jest współdzielony: wybierz %1$s lub folder w środku. Administrator może go dla ciebie utworzyć.</string>
     <string name="web_lifetime_private">Zostaje w twoim Trackhop. Jeśli chcesz, możesz też wysłać odsłuchania do ListenBrainz.</string>
     <string name="web_lifetime_reading">Czytam plik…</string>
     <string name="web_lifetime_niche_ask">Jak niszowa jest moja muzyka?</string>

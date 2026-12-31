@@ -473,7 +473,10 @@ class MultiUserTest {
         val refused = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to File(data, "users/luca").path), anna)
         assertTrue(refused.headers().firstValue("Location").orElse(""), refused.headers().firstValue("Location").orElse("").contains("err="))
         val own = tmp.newFolder("songs").path
-        val saved = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to own), anna)
+        // Nor any other folder of the server where the admin set no place for hers (FolderLimitsTest: with one); the admin chooses any.
+        val hers = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to own), anna).headers().firstValue("Location").orElse("")
+        assertTrue(hers, hers.contains("err=") && hers.contains("only+the+admin"))
+        val saved = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to own), admin)
         assertTrue(saved.headers().firstValue("Location").orElse(""), saved.headers().firstValue("Location").orElse("").contains("ok="))
     }
 

@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">リストと「発見」に表示されるプレイリストのカバー。オフにすると通信量を節約できます。</string>
     <string name="web_server_locks_desc">このパソコンと Trackhop サーバー（Docker）が各プレイリストに交代で書き込むので、両方で実行される同期でも曲が二重に追加されることはありません。サーバーに接続できないときは、同期は通常どおり実行されます。</string>
     <string name="web_server_locks_unreachable">サーバーから応答がありません。アドレスと、このパソコンから接続できることを確認してください。</string>
-    <string name="web_fwatch_admin_only">サーバーは共有されていて、管理者が各自のフォルダの場所を決めていません。フォルダを監視できるのは管理者だけです。</string>
+    <string name="web_fwatch_admin_only">サーバーは共有されていて、管理者が各自のフォルダの場所を決めていません。フォルダを選べるのは管理者だけです。</string>
+    <string name="web_folder_own_or_in_it">サーバーは共有されています。%1$sか、その中のフォルダを選んでください。管理者に作成してもらえます。</string>
     <string name="web_lifetime_private">ファイルはあなたの Trackhop 内にとどまります。希望すれば再生履歴を ListenBrainz に送ることもできます。</string>
     <string name="web_lifetime_reading">ファイルを読み込み中…</string>
     <string name="web_lifetime_niche_ask">わたしの音楽はどれだけニッチ？</string>

@@ -48,11 +48,11 @@ internal object SharedServer {
     fun folders(web: Web): Boolean = Auth.appRedirect == null && web.env.may(Permissions.FOLDERS)
     fun noFolders(web: Web): String = if (Auth.appRedirect != null) tx("web_shared_folder_iphone") else tx("web_folders_on_the_server_are_not")
 
-    /** The folder typed, checked: it must be there already, since it is one the group shares. */
-    private fun folder(web: Web, path: String): String {
+    /** The folder typed, checked: it must be there already, since it is one the group shares. [now]: where the group meets already. */
+    private fun folder(web: Web, path: String, now: String = ""): String {
         if (!folders(web)) throw IllegalArgumentException(noFolders(web))
         val f = path.trim().ifEmpty { throw IllegalArgumentException(tx("web_that_group_meets_in_a_shared")) }
-        web.wantedFolderProblem(f)?.let { throw IllegalArgumentException(it) }
+        web.wantedFolderProblem(f, now)?.let { throw IllegalArgumentException(it) }
         if (!File(f).isDirectory) throw IllegalArgumentException(tx("web_shared_folder_missing", f))
         return File(f).absolutePath
     }
@@ -77,9 +77,13 @@ internal object SharedServer {
         }
     }
 
+    /** The one check of an address a group meets at, made here or named in an invite of any kind; blank: it meets at none. */
+    fun checked(web: Web, address: String): String = address.also { a -> web.internalAddressProblem(a)?.let { throw IllegalArgumentException(it) } }
+
     fun join(web: Web, j: Joining): SharedGroup {
         val invite = Invite.parse(j.link) ?: throw IllegalArgumentException(if (Invite.newer(j.link)) web.env.text("follow_newer") else tx("web_not_an_invite_link_https_trackhop"))
         if (invite.collection) throw IllegalArgumentException(tx("web_that_is_a_collections_invite_join"))
+        checked(web, invite.server)
         val folder = if (invite.transport == Invite.FOLDER) folder(web, j.folder) else ""
         val p = service(web, j.service)
         val local = PlaylistRef(p.id, j.playlist?.takeIf { it.isNotBlank() }, invite.name)
@@ -117,8 +121,7 @@ internal object SharedServer {
         val (at, atName) = when (c.via) {
             Invite.NTFY -> {
                 if (!NtfyServer.valid(c.server)) throw IllegalArgumentException(tx("shared_ntfy_server_invalid"))
-                web.internalAddressProblem(c.server)?.let { throw IllegalArgumentException(it) }
-                c.server to NtfyServer.hostOf(c.server)
+                checked(web, c.server) to NtfyServer.hostOf(c.server)
             }
             Invite.SERVER -> (ServerLocks.config(env)?.address ?: throw IllegalArgumentException(tx("web_shared_no_server"))).let { it to NtfyServer.hostOf(it) }
             Invite.FOLDER -> folder(web, c.folder).let { it to File(it).name }
@@ -143,7 +146,7 @@ internal object SharedServer {
 
     /** The folder a group meets in, now somewhere else on this computer. */
     fun moveFolder(web: Web, g: SharedGroup, path: String) {
-        val f = folder(web, path)
+        val f = folder(web, path, g.folder)
         web.env.store.update { d -> d.copy(groups = d.groups.map { if (it.id == g.id) it.copy(folder = f, folderName = File(f).name) else it }) }
     }
 

@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">목록과 발견에 표시되는 플레이리스트 커버예요. 데이터를 아끼려면 끄세요.</string>
     <string name="web_server_locks_desc">이 컴퓨터와 내 Trackhop 서버(Docker)가 각 플레이리스트에 번갈아 기록하므로, 양쪽에서 실행되는 동기화도 곡을 두 번 추가하지 않아요. 서버에 연결할 수 없으면 동기화는 평소처럼 실행돼요.</string>
     <string name="web_server_locks_unreachable">서버가 응답하지 않아요. 주소와 이 컴퓨터에서 서버에 연결할 수 있는지 확인하세요.</string>
-    <string name="web_fwatch_admin_only">서버를 함께 쓰고 있고 관리자가 사람별 폴더 위치를 정하지 않았어요. 관리자만 폴더를 지켜볼 수 있어요.</string>
+    <string name="web_fwatch_admin_only">서버를 함께 쓰고 있고 관리자가 사람별 폴더 위치를 정하지 않았어요. 관리자만 폴더를 고를 수 있어요.</string>
+    <string name="web_folder_own_or_in_it">서버를 함께 쓰고 있어요. %1$s 또는 그 안의 폴더를 고르세요. 관리자가 만들어 줄 수 있어요.</string>
     <string name="web_lifetime_private">파일은 내 Trackhop에만 남습니다. 원하면 청취 기록을 ListenBrainz로 보낼 수도 있습니다.</string>
     <string name="web_lifetime_reading">파일 읽는 중…</string>
     <string name="web_lifetime_niche_ask">내 음악은 얼마나 마이너할까?</string>

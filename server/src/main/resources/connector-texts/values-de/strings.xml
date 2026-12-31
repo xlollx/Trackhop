@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">Die Cover deiner Playlists, in den Listen und in Entdecken. Schalte sie aus, um Daten zu sparen.</string>
     <string name="web_server_locks_desc">Dieser Computer und dein Trackhop-Server (Docker) wechseln sich bei jeder Playlist ab, sodass eine Sync, die auf beiden läuft, keinen Titel doppelt hinzufügt. Ist der Server nicht erreichbar, laufen die Syncs wie gewohnt.</string>
     <string name="web_server_locks_unreachable">Keine Antwort vom Server. Prüfe die Adresse und ob dieser Computer ihn erreichen kann.</string>
-    <string name="web_fwatch_admin_only">Der Server wird geteilt, und der Admin hat keinen Platz für die Ordner der Einzelnen festgelegt: Nur der Admin kann einen beobachten.</string>
+    <string name="web_fwatch_admin_only">Der Server wird geteilt, und der Admin hat keinen Platz für die Ordner der Einzelnen festgelegt: Nur der Admin kann einen auswählen.</string>
+    <string name="web_folder_own_or_in_it">Der Server wird geteilt: Wähle %1$s oder einen Ordner darin. Der Admin kann ihn für dich anlegen.</string>
     <string name="web_lifetime_private">Sie bleibt in deinem Trackhop. Wenn du möchtest, kannst du die Wiedergaben auch an ListenBrainz senden.</string>
     <string name="web_lifetime_reading">Lese die Datei…</string>
     <string name="web_lifetime_niche_ask">Wie sehr Nische ist meine Musik?</string>

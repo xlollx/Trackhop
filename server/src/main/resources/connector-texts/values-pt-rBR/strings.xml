@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">As capas das suas playlists, nas listas e em Descobrir. Desative para economizar dados.</string>
     <string name="web_server_locks_desc">Este computador e o seu servidor Trackhop (Docker) se revezam em cada playlist, assim uma sincronização que roda nos dois nunca adiciona uma faixa duas vezes. Se o servidor não puder ser acessado, as sincronizações seguem normalmente.</string>
     <string name="web_server_locks_unreachable">O servidor não respondeu. Confira o endereço e se este computador consegue acessá-lo.</string>
-    <string name="web_fwatch_admin_only">O servidor é compartilhado e o administrador não definiu um lugar para a pasta de cada pessoa: só ele pode acompanhar uma.</string>
+    <string name="web_fwatch_admin_only">O servidor é compartilhado e o administrador não definiu um lugar para a pasta de cada pessoa: só ele pode escolher uma.</string>
+    <string name="web_folder_own_or_in_it">O servidor é compartilhado: escolha %1$s ou uma pasta dentro dela. O administrador pode criá-la para você.</string>
     <string name="web_lifetime_private">Fica no seu Trackhop. Se quiser, também pode enviar as reproduções ao ListenBrainz.</string>
     <string name="web_lifetime_reading">Lendo o arquivo…</string>
     <string name="web_lifetime_niche_ask">Quão de nicho é a minha música?</string>

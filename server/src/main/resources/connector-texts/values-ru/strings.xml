@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">Обложки ваших плейлистов в списках и в разделе «Открытия». Выключите, чтобы экономить трафик.</string>
     <string name="web_server_locks_desc">Этот компьютер и ваш сервер Trackhop (Docker) пишут в каждый плейлист по очереди, поэтому синхронизация, которая работает на обоих, никогда не добавит трек дважды. Если сервер недоступен, синхронизации идут как обычно.</string>
     <string name="web_server_locks_unreachable">Сервер не отвечает. Проверьте адрес и доступность сервера с этого компьютера.</string>
-    <string name="web_fwatch_admin_only">Сервер общий, и администратор не указал место для папок каждого: отслеживать папку может только администратор.</string>
+    <string name="web_fwatch_admin_only">Сервер общий, и администратор не указал место для папок каждого: выбрать папку может только администратор.</string>
+    <string name="web_folder_own_or_in_it">Сервер общий: выберите %1$s или папку внутри неё. Администратор может её создать.</string>
     <string name="web_lifetime_private">Файл остаётся в вашем Trackhop. При желании прослушивания можно отправить в ListenBrainz.</string>
     <string name="web_lifetime_reading">Читаю файл…</string>
     <string name="web_lifetime_niche_ask">Насколько нишевая моя музыка?</string>

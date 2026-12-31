@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">Listelerde ve Keşfet\'te çalma listelerinizin kapakları. Veri tasarrufu için kapatın.</string>
     <string name="web_server_locks_desc">Bu bilgisayar ve Trackhop sunucunuz (Docker) her çalma listesine sırayla yazar; böylece ikisinde de çalışan bir senkronizasyon bir parçayı asla iki kez eklemez. Sunucuya ulaşılamazsa senkronizasyonlar her zamanki gibi çalışır.</string>
     <string name="web_server_locks_unreachable">Sunucudan yanıt yok. Adresi ve bu bilgisayarın sunucuya ulaşabildiğini kontrol edin.</string>
-    <string name="web_fwatch_admin_only">Sunucu paylaşılıyor ve yönetici herkesin klasörü için bir yer belirlemedi: yalnızca yönetici klasör izleyebilir.</string>
+    <string name="web_fwatch_admin_only">Sunucu paylaşılıyor ve yönetici herkesin klasörü için bir yer belirlemedi: yalnızca yönetici klasör seçebilir.</string>
+    <string name="web_folder_own_or_in_it">Sunucu paylaşılıyor: %1$s klasörünü ya da içindeki bir klasörü seç. Yönetici onu senin için oluşturabilir.</string>
     <string name="web_lifetime_private">Senin Trackhop\'unda kalır. İstersen dinlemeleri ListenBrainz\'e de gönderebilirsin.</string>
     <string name="web_lifetime_reading">Dosya okunuyor…</string>
     <string name="web_lifetime_niche_ask">Müziğim ne kadar niş?</string>

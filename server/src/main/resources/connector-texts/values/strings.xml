@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">The covers of your playlists, in the lists and in Discover. Turn off to save data.</string>
     <string name="web_server_locks_desc">This computer and your Trackhop server (Docker) take turns on each playlist, so a sync that runs on both never adds a song twice. If the server can\'t be reached, syncs run as usual.</string>
     <string name="web_server_locks_unreachable">No answer from the server. Check the address and that this computer can reach it.</string>
-    <string name="web_fwatch_admin_only">The server is shared, and its admin has not set a place for each person\'s folder: only the admin can watch one.</string>
+    <string name="web_fwatch_admin_only">The server is shared, and its admin has not set a place for each person\'s folder: only the admin can choose one.</string>
+    <string name="web_folder_own_or_in_it">The server is shared: choose %1$s or a folder in it. The admin can make it for you.</string>
     <string name="web_lifetime_private">It stays on your Trackhop. If you like, you can also send the listens to ListenBrainz.</string>
     <string name="web_lifetime_reading">Reading the file…</string>
     <string name="web_lifetime_niche_ask">How niche is my music?</string>

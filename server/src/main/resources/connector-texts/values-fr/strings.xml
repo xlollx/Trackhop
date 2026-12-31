@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">Les pochettes de tes playlists, dans les listes et dans Découvrir. Désactive-les pour économiser des données.</string>
     <string name="web_server_locks_desc">Cet ordinateur et ton serveur Trackhop (Docker) écrivent à tour de rôle dans chaque playlist : une sync qui tourne sur les deux n\'ajoute jamais un titre deux fois. Si le serveur est injoignable, les syncs se font comme d\'habitude.</string>
     <string name="web_server_locks_unreachable">Pas de réponse du serveur. Vérifie l\'adresse et que cet ordinateur peut le joindre.</string>
-    <string name="web_fwatch_admin_only">Le serveur est partagé et son administrateur n\'a pas prévu d\'endroit pour le dossier de chacun : seul l\'administrateur peut en surveiller un.</string>
+    <string name="web_fwatch_admin_only">Le serveur est partagé et son administrateur n\'a pas prévu d\'endroit pour le dossier de chacun : seul l\'administrateur peut en choisir un.</string>
+    <string name="web_folder_own_or_in_it">Le serveur est partagé : choisis %1$s ou un dossier à l\'intérieur. L\'administrateur peut le créer pour toi.</string>
     <string name="web_lifetime_private">Il reste sur ton Trackhop. Si tu veux, tu peux aussi envoyer les écoutes à ListenBrainz.</string>
     <string name="web_lifetime_reading">Lecture du fichier…</string>
     <string name="web_lifetime_niche_ask">Ma musique est-elle de niche ?</string>

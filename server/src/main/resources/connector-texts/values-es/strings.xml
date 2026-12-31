@@ -2196,7 +2196,8 @@
     <string name="web_images_summary">Las portadas de tus playlists, en las listas y en Descubrir. Desactívalas para ahorrar datos.</string>
     <string name="web_server_locks_desc">Este ordenador y tu servidor Trackhop (Docker) se turnan en cada playlist, así una sincro que se ejecuta en ambos nunca añade una canción dos veces. Si no se puede acceder al servidor, las sincros se ejecutan como siempre.</string>
     <string name="web_server_locks_unreachable">El servidor no responde. Comprueba la dirección y que este ordenador pueda acceder a él.</string>
-    <string name="web_fwatch_admin_only">El servidor es compartido y su administrador no ha fijado un lugar para la carpeta de cada persona: solo el administrador puede vigilar una.</string>
+    <string name="web_fwatch_admin_only">El servidor es compartido y su administrador no ha fijado un lugar para la carpeta de cada persona: solo el administrador puede elegir una.</string>
+    <string name="web_folder_own_or_in_it">El servidor es compartido: elige %1$s o una carpeta dentro de ella. El administrador puede crearla.</string>
     <string name="web_lifetime_private">Se queda en tu Trackhop. Si quieres, también puedes enviar las escuchas a ListenBrainz.</string>
     <string name="web_lifetime_reading">Leyendo el archivo…</string>
     <string name="web_lifetime_niche_ask">¿Cuánto de nicho es mi música?</string>
