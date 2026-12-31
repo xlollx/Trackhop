@@ -160,9 +160,14 @@ final class WaysInTests: XCTestCase {
     private func middle(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) }
     private func tap(_ e: XCUIElement) {
         guard e.waitForExistence(timeout: 20) else { return }
-        for _ in 0..<8 where !e.isHittable { app.swipeUp() }
-        // Under the bar that floats at the foot of the page a tap is the bar's.
-        for _ in 0..<4 where e.frame.midY > app.frame.maxY - 130 && page.links["Settings"].firstMatch.exists { app.swipeUp() }
+        // Clear of the title above and of the floating bar below, a short way at a time: a whole swipe can carry it under the title, and the tap is the title's.
+        for _ in 0..<12 {
+            let y = e.frame.midY
+            if y > app.frame.minY + 170, y < app.frame.maxY - 130 { break }
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: max(-300, min(300, app.frame.midY - y)))), withVelocity: .slow, thenHoldForDuration: 0.1)
+            if abs(e.frame.midY - y) < 2 { break } // The end of the page, or a button of the bar itself.
+        }
         e.tap(); sleep(1)
     }
     private func shot(_ name: String) {
