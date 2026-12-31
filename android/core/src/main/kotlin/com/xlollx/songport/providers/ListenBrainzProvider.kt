@@ -26,7 +26,7 @@ import kotlinx.serialization.json.JsonElement
  * destination: playlists made, renamed, deleted, filled and emptied by MusicBrainz recording id
  * (the metadata lookup finds it, the matcher's usual threshold decides), and loved tracks written.
  */
-class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider() {
+class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider(), NowPlaying {
     override val serviceId = SERVICE
     override val displayName = "ListenBrainz"
     override val brandColor = 0xFFEB743B
@@ -200,20 +200,25 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
         read(ctx, playlistId).map { t -> com.xlollx.songport.sync.MusicBrainz.mbid(t.id)?.let { t.copy(mbids = listOf(it)) } ?: t }
 
+    override suspend fun nowPlaying(ctx: Env): List<Playing> =
+        listens(api(ctx, "/1/user/${Http.enc(creds(ctx).userName)}/playing-now")).map { Playing(it) }
+
+    private fun listens(j: JsonElement): List<Track> = j["payload"]["listens"].arr.mapNotNull { l ->
+        val md = l["track_metadata"]
+        val title = md["track_name"].str ?: return@mapNotNull null
+        Track(
+            id = md["additional_info"]["recording_mbid"].str ?: md["mbid_mapping"]["recording_mbid"].str ?: "$title|${md["artist_name"].str}",
+            title = title, artists = listOfNotNull(md["artist_name"].str), album = md["release_name"].str ?: "",
+            durationMs = md["additional_info"]["duration_ms"].long ?: 0,
+            addedAt = (l["listened_at"].long ?: 0) * 1000,
+        )
+    }
+
     private suspend fun read(ctx: Env, playlistId: String): List<Track> {
         if (playlistId == MusicProvider.RECENT_ID) {
             val user = Http.enc(creds(ctx).userName)
             val j = api(ctx, "/1/user/$user/listens?count=100")
-            return j["payload"]["listens"].arr.mapNotNull { l ->
-                val md = l["track_metadata"]
-                val title = md["track_name"].str ?: return@mapNotNull null
-                Track(
-                    id = md["additional_info"]["recording_mbid"].str ?: md["mbid_mapping"]["recording_mbid"].str ?: "$title|${md["artist_name"].str}",
-                    title = title, artists = listOfNotNull(md["artist_name"].str), album = md["release_name"].str ?: "",
-                    durationMs = md["additional_info"]["duration_ms"].long ?: 0,
-                    addedAt = (l["listened_at"].long ?: 0) * 1000,
-                )
-            }.distinctBy { it.id }
+            return listens(j).distinctBy { it.id }
         }
         if (playlistId == MusicProvider.LIKED_ID) {
             val user = Http.enc(creds(ctx).userName)

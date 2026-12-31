@@ -413,6 +413,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
             ACTION_NEW_SYNC -> { newSyncRequests.value = true; i.action = null }
+            // The tile "Add this song": Tools, on its page. Only a look at what plays, whoever asks for it.
+            ACTION_ADD_PLAYING -> { if (!restored) { com.xlollx.songport.ui.PlayingKept.open(); tabRequests.value = TAB_TOOLS }; i.action = null }
         }
         if (i?.action == Intent.ACTION_SEND) {
             // A shared playlist's invite, sent to Trackhop from a chat: the join form, not a music link.
@@ -528,6 +530,7 @@ class MainActivity : ComponentActivity() {
         private val DARK_SCRIM = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
         const val ACTION_SYNC_ALL = "com.xlollx.songport.SYNC_ALL"
         const val ACTION_NEW_SYNC = "com.xlollx.songport.NEW_SYNC"
+        const val ACTION_ADD_PLAYING = "com.xlollx.songport.ADD_PLAYING"
         const val ACTION_RUN_SYNC = "com.xlollx.songport.RUN_SYNC"
         const val TAB_SYNCS = 0
         const val TAB_ACCOUNTS = 1

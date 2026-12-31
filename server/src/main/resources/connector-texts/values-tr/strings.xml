@@ -2182,6 +2182,7 @@
     <string name="web_prof_deleted">Profil silindi. Verildiği eşitlemeler seçeneklerini korur.</string>
     <string name="web_prof_needs">Profile bir ad ve en az bir seçenek ver.</string>
     <string name="web_prof_yes_first">Hiçbir şey değişmedi: bu profil yalnızca şarkı kaldırmaya izin verir ve bunun için işaretin gerekir.</string>
+    <string name="web_moved_put_ticked">İşaretlileri geri koy</string>
     <string name="web_welcome_bring">Trackhop’u zaten başka yerde kullanıyor musun? Kurulumunu getir</string>
     <string name="web_howto_connect">%1$s bölümünde müziğinizin bulunduğu servisi ekleyin ve giriş yapın. Her biri neye ihtiyacı olduğunu orada söyler; servisin kendi giriş sayfası varsa onu kullanırsınız.</string>
     <string name="web_howto_target">• Hedef: bir servis ve orada yeni ya da mevcut bir çalma listesi. File, listeyi Trackhop içinde tutar.</string>

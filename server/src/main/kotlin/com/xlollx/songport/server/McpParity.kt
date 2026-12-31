@@ -46,6 +46,24 @@ internal object McpParity {
             listOf(SERVICE, PLAYLIST.copy(required = false), Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
             Mcp.Call("ai-songs", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
         },
+        Mcp.Tool("what_is_playing", "What is playing now", "The song the user is listening to now, as their connected accounts say (Last.fm, Libre.fm, ListenBrainz, or their own Subsonic, Jellyfin, Emby or Plex server); with nothing playing, the song played last.", emptyList(), readOnly = true) { _ -> Mcp.Call("playing", emptyList()) },
+        Mcp.Tool("add_playing_song", "Add the song that is playing to a playlist", "Adds the song playing now to one of the user's playlists on any connected service, when it is found there for sure. With nothing playing it says which song was last: add that one (last: true) only if the user says so.",
+            listOf(SERVICE, PLAYLIST, Mcp.Param("last", "boolean", "true: with nothing playing, the song played last.", required = false)), readOnly = false) { a ->
+            Mcp.Call("playing", listOf("add", a.need("service"), a.need("playlist")), flags = setOfNotNull("last".takeIf { a.opt("last") == "true" }))
+        },
+        Mcp.Tool("how_much_of_my_music_is_there", "How much of my music another service has", "Before the user moves: looks for the songs of one connected service's playlists and liked songs on another connected one and says the share found, how many are in doubt and which are missing. An estimate as of today: say so. Read only on both services; it can take long with a large library, and one that was stopped goes on where it was.",
+            listOf(SERVICE, Mcp.Param("other", "string", "The service to look on."), Mcp.Param("playlist", "string", "Only this playlist, by name or id.", required = false), Mcp.Param("last", "boolean", "true: only the last look's result, nothing is asked of the services.", required = false)), readOnly = true) { a ->
+            Mcp.Call("coverage", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service"), a.need("other")), values = listOfNotNull(a.opt("playlist")?.let { "playlist" to it }).toMap())
+        },
+        Mcp.Tool("find_songs_lost_with_files", "Find what the lists lost when files moved", "On the user's own server (Navidrome and the like, Jellyfin, Emby, Plex): the songs its playlists and favourites lost because their files were renamed, moved or converted, each with the same song as it is on the server now. Read only. Songs somebody took out are left alone. Before the files are touched, tell the user to make a copy first (Tools, After tidying your files).",
+            listOf(SERVICE, Mcp.Param("last", "boolean", "true: only what the last look found, nothing is read.", required = false)), readOnly = true) { a ->
+            Mcp.Call("moved", listOfNotNull("show".takeIf { a.opt("last") == "true" }, a.need("service")))
+        },
+        Mcp.Tool("put_back_songs_lost_with_files", "Put back what the lists lost when files moved", "Puts back songs find_songs_lost_with_files found, by their numbers there, or [\"all\"] for those found for sure. Nothing is removed. Ask the user first.",
+            listOf(SERVICE, Mcp.Param("songs", "array", "The numbers find_songs_lost_with_files shows, or [\"all\"].")), readOnly = false) { a ->
+            val songs = (a["songs"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.ifEmpty { null } ?: a.need("songs").split(' ', ',').filter { it.isNotBlank() }
+            Mcp.Call("moved", listOf("put", a.need("service")) + songs, flags = setOf("yes"))
+        },
         Mcp.Tool("vanished_songs", "List vanished songs", "The songs that left the user's playlists, from the backups' dated copies and what mirror syncs removed.",
             emptyList(), readOnly = true) { Mcp.Call("vanished") },
         Mcp.Tool("list_playlist_news", "List the news about the playlists", "What changed in the user's playlists without them: songs that came or went in the ones they keep an eye on, songs a service put another version in the place of (was: the user's, now: the one there today; why \"unsure\": perhaps the user changed it), songs that no longer play, and songs the user kept or removed as they did not play and that play again (again). Each notice has its id, each song its id.",

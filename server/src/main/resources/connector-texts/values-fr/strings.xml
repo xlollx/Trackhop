@@ -2182,6 +2182,7 @@
     <string name="web_prof_deleted">Profil supprimé. Les synchros qui l’ont reçu gardent leurs options.</string>
     <string name="web_prof_needs">Donne au profil un nom et au moins une option.</string>
     <string name="web_prof_yes_first">Rien n’a changé : ce profil laisse seulement les synchros retirer des titres, et il faut ta coche.</string>
+    <string name="web_moved_put_ticked">Remettre les titres cochés</string>
     <string name="web_welcome_bring">Tu utilises déjà Trackhop ailleurs ? Récupère ta configuration</string>
     <string name="web_howto_connect">Dans %1$s, ajoute le service où se trouve ta musique et connecte-toi. Chacun y dit ce qu\'il lui faut ; si un service a sa propre page de connexion, tu utilises celle-là.</string>
     <string name="web_howto_target">• Cible : un service, et là une playlist nouvelle ou existante. File garde la liste dans Trackhop.</string>

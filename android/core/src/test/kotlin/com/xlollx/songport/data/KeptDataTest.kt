@@ -359,6 +359,7 @@ class KeptDataTest {
         "hopback_notice" to DEVICE, // the last month told of
         "play_history" to DEVICE, // the day a server was last asked in vain for its play counts
         "crash_log" to DEVICE, "host_log" to DEVICE,
+        "tiles" to DEVICE, // whether Trackhop's tile is in this phone's panel, as Android says
         "late_runs" to DEVICE, // how late this phone started the scheduled syncs, and "Not now"
         "phone" to DEVICE, // the iPhone app's own: what a long sync does with the screen
         "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more
@@ -408,6 +409,8 @@ class KeptDataTest {
         "browser" to DEVICE, "browser.key" to DEVICE, // the profiles the web connectors sign in with; what the browser container knows this server by
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
         "ai-songs" to AGAIN, // the last look for AI-made songs on each service, and the undo of what was done to them
+        "moved-files" to AGAIN, // what the last look after tidying the files found on each server
+        "coverage" to AGAIN, // how much of one service's songs another has, as last looked for: the matches it saved are in the store
         "song-finder" to AGAIN, "watched" to AGAIN, // the copies Where is this song? looks in, and the last look at each playlist kept an eye on: read again here, the first look tells nothing
         "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
     )
