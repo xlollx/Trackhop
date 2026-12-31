@@ -114,7 +114,7 @@ internal fun Web.folderRows(e: PlaylistNotices.Entry): String {
     fun names(l: List<Track>, more: Int = 0) = "<ul>" + l.joinToString("") { "<li>${h(it.title)}</li>" } + (if (more > 0) """<li class="muted">${h(env.text("notices_more", more))}</li>""" else "") + "</ul>"
     val shown = if (ask) FolderSyncs.NAMES else e.came.size
     val list = if (e.came.size <= shown) names(e.came, e.more('c')) else names(e.came.take(shown)) +
-        """<details><summary>${h(env.text("notices_more", e.came.size - shown + e.more('c')))}</summary>${names(e.came.drop(shown), e.more('c'))}</details>"""
+        """<details style="margin-bottom:12px"><summary>${h(env.text("notices_more", e.came.size - shown + e.more('c')))}</summary>${names(e.came.drop(shown), e.more('c'))}</details>"""
     if (!ask) return list
     val looks = FolderSyncs.looks(env).associateBy { it.id }
     val asked = FolderSyncs.list(env).filter { it.provider == e.provider && it.folderId == e.playlistId && looks[it.id]?.waiting?.isNotEmpty() == true }

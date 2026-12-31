@@ -199,7 +199,7 @@ class FoldersWebTest {
         assertEquals(11, api("GET", "folders").jsonObject["folders"]!!.jsonArray.single().jsonObject["waiting"]!!.jsonArray.size)
         val page = get(PlaylistNews.PATH)
         for (s in listOf("New playlists that wait for you", "Sync them", "Leave them alone", "11 new playlists wait for your answer")) assertTrue(s, s in page)
-        assertTrue("the answers stay in sight", "and 6 more</summary>" in page && page.indexOf("List n5") < page.indexOf("<details><summary>and 6 more") && page.indexOf("List n6") > page.indexOf("and 6 more</summary>"))
+        assertTrue("the answers stay in sight", "and 6 more</summary>" in page && page.indexOf("List n5") < page.indexOf("and 6 more</summary>") && page.indexOf("List n6") > page.indexOf("and 6 more</summary>"))
         assertTrue("the switches come last", page.indexOf("Folders kept in sync</h2>") < page.indexOf("<h2>Notifications</h2>"))
         assertTrue("11 new playlists wait" in cli("folders"))
         // Two wait on one page: no is for good, yes makes them.
