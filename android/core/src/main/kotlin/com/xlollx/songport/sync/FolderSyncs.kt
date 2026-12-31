@@ -207,7 +207,7 @@ object FolderSyncs {
             val path = inside.values.firstOrNull()?.let { l -> l.take(l.indexOfFirst { it.id == k.folderId } + 1) } ?: k.folder
             Held(inside.keys, path, map?.whole == true) { reads.playlists(p).mapNotNull { l -> inside[l.id]?.let { l.copy(folders = it) } } }
         }
-        KeptKind.PROFILE -> reads.profile(p, k.folderId).let { f -> Held(f.playlists.mapTo(LinkedHashSet()) { it.id }, f.shelf) { f.playlists } }
+        KeptKind.PROFILE -> reads.profile(p, k.folderId).let { f -> Held(f.playlists.mapTo(LinkedHashSet()) { it.id }, if (f.name == f.id) k.folder else f.shelf) { f.playlists } }
     }
 
     /**

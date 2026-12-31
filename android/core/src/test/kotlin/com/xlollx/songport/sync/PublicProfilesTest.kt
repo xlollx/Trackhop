@@ -128,6 +128,9 @@ class PublicProfilesTest {
         one.who = "Anna B"
         look(now + 3 * day)
         assertEquals("a new name is followed", "Anna B", FolderSyncs.list(env).single().name)
+        one.who = "7"
+        look(now + 4 * day)
+        assertEquals("not told this time: the one known stays", "Anna B", FolderSyncs.list(env).single().name)
     }
 
     /** From a link alone nobody has seen the list: a few start at once, many wait. */

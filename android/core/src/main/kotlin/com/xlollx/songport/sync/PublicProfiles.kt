@@ -11,7 +11,8 @@ import java.net.URLDecoder
 
 /**
  * Somebody's public profile on a service: the playlists of theirs that anyone can see. On the pages it is a folder of
- * its own with their name ([shelf]), and it is kept in sync as one is ([FolderSyncs], [KeptKind.PROFILE]).
+ * its own with their name ([shelf]), and it is kept in sync as one is ([FolderSyncs], [KeptKind.PROFILE]). A [name] that
+ * the service did not say is the [id].
  */
 data class PublicProfile(val id: String, val name: String, val playlists: List<Playlist>) {
     val shelf: List<PlaylistFolder> get() = listOf(PlaylistFolder(id, name))

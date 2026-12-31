@@ -130,7 +130,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         val lists = playlistPages(ctx, of + INCLUDE_COVERS).filter { it.isPublic == true }
         // The name is a courtesy: the profile of a playlist's owner, where it is given.
         val name = if (lists.isEmpty()) null else runCatching { api(ctx, "GET", "$of&include=ownerProfiles")["included"].arr.firstNotNullOfOrNull { it["attributes"]["name"].str } }.getOrNull()
-        return PublicProfile(id, name ?: "$displayName $id", lists)
+        return PublicProfile(id, name ?: id, lists)
     }
 
     private suspend fun playlistPages(ctx: Env, first: String): List<Playlist> {
