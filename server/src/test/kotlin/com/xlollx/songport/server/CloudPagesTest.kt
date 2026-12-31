@@ -160,13 +160,13 @@ class CloudPagesTest {
         // The friend's own file, whose link they send: a member from then on, and once a curator their song comes here.
         val bens = File(drive, "ben.trackhop").path
         CloudWays.prepare(friend, bens)
-        SharedGroups.setCloudFile(friend, theirs, bens, link("ben.trackhop"))
+        val writes = SharedGroups.setCloudFile(friend, theirs, bens, link("ben.trackhop"))
         assertTrue(to(page(at, mapOf("do" to "friend", "fileLink" to link("nothing.trackhop")))).contains("err="))
         assertFalse(to(page(at, mapOf("do" to "friend", "fileLink" to link("ben.trackhop")))).contains("err="))
-        val ben = SharedGroups.members(theirs, SharedGroups.load(friend, theirs.id)).single { it.me }.id
+        val ben = SharedGroups.members(writes, SharedGroups.load(friend, writes.id)).single { it.me }.id
         page(at, mapOf("do" to "role", "member" to ben, "curator" to "1"))
-        waitFor("the curator's word in the file") { runCatching { SharedGroups.refresh(friend, theirs).let { SharedGroups.role(theirs, it) == SharedGroups.Role.CURATOR } }.getOrDefault(false) }
-        SharedGroups.add(friend, theirs, listOf(song(3)))
+        waitFor("the curator's word in the file") { runCatching { SharedGroups.refresh(friend, writes).let { SharedGroups.role(writes, it) == SharedGroups.Role.CURATOR } }.getOrDefault(false) }
+        SharedGroups.add(friend, writes, listOf(song(3)))
         // Asked for again while the sync that the new curator started is still going: that one may have read before the song was there.
         waitFor("the friend's song") { ("Song 3" in here("Best")).also { if (!it) page(at, mapOf("do" to "run")) } }
         assertTrue("Ben" in page(at).body())
