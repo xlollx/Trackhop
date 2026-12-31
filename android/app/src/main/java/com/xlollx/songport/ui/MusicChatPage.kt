@@ -60,7 +60,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The bot's token while a chat is being set up: in this process only, never in Android's saved state. */
-private object TokenDraft { @Volatile var text = "" }
+internal object TokenDraft { @Volatile var text = "" }
 
 /**
  * Tools › Telegram chat ([MusicChats]): the chats used for music, a new one set up in two steps (the user's
@@ -105,7 +105,7 @@ internal fun MusicChatPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -
 }
 
 @Composable
-private fun NewChat(snackbar: SnackbarHostState, onClose: () -> Unit, onMade: (String) -> Unit) {
+internal fun NewChat(snackbar: SnackbarHostState, onClose: () -> Unit, onMade: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     ToolInside(stringResource(R.string.chat_new), onClose)

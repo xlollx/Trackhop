@@ -31,6 +31,8 @@ internal class WholeListing private constructor(
     val shortOf: Int,
     /** No songs, twice, from a service that does not say how many there are: true or not, nobody can tell. */
     val unsure: Boolean,
+    /** Songs it counts and never lists, few and the same ones twice: [whole] all the same, for what is only added. */
+    val off: Int = 0,
 ) {
     val whole: Boolean get() = !gone && shortOf == 0 && !unsure
 
@@ -95,6 +97,7 @@ internal class WholeListing private constructor(
                 tracks, entry, false,
                 if (short) maxOf(declared, tracks.size + missing(), 1) else if (unlike) maxOf(most, tracks.size + 1) else 0,
                 declared < 0 && tracks.isEmpty(),
+                missing().coerceAtLeast(0),
             )
         }
     }

@@ -109,7 +109,7 @@ class PagesLanguageTest {
     @Test fun noPageHasASentenceInEnglish() {
         f.close()
         Language.loaded["it"] = hats()
-        f = PhoneFixture(tmp.newFolder("hats"), language = "it")
+        f = PhoneFixture(tmp.newFolder("hats"), language = "it").withSharedPlaylist()
         com.xlollx.songport.notify.Notify.Kind.entries.forEach { k -> f.post("/settings/notifications", "action=save&kind=${k.id}&name=Rainy+evening&event=changes" + k.fields.joinToString("") { "&f_${it.key}=" + if (it.url) "https://example.org/x" else "12345" }) }
         val left = LinkedHashMap<String, MutableList<String>>()
         val pages = (f.pages(forms = true) + com.xlollx.songport.notify.Notify.Kind.entries.map { "/settings/notifications?add=${it.id}" }).distinct()
@@ -142,7 +142,7 @@ class PagesLanguageTest {
     @Test fun everyTextIsEscaped() {
         f.close()
         Language.loaded["it"] = Strings.english.changed(Locale.ITALIAN) { "$it\"'<img src=x>&z" }
-        f = PhoneFixture(tmp.newFolder("tags"), language = "it")
+        f = PhoneFixture(tmp.newFolder("tags"), language = "it").withSharedPlaylist()
         val wrong = LinkedHashMap<String, String>()
         fun look(at: String, s: String, bad: Regex) = bad.findAll(s).forEach { m -> wrong.putIfAbsent(s.substring((m.range.first - 60).coerceAtLeast(0), m.range.last + 1), at) }
         for (at in f.pages(forms = true)) {
@@ -156,16 +156,16 @@ class PagesLanguageTest {
 
     private companion object {
         /** Addresses, paths, file endings, calls and options: what a person types or a program reads. */
-        val CODES = Regex("""https?://\S+|\b(?:GET|POST) /\S+|(?<!\w)/[a-z][\w/.-]*|\S*\.(?:json|txt|zip|mp3|trackhop)\b|\bcsv/\S+|\?[a-z]+=\S*|\bCLI: .*|\S*(?:llama|gemini)\S*|\b(?:spotify|deezer|tidal)\d\b|\bAlbum \d\b""")
+        val CODES = Regex("""https?://\S+|\b(?:GET|POST) /\S+|(?<!\w)/[a-z][\w/.-]*|\S*\.(?:json|txt|zip|mp3|trackhop)\b|\bcsv/\S+|\?[a-z]+=\S*|\bCLI: .*|\S*(?:llama|gemini)\S*|\b(?:spotify|deezer|tidal)\d\b|\bAlbum \d\b|(?<![0-9A-Z])[0-9A-Z]{5}(?:[ -][0-9A-Z]{5}){3}(?![0-9A-Z])""")
 
         /** Names every language writes the same. */
         val NAMES = (
             "Trackhop|Trackhop Community|by xlollx|server test|Navidrome|Hopback|Shared playlist|Ko-fi|GitHub Sponsors|OK|API|MB|Etc/UTC|Bash|PowerShell|" +
                 "CSV|JSON|M3U|XSPF|JSPF|WPL|Windows Media Player|ZPL|Zune|Apple Music|LiveOne|Qobuz|Audiomack|SoundCloud|" +
                 "Lidarr|MusicBrainz|ListenBrainz|Gonic|Airsonic|Fediverse|Audio Station|DSM|NAS|My Shazam Tracks|OpenAI-compatible|OpenAI|Anthropic|Google Gemini|Groq|OpenRouter|" +
-                "Telegram|ntfy|Gotify|Discord|Slack|Matrix|Pushover|Apprise|" +
+                "Telegram|ntfy.sh|ntfy|Gotify|Discord|Slack|Matrix|Pushover|Apprise|" +
                 // What fields show as an example.
-                "General|music|ABC|abcdef:matrix.org|trackhop-|tk_|genre=metal, mood=gym, kids"
+                "General|music|<name>|trackhop.org/guide|ABC|abcdef:matrix.org|trackhop-|tk_|genre=metal, mood=gym, kids"
             ).split('|')
     }
 }

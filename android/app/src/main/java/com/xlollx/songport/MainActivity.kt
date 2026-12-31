@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -60,6 +61,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -415,6 +419,8 @@ class MainActivity : ComponentActivity() {
             i.getStringExtra(Intent.EXTRA_TEXT)?.let { text ->
                 // Shared playlists are 1.18's (Features): before it, an invite is plain text.
                 if (com.xlollx.songport.Features.v2 && com.xlollx.songport.shared.Invite.parse(text) != null) com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(text)
+                // Of a later Trackhop: an invite or a universal link this one cannot read whole.
+                else if (com.xlollx.songport.shared.Invite.newer(text) || com.xlollx.songport.sync.UniversalLink.IN_TEXT.find(text)?.let { com.xlollx.songport.sync.UniversalLink.newer(it.groupValues[1]) } == true) messages.value = getString(R.string.follow_newer)
                 else sharedText.value = text
             }
             i.action = null
@@ -429,8 +435,11 @@ class MainActivity : ComponentActivity() {
             val own = AppLinks.of(url)
             if (own != null) {
                 // Shared playlists are 1.18's (Features): before it, the invite only opens the app.
-                if (com.xlollx.songport.Features.v2) when (own) {
+                if (own is AppLinks.Link.Open) { if (!restored) sharedText.value = own.text }
+                else if (com.xlollx.songport.Features.v2) when (own) {
+                    is AppLinks.Link.Open -> Unit
                     is AppLinks.Link.Join -> com.xlollx.songport.ui.SharedUi.request.value = com.xlollx.songport.ui.SharedUi.Request.Join(own.text)
+                    AppLinks.Link.Newer -> if (!restored) messages.value = getString(R.string.follow_newer)
                     AppLinks.Link.Damaged -> if (!restored) messages.value = getString(R.string.shared_link_invalid)
                 }
                 i.action = null
@@ -670,6 +679,11 @@ private fun MainScreen(
     // Settings › How to: the offline guides.
     var howToOpen by rememberSaveable { mutableStateOf(false) }
     var transferOpen by rememberSaveable { mutableStateOf(false) }
+    // The link of somebody's profile, from the news page or another app: the same page, with the playlists of that profile.
+    // Taken from the link once: this screen keeps it, turned or not, and another start of the app does not open it again.
+    val profileAsked by com.xlollx.songport.ui.ProfileAsked.ref.collectAsState()
+    var profileOf by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(profileAsked) { profileAsked?.let { profileOf = it.service + ":" + it.id; transferOpen = true; com.xlollx.songport.ui.ProfileAsked.ref.value = null } }
     // "Trackhop in numbers", from the Tools list or the Syncs header.
     var statsOpen by rememberSaveable { mutableStateOf(false) }
     var backupOpen by rememberSaveable { mutableStateOf(false) }
@@ -727,6 +741,11 @@ private fun MainScreen(
     // A single track shared from a service's app: which of your playlists it goes to.
     var sharedTrack by remember { mutableStateOf<Pair<MusicProvider, com.xlollx.songport.model.Track>?>(null) }
     // A track link from any music app, headed for any connected service (ShareTrackSheet).
+    // From a universal link: an album or an artist, and the song [sharedLink] is about when the link says it.
+    var sharedOne by remember { mutableStateOf<com.xlollx.songport.sync.UniversalLink.Shared?>(null) }
+    // From a universal link of a playlist that is sent again when it changes: what it would do, and its songs as text.
+    var sharedGot by remember { mutableStateOf<Pair<com.xlollx.songport.sync.LinkUpdates.Got, String>?>(null) }
+    var sharedSong by remember { mutableStateOf<com.xlollx.songport.model.Track?>(null) }
     var sharedLink by remember { mutableStateOf<Pair<String, com.xlollx.songport.sync.TrackLinks.Ref>?>(null) }
     // A link that opens on the service picked for all of them (OpenOnSheet); [asked] once more, it goes on as without one.
     var openingOn by rememberSaveable { mutableStateOf<String?>(null) }
@@ -941,8 +960,26 @@ private fun MainScreen(
         shareScope.launch {
             // Any app can share any text: its runs of spaces are cut before anything here looks for names in it, off this thread.
             val text = withContext(Dispatchers.Default) { com.xlollx.songport.sync.SongsInText.tidy(sent, Int.MAX_VALUE).text }
+            // A universal link: its songs are in it. One goes where a song's link does, several to the page that lists them; an album or an artist is looked up.
+            val own = com.xlollx.songport.sync.UniversalLink.IN_TEXT.findAll(text).mapNotNull { com.xlollx.songport.sync.UniversalLink.parse(it.groupValues[1]) }.filter { s -> s.items.any { it.title.isNotBlank() } }.toList()
+            if (own.size == 1 && own[0].kind.isNotEmpty()) { sharedOne = own[0]; return@launch }
+            if (own.size == 1 && own[0].single) {
+                val i = own[0].items[0]
+                val song = com.xlollx.songport.sync.CsvCodec.withStableId(com.xlollx.songport.sync.CsvCodec.credited(com.xlollx.songport.model.Track(id = "", title = i.title, artists = com.xlollx.songport.sync.CsvCodec.splitArtists(i.artist), isrc = i.isrc), i.artist))
+                sharedSong = song
+                sharedLink = text to com.xlollx.songport.sync.TrackLinks.Ref(com.xlollx.songport.ui.OWN + "trackhop", song.id)
+                return@launch
+            }
+            if (own.any { it.kind.isEmpty() }) {
+                val songs = own.filter { it.kind.isEmpty() }.flatMap { it.items }.filter { it.title.isNotBlank() && it.change >= 0 }.joinToString("\n") { if (it.artist.isBlank()) it.title else it.artist + " - " + it.title }
+                withContext(Dispatchers.IO) { com.xlollx.songport.sync.LinkUpdates.read(com.xlollx.songport.platform.AndroidEnv.of(ctx), text) }?.let { sharedGot = it to songs; return@launch }
+                com.xlollx.songport.ui.SongsInTextKept.open(songs)
+                goTo(MainActivity.TAB_TOOLS)
+                return@launch
+            }
             val links = Regex("""https?://\S+|spotify:playlist:\S+""").findAll(text).map { it.value }.filter { PlaylistLinks.parse(it) != null }.distinct().toList()
             if (links.size >= 2) { compareLinks = links[0] to links[1]; goTo(MainActivity.TAB_DISCOVER); return@launch }
+            if (links.isEmpty() && com.xlollx.songport.ui.SongsInTextKept.oneLink(text)) com.xlollx.songport.sync.PublicProfiles.parse(text)?.let { com.xlollx.songport.ui.ProfileAsked.ref.value = it; return@launch }
             // One link, and a service picked to open them on.
             val kept = com.xlollx.songport.ui.SongsInTextKept
             val again = openOnDone == sent; openOnDone = null
@@ -968,6 +1005,7 @@ private fun MainScreen(
             val lines = if (ref == null && setlist == null && trackRef == null && text.lines().count { it.isNotBlank() } >= 2)
                 withContext(Dispatchers.Default) { com.xlollx.songport.sync.PlaylistFiles.parseText(text) } else emptyList()
             if (trackRef != null) {
+                sharedSong = null
                 sharedLink = text to trackRef
             } else if (lines.size >= 2) {
                 tab = MainActivity.TAB_SYNCS
@@ -992,7 +1030,9 @@ private fun MainScreen(
                 }
             } else if (ref == null) {
                 val byPlugin = plugin ?: com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text)
-                if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
+                val profile = if (byPlugin == null) withContext(Dispatchers.IO) { com.xlollx.songport.sync.PublicProfiles.find(text) } else null
+                if (profile != null) com.xlollx.songport.ui.ProfileAsked.ref.value = profile
+                else if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
                 else {
                     tab = MainActivity.TAB_SYNCS
                     editing = newJob().copy(source = PlaylistRef(provider = byPlugin.providerId, playlistId = byPlugin.playlistId, playlistName = ""))
@@ -1093,10 +1133,17 @@ private fun MainScreen(
     openingOn?.let { text ->
         com.xlollx.songport.ui.OpenOnSheet(text, onClose = { openingOn = null }, onOther = { openingOn = null; openOnDone = text; sharedText.value = text })
     }
+    sharedOne?.let { com.xlollx.songport.ui.GotOneSheet(it) { sharedOne = null } }
+    sharedGot?.let { (got, songs) ->
+        com.xlollx.songport.ui.GotListSheet(
+            got, onLook = { sharedGot = null; com.xlollx.songport.ui.SongsInTextKept.open(songs); goTo(MainActivity.TAB_TOOLS) }.takeIf { songs.isNotBlank() },
+            onMessage = { shareScope.launch { snackbar.showSnackbar(it) } }, onClose = { sharedGot = null },
+        )
+    }
     sharedLink?.let { (text, ref) ->
         com.xlollx.songport.ui.ShareTrackSheet(
             text = text, ref = ref,
-            onClose = { sharedLink = null },
+            onClose = { sharedLink = null }, known = sharedSong?.let { "trackhop" to it },
             onAdd = { p, t -> sharedLink = null; sharedTrack = p to t },
             onMessage = { messages.value = it },
             // "Sync my Shazams": the editor opens on Shazam as the source.
@@ -1187,7 +1234,7 @@ private fun MainScreen(
     val whatsNew = when {
         // Asked for (Settings › About): the last few 1.x releases, each under its name, as a short changelog.
         whatsNewAsked -> com.xlollx.songport.ui.WhatsNew.releases.take(com.xlollx.songport.ui.WhatsNew.MAX_SHOWN)
-        overlay == null && tourStep == null && !firstSheet && sharedLink == null && openingOn == null && sharedTrack == null &&
+        overlay == null && tourStep == null && !firstSheet && sharedLink == null && openingOn == null && sharedOne == null && sharedGot == null && sharedTrack == null &&
             connectNow == null && firstSyncReady == null -> com.xlollx.songport.ui.WhatsNew.due(data.settings)
         else -> emptyList()
     }
@@ -1205,7 +1252,7 @@ private fun MainScreen(
     val reviewCalm = com.xlollx.songport.update.ReviewPolicy.calm(com.xlollx.songport.update.ReviewPolicy.Moment(
         onSyncsTab = tab == MainActivity.TAB_SYNCS,
         pageOpen = overlay != null,
-        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || openingOn != null || sharedTrack != null,
+        sheetOpen = whatsNew.isNotEmpty() || notifyAsked || newSyncChooser || alexaShortcut || sharedLink != null || openingOn != null || sharedOne != null || sharedGot != null || sharedTrack != null,
         covered = !windowFocused,
         syncRunning = syncsRunning,
         firstRun = tourStep != null || firstSheet || connectNow != null || firstSyncFor != null || firstSyncReady != null,
@@ -1287,7 +1334,10 @@ private fun MainScreen(
                 top == com.xlollx.songport.ui.Page.MANAGE && manage != null -> ({ PlaylistsScreen(manage) { manageProvider = null } })
                 top == com.xlollx.songport.ui.Page.SCAN && scan != null -> ({ LibraryScanScreen(scan) { scanProvider = null } })
                 top == com.xlollx.songport.ui.Page.UNPLAYABLE && unplayable != null -> ({ UnplayableScreen(unplayable, unplayableList) { unplayableProvider = null; unplayablePlaylist = null } })
-                top == com.xlollx.songport.ui.Page.TRANSFER -> ({ TransferScreen(onClose = { transferOpen = false }, onDone = { transferOpen = false; goTo(MainActivity.TAB_SYNCS) }) })
+                top == com.xlollx.songport.ui.Page.TRANSFER -> ({
+                    val shut = { transferOpen = false; profileOf = null }
+                    TransferScreen(onClose = shut, onDone = { shut(); goTo(MainActivity.TAB_SYNCS) }, profile = remember(profileOf) { profileOf?.let { com.xlollx.songport.sync.PublicProfiles.Ref(it.substringBefore(':'), it.substringAfter(':')) } })
+                })
                 top == com.xlollx.songport.ui.Page.STATS -> ({ com.xlollx.songport.ui.StatsScreen(data, onClose = { statsOpen = false }) })
                 top == com.xlollx.songport.ui.Page.BACKUP -> ({ com.xlollx.songport.ui.BackupScreen(onClose = { backupOpen = false }) })
                 top == com.xlollx.songport.ui.Page.CONNECTIONS -> ({ com.xlollx.songport.ui.ConnectionsScreen(onClose = { connectionsOpen = false }) })
@@ -1621,15 +1671,28 @@ private fun MainScreen(
 }
 
 /**
- * A tab's name under its icon. Five tabs leave a long word ("Einstellungen") little room: it
- * shrinks a little to fit instead of losing its end.
+ * A tab's name under its icon, or beside it. Five tabs leave a long word ("Einstellungen") little room: it
+ * shrinks to fit. Where not even its smallest size fits (large text), the icon stays alone and the name is
+ * only read out: never a piece of a word. [before]: the space to the icon at its side, gone with the name.
  */
 @Composable
-internal fun TabLabel(name: String) {
-    val style = androidx.compose.material3.LocalTextStyle.current
+internal fun TabLabel(name: String, before: Dp = 0.dp) {
     // Its letters no farther apart than they are wide: the room goes to the name.
-    com.xlollx.songport.ui.FittedLine(name, style.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(0f, androidx.compose.ui.unit.TextUnitType.Sp)), minSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp))
+    val style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 0.sp)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val smallest = remember(name, style, measurer) { measurer.measure(name, style.copy(fontSize = TAB_LABEL_MIN), softWrap = false, maxLines = 1).size.width }
+    var fits by remember { mutableStateOf(true) }
+    Box(
+        Modifier.testTag(TAB_NAME_TAG).layout { label, room ->
+            fits = smallest + before.roundToPx() <= room.maxWidth
+            val placed = label.measure(room)
+            layout(if (fits) placed.width else 0, if (fits) placed.height else 0) { placed.place(0, 0) }
+        }.drawWithContent { if (fits) drawContent() }.padding(start = before),
+    ) { com.xlollx.songport.ui.FittedLine(name, style, minSize = TAB_LABEL_MIN) }
 }
+
+private val TAB_LABEL_MIN = 8.sp
+internal const val TAB_NAME_TAG = "tab_name"
 
 /** The first sync is offered for whichever service signs in first (the first sheet's "See all services" and server). */
 private const val ANY_SERVICE = "*"

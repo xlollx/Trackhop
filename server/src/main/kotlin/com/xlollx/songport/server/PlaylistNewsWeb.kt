@@ -25,7 +25,7 @@ import java.time.ZoneId
 /**
  * News about the playlists (the app's Tools › News about your playlists, [PlaylistNotices]): the page,
  * the day's one message to the notification channels, and /api/v1/playlist-notices. What a card shows
- * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt, NewsAgainWeb.kt.
+ * and offers is its kind's own: NewsWatchedWeb.kt, NewsSwappedWeb.kt, NewsGoneWeb.kt, NewsAgainWeb.kt, LinkUpdatesWeb.kt.
  */
 internal object PlaylistNews {
     const val PATH = "/playlists/news"
@@ -82,6 +82,7 @@ internal object PlaylistNews {
         Kind.WATCHED -> "notices_kind_watched"
         Kind.SWAPPED -> "notices_kind_swapped"
         Kind.GONE -> "notices_kind_gone"
+        Kind.SENT -> "linkup_kind"
         Kind.FOLDER -> "folder_kind_new"
         Kind.FOLDER_ASK -> "folder_kind_wait"
         Kind.AGAIN -> "notices_kind_again"
@@ -115,6 +116,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
             Kind.WATCHED -> watchedAction(r, e)
             Kind.SWAPPED -> swappedAction(r, e)
             Kind.GONE -> goneAction(r, e)
+            Kind.SENT -> sentAction(r, e)
             Kind.FOLDER, Kind.FOLDER_ASK -> redirect(r.ex, PlaylistNews.PATH)
             Kind.AGAIN -> againAction(r, e)
         }
@@ -135,10 +137,11 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
                 Kind.WATCHED -> watchedRows(e)
                 Kind.SWAPPED -> swappedRows(e)
                 Kind.GONE -> goneRows(e)
+                Kind.SENT -> sentRows(e)
                 Kind.FOLDER, Kind.FOLDER_ASK -> folderRows(e)
                 Kind.AGAIN -> againRows(e)
             }
-            body.append("""<div class="card" id="n-${h(e.id)}"><div class="who">${logo(e.provider, 40)}<div><b>${h(e.name)}</b>${if (e.seen) "" else " <span class=\"badge\">•</span>"}<br><span class="muted">${h(service)} · ${h(Html.date(e.at))} · ${h(what)}</span></div></div>$rows""")
+            body.append("""<div class="card" id="n-${h(e.id)}"><div class="who">${logo(e.provider, 40)}<div><b>${h(e.name)}</b>${if (e.seen) "" else """ <span class="badge">${h(env.text("notices_unseen"))}</span>"""}<br><span class="muted">${h(service)} · ${h(Html.date(e.at))} · ${h(what)}</span></div></div>$rows""")
             if (kind == Kind.FOLDER_ASK) body.append("</div>")
             else body.append("""<div class="actions">${Html.postButton(PlaylistNews.PATH, env.text("notices_remove"), "secondary", mapOf("action" to "remove", "id" to e.id))}</div></div>""")
         }

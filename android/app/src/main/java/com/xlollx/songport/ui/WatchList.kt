@@ -39,7 +39,9 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.AppRun
 import com.xlollx.songport.sync.LinkResolver
+import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.PlaylistNotices
+import com.xlollx.songport.sync.PublicProfiles
 import com.xlollx.songport.sync.WatchedPlaylists
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +61,8 @@ internal object WatchRun {
     fun addLink(ctx: Context, text: String) {
         val app = ctx.applicationContext
         run.start {
+            // Somebody's profile: the page with its playlists opens.
+            if (PlaylistLinks.parse(text) == null) PublicProfiles.find(text)?.let { ProfileAsked.ref.value = it; return@start "" }
             val ref = LinkResolver.resolve(app, text) ?: throw ProviderException(unreadableLinkSentence(app, text, null) ?: app.getString(R.string.link_invalid))
             val reader = WatchedPlaylists.reader(app.env, ref.providerId, ref.playlistId)
                 ?: throw ProviderException(unreadableLinkSentence(app, text, ref) ?: app.getString(R.string.link_not_connected, com.xlollx.songport.providers.linkProvider(app, ref.providerId)?.displayName ?: ref.providerId))

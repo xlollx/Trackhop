@@ -60,13 +60,13 @@ class OpenOnWebTest {
     }
 
     @Test fun theApiTheCommandLineAndTheAssistants() {
-        assertEquals("no service picked yet", 1, cli("open-link", song).first)
+        assertEquals("no service picked yet", 1, cli("open-on", song).first)
         assertEquals(0, cli("settings", "set", "openOn", "TIDAL").first)
         assertEquals("tidal", f.env.store.data.settings.openOn)
         assertEquals(1, cli("settings", "set", "openOn", "gramophone").first)
-        assertEquals(0 to song, cli("open-link", song).let { it.first to it.second.trim() })
-        assertTrue(cli("open-link", song, "--json").second.contains("\"how\""))
-        assertEquals(1, cli("open-link", "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M").first)
+        assertEquals(0 to song, cli("open-on", song).let { it.first to it.second.trim() })
+        assertTrue(cli("open-on", song, "--json").second.contains("\"how\""))
+        assertEquals(1, cli("open-on", "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M").first)
         val args: JsonObject = buildJsonObject { put("link", "https://open.spotify.com/track/abc123"); put("service", "spotify") }
         val (ok, said) = Mcp.run(Cli.Client(f.base, Api.newToken(f.env)), Mcp.callFor("open_link_on", args))
         assertTrue(said, ok && "https://open.spotify.com/track/abc123" in said)

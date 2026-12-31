@@ -95,6 +95,8 @@ internal object GroupMailboxes {
         var id = ""
         var name = ""
         var creator = ""
+        /** A playlist others only follow: nobody but its creator writes songs here (the link that carries the key can go far). */
+        var follow = false
         /** The SHA-256 of the key: read without the lock by [opens], so a new key counts at once. */
         @Volatile var capability = ""
         /** Deleted: a call that found it before waits for the lock and then finds nothing. */
@@ -146,6 +148,7 @@ internal object GroupMailboxes {
         b.id = id
         b.name = meta.str("name")
         b.creator = meta.str("creator")
+        b.follow = meta.str("follow") == "true"
         b.capability = meta.str("capability")
         b.created = meta.num("created")
         b.lastWrite = meta.num("lastWrite")
@@ -202,6 +205,7 @@ internal object GroupMailboxes {
         val o = buildJsonObject {
             put("id", b.id); put("name", b.name); put("creator", b.creator); put("capability", b.capability)
             put("created", b.created); put("lastWrite", b.lastWrite); put("seq", b.seq)
+            if (b.follow) put("follow", true)
         }
         write(File(b.dir, "meta.json"), o.toString())
     }
@@ -227,7 +231,7 @@ internal object GroupMailboxes {
     class Made(val id: String, val capability: String)
 
     /** A new mailbox for the group [id] of [creator] (its public key), named [name] for the owner's list. */
-    fun create(env: ServerEnv, id: String, creator: String, name: String): Made {
+    fun create(env: ServerEnv, id: String, creator: String, name: String, follow: Boolean = false): Made {
         if (!GROUP_ID.matches(id)) throw Refused(400, "\"group\" is the group's id: 16 characters, 0-9 and a-f.")
         if (!KEY.matches(creator)) throw Refused(400, "\"creator\" is the creator's public key: 43 characters of base64url.")
         val shown = name.filter { it >= ' ' && it != '\u007f' }.trim().take(60)
@@ -237,7 +241,7 @@ internal object GroupMailboxes {
             if (dir.exists()) throw Refused(409, "A mailbox for this group is here already.")
             val capability = newCapability()
             val b = Box(dir).apply {
-                this.id = id; this.name = shown; this.creator = creator; this.capability = sha256(capability)
+                this.id = id; this.name = shown; this.creator = creator; this.follow = follow; this.capability = sha256(capability)
                 created = System.currentTimeMillis()
             }
             saveMeta(b)
@@ -431,6 +435,7 @@ internal object GroupMailboxes {
                 }
             }.getOrDefault(false)
             if (!ok) throw Refused(400, "An item of \"${field[f.kind]}\" is not one of this group's.")
+            if (b.follow && f.kind == 'e' && (o["by"] as? JsonPrimitive)?.contentOrNull != b.creator) throw Refused(403, "This playlist can only be followed: its songs come from whoever shares it.")
             Triple(f.kind, f.text, f.hash)
         }
     }
@@ -563,8 +568,8 @@ internal fun Web.apiGroups(ex: HttpExchange, method: String, rest: List<String>,
         when {
             rest.size == 1 && method == "GET" -> json(200, GroupMailboxes.listJson(env))
             rest.size == 1 && method == "POST" -> {
-                val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"group\": id, \"creator\": key, \"name\"?: text}.") }
-                json(201, GroupMailboxes.made(GroupMailboxes.create(env, b.text("group").orEmpty(), b.text("creator").orEmpty(), b.text("name").orEmpty())))
+                val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"group\": id, \"creator\": key, \"name\"?: text, \"follow\"?: true}.") }
+                json(201, GroupMailboxes.made(GroupMailboxes.create(env, b.text("group").orEmpty(), b.text("creator").orEmpty(), b.text("name").orEmpty(), (b["follow"] as? JsonPrimitive)?.contentOrNull == "true")))
             }
             rest.size == 2 && method == "GET" -> json(200, GroupMailboxes.info(env, rest[1]) ?: return true.also { error(404, "No mailbox for this group here.") })
             rest.size == 2 && method == "DELETE" -> {

@@ -67,4 +67,42 @@ test('the reader of 2.5.0 finds the songs in a link with the same playlist elsew
     assert.deepEqual([d.name, d.single, d.total, d.part, d.parts, d.first], [f.name, f.single, f.total, f.part, f.parts, f.first]);
     assert.deepEqual(d.items.map((i) => i.title), f.titles);
   }
+  // One sent again when it changes is an ordinary playlist to it; the changes alone it says it cannot read.
+  for (const f of fixtures.update) {
+    const text = await inflate(b64(f.fragment));
+    if (f.page === 'only') assert.throws(() => released(text), /format/, f.what);
+    else assert.deepEqual(released(text).items.map((i) => i.title), f.songs, f.what);
+  }
+  // It says it cannot read an album or an artist, rather than show a song of that name.
+  for (const f of fixtures.one) { const text = await inflate(b64(f.fragment)); assert.throws(() => released(text), /format/, f.what); }
+});
+
+test('an invitation to follow the playlist: handed to the app only in its own shape', async () => {
+  for (const f of fixtures.follow) {
+    const d = await read(f.fragment);
+    assert.equal(d.follow ? (d.follow.newer ? 'newer' : 'ok') : 'none', f.reads, f.what);
+    if (d.follow) assert.equal(d.follow.url, 'songport://join#' + f.fields);
+    assert.deepEqual([d.name, d.items.length, d.twins.length], ['Road trip', 2, f.twins], f.what);
+  }
+  for (const f of [...fixtures.released, ...fixtures.twins]) assert.equal((await read(f.fragment)).follow, null);
+});
+
+test('an album and an artist, in a version of their own', async () => {
+  for (const f of fixtures.one) {
+    if (f.reads === 'newer' || f.reads === 'none') { await assert.rejects(() => read(f.fragment), undefined, f.what); continue; }
+    const d = await read(f.fragment);
+    assert.deepEqual([d.kind, d.single, d.items], [f.reads, true, [{ title: f.title, artist: f.artist, isrc: f.upc }]], f.what);
+  }
+  for (const f of [...fixtures.released, ...fixtures.twins, ...fixtures.follow]) assert.equal((await read(f.fragment)).kind, '');
+});
+
+test('a playlist that is sent again when it changes: what changed, and which message it is', async () => {
+  for (const f of fixtures.update) {
+    const d = await read(f.fragment);
+    const u = d.update;
+    assert.equal(!u ? 'none' : u.after ? 'only' : u.added.length || u.gone ? 'changes' : 'copy', f.page, f.what);
+    assert.deepEqual(d.items.map((i) => i.title), f.songs, f.what);
+    if (u) assert.deepEqual([u.number, u.after, u.added.map((i) => i.title), u.removed, u.gone], [f.number, f.after, f.added, f.removed, f.gone], f.what);
+  }
+  for (const f of [...fixtures.released, ...fixtures.twins, ...fixtures.follow]) assert.equal((await read(f.fragment)).update, null);
 });

@@ -91,4 +91,29 @@ class AiArtistsTest {
         assertTrue(u.contains("A%20%26%20B"))
         assertTrue(u.contains("open.spotify.com%2Fartist%2Fabc"))
     }
+
+    @Test fun twoArtistsInOneFieldAreNotAnArtistWithBothNames() {
+        val luna = AiArtists.parse("""{"updated":"1","artists":[{"spotify":"l","name":"Luna Nova"},{"spotify":"m","name":"Amber, Slate & Co"}]}""")!!
+        for (two in listOf("Luna, Nova", "Luna & Nova", "Luna; Nova")) assertNull(two, luna.find(t(two), emptySet()))
+        assertNotNull(luna.find(t("Luna Nova"), emptySet()))
+        assertNotNull(luna.find(t("Somebody", "Luna Nova"), emptySet()))
+        assertNotNull(luna.find(t("Somebody feat. Luna Nova"), emptySet()))
+        assertNotNull("a name that has the comma itself", luna.find(t("amber, slate & co"), emptySet()))
+    }
+
+    @Test fun aDownloadThatCannotBeRightIsNotTaken() {
+        fun text(size: Int, updated: String = "2026-12-20") = """{"updated":"$updated","artists":[""" + (1..size).joinToString(",") { """{"name":"Invented Artist $it"}""" } + "]}"
+        fun taken(text: String, inUse: AiArtists.Listing) = AiArtists.accept(okio.Buffer().writeUtf8(text), inUse)?.second?.size
+        val now = AiArtists.parse(text(1500, "2026-12-10"))!!
+        assertEquals(2000, taken(text(2000), now))
+        assertEquals("the same day", 1500, taken(text(1500, "2026-12-10"), now))
+        assertNull("an older one", taken(text(2000, "2026-12-09"), now))
+        assertNull("no date", taken(text(2000, ""), now))
+        assertEquals(4500, taken(text(4500), now))
+        assertNull("more than three times the one in use", taken(text(4501), now))
+        assertEquals("nothing in use yet", 4501, taken(text(4501), AiArtists.Listing("", emptyList())))
+        assertNull("too few", taken(text(999), now))
+        assertNull("cut short", taken(text(2000).dropLast(9), now))
+        assertNull("more than 20 MB", taken(text(2000) + " ".repeat(20 * 1024 * 1024), now))
+    }
 }

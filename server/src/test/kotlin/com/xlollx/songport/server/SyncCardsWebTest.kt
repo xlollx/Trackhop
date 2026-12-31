@@ -41,6 +41,19 @@ class SyncCardsWebTest {
         assertEquals(Triple("large", "bars", false), Triple(settings().cardSize, settings().runHistoryStyle, settings().minimalSyncs))
     }
 
+    /** The app's "Sync status on cards": the word beside the schedule, or a badge on the logos that says it and leads where it did. */
+    @Test fun theStatusCanBeABadgeOnTheLogos() {
+        assertTrue("class=\"sb " !in card("sync-road") && "class=\"mk " in card("sync-road"))
+        assertEquals(303, f.post("/settings", "action=cards&size=large&history=bars&place=badge").statusCode())
+        assertEquals("badge", settings().cardStatusPlace)
+        card("sync-road").let { assertTrue(it, Regex("<a href=\"[^\"]+\" class=\"sb warn\" title=\"Not found: 1\">").containsMatchIn(it) && "class=\"mk " !in it && "class=\"st warn\"" !in it.substringAfter("class=\"cf\"") && "+4" in it) }
+        // A form that does not say it leaves it as it is; one that says nonsense too.
+        f.post("/settings", "action=cards&size=large&history=bars"); f.post("/settings", "action=cards&size=large&history=bars&place=roof")
+        assertEquals("badge", settings().cardStatusPlace)
+        f.post("/settings", "action=cards&size=large&history=bars&place=footer")
+        assertEquals("footer", settings().cardStatusPlace)
+    }
+
     @Test fun theListSwitchesToTilesAndBackWithItsFilters() {
         val page = f.get("/?status=error").body()
         assertTrue("Show as tiles" in page && """name="home" value="/?status=error"""" in page)

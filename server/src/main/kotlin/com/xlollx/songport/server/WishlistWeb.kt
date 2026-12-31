@@ -22,7 +22,7 @@ internal fun Web.wishlistCard(r: Web.Req, items: List<Discogs.Item>, back: Strin
     val links = WishlistLink.build(name, items.map(WishlistLink::of))
     val rows = links.joinToString("") { b ->
         val label = if (b.parts > 1) "$name (${b.part}/${b.parts})" else name
-        shareRow(b.url, label, if (b.parts > 1) env.text("wishlist_part", b.part, b.parts, b.first, b.last) else null)
+        linkRow(b.url, label, if (b.parts > 1) """<p class="muted">${h(env.text("wishlist_part", b.part, b.parts, b.first, b.last))}</p>""" else "")
     }
     val said = if (links.size > 1) env.text("wishlist_parts", links.size) else env.text("wishlist_ready", links.sumOf { it.included })
     return """<details class="card" id="share"${if (open) " open" else ""}><summary><b>${h(env.text("wishlist_share"))}</b></summary><p class="muted">${h(env.text("wishlist_desc"))}</p>
