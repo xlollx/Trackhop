@@ -43,9 +43,9 @@ internal class PartsPlan(
         // A song released again under a new id: the choice was made for the very same names, and holds where its tracks add up to this one too.
         val left = known.keys.filter { it !in sourceIds }
         if (left.isNotEmpty()) {
-            val choices = left.mapNotNull { id -> store.data.reviewDecisions[key(id)]?.let { c -> c.source?.let { Wanted.titleKey(it.track(id)) to c } } }.groupBy({ it.first }, { it.second })
+            val choices = left.mapNotNull { id -> store.data.reviewDecisions[key(id)]?.let { c -> c.source?.let { Wanted.nameKey(it.track(id)) to c } } }.groupBy({ it.first }, { it.second })
             for (s in srcTracks) if (s.id !in split && s.kind.isEmpty() && s.title.isNotBlank() && !store.hasDecision(srcId, s.id, dstKey) && store.cachedMatch(srcId, s.id, dstKey) == null) {
-                val c = choices[Wanted.titleKey(Track(s.id, s.title, listOf(s.artistLine)))]?.firstOrNull { SongParts.fit(s, it.tracks) } ?: continue
+                val c = choices[Wanted.nameKey(Track(s.id, s.title, listOf(s.artistLine)))]?.firstOrNull { SongParts.fit(s, it.tracks) } ?: continue
                 split[s.id] = c.tracks
                 carried[key(s.id)] = c.copy(source = Named.of(s))
             }
@@ -112,7 +112,7 @@ internal class PartsPlan(
      */
     suspend fun renew(dstTracks: List<Track>, listed: (String) -> Boolean, lost: (suspend (List<String>) -> Set<String>?)?, find: suspend (SongPart) -> Track?) {
         if (none) return
-        val byName by lazy { dstTracks.filter { it.title.isNotBlank() && it.kind.isEmpty() }.groupBy { Wanted.titleKey(it) } }
+        val byName by lazy { dstTracks.filter { it.title.isNotBlank() && it.kind.isEmpty() }.groupBy { Wanted.nameKey(it) } }
         val byId = dstTracks.associateBy { it.id }
         val away = (split.values.flatten().map { it.id } + wholes.filter { it.key != null }.map { it.id }).filter { it.isNotBlank() && !listed(it) }.distinct()
         val told = if (away.isEmpty()) emptySet() else lost?.invoke(away)
@@ -143,7 +143,7 @@ internal class PartsPlan(
             val name = w.name?.takeIf { w.key != null && !listed(w.id) && it.title.isNotBlank() } ?: return@mapNotNull w
             val one = name.track(w.id)
             val choice = store.data.reviewDecisions[w.key!!]
-            val listedNow = byName[Wanted.titleKey(one)]?.filter { w.id in gone || told == null && choice != null && SongParts.fit(it, choice.tracks) }
+            val listedNow = byName[Wanted.nameKey(one)]?.filter { w.id in gone || told == null && choice != null && SongParts.fit(it, choice.tracks) }
             val now = listedNow?.minByOrNull { t -> kotlin.math.abs(t.durationMs - choice?.tracks.orEmpty().sumOf { it.ms }) } ?: if (w.id in gone) find(SongPart.of(one)) else return@mapNotNull w
             replaced[w.id] = now?.id.orEmpty()
             if (now == null || choice == null) return@mapNotNull null
@@ -266,7 +266,7 @@ internal class PartsPlan(
 
         /** The one among [listed] (by title and artist) that [p] is now: the nearest in length for a track [gone] or without an id, the very same recording where the service cannot tell ([unsure]). None of [taken], the song's other tracks. */
         private fun named(listed: Map<String, List<Track>>, p: SongPart, gone: Boolean, unsure: Boolean, taken: Set<String>): Track? {
-            val same = listed[Wanted.titleKey(p.track())]?.filter { it.id !in taken } ?: return null
+            val same = listed[Wanted.nameKey(p.track())]?.filter { it.id !in taken } ?: return null
             return if (p.id.isBlank() || gone) same.minByOrNull { kotlin.math.abs(it.durationMs - p.ms) } else if (unsure) same.firstOrNull { SongParts.same(p, it) } else null
         }
 
@@ -281,12 +281,12 @@ internal class PartsPlan(
             val d = store.data
             val srcTarget = FileStore.matchTarget(srcId, job.source.playlistId)
             // The tracks here of a song there, under the ids they have now: their own names say which they are.
-            val byName by lazy { srcTracks.filter { it.title.isNotBlank() && it.kind.isEmpty() }.groupBy { Wanted.titleKey(it) } }
+            val byName by lazy { srcTracks.filter { it.title.isNotBlank() && it.kind.isEmpty() }.groupBy { Wanted.nameKey(it) } }
             val old = HashSet<String>()
             val renewed = HashMap<String, List<SongPart>>()
             val several = SongParts.between(d, dstId, srcTarget)
             // Asked only of those that something here has the name of: every playlist's are known.
-            val away = several.values.flatten().filter { p -> p.id.isNotBlank() && p.id !in sourceIds && p.title.isNotBlank() && Wanted.titleKey(p.track()) in byName }.map { it.id }.distinct()
+            val away = several.values.flatten().filter { p -> p.id.isNotBlank() && p.id !in sourceIds && p.title.isNotBlank() && Wanted.nameKey(p.track()) in byName }.map { it.id }.distinct()
             val told = if (away.isEmpty()) emptySet() else lost?.invoke(away)
             val back = several.map { (w, l) ->
                 val key = FileStore.cacheKey(dstId, w, srcTarget)

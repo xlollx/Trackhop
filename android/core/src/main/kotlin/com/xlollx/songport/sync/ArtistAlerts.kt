@@ -129,7 +129,7 @@ object ArtistAlerts {
     private val seenMap = MapSerializer(String.serializer(), Seen.serializer())
     private val newsList = ListSerializer(News.serializer())
 
-    fun key(name: String): String = Matcher.normalizeArtist(name).ifEmpty { name.trim().lowercase() }
+    fun key(name: String): String = Matcher.keptArtist(name).ifEmpty { name.trim().lowercase() }
 
     // ---------------------------------------------------------------- the list
 
@@ -295,7 +295,7 @@ object ArtistAlerts {
             if (day == null || day.isBefore(from) || r.title.isBlank()) continue
             for (k in r.artists.map { key(it) }.distinct()) {
                 val f = wanted[k] ?: continue
-                out.getOrPut(k) { ArrayList() } += News(f.name, Kind.RELEASE, "r|${r.type}|${Matcher.normalizeTitle(r.title)}", r.title, r.type.name, r.url)
+                out.getOrPut(k) { ArrayList() } += News(f.name, Kind.RELEASE, "r|${r.type}|${Matcher.keptTitle(r.title)}", r.title, r.type.name, r.url)
             }
         }
         env.log("alerts", "the service's feed of new releases: ${list.size} listed, ${out.values.sumOf { it.size }} by the artists followed here")
@@ -384,13 +384,13 @@ object ArtistAlerts {
         val name = f.name
         val k = f.kinds
         val releases = if (!k.releases) null else NewReleases.ofArtist(env, name)?.map { r ->
-            News(name, Kind.RELEASE, "r|${r.type}|${Matcher.normalizeTitle(r.title)}", r.title, r.type.name, r.link)
+            News(name, Kind.RELEASE, "r|${r.type}|${Matcher.keptTitle(r.title)}", r.title, r.type.name, r.link)
         }
         val concerts = if (!k.concerts) null else Concerts.find(env, listOf(name), country, range, whole = false, background = true).let { r ->
             // Ticketmaster out of calls or refusing the key: its dates would look new tomorrow.
             if (r.quotaHit || r.keyRefused) null
             else r.artists.flatMap { it.events }.map { e ->
-                News(name, Kind.CONCERT, "c|${e.date}|${Matcher.normalizeArtist(e.city)}", e.venue.ifBlank { e.name }, e.city, e.url)
+                News(name, Kind.CONCERT, "c|${e.date}|${Matcher.keptArtist(e.city)}", e.venue.ifBlank { e.name }, e.city, e.url)
             }
         }
         var merch: List<News>? = null

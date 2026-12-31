@@ -202,12 +202,12 @@ object MatchRules {
     )
 
     /** A word that can tell two titles apart; a number is told by other rules. */
-    private fun aWord(w: String) = w.length >= 3 && w.all { it.isLetter() } && Matcher.roman(w) == null
+    private fun aWord(w: String) = w.length >= 3 && w.all { it.isLetter() || Marks.isMark(it) } && Matcher.roman(w) == null
 
     /** One word written two ways: a letter or two apart ("livin", "living"), its short form, or in two scripts. */
-    private fun oneSpelling(x: String, y: String): Boolean =
+    private fun oneSpelling(x: String, y: String): Boolean = !Marks.apart(x, y) && (
         Translit.foreign(x) != Translit.foreign(y) || shortForm(x, y) || x.replace("ß", "ss") == y.replace("ß", "ss") ||
-            Matcher.levenshtein(x, y) <= if (max(x.length, y.length) <= 5) 1 else 2
+            Matcher.levenshtein(x, y) <= if (max(x.length, y.length) <= 5) 1 else 2)
 
     private fun shortForm(x: String, y: String) = SHORT_FORMS.any { x in it && y in it }
 
@@ -224,7 +224,7 @@ object MatchRules {
         val x = a - b.toSet(); val y = b - a.toSet()
         fun letter(w: String) = w.length == 1 && w[0].isLetter()
         val letters = x.any(::letter) && y.any(::letter)
-        fun own(of: List<String>, other: List<String>) = of.filter { w -> letters && letter(w) || aWord(w) && other.none { oneSpelling(w, it) } }
+        fun own(of: List<String>, other: List<String>) = of.filter { w -> letters && letter(w) || (aWord(w) || other.any { Marks.apart(w, it) }) && other.none { oneSpelling(w, it) } }
         return (own(x, y) to own(y, x)).takeIf { it.first.isNotEmpty() && it.second.isNotEmpty() }
     }
 
@@ -234,7 +234,7 @@ object MatchRules {
     internal fun signedSame(a: String, b: String): Boolean {
         fun reads(signed: String, plain: String): Boolean {
             if (signed.none { it in SIGNS }) return false
-            val x = Matcher.stripDiacritics(signed).lowercase().filter { it.isLetterOrDigit() || it in SIGNS }
+            val x = Matcher.stripDiacritics(signed).lowercase().filter { it.isLetterOrDigit() || Marks.isMark(it) || it in SIGNS }
             val y = compact(plain)
             if (x.count { it.isLetterOrDigit() } < 2 || y.isEmpty()) return false
             return x.filter { it !in SIGNS } == y || (x.length == y.length && x.indices.all { x[it] in SIGNS || x[it] == y[it] })
@@ -309,7 +309,7 @@ object MatchRules {
     private fun whole(name: String, dropped: (List<String>) -> Boolean): List<String> =
         plain(PIECE.replace(name) { m -> if (dropped(plain(m.groupValues.drop(1).joinToString("")))) " " else m.value })
 
-    private fun plain(text: String): List<String> = words(Regex("[^\\p{L}\\p{N}]+").replace(fold(text).replace("&", " and ").replace("'", ""), " ").trim())
+    private fun plain(text: String): List<String> = words(Regex("[^\\p{L}\\p{N}\\p{Mn}\\p{Mc}]+").replace(fold(text).replace("&", " and ").replace("'", ""), " ").trim())
 
     private fun aYear(w: String) = w.length == 4 && w.all(Char::isDigit)
     private fun ofRelease(piece: List<String>) = piece.isNotEmpty() && piece.all { it in RELEASE_EDITION || aYear(it) || it.endsWith("th") && it.first().isDigit() }
@@ -487,7 +487,9 @@ object MatchRules {
         val ofAlbum = (namesAlbumArtist(s, c) || namesAlbumArtist(c, s)) && lengthAgrees(s, c) && albumAgrees(s, c) && sameTitle(s, c)
         val other = !policy.artistsMayDiffer && !ofAlbum && otherAct(s, c)
         if (other) cap(if (lengthAgrees(s, c) && albumAgrees(s, c) && sameTitle(s, c)) check else refuse, Rule.OTHER_ARTIST)
-        if (score > check && otherWord(s, c) && !wordForgiven(s, c)) cap(check, Rule.OTHER_WORD)
+        if (score > check && (otherWord(s, c) || byMarks(s, c) { listOf(it.title) }) && !wordForgiven(s, c)) cap(check, Rule.OTHER_WORD)
+        // "かく" and "がく" are two names, however alike they look: never taken without a word.
+        if (score > check && !policy.artistsMayDiffer && byMarks(s, c) { it.artists }) cap(check, Rule.OTHER_ARTIST)
 
         if ((!mayLift && !byPlace) || apart != null || other || s.more.isNotEmpty() || c.more.isNotEmpty() || looseApart(s, c).isNotEmpty() || held(s, c, policy)) return Verdict(score, rule)
         val artist = artistAgrees(s, c)
@@ -499,6 +501,10 @@ object MatchRules {
         }
         return Verdict(max(score, policy.reviewThreshold), forgiven)
     }
+
+    /** Whether [names] of the two have none in common, and would have without the marks that make another word ([Marks]). */
+    private fun byMarks(s: Norm, c: Norm, names: (Norm) -> List<String>): Boolean =
+        (s.old !== s || c.old !== c) && names(s).none { it in names(c) } && names(s.old).any { it.isNotEmpty() && it in names(c.old) }
 
     /** [c] is the only track of [s]'s title, by that artist, that its album has in [among]. */
     private fun onlyOneOnItsAlbum(s: Norm, c: Norm, among: List<Norm>): Boolean =

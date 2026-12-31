@@ -1235,8 +1235,8 @@ class SyncEngine(
          */
         fun decidedRelink(s: Track): Track? {
             if (direct || s.kind.isNotEmpty() || s.title.isBlank() || decidedGone.isEmpty() || chosen(s)) return null
-            val key = Wanted.titleKey(Track(s.id, s.title, listOf(s.artistLine)))
-            val (d, choice) = decidedGone.firstOrNull { (d, c) -> d.id !in matchedDstIds && Wanted.titleKey(c.source!!.track(s.id)) == key } ?: return null
+            val named = Track(s.id, s.title, listOf(s.artistLine))
+            val (d, choice) = decidedGone.firstOrNull { (d, c) -> d.id !in matchedDstIds && Wanted.sameNames(c.source!!.track(s.id), named) } ?: return null
             carried[FileStore.cacheKey(src.id, s.id, dstKey)] = choice.copy(track = d.id, source = Named.of(s), chosen = choice.chosen ?: Named.of(d))
             relinked += s to d
             return d
@@ -1253,7 +1253,7 @@ class SyncEngine(
             if (old == key || direct) return null
             val choice = store.data.reviewDecisions[old]?.takeIf { it.kind != DecisionKind.IGNORE && it.source != null && it.chosen != null } ?: return null
             val d = choice.track?.let { dstById[it] }?.takeIf { it.id !in matchedDstIds } ?: return null
-            fun named(n: Named, t: Track) = Wanted.titleKey(n.track(t.id)) == Wanted.titleKey(Track(t.id, t.title, listOf(t.artistLine)))
+            fun named(n: Named, t: Track) = Wanted.sameNames(n.track(t.id), Track(t.id, t.title, listOf(t.artistLine)))
             if (!named(choice.source!!, s) || !named(choice.chosen!!, d)) return null
             carried[key] = choice
             return d
@@ -4329,9 +4329,8 @@ class SyncEngine(
     ): Track? {
         val named = choice.chosen?.takeIf { it.title.isNotBlank() } ?: return null
         val wanted = named.track("").copy(kind = s.kind)
-        val key = Wanted.titleKey(wanted)
         fun pick(found: Collection<Track>) = found
-            .filter { it.id !in gone && it.kind == s.kind && Wanted.titleKey(Track(it.id, it.title, listOf(it.artistLine))) == key }
+            .filter { it.id !in gone && it.kind == s.kind && Wanted.sameNames(Track(it.id, it.title, listOf(it.artistLine)), wanted) }
             .maxByOrNull { Matcher.score(s, it, policy) }
         return pick(listed) ?: pick(dst.searchFor(env, wanted, targetId))
             // Chosen by hand because the server's search does not give it: among its artist's songs (#220).
@@ -4461,12 +4460,12 @@ class SyncEngine(
     private suspend fun chosenElsewhere(job: SyncJob, dst: MusicProvider, s: Track, choice: ReviewDecision, lostId: String, gone: Set<String>): Track? {
         val named = choice.chosen?.takeIf { it.title.isNotBlank() } ?: return null
         val wanted = named.track("").copy(album = s.album, kind = s.kind)
-        val key = Wanted.titleKey(wanted)
+        val key = Wanted.nameKey(wanted)
         return otherEdition(job, dst, wanted, lostId, gone, sameAs = key)?.track?.takeIf { keyOf(it) == key }
     }
 
-    /** A song's title and artist as [Wanted.titleKey] reads them, its artists on one line. */
-    private fun keyOf(t: Track): String = Wanted.titleKey(Track(t.id, t.title, listOf(t.artistLine)))
+    /** A song's title and artist as [Wanted.nameKey] reads them, its artists on one line. */
+    private fun keyOf(t: Track): String = Wanted.nameKey(Track(t.id, t.title, listOf(t.artistLine)))
 
     /**
      * [SyncJob.copyRatings]: the source's stars on the target tracks they match ([SyncPlan.rated]). A

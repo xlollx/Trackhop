@@ -14,7 +14,7 @@ class SongSet(tracks: Collection<Track>, private val ids: Boolean = true, privat
     /** The cleaned up names of songs, each worked out once. */
     class Names {
         private val known = HashMap<String, String>()
-        fun of(t: Track): String = known.getOrPut(t.kind + "|" + t.artists.firstOrNull().orEmpty() + "\n" + t.title) { worked.incrementAndGet(); t.kind + "|" + Wanted.titleKey(t) }
+        fun of(t: Track): String = known.getOrPut(t.kind + "|" + t.artists.firstOrNull().orEmpty() + "\n" + t.title) { worked.incrementAndGet(); t.kind + "|" + Wanted.nameKey(t) }
     }
 
     private val byId = if (ids) tracks.mapTo(HashSet()) { it.kind + "|" + it.id } else emptySet<String>()

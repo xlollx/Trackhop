@@ -91,7 +91,7 @@ object Podcasts {
     private val APPLE_LINK = Regex("""(?:podcasts|itunes)\.apple\.com/.*?\bid(\d{3,})""", RegexOption.IGNORE_CASE)
 
     private val APOSTROPHES = Regex("""[’'`´]""")
-    private val NON_ALNUM = Regex("""[^\p{L}\p{N}]+""")
+    private val NON_ALNUM = Regex("""[^\p{L}\p{N}\p{Mn}\p{Mc}]+""")
     private val TRAILING_PODCAST = Regex("""\s+(?:the\s+)?podcast$""")
 
     /** A show's title for comparing: no accents, case or punctuation, no leading "the", no trailing "podcast". */

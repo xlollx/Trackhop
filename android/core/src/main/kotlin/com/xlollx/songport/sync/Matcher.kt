@@ -3,7 +3,6 @@ package com.xlollx.songport.sync
 import com.xlollx.songport.Features
 import com.xlollx.songport.model.MatchPolicy
 import com.xlollx.songport.model.Track
-import java.text.Normalizer
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -76,7 +75,10 @@ object Matcher {
     )
     private val THE_LAST = Regex(""",\s*the\s*$""")
     private val ARTIST_TAIL = Regex("""\s+(feat\.?|ft\.?|featuring|vs\.?)\s+.*$""", RegexOption.IGNORE_CASE)
-    private val NON_ALNUM = Regex("""[^\p{L}\p{N}\s]""")
+    /** The marks still there after [stripDiacritics] are letters of the word ([Marks]). */
+    private val NON_ALNUM = Regex("""[^\p{L}\p{N}\p{Mn}\p{Mc}\s]""")
+    /** As it was before 2.6.0 ([keptTitle]). */
+    private val KEPT_NON_ALNUM = Regex("""[^\p{L}\p{N}\s]""")
     /** Initials with dots, "U.S.A", "R.E.M.", "L.A.": one word, as most libraries write them ("USA"). */
     private val ACRONYM = Regex("""(?<![\p{L}\p{N}.])\p{L}(?:\.\p{L})+\.?(?![\p{L}\p{N}])""")
     private fun joinInitials(s: String) = ACRONYM.replace(s) { it.value.replace(".", "") }
@@ -195,12 +197,22 @@ object Matcher {
         }
     }
     private val SPACES = Regex("""\s+""")
-    private val MARKS = Regex("""\p{Mn}+""")
 
-    fun stripDiacritics(s: String): String = MARKS.replace(Normalizer.normalize(s, Normalizer.Form.NFD), "")
+    /** Without accents; the marks that make another letter or word stay ([Marks.strip]). */
+    fun stripDiacritics(s: String): String = Marks.strip(s)
 
-    fun normalizeTitle(s: String): String {
-        var t = stripDiacritics(s).lowercase()
+    fun normalizeTitle(s: String): String = title(stripDiacritics(s), NON_ALNUM)
+
+    /**
+     * [normalizeTitle] as it was before 2.6.0, for what is written down and read again, here or by another version: the ids of a
+     * shared group's songs, what was seen or told already. Never changed: another reading would make another song of each.
+     */
+    fun keptTitle(s: String): String = title(Marks.stripAll(s), KEPT_NON_ALNUM)
+    /** [normalizeArtist] as [keptTitle]. */
+    fun keptArtist(s: String): String = artist(Marks.stripAll(s), KEPT_NON_ALNUM)
+
+    private fun title(bare: String, signs: Regex): String {
+        var t = bare.lowercase()
         t = BRACKET_NOISE.replace(t, " ")
         t = CREDIT_BRACKET.replace(t, " ")
         t = FEAT_TAIL.replace(t, " ")
@@ -208,7 +220,7 @@ object Matcher {
         t = t.replace("&", " and ").replace("$", "s")
         t = APOSTROPHES.replace(t, "")
         t = joinInitials(t)
-        t = NON_ALNUM.replace(t, " ")
+        t = signs.replace(t, " ")
         t = SPACES.replace(t, " ").trim()
         // "Oxygene, Pt. 4", "Oxygene (Part IV)" and "Oxygene Part 4" are one title (issue #57).
         return PART.replace(t) { m -> "part " + (m.groupValues[1].toIntOrNull() ?: roman(m.groupValues[1]) ?: return@replace m.value) }
@@ -439,15 +451,17 @@ object Matcher {
     /** The numbers in a normalised title, as words: two titles with different ones are different pieces. */
     internal fun numbers(t: String): Set<String> = t.split(' ').filter { w -> w.isNotEmpty() && w.all { it.isDigit() } }.toSet()
 
-    fun normalizeArtist(s: String): String {
-        var a = stripDiacritics(s).lowercase()
+    fun normalizeArtist(s: String): String = artist(stripDiacritics(s), NON_ALNUM)
+
+    private fun artist(bare: String, signs: Regex): String {
+        var a = bare.lowercase()
         a = ARTIST_TAIL.replace(a, " ")
         // "Beatles, The": a library's sort name, the same band.
         a = THE_LAST.replace(a, "")
         a = a.replace("&", " and ").replace("$", "s")
         a = APOSTROPHES.replace(a, "")
         a = joinInitials(a)
-        a = NON_ALNUM.replace(a, " ")
+        a = signs.replace(a, " ")
         a = SPACES.replace(a, " ").trim()
         return a.removePrefix("the ").trim()
     }
@@ -647,6 +661,8 @@ object Matcher {
         internal val remixers: Set<String> by lazy { remixers(track.title) }
         internal val people: List<String> by lazy { people(track) }
         internal val imitator: Boolean by lazy { track.artists.any { IMITATOR.containsMatchIn(stripDiacritics(it).lowercase()) } }
+        /** The same track with its names as they were read before 2.6.0 ([Marks.old]): what it is kept by where it is already. */
+        internal val old: Norm by lazy { Marks.old(track).let { if (it === track) this else norm(it) } }
         /** The end of its file's path, folded ([PathMatch.tail]); empty where the service gives none. */
         internal val pathTail: List<String> by lazy { PathMatch.tail(track.path) }
         /** What only the title's subtitle tells of its version ([MatchRules.moreMarkers], [MatchRules.looseMarkers]). */
@@ -838,7 +854,11 @@ object Matcher {
     }
 
     /** The score of the names alone, without [MatchRules] and as they were read before them: what recognises a song a playlist holds already ([StandingPairs]). */
-    internal fun before(src: Track, cand: Track, policy: MatchPolicy): Double = weigh(norm(src), norm(cand), policy)
+    internal fun before(src: Track, cand: Track, policy: MatchPolicy): Double = weighBefore(norm(src), norm(cand), policy)
+
+    /** [weigh], or by the names as they were read before 2.6.0 where that is more: a song stays the one it was. */
+    private fun weighBefore(s: Norm, c: Norm, policy: MatchPolicy): Double =
+        weigh(s, c, policy).let { if (s.old === s && c.old === c) it else maxOf(it, weigh(s.old, c.old, policy)) }
 
     /** The revision a match is saved under while the review asks about it ([com.xlollx.songport.data.FileStore.markOpen]): older than any. */
     const val OPEN_REVISION = 0
@@ -1184,7 +1204,7 @@ object Matcher {
 
         /** The words of a title, and in Latin letters too for one in another script: "Группа крови" meets "Gruppa krovi". */
         private fun tokens(n: Norm): Set<String> {
-            val own = n.read.title.split(' ').filter { it.isNotEmpty() }.toSet()
+            val own = n.read.title.split(' ').filter { it.isNotEmpty() }.toSet() + if (n.old === n) emptySet() else n.old.title.split(' ').filter { it.isNotEmpty() }.toSet()
             if (!Translit.foreign(n.track.title) || !Features.v2) return own
             return own + normalizeTitle(Translit.latin(n.track.title) ?: return own).split(' ').filter { it.isNotEmpty() }
         }
@@ -1196,7 +1216,7 @@ object Matcher {
         /** The entry that is [src] by the names alone ([Matcher.before]), for what is on a playlist already. */
         fun before(src: Track, threshold: Double = EXISTING_THRESHOLD, policy: MatchPolicy = MatchPolicy(), skip: (Track) -> Boolean = { false }): Track? {
             val s = norm(src)
-            return Closest(threshold, skip).also { c -> candidates(s).forEach { c.offer(it, weigh(s, it, policy)) } }.track
+            return Closest(threshold, skip).also { c -> candidates(s).forEach { c.offer(it, weighBefore(s, it, policy)) } }.track
         }
 
         /** The entry that is [src]; one [skip] tells is passed over. */
@@ -1212,7 +1232,7 @@ object Matcher {
             val ruled = Closest(threshold, skip); val named = Closest(threshold, skip)
             for (c in candidates(s)) {
                 val weighed = weigh(s, c, policy)
-                named.offer(c, weighed)
+                named.offer(c, if (s.old === s && c.old === c) weighed else weighBefore(s, c, policy))
                 ruled.offer(c, if (s.read === s && c.read === c) MatchRules.decide(s, c, policy, weighed, null).score else scoreN(s, c, policy))
             }
             return ruled.track ?: named.track

@@ -28,7 +28,7 @@ object ConcertCsv {
     private val TOUR = setOf("tour", "tournee", "gira", "trasa", "turne", "тур", "ツアー", "투어", "巡演")
 
     /** "Città " and "citta" are one name; letters of any alphabet stay. */
-    private fun name(h: String) = Matcher.stripDiacritics(h).lowercase().replace('ı', 'i').filter { it.isLetter() }
+    private fun name(h: String, bare: String = Matcher.stripDiacritics(h)) = bare.lowercase().replace('ı', 'i').filter { it.isLetter() }
 
     fun read(text: String): Read {
         val rows = CsvCodec.parseRows(text.removePrefix("\uFEFF")).take(MAX + 1)
@@ -46,7 +46,7 @@ object ConcertCsv {
             val day = day(at(date), dayFirst)
             val who = at(artist)
             if (day == null || who.isEmpty()) { skipped++; continue }
-            val id = ID + hash("$day|${Matcher.normalizeArtist(who)}|${name(at(venue))}")
+            val id = ID + hash("$day|${Matcher.keptArtist(who)}|${name(at(venue), Marks.stripAll(at(venue)))}")
             out.putIfAbsent(id, Setlists.Setlist(id, who, day.toString(), at(venue), at(city), at(country).takeIf { it.length == 2 }?.uppercase().orEmpty(), at(tour)))
         }
         return Read(out.values.toList(), skipped)

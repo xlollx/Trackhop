@@ -266,10 +266,22 @@ object Wanted {
         return out
     }
 
-    internal fun titleKey(t: Track): String {
+    /**
+     * What a song is kept by where it is: the ids of these lists, and what holds a song of a playlist in its place. Read as before 2.6.0
+     * ([Marks]); to say of two names that they are one song and take it, [sameNames].
+     */
+    internal fun titleKey(t: Track): String = key(t, Matcher::keptArtist, Matcher::keptTitle)
+
+    /** The same first artist, title and version, letter for letter: "か" is not "が". */
+    internal fun sameNames(a: Track, b: Track): Boolean = titleKey(a) == titleKey(b) && nameKey(a) == nameKey(b)
+
+    /** [titleKey] by the names as they are compared now. Not to be written down. */
+    internal fun nameKey(t: Track): String = key(t, Matcher::normalizeArtist, Matcher::normalizeTitle)
+
+    private fun key(t: Track, plainArtist: (String) -> String, plainTitle: (String) -> String): String {
         val first = t.artists.firstOrNull().orEmpty()
-        val artist = Matcher.normalizeArtist(Matcher.primaryArtist(first) ?: first)
-        val title = Matcher.normalizeTitle(t.title).ifBlank { t.title.trim().lowercase() }
+        val artist = plainArtist(Matcher.primaryArtist(first) ?: first)
+        val title = plainTitle(t.title).ifBlank { t.title.trim().lowercase() }
         val version = (Matcher.versionMarkers(t.title) - setOf("remaster", "mono", "stereo")).sorted().joinToString(" ")
         return "$artist|$title" + if (version.isEmpty()) "" else "|$version"
     }

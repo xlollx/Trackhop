@@ -55,7 +55,7 @@ object SongParts {
     }
 
     /** Whether a track is the recording [p] is, under another id: not only its title and artist, its album and length too. */
-    fun same(p: SongPart, t: Track) = Wanted.titleKey(p.track()) == Wanted.titleKey(t) && SplitSong.addUp(t.durationMs, listOf(p.ms)) && Matcher.sameAlbum(p.album, t.album)
+    fun same(p: SongPart, t: Track) = Wanted.sameNames(p.track(), t) && SplitSong.addUp(t.durationMs, listOf(p.ms)) && Matcher.sameAlbum(p.album, t.album)
 
     /** Whether a song [s] of the same title and artist is the recording that these [parts] are: they add up to its length, and neither is a live album's alone. */
     fun fit(s: Track, parts: List<SongPart>) = SplitSong.addUp(s.durationMs, parts.map { it.ms }) &&

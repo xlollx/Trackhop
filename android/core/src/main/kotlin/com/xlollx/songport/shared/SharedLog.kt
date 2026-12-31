@@ -162,7 +162,7 @@ data class SharedEvent(
         fun keyOf(t: Track): String {
             t.isrcNorm?.let { return plainOf("isrc:$it", MAX_KEY) }
             val markers = (Matcher.versionMarkers(t.title) - SAME_RECORDING).sorted()
-            val key = "t:" + Matcher.normalizeArtist(t.artists.firstOrNull().orEmpty()) + "|" + Matcher.normalizeTitle(t.title) +
+            val key = "t:" + Matcher.keptArtist(t.artists.firstOrNull().orEmpty()) + "|" + Matcher.keptTitle(t.title) +
                 (if (markers.isEmpty()) "" else "|" + markers.joinToString("+"))
             return plainOf(key, MAX_KEY)
         }

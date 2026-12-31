@@ -145,7 +145,7 @@ object ChatDiary {
 
     /** What tells a song in the diary: its id, and its name with its first artist. */
     private fun marks(t: Track): List<String> =
-        listOf(hash("id|" + t.id), hash("name|" + Matcher.normalizeTitle(t.title).ifBlank { t.title } + "|" + t.artists.firstOrNull()?.let { Matcher.normalizeArtist(it) }.orEmpty()))
+        listOf(hash("id|" + t.id), hash("name|" + Matcher.keptTitle(t.title).ifBlank { t.title } + "|" + t.artists.firstOrNull()?.let { Matcher.keptArtist(it) }.orEmpty()))
 
     /** The songs of the playlist [id] of [p] that a sync brought there from this very chat. */
     private fun fromThisChat(env: Env, chat: MusicChat, p: MusicProvider, id: String): Set<String> {
