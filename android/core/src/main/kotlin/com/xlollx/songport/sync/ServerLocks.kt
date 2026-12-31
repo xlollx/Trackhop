@@ -196,11 +196,13 @@ class ServerLocks(
             if (old != null && old != home) ServerAddresses.unregister(old)
             if (away != null) register(env, home, away) else ServerAddresses.unregister(home)
             env.tokens.set(STORE_ID, Tokens(accessToken = c.token.trim(), extra = mapOf("address" to home) + (away?.let { mapOf("away" to it) } ?: emptyMap())))
+            com.xlollx.songport.net.OwnCerts.tidy()
         }
 
         fun clear(env: Env) {
             env.tokens.get(STORE_ID)?.extra?.get("address")?.let { ServerAddresses.unregister(it) }
             env.tokens.clear(STORE_ID)
+            com.xlollx.songport.net.OwnCerts.tidy()
         }
 
         /** The address that answered last, and whether it is the away one; null without a second address or before one answered. */

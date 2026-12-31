@@ -6041,4 +6041,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">The plugin list could not be reached. Check the connection and refresh.</string>
     <string name="plugins26_list_refused">What was received is not a valid Trackhop plugin list, so it is not used. Try again later.</string>
+    <string name="cert_refused">The certificate of %1$s is not trusted here, so nothing was sent to it. Open this account to look at the certificate.</string>
+    <string name="cert_refused_here">The certificate of %1$s is not trusted, so nothing was sent to it.</string>
+    <string name="whats_new_26_more_cert">Your server at home has its own certificate? Trackhop shows it and asks whether to trust it, for that server only.</string>
+    <string name="cert_title">Trust this server\'s certificate?</string>
+    <string name="cert_changed_title">This server\'s certificate has changed</string>
+    <string name="cert_good_title">This server now has a recognised certificate</string>
+    <string name="cert_new_body">No known authority vouches for the certificate of %1$s. That is normal for a server at home that made its own. Your sign-in has not been sent yet.</string>
+    <string name="cert_changed_body">%1$s shows another certificate than the one you trusted. That happens when the server renews it or is set up again. It also happens when somebody else answers in its place: if you changed nothing, do not trust it.</string>
+    <string name="cert_good_body">The certificate of %1$s is now one that every device recognises. The one you trusted is no longer needed.</string>
+    <string name="cert_compare">Compare the fingerprint with the one shown on the server itself. If they are the same, it is your server.</string>
+    <string name="cert_scope">The trust is for %1$s and this certificate only. If it changes, Trackhop asks again. A backup does not carry it.</string>
+    <string name="cert_away">%1$s is not an address of your home network. There a certificate like this can be somebody in between: trust it only if you compared the fingerprint.</string>
+    <string name="cert_other_name">The certificate is made for another name, not for %1$s.</string>
+    <string name="cert_expired">The certificate expired on %1$s.</string>
+    <string name="cert_name">Name</string>
+    <string name="cert_issuer">Issued by</string>
+    <string name="cert_self">the server itself</string>
+    <string name="cert_valid">Valid</string>
+    <string name="cert_dates">%1$s to %2$s</string>
+    <string name="cert_fingerprint">Fingerprint (SHA-256)</string>
+    <string name="cert_before">The one you trusted before</string>
+    <string name="cert_trust">Trust it</string>
+    <string name="cert_continue">Continue</string>
+    <string name="cert_trusted_row">Own certificate trusted for %1$s, valid until %2$s</string>
+    <string name="cert_forget">Stop trusting it</string>
+    <string name="cert_forgotten">The certificate of %1$s is no longer trusted. Trackhop asks again before the next connection.</string>
+    <string name="cert_look">Look at the certificate</string>
+    <string name="cert_fine">There is nothing to decide: the certificate is accepted, or the server does not answer now.</string>
+    <string name="cert_trusted_type_again">The certificate of %1$s is trusted. Type the password again to sign in.</string>
+    <string name="cert_trusted_done">The certificate of %1$s is trusted.</string>
+    <string name="cert_moved_on">The server now shows another certificate than the one you looked at. Look at this one.</string>
+    <string name="server_why_certificate">its certificate is not trusted here</string>
 </resources>

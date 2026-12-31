@@ -71,6 +71,8 @@ class SongportApp : Application() {
         }
         // Both addresses of a personal server that did not answer: each try, in the sync log.
         com.xlollx.songport.net.ServerAddresses.log = { com.xlollx.songport.data.Diagnostics.log(this, "server", it) }
+        // A home server's own certificate, which the person looked at and trusted: before anything talks to it.
+        com.xlollx.songport.net.OwnCerts.start(com.xlollx.songport.platform.AndroidEnv.of(this))
         com.xlollx.songport.sync.OfflineQueue.init(this)
         // The web connectors' extra accounts ask the connectors whether they can be added: from anywhere, with the app.
         com.xlollx.songport.providers.WebAccounts.app = this

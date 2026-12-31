@@ -434,6 +434,7 @@ class TestEnv : Env {
         override fun get(providerId: String) = vault[providerId]
         override fun set(providerId: String, tokens: Tokens) { vault[providerId] = tokens }
         override fun clear(providerId: String) { vault.remove(providerId) }
+        override fun ids(): Set<String> = vault.keys.toSet()
     }
     override val redirectUri = ""
     override fun text(name: String, vararg args: Any) = name + if (args.isEmpty()) "" else args.joinToString(",", "(", ")")

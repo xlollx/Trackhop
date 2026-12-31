@@ -5836,4 +5836,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
+    <string name="cert_refused">%1$s の証明書はここでは信頼されていないため、何も送信していません。このアカウントを開いて証明書を確認してください。</string>
+    <string name="cert_refused_here">%1$s の証明書は信頼されていないため、何も送信していません。</string>
+    <string name="whats_new_26_more_cert">自宅のサーバーが独自の証明書を使っていますか？Trackhop が証明書を表示し、そのサーバーだけに信頼するか確認します。</string>
+    <string name="cert_title">このサーバーの証明書を信頼しますか？</string>
+    <string name="cert_changed_title">このサーバーの証明書が変わりました</string>
+    <string name="cert_good_title">このサーバーの証明書は公的に認められたものになりました</string>
+    <string name="cert_new_body">%1$s の証明書を保証する既知の認証局はありません。自分で証明書を作った自宅サーバーでは普通のことです。サインイン情報はまだ送信していません。</string>
+    <string name="cert_changed_body">%1$s は、信頼済みのものとは別の証明書を示しています。サーバーが更新したときや設定し直したときに起こります。他の誰かが代わりに応答しているときにも起こります。何も変更していないなら信頼しないでください。</string>
+    <string name="cert_good_body">%1$s の証明書は、どの端末でも認められるものになりました。以前信頼したものはもう不要です。</string>
+    <string name="cert_compare">フィンガープリントをサーバー側に表示されるものと比べてください。同じなら、あなたのサーバーです。</string>
+    <string name="cert_scope">信頼は %1$s とこの証明書だけに適用されます。変わったときは Trackhop がもう一度確認します。バックアップには含まれません。</string>
+    <string name="cert_away">%1$s は自宅ネットワークのアドレスではありません。その場合、このような証明書は間に入った誰かのものかもしれません。フィンガープリントを比べたときだけ信頼してください。</string>
+    <string name="cert_other_name">この証明書は %1$s ではなく、別の名前のために作られています。</string>
+    <string name="cert_expired">この証明書は %1$s に期限切れになりました。</string>
+    <string name="cert_name">名前</string>
+    <string name="cert_issuer">発行者</string>
+    <string name="cert_self">サーバー自身</string>
+    <string name="cert_valid">有効期間</string>
+    <string name="cert_dates">%1$s から %2$s まで</string>
+    <string name="cert_fingerprint">フィンガープリント (SHA-256)</string>
+    <string name="cert_before">以前信頼したもの</string>
+    <string name="cert_trust">信頼する</string>
+    <string name="cert_continue">続ける</string>
+    <string name="cert_trusted_row">%1$s の独自の証明書を信頼中（%2$s まで有効）</string>
+    <string name="cert_forget">信頼をやめる</string>
+    <string name="cert_forgotten">%1$s の証明書は信頼されなくなりました。次に接続する前に Trackhop がもう一度確認します。</string>
+    <string name="cert_look">証明書を見る</string>
+    <string name="cert_fine">決めることはありません。証明書が受け入れられているか、サーバーが今は応答していません。</string>
+    <string name="cert_trusted_type_again">%1$s の証明書を信頼しました。サインインするにはパスワードをもう一度入力してください。</string>
+    <string name="cert_trusted_done">%1$s の証明書を信頼しました。</string>
+    <string name="cert_moved_on">サーバーは、確認したものとは別の証明書を示しています。こちらを確認してください。</string>
+    <string name="server_why_certificate">証明書がここでは信頼されていません</string>
 </resources>

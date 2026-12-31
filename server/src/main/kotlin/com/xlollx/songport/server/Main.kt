@@ -255,6 +255,8 @@ fun launch(
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val updated = File(config.dataDir, "store.json").exists()
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions, !config.locale.isNullOrBlank())
+    // A home server's own certificate, which the person looked at and trusted: before anything talks to it.
+    com.xlollx.songport.net.OwnCerts.start(env)
     if (iphoneLine && !officialOnly) IphoneLine.atStart(env, updated)
     ServerPlugins.installSources(env, edition)
     env.log("browser", BrowserEngine.place?.let { "sign-in in the browser: ${it.name}" } ?: "no browser for signing in (${BrowserEngine.missing ?: "off"}): the web connectors take pasted sessions")

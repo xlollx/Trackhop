@@ -5836,4 +5836,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">无法连接到插件列表。请检查网络，然后刷新。</string>
     <string name="plugins26_list_refused">收到的内容不是有效的 Trackhop 插件列表，因此不会使用。请稍后再试。</string>
+    <string name="cert_refused">此处不信任 %1$s 的证书，因此没有向它发送任何内容。请打开此账号查看证书。</string>
+    <string name="cert_refused_here">不信任 %1$s 的证书，因此没有向它发送任何内容。</string>
+    <string name="whats_new_26_more_cert">你的家庭服务器使用自己的证书？Trackhop 会显示证书，并询问是否仅对该服务器信任它。</string>
+    <string name="cert_title">信任此服务器的证书吗？</string>
+    <string name="cert_changed_title">此服务器的证书已更改</string>
+    <string name="cert_good_title">此服务器现在有了受认可的证书</string>
+    <string name="cert_new_body">没有已知机构为 %1$s 的证书担保。对于自行生成证书的家庭服务器来说，这很正常。你的登录信息尚未发送。</string>
+    <string name="cert_changed_body">%1$s 显示的证书与你之前信任的不同。服务器更新证书或重新设置时会这样。有人冒充它应答时也会这样：如果你没有更改过任何东西，请不要信任它。</string>
+    <string name="cert_good_body">%1$s 的证书现在受所有设备认可。你之前信任的证书不再需要。</string>
+    <string name="cert_compare">请将指纹与服务器自身显示的指纹比对。如果相同，那就是你的服务器。</string>
+    <string name="cert_scope">信任仅适用于 %1$s 和此证书。如果证书更改，Trackhop 会再次询问。备份不包含此信任。</string>
+    <string name="cert_away">%1$s 不是你家庭网络中的地址。在那里，这样的证书可能来自中间人：只有比对过指纹后才信任它。</string>
+    <string name="cert_other_name">此证书是为另一个名称签发的，而不是 %1$s。</string>
+    <string name="cert_expired">此证书已于 %1$s 过期。</string>
+    <string name="cert_name">名称</string>
+    <string name="cert_issuer">颁发者</string>
+    <string name="cert_self">服务器自身</string>
+    <string name="cert_valid">有效期</string>
+    <string name="cert_dates">%1$s 至 %2$s</string>
+    <string name="cert_fingerprint">指纹 (SHA-256)</string>
+    <string name="cert_before">你之前信任的</string>
+    <string name="cert_trust">信任</string>
+    <string name="cert_continue">继续</string>
+    <string name="cert_trusted_row">已信任 %1$s 的自有证书，有效期至 %2$s</string>
+    <string name="cert_forget">不再信任</string>
+    <string name="cert_forgotten">不再信任 %1$s 的证书。下次连接前 Trackhop 会再次询问。</string>
+    <string name="cert_look">查看证书</string>
+    <string name="cert_fine">没有需要决定的事项：证书已被接受，或服务器目前没有响应。</string>
+    <string name="cert_trusted_type_again">已信任 %1$s 的证书。请重新输入密码以登录。</string>
+    <string name="cert_trusted_done">已信任 %1$s 的证书。</string>
+    <string name="cert_moved_on">服务器现在显示的证书与你查看过的不同。请查看这一个。</string>
+    <string name="server_why_certificate">此处不信任它的证书</string>
 </resources>

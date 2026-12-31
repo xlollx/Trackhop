@@ -153,7 +153,11 @@ internal class QuickConnects {
  * it out, to fill the form in again as the app does. Never a password, a key or a header's value:
  * of the extra headers only the names, to say which ones to type again.
  */
-internal data class SignInDraft(val url: String = "", val away: String = "", val user: String = "", val headerNames: List<String> = emptyList()) {
+internal data class SignInDraft(
+    val url: String = "", val away: String = "", val user: String = "", val headerNames: List<String> = emptyList(),
+    /** The server's own certificate, which the page asks about ([certificateCard]). */
+    val cert: com.xlollx.songport.net.OwnCerts.Seen? = null,
+) {
     companion object {
         val NONE = SignInDraft()
 

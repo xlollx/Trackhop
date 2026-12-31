@@ -6027,4 +6027,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">L’elenco dei plugin non è raggiungibile. Controlla la connessione e aggiorna.</string>
     <string name="plugins26_list_refused">Quello che è arrivato non è un elenco valido dei plugin di Trackhop, quindi non viene usato. Riprova più tardi.</string>
+    <string name="cert_refused">Il certificato di %1$s qui non è considerato attendibile, quindi non gli è stato inviato nulla. Apri questo account per vedere il certificato.</string>
+    <string name="cert_refused_here">Il certificato di %1$s non è considerato attendibile, quindi non gli è stato inviato nulla.</string>
+    <string name="whats_new_26_more_cert">Il tuo server di casa ha un certificato proprio? Trackhop lo mostra e chiede se fidarsi, solo per quel server.</string>
+    <string name="cert_title">Fidarsi del certificato di questo server?</string>
+    <string name="cert_changed_title">Il certificato di questo server è cambiato</string>
+    <string name="cert_good_title">Questo server ora ha un certificato riconosciuto</string>
+    <string name="cert_new_body">Nessuna autorità conosciuta garantisce per il certificato di %1$s. È normale per un server di casa che se l\'è creato da solo. I tuoi dati di accesso non sono ancora stati inviati.</string>
+    <string name="cert_changed_body">%1$s mostra un certificato diverso da quello di cui ti sei fidato. Succede quando il server lo rinnova o viene reinstallato. Succede anche quando qualcun altro risponde al suo posto: se non hai cambiato nulla, non fidarti.</string>
+    <string name="cert_good_body">Il certificato di %1$s ora è riconosciuto da ogni dispositivo. Quello di cui ti eri fidato non serve più.</string>
+    <string name="cert_compare">Confronta l\'impronta con quella mostrata sul server stesso. Se sono uguali, è il tuo server.</string>
+    <string name="cert_scope">La fiducia vale solo per %1$s e per questo certificato. Se cambia, Trackhop chiede di nuovo. Un backup non la porta con sé.</string>
+    <string name="cert_away">%1$s non è un indirizzo della tua rete di casa. Lì un certificato così può essere di qualcuno che si è messo in mezzo: fidati solo se hai confrontato l\'impronta.</string>
+    <string name="cert_other_name">Il certificato è fatto per un altro nome, non per %1$s.</string>
+    <string name="cert_expired">Il certificato è scaduto il %1$s.</string>
+    <string name="cert_name">Nome</string>
+    <string name="cert_issuer">Rilasciato da</string>
+    <string name="cert_self">il server stesso</string>
+    <string name="cert_valid">Validità</string>
+    <string name="cert_dates">dal %1$s al %2$s</string>
+    <string name="cert_fingerprint">Impronta (SHA-256)</string>
+    <string name="cert_before">Quella di cui ti eri fidato prima</string>
+    <string name="cert_trust">Fidati</string>
+    <string name="cert_continue">Continua</string>
+    <string name="cert_trusted_row">Certificato proprio considerato attendibile per %1$s, valido fino al %2$s</string>
+    <string name="cert_forget">Non fidarti più</string>
+    <string name="cert_forgotten">Il certificato di %1$s non è più considerato attendibile. Trackhop chiede di nuovo prima della prossima connessione.</string>
+    <string name="cert_look">Vedi il certificato</string>
+    <string name="cert_fine">Non c\'è nulla da decidere: il certificato è accettato, oppure il server ora non risponde.</string>
+    <string name="cert_trusted_type_again">Il certificato di %1$s ora è attendibile. Scrivi di nuovo la password per accedere.</string>
+    <string name="cert_trusted_done">Il certificato di %1$s ora è attendibile.</string>
+    <string name="cert_moved_on">Il server ora mostra un certificato diverso da quello che hai visto. Guarda questo.</string>
+    <string name="server_why_certificate">il suo certificato qui non è attendibile</string>
 </resources>

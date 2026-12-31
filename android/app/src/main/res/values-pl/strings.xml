@@ -6432,4 +6432,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">Nie można połączyć się z listą wtyczek. Sprawdź połączenie i odśwież.</string>
     <string name="plugins26_list_refused">To, co przyszło, nie jest prawidłową listą wtyczek Trackhop, więc nie zostanie użyte. Spróbuj później.</string>
+    <string name="cert_refused">Certyfikat %1$s nie jest tu zaufany, więc nic tam nie wysłano. Otwórz to konto, aby zobaczyć certyfikat.</string>
+    <string name="cert_refused_here">Certyfikat %1$s nie jest zaufany, więc nic tam nie wysłano.</string>
+    <string name="whats_new_26_more_cert">Twój domowy serwer ma własny certyfikat? Trackhop pokaże go i zapyta, czy mu zaufać, tylko dla tego serwera.</string>
+    <string name="cert_title">Zaufać certyfikatowi tego serwera?</string>
+    <string name="cert_changed_title">Certyfikat tego serwera się zmienił</string>
+    <string name="cert_good_title">Ten serwer ma teraz uznawany certyfikat</string>
+    <string name="cert_new_body">Żaden znany urząd nie poświadcza certyfikatu %1$s. To normalne w przypadku domowego serwera, który utworzył własny. Twoje dane logowania nie zostały jeszcze wysłane.</string>
+    <string name="cert_changed_body">%1$s pokazuje inny certyfikat niż ten, któremu zaufano. Dzieje się tak, gdy serwer go odnowi lub zostanie skonfigurowany na nowo. Dzieje się tak również wtedy, gdy ktoś inny odpowiada zamiast niego: jeśli nic się nie zmieniło, nie ufaj mu.</string>
+    <string name="cert_good_body">Certyfikat %1$s jest teraz uznawany przez każde urządzenie. Ten, któremu zaufano, nie jest już potrzebny.</string>
+    <string name="cert_compare">Porównaj odcisk z tym, który pokazuje sam serwer. Jeśli są takie same, to twój serwer.</string>
+    <string name="cert_scope">Zaufanie dotyczy tylko %1$s i tego certyfikatu. Jeśli się zmieni, Trackhop zapyta ponownie. Kopia zapasowa go nie zawiera.</string>
+    <string name="cert_away">%1$s nie jest adresem twojej sieci domowej. Tam za takim certyfikatem może stać ktoś pośrodku: zaufaj mu tylko po porównaniu odcisku.</string>
+    <string name="cert_other_name">Certyfikat jest wystawiony na inną nazwę, a nie na %1$s.</string>
+    <string name="cert_expired">Certyfikat wygasł %1$s.</string>
+    <string name="cert_name">Nazwa</string>
+    <string name="cert_issuer">Wystawiony przez</string>
+    <string name="cert_self">sam serwer</string>
+    <string name="cert_valid">Ważność</string>
+    <string name="cert_dates">od %1$s do %2$s</string>
+    <string name="cert_fingerprint">Odcisk (SHA-256)</string>
+    <string name="cert_before">Ten, któremu wcześniej zaufano</string>
+    <string name="cert_trust">Zaufaj</string>
+    <string name="cert_continue">Dalej</string>
+    <string name="cert_trusted_row">Zaufany własny certyfikat dla %1$s, ważny do %2$s</string>
+    <string name="cert_forget">Przestań ufać</string>
+    <string name="cert_forgotten">Certyfikat %1$s nie jest już zaufany. Trackhop zapyta ponownie przed następnym połączeniem.</string>
+    <string name="cert_look">Zobacz certyfikat</string>
+    <string name="cert_fine">Nie ma o czym decydować: certyfikat jest akceptowany albo serwer teraz nie odpowiada.</string>
+    <string name="cert_trusted_type_again">Certyfikat %1$s jest zaufany. Wpisz hasło jeszcze raz, aby się zalogować.</string>
+    <string name="cert_trusted_done">Certyfikat %1$s jest zaufany.</string>
+    <string name="cert_moved_on">Serwer pokazuje teraz inny certyfikat niż ten, który oglądano. Zobacz ten.</string>
+    <string name="server_why_certificate">jego certyfikat nie jest tu zaufany</string>
 </resources>

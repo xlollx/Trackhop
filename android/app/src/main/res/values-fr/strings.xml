@@ -6033,4 +6033,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">La liste des plugins est injoignable. Vérifie la connexion et actualise.</string>
     <string name="plugins26_list_refused">Ce qui a été reçu n’est pas une liste valide des plugins de Trackhop : elle n’est pas utilisée. Réessaie plus tard.</string>
+    <string name="cert_refused">Le certificat de %1$s n\'est pas approuvé ici, donc rien ne lui a été envoyé. Ouvre ce compte pour voir le certificat.</string>
+    <string name="cert_refused_here">Le certificat de %1$s n\'est pas approuvé, donc rien ne lui a été envoyé.</string>
+    <string name="whats_new_26_more_cert">Ton serveur à la maison a son propre certificat ? Trackhop le montre et demande s\'il faut lui faire confiance, pour ce serveur seulement.</string>
+    <string name="cert_title">Faire confiance au certificat de ce serveur ?</string>
+    <string name="cert_changed_title">Le certificat de ce serveur a changé</string>
+    <string name="cert_good_title">Ce serveur a maintenant un certificat reconnu</string>
+    <string name="cert_new_body">Aucune autorité connue ne garantit le certificat de %1$s. C\'est normal pour un serveur à la maison qui a créé le sien. Tes identifiants n\'ont pas encore été envoyés.</string>
+    <string name="cert_changed_body">%1$s montre un autre certificat que celui que tu avais approuvé. Cela arrive quand le serveur le renouvelle ou est réinstallé. Cela arrive aussi quand quelqu\'un d\'autre répond à sa place : si tu n\'as rien changé, ne lui fais pas confiance.</string>
+    <string name="cert_good_body">Le certificat de %1$s est maintenant reconnu par tous les appareils. Celui que tu avais approuvé n\'est plus nécessaire.</string>
+    <string name="cert_compare">Compare l\'empreinte avec celle affichée sur le serveur lui-même. Si elles sont identiques, c\'est ton serveur.</string>
+    <string name="cert_scope">La confiance ne vaut que pour %1$s et ce certificat. S\'il change, Trackhop redemande. Une sauvegarde ne l\'emporte pas.</string>
+    <string name="cert_away">%1$s n\'est pas une adresse de ton réseau à la maison. Là, un tel certificat peut venir de quelqu\'un placé entre les deux : ne lui fais confiance que si tu as comparé l\'empreinte.</string>
+    <string name="cert_other_name">Le certificat est fait pour un autre nom, pas pour %1$s.</string>
+    <string name="cert_expired">Le certificat a expiré le %1$s.</string>
+    <string name="cert_name">Nom</string>
+    <string name="cert_issuer">Délivré par</string>
+    <string name="cert_self">le serveur lui-même</string>
+    <string name="cert_valid">Validité</string>
+    <string name="cert_dates">du %1$s au %2$s</string>
+    <string name="cert_fingerprint">Empreinte (SHA-256)</string>
+    <string name="cert_before">Celle que tu avais approuvée avant</string>
+    <string name="cert_trust">Faire confiance</string>
+    <string name="cert_continue">Continuer</string>
+    <string name="cert_trusted_row">Certificat propre approuvé pour %1$s, valable jusqu\'au %2$s</string>
+    <string name="cert_forget">Ne plus faire confiance</string>
+    <string name="cert_forgotten">Le certificat de %1$s n\'est plus approuvé. Trackhop redemande avant la prochaine connexion.</string>
+    <string name="cert_look">Voir le certificat</string>
+    <string name="cert_fine">Il n\'y a rien à décider : le certificat est accepté, ou le serveur ne répond pas en ce moment.</string>
+    <string name="cert_trusted_type_again">Le certificat de %1$s est approuvé. Saisis à nouveau le mot de passe pour te connecter.</string>
+    <string name="cert_trusted_done">Le certificat de %1$s est approuvé.</string>
+    <string name="cert_moved_on">Le serveur montre maintenant un autre certificat que celui que tu as vu. Regarde celui-ci.</string>
+    <string name="server_why_certificate">son certificat n\'est pas approuvé ici</string>
 </resources>

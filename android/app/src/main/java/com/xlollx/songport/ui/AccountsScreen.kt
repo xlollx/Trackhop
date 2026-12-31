@@ -705,6 +705,8 @@ private fun ProviderCard(
                 }) { Text(stringResource(R.string.account_try_both)) }
                 tried.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
+            // Its certificate, when it is one of its own: what is trusted, and a look at it.
+            if (connected) (p as? com.xlollx.songport.providers.CredentialsProvider)?.let { OwnCertSection(it, trouble, onMessage) }
             if (connected && quotaUsed != null) QuotaCard(used = quotaUsed, sharedCredentials = !p.usesOwnCredentials(ctx), searches = searchesUsed)
             // Detto una volta, dove si sceglie di usarlo: meglio qui che come sorpresa a sync finita.
             if (p.experimental || p.alpha || p.beta) {

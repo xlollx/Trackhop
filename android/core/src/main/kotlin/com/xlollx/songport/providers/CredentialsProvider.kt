@@ -4,6 +4,7 @@ import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.net.OwnCerts
 import com.xlollx.songport.net.ServerAddresses
 import com.xlollx.songport.net.ServerHeaders
 import com.xlollx.songport.net.TypedAddress
@@ -52,7 +53,7 @@ abstract class CredentialsProvider : MusicProvider {
     }
 
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) = Unit
-    override fun disconnect(ctx: Env) = ctx.tokens.clear(id)
+    override fun disconnect(ctx: Env) { ctx.tokens.clear(id); OwnCerts.tidy() }
 
     /** The account's sign-in; with a second address, the pair is known to [ServerAddresses] before any request. */
     protected fun creds(ctx: Env): Tokens {
@@ -194,6 +195,7 @@ abstract class CredentialsProvider : MusicProvider {
             ctx.tokens.set(id, t.copy(extra = t.extra + (AWAY_URL to away)))
             if (home.isNotEmpty()) ServerAddresses.register(home, away, displayName)
         }
+        OwnCerts.tidy()
     }
 
     /**

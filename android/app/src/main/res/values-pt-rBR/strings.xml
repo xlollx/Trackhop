@@ -6033,4 +6033,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">Não foi possível acessar a lista de plugins. Verifique a conexão e atualize.</string>
     <string name="plugins26_list_refused">O que chegou não é uma lista válida de plugins do Trackhop, então não é usado. Tente mais tarde.</string>
+    <string name="cert_refused">O certificado de %1$s não é confiável aqui, então nada foi enviado a ele. Abra esta conta para ver o certificado.</string>
+    <string name="cert_refused_here">O certificado de %1$s não é confiável, então nada foi enviado a ele.</string>
+    <string name="whats_new_26_more_cert">Seu servidor de casa tem um certificado próprio? O Trackhop mostra o certificado e pergunta se deve confiar nele, só para esse servidor.</string>
+    <string name="cert_title">Confiar no certificado deste servidor?</string>
+    <string name="cert_changed_title">O certificado deste servidor mudou</string>
+    <string name="cert_good_title">Este servidor agora tem um certificado reconhecido</string>
+    <string name="cert_new_body">Nenhuma autoridade conhecida garante o certificado de %1$s. Isso é normal em um servidor de casa que criou o próprio. Seus dados de acesso ainda não foram enviados.</string>
+    <string name="cert_changed_body">%1$s mostra um certificado diferente daquele em que você confiou. Isso acontece quando o servidor o renova ou é configurado de novo. Também acontece quando outra pessoa responde no lugar dele: se você não mudou nada, não confie.</string>
+    <string name="cert_good_body">O certificado de %1$s agora é reconhecido por qualquer dispositivo. Aquele em que você confiou não é mais necessário.</string>
+    <string name="cert_compare">Compare a impressão digital com a mostrada no próprio servidor. Se forem iguais, é o seu servidor.</string>
+    <string name="cert_scope">A confiança vale só para %1$s e este certificado. Se ele mudar, o Trackhop pergunta de novo. Um backup não a leva.</string>
+    <string name="cert_away">%1$s não é um endereço da sua rede de casa. Ali um certificado assim pode ser de alguém no meio do caminho: confie só se você comparou a impressão digital.</string>
+    <string name="cert_other_name">O certificado foi feito para outro nome, não para %1$s.</string>
+    <string name="cert_expired">O certificado expirou em %1$s.</string>
+    <string name="cert_name">Nome</string>
+    <string name="cert_issuer">Emitido por</string>
+    <string name="cert_self">o próprio servidor</string>
+    <string name="cert_valid">Validade</string>
+    <string name="cert_dates">de %1$s a %2$s</string>
+    <string name="cert_fingerprint">Impressão digital (SHA-256)</string>
+    <string name="cert_before">Aquela em que você confiava antes</string>
+    <string name="cert_trust">Confiar</string>
+    <string name="cert_continue">Continuar</string>
+    <string name="cert_trusted_row">Certificado próprio confiável para %1$s, válido até %2$s</string>
+    <string name="cert_forget">Deixar de confiar</string>
+    <string name="cert_forgotten">O certificado de %1$s não é mais confiável. O Trackhop pergunta de novo antes da próxima conexão.</string>
+    <string name="cert_look">Ver o certificado</string>
+    <string name="cert_fine">Não há nada a decidir: o certificado é aceito ou o servidor não responde agora.</string>
+    <string name="cert_trusted_type_again">O certificado de %1$s é confiável agora. Digite a senha de novo para entrar.</string>
+    <string name="cert_trusted_done">O certificado de %1$s é confiável agora.</string>
+    <string name="cert_moved_on">O servidor agora mostra um certificado diferente do que você viu. Veja este.</string>
+    <string name="server_why_certificate">o certificado dele não é confiável aqui</string>
 </resources>

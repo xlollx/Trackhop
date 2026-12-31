@@ -346,6 +346,13 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             env.log("auth", "${p.id}: extra headers ${if (p.extraHeaders(env) == null) "taken away" else "set"} through the API")
             json(200, serviceJson(p))
         }
+        // A server with a certificate of its own: what is trusted, what it shows now, and the yes by its fingerprint.
+        rest.size == 3 && rest[0] == "services" && rest[2] == "certificate" && (method == "GET" || method == "PUT" || method == "DELETE") -> {
+            val p = (connected(rest[1], error) ?: return true) as? com.xlollx.songport.providers.CredentialsProvider
+            if (p == null || !p.loginForm.needsUrl) return true.also { error(400, "Only a personal server reached at an address has a certificate of its own.") }
+            val b = if (method == "PUT") body() ?: return true.also { badJson() } else null
+            certificateApi(p, method, { b?.text("fingerprint") }, { code, j -> json(code, j) }, { code, m -> error(code, m) })
+        }
         rest.size == 3 && rest[0] == "services" && rest[2] == "search" && method == "GET" -> {
             val p = connected(rest[1], error) ?: return true
             val q = query["q"]?.trim().orEmpty().ifEmpty { return true.also { error(400, "Say what to look for: ?q=Artist - Title (or a link).") } }

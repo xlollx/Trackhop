@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
+import com.xlollx.songport.net.OwnCerts
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.sync.ServerLocks
 import kotlinx.coroutines.launch
@@ -46,10 +47,30 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
     // The token stays in this process only, never in saved state.
     var token by remember { mutableStateOf(initial?.token.orEmpty()) }
     var testing by remember { mutableStateOf(false) }
+    // The server has a certificate of its own: asked before the token goes to it, and the test goes on after a yes.
+    var cert by rememberSaveable(stateSaver = SeenCertSaver) { mutableStateOf<OwnCerts.Seen?>(null) }
     /** The test's answer, as said to the user; null = not tried since the last change. */
     var result by remember { mutableStateOf<String?>(null) }
     val complete = address.isNotBlank() && token.isNotBlank()
     val close = rememberDiscardGuard(address != initial?.address.orEmpty() || away != initial?.away.orEmpty() || token != initial?.token.orEmpty(), onClose = onDismiss)
+    fun test() {
+        testing = true; result = null
+        scope.launch {
+            // The pair is known before the first call, so a test made away from home reaches the server by the away address.
+            val pair = ServerLocks.awayOf(ServerLocks.Config(address, token, away))
+            ServerLocks.normalize(address).let { h -> if (pair != null) com.xlollx.songport.net.ServerAddresses.register(h, pair, ctx.getString(R.string.server_title)) else com.xlollx.songport.net.ServerAddresses.unregister(h) }
+            val answer = ServerLocks(address, token.trim(), android.os.Build.MODEL.orEmpty(), { ctx.env.log("server", it) }).check()
+            if (answer is ServerLocks.Check.Unreachable) cert = listOf(address, away).filter { it.isNotBlank() }.firstNotNullOfOrNull { OwnCerts.look(ServerLocks.normalize(it)) }
+            result = when (answer) {
+                ServerLocks.Check.Ok -> ctx.getString(R.string.server_locks_ok)
+                ServerLocks.Check.Old -> ctx.getString(R.string.server_locks_old)
+                ServerLocks.Check.Token -> ctx.getString(R.string.server_locks_token_wrong)
+                is ServerLocks.Check.Unreachable -> answer.bothDown?.let { com.xlollx.songport.ui.bothDownText(ctx, it) } ?: ctx.getString(R.string.server_locks_unreachable)
+                is ServerLocks.Check.Refused -> ctx.getString(R.string.server_locks_refused, answer.why)
+            }
+            testing = false
+        }
+    }
     SheetDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.server_locks_title)) },
@@ -73,26 +94,11 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
                     supportingText = { Text(stringResource(R.string.server_locks_token_hint)) }, modifier = Modifier.fillMaxWidth(),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(enabled = complete && !testing, onClick = {
-                        testing = true; result = null
-                        scope.launch {
-                            // The pair is known before the first call, so a test made away from home reaches the server by the away address.
-                            val pair = ServerLocks.awayOf(ServerLocks.Config(address, token, away))
-                            ServerLocks.normalize(address).let { h -> if (pair != null) com.xlollx.songport.net.ServerAddresses.register(h, pair, ctx.getString(R.string.server_title)) else com.xlollx.songport.net.ServerAddresses.unregister(h) }
-                            val answer = ServerLocks(address, token.trim(), android.os.Build.MODEL.orEmpty(), { ctx.env.log("server", it) }).check()
-                            result = when (answer) {
-                                ServerLocks.Check.Ok -> ctx.getString(R.string.server_locks_ok)
-                                ServerLocks.Check.Old -> ctx.getString(R.string.server_locks_old)
-                                ServerLocks.Check.Token -> ctx.getString(R.string.server_locks_token_wrong)
-                                is ServerLocks.Check.Unreachable -> answer.bothDown?.let { com.xlollx.songport.ui.bothDownText(ctx, it) } ?: ctx.getString(R.string.server_locks_unreachable)
-                                is ServerLocks.Check.Refused -> ctx.getString(R.string.server_locks_refused, answer.why)
-                            }
-                            testing = false
-                        }
-                    }) { Text(stringResource(R.string.ai_check)) }
+                    OutlinedButton(enabled = complete && !testing, onClick = { test() }) { Text(stringResource(R.string.ai_check)) }
                     if (testing) { Spacer(Modifier.width(12.dp)); CircularProgressIndicator(Modifier.size(20.dp)) }
                 }
                 result?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                if (initial != null) OwnCertSection("server", listOf(initial.address, initial.away), trouble = false) { result = it }
             }
         },
         confirmButton = {
@@ -112,4 +118,5 @@ fun ServerLocksDialog(initial: ServerLocks.Config?, onDismiss: () -> Unit, onSav
             QuietButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
         },
     )
+    cert?.let { seen -> OwnCertSheet(seen, onDismiss = { cert = null }) { cert = null; test() } }
 }

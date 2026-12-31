@@ -1499,6 +1499,9 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/services/{service}/channels` | YouTube Music (web): read and write as this profile from now on: `{"id": "<profile id>"}`, `""` for the account's own channel. |
 | `PUT /api/v1/services/{service}/address` | A personal server's second address, for away from home: `{"away": "https://…"}`, or `null` to take it away. |
 | `PUT /api/v1/services/{service}/headers` | A personal server's extra HTTP headers, for a server behind an authenticating proxy: `{"headers": "Name: value\nName: value"}`, or `null` to take them away. The answer lists their names (`extraHeaders`), never their values. |
+| `GET /api/v1/services/{service}/certificate` | A personal server with a certificate of its own ([what it is](self-hosted-playlist-sync#a-server-with-its-own-certificate)): `trusted`, and `asks`, the certificate it shows now that is not accepted, or `null`. |
+| `PUT /api/v1/services/{service}/certificate` | Trust it: `{"fingerprint": "3F:0A:…"}`, which must be the one the server shows at that moment (409 when it is not). |
+| `DELETE /api/v1/services/{service}/certificate` | Trust none of the account's own certificates any more. |
 | `POST /api/v1/plex/{account}/signin` | Sign in with Plex: answers the `url` to open and approve, and `signin`, the id to ask with (`account` is `plex`, or `plex@2`). `{"headers"}` for a server behind a proxy that asks for them. |
 | `POST /api/v1/plex/{account}/signin/{signin}` | Whether it was approved: `state` is `waiting`, `pick` (several `servers`: send `{"machine"}`) or `connected`. |
 | `GET /api/v1/plex/{account}/search` | Plex: songs of the library by title (`?q=`), to pick one for the calls below. |

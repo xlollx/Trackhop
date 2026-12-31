@@ -6022,4 +6022,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">Eklenti listesine ulaşılamıyor. Bağlantını kontrol edip yenile.</string>
     <string name="plugins26_list_refused">Gelen dosya geçerli bir Trackhop eklenti listesi değil, bu yüzden kullanılmıyor. Daha sonra yeniden dene.</string>
+    <string name="cert_refused">%1$s sertifikasına burada güvenilmiyor, bu yüzden ona hiçbir şey gönderilmedi. Sertifikaya bakmak için bu hesabı aç.</string>
+    <string name="cert_refused_here">%1$s sertifikasına güvenilmiyor, bu yüzden ona hiçbir şey gönderilmedi.</string>
+    <string name="whats_new_26_more_cert">Evdeki sunucunun kendi sertifikası mı var? Trackhop onu gösterir ve yalnızca o sunucu için güvenip güvenmeyeceğini sorar.</string>
+    <string name="cert_title">Bu sunucunun sertifikasına güvenilsin mi?</string>
+    <string name="cert_changed_title">Bu sunucunun sertifikası değişti</string>
+    <string name="cert_good_title">Bu sunucunun artık tanınan bir sertifikası var</string>
+    <string name="cert_new_body">%1$s sertifikasını bilinen hiçbir kurum onaylamıyor. Kendi sertifikasını oluşturan bir ev sunucusu için bu normaldir. Giriş bilgilerin henüz gönderilmedi.</string>
+    <string name="cert_changed_body">%1$s, güvendiğinden farklı bir sertifika gösteriyor. Sunucu onu yenilediğinde veya yeniden kurulduğunda bu olur. Onun yerine başkası yanıt verdiğinde de olur: hiçbir şey değiştirmediysen ona güvenme.</string>
+    <string name="cert_good_body">%1$s sertifikasını artık her cihaz tanıyor. Güvendiğin sertifikaya artık gerek yok.</string>
+    <string name="cert_compare">Parmak izini sunucunun kendisinde gösterilenle karşılaştır. Aynıysa bu senin sunucundur.</string>
+    <string name="cert_scope">Güven yalnızca %1$s ve bu sertifika içindir. Değişirse Trackhop yeniden sorar. Yedek bunu taşımaz.</string>
+    <string name="cert_away">%1$s ev ağının bir adresi değil. Orada böyle bir sertifika araya giren birine ait olabilir: yalnızca parmak izini karşılaştırdıysan güven.</string>
+    <string name="cert_other_name">Sertifika %1$s için değil, başka bir ad için oluşturulmuş.</string>
+    <string name="cert_expired">Sertifikanın süresi %1$s tarihinde doldu.</string>
+    <string name="cert_name">Ad</string>
+    <string name="cert_issuer">Veren</string>
+    <string name="cert_self">sunucunun kendisi</string>
+    <string name="cert_valid">Geçerlilik</string>
+    <string name="cert_dates">%1$s ile %2$s arası</string>
+    <string name="cert_fingerprint">Parmak izi (SHA-256)</string>
+    <string name="cert_before">Daha önce güvendiğin</string>
+    <string name="cert_trust">Güven</string>
+    <string name="cert_continue">Devam et</string>
+    <string name="cert_trusted_row">%1$s için kendi sertifikasına güveniliyor, geçerlilik sonu %2$s</string>
+    <string name="cert_forget">Güvenmeyi bırak</string>
+    <string name="cert_forgotten">%1$s sertifikasına artık güvenilmiyor. Trackhop bir sonraki bağlantıdan önce yeniden sorar.</string>
+    <string name="cert_look">Sertifikaya bak</string>
+    <string name="cert_fine">Karar verilecek bir şey yok: sertifika kabul ediliyor ya da sunucu şu anda yanıt vermiyor.</string>
+    <string name="cert_trusted_type_again">%1$s sertifikasına güveniliyor. Giriş yapmak için parolayı yeniden yaz.</string>
+    <string name="cert_trusted_done">%1$s sertifikasına güveniliyor.</string>
+    <string name="cert_moved_on">Sunucu şimdi baktığından farklı bir sertifika gösteriyor. Buna bak.</string>
+    <string name="server_why_certificate">sertifikasına burada güvenilmiyor</string>
 </resources>

@@ -181,6 +181,7 @@ object WhatsNew {
                             R.string.whats_new_26_more_ai_songs,
                             R.string.whats_new_26_more_hopback,
                             R.string.whats_new_26_more_leftout,
+                            R.string.whats_new_26_more_cert,
                         ) + ownMore("2.6"),
                     ),
                 ),

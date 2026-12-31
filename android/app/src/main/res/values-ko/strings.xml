@@ -5835,4 +5835,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">플러그인 목록에 연결할 수 없어요. 연결을 확인하고 새로 고쳐 주세요.</string>
     <string name="plugins26_list_refused">받은 내용이 올바른 Trackhop 플러그인 목록이 아니어서 사용하지 않아요. 나중에 다시 시도해 주세요.</string>
+    <string name="cert_refused">%1$s의 인증서를 여기서 신뢰하지 않아 아무것도 보내지 않았어요. 이 계정을 열어 인증서를 확인하세요.</string>
+    <string name="cert_refused_here">%1$s의 인증서를 신뢰하지 않아 아무것도 보내지 않았어요.</string>
+    <string name="whats_new_26_more_cert">집 서버가 자체 인증서를 쓰나요? Trackhop이 인증서를 보여주고 그 서버에만 신뢰할지 물어봐요.</string>
+    <string name="cert_title">이 서버의 인증서를 신뢰할까요?</string>
+    <string name="cert_changed_title">이 서버의 인증서가 바뀌었어요</string>
+    <string name="cert_good_title">이제 이 서버에 공인된 인증서가 있어요</string>
+    <string name="cert_new_body">%1$s의 인증서를 보증하는 알려진 기관이 없어요. 직접 인증서를 만든 집 서버라면 정상이에요. 로그인 정보는 아직 보내지 않았어요.</string>
+    <string name="cert_changed_body">%1$s이(가) 신뢰한 것과 다른 인증서를 보여줘요. 서버가 인증서를 갱신하거나 다시 설정되면 그럴 수 있어요. 다른 누군가가 대신 응답할 때도 그래요. 바꾼 것이 없다면 신뢰하지 마세요.</string>
+    <string name="cert_good_body">%1$s의 인증서는 이제 모든 기기가 인정해요. 이전에 신뢰한 것은 더 필요하지 않아요.</string>
+    <string name="cert_compare">지문을 서버에 표시된 것과 비교하세요. 같으면 내 서버예요.</string>
+    <string name="cert_scope">이 신뢰는 %1$s와(과) 이 인증서에만 적용돼요. 바뀌면 Trackhop이 다시 물어봐요. 백업에는 포함되지 않아요.</string>
+    <string name="cert_away">%1$s은(는) 집 네트워크의 주소가 아니에요. 이런 인증서는 중간에 끼어든 누군가의 것일 수 있어요. 지문을 비교했을 때만 신뢰하세요.</string>
+    <string name="cert_other_name">이 인증서는 %1$s이(가) 아닌 다른 이름으로 만들어졌어요.</string>
+    <string name="cert_expired">이 인증서는 %1$s에 만료되었어요.</string>
+    <string name="cert_name">이름</string>
+    <string name="cert_issuer">발급자</string>
+    <string name="cert_self">서버 자체</string>
+    <string name="cert_valid">유효 기간</string>
+    <string name="cert_dates">%1$s ~ %2$s</string>
+    <string name="cert_fingerprint">지문 (SHA-256)</string>
+    <string name="cert_before">이전에 신뢰한 것</string>
+    <string name="cert_trust">신뢰</string>
+    <string name="cert_continue">계속</string>
+    <string name="cert_trusted_row">%1$s의 자체 인증서를 신뢰함, %2$s까지 유효</string>
+    <string name="cert_forget">신뢰 중단</string>
+    <string name="cert_forgotten">%1$s의 인증서를 더는 신뢰하지 않아요. 다음 연결 전에 Trackhop이 다시 물어봐요.</string>
+    <string name="cert_look">인증서 보기</string>
+    <string name="cert_fine">결정할 것이 없어요. 인증서가 이미 허용되었거나 서버가 지금 응답하지 않아요.</string>
+    <string name="cert_trusted_type_again">%1$s의 인증서를 신뢰해요. 로그인하려면 비밀번호를 다시 입력하세요.</string>
+    <string name="cert_trusted_done">%1$s의 인증서를 신뢰해요.</string>
+    <string name="cert_moved_on">서버가 방금 본 것과 다른 인증서를 보여줘요. 이 인증서를 확인하세요.</string>
+    <string name="server_why_certificate">인증서를 여기서 신뢰하지 않음</string>
 </resources>

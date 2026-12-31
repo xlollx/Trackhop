@@ -6430,4 +6430,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">Список плагинов недоступен. Проверь подключение и обнови.</string>
     <string name="plugins26_list_refused">Полученный файл не является действительным списком плагинов Trackhop, поэтому он не используется. Попробуй позже.</string>
+    <string name="cert_refused">Сертификат %1$s здесь не считается доверенным, поэтому туда ничего не отправлено. Откройте этот аккаунт, чтобы посмотреть сертификат.</string>
+    <string name="cert_refused_here">Сертификат %1$s не считается доверенным, поэтому туда ничего не отправлено.</string>
+    <string name="whats_new_26_more_cert">У вашего домашнего сервера собственный сертификат? Trackhop покажет его и спросит, доверять ли ему, только для этого сервера.</string>
+    <string name="cert_title">Доверять сертификату этого сервера?</string>
+    <string name="cert_changed_title">Сертификат этого сервера изменился</string>
+    <string name="cert_good_title">Теперь у этого сервера признанный сертификат</string>
+    <string name="cert_new_body">Ни один известный центр не ручается за сертификат %1$s. Для домашнего сервера, который создал его сам, это нормально. Данные для входа ещё не отправлены.</string>
+    <string name="cert_changed_body">%1$s показывает не тот сертификат, которому вы доверились. Так бывает, когда сервер обновил его или был настроен заново. Так бывает и тогда, когда вместо него отвечает кто-то другой: если вы ничего не меняли, не доверяйте ему.</string>
+    <string name="cert_good_body">Сертификат %1$s теперь признаёт любое устройство. Тот, которому вы доверились, больше не нужен.</string>
+    <string name="cert_compare">Сравните отпечаток с тем, который показан на самом сервере. Если они совпадают, это ваш сервер.</string>
+    <string name="cert_scope">Доверие действует только для %1$s и этого сертификата. Если он изменится, Trackhop спросит снова. В резервную копию оно не попадает.</string>
+    <string name="cert_away">%1$s — адрес не из вашей домашней сети. Там за таким сертификатом может стоять посредник: доверяйте, только если сравнили отпечаток.</string>
+    <string name="cert_other_name">Сертификат выдан на другое имя, а не на %1$s.</string>
+    <string name="cert_expired">Срок действия сертификата истёк %1$s.</string>
+    <string name="cert_name">Имя</string>
+    <string name="cert_issuer">Кем выдан</string>
+    <string name="cert_self">сам сервер</string>
+    <string name="cert_valid">Срок действия</string>
+    <string name="cert_dates">с %1$s по %2$s</string>
+    <string name="cert_fingerprint">Отпечаток (SHA-256)</string>
+    <string name="cert_before">Тот, которому вы доверяли раньше</string>
+    <string name="cert_trust">Доверять</string>
+    <string name="cert_continue">Продолжить</string>
+    <string name="cert_trusted_row">Собственный сертификат для %1$s — доверенный, действует до %2$s</string>
+    <string name="cert_forget">Больше не доверять</string>
+    <string name="cert_forgotten">Сертификат %1$s больше не доверенный. Trackhop спросит снова перед следующим подключением.</string>
+    <string name="cert_look">Посмотреть сертификат</string>
+    <string name="cert_fine">Решать нечего: сертификат принят или сервер сейчас не отвечает.</string>
+    <string name="cert_trusted_type_again">Сертификат %1$s теперь доверенный. Введите пароль ещё раз, чтобы войти.</string>
+    <string name="cert_trusted_done">Сертификат %1$s теперь доверенный.</string>
+    <string name="cert_moved_on">Сервер теперь показывает не тот сертификат, который вы видели. Посмотрите на этот.</string>
+    <string name="server_why_certificate">его сертификат здесь не доверенный</string>
 </resources>

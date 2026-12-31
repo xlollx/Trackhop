@@ -122,13 +122,14 @@ object ServerAddresses {
 
     /** Why an address did not answer, in the few words a person can act on. */
     enum class Why(val textName: String) {
-        TIMEOUT("server_why_timeout"), REFUSED("server_why_refused"), UNKNOWN("server_why_unknown"), OTHER("server_why_other")
+        TIMEOUT("server_why_timeout"), REFUSED("server_why_refused"), UNKNOWN("server_why_unknown"), CERTIFICATE("server_why_certificate"), OTHER("server_why_other")
     }
 
     fun whyOf(e: Throwable?): Why = when {
         e is java.net.SocketTimeoutException || e is java.io.InterruptedIOException -> Why.TIMEOUT
         e is java.net.ConnectException -> Why.REFUSED
         e is java.net.UnknownHostException -> Why.UNKNOWN
+        OwnCerts.refused(e) -> Why.CERTIFICATE
         else -> Why.OTHER
     }
 
@@ -147,7 +148,7 @@ object ServerAddresses {
             val c = client.newBuilder().connectTimeout(connectTimeoutMs(base) ?: PROBE_REMOTE_CONNECT_MS, java.util.concurrent.TimeUnit.MILLISECONDS).build()
             val t0 = System.nanoTime()
             try {
-                c.newCall(okhttp3.Request.Builder().url("$base/").build()).execute().use { }
+                okhttp3.Request.Builder().url("$base/").build().let { OwnCerts.client(c, it.url).newCall(it) }.execute().use { }
                 answered(base)
                 Attempt(isHome, hostPort(base), true, (System.nanoTime() - t0) / 1_000_000, null)
             } catch (e: IOException) {
@@ -231,14 +232,15 @@ object ServerAddresses {
         fun at(u: String) = if (u == url) req else req.newBuilder().url(u).build()
         fun clientFor(u: String) = if (!paired) client
             else connectTimeoutMs(u)?.let { client.newBuilder().connectTimeout(it, java.util.concurrent.TimeUnit.MILLISECONDS).build() } ?: client
+        fun sent(u: String) = at(u).let { r -> try { OwnCerts.client(clientFor(u), r.url).newCall(r).execute() } catch (e: IOException) { throw OwnCerts.said(e, r.url) } }
         val resp = try {
-            clientFor(target).newCall(at(target)).execute()
+            sent(target)
         } catch (e: IOException) {
             val other = failover(target, e) ?: throw e
             val tried = target
             target = other
             try {
-                clientFor(target).newCall(at(target)).execute()
+                sent(target)
             } catch (e2: IOException) {
                 throw if (unreachable(e2)) bothDown(tried, e, target, e2) else e2
             }

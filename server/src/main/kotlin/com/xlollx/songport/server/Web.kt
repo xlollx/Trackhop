@@ -136,8 +136,8 @@ class Web(
     internal val signInDrafts = SignInDrafts()
 
     /** Back to [p]'s page with [error], its sign-in form filled in again with [draft] ([SignInDrafts]). */
-    internal fun signInAgain(ex: HttpExchange, p: MusicProvider, error: String, draft: SignInDraft) =
-        redirect(ex, "/connectors/${q(p.id)}?err=${q(error)}" + if (draft == SignInDraft.NONE) "" else "&again=${signInDrafts.put(p.id, draft)}")
+    internal fun signInAgain(ex: HttpExchange, p: MusicProvider, error: String?, draft: SignInDraft) =
+        redirect(ex, "/connectors/${q(p.id)}?" + listOfNotNull(error?.let { "err=${q(it)}" }, if (draft == SignInDraft.NONE) null else "again=${signInDrafts.put(p.id, draft)}").joinToString("&"))
 
     /** The AI assistants' sign-in (OAuth.kt); its client key lives at the data volume's root. */
     internal val oauth = OAuth(env, edition == Html.Edition.DESKTOP, sharedRoot ?: env.dataDir)
@@ -942,8 +942,15 @@ $removals"""
                             else provider.login(env, r.form["url"].orEmpty(), r.form["user"].orEmpty(), r.form["secret"].orEmpty())
                         }
                     }
-                    result.exceptionOrNull()?.let { return signInAgain(r.ex, provider, signInError(r.form, it), SignInDraft.of(r.form)) }
+                    result.exceptionOrNull()?.let { e ->
+                        // A home server with a certificate of its own: the page asks about it, nothing was sent.
+                        val asks = if (provider.loginForm.needsUrl) draftWithCertificate(r.form, e) else null
+                        return if (asks != null) signInAgain(r.ex, provider, null, asks) else signInAgain(r.ex, provider, signInError(r.form, e), SignInDraft.of(r.form))
+                    }
                     env.log("auth", "${provider.id} connected")
+                    // The away address was not used now: its certificate is asked about while the person is here.
+                    r.form["url2"]?.trim()?.takeIf { provider.offersSecondAddress && it.startsWith("https://", true) }?.let { runBlocking { com.xlollx.songport.net.OwnCerts.look(it) } }
+                        ?.let { return redirect(r.ex, "$back?ok=${q(tx("web_connected"))}&again=${signInDrafts.put(provider.id, SignInDraft(cert = it))}#certificate") }
                     return redirect(r.ex, "$back?ok=${q(tx("web_connected"))}")
                 }
                 val url = runCatching { auth.begin(provider, r.ex.requestHeaders.getFirst("Host")) }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "")}") }
@@ -1031,6 +1038,7 @@ $removals"""
             "address" -> {
                 val c = provider as? CredentialsProvider
                 if (c == null || !c.offersSecondAddress || !c.isConnected(env)) return redirect(r.ex, "$back?err=${q(tx("web_only_a_connected_personal_server"))}")
+                internalAddressProblem(r.form["url2"])?.let { return redirect(r.ex, "$back?err=${q(it)}") }
                 c.setAwayAddress(env, r.form["url2"])
                 redirect(r.ex, "$back?ok=${q(tx("web_lidarr_saved"))}")
             }
@@ -1042,6 +1050,11 @@ $removals"""
                     .exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
                 env.log("auth", "${c.id}: extra headers ${if (c.extraHeaders(env) == null) "taken away" else "set"}")
                 redirect(r.ex, "$back?ok=${q(tx("web_lidarr_saved"))}")
+            }
+            // A server with a certificate of its own: trusted, no longer trusted, or looked at.
+            "certificate" -> {
+                val c = (provider as? CredentialsProvider)?.takeIf { it.loginForm.needsUrl } ?: return redirect(r.ex, back)
+                certificatePost(r, c)
             }
             // A personal server's two addresses tried one after the other: what each did.
             "tryaddresses" -> {
@@ -1228,7 +1241,9 @@ $removals"""
                         (if (ended) "" else Html.postButton("/connectors/${q(p.id)}/reconnect", h(env.text("account_reconnect")), "secondary") + " ") +
                         Html.postButton("/connectors/${q(p.id)}/disconnect", tx("disconnect"), "secondary", confirm = tx("web_disconnect_its_syncs_stop_until_you", p.label(env))) + "</div></div>" + quotaCard(p),
                 )
+                if (p is CredentialsProvider && p.loginForm.needsUrl) body.append(certificateCard(p, signInDrafts.take(r.query["again"], p.id)))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
+                if (p is CredentialsProvider && p.loginForm.needsUrl) body.append(certificatesCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
             AmazonNotice.asks(env, p) -> Unit
@@ -1238,6 +1253,7 @@ $removals"""
                 val f = p.loginForm
                 // A sign-in that failed, or one that ended: the form as it was, without the secrets.
                 val again = signInDrafts.take(r.query["again"], p.id)
+                if (f.needsUrl) body.append(certificateCard(p, again))
                 // Plex: "Sign in with Plex" first, the pasted token (and the address) below, for those who prefer it.
                 if (p is PlexProvider) body.append(plexSignInCard(p, again)).append("""<details class="card"${if (again.url.isEmpty()) "" else " open"}><summary>${h(env.text("plex_token_instead"))}</summary>""")
                 body.append("""<form method="post" action="/connectors/${q(p.id)}/connect" class="card">""")

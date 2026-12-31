@@ -218,7 +218,8 @@ object Http {
         var trusted = true
         var hops = 0
         while (true) {
-            val resp = c.newCall(req).also(onCall).execute()
+            // A home server with a certificate of its own the person trusted: for that host and port only, so asked at every step.
+            val resp = try { OwnCerts.client(c, req.url).newCall(req).also(onCall).execute() } catch (e: java.io.IOException) { throw OwnCerts.said(e, req.url) }
             val next = redirect(request, req, resp.code, resp.header("Location"), trusted) ?: return resp
             resp.close()
             if (++hops > MAX_REDIRECTS) throw java.net.ProtocolException("Too many redirects: $hops")

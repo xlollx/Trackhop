@@ -276,10 +276,11 @@ object EncryptedBackup {
 
     /**
      * Vault entries that never travel: a shared playlist's key is this device's own (its group stays
-     * here too), a web plugin's key goes with its address ([Secrets.pluginKeys]), and the sign-in of a do-it-yourself service is made again.
+     * here too), a web plugin's key goes with its address ([Secrets.pluginKeys]), the sign-in of a do-it-yourself service is made again,
+     * and a home server's own certificate is looked at again on each device ([com.xlollx.songport.net.OwnCerts]).
      */
     private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey("")) ||
-        id.startsWith(com.xlollx.songport.plugins.PluginStore.vaultId("")) || id.startsWith(com.xlollx.songport.diy.DiyServices.PREFIX)
+        id == com.xlollx.songport.net.OwnCerts.STORE_ID || id.startsWith(com.xlollx.songport.plugins.PluginStore.vaultId("")) || id.startsWith(com.xlollx.songport.diy.DiyServices.PREFIX)
 
     /**
      * This Trackhop's secrets: the vault (without what [isWeb] says is a web sign-in, and without the

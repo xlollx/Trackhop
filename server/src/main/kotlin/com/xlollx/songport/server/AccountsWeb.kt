@@ -140,7 +140,7 @@ internal fun Web.quickConnectStart(r: Web.Req, p: MusicProvider) {
     val jf = quickConnectOf(p) ?: return send(r.ex, 404, errorPage(404))
     internalAddressProblem(r.form["url"])?.let { return signInAgain(r.ex, p, it, SignInDraft.of(r.form)) }
     val qc = runCatching { runBlocking { jf.quickConnectStart(env, r.form["url"].orEmpty(), r.form["headers"]) } }
-        .getOrElse { return signInAgain(r.ex, p, signInError(r.form, it), SignInDraft.of(r.form)) }
+        .getOrElse { e -> return draftWithCertificate(r.form, e)?.let { signInAgain(r.ex, p, null, it) } ?: signInAgain(r.ex, p, signInError(r.form, e), SignInDraft.of(r.form)) }
     val token = quickConnects.put(p.id, qc)
     redirect(r.ex, "$back/quickconnect?t=${q(token)}")
 }

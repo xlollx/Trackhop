@@ -51,6 +51,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.net.OwnCerts
 import com.xlollx.songport.providers.CredentialsProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.ui.AppTheme
@@ -135,6 +136,75 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
     val plex = provider as? PlexProvider
     var plexToken by rememberSaveable { mutableStateOf(false) }
 
+    val offersAway = form.needsUrl && provider.offersSecondAddress
+    // A server with a certificate of its own: looked at before anything is sent, and the sign-in goes on after a yes.
+    var cert by rememberSaveable(stateSaver = com.xlollx.songport.ui.SeenCertSaver) { mutableStateOf<OwnCerts.Seen?>(null) }
+    /** What a yes goes on with: 0 the sign-in, 1 the code, 2 nothing: it is signed in and this is its away address. */
+    var certFor by rememberSaveable { mutableStateOf(0) }
+
+    suspend fun failed(e: Exception, byCode: Boolean) {
+        val seen = if (form.needsUrl) OwnCerts.ask(e, listOf(url, away.takeIf { offersAway })) else null
+        if (seen == null) error = e.userMessage(ctx) else { certFor = if (byCode) 1 else 0; cert = seen }
+        busy = false
+    }
+
+    /** Signed in. The away address is not used now: its certificate is asked about while the person is here. */
+    suspend fun done() {
+        if (offersAway && away.trim().startsWith("https://", true)) OwnCerts.look(away.trim())?.let { certFor = 2; cert = it; busy = false; return }
+        onDone(ctx.getString(R.string.auth_done, provider.displayName))
+    }
+
+    fun signIn() {
+        busy = true; error = null
+        scope.launch {
+            try {
+                if (askKey) com.xlollx.songport.ui.LastFmKey.save(ctx, lfKey, lfSecret)
+                if (offersAway)
+                    provider.loginWithAddresses(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, away, user, secret, apiKey = if (byKey) secret else null,
+                        headers = if (offersHeaders) extraHeaders else null)
+                else if (byKey) provider.loginWithApiKey(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, secret)
+                else provider.login(ctx, url, user, secret)
+                done()
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { failed(e, byCode = false) }
+        }
+    }
+
+    fun quickConnect() {
+        val jf = jellyfin ?: return
+        busy = true; error = null
+        qcJob = scope.launch {
+            try {
+                val qc = jf.quickConnectStart(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, if (offersHeaders) extraHeaders else null)
+                qcCode = qc.code
+                // Up to 5 minutes, every 3 s: the server forgets the code after a while anyway.
+                var ok = false
+                var failures = 0
+                for (i in 0 until 100) {
+                    kotlinx.coroutines.delay(3000)
+                    // A network hiccup while waiting keeps the code; a few in a row, or the server's own refusal, end the wait.
+                    val approved = try {
+                        jf.quickConnectPoll(com.xlollx.songport.platform.AndroidEnv.of(ctx), qc).also { failures = 0 }
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                        if (!com.xlollx.songport.net.NetError.isNetwork(e) || ++failures >= 5) throw e
+                        false
+                    }
+                    if (approved) { ok = true; break }
+                }
+                qcCode = null
+                // The away address on the form is kept with the sign-in, as the password's way keeps it.
+                if (ok && form.needsUrl && provider.offersSecondAddress) runCatching { provider.setAwayAddress(com.xlollx.songport.platform.AndroidEnv.of(ctx), away) }
+                if (ok) done()
+                else { error = ctx.getString(R.string.jellyfin_qc_expired); busy = false }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                qcCode = null
+                failed(e, byCode = true)
+                busy = false
+            }
+        }
+    }
+
     Scaffold(
         // The form ends above the keyboard, so the field being typed in scrolls into view (a phone on its side above all).
         modifier = Modifier.imePadding(),
@@ -201,23 +271,7 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
             Button(
                 enabled = !busy && (!form.needsUrl || url.isNotBlank()) && (byKey || !form.needsUser || form.userOptional || user.isNotBlank()) && (!form.needsSecret || (form.secretOptional && !byKey) || secret.isNotBlank()) &&
                     (!askKey || (lfKey.isNotBlank() && lfSecret.isNotBlank())),
-                onClick = {
-                    busy = true
-                    scope.launch {
-                        try {
-                            if (askKey) com.xlollx.songport.ui.LastFmKey.save(ctx, lfKey, lfSecret)
-                            if (form.needsUrl && provider.offersSecondAddress)
-                                provider.loginWithAddresses(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, away, user, secret, apiKey = if (byKey) secret else null,
-                                    headers = if (offersHeaders) extraHeaders else null)
-                            else if (byKey) provider.loginWithApiKey(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, secret)
-                            else provider.login(ctx, url, user, secret)
-                            onDone(ctx.getString(R.string.auth_done, provider.displayName))
-                        } catch (e: Exception) {
-                            error = e.userMessage(ctx)
-                            busy = false
-                        }
-                    }
-                },
+                onClick = { signIn() },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 if (busy) { CircularProgressIndicator(Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.login_checking)) }
@@ -232,45 +286,18 @@ private fun LoginForm(provider: CredentialsProvider, onDone: (String) -> Unit) {
             if (jellyfin != null) {
                 androidx.compose.material3.OutlinedButton(
                     enabled = !busy && url.isNotBlank(),
-                    onClick = {
-                        busy = true; error = null
-                        qcJob = scope.launch {
-                            try {
-                                val qc = jellyfin.quickConnectStart(com.xlollx.songport.platform.AndroidEnv.of(ctx), url, if (offersHeaders) extraHeaders else null)
-                                qcCode = qc.code
-                                // Up to 5 minutes, every 3 s: the server forgets the code after a while anyway.
-                                var ok = false
-                                var failures = 0
-                                for (i in 0 until 100) {
-                                    kotlinx.coroutines.delay(3000)
-                                    // A network hiccup while waiting keeps the code; a few in a row, or the server's own refusal, end the wait.
-                                    val approved = try {
-                                        jellyfin.quickConnectPoll(com.xlollx.songport.platform.AndroidEnv.of(ctx), qc).also { failures = 0 }
-                                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-                                        if (!com.xlollx.songport.net.NetError.isNetwork(e) || ++failures >= 5) throw e
-                                        false
-                                    }
-                                    if (approved) { ok = true; break }
-                                }
-                                qcCode = null
-                                // The away address on the form is kept with the sign-in, as the password's way keeps it.
-                                if (ok && form.needsUrl && provider.offersSecondAddress) runCatching { provider.setAwayAddress(com.xlollx.songport.platform.AndroidEnv.of(ctx), away) }
-                                if (ok) onDone(ctx.getString(R.string.auth_done, provider.displayName))
-                                else { error = ctx.getString(R.string.jellyfin_qc_expired); busy = false }
-                            } catch (e: kotlinx.coroutines.CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                qcCode = null
-                                error = e.userMessage(ctx)
-                                busy = false
-                            }
-                        }
-                    },
+                    onClick = { quickConnect() },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.login_qc_button)) }
                 Text(stringResource(R.string.login_qc_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+    cert?.let { seen ->
+        com.xlollx.songport.ui.OwnCertSheet(
+            seen,
+            onDismiss = { cert = null; if (certFor == 2) onDone(ctx.getString(R.string.auth_done, provider.displayName)) else error = ctx.getString(R.string.cert_refused_here, seen.address) },
+        ) { cert = null; when (certFor) { 0 -> signIn(); 1 -> quickConnect(); else -> onDone(ctx.getString(R.string.auth_done, provider.displayName)) } }
     }
     qcCode?.let { code ->
         SheetDialog(

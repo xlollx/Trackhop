@@ -111,6 +111,44 @@ When the proxy refuses a request with its own page, the error says so: check the
 connected server the Desktop / Docker page, `PUT /api/v1/services/{service}/headers` and
 `trackhop headers` replace them.
 
+## A server with its own certificate
+
+*From version 2.6.* Many servers at home answer on `https` with a certificate they made themselves. No
+known authority vouches for it, so Trackhop stops before it sends your password, and asks: **Trust this
+server's certificate?** You see its fingerprint (SHA-256), its name, who issued it and its dates.
+
+1. Look the fingerprint up on the server itself: on its certificate page, or with
+   `openssl x509 -in cert.pem -noout -fingerprint -sha256` where the file is.
+2. If the two are the same, **Trust it**. In the app the sign-in goes on by itself; on Desktop and Docker
+   type the password again.
+
+What a yes means:
+
+- It holds for **that address, that port and that certificate** only. When the certificate changes,
+  Trackhop stops and asks again, with a warning: if you did not renew it, somebody else may be answering.
+- It is never offered for a streaming service, nor for the web sign-ins.
+- You find it in the account's details, with **Stop trusting it** and **Look at the certificate**. Signing
+  out takes it away too.
+- **A backup does not carry it**: on another device, or after a restore, Trackhop asks again.
+
+A home and an away address are asked about each on its own. The same question comes in *Settings ›
+Advanced › Coordinate with my server*. On Desktop and Docker there are also
+`trackhop certificate <service>` and the API (`/services/{service}/certificate`).
+
+Not covered: Lidarr, notification channels, radio streams, shared folders and an AI on your network still
+need a certificate that is recognised, or `http` at home. *Sign in with Plex* does not ask either: if
+your Plex server has a certificate of its own, sign in with its address and a token.
+
+**The better way, if you can**, is a certificate every device recognises: there is nothing to compare, and
+nothing to trust again when it is renewed.
+
+- **Let's Encrypt** gives them free, for a domain name of yours: a reverse proxy such as Caddy or Traefik
+  gets and renews them by itself, and so does a Synology NAS. With the *DNS challenge* the server does not
+  even have to be reachable from the internet.
+- **An authority of your own** (`mkcert`, `step-ca`) is recognised only by the devices you add it to, and
+  Trackhop does not read the ones you add to the phone or to the computer: trust the server's certificate
+  in Trackhop, and give it a long life, since each renewal is asked about.
+
 ## Why self-host it
 
 - **Your logins stay with you**: nothing goes through a third-party service.

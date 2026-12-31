@@ -6024,4 +6024,36 @@
     </plurals>
     <string name="plugins26_list_unreachable">Die Plugin-Liste ist nicht erreichbar. Prüfe die Verbindung und aktualisiere.</string>
     <string name="plugins26_list_refused">Was ankam, ist keine gültige Plugin-Liste von Trackhop und wird deshalb nicht verwendet. Versuch es später noch einmal.</string>
+    <string name="cert_refused">Dem Zertifikat von %1$s wird hier nicht vertraut, daher wurde nichts dorthin gesendet. Öffne dieses Konto, um das Zertifikat anzusehen.</string>
+    <string name="cert_refused_here">Dem Zertifikat von %1$s wird nicht vertraut, daher wurde nichts dorthin gesendet.</string>
+    <string name="whats_new_26_more_cert">Dein Server zu Hause hat ein eigenes Zertifikat? Trackhop zeigt es und fragt, ob ihm vertraut werden soll, nur für diesen Server.</string>
+    <string name="cert_title">Dem Zertifikat dieses Servers vertrauen?</string>
+    <string name="cert_changed_title">Das Zertifikat dieses Servers hat sich geändert</string>
+    <string name="cert_good_title">Dieser Server hat jetzt ein anerkanntes Zertifikat</string>
+    <string name="cert_new_body">Keine bekannte Stelle bürgt für das Zertifikat von %1$s. Das ist normal bei einem Server zu Hause, der sein eigenes erstellt hat. Deine Anmeldedaten wurden noch nicht gesendet.</string>
+    <string name="cert_changed_body">%1$s zeigt ein anderes Zertifikat als das, dem du vertraut hast. Das passiert, wenn der Server es erneuert oder neu eingerichtet wird. Es passiert auch, wenn jemand anderes an seiner Stelle antwortet: Wenn du nichts geändert hast, vertraue ihm nicht.</string>
+    <string name="cert_good_body">Das Zertifikat von %1$s wird jetzt von jedem Gerät anerkannt. Das, dem du vertraut hast, wird nicht mehr gebraucht.</string>
+    <string name="cert_compare">Vergleiche den Fingerabdruck mit dem, den der Server selbst anzeigt. Sind sie gleich, ist es dein Server.</string>
+    <string name="cert_scope">Das Vertrauen gilt nur für %1$s und dieses Zertifikat. Ändert es sich, fragt Trackhop erneut. Eine Sicherung nimmt es nicht mit.</string>
+    <string name="cert_away">%1$s ist keine Adresse deines Heimnetzes. Dort kann hinter so einem Zertifikat jemand dazwischen stecken: Vertraue ihm nur, wenn du den Fingerabdruck verglichen hast.</string>
+    <string name="cert_other_name">Das Zertifikat ist für einen anderen Namen ausgestellt, nicht für %1$s.</string>
+    <string name="cert_expired">Das Zertifikat ist am %1$s abgelaufen.</string>
+    <string name="cert_name">Name</string>
+    <string name="cert_issuer">Ausgestellt von</string>
+    <string name="cert_self">dem Server selbst</string>
+    <string name="cert_valid">Gültig</string>
+    <string name="cert_dates">%1$s bis %2$s</string>
+    <string name="cert_fingerprint">Fingerabdruck (SHA-256)</string>
+    <string name="cert_before">Der, dem du bisher vertraut hast</string>
+    <string name="cert_trust">Vertrauen</string>
+    <string name="cert_continue">Weiter</string>
+    <string name="cert_trusted_row">Eigenem Zertifikat für %1$s wird vertraut, gültig bis %2$s</string>
+    <string name="cert_forget">Nicht mehr vertrauen</string>
+    <string name="cert_forgotten">Dem Zertifikat von %1$s wird nicht mehr vertraut. Trackhop fragt vor der nächsten Verbindung erneut.</string>
+    <string name="cert_look">Zertifikat ansehen</string>
+    <string name="cert_fine">Es gibt nichts zu entscheiden: Das Zertifikat wird akzeptiert oder der Server antwortet gerade nicht.</string>
+    <string name="cert_trusted_type_again">Dem Zertifikat von %1$s wird vertraut. Gib das Passwort noch einmal ein, um dich anzumelden.</string>
+    <string name="cert_trusted_done">Dem Zertifikat von %1$s wird vertraut.</string>
+    <string name="cert_moved_on">Der Server zeigt jetzt ein anderes Zertifikat als das, das du angesehen hast. Sieh dir dieses an.</string>
+    <string name="server_why_certificate">seinem Zertifikat wird hier nicht vertraut</string>
 </resources>

@@ -63,8 +63,9 @@ internet without HTTPS.
 - **The session** is renewed by itself when DSM ends it; the password stays encrypted on your device
   (or in the server's data folder) and is sent only to your NAS, in the body of the request, never in
   the address.
-- **A self-signed HTTPS certificate** on the NAS is refused as on any other server: use a certificate
-  DSM can obtain for your domain (*Control Panel › Security › Certificate*), or the plain `http` address on your home network.
+- **A self-signed HTTPS certificate** on the NAS: from version 2.6 Trackhop shows it and asks whether to trust
+  it ([how](self-hosted-playlist-sync#a-server-with-its-own-certificate)). Better still, a certificate DSM can obtain
+  for your domain (*Control Panel › Security › Certificate*). Before 2.6 it is refused.
 
 ## When it fails
 

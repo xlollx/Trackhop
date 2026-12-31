@@ -25,6 +25,8 @@ internal class CliConn(private val c: CliCommands) {
                 "Tried when the first one does not answer; the one that worked last is tried first next time. Without <url> it shows both."),
             Cli.Cmd("headers", "Services and playlists", listOf("headers <service> [\"Name: value\" ... | none]"), "a personal server's extra HTTP headers, for a server behind an authenticating proxy",
                 "Sent with every request to the server (Cloudflare Access, Pangolin, Authelia…). One header per argument; they replace the ones before. Without any it shows their names, never their values."),
+            Cli.Cmd("certificate", "Services and playlists", listOf("certificate <service> [trust <fingerprint> | forget]"), "a personal server's own certificate: what is trusted, and the one it shows",
+                "For a server at home whose certificate no known authority vouches for. Compare the fingerprint with the one on the server, then trust it: it holds for that address and that certificate only."),
             Cli.Cmd("why", "Syncs", listOf("why <sync> \"Artist - Title\""), "why a track was not matched: the closest candidates, their score and its parts"),
             Cli.Cmd("plex", "Discover", listOf(
                 "plex signin [--pick \"<server>\"] [--service plex@2] [--header \"Name: value\"]",
@@ -52,6 +54,7 @@ internal class CliConn(private val c: CliCommands) {
     fun run(command: String, p: List<String>, o: Cli.Opts): Int? = when (command) {
         "address" -> address(p)
         "headers" -> headers(p)
+        "certificate" -> certificate(p)
         "why" -> why(p)
         "plex" -> plex(p, o)
         else -> null
@@ -66,6 +69,29 @@ internal class CliConn(private val c: CliCommands) {
         if (!r.containsKey("addressInUse")) throw Cli.Failure(1, "${s.s("name")} is not a connected personal server reached at an address")
         out.println("Second address: ${r["awayAddress"].str() ?: "none"}")
         out.println("Now via: ${r["addressInUse"].str() ?: "-"}")
+        return 0
+    }
+
+    private fun certificate(p: List<String>): Int {
+        val usage = "usage: trackhop certificate <service> [trust <fingerprint> | forget]"
+        if (p.isEmpty()) throw Cli.Failure(2, usage)
+        val at = "services/${enc(c.service(p[0]).s("id"))}/certificate"
+        val r = when (p.getOrNull(1)) {
+            null -> api.get(at)
+            "trust" -> api.send("PUT", at, buildJsonObject { put("fingerprint", p.drop(2).joinToString("").ifEmpty { throw Cli.Failure(2, usage) }) })
+            "forget" -> api.send("DELETE", at, null)
+            else -> throw Cli.Failure(2, usage)
+        }.jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        val trusted = (r["trusted"] as? JsonArray).orEmpty().map { it.jsonObject }
+        out.println("Trusted: " + if (trusted.isEmpty()) "none" else "")
+        trusted.forEach { out.println("  ${it.s("address")}  ${it.s("name")}, valid until ${it.s("validUntil").take(10)}\n  ${it.s("fingerprint")}") }
+        (r["asks"] as? JsonObject)?.let { a ->
+            out.println(when (a.s("kind")) { "changed" -> "Not the certificate you trusted: ${a.s("address")} now shows"; "now_good" -> "Recognised by itself now: ${a.s("address")} shows"; else -> "Not trusted: ${a.s("address")} shows" })
+            out.println("  ${a.s("name")}, issued by ${a["issuer"].str() ?: "the server itself"}, valid ${a.s("validFrom").take(10)} to ${a.s("validUntil").take(10)}\n  ${a.s("fingerprint")}")
+            if (a.s("matchesAddress") == "false") out.println("  It is made for another name.")
+            out.println("Compare the fingerprint with the one on the server, then: trackhop certificate ${p[0]} trust ${a.s("fingerprint")}")
+        }
         return 0
     }
 
