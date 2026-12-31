@@ -73,7 +73,7 @@ internal fun Web.orderPage(r: Web.Req, service: MusicProvider, playlist: Playlis
     body.append("""<p class="muted">${h(env.text("order_about", name))}</p>""")
     if (l == null) {
         body.append("""<div class="card err">${h(look.exceptionOrNull()?.message ?: tx("web_error"))}</div>""")
-        return send(r.ex, 200, page(env.text("order_title"), body.toString()))
+        return send(r.ex, 200, page(env.text("order_title"), body.toString(), back = back))
     }
     l.problem?.let { body.append("""<p class="warn">${h(it)}</p><p class="muted">${h(env.text("order_instead", env.text("tools_make_title")))}</p>""") }
     val concerned = l.syncs.filter { it.effect != PlaylistOrder.Effect.ADDS }
@@ -118,7 +118,7 @@ internal fun Web.orderPage(r: Web.Req, service: MusicProvider, playlist: Playlis
         } else body.append(warnings)
     } else body.append(warnings)
     body.append("""<p><a href="${h(back)}">${h(playlist.name)}</a></p>""")
-    send(r.ex, 200, page(env.text("order_title"), body.toString()))
+    send(r.ex, 200, page(env.text("order_title"), body.toString(), back = back))
 }
 
 /** GET and POST /services/{service}/playlists/{playlist}/order, POST .../order/undo. False for any other call. */
@@ -135,7 +135,7 @@ internal fun Web.apiOrder(method: String, rest: List<String>, query: Map<String,
     val back = "/playlists/${q(p.id)}/${q(playlist.id)}/order"
     fun begin(plan: PlaylistOrder.Plan?) {
         val task = OrderServer.start(env, look, back, plan, flag("pause")) ?: return error(409, "A playlist is being put in order already.")
-        json(202, buildJsonObject { put("task", task.id); if (plan != null) { put("moves", plan.moves); put("seed", plan.seed) } })
+        json(202, buildJsonObject { put("task", task.id); if (plan != null) { put("moves", plan.moves); if (plan.by == PlaylistOrder.By.SHUFFLE) put("seed", plan.seed) } })
     }
     if (undo) {
         look.problem?.let { return true.also { _ -> error(409, it) } }

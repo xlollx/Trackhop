@@ -112,6 +112,14 @@ class PlaylistOrderTest {
         assertTrue(l.plan(env, By.TITLE).ready)
     }
 
+    @Test fun theSamePlanHasTheSameNameAndAnotherOneAnother() {
+        val l = look()
+        fun name(by: By, back: Boolean = false, seed: Long = 1) = l.plan(env, by, back, seed).shown
+        assertEquals("the number is the shuffle's only", name(By.TITLE), name(By.TITLE, seed = 2))
+        assertEquals("and a shuffle has no other way round", name(By.SHUFFLE), name(By.SHUFFLE, back = true))
+        assertEquals(4, setOf(name(By.TITLE), name(By.TITLE, back = true), name(By.SHUFFLE), name(By.SHUFFLE, seed = 2)).size)
+    }
+
     // ------------------------------------------------------------------ on the service
 
     @Test fun songsAreMovedNeverTakenOutAndTheOrderComesBack() {
@@ -192,7 +200,7 @@ class PlaylistOrderTest {
     }
 
     @Test fun aListingNotWholeIsNotTouched() {
-        svc.shortReads.addAll(listOf(3, 3, 2, 1, 3, 2, 1, 2, 3))
+        repeat(9) { svc.shortReads += 1 }
         val l = runBlocking { PlaylistOrder.look(env, svc, Playlist("p", "Mix", 40)) }
         assertNotNull(l.problem)
         assertThrows(ProviderException::class.java) { runBlocking { PlaylistOrder.run(env, l.plan(env, By.TITLE)) } }

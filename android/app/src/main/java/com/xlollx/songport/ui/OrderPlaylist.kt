@@ -131,6 +131,8 @@ internal fun OrderPlaylistPage(provider: MusicProvider, playlist: Playlist, onCh
         OrderRun.run.finished.value = null
         said = r.fold({ it.lines }, { listOf(it.userMessage(ctx)) })
         sure = r.getOrNull()?.done == true
+        // What was on the page is the list of before: read again, then shown.
+        look = null
         onChanged(); changes++
     }
     LaunchedEffect(running, changes) {

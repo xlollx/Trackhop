@@ -89,12 +89,14 @@ class OrderPlaylistFlowTest : FlowTest() {
         assertEquals(road.tracks.map { it.title.lowercase() }.sorted(), road.tracks.map { it.title.lowercase() })
         waitText(s(R.string.order_done, "Road Trip"), ms = 30_000)
         assertFalse("its sync is paused", store.job("morning")!!.enabled)
+        waitFor("the way back", 30_000) { shown(ORDER_UNDO_TAG) }
         snapshot("order-5-done-light")
         press(ORDER_UNDO_TAG)
         waitText(s(R.string.order_undo_desc))
         press(ORDER_YES_TAG)
         waitFor("the order of before", 30_000) { road.tracks.map { it.id } == before }
         waitText(s(R.string.order_undone, "Road Trip"), ms = 30_000)
+        waitFor("the playlist read again", 30_000) { shown(ORDER_GO_TAG) }
         assertFalse("used up", shown(ORDER_UNDO_TAG))
     }
 

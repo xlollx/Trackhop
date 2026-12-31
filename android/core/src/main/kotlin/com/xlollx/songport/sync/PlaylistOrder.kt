@@ -61,7 +61,7 @@ object PlaylistOrder {
         fun plan(env: Env, by: By, backwards: Boolean = false, seed: Long = 0): Plan {
             val wanted = if (by == By.SHUFFLE) shuffled(now, seed) else PlaylistOps.order(now, by, backwards)
             val moves = Reorder.moves(now.map { it.id }, wanted.map { it.id }).size
-            return Plan(this, by, backwards && by != By.SHUFFLE, seed, wanted, moves, if (by == By.SHUFFLE) 0 else now.count { !PlaylistOps.has(it, by) },
+            return Plan(this, by, backwards && by != By.SHUFFLE, if (by == By.SHUFFLE) seed else 0, wanted, moves, if (by == By.SHUFFLE) 0 else now.count { !PlaylistOps.has(it, by) },
                 problem ?: off[by] ?: tooMany(env, provider, moves))
         }
     }

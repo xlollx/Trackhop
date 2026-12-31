@@ -73,10 +73,11 @@ class OrderWebTest {
     private fun t(id: String, title: String, year: Int = 0) = Track(id, title, listOf("Band"), "Album", 200_000, year = year)
 
     @Before fun start() {
-        installServerConnectors()
-        Providers.testDoubles = listOf(mem, still)
+        // Connectors as any other: the pages list only the ones of Services.
+        Providers.install(listOf(mem, still).map { p -> Providers.Factory(p.serviceId) { p } })
         data = tmp.newFolder("data")
         env = ServerEnv(data, Strings.load(null), "http://127.0.0.1")
+        env.store.updateSettings { it.copy(connectors = listOf("mem", "still"), connectorsInit = true) }
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         LocalKey.write(data, server.address.port)
         base = "http://127.0.0.1:${server.address.port}"
@@ -85,7 +86,7 @@ class OrderWebTest {
         still.lists["s"] = mutableListOf(t("b", "B"), t("a", "A"))
     }
 
-    @After fun stop() { server.stop(0); LocalKey.reset(); Providers.testDoubles = emptyList() }
+    @After fun stop() { server.stop(0); LocalKey.reset(); installServerConnectors() }
 
     private fun ids() = synchronized(mem.lists) { mem.lists["a/b"]!!.joinToString("") { it.id } }
     private fun page(path: String, form: Map<String, String>? = null): HttpResponse<String> = client.send(
