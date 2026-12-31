@@ -5465,7 +5465,7 @@
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Novidades das suas playlists</string>
     <string name="notices_row">O que entrou, saiu ou foi trocado sem você</string>
-    <string name="notices_about">No máximo um aviso por dia, para tudo o que está aqui. Uma entrada fica %1$d dias.</string>
+    <string name="notices_about">Você é avisado no máximo uma vez por dia do que está aqui. Uma entrada fica %1$d dias.</string>
     <string name="notices_none">Nada a contar. Quando algo mudar em uma playlist sem você, aparece aqui.</string>
     <string name="notices_kind_watched">Playlists que você acompanha</string>
     <string name="notices_kind_swapped">Faixas que o serviço trocou</string>
@@ -5475,7 +5475,7 @@
     <string name="notices_line">%1$s: %2$s</string>
     <string name="notices_more">e mais %1$d</string>
     <string name="notices_remove">Tirar desta lista</string>
-    <string name="notices_channel_desc">No máximo um aviso por dia, para todas as suas playlists.</string>
+    <string name="notices_channel_desc">No máximo uma vez por dia, para todas as suas playlists.</string>
     <string name="notify_event_playlists">Novidades das suas playlists (faixas sumidas, trocadas, novas)</string>
     <plurals name="notices_new">
         <item quantity="one">%1$d nova</item>
@@ -5757,11 +5757,32 @@
     <string name="whats_new_26_changed_body">Fique de olho em uma playlist, sua, de um amigo ou de um link: no máximo um aviso por dia diz o que entrou e o que saiu. Com a sua própria chave do Spotify só dá para ler as suas playlists: é regra do Spotify. A máquina do tempo mostra como era uma playlist em datas anteriores e traz de volta as músicas que saíram; começa a partir de agora. As duas em Ferramentas.</string>
     <string name="whats_new_26_small_title">Coisas menores</string>
     <string name="whats_new_26_small_body">Um texto, uma conversa exportada ou o seu próprio chat do Telegram vira playlist: em Ferramentas.\nA corrigir tem busca e filtros.\nUma busca encontra uma playlist também sem os acentos.\nO Koel aceita estrelas.\nUm backup guarda mais do que antes, e uma configuração grande usa menos memória.</string>
-    <string name="whats_new_26_more_replaced">Faixas que não tocam: uma música já substituída não é proposta de novo.</string>
+    <string name="whats_new_26_more_replaced">Faixas que não tocam: uma música já substituída não é proposta de novo. Quando uma que você manteve ou removeu volta a tocar, o Trackhop pergunta.</string>
     <string name="whats_new_26_more_titles">Um título longo pode ser lido inteiro, e a música a combinar abre no serviço dela.</string>
     <string name="whats_new_26_more_file">Uma playlist de arquivo pode ser atualizada com um arquivo mais novo, e continua nas suas sincronizações.</string>
     <string name="whats_new_26_more_off">Uma sincronização desativada não pede nada.</string>
     <string name="note_source_in_part">%1$s enviou %2$d de %3$d músicas desta vez. Nada foi removido por causa das outras: elas são procuradas de novo na próxima sincronização.</string>
+    <!-- Songs that did not play, kept or removed, and play again (sync/PlaysAgain) -->
+    <string name="notices_kind_again">Músicas que voltaram a tocar</string>
+    <plurals name="notices_again">
+        <item quantity="one">%1$d música voltou a tocar</item>
+        <item quantity="other">%1$d músicas voltaram a tocar</item>
+    </plurals>
+    <string name="again_song">“%1$s” de %2$s</string>
+    <string name="again_put_back">%1$s pode ser tocada de novo no %2$s. Colocar de volta em “%3$s”?</string>
+    <string name="again_replace">%1$s pode ser tocada de novo no %2$s, em outra versão. Colocar essa em “%3$s” no lugar da que não toca?</string>
+    <string name="again_plays">%1$s voltou a tocar no %2$s. Já está em “%3$s”: não há nada a fazer.</string>
+    <string name="again_many">Estas músicas de “%1$s” podem ser tocadas de novo no %2$s: %3$s. Atualizar a playlist com elas?</string>
+    <string name="again_plays_many">Estas músicas de “%1$s” voltaram a tocar no %2$s: %3$s. Já estão na playlist: não há nada a fazer.</string>
+    <string name="again_done">Músicas colocadas de volta: %1$d.</string>
+    <string name="again_not_now">O %1$s não toca mais essa música. Nada foi alterado, e o Trackhop continua procurando.</string>
+    <string name="again_yes_all">Sim para todas</string>
+    <string name="again_no_all">Não para todas</string>
+    <string name="again_refused">Músicas para as quais você disse não: %1$d</string>
+    <string name="again_switch">Avisar quando uma música que mantive ou removi voltar a tocar</string>
+    <string name="again_switch_desc">Uma vez por semana o Trackhop procura de novo as músicas que não tocavam e que você manteve ou removeu. Nada muda sem o seu sim.</string>
+    <string name="note_taken_out">%1$d não adicionadas de novo: você as removeu porque não tocavam.</string>
+    <string name="again_version">A versão que toca: %1$s</string>
     <string name="rules_file_open">Abrir regras de um arquivo</string>
     <string name="rules_file_save">Salvar as regras em um arquivo</string>
     <string name="rules_file_note">Para usar em outro celular ou servidor, ou mandar a um amigo: as regras e os nomes das listas, nunca uma conta ou um login.</string>

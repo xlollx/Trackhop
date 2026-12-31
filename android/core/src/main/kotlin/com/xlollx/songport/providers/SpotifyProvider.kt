@@ -406,6 +406,25 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
         )
     }
 
+    /**
+     * Each track read with the user's market, as [unplayable] reads a playlist: playable when Spotify says so of that very
+     * track. Where it would play another edition instead (a relink) it says nothing of the track itself.
+     */
+    override suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer> = ids.distinct().associateWith { id ->
+        val t = try {
+            api(ctx, "GET", "$API/tracks/${Http.enc(id)}?market=from_token")
+        } catch (e: ProviderException) {
+            if (e.code == 404) return@associateWith Offer.UNAVAILABLE
+            throw e
+        }
+        val playable = t["is_playable"].bool
+        when {
+            playable == false -> Offer.UNAVAILABLE
+            playable == true && t["id"].str == id && t["linked_from"].isNullish -> Offer.PLAYABLE
+            else -> Offer.UNKNOWN
+        }
+    }
+
     override suspend fun track(ctx: Env, trackId: String): Track? =
         api(ctx, "GET", "$API/tracks/${Http.enc(trackId)}").takeIf { it["id"].str != null }?.let { toTrack(it) }
 
