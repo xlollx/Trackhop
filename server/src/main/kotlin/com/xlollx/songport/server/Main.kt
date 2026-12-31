@@ -257,7 +257,7 @@ fun launch(
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val updated = File(config.dataDir, "store.json").exists()
     ServerLocksWeb.desktop = edition == Html.Edition.DESKTOP
-    val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions, !config.locale.isNullOrBlank())
+    val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions, !config.locale.isNullOrBlank()).apply { outsideOnly = sharedRoot != null }
     if (iphoneLine && !officialOnly) IphoneLine.atStart(env, updated)
     Welcome.atStart(env, updated)
     WhatsNew.atStart(env, updated)

@@ -598,12 +598,17 @@ private fun Web.settingsJson() = buildJsonObject {
  * server are never asked.
  */
 internal fun Web.internalAddressProblem(url: String?): String? {
-    if (sharedRoot == null || url.isNullOrBlank()) return null
+    if (sharedRoot == null) return null
+    return internalAddress(url)?.let { "$it is the server's own address or a link-local one: on a shared server only the admin can use it." }
+}
+
+/** The host of [url] when it is this machine itself or a link-local address; null for any other, and for a name that does not resolve. */
+internal fun internalAddress(url: String?): String? {
+    if (url.isNullOrBlank()) return null
     val u = url.trim().let { if ("://" in it) it else "http://$it" }
     val host = runCatching { java.net.URI(u).host }.getOrNull()?.removePrefix("[")?.removeSuffix("]")?.takeIf { it.isNotEmpty() } ?: return null
     val all = runCatching { java.net.InetAddress.getAllByName(host) }.getOrNull() ?: return null
-    if (all.none { it.isLoopbackAddress || it.isLinkLocalAddress || it.isAnyLocalAddress }) return null
-    return "$host is the server's own address or a link-local one: on a shared server only the admin can use it."
+    return host.takeIf { all.any { it.isLoopbackAddress || it.isLinkLocalAddress || it.isAnyLocalAddress } }
 }
 
 /** [internalAddressProblem] of the first of a notification channel's settings that is an address. */

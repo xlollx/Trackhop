@@ -9,6 +9,7 @@ import com.xlollx.songport.sync.ChatExport
 import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.SongsInText
 import com.xlollx.songport.sync.TrackLinks
+import com.xlollx.songport.sync.UniversalLink
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -91,6 +92,7 @@ private fun Web.songsReview(o: SongsInText.Outcome): String {
         if (c.chats > 1) sb.append("""<p class="warn">${h(env.text("songs_chat_chats", c.chats))}</p>""")
         if (!c.whole) sb.append("""<p class="warn">${h(env.text("songs_chat_cut", ChatExport.MAX_SONGS))}</p>""")
     }
+    if (o.tooManyLinks) sb.append("""<p class="warn">${h(env.text("songs_text_many_links", UniversalLink.MAX_LINKS))}</p>""")
     if (o.unread > 0) sb.append("""<p class="muted">${h(env.text("songs_text_unread", o.unread))}</p>""")
     if (o.songs.isEmpty()) return sb.append("""<div class="card"><p>${h(env.text(if (o.chat != null) "songs_chat_none" else "songs_text_none"))}</p><p><a href="$SONGS_PAGE">${h(env.text("nav_back"))}</a></p></div>""").toString()
     sb.append("""<form method="post" action="$SONGS_PAGE" class="card wt-form"><input type="hidden" name="step" value="save"><p class="muted">${h(env.text("songs_text_review"))}</p>""")
@@ -143,6 +145,8 @@ private fun JsonObjectBuilder.putSongs(o: SongsInText.Outcome) {
         }
     }))
     put("unreadLinks", o.unread)
+    // Only when the text had more of Trackhop's own links than are read of one.
+    if (o.tooManyLinks) put("readOwnLinks", UniversalLink.MAX_LINKS)
 }
 
 /**

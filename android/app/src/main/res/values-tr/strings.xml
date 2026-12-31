@@ -5116,6 +5116,7 @@
     <string name="songs_text_none">Bu metinde şarkı bulunamadı. Adlar Sanatçı - Başlık olarak, satırda bir veya daha çok okunur.</string>
     <string name="songs_text_review">İstemediklerinizin işaretini kaldırın. Şarkı olmayabilecek satırlar işaretsiz bırakılır.</string>
     <string name="songs_text_unread">Okunamayan bağlantılar: %1$d</string>
+    <string name="songs_text_many_links">Bu metinde %1$d adetten fazla Trackhop bağlantısı var: yalnızca ilk %1$d tanesi okunuyor. Diğerlerini ayrıca yapıştırın.</string>
     <string name="songs_text_links">Bağlantılar okunuyor: %1$d / %2$d</string>
     <string name="songs_text_ai">Yapay zekânıza da sorun</string>
     <string name="songs_text_ai_note">Düz cümlelerde geçen şarkıları da bulur. Metnin kendisi, içindeki başka kişilerin adları ve sözleriyle birlikte %1$s hizmetine gönderilir.</string>
@@ -5900,6 +5901,9 @@
     <string name="linkup_update_note">Yalnızca bu bağlantılarla gelen şarkılar çıkarılır. Kendi eklediğiniz şarkılar kalır.</string>
     <string name="linkup_same">%1$s kopyanız zaten güncel.</string>
     <string name="linkup_missing">Bu bağlantıda yalnızca %1$s listesinin son değişiklikleri var, öncekiler burada yok. Gönderenden listenin tamamını isteyin.</string>
+    <string name="linkup_not_whole">%1$s listenin tamamını vermedi, bu yüzden bağlantı yok: diğerlerine şarkı çıkarmalarını söylerdi.</string>
+    <string name="linkup_order_only">Şarkılar aynı. Yalnızca sıraları değişebilir.</string>
+    <string name="linkup_too_long">%1$s %2$d bağlantıyla geliyor. Trackhop en fazla %3$d tanesini birleştirebilir.</string>
     <string name="linkup_part">Bu liste %2$d bağlantıyla geliyor, şimdiye kadar %1$d tanesi ulaştı. Diğerlerini de istediğiniz sırayla açın.</string>
     <string name="undo_run">Bu eşitlemeden önceki hâline getir</string>
     <string name="undo_run_title">Bu eşitlemeden önce</string>

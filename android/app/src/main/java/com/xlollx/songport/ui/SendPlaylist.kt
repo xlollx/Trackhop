@@ -65,6 +65,7 @@ internal fun SendPlaylistDialog(provider: MusicProvider, playlist: Playlist, onC
                 val e = error
                 when {
                     e != null -> ToolError(e, onRetry = { tries++ })
+                    update.notWhole -> { LinkNotWhole(update); LinkUpdateChoice(update) }
                     links == null -> ToolLoading(stringResource(if (tracks == null) R.string.loading else R.string.link_twins_looking))
                     parts.isEmpty() || parts.first().total == 0 -> Text(stringResource(R.string.send_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     parts.size > 1 -> Text(stringResource(R.string.discover_link_parts, parts.size), style = MaterialTheme.typography.bodyMedium)

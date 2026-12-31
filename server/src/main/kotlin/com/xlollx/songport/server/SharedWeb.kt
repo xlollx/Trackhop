@@ -78,7 +78,7 @@ internal object SharedServer {
     }
 
     /** The one check of an address a group meets at, made here or named in an invite of any kind; blank: it meets at none. */
-    fun checked(web: Web, address: String): String = address.also { a -> web.internalAddressProblem(a)?.let { throw IllegalArgumentException(it) } }
+    fun checked(web: Web, address: String): String = address.also { a -> web.internalAddressProblem(a)?.let { throw Internal(it) } }
 
     fun join(web: Web, j: Joining): SharedGroup {
         val invite = Invite.parse(j.link) ?: throw IllegalArgumentException(if (Invite.newer(j.link)) web.env.text("follow_newer") else tx("web_not_an_invite_link_https_trackhop"))
@@ -89,6 +89,10 @@ internal object SharedServer {
         val local = PlaylistRef(p.id, j.playlist?.takeIf { it.isNotBlank() }, invite.name)
         return SharedGroups.join(web.env, invite, folder, File(folder).name, if (invite.follow) j.me.trim() else me(web, j.me), p.serviceId, local, j.auth?.takeIf { invite.transport == Invite.NTFY }).first
     }
+
+    /** An address of the server's own network, asked for by who may not reach it ([Web.internalAddressProblem]): the API answers 403. */
+    class Internal(message: String) : IllegalArgumentException(message)
+
 
     /** How the others see this member: the name given, else what this Trackhop is. */
     private fun me(web: Web, name: String) = name.trim().take(MAX_ME).ifEmpty { web.edition.product }
@@ -164,7 +168,7 @@ internal object SharedServer {
  */
 internal fun Web.apiShared(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     if (rest.firstOrNull() != "shared" || rest.size > 3) return false
-    fun <T> tried(block: () -> T): T? = runCatching(block).getOrElse { error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")); null }
+    fun <T> tried(block: () -> T): T? = runCatching(block).getOrElse { error(when (it) { is SharedServer.Internal -> 403; is IllegalArgumentException -> 400; else -> 502 }, it.message ?: tx("web_error")); null }
     if (rest.size == 1) {
         when (method) {
             "GET" -> json(200, JsonArray(SharedServer.groups(env).map { SharedServer.json(env, it) }))

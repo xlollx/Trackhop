@@ -16,10 +16,10 @@ import com.xlollx.songport.providers.MusicProvider
  *
  * What a holder of the link can do. Read the playlist: names of songs, when each came, and the name of
  * whoever shares it if they gave one. Not change it: only the creator's signature counts. Not learn who
- * else follows: followers send nothing ([SharedGroups.quiet]); a name, if they chose one, goes to the
- * creator, and their Trackhops neither keep nor pass on another's. Somebody who bends their own software could
- * fill an ntfy channel (the server's limits by address and [NtfyServer.MAX_POLL_BYTES] bound it) and so hold
- * up the news, or read the names chosen; the answer is to stop and share a new link.
+ * else follows: followers send nothing ([SharedGroups.quiet]); a name, if they chose one, is sealed for the
+ * creator alone ([SealedName]), so that somebody who bends their own software sees only that a card is there.
+ * Such a person could fill an ntfy channel (the server's limits by address and [NtfyServer.MAX_POLL_BYTES]
+ * bound it) and so hold up the news; the answer is to stop and share a new link.
  */
 object PlaylistFollow {
     /** The ways a playlist can be followed: each member writes only what they sign, and the link holds all it takes to read. */

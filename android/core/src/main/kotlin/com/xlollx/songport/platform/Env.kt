@@ -32,6 +32,9 @@ interface Env {
     /** One line in the diagnostic log. */
     fun log(tag: String, message: String)
 
+    /** Whether an address that came from somebody else (an invitation, a word on a group's channel) may be called from here: on a server of several people, not that server itself. */
+    fun mayCall(address: String): Boolean = true
+
     /** Starts the sign-in of [provider] the way [mode] says (browser, credentials form...). */
     fun startAuth(provider: MusicProvider, mode: AuthMode)
 

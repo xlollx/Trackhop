@@ -35,7 +35,8 @@ data class LinkCopy(
  * Who sends: [start] makes a key for this playlist alone, whose public half is its id in the links. The id says
  * nothing of who made it, and two playlists of one person have nothing in common. Each link is signed, so that nobody
  * else, not even who got one, can make another that updates the copies; and numbered, so that an old one does
- * nothing. The state is this device's alone and in no backup: two devices would number their messages alike.
+ * nothing. The number is given when the link is made, not when it is sent: an address can be copied by hand or
+ * scanned from the screen, which nothing tells. The state is this device's alone and in no backup: two devices would number their messages alike.
  *
  * Who receives: [read] says what a link would do, [keep] makes the copy and [apply] updates it. The copy is a File
  * playlist with a two-way pair of syncs to a playlist on a service: what the person adds or takes out there stays
@@ -49,16 +50,25 @@ object LinkUpdates {
     /** A message names this many songs in words; the link has them all. */
     private const val NAMED = 3
     const val MAX_COPIES = 200
-    private const val MAX_PARTS = 60
-    private const val MAX_PART_FILES = 200
+    /** The links one playlist can come in: some 20,000 songs. */
+    const val MAX_PARTS = 200
+    private const val MAX_PART_FILES = 2 * MAX_PARTS
+    /** The lists of this many numbers given last stay, for a word that a link was sent which comes late. */
+    private const val MADE_KEPT = 5
     private const val PARTS_KEPT_MS = 30 * 24 * 60 * 60_000L
 
     // ------------------------------------------------------------------ who sends
 
-    /** A playlist whose changes are offered to be told. [number]: the last message's, 0 when none was sent yet; [twins]: the services of that one. */
+    /** A playlist whose changes are offered to be told. */
     @Serializable
     data class Sent(
-        val provider: String, val playlistId: String, val name: String, val id: String, val number: Int = 0, val twins: String = "", val since: Long = 0,
+        val provider: String, val playlistId: String, val name: String, val id: String,
+        /** The highest number given to a list so far, and that list's sum: shown in a link, whether it was sent or not. 0: none yet. */
+        val number: Int = 0, val sum: String = "",
+        /** The last message known to be sent (0: none), and the one before it: what changed is told from there. */
+        val told: Int = 0, val before: Int = 0,
+        /** The services of the last message. */
+        val twins: String = "", val since: Long = 0,
         /** The songs' sum the person did not want to tell: offered again only once the playlist is another. */
         val quiet: String = "",
         /** Off: nothing is told and its links are plain ones; the key and the number stay, so that it can go on. */
@@ -67,18 +77,20 @@ object LinkUpdates {
         val ref: Pair<String, String> get() = provider to playlistId
     }
 
-    /** The message that would go now: [number], what changed since the one before, and the whole list. */
-    class Message internal constructor(val sent: Sent, val number: Int, val before: List<Track>, val tracks: List<Track>, val twins: List<LinkTwins.Twin>, private val me: Identity) {
-        val change: SongSet.Difference = if (number == 1) SongSet.Difference(emptyList(), emptyList()) else SongSet.difference(before, tracks)
-        private val by = UniversalLink.Sending(me, number, change.came.mapTo(HashSet()) { it.id }, change.went)
+    /** The message that would go now: its [number], the whole list, and what changed since the message [after] (0: none is known to be sent). */
+    class Message internal constructor(val sent: Sent, val number: Int, val after: Int, before: List<Track>, val tracks: List<Track>, val twins: List<LinkTwins.Twin>, private val me: Identity) {
+        val change: SongSet.Difference = if (after == 0) SongSet.Difference(emptyList(), emptyList()) else SongSet.difference(before, tracks)
+        /** Which list this is: goes with [number] in the word that it was sent ([told]). */
+        val sum: String = SongFile.sum(tracks)
+        private val by = UniversalLink.Sending(me, number, change.came.mapTo(HashSet()) { it.id }, change.went, after)
 
         /** The whole list, in as many links as it takes. */
         fun links(follow: String = ""): List<UniversalLink.Built> = UniversalLink.buildParts(sent.name, tracks, twins = twins, follow = follow, update = by)
 
         /** For who has the playlist already: the whole list where one link holds it, else its changes alone, else the whole list again. */
         fun update(): List<UniversalLink.Built> = links().let { all ->
-            if (all.size == 1 || number == 1) all
-            else UniversalLink.buildChanges(sent.name, change.came, tracks.count { it.kind.isEmpty() && it.title.isNotBlank() }, by)?.let(::listOf) ?: all
+            if (all.size == 1 || change.none) all
+            else UniversalLink.buildChanges(sent.name, change.came, tracks.size, by)?.let(::listOf) ?: all
         }
 
         /** "Road trip: + 3, − 1" and the first songs, for a person to read above the link. */
@@ -117,39 +129,99 @@ object LinkUpdates {
         PlaylistNotices.remove(env, PlaylistNotices.Kind.SENT, provider, playlistId)
     }
 
+    /** What a link can hold of a playlist. */
+    private fun songs(l: List<Track>) = l.filter { it.kind.isEmpty() && it.title.isNotBlank() }
+
     /**
-     * The message for the playlist as it is now ([tracks]; null: as it was last read). Nothing is kept: [commit] does,
-     * once the message is handed to an app. A playlist unchanged since the last message gives that message again.
-     * Null when there is nothing to go by, or this device lost the key.
+     * The message for the playlist as it is now ([tracks], whole; null: as it was last read). Its list gets a number of
+     * its own here, unless it is the one the last number was given to: whoever sees the link can take it. What changed is
+     * told from the last message known to be sent ([commit], [told]). Null when there is nothing to go by, or this device
+     * lost the key.
      */
-    fun prepare(env: Env, sent: Sent, tracks: List<Track>? = null, twins: List<LinkTwins.Twin>? = null): Message? = synchronized(lock(env)) {
+    fun prepare(env: Env, sent: Sent, tracks: List<Track>? = null, twins: List<LinkTwins.Twin>? = null, at: Long = System.currentTimeMillis()): Message? = synchronized(lock(env)) {
         val me = identity(env, sent) ?: return null
-        fun kept(which: String) = SongFile.read(file(env, sent.provider, sent.playlistId, which))?.second
-        val last = kept("sent")
-        val now = tracks ?: kept("now") ?: last ?: return null
-        val same = twins ?: LinkTwins.read(sent.twins.split(':'))
-        if (sent.number == 0 || last == null) return Message(sent, sent.number + 1, emptyList(), now, same, me)
-        return if (SongSet.difference(last, now).none) Message(sent, sent.number, kept("before") ?: last, now, same, me)
-        else Message(sent, sent.number + 1, last, now, same, me)
+        var s = states(env).firstOrNull { it.ref == sent.ref && it.id == sent.id } ?: return null
+        val list = songs(tracks ?: kept(env, s, NOW) ?: kept(env, s, SENT) ?: kept(env, s, made(s.number)) ?: return null)
+        val sum = SongFile.sum(list)
+        if (s.number == 0 || sum != s.sum) {
+            s = s.copy(number = s.number + 1, sum = sum)
+            write(env, s, made(s.number), list, at)
+            file(env, s.provider, s.playlistId, made(s.number - MADE_KEPT)).delete()
+            write(env, states(env).map { if (it.ref == s.ref) s else it })
+        }
+        // Read just now: the word that it was sent must not find an older one as the newest known.
+        if (tracks != null) write(env, s, NOW, list, at)
+        return message(env, s, list, twins, me)
+    }
+
+    /** The last list that was given a number, as it was then: with what it told; null when none was, or this device lost the key. */
+    fun last(env: Env, sent: Sent, twins: List<LinkTwins.Twin>? = null): Message? = synchronized(lock(env)) {
+        val me = identity(env, sent) ?: return null
+        val s = states(env).firstOrNull { it.ref == sent.ref && it.id == sent.id } ?: return null
+        message(env, s, kept(env, s, made(s.number)) ?: return null, twins, me)
+    }
+
+    private fun message(env: Env, s: Sent, list: List<Track>, twins: List<LinkTwins.Twin>?, me: Identity): Message {
+        // The last message sent once more: with what it changed then.
+        val again = s.number == s.told
+        return Message(s, s.number, if (again) s.before else s.told, kept(env, s, if (again) BEFORE else SENT).orEmpty(), list, twins ?: LinkTwins.read(s.twins.split(':')), me)
+    }
+
+    /**
+     * The songs of a playlist to send, read now; null when the service did not list it whole: a link made of that,
+     * numbered and signed, would tell everybody that songs left.
+     */
+    suspend fun whole(env: Env, sent: Sent): List<Track>? {
+        val p = Providers.byId(sent.provider) ?: return null
+        val known = synchronized(lock(env)) { listOf(NOW, SENT, made(sent.number)).firstNotNullOfOrNull { SongFile.head(file(env, sent.provider, sent.playlistId, it))?.count } } ?: 0
+        val read = try {
+            WholeListing.read(env, p, sent.playlistId, known) { p.playlists(env) }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            env.log("link", "a playlist to send by link could not be read: ${e.javaClass.simpleName}")
+            return null
+        }
+        return read.tracks.takeIf { read.whole }
     }
 
     /** [m] was handed to the person's app: the next message starts from it, and its news are no news any more. */
-    fun commit(env: Env, m: Message, now: Long = System.currentTimeMillis()) {
-        synchronized(lock(env)) {
-            val s = states(env).firstOrNull { it.ref == m.sent.ref && it.id == m.sent.id } ?: return
-            if (m.number < s.number) return
-            fun keep(which: String, tracks: List<Track>) = SongFile.write(file(env, s.provider, s.playlistId, which), SongFile.Head(s.provider, s.playlistId, s.name, tracks.size, SongFile.sum(tracks)), tracks, now)
-            if (m.number > s.number) keep("before", m.before)
-            keep("sent", m.tracks); keep("now", m.tracks)
-            write(env, states(env).map { if (it.ref == s.ref) s.copy(number = m.number, quiet = "", twins = LinkTwins.write(m.twins).removePrefix(":")) else it })
+    fun commit(env: Env, m: Message, now: Long = System.currentTimeMillis()) { told(env, m.sent.provider, m.sent.playlistId, m.number, m.sum, m.twins, now) }
+
+    /**
+     * The message [number] was sent, with the list of [sum] (null: whichever has that number): what a page shows can be
+     * older than the playlist when its button is pressed. False when that message is not known here.
+     */
+    fun told(env: Env, provider: String, playlistId: String, number: Int, sum: String?, twins: List<LinkTwins.Twin>? = null, now: Long = System.currentTimeMillis()): Boolean {
+        val s = synchronized(lock(env)) {
+            val s = states(env).firstOrNull { it.ref == provider to playlistId } ?: return false
+            val (head, list) = SongFile.read(file(env, provider, playlistId, made(number))) ?: return false
+            if (sum != null && head.sum != sum) return false
+            if (number < s.told) return true
+            val next = s.copy(told = number, before = if (number > s.told) s.told else s.before, quiet = "", twins = twins?.let { LinkTwins.write(it).removePrefix(":") } ?: s.twins)
+            if (number > s.told) {
+                kept(env, s, SENT)?.let { write(env, s, BEFORE, it, now) }
+                write(env, s, SENT, list, now)
+            }
+            write(env, states(env).map { if (it.ref == s.ref) next else it })
+            next
         }
-        PlaylistNotices.markSeen(env, PlaylistNotices.entries(env).filter { it.of(PlaylistNotices.Kind.SENT, m.sent.provider, m.sent.playlistId) }.map { it.id })
+        PlaylistNotices.markSeen(env, PlaylistNotices.entries(env).filter { it.of(PlaylistNotices.Kind.SENT, provider, playlistId) }.map { it.id })
+        // The playlist went on since that list was shown: what is still to be told stays offered.
+        synchronized(lock(env)) { kept(env, s, NOW) }?.takeIf { SongFile.sum(it) != SongFile.head(file(env, provider, playlistId, SENT))?.sum }?.let { note(env, provider, playlistId, s.name, it, now) }
+        return true
     }
+
+    private const val NOW = "now"
+    private const val SENT = "sent"
+    private const val BEFORE = "before"
+    private fun made(number: Int) = "made$number"
+    private fun kept(env: Env, s: Sent, which: String) = SongFile.read(file(env, s.provider, s.playlistId, which))?.second
+    private fun write(env: Env, s: Sent, which: String, tracks: List<Track>, now: Long) =
+        SongFile.write(file(env, s.provider, s.playlistId, which), SongFile.Head(s.provider, s.playlistId, s.name, tracks.size, SongFile.sum(tracks)), tracks, now)
 
     /** The offer for the playlist as it is now was put aside. */
     fun notNow(env: Env, provider: String, playlistId: String) {
         synchronized(lock(env)) {
-            val sum = SongFile.head(file(env, provider, playlistId, "now"))?.sum.orEmpty()
+            val sum = SongFile.head(file(env, provider, playlistId, NOW))?.sum.orEmpty()
             write(env, states(env).map { if (it.ref == provider to playlistId) it.copy(quiet = sum) else it })
         }
         PlaylistNotices.remove(env, PlaylistNotices.Kind.SENT, provider, playlistId)
@@ -160,16 +232,17 @@ object LinkUpdates {
      * from the last message is among the news about playlists. Called at every reading; asks nobody.
      */
     fun note(env: Env, provider: String, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis()) {
-        val s = of(env, provider, playlistId)?.takeIf { it.number > 0 } ?: return
+        val s = of(env, provider, playlistId)?.takeIf { it.told > 0 } ?: return
         runCatching {
+            val list = songs(tracks)
             val d = synchronized(lock(env)) {
-                val last = SongFile.read(file(env, provider, playlistId, "sent"))?.second ?: return
+                val last = kept(env, s, SENT) ?: return
                 // Nothing at all where there were songs: a service's bad day, not news.
-                if (tracks.isEmpty() && last.isNotEmpty()) return
-                SongFile.write(file(env, provider, playlistId, "now"), SongFile.Head(provider, playlistId, name, tracks.size, SongFile.sum(tracks)), tracks, now)
+                if (list.isEmpty() && last.isNotEmpty()) return
+                write(env, s, NOW, list, now)
                 if (name.isNotBlank() && name != s.name) write(env, states(env).map { if (it.ref == s.ref) it.copy(name = name.take(200)) else it })
-                if (s.quiet == SongFile.sum(tracks)) return
-                SongSet.difference(last, tracks)
+                if (s.quiet == SongFile.sum(list)) return
+                SongSet.difference(last, list)
             }
             val kind = PlaylistNotices.Kind.SENT
             if (d.none) return PlaylistNotices.remove(env, kind, provider, playlistId)
@@ -184,7 +257,7 @@ object LinkUpdates {
     suspend fun afterRun(env: Env, job: SyncJob, report: SyncReport) {
         val id = report.targetId ?: job.target.playlistId ?: return
         if (report.added + report.removed == 0) return
-        val s = of(env, job.target.provider, id)?.takeIf { it.number > 0 } ?: return
+        val s = of(env, job.target.provider, id)?.takeIf { it.told > 0 } ?: return
         val p = Providers.byId(s.provider) ?: return
         try {
             val read = WholeListing.read(env, p, s.playlistId, 0)
@@ -200,19 +273,23 @@ object LinkUpdates {
         val name: String
         /** Not here yet: [keep] makes a copy. */
         class New internal constructor(override val name: String, val tracks: List<Track>, internal val id: String, internal val number: Int) : Got
-        /** [copy] would get [add] and lose [remove]; [came]: all that came with the links after it. */
-        class Update internal constructor(override val name: String, val copy: LinkCopy, val add: List<Track>, val remove: List<Track>, internal val came: List<Track>, internal val number: Int, internal val order: List<Track>?) : Got
+        /** [copy] would get [add] and lose [remove]; with neither ([onlyOrder]), take the order of the list and the number of its message. [came]: all that came with the links after it. */
+        class Update internal constructor(override val name: String, val copy: LinkCopy, val add: List<Track>, val remove: List<Track>, internal val came: List<Track>, internal val number: Int, internal val order: List<Track>?) : Got {
+            val onlyOrder: Boolean get() = add.isEmpty() && remove.isEmpty()
+        }
         /** The copy has this already, or something newer. */
         class Same internal constructor(override val name: String) : Got
         /** Changes alone, and what they follow is not here: the whole playlist must be asked for. */
         class Missing internal constructor(override val name: String) : Got
         /** One of the links of a long playlist: [have] of [of] are here. */
         class Part internal constructor(override val name: String, val have: Int, val of: Int) : Got
+        /** In [of] links: more than [MAX_PARTS], which is as many as are put together. */
+        class TooLong internal constructor(override val name: String, val of: Int) : Got
     }
 
     /** The links in [text] that can be followed by another one. */
     private fun links(text: String): List<Pair<String, UniversalLink.Shared>> =
-        UniversalLink.IN_TEXT.findAll(text).take(MAX_PARTS).mapNotNull { m -> UniversalLink.parse(m.groupValues[1])?.takeIf { it.update != null }?.let { m.groupValues[1] to it } }.toList()
+        UniversalLink.inText(text).filter { (_, s) -> s.update != null && (s.update.after > 0 || s.items.size <= UniversalLink.MAX_TRACKS) }
 
     fun isOne(text: String): Boolean = links(text).isNotEmpty()
 
@@ -244,7 +321,8 @@ object LinkUpdates {
             return Got.Update(name, copy, add.filter { it !in here }, remove.filter { it in here }, had.filter { it !in went } + add, up.number, null)
         }
         val items = if (last.parts == 1) last.items else {
-            val got = parts(env, all.filter { it.second.update == up }, up, last.parts, now)
+            if (last.parts > MAX_PARTS) return Got.TooLong(name, last.parts)
+            val got = parts(env, all.filter { it.second.update == up }, last, now)
             if (got.size < last.parts) return Got.Part(name, got.size, last.parts)
             got.flatMap { it.items }
         }
@@ -254,19 +332,20 @@ object LinkUpdates {
         return Got.Update(name, copy, d.came.filter { it !in here }, d.went.filter { it in here }, tracks, up.number, tracks)
     }
 
-    /** The parts of message [up] that are here, these ones among them, in their order. */
-    private fun parts(env: Env, given: List<Pair<String, UniversalLink.Shared>>, up: UniversalLink.Update, of: Int, now: Long): List<UniversalLink.Shared> {
-        if (of > MAX_PARTS) return emptyList()
+    /** The parts of the message of [one] that are here, the [given] ones among them, in their order. Another list with the same number (a sender whose data came back from a copy) is not mixed in. */
+    private fun parts(env: Env, given: List<Pair<String, UniversalLink.Shared>>, one: UniversalLink.Shared, now: Long): List<UniversalLink.Shared> {
+        val up = one.update!!
+        fun ofIt(s: UniversalLink.Shared) = s.update == up && s.parts == one.parts && s.total == one.total && s.part in 1..one.parts
         val dir = File(dir(env), PARTS)
         val key = PlaylistHistory.key(up.id, up.number.toString())
-        val here = given.associate { it.second.part to it.second }.toSortedMap()
+        val here = given.filter { ofIt(it.second) }.associate { it.second.part to it.second }.toSortedMap()
         synchronized(lock(env)) {
-            for ((fragment, s) in given) if (s.part in 1..of) AtomicFiles.write(File(dir, "$key-${s.part}"), fragment)
+            for ((fragment, s) in given) if (ofIt(s)) AtomicFiles.write(File(dir, "$key-${s.part}"), fragment)
             val files = dir.listFiles().orEmpty().sortedByDescending { it.lastModified() }
             files.filterIndexed { i, f -> i >= MAX_PART_FILES || now - f.lastModified() > PARTS_KEPT_MS }.forEach { it.delete() }
-            for (n in 1..of) if (n !in here) File(dir, "$key-$n").takeIf { it.isFile }?.let { f -> UniversalLink.parse(f.readText()) }?.takeIf { it.update == up && it.part == n }?.let { here[n] = it }
+            for (n in 1..one.parts) if (n !in here) File(dir, "$key-$n").takeIf { it.isFile }?.let { f -> UniversalLink.parse(f.readText()) }?.takeIf { ofIt(it) && it.part == n }?.let { here[n] = it }
         }
-        return here.filterKeys { it in 1..of }.values.toList()
+        return here.values.toList()
     }
 
     /**
@@ -295,9 +374,10 @@ object LinkUpdates {
         return among.singleOrNull() ?: used.firstOrNull { it in among }
     }
 
-    /** Does what [got] says: the File playlist changes at once, the playlist on the service with the syncs returned, to run in order. */
+    /** Does what [got] says, once the person said yes; nothing when the copy went on meanwhile. The File playlist changes at once, the playlist on the service with the syncs returned, to run in order. */
     fun apply(env: Env, got: Got.Update): List<SyncJob> {
-        val copy = got.copy
+        // Another answer can have been said yes to since this one was read.
+        val copy = copies(env).firstOrNull { it.id == got.copy.id }?.takeIf { it.number == got.copy.number } ?: return emptyList()
         val before = LocalFilesProvider.songs(env, copy.file)
         val gone = SongSet(got.remove)
         val left = before.filter { it !in gone }
