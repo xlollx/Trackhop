@@ -97,4 +97,14 @@
     <string name="ios_expires">Trackhop\'un son günü: %1$s. Daha önce yenilemediysen bundan sonra açılmaz. Yenile, silme.</string>
     <string name="ios_asks">iOS devam edilsin mi diye sorarsa evet deyin.</string>
     <string name="ios_log_copied">\'%1$s\' günlüğün tamamını da kopyalar: orada eksik varsa yapıştırın.</string>
+    <string name="ios_web_wanted_folder_1">Listeyi değiştiren her senkronizasyondan sonra (ve Trackhop başlarken) liste, kolay içe aktarma için bu klasöre yazılır: &lt;code>trackhop-missing.csv&lt;/code>, &lt;code>trackhop-missing-simple.csv&lt;/code>, &lt;code>.m3u&lt;/code>, &lt;code>.txt&lt;/code>, &lt;code>.json&lt;/code> ve &lt;code>trackhop-missing-lidarr.json&lt;/code>. Trackhop\'un yapmadığı dosyanın üzerine asla yazılmaz.</string>
+    <string name="ios_web_lidarr_key_note">Anahtar bu iPhone\'da saklanır ve bir daha gösterilmez. Kayıtlı anahtar yalnızca kaydedildiği adrese gönderilir: adresi değiştirirseniz anahtarı yeniden girin.</string>
+    <string name="ios_route_note_web">Tarayıcıdaki gibi hizmetin kendi sayfasında oturum açarsınız: Trackhop yalnızca oturumu, bu iPhone\'da tutar. Oluşturulacak bir şey yok. Resmî arayüz değil: site değişince çalışmayabilir.</string>
+    <string name="ios_route_note_web_only">Tarayıcıdaki gibi hizmetin kendi sayfasında oturum açarsınız: Trackhop yalnızca oturumu, bu iPhone\'da tutar. Resmî API yok: site değişince çalışmayabilir.</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">Bir listenin posteri: adı, sanatçıları ve en çok dinlediğiniz şarkılar (burada bağlı bir dinleme hizmetinden), kapağının renklerinde. Yazdırın ya da yazdırma penceresinden PDF kaydedin.</string>
+    <string name="ios_web_stats_kept">Yalnızca bu iPhone\'da tutulur: son %1$d gün, en fazla %2$d çalıştırma. Hiçbir yere hiçbir şey gönderilmez.</string>
+    <string name="ios_web_newest_first_the_full_log_is">En yeniler üstte</string>
+    <string name="ios_web_wanted_not_set">Henüz ayarlanmadı: bir klasör ya da Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">iPhone\'un Dosyalar penceresinde seçtiğiniz bir klasör.</string>
+    <string name="ios_web_apple_music_works_too_in_the">Apple Music de olur.</string>
 </resources>

@@ -249,6 +249,8 @@ final class PhoneUITests: XCTestCase {
     func test6TheFiveScreensLightAndDark() {
         for (theme, name) in [("Light", "20-light"), ("Dark", "30-dark")] {
             place("Settings")
+            // A row that opens: the name of the theme of now is under its title.
+            tap(words("Theme", whole: true), "the theme's row")
             tap(words(theme, whole: true), theme)
             // The page's new colours are the answer.
             save(under: words(theme, whole: true), says: nil)
@@ -501,14 +503,9 @@ final class PhoneUITests: XCTestCase {
 
     /// The list just saved to a new playlist of the server.
     private func send(_ name: String) {
-        // Its own row's: the page of a list says "Send to a service" once for each.
-        // iOS 27 reads the name and the count beside it as one text.
-        let row = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-        XCTAssert(row.waitForExistence(timeout: 20))
-        let sends = web.links.matching(NSPredicate(format: "label == 'Send to a service'")).allElementsBoundByIndex
-        let own = sends.first { $0.frame.minY >= row.frame.minY } ?? sends.first
-        XCTAssertNotNil(own)
-        tap(own!, "Send to a service")
+        // In its own row's menu, as in the app.
+        tap(web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "More: " + name)).firstMatch, "the list's menu")
+        link("Send to a service")
         press("Next")
         press("Create")
         XCTAssert(words("Sync created").waitForExistence(timeout: 30), "no sync was made")

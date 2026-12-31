@@ -283,7 +283,7 @@ final class WholeUITests: XCTestCase {
         func page(_ path: String, _ name: String, down: Int = 1) {
             app.terminate()
             let there = try? PropertyListSerialization.data(fromPropertyList: ["page": path, "base": "another"], format: .xml, options: 0)
-            try? there?.write(to: URL(fileURLWithPath: data + "/last-page"))
+            try? there?.write(to: URL(fileURLWithPath: data).deletingLastPathComponent().appendingPathComponent("last-page"))
             open(language: "en"); sleep(2)
             shot("60-" + name)
             for n in 0..<down { app.swipeUp(); sleep(1); shot("60-\(name)-\(n + 2)") }

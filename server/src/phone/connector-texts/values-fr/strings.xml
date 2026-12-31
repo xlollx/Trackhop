@@ -97,4 +97,14 @@
     <string name="ios_expires">Expiration de Trackhop : %1$s. Ensuite, il ne s\'ouvre plus, sauf si vous l\'avez déjà renouvelé. Renouvelez-le, ne le supprimez pas.</string>
     <string name="ios_asks">Si iOS demande s\'il faut continuer, acceptez.</string>
     <string name="ios_log_copied">« %1$s » copie aussi tout le journal : s\'il en manque là-bas, collez-le.</string>
+    <string name="ios_web_wanted_folder_1">Après chaque synchro qui change la liste (et au démarrage de Trackhop), la liste est écrite dans ce dossier, pour l\'importer plus facilement : &lt;code>trackhop-missing.csv&lt;/code>, &lt;code>trackhop-missing-simple.csv&lt;/code>, &lt;code>.m3u&lt;/code>, &lt;code>.txt&lt;/code>, &lt;code>.json&lt;/code> et &lt;code>trackhop-missing-lidarr.json&lt;/code>. Un fichier que Trackhop n\'a pas créé n\'est jamais écrasé.</string>
+    <string name="ios_web_lidarr_key_note">La clé reste sur cet iPhone et n\'est plus jamais affichée. Une clé enregistrée n\'est envoyée qu\'à l\'adresse avec laquelle elle a été enregistrée : si vous changez l\'adresse, saisissez de nouveau la clé.</string>
+    <string name="ios_route_note_web">Vous vous connectez sur la page du service, comme dans un navigateur : Trackhop garde seulement la session, sur cet iPhone. Rien à créer. Pas une interface officielle : cela peut cesser de marcher quand le site change.</string>
+    <string name="ios_route_note_web_only">Vous vous connectez sur la page du service, comme dans un navigateur : Trackhop garde seulement la session, sur cet iPhone. Il n\'existe pas d\'API officielle : cela peut cesser de marcher quand le site change.</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">L\'affiche d\'une playlist : son nom, ses artistes et vos titres les plus écoutés (d\'après un service d\'écoute connecté ici), aux couleurs de sa pochette. Imprimez-la, ou enregistrez-la en PDF depuis la fenêtre d\'impression.</string>
+    <string name="ios_web_stats_kept">Conservé uniquement sur cet iPhone : les %1$d derniers jours, %2$d exécutions au maximum. Rien n\'est envoyé ailleurs.</string>
+    <string name="ios_web_newest_first_the_full_log_is">Les plus récentes d\'abord</string>
+    <string name="ios_web_wanted_not_set">Pas encore configuré : un dossier, ou Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">Un dossier que vous choisissez dans la fenêtre Fichiers de l\'iPhone.</string>
+    <string name="ios_web_apple_music_works_too_in_the">Apple Music fonctionne aussi.</string>
 </resources>

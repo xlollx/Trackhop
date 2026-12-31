@@ -97,4 +97,14 @@
     <string name="ios_expires">Trackhop 만료일: %1$s. 이미 갱신하지 않았다면 그 후에는 열리지 않습니다. 삭제하지 말고 갱신하세요.</string>
     <string name="ios_asks">계속할지 iOS가 물으면 계속을 선택하세요.</string>
     <string name="ios_log_copied">\'%1$s\'은(는) 전체 로그도 복사합니다. 빠진 부분이 있으면 그곳에 붙여넣으세요.</string>
+    <string name="ios_web_wanted_folder_1">목록이 바뀌는 동기화 뒤(그리고 Trackhop이 시작할 때)마다 쉽게 가져올 수 있게 이 폴더에 목록을 씁니다: &lt;code>trackhop-missing.csv&lt;/code>, &lt;code>trackhop-missing-simple.csv&lt;/code>, &lt;code>.m3u&lt;/code>, &lt;code>.txt&lt;/code>, &lt;code>.json&lt;/code>, &lt;code>trackhop-missing-lidarr.json&lt;/code>. Trackhop이 만들지 않은 파일은 절대 덮어쓰지 않습니다.</string>
+    <string name="ios_web_lidarr_key_note">키는 이 iPhone에 보관되며 다시 표시되지 않습니다. 저장된 키는 저장할 때의 주소로만 전송됩니다. 주소를 바꾸면 키를 다시 입력하세요.</string>
+    <string name="ios_route_note_web">브라우저처럼 서비스의 페이지에서 로그인합니다. Trackhop은 세션만 이 iPhone에 둡니다. 만들 것은 없습니다. 공식 인터페이스가 아니어서 사이트가 바뀌면 작동하지 않을 수 있습니다.</string>
+    <string name="ios_route_note_web_only">브라우저처럼 서비스의 페이지에서 로그인합니다. Trackhop은 세션만 이 iPhone에 둡니다. 공식 API가 없어 사이트가 바뀌면 작동하지 않을 수 있습니다.</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">플레이리스트 포스터: 이름, 아티스트, 가장 많이 듣는 곡(여기 연결된 청취 서비스에서)을 커버 색으로. 인쇄하거나 인쇄 창에서 PDF로 저장하세요.</string>
+    <string name="ios_web_stats_kept">이 iPhone에만 보관됩니다: 최근 %1$d일, 최대 %2$d회 실행. 어디로도 전송되지 않습니다.</string>
+    <string name="ios_web_newest_first_the_full_log_is">최신순입니다</string>
+    <string name="ios_web_wanted_not_set">아직 설정되지 않음: 폴더 또는 Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">iPhone의 파일 창에서 선택하는 폴더입니다.</string>
+    <string name="ios_web_apple_music_works_too_in_the">Apple Music도 됩니다.</string>
 </resources>

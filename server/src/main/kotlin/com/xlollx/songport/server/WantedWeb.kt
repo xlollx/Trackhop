@@ -403,6 +403,8 @@ private fun Web.wantedFolderCard(): String {
     val problem = WantedFolderServer.problem(env)
     return buildString {
         val own = WantedFolderServer.dataFolder(env.dataDir).path
+        // An iPhone shows nobody the app's own folder.
+        val reach = Auth.appRedirect == null
         append("""<form method="post" action="/tools/wanted" class="card wt-form" id="folder"><input type="hidden" name="action" value="folder"><h3>${th("wanted_folder_title")}</h3>""")
         append("""<p>${th("wanted_where_footer")}</p>""")
         if (problem != null) append("""<p class="err" role="alert">${h(problem)}</p>""")
@@ -413,8 +415,8 @@ private fun Web.wantedFolderCard(): String {
         append("</div>")
         if (WantedFolderServer.lookingUp(env)) append("""<p class="muted">${th("web_artists_are_being_looked_up_on")}</p>""")
         append("""<label class="check"><input type="checkbox" name="persync"${if (s.wantedFolderPerSync) " checked" else ""}> <span>${th("web_one_file_per_sync_too_trackhop")}</span></label>""")
-        append("""<p class="wt-do"><button>${th("web_lidarr_save")}</button><button class="secondary" name="usedata" value="1" formaction="/tools/wanted" formnovalidate>${th("web_use_trackhops_data_folder")}</button></p>""")
-        append("""<p class="wt-path">${th("web_on_the_host_inside_your_trackhop", h(own))}</p>""")
+        append("""<p class="wt-do"><button>${th("web_lidarr_save")}</button>${if (reach) """<button class="secondary" name="usedata" value="1" formaction="/tools/wanted" formnovalidate>${th("web_use_trackhops_data_folder")}</button>""" else ""}</p>""")
+        if (reach) append("""<p class="wt-path">${th("web_on_the_host_inside_your_trackhop", h(own))}</p>""")
         append(ToolLook.more(
             "${th("web_wanted_folder_1")} ${th("web_leave_it_empty_to_stop")}",
             if (edition == Html.Edition.DESKTOP) "" else th("web_wanted_folder_2"),

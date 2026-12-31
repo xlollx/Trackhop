@@ -97,4 +97,14 @@
     <string name="ios_expires">Trackhop läuft ab: %1$s. Danach öffnet es sich nicht mehr, außer du hast es schon erneuert. Erneuere es, lösche es nicht.</string>
     <string name="ios_asks">Wenn iOS fragt, ob es weitergehen soll, bestätige es.</string>
     <string name="ios_log_copied">„%1$s“ kopiert auch das ganze Protokoll: Fehlt dort etwas, füge es ein.</string>
+    <string name="ios_web_wanted_folder_1">Nach jedem Sync, der die Liste ändert (und beim Start von Trackhop), wird sie zum einfachen Importieren in diesen Ordner geschrieben: &lt;code>trackhop-missing.csv&lt;/code>, &lt;code>trackhop-missing-simple.csv&lt;/code>, &lt;code>.m3u&lt;/code>, &lt;code>.txt&lt;/code>, &lt;code>.json&lt;/code> und &lt;code>trackhop-missing-lidarr.json&lt;/code>. Eine Datei, die nicht von Trackhop stammt, wird nie überschrieben.</string>
+    <string name="ios_web_lidarr_key_note">Der Schlüssel bleibt auf diesem iPhone und wird nie wieder angezeigt. Ein gespeicherter Schlüssel wird nur an die Adresse gesendet, mit der er gespeichert wurde: Ändere die Adresse, gib den Schlüssel erneut ein.</string>
+    <string name="ios_route_note_web">Du meldest dich auf der Seite des Dienstes an, wie im Browser: Trackhop behält nur die Sitzung, auf diesem iPhone. Nichts anzulegen. Keine offizielle Schnittstelle: Ändert sich die Seite, kann es aufhören zu funktionieren.</string>
+    <string name="ios_route_note_web_only">Du meldest dich auf der Seite des Dienstes an, wie im Browser: Trackhop behält nur die Sitzung, auf diesem iPhone. Eine offizielle API gibt es nicht: Ändert sich die Seite, kann es aufhören zu funktionieren.</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">Das Poster einer Playlist: Name, Künstler und deine meistgehörten Songs (von einem hier verbundenen Hördienst), in den Farben des Covers. Drucke es oder speichere es im Druckfenster als PDF.</string>
+    <string name="ios_web_stats_kept">Nur auf diesem iPhone gespeichert: die letzten %1$d Tage, höchstens %2$d Läufe. Es wird nichts irgendwohin gesendet.</string>
+    <string name="ios_web_newest_first_the_full_log_is">Neueste zuerst</string>
+    <string name="ios_web_wanted_not_set">Noch nicht eingerichtet: ein Ordner oder Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">Ein Ordner, den du im Dateien-Fenster des iPhones auswählst.</string>
+    <string name="ios_web_apple_music_works_too_in_the">Apple Music geht auch.</string>
 </resources>

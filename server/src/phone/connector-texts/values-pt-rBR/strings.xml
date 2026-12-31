@@ -97,4 +97,14 @@
     <string name="ios_expires">O Trackhop expira: %1$s. Depois ele não abre mais, a menos que você já o tenha renovado. Renove, não apague.</string>
     <string name="ios_asks">Se o iOS perguntar se deve continuar, diga que sim.</string>
     <string name="ios_log_copied">“%1$s” também copia o registro inteiro: se faltar algo lá, cole.</string>
+    <string name="ios_web_wanted_folder_1">Após cada sincronização que muda a lista (e quando o Trackhop inicia), a lista é gravada nesta pasta, para importar mais fácil: &lt;code>trackhop-missing.csv&lt;/code>, &lt;code>trackhop-missing-simple.csv&lt;/code>, &lt;code>.m3u&lt;/code>, &lt;code>.txt&lt;/code>, &lt;code>.json&lt;/code> e &lt;code>trackhop-missing-lidarr.json&lt;/code>. Um arquivo que o Trackhop não criou nunca é sobrescrito.</string>
+    <string name="ios_web_lidarr_key_note">A chave fica neste iPhone e nunca é mostrada de novo. Uma chave salva só é enviada ao endereço com o qual foi salva: se mudar o endereço, digite a chave de novo.</string>
+    <string name="ios_route_note_web">Você entra na página do serviço, como em um navegador: o Trackhop guarda só a sessão, neste iPhone. Nada para criar. Não é uma interface oficial: pode parar de funcionar quando o site muda.</string>
+    <string name="ios_route_note_web_only">Você entra na página do serviço, como em um navegador: o Trackhop guarda só a sessão, neste iPhone. Não existe API oficial: pode parar de funcionar quando o site muda.</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">O pôster de uma playlist: o nome, os artistas e as músicas que você mais ouve (de um serviço de audição conectado aqui), nas cores da capa. Imprima, ou salve em PDF pela janela de impressão.</string>
+    <string name="ios_web_stats_kept">Guardado só neste iPhone: os últimos %1$d dias, no máximo %2$d execuções. Nada é enviado para lugar nenhum.</string>
+    <string name="ios_web_newest_first_the_full_log_is">Mais recentes primeiro</string>
+    <string name="ios_web_wanted_not_set">Ainda não configurado: uma pasta, ou o Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">Uma pasta que você escolhe na janela Arquivos do iPhone.</string>
+    <string name="ios_web_apple_music_works_too_in_the">O Apple Music também funciona.</string>
 </resources>

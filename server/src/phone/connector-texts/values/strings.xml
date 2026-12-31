@@ -97,4 +97,14 @@
     <string name="ios_expires">Trackhop stops opening on %1$s, unless you have already renewed it. Renew it, don\'t delete it.</string>
     <string name="ios_asks">If iOS asks whether to go on, say yes.</string>
     <string name="ios_log_copied">“%1$s” also copies the whole log: if some of it is missing there, paste it.</string>
+    <string name="ios_web_wanted_folder_1">After every sync that changes the list (and when Trackhop starts), the list is written to this folder, to import it more easily: &lt;code>trackhop-missing.csv&lt;/code>, &lt;code>trackhop-missing-simple.csv&lt;/code>, &lt;code>.m3u&lt;/code>, &lt;code>.txt&lt;/code>, &lt;code>.json&lt;/code> and &lt;code>trackhop-missing-lidarr.json&lt;/code>. A file Trackhop did not make is never overwritten.</string>
+    <string name="ios_web_lidarr_key_note">The key is kept on this iPhone and never shown again. A saved key is only sent to the address it was saved with: change the address and enter the key again.</string>
+    <string name="ios_route_note_web">You sign in on the service\'s own page, as you would in a browser: Trackhop keeps only the session, on this iPhone. Nothing to create. Not an official interface: it can stop working when the site changes.</string>
+    <string name="ios_route_note_web_only">You sign in on the service\'s own page, as in a browser: Trackhop keeps only the session, on this iPhone. No official API exists: it can stop working when the site changes.</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">A poster of a playlist: its name, its artists and the songs you play most (from a listening service connected here), in its cover\'s colours. Print it, or save it as a PDF from the print window.</string>
+    <string name="ios_web_stats_kept">Kept on this iPhone only: the last %1$d days, at most %2$d runs. Nothing is sent anywhere.</string>
+    <string name="ios_web_newest_first_the_full_log_is">Newest first</string>
+    <string name="ios_web_wanted_not_set">Not set up yet: a folder, or Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">A folder you choose in the iPhone\'s Files window.</string>
+    <string name="ios_web_apple_music_works_too_in_the">Apple Music works too.</string>
 </resources>

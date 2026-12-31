@@ -97,4 +97,14 @@
     <string name="ios_expires">Срок действия Trackhop: %1$s. После этого он не откроется, если вы его ещё не продлили. Продлите его, не удаляйте.</string>
     <string name="ios_asks">Если iOS спросит, продолжать ли, ответьте «да».</string>
     <string name="ios_log_copied">«%1$s» также копирует весь журнал: если там чего-то не хватает, вставьте его.</string>
+    <string name="ios_web_wanted_folder_1">После каждой синхронизации, меняющей список (и при запуске Trackhop), он пишется в эту папку, чтобы его было проще импортировать: &lt;code>trackhop-missing.csv&lt;/code>, &lt;code>trackhop-missing-simple.csv&lt;/code>, &lt;code>.m3u&lt;/code>, &lt;code>.txt&lt;/code>, &lt;code>.json&lt;/code> и &lt;code>trackhop-missing-lidarr.json&lt;/code>. Файл, созданный не Trackhop, никогда не перезаписывается.</string>
+    <string name="ios_web_lidarr_key_note">Ключ хранится на этом iPhone и больше не показывается. Сохранённый ключ отправляется только на тот адрес, с которым он был сохранён: при смене адреса введите ключ снова.</string>
+    <string name="ios_route_note_web">Вы входите на странице сервиса, как в браузере: Trackhop хранит только сеанс, на этом iPhone. Создавать ничего не нужно. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
+    <string name="ios_route_note_web_only">Вы входите на странице сервиса, как в браузере: Trackhop хранит только сеанс, на этом iPhone. Официального API нет: всё может перестать работать, если сайт изменится.</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">Постер плейлиста: название, исполнители и ваши самые слушаемые песни (из подключённого сервиса прослушиваний), в цветах обложки. Распечатайте или сохраните в PDF из окна печати.</string>
+    <string name="ios_web_stats_kept">Хранится только на этом iPhone: последние %1$d дней, не более %2$d запусков. Ничего никуда не отправляется.</string>
+    <string name="ios_web_newest_first_the_full_log_is">Сначала новые</string>
+    <string name="ios_web_wanted_not_set">Ещё не настроено: папка или Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">Папка, которую вы выбираете в окне «Файлы» на iPhone.</string>
+    <string name="ios_web_apple_music_works_too_in_the">Apple Music тоже подходит.</string>
 </resources>

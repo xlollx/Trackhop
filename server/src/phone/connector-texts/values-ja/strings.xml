@@ -97,4 +97,14 @@
     <string name="ios_expires">Trackhop の有効期限：%1$s。すでに更新していなければ、その後は開けなくなります。削除せずに更新してください。</string>
     <string name="ios_asks">続けるかどうかを iOS に聞かれたら、続けるを選んでください。</string>
     <string name="ios_log_copied">「%1$s」はログ全体もコピーします。足りない部分があれば、そこに貼り付けてください。</string>
+    <string name="ios_web_wanted_folder_1">リストが変わる同期のあと（と Trackhop の起動時）に、取り込みやすいようこのフォルダーに書き出します：&lt;code>trackhop-missing.csv&lt;/code>、&lt;code>trackhop-missing-simple.csv&lt;/code>、&lt;code>.m3u&lt;/code>、&lt;code>.txt&lt;/code>、&lt;code>.json&lt;/code>、&lt;code>trackhop-missing-lidarr.json&lt;/code>。Trackhop が作っていないファイルは決して上書きしません。</string>
+    <string name="ios_web_lidarr_key_note">キーはこの iPhoneに保存され、二度と表示されません。保存したキーは、保存時のアドレスにのみ送信されます。アドレスを変更したら、キーを入力し直してください。</string>
+    <string name="ios_route_note_web">ブラウザと同じようにサービスのページでログインします。Trackhop が残すのはセッションだけで、この iPhoneに置きます。何も作る必要はありません。公式の方法ではないため、サイトが変わると使えなくなることがあります。</string>
+    <string name="ios_route_note_web_only">ブラウザと同じようにサービスのページでログインします。Trackhop が残すのはセッションだけで、この iPhoneに置きます。公式 API がないため、サイトが変わると使えなくなることがあります。</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">プレイリストのポスター：名前、アーティスト、よく聴く曲（接続済みの再生履歴サービスから）をカバーの色で。印刷するか、印刷の画面から PDF で保存できます。</string>
+    <string name="ios_web_stats_kept">この iPhone だけに保存されます：直近 %1$d 日分、最大 %2$d 回の実行です。どこにも送信されません。</string>
+    <string name="ios_web_newest_first_the_full_log_is">新しい順です</string>
+    <string name="ios_web_wanted_not_set">まだ設定されていません：フォルダーまたは Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">iPhone の「ファイル」の画面で選ぶフォルダーです。</string>
+    <string name="ios_web_apple_music_works_too_in_the">Apple Music でも使えます。</string>
 </resources>

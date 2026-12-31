@@ -97,4 +97,14 @@
     <string name="ios_expires">Scadenza di Trackhop: %1$s. Poi non si apre più, se non l\'hai già rinnovato. Rinnovalo, non eliminarlo.</string>
     <string name="ios_asks">Se iOS chiede se continuare, rispondi di sì.</string>
     <string name="ios_log_copied">«%1$s» copia anche tutto il log: se lì ne manca una parte, incollalo.</string>
+    <string name="ios_web_wanted_folder_1">Dopo ogni sync che cambia la lista (e all\'avvio di Trackhop), la lista si scrive in questa cartella, per importarla più facilmente: &lt;code>trackhop-missing.csv&lt;/code>, &lt;code>trackhop-missing-simple.csv&lt;/code>, &lt;code>.m3u&lt;/code>, &lt;code>.txt&lt;/code>, &lt;code>.json&lt;/code> e &lt;code>trackhop-missing-lidarr.json&lt;/code>. Un file non creato da Trackhop non viene mai sovrascritto.</string>
+    <string name="ios_web_lidarr_key_note">La chiave resta su questo iPhone e non viene più mostrata. Una chiave salvata viene inviata solo all\'indirizzo con cui è stata salvata: se cambi l\'indirizzo, inserisci di nuovo la chiave.</string>
+    <string name="ios_route_note_web">Accedi sulla pagina del servizio, come in un browser: Trackhop tiene solo la sessione, su questo iPhone. Niente da creare. Non è un\'interfaccia ufficiale: può smettere di funzionare quando il sito cambia.</string>
+    <string name="ios_route_note_web_only">Accedi sulla pagina del servizio, come in un browser: Trackhop tiene solo la sessione, su questo iPhone. Non esiste un\'API ufficiale: può smettere di funzionare quando il sito cambia.</string>
+    <string name="ios_web_a_poster_of_a_playlist_its_2">Il poster di una playlist: il nome, gli artisti e i brani che ascolti di più (da un servizio di ascolto collegato qui), con i colori della copertina. Stampalo, o salvalo in PDF dalla finestra di stampa.</string>
+    <string name="ios_web_stats_kept">Conservata solo su questo iPhone: gli ultimi %1$d giorni, al massimo %2$d esecuzioni. Non viene inviato nulla da nessuna parte.</string>
+    <string name="ios_web_newest_first_the_full_log_is">Prima le più recenti</string>
+    <string name="ios_web_wanted_not_set">Non ancora impostato: una cartella, o Lidarr</string>
+    <string name="ios_web_a_folder_this_computer_can_write">Una cartella che scegli nella finestra File dell\'iPhone.</string>
+    <string name="ios_web_apple_music_works_too_in_the">Funziona anche Apple Music.</string>
 </resources>
