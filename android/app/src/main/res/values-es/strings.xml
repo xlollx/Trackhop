@@ -6112,4 +6112,10 @@
     <string name="likes_date_make_desc">Para tenerlos todos por fecha, Trackhop puede crear en %1$s una playlist con los Me gusta de todos tus servicios y mantenerla al día. Tus canciones que te gustan se quedan como están.</string>
     <string name="likes_date_done">Trackhop está creando «%1$s» con las canciones que te gustan de tus servicios (%2$d) y la mantendrá al día (%3$s): cambia la frecuencia en su sincro, y los servicios en Herramientas › %4$s.</string>
     <string name="whats_new_26_more_likes">Los Me gusta entran del más antiguo al más reciente, según el día en que los marcaste; «Todos mis Me gusta en una playlist, por fecha» reúne los de todos tus servicios.</string>
+    <string name="preview_same_title">Una sola canción en %1$s</string>
+    <string name="preview_same_body">%1$s tiene cada una de estas una sola vez. Si alguna es otra canción, dilo: la próxima sincronización la busca por separado.</string>
+    <string name="preview_not_same">No es la misma canción</string>
+    <string name="preview_not_same_done">La próxima sincronización la busca por separado</string>
+    <string name="preview_ignored_here">Ignorada en esta sincronización</string>
+    <string name="preview_ignored_between">Ignorada en todas las sincronizaciones de %1$s a %2$s</string>
 </resources>

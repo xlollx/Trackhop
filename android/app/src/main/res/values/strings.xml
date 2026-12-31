@@ -6120,4 +6120,10 @@
     <string name="likes_date_make_desc">To have them all in order of date, Trackhop can make a playlist on %1$s with the likes of all your services and keep it up to date. Your Liked songs stay as they are.</string>
     <string name="likes_date_done">Trackhop is making “%1$s” from the Liked songs of your services (%2$d) and will keep it up to date (%3$s): change how often in its sync, and which services in Tools › %4$s.</string>
     <string name="whats_new_26_more_likes">Likes go in from the oldest to the newest, by the day you liked them; “All my likes in a playlist, by date” puts those of all your services together.</string>
+    <string name="preview_same_title">One song on %1$s</string>
+    <string name="preview_same_body">%1$s holds each of these once. If one is another song, say so: the next sync looks for it on its own.</string>
+    <string name="preview_not_same">Not the same song</string>
+    <string name="preview_not_same_done">The next sync looks for it on its own</string>
+    <string name="preview_ignored_here">Ignored in this sync</string>
+    <string name="preview_ignored_between">Ignored in every sync from %1$s to %2$s</string>
 </resources>

@@ -6112,4 +6112,10 @@
     <string name="likes_date_make_desc">Pour les avoir tous par date, Trackhop peut créer sur %1$s une playlist avec les likes de tous tes services et la garder à jour. Tes titres likés restent comme ils sont.</string>
     <string name="likes_date_done">Trackhop crée « %1$s » à partir des titres likés de tes services (%2$d) et la gardera à jour (%3$s) : change la fréquence dans sa synchro, et les services dans Outils › %4$s.</string>
     <string name="whats_new_26_more_likes">Les likes arrivent du plus ancien au plus récent, selon le jour où tu les as likés ; « Tous mes likes dans une playlist, par date » réunit ceux de tous tes services.</string>
+    <string name="preview_same_title">Un seul titre sur %1$s</string>
+    <string name="preview_same_body">%1$s n’a chacun d’eux qu’une fois. Si l’un est un autre titre, dis-le : la prochaine synchro le cherche à part.</string>
+    <string name="preview_not_same">Pas le même titre</string>
+    <string name="preview_not_same_done">La prochaine synchro le cherche à part</string>
+    <string name="preview_ignored_here">Ignoré dans cette synchro</string>
+    <string name="preview_ignored_between">Ignoré dans toutes les synchros de %1$s vers %2$s</string>
 </resources>

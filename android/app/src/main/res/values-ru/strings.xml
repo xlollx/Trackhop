@@ -6523,4 +6523,10 @@
     <string name="likes_date_make_desc">Чтобы видеть все по дате, Trackhop может создать в %1$s плейлист с лайками со всех ваших сервисов и обновлять его. Ваши любимые треки останутся как есть.</string>
     <string name="likes_date_done">Trackhop создаёт «%1$s» из любимых треков ваших сервисов (%2$d) и будет его обновлять (%3$s): частоту можно изменить в его синхронизации, а сервисы — в разделе Инструменты › %4$s.</string>
     <string name="whats_new_26_more_likes">Лайки переносятся от старых к новым, по дню, когда вы их поставили; «Все мои лайки в одном плейлисте, по дате» собирает лайки со всех ваших сервисов.</string>
+    <string name="preview_same_title">Одна песня в %1$s</string>
+    <string name="preview_same_body">В %1$s каждая из них есть только один раз. Если какая-то — другая песня, отметьте это: следующая синхронизация будет искать её отдельно.</string>
+    <string name="preview_not_same">Это другая песня</string>
+    <string name="preview_not_same_done">Следующая синхронизация будет искать её отдельно</string>
+    <string name="preview_ignored_here">Пропущена в этой синхронизации</string>
+    <string name="preview_ignored_between">Пропущена во всех синхронизациях из %1$s в %2$s</string>
 </resources>

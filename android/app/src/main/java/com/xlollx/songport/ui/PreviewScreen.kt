@@ -158,7 +158,10 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
     val dst = Providers.byId(job.target.provider)
     val dstName = dst?.displayName ?: job.target.provider
     val p = plan
-    val hasWork = p != null && (p.toAdd.isNotEmpty() || p.toRemove.isNotEmpty() || job.target.playlistId == null)
+    // A song let in or told apart here gives the run something to do, whatever the plan read before it.
+    var chose by rememberSaveable { mutableStateOf(false) }
+    var which by rememberSaveable { mutableStateOf<String?>(null) }
+    val hasWork = p != null && (chose || p.toAdd.isNotEmpty() || p.toRemove.isNotEmpty() || job.target.playlistId == null)
     val copyFailed = current.lastReportId?.let { id -> data.reports.firstOrNull { it.id == id } }?.copyFailed == true
     // Into Liked songs a removal is an unlike: the counts and the confirmation say so.
     val unlikes = job.target.playlistId == MusicProvider.LIKED_ID
@@ -244,19 +247,25 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                     val nothingListed = current.unconfirmedExact && !p.removalsNeedConfirmation
                     val counts by produceState<Int?>(null, p, nothingListed) { value = if (nothingListed) withContext(Dispatchers.IO) { Nway.countsMore(ctx.env, current, p.targetCount) } ?: 0 else null }
                     // What else is worth knowing before running: each on its own line, the warnings first.
+                    // The two that count songs open them: which ones, and what can be said of each.
+                    val sameNote = p.sharing.takeIf { it.isNotEmpty() }?.let { l -> stringResource(R.string.note_shared_songs, l.sumOf { it.sources.size - 1 }, dstName) }?.takeIf { it in p.notes }
                     val infos = buildList {
                         if (p.removalsNeedConfirmation) add(stringResource(if (unlikes) R.string.preview_unlike_warning else R.string.preview_remove_warning, p.toRemove.size, p.targetCount) to true)
                         if (p.uncertain.isNotEmpty()) add(stringResource(R.string.preview_uncertain, p.uncertain.size) to false)
-                        if (p.ignored > 0) add(stringResource(R.string.preview_ignored, p.ignored) to false)
-                        p.notes.forEach { add(it to false) }
+                        if (p.ignored > 0 && p.keptOut.isEmpty()) add(stringResource(R.string.preview_ignored, p.ignored) to false)
+                        p.notes.forEach { if (it != sameNote) add(it to false) }
                         // "To confirm" led here, and what is its own is only out of this list for another reason: to review, or counted and not listed.
                         if (nothingListed) counts?.let { n -> add((if (n == 0) stringResource(R.string.nway_confirm_nothing) else stringResource(R.string.nway_confirm_counts_more, dst?.displayName ?: current.target.provider, n, p.targetCount)) to false) }
                         // The day's limit already ran out while looking: the run goes on by itself after it (DailyResume).
                         if (p.dailyStop != null && job.enabled) add(stringResource(R.string.resume_preview) to false)
                     }
-                    if (infos.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (infos.isNotEmpty() || p.keptOut.isNotEmpty() || sameNote != null) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (p.keptOut.isNotEmpty()) WhichNote(stringResource(R.string.preview_ignored, p.ignored)) { which = "ignored" }
+                        if (sameNote != null) WhichNote(sameNote) { which = "same" }
                         infos.forEach { (text, warn) -> PageNote(text, tone = if (warn) Tone.Error else Tone.Neutral, icon = if (warn) Icons.Filled.Warning else null) }
                     }
+                    if (which == "ignored") IgnoredSheet(current, p, { chose = true }) { which = null }
+                    if (which == "same") SharingSheet(current, p, engine, { chose = true }) { which = null }
                     // Such a playlist would wait for ever: the yes is given here, after the question that the multi sync's page asks.
                     if (nothingListed && (counts ?: 0) > 0) OutlinedButton(onClick = { askExact = true }, modifier = Modifier.testTag(PREVIEW_EXACT_TAG)) { Text(stringResource(R.string.spread_confirm)) }
                     if (askExact) NwayExactConfirm(listOf(nwayService(current.target.provider) + " · " + playlistDisplayName(current.target.playlistId, current.target.playlistName, dst?.serviceId)), onDismiss = { askExact = false }) {

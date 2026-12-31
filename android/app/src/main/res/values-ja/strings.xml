@@ -5908,4 +5908,10 @@
     <string name="likes_date_make_desc">すべてを日付順に並べたいときは、すべてのサービスのお気に入りを集めたプレイリストを %1$s に作成し、最新に保てます。お気に入りの曲はそのまま残ります。</string>
     <string name="likes_date_done">Trackhop がサービス（%2$d）のお気に入りの曲から「%1$s」を作成中で、今後も最新に保ちます（%3$s）。間隔はその同期で、元のサービスは「ツール › %4$s」で変更できます。</string>
     <string name="whats_new_26_more_likes">お気に入りは、追加した日の古い順に転送されます。「すべてのお気に入りを日付順のプレイリストに」で、すべてのサービスのお気に入りを 1 つにまとめられます。</string>
+    <string name="preview_same_title">%1$s では 1 曲</string>
+    <string name="preview_same_body">%1$s にはそれぞれ 1 回だけ入ります。別の曲があれば指定してください。次の同期で個別に検索します。</string>
+    <string name="preview_not_same">同じ曲ではない</string>
+    <string name="preview_not_same_done">次の同期で個別に検索します</string>
+    <string name="preview_ignored_here">この同期で無視</string>
+    <string name="preview_ignored_between">%1$s から %2$s へのすべての同期で無視</string>
 </resources>

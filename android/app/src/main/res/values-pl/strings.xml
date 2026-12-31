@@ -6525,4 +6525,10 @@
     <string name="likes_date_make_desc">Aby mieć wszystkie według daty, Trackhop może utworzyć w %1$s playlistę z polubionymi ze wszystkich twoich serwisów i ją aktualizować. Twoje polubione utwory zostają bez zmian.</string>
     <string name="likes_date_done">Trackhop tworzy „%1$s” z polubionych utworów twoich serwisów (%2$d) i będzie ją aktualizować (%3$s): częstotliwość zmienisz w jej synchronizacji, a serwisy w Narzędzia › %4$s.</string>
     <string name="whats_new_26_more_likes">Polubienia trafiają od najstarszego do najnowszego, według dnia polubienia; „Wszystkie moje polubione na playliście, według daty” łączy te ze wszystkich twoich serwisów.</string>
+    <string name="preview_same_title">Jeden utwór w %1$s</string>
+    <string name="preview_same_body">%1$s ma każdy z nich tylko raz. Jeśli któryś jest innym utworem, zaznacz to: następna synchronizacja poszuka go osobno.</string>
+    <string name="preview_not_same">To nie ten sam utwór</string>
+    <string name="preview_not_same_done">Następna synchronizacja poszuka go osobno</string>
+    <string name="preview_ignored_here">Ignorowana w tej synchronizacji</string>
+    <string name="preview_ignored_between">Ignorowana w każdej synchronizacji z %1$s do %2$s</string>
 </resources>

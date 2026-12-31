@@ -6101,4 +6101,10 @@
     <string name="likes_date_make_desc">Hepsini tarih sırasıyla görmek için Trackhop, %1$s üzerinde tüm servislerindeki beğenilerle bir liste oluşturup güncel tutabilir. Beğenilen şarkıların olduğu gibi kalır.</string>
     <string name="likes_date_done">Trackhop, servislerindeki (%2$d) beğenilen şarkılardan “%1$s” listesini oluşturuyor ve güncel tutacak (%3$s): sıklığını senkronizasyonundan, servisleri Araçlar › %4$s bölümünden değiştirebilirsin.</string>
     <string name="whats_new_26_more_likes">Beğeniler, beğendiğin güne göre en eskiden en yeniye doğru eklenir; “Tüm beğenilerim bir listede, tarihe göre” tüm servislerindekileri bir araya getirir.</string>
+    <string name="preview_same_title">%1$s üzerinde tek şarkı</string>
+    <string name="preview_same_body">%1$s bunların her birini yalnızca bir kez tutar. Biri başka bir şarkıysa belirt: sonraki eşitleme onu ayrıca arar.</string>
+    <string name="preview_not_same">Aynı şarkı değil</string>
+    <string name="preview_not_same_done">Sonraki eşitleme onu ayrıca arar</string>
+    <string name="preview_ignored_here">Bu eşitlemede yoksayıldı</string>
+    <string name="preview_ignored_between">%1$s → %2$s tüm eşitlemelerde yoksayıldı</string>
 </resources>

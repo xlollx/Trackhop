@@ -6103,4 +6103,10 @@
     <string name="likes_date_make_desc">Damit alle nach Datum geordnet sind, kann Trackhop auf %1$s eine Playlist mit den Likes all deiner Dienste erstellen und aktuell halten. Deine Lieblingssongs bleiben, wie sie sind.</string>
     <string name="likes_date_done">Trackhop erstellt „%1$s“ aus den Lieblingssongs deiner Dienste (%2$d) und hält sie aktuell (%3$s): Wie oft, änderst du in ihrem Sync, und welche Dienste unter Werkzeuge › %4$s.</string>
     <string name="whats_new_26_more_likes">Likes werden vom ältesten zum neuesten übertragen, nach dem Tag, an dem du sie geliked hast; „Alle meine Likes in einer Playlist, nach Datum“ vereint die all deiner Dienste.</string>
+    <string name="preview_same_title">Ein Song auf %1$s</string>
+    <string name="preview_same_body">%1$s hat jeden davon nur einmal. Ist einer ein anderer Song, sag es: Die nächste Synchronisierung sucht ihn für sich.</string>
+    <string name="preview_not_same">Nicht derselbe Song</string>
+    <string name="preview_not_same_done">Die nächste Synchronisierung sucht ihn für sich</string>
+    <string name="preview_ignored_here">In dieser Synchronisierung ignoriert</string>
+    <string name="preview_ignored_between">In jeder Synchronisierung von %1$s zu %2$s ignoriert</string>
 </resources>
