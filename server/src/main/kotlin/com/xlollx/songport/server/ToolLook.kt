@@ -24,7 +24,7 @@ internal object ToolLook {
 
     /** A row that says how a thing stands and opens in place to [card]. [of]: its name in an address ("#folder"). */
     fun fold(of: String, icon: String, name: String, line: String, card: String, open: Boolean = false, wrong: Boolean = false): String =
-        """<details class="wt-set" data-of="$of"${if (open) " open" else ""}><summary class="card wt-w${if (wrong) " bad" else ""}">${PhoneLook.icon(icon)}<span><b>${h(name)}</b><small>${h(line)}</small></span></summary>$card</details>"""
+        """<details class="wt-set" data-of="$of"${if (open) " open" else ""}><summary class="card wt-w${if (wrong) " bad" else ""}">${PhoneLook.icon(icon)}<span><b>${h(name)}</b>${if (line.isEmpty()) "" else "<small>${h(line)}</small>"}</span></summary>$card</details>"""
 
     /** The explanation a person reads once ([parts], in HTML), closed at the end of a form; [title]: "How to". */
     fun more(vararg parts: String, title: String = tx("howto_title")): String =
@@ -47,8 +47,19 @@ internal object ToolLook {
     fun about(vararg parts: String): String = parts.filter { it.isNotEmpty() }.joinToString("") { """<p class="wt-foot muted">$it</p>""" }
 
     /** What the page works on, as a row that leads to another choice: [line] says where it is and that it can change. */
-    fun chosen(href: String, name: String, line: String, icon: String = "list"): String =
-        """<a class="card wt-w" href="${h(href)}">${PhoneLook.icon(icon)}<span><b>${h(name)}</b><small>${h(line)}</small></span></a>"""
+    fun chosen(href: String, name: String, line: String, icon: String = "list", wrong: Boolean = false): String =
+        """<a class="card wt-w${if (wrong) " bad" else ""}" href="${h(href)}">${PhoneLook.icon(icon)}<span><b>${h(name)}</b>${if (line.isEmpty()) "" else "<small>${h(line)}</small>"}</span></a>"""
+
+    /** One of a few answers a form sends, as the app's chips: [options] are what is sent and what is read, [on] the one that is on. [help]: under them. */
+    fun choices(name: String, label: String, options: List<Pair<String, String>>, on: String, help: String = ""): String =
+        """<p class="wt-lab wt-q"><b>${h(label)}</b></p><div class="wt-cs" role="radiogroup" aria-label="${h(label)}">${options.joinToString("") { (v, text) -> """<label><input type="radio" name="$name" value="${h(v)}"${if (v == on) " checked" else ""}><span>${h(text)}</span></label>""" }}</div>${if (help.isEmpty()) "" else """<p class="muted wt-help">${h(help)}</p>"""}"""
+
+    /** Nothing to show yet: [text] says why. */
+    fun none(icon: String, text: String): String = """<div class="wt-none"><span class="ei">${PhoneLook.icon(icon)}</span><p>${h(text)}</p></div>"""
+
+    /** A part's title, how many it has, and what can be done with all of it ([action], in HTML). */
+    fun head(title: String, line: String = "", action: String = ""): String =
+        """<div class="wt-h"><div><h2 class="wt-t">${h(title)}</h2>${if (line.isEmpty()) "" else "<small>${h(line)}</small>"}</div>$action</div>"""
 
     /** Nothing to show, and that is good. */
     fun allGood(text: String): String = """<div class="wt-none"><span class="ei good">${PhoneLook.icon("check")}</span><p>${h(text)}</p></div>"""
@@ -98,9 +109,20 @@ internal object ToolLook {
 .wt-l>details>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--ink-3);border-width:2px 2px 0 0;transform:rotate(135deg)}.wt-l>details[open]>summary::after{transform:rotate(-45deg)}
 .wt .wt-f{flex:1;display:flex;align-items:center;gap:14px;min-width:0;min-height:60px;margin:0;padding:8px 0 8px 14px;cursor:pointer;overflow-wrap:anywhere}.wt-f input{flex:none;margin:0}.wt-f>span{flex:1;min-width:0}.wt-f b{display:block;font-weight:500;font-size:16px}.wt-f small{display:block;font-size:14px;font-weight:400;color:var(--ink-2)}
 .wt-gap{margin-top:12px!important}.wt .wt-lab{margin:0 0 10px!important}.wt-filter{display:grid;gap:8px}.wt-filter>*{width:100%;box-sizing:border-box;margin:0!important}
-.wt-ticked{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 4px}.wt-ticked button{margin:0}.wt-e form,.wt-m form{flex:none;margin:0}.wt-m{gap:12px;padding:10px 6px 10px 14px}.wt-m>input{flex:none;margin:0}.wt-m>div{flex:1;min-width:0;overflow-wrap:anywhere}.wt-m b,.wt-m small,.wt-m>div>span{display:block}.wt-m b{font-weight:500;font-size:16px}.wt-m small{font-size:13px;color:var(--ink-3)}.wt-m>div>span{font-size:14px;color:var(--ink-2)}
+.wt-ticked{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 4px}.wt-ticked button{margin:0}.wt-e form,.wt-m form{flex:none;margin:0}.wt-m{gap:12px;padding:10px 14px}.wt-m>input{flex:none;margin:0}.wt-m>div{flex:1;min-width:0;overflow-wrap:anywhere}.wt-m b,.wt-m small,.wt-m>div>span{display:block}.wt-m b{font-weight:500;font-size:16px}.wt-m small{font-size:13px;color:var(--ink-3)}.wt-m>div>span{font-size:14px;color:var(--ink-2)}
 .wt-all{margin:0 4px 8px}.wt-t1{margin-bottom:12px}.wt-t1>small{display:block;font-size:14px;color:var(--ink-2)}.wt-t1>p{margin:10px 0;overflow-wrap:anywhere}.wt-t1 .wt-do{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}.wt-t1 .wt-do form{margin:0}.wt-t1 .wt-do button,.wt-t1 .wt-do .button{min-height:44px;margin:0}
 .wt-in{padding:0 14px 14px}.wt-in ol{margin:0 0 10px;padding-inline-start:28px}.wt-in li{padding:2px 0;overflow-wrap:anywhere}.wt-in .wt-do{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.wt-in .wt-do form{margin:0}.wt-in .wt-do button{min-height:44px;margin:0}
 @media (max-width:260px){.wt .wt-w>.mi{display:none!important}.wt-e:not(summary),.wt-m{flex-wrap:wrap}.wt-e:not(summary)>span:first-child{flex:1 1 100%}.wt-m>div{flex:1 1 60%}}
+.wt a.wt-c{text-decoration:none}.wt-dl{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;color:var(--link)}.wt-dl .mi{width:22px;height:22px}
+.wt-h form,.wt-r>form,.wt-s form{flex:none;margin:0}.wt-h button{min-height:44px;margin:0}.wt-x{flex:none;min-width:48px;min-height:48px;margin:0!important;padding:0!important;color:var(--ink-3)!important;text-decoration:none}
+.wt-in details.wt-how{margin-top:0;border-top:0}.wt-in pre,.wt-t1 pre,.wt-form pre{overflow-x:auto}.wt-copy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px}.wt-copy button{min-height:44px;margin:0}
+.wt-form>.pf{margin-bottom:4px}.wt .wt-q{margin:18px 0 8px!important}.wt .wt-form>.wt-q:first-child,.wt .wt-form>input[type=hidden]+.wt-q{margin-top:0!important}.wt .wt-then+.wt-t{margin-top:16px!important}.wt .wt-help{margin:6px 0 0;font-size:14px}.wt .wt-form button:disabled{opacity:.5;cursor:default}
+.wt-cs{display:flex;flex-wrap:wrap;gap:8px}.wt .wt-form .wt-cs>label{position:relative;display:inline-flex;align-items:center;max-width:100%;min-height:44px;margin:0;font-weight:500}
+.wt .wt-cs input{position:absolute;top:0;right:0;bottom:0;left:0;width:100%!important;height:100%!important;min-width:0;-webkit-appearance:none;appearance:none;margin:0!important;border:1px solid var(--ring);border-radius:22px!important;background:none;cursor:pointer}.wt .wt-cs input::before,.wt .wt-cs input::after,.wt .wt-tiles input::before,.wt .wt-tiles input::after{display:none!important}.wt .wt-cs input:checked{background:var(--accent-2);border-color:transparent;box-shadow:0 0 0 1px var(--ink)}
+.wt .wt-cs input:focus-visible,.wt .wt-tiles input:focus-visible{outline:3px solid var(--link);outline-offset:2px}.wt-cs span{position:relative;pointer-events:none;padding:8px 16px;font-size:15px;line-height:20px;overflow-wrap:anywhere}.wt-cs input:checked+span{color:var(--accent-2-ink)}
+.wt-tiles{display:flex;flex-wrap:wrap;gap:4px}.wt .wt-tiles>.tile-s{margin:0;min-height:44px}.wt .wt-tiles>label.tile-s{position:relative;display:flex;cursor:pointer}.wt .wt-tiles input{position:absolute;top:0;right:0;bottom:0;left:0;width:100%!important;height:100%!important;-webkit-appearance:none;appearance:none;margin:0!important;border:0!important;border-radius:16px!important;background:none;cursor:pointer}
+.wt-tiles input:checked~.logo{outline:3px solid var(--accent);outline-offset:2px}.wt-tiles input:checked~span:last-child{font-weight:700}
+.wt .wt-form fieldset{min-width:0;margin:16px 0 0;padding:0;border:0}.wt-form legend{padding:0;font-weight:600}.wt .wt-form .wt-do+.wt-t,.wt .wt-form form+.wt-t{margin-top:20px!important}.wt .pf-t>b,.wt .pf-t>span{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:260px){.wt .pf>.th{display:none}.wt .pf-t>small{overflow-wrap:normal}}
 </style>"""
 }
