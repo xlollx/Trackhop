@@ -5934,6 +5934,10 @@
     <string name="fwatch_looked">Eklenen: %1$d · Güncellenen: %2$d · Bakılacak: %3$d</string>
     <string name="fwatch_phone">Her zamanlanmış senkronizasyondan önce ve bu sayfayı açtığında bakılır.</string>
     <string name="whats_new_26_more_watch">Çalma listesi dosyalarının olduğu bir klasör izlenebilir: değişen dosya kendi listesini kendiliğinden günceller.</string>
+    <string name="follow_exact_desc">Listeniz aslıyla aynı olur: kendi eklediğiniz şarkılar çıkarılır.</string>
+    <string name="follow_log">Gelenler ve gidenler</string>
+    <string name="follow_first">İlk kopya: %1$d şarkı</string>
+    <string name="linkup_choose">Servisinizi seçin</string>
     <string name="ai_songs_title">Yapay zekâ şarkıları</string>
     <string name="ai_songs_row">Şarkılarından kaçı yapay zekâ olarak listelenen sanatçılara ait.</string>
     <string name="ai_songs_note">Trackhop, herkese açık bir topluluk listesindeki sanatçıları arar; bir şarkıyı sesine göre değerlendirmez. Bu yüzden sayı en az değerdir ve liste yanılabilir.</string>
@@ -5998,8 +6002,4 @@
     <string name="ai_songs_look_again">Önce listeleri kontrol et.</string>
     <string name="ai_songs_not_moved">Diğer listeye hiçbir şarkı eklenemedi, bu yüzden hiçbiri kaldırılmadı.</string>
     <string name="whats_new_26_more_ai_songs">Yapay zekâ şarkıları: şarkılarından kaçı herkese açık bir yapay zekâ müziği listesindeki sanatçılara ait.</string>
-    <string name="follow_exact_desc">Listeniz aslıyla aynı olur: kendi eklediğiniz şarkılar çıkarılır.</string>
-    <string name="follow_log">Gelenler ve gidenler</string>
-    <string name="follow_first">İlk kopya: %1$d şarkı</string>
-    <string name="linkup_choose">Servisinizi seçin</string>
 </resources>

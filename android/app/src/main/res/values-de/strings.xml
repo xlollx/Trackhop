@@ -5936,6 +5936,10 @@
     <string name="fwatch_looked">Hinzugefügt: %1$d · Aktualisiert: %2$d · Anzusehen: %3$d</string>
     <string name="fwatch_phone">Wird vor jeder geplanten Synchronisierung und beim Öffnen dieser Seite angesehen.</string>
     <string name="whats_new_26_more_watch">Ein Ordner mit Playlist-Dateien lässt sich beobachten: Ändert sich eine Datei, wird ihre Datei-Playlist von selbst aktualisiert.</string>
+    <string name="follow_exact_desc">Deine Playlist entspricht dem Original: Was du selbst hinzufügst, wird wieder entfernt.</string>
+    <string name="follow_log">Was dazukam und was wegfiel</string>
+    <string name="follow_first">Erste Kopie: %1$d Songs</string>
+    <string name="linkup_choose">Wähle deinen Dienst</string>
     <string name="ai_songs_title">KI-Songs</string>
     <string name="ai_songs_row">Wie viele deiner Songs von Künstlern stammen, die als KI gelistet sind.</string>
     <string name="ai_songs_note">Trackhop sucht nach Künstlern auf einer öffentlichen Community-Liste und beurteilt keinen Song nach dem Klang. Die Zahl ist also ein Mindestwert, und die Liste kann falsch liegen.</string>
@@ -6000,8 +6004,4 @@
     <string name="ai_songs_look_again">Prüfe zuerst die Playlists.</string>
     <string name="ai_songs_not_moved">Kein Song kam in die andere Playlist, also wurde keiner entfernt.</string>
     <string name="whats_new_26_more_ai_songs">KI-Songs: wie viele deiner Songs von Künstlern auf einer öffentlichen KI-Musik-Liste stammen.</string>
-    <string name="follow_exact_desc">Deine Playlist entspricht dem Original: Was du selbst hinzufügst, wird wieder entfernt.</string>
-    <string name="follow_log">Was dazukam und was wegfiel</string>
-    <string name="follow_first">Erste Kopie: %1$d Songs</string>
-    <string name="linkup_choose">Wähle deinen Dienst</string>
 </resources>

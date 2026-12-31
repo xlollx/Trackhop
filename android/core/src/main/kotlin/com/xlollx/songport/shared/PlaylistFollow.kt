@@ -35,9 +35,9 @@ object PlaylistFollow {
     }
 
     /** Lets others follow [local] from now on; its songs reach the channel with the first run of the pair ([SharedGroup.twinId], then [SharedGroup.jobId]). */
-    fun open(env: Env, local: PlaylistRef, service: String, myName: String, transport: String, server: String, ntfyAuth: String? = null, cloudFile: String = ""): SharedGroup {
-        of(env.store.data, local.provider, local.playlistId.orEmpty())?.let { return it }
-        return SharedGroups.create(env, local.playlistName.ifBlank { service }, server, SharedGroups.placeOf(transport, server), myName, service, local, transport, ntfyAuth, follow = true, cloudFile = cloudFile)
+    fun open(env: Env, local: PlaylistRef, service: String, myName: String, transport: String, server: String, ntfyAuth: String? = null, cloudFile: String = ""): SharedGroup = synchronized(this) {
+        // Asked twice at once (a page's button pressed twice): still one channel, one link.
+        of(env.store.data, local.provider, local.playlistId.orEmpty()) ?: SharedGroups.create(env, local.playlistName.ifBlank { service }, server, SharedGroups.placeOf(transport, server), myName, service, local, transport, ntfyAuth, follow = true, cloudFile = cloudFile)
     }
 
     /** What the universal link carries. */

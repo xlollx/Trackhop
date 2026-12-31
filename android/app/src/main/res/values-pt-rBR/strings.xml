@@ -5945,6 +5945,10 @@
     <string name="fwatch_looked">Adicionadas: %1$d · Atualizadas: %2$d · Para ver: %3$d</string>
     <string name="fwatch_phone">Verificada antes de cada sincronização agendada e quando você abre esta página.</string>
     <string name="whats_new_26_more_watch">Dá para acompanhar uma pasta de arquivos de playlist: um arquivo que muda atualiza sozinho a playlist dele.</string>
+    <string name="follow_exact_desc">Sua playlist fica igual à original: o que você mesmo adiciona é retirado.</string>
+    <string name="follow_log">O que entrou e o que saiu</string>
+    <string name="follow_first">Primeira cópia: %1$d músicas</string>
+    <string name="linkup_choose">Escolha seu serviço</string>
     <string name="ai_songs_title">Músicas feitas com IA</string>
     <string name="ai_songs_row">Quantas das suas músicas são de artistas listados como IA.</string>
     <string name="ai_songs_note">O Trackhop procura artistas de uma lista pública da comunidade: não julga uma música pelo som. Por isso o número é um mínimo, e a lista pode errar.</string>
@@ -6009,8 +6013,4 @@
     <string name="ai_songs_look_again">Verifique primeiro as playlists.</string>
     <string name="ai_songs_not_moved">Nenhuma música pôde ser adicionada à outra playlist, então nenhuma foi removida.</string>
     <string name="whats_new_26_more_ai_songs">Músicas feitas com IA: quantas das suas músicas são de artistas de uma lista pública de música de IA.</string>
-    <string name="follow_exact_desc">Sua playlist fica igual à original: o que você mesmo adiciona é retirado.</string>
-    <string name="follow_log">O que entrou e o que saiu</string>
-    <string name="follow_first">Primeira cópia: %1$d músicas</string>
-    <string name="linkup_choose">Escolha seu serviço</string>
 </resources>

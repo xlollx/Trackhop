@@ -5760,6 +5760,10 @@
     <string name="fwatch_looked">新增：%1$d · 已更新：%2$d · 待查看：%3$d</string>
     <string name="fwatch_phone">在每次定时同步之前以及你打开此页面时查看。</string>
     <string name="whats_new_26_more_watch">可以监视一个放歌单文件的文件夹：文件变化时，它的文件歌单会自动更新。</string>
+    <string name="follow_exact_desc">你的歌单与对方的保持一致：你自己添加的会被移除。</string>
+    <string name="follow_log">新增和移除的歌曲</string>
+    <string name="follow_first">首次副本：%1$d 首歌</string>
+    <string name="linkup_choose">选择你的服务</string>
     <string name="ai_songs_title">AI 制作的歌曲</string>
     <string name="ai_songs_row">你的歌曲中有多少出自名单上标为 AI 的艺术家。</string>
     <string name="ai_songs_note">Trackhop 查找的是公开社区名单上的艺术家，并不根据声音判断歌曲。因此这个数字是最小值，名单也可能有误。</string>
@@ -5816,8 +5820,4 @@
     <string name="ai_songs_look_again">请先检查播放列表。</string>
     <string name="ai_songs_not_moved">没有歌曲能添加到另一个播放列表，因此未移除任何歌曲。</string>
     <string name="whats_new_26_more_ai_songs">AI 制作的歌曲：你的歌曲中有多少出自公开 AI 音乐名单上的艺术家。</string>
-    <string name="follow_exact_desc">你的歌单与对方的保持一致：你自己添加的会被移除。</string>
-    <string name="follow_log">新增和移除的歌曲</string>
-    <string name="follow_first">首次副本：%1$d 首歌</string>
-    <string name="linkup_choose">选择你的服务</string>
 </resources>

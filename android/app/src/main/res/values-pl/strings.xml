@@ -6318,6 +6318,10 @@
     <string name="fwatch_looked">Dodane: %1$d · Zaktualizowane: %2$d · Do sprawdzenia: %3$d</string>
     <string name="fwatch_phone">Sprawdzany przed każdą zaplanowaną synchronizacją i po otwarciu tej strony.</string>
     <string name="whats_new_26_more_watch">Można obserwować folder z plikami playlist: gdy plik się zmieni, jego playlista z pliku sama się zaktualizuje.</string>
+    <string name="follow_exact_desc">Twoja playlista jest taka jak oryginał: to, co dodasz sam, zostanie usunięte.</string>
+    <string name="follow_log">Co doszło, a co zniknęło</string>
+    <string name="follow_first">Pierwsza kopia, utwory: %1$d</string>
+    <string name="linkup_choose">Wybierz swój serwis</string>
     <string name="ai_songs_title">Utwory stworzone przez AI</string>
     <string name="ai_songs_row">Ile Twoich utworów jest od artystów wpisanych na listę jako AI.</string>
     <string name="ai_songs_note">Trackhop szuka artystów z publicznej listy społeczności: nie ocenia utworu po brzmieniu. Liczba jest więc minimum, a lista może się mylić.</string>
@@ -6398,8 +6402,4 @@
     <string name="ai_songs_look_again">Najpierw sprawdź playlisty.</string>
     <string name="ai_songs_not_moved">Żadnego utworu nie udało się dodać do drugiej playlisty, więc żadnego nie usunięto.</string>
     <string name="whats_new_26_more_ai_songs">Utwory stworzone przez AI: ile Twoich utworów jest od artystów z publicznej listy muzyki AI.</string>
-    <string name="follow_exact_desc">Twoja playlista jest taka jak oryginał: to, co dodasz sam, zostanie usunięte.</string>
-    <string name="follow_log">Co doszło, a co zniknęło</string>
-    <string name="follow_first">Pierwsza kopia, utwory: %1$d</string>
-    <string name="linkup_choose">Wybierz swój serwis</string>
 </resources>

@@ -5953,6 +5953,10 @@
     <string name="fwatch_looked">Added: %1$d · Updated: %2$d · To look at: %3$d</string>
     <string name="fwatch_phone">Looked at before each scheduled sync, and when you open this page.</string>
     <string name="whats_new_26_more_watch">A folder of playlist files can be watched: a file that changes updates its File playlist by itself.</string>
+    <string name="follow_exact_desc">Your playlist matches theirs: what you add yourself is taken out.</string>
+    <string name="follow_log">What came and what left</string>
+    <string name="follow_first">First copy: %1$d songs</string>
+    <string name="linkup_choose">Choose your service</string>
     <string name="ai_songs_title">AI-made songs</string>
     <string name="ai_songs_row">How many of your songs are by artists listed as AI-made.</string>
     <string name="ai_songs_note">Trackhop looks for artists on a public community list: it does not judge a song by its sound. So the number is a minimum, and the list can be wrong.</string>
@@ -6017,8 +6021,4 @@
     <string name="ai_songs_look_again">Check the playlists first.</string>
     <string name="ai_songs_not_moved">No song could be added to the other playlist, so none was removed.</string>
     <string name="whats_new_26_more_ai_songs">AI-made songs: how many of your songs are by artists on a public list of AI-made music.</string>
-    <string name="follow_exact_desc">Your playlist matches theirs: what you add yourself is taken out.</string>
-    <string name="follow_log">What came and what left</string>
-    <string name="follow_first">First copy: %1$d songs</string>
-    <string name="linkup_choose">Choose your service</string>
 </resources>

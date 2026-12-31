@@ -6316,6 +6316,10 @@
     <string name="fwatch_looked">Добавлено: %1$d · Обновлено: %2$d · Посмотреть: %3$d</string>
     <string name="fwatch_phone">Проверяется перед каждой запланированной синхронизацией и когда ты открываешь эту страницу.</string>
     <string name="whats_new_26_more_watch">Можно отслеживать папку с файлами плейлистов: когда файл меняется, его файловый плейлист обновляется сам.</string>
+    <string name="follow_exact_desc">Ваш плейлист совпадает с исходным: то, что вы добавите сами, будет убрано.</string>
+    <string name="follow_log">Что добавилось и что ушло</string>
+    <string name="follow_first">Первая копия, песен: %1$d</string>
+    <string name="linkup_choose">Выберите свой сервис</string>
     <string name="ai_songs_title">Песни, созданные ИИ</string>
     <string name="ai_songs_row">Сколько ваших песен принадлежит исполнителям из списка ИИ.</string>
     <string name="ai_songs_note">Trackhop ищет исполнителей из открытого списка сообщества и не судит о песне по звучанию. Поэтому число — это минимум, а список может ошибаться.</string>
@@ -6396,8 +6400,4 @@
     <string name="ai_songs_look_again">Сначала проверьте плейлисты.</string>
     <string name="ai_songs_not_moved">Ни одну песню не удалось добавить в другой плейлист, поэтому ни одна не удалена.</string>
     <string name="whats_new_26_more_ai_songs">Песни, созданные ИИ: сколько ваших песен принадлежит исполнителям из открытого списка ИИ-музыки.</string>
-    <string name="follow_exact_desc">Ваш плейлист совпадает с исходным: то, что вы добавите сами, будет убрано.</string>
-    <string name="follow_log">Что добавилось и что ушло</string>
-    <string name="follow_first">Первая копия, песен: %1$d</string>
-    <string name="linkup_choose">Выберите свой сервис</string>
 </resources>
