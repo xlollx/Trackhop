@@ -1895,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">ウェブの提供元からのプレイリスト、リンク、検索。</string>
     <string name="web_none_installed">インストールなし。</string>
     <string name="web_installed">%1$s 件インストール済み。</string>
-    <string name="web_trackhop_community">Trackhop コミュニティ</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Plex サーバーからの音の似たミックスと旅</string>
     <string name="web_songs_that_sound_like_one_you">Plex サーバーの音の分析から、選んだ曲に似た曲や、ある曲から別の曲への旅を作ります。プレイリストをサーバーのユーザーにコピーすることもできます。</string>
     <string name="web_connect_a_plex_server_first">先に Plex サーバーを接続してください（サービス）。</string>
