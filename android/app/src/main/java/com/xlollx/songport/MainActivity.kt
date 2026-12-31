@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -60,6 +61,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -1656,15 +1660,28 @@ private fun MainScreen(
 }
 
 /**
- * A tab's name under its icon. Five tabs leave a long word ("Einstellungen") little room: it
- * shrinks a little to fit instead of losing its end.
+ * A tab's name under its icon, or beside it. Five tabs leave a long word ("Einstellungen") little room: it
+ * shrinks to fit. Where not even its smallest size fits (large text), the icon stays alone and the name is
+ * only read out: never a piece of a word. [before]: the space to the icon at its side, gone with the name.
  */
 @Composable
-internal fun TabLabel(name: String) {
-    val style = androidx.compose.material3.LocalTextStyle.current
+internal fun TabLabel(name: String, before: Dp = 0.dp) {
     // Its letters no farther apart than they are wide: the room goes to the name.
-    com.xlollx.songport.ui.FittedLine(name, style.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(0f, androidx.compose.ui.unit.TextUnitType.Sp)), minSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp))
+    val style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 0.sp)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val smallest = remember(name, style, measurer) { measurer.measure(name, style.copy(fontSize = TAB_LABEL_MIN), softWrap = false, maxLines = 1).size.width }
+    var fits by remember { mutableStateOf(true) }
+    Box(
+        Modifier.testTag(TAB_NAME_TAG).layout { label, room ->
+            fits = smallest + before.roundToPx() <= room.maxWidth
+            val placed = label.measure(room)
+            layout(if (fits) placed.width else 0, if (fits) placed.height else 0) { placed.place(0, 0) }
+        }.drawWithContent { if (fits) drawContent() }.padding(start = before),
+    ) { com.xlollx.songport.ui.FittedLine(name, style, minSize = TAB_LABEL_MIN) }
 }
+
+private val TAB_LABEL_MIN = 8.sp
+internal const val TAB_NAME_TAG = "tab_name"
 
 /** The first sync is offered for whichever service signs in first (the first sheet's "See all services" and server). */
 private const val ANY_SERVICE = "*"

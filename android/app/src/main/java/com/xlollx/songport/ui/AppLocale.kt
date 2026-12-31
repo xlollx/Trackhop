@@ -51,7 +51,9 @@ object AppLocale {
         if (tag.isEmpty()) return base
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
-        val config = Configuration(base.resources.configuration).apply { setLocale(locale) }
+        // The language and nothing else: what this configuration says stays as it is for as long as the screen is open,
+        // so a copy of the phone's whole one kept its light theme, its side and its text size too (0: the phone's own).
+        val config = Configuration().apply { fontScale = 0f; setLocale(locale) }
         return base.createConfigurationContext(config)
     }
 
