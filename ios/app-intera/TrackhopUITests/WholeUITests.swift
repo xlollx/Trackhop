@@ -296,6 +296,9 @@ final class WholeUITests: XCTestCase {
             if came { let close = app.buttons["Close"].firstMatch; if close.exists { close.tap() } else { app.swipeDown(velocity: .fast) }; sleep(2) }
         }
         // A sync, then as it was before it.
+        page("/", "whats-new", down: 0)
+        let read = web.buttons["Got it"].firstMatch
+        if read.waitForExistence(timeout: 5) { app.swipeUp(); sleep(1); shot("60-whats-new-2"); tap(read, "Got it") } else { print("TOUR no sheet of what is new"); XCTFail("no sheet of what is new") }
         page("/", "syncs", down: 0)
         press("Run now")
         sleep(12)
@@ -347,7 +350,7 @@ final class WholeUITests: XCTestCase {
         let send = web.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Share'")).firstMatch
         if send.waitForExistence(timeout: 5) { tap(send, "Share"); shared("link") } else { print("TOUR no Share button beside the link"); XCTFail("no Share button beside the link") }
         for (path, name) in [("/tools/wanted", "wanted"), ("/tools/wanted/where?open=folder", "wanted-folder"), ("/tools/setlists", "setlists"), ("/tools/concerts", "concerts"), ("/tools/timemachine", "time-machine"), ("/tools/stats", "stats"),
-                             ("/tools/unplayable", "unplayable"), ("/tools/dedupe", "dedupe"), ("/settings", "settings"), ("/settings/notifications", "notifications"), ("/settings/profiles", "profiles"), ("/syncs/small", "sync"), ("/notifications", "bell")] { page(path, name) }
+                             ("/tools/unplayable", "unplayable"), ("/tools/dedupe", "dedupe"), ("/settings", "settings"), ("/settings/notifications", "notifications"), ("/settings/profiles", "profiles"), ("/syncs/small", "sync"), ("/settings/whats-new", "whats-new-again"), ("/settings/howto", "how-to"), ("/discover", "discover"), ("/connectors", "services"), ("/connectors/add", "add"), ("/tools/shared", "shared"), ("/notifications", "bell")] { page(path, name) }
         // The keyboard, over a page that has its button at the foot.
         page("/syncs/small/edit", "edit", down: 0)
         let field = web.textFields.firstMatch
@@ -435,6 +438,19 @@ final class WholeUITests: XCTestCase {
         app.launch()
         // A page behind one of the five places may have no bar: the app opens where it was.
         let there = web.links.matching(NSPredicate(format: "label IN {'Settings', 'Opzioni', '‹ Back', '‹ Indietro'}")).firstMatch
+        let skip = web.buttons.matching(NSPredicate(format: "label IN {'Skip', 'Salta'}")).firstMatch
+        for _ in 0..<60 where !there.exists && !skip.exists { sleep(1) }
+        // The very first start: the welcome, page by page to its end.
+        if skip.exists {
+            sleep(2)
+            for n in 1...4 {
+                shot("00-welcome-\(n)")
+                let next = web.links.matching(NSPredicate(format: "label BEGINSWITH 'Next' OR label BEGINSWITH 'Avanti'")).firstMatch
+                if next.exists { middle(next); sleep(1) } else { break }
+            }
+            let start = web.buttons.matching(NSPredicate(format: "label IN {%@, 'Skip', 'Salta'}", "Let's start")).firstMatch
+            XCTAssert(start.exists, "the welcome has no end"); if start.exists { middle(start) }
+        }
         XCTAssert(there.waitForExistence(timeout: 60), "the pages did not open")
         sleep(2) // Known to iOS before it is drawn: a picture taken at once is white.
     }

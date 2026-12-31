@@ -520,6 +520,10 @@ final class PhoneUITests: XCTestCase {
         app.launch()
         // It opens where it was: a page behind one of the five places may have no bar, only the way back.
         let there = web.links.matching(NSPredicate(format: "label IN {'Settings', '‹ Back', 'Back'}")).firstMatch
+        // The very first start: the welcome, left at once.
+        let skip = web.buttons["Skip"].firstMatch
+        for _ in 0..<60 where !there.exists && !skip.exists { sleep(1) }
+        if skip.exists { sleep(1); middle(skip) }
         XCTAssert(there.waitForExistence(timeout: 60), "the pages did not open")
         sleep(2)
     }

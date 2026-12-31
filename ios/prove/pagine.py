@@ -257,7 +257,9 @@ try:
     for asked in ("Road trip", "Karma Police"):
         if asked not in said: wrong.append("not on any page: " + asked)
     p.terminate()
-    p, w = start("whole", "it", 8643); w.ask("POST", "/connectors/add", {"service": "tidal"}); t = every_page(w, "whole-it")
+    p, w = start("whole", "it", 8643); hello = plain(w.ask("GET", "/")[2].decode())
+    if "Benvenuto" not in hello: wrong.append("the first start does not say welcome in Italian: " + hello[:200])
+    w.ask("POST", "/welcome", {"action": "done"}); w.ask("POST", "/connectors/add", {"service": "tidal"}); t = every_page(w, "whole-it")
     for path, words in (("/", "Opzioni"), ("/settings", "Questo iPhone")):
         if words not in plain(t.get(path, "")): wrong.append("the phone is Italian and %s has no %r" % (path, words))
     open(OUT + "/home-it.txt", "w").write(plain(t.get("/", ""))); p.terminate()

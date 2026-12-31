@@ -31,6 +31,8 @@ s["wrapped"] = [{"id": "tour", "madeAt": now, "year": 2026, "trackCount": 5, "ar
 kept = [{"id": "tour", "songs": [{"t": a, "a": [b], "p": p} for a, b, p in songs], "artists": [{"n": n, "p": p, "h": n != "Open Windows"} for n, p in artists], "told": True, "tracks": 5, "names": 3, "plays": 1234, "exact": True, "counts": True, "before": 1100, "top": "Someone Else"}]
 json.dump({"songs": json.dumps(kept)}, open(d + "/kv/hopbacksongs.json", "w"))
 json.dump(s, open(f, "w"))
+# Updated from the release before: the sheet of what is new, once.
+u = d + "/kv/ui.json"; ui = json.load(open(u)) if os.path.exists(u) else {}; ui["whatsNew"] = "2.5"; json.dump(ui, open(u, "w"))
 # Listens as a service exports them, one a day.
 stamp = lambda ms: time.strftime("%Y-%m-%d %H:%M", time.gmtime(ms / 1000))
 plays = [{"endTime": stamp(now - k * day), "artistName": songs[k % 5][1], "trackName": songs[k % 5][0], "msPlayed": 180000} for k in range(1, 400)]

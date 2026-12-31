@@ -27,6 +27,9 @@ g = s.setdefault("settings", {}); g["connectorsInit"] = True; g["appLock"] = Fal
 g["connectors"] = "ytm apple_bridge apple spotify_bridge deezer_bridge soundcloud amazon audiomack_web tunefind_web liveone_web gaana_web qobuz_web anghami_web clonehero".split()
 g.setdefault("clientIds", {})["apple"] = siti.APPLE_DEV
 json.dump(s, open(f, "w"))
+# An app with data in it was there before: nothing new to be told, or its sheet lies over the first page.
+os.makedirs(d + "/kv", exist_ok=True)
+if not os.path.exists(d + "/kv/ui.json"): json.dump({"welcome": "done", "whatsNew": "99"}, open(d + "/kv/ui.json", "w"))
 PY
 }
 # A look at the first page of the real sites whose robots.txt allows it (nothing is typed there), then every sign-in on a made-up one.
