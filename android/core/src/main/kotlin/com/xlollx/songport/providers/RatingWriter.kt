@@ -12,14 +12,14 @@ interface RatingWriter {
     /** False where the connector shares the code but its server has no ratings (Funkwhale). */
     val takesRatings: Boolean get() = true
 
-    /** Sets the rating of the song [songId] to [stars] (1..5). */
-    suspend fun setSongRating(ctx: Env, songId: String, stars: Int)
+    /** Sets the rating of the song [songId] to [stars] (1..5). False where it was left as it is: only what was written is counted. */
+    suspend fun setSongRating(ctx: Env, songId: String, stars: Int): Boolean
 
     /** The rating the user gave the album [albumId], 0 when none. */
     suspend fun albumRating(ctx: Env, albumId: String): Int
 
-    /** Sets the rating of the album [albumId] to [stars] (1..5). */
-    suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int)
+    /** Sets the rating of the album [albumId] to [stars] (1..5); false as for a song. */
+    suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int): Boolean
 
     /**
      * The song [songId] as the service has it now, with its album id and rating: for a target track

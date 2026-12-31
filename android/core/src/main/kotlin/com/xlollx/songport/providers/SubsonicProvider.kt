@@ -452,15 +452,17 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     }
 
     /** `setRating` takes a song's id and an album's alike (rating 0 = none, 1..5). */
-    override suspend fun setSongRating(ctx: Env, songId: String, stars: Int) {
+    override suspend fun setSongRating(ctx: Env, songId: String, stars: Int): Boolean {
         call(ctx, "setRating", listOf("id" to songId, "rating" to "${stars.coerceIn(0, 5)}"))
+        return true
     }
 
     override suspend fun albumRating(ctx: Env, albumId: String): Int =
         (call(ctx, "getAlbum", listOf("id" to albumId))["album"]["userRating"].int ?: 0).coerceIn(0, 5)
 
-    override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int) {
+    override suspend fun setAlbumRating(ctx: Env, albumId: String, stars: Int): Boolean {
         call(ctx, "setRating", listOf("id" to albumId, "rating" to "${stars.coerceIn(0, 5)}"))
+        return true
     }
 
     override suspend fun song(ctx: Env, songId: String): Track? =
