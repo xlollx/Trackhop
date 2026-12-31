@@ -66,6 +66,8 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.SavedMatches
+import com.xlollx.songport.sync.SongPart
+import com.xlollx.songport.sync.SongParts
 import com.xlollx.songport.sync.SyncEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -292,7 +294,7 @@ private fun SavedTab(snackbar: SnackbarHostState) {
 private fun MatchRow(e: SavedMatches.Entry, names: Map<String, Track>, selected: Boolean? = null, onLongPress: () -> Unit = {}, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val src = names[SavedMatches.nameKey(e.source, e.sourceId)]
-    val chosen = e.chosenId?.let { names[SavedMatches.nameKey(e.target, it)] }
+    val chosen = SavedMatches.chosen(e, names)
     val srcName = remember(e.key) { serviceName(e.source, ctx, e.sourceId) }
     val dstName = remember(e.key) { serviceName(e.target, ctx) }
     Row(
@@ -349,7 +351,7 @@ internal fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackb
     val srcKey = SavedMatches.nameKey(e.source, e.sourceId)
     val dstKey = e.chosenId?.let { SavedMatches.nameKey(e.target, it) }
     val src = names[srcKey]
-    val chosen = dstKey?.let { names[it] }
+    val chosen = SavedMatches.chosen(e, names)
     // A song no report or sync names: asked of its service once, for this sheet and the list.
     LaunchedEffect(e.key, e.chosenId) {
         if (src == null) providerOf(e.source, connected = true, ctx = ctx)?.let { p -> runCatching { p.track(ctx.env, e.sourceId) }.getOrNull()?.let { onName(srcKey, it) } }
@@ -390,6 +392,13 @@ internal fun MatchSheet(e: SavedMatches.Entry, names: Map<String, Track>, snackb
                         SavedMatches.choose(store, e, t.id, chosen = t, source = src)
                         onName(SavedMatches.nameKey(e.target, t.id), t)
                         onChosen(t)
+                        changing = false
+                        say(R.string.saved_matches_changed)
+                    },
+                    songMs = src?.durationMs ?: 0, onPickSeveral = if (kindOfRow.isNotEmpty()) null else { l ->
+                        SavedMatches.choose(store, e, l.first().id, chosen = l.first(), source = src, tracks = l)
+                        l.forEach { onName(SavedMatches.nameKey(e.target, it.id), it) }
+                        onChosen(SongParts.joined(l.map(SongPart::of)))
                         changing = false
                         say(R.string.saved_matches_changed)
                     },

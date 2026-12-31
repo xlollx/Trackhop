@@ -36,6 +36,7 @@ class ReportNames(env: Env, people: Collection<String> = emptyList(), private va
         if (own) d.settings.watched.forEach { add(it.name, "[a playlist]") }
         if (own) d.settings.linkCopies.forEach { add(it.name, "[a playlist]") }
         if (own) runCatching { com.xlollx.songport.sync.LinkUpdates.list(env) }.getOrDefault(emptyList()).forEach { add(it.name, "[a playlist]") }
+        if (own) (d.settings.keptFolders.flatMap { k -> k.folder.map { it.name } } + d.settings.fileFolders.values.flatten() + d.jobs.flatMap { it.target.folders }).toSet().forEach { add(it, "[a folder]") }
         if (own) runCatching { com.xlollx.songport.sync.PlaylistNotices.entries(env) }.getOrDefault(emptyList()).forEach { e ->
             add(e.name, "[a playlist]")
             if (songs) (e.came + e.went + e.pairs.flatMap { listOf(it.was, it.now) }).forEach { t ->

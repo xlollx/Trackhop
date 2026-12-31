@@ -130,14 +130,14 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         // its thread (SyncState.checkpoint), and a few paused syncs would take every
                         // Default thread, so the others could never reach their own pause, and the
                         // notification, which follows them on Default, would stop updating.
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { engine.run(job, unattended = scheduled) { p ->
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.xlollx.songport.providers.MusicProvider.madeWhere(job) { engine.run(job, unattended = scheduled) { p ->
                             // The shared notification follows SyncState: this update reaches it too.
                             SyncState.progress(job.id, p)
                             // Pausa o stop chiesti dall'utente: qui, fra un passo e l'altro. L'attesa imposta
                             // dal servizio e' tempo che deve passare comunque: in pausa il conto alla rovescia
                             // continua, e' l'abbinamento che si ferma appena l'attesa finisce.
                             if (p.isWait) SyncState.stopCheck(ctx, job.id) else SyncState.checkpoint(ctx, job.id)
-                        } }
+                        } } }
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         // Fermato dal sistema, non dall'utente: WorkManager riprende il lavoro da solo e la
                         // cache degli abbinamenti evita di rifare le ricerche. Lo si annota, non e' un errore.
@@ -301,19 +301,22 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
 /**
  * The weekly look at the user's playlists ([PlaylistCheck]), or one asked for now ([ASKED]): what it finds
- * goes in the list of the playlists' news, whose one notice tells it. Cut short by Android, it goes on
+ * goes in the list of the playlists' news, whose one notice tells it. With it, the songs that did not play and
+ * that the person kept or took out are looked for again ([PlaysAgain]), also where the look itself is off. Cut short by Android, it goes on
  * from the playlist it had come to.
  */
 class UnplayableWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val asked = inputData.getLong(ASKED, 0)
-        val r = try {
+        // Without the general look, only the songs the person made a choice about are looked for.
+        val r = if (asked == 0L && !PlaylistCheck.on(ctx.env)) null else try {
             PlaylistCheck.run(ctx.env, all = asked > 0, now = if (asked > 0) asked else System.currentTimeMillis()) { p, name -> progress.value = if (name.isEmpty()) p.label(ctx.env) else name }
         } finally {
             progress.value = null
         }
-        return if (r.nothingRead && r.failed.all { isTransientNetwork(it) }) Result.retry() else Result.success()
+        val again = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PlaysAgain.look(ctx.env) }
+        return if (r != null && r.nothingRead && r.failed.all { isTransientNetwork(it) } || again.nothingRead && again.failed.all { com.xlollx.songport.net.NetError.isNetwork(it) }) Result.retry() else Result.success()
     }
 
     companion object {
@@ -544,10 +547,10 @@ object Scheduler {
         WorkManager.getInstance(ctx).enqueueUniqueWork("$PLAY_HISTORY_WORK-now", ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
-    /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */
+    /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni; c'è anche solo per i brani da cercare ancora ([PlaysAgain]). */
     fun applyUnplayable(ctx: Context, ask: Boolean = true): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
-        if (!Store.get(ctx).data.settings.unplayableCheck) {
+        if (!Store.get(ctx).data.settings.unplayableCheck && !PlaysAgain.needed(ctx.env)) {
             wm.cancelUniqueWork(UNPLAYABLE_WORK)
             return@synchronized
         }
@@ -818,6 +821,12 @@ object Scheduler {
             .build()
         WorkManager.getInstance(ctx).enqueueUniqueWork("run-$jobId", ExistingWorkPolicy.KEEP, req)
         return true
+    }
+
+    /** Syncs just made and kept in the store ([FolderSyncs]): their schedule, and their first run, one after the other. [scheduled]: as [runInSequence]. */
+    fun startMade(ctx: Context, made: List<SyncJob>, scheduled: Boolean = false) {
+        made.forEach { apply(ctx, it) }
+        runInSequence(ctx, made.map { it.id }, scheduled = scheduled)
     }
 
     /**

@@ -10,7 +10,7 @@ _Last updated / Ultimo aggiornamento: 2026-12-23_
 
 _This policy covers the app **Trackhop** (called Songport up to version 1.1), published on GitHub, F-Droid, Google Play and Huawei AppGallery: the same app, with no ads and no advertising SDK in any version._
 
-**Controller**: the independent developer of Trackhop (contact on the Google Play listing).
+**Controller**: Lorenzo Cannillo, the independent developer of Trackhop, xlollx@trackhop.org.
 
 **What the app does**: syncs playlists between music services you connect (Spotify, Apple Music, YouTube Music,
 TIDAL, Deezer) and local files. All processing happens **on your device**.
@@ -185,6 +185,24 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   data (for example which feature ran and whether it worked, not your playlists), under Google's terms:
   https://developers.google.com/ml-kit/terms.
 
+- **Web plugins (optional, not in the store versions)**: the list of plugins is a file on GitHub Pages, asked for when you open
+  *Settings › Web plugins* and once a day while you have one; GitHub sees your internet address. A plugin you add is asked at its own address for its
+  playlists; if you allow it, it also gets the links you paste for it or the title and artists of a song you look for, and a key
+  you gave for it. It never gets your accounts or your other playlists. Trackhop's own plugins are files on GitHub Pages too.
+
+- **"Report a problem" (Trackhop Community; optional, not in the store versions)**: you add it on the page of the web plugins. A report leaves only when
+  you have read its text and approved it, one at a time. What is sent: that text (version, system, connected services, syncs and their last runs and, if you leave it on, the
+  log of the last 24 hours), your note if you write one, and the fingerprint of a random key that serves to delete the report and to read its
+  answer. Trackhop takes out what it recognizes as passwords, sign-ins, e-mails and addresses of your servers; titles and names can
+  remain, of other people too: read it before you send it. No account, no e-mail and no number that recognizes your device.
+  - Why, and on what basis: to find and fix the problem, with your consent (article 6(1)(a) GDPR), given for each report and withdrawn by deleting it.
+  - Who reads it: the developer. A program on GitHub (USA) may read the reports at night to count them, and does not keep their text. No AI assistant reads them.
+  - Where: a database in the European Union at Supabase, a US company that may also process data outside the EU under standard
+    contractual clauses. Our tables do not store your internet address; Supabase's technical logs have it for a time of their own, and show it to us for one day.
+  - How long: less than 30 days, the date is written on each report; if the database is stopped that day, until it starts again. *Delete my report* deletes it from our
+    database at once. If you lost the device, write to the address above with the report's code.
+  - Trackhop asks trackhop.org, on GitHub Pages, whether reports are open: like any connection it shows your internet address, and nothing else about you.
+
 **This website (trackhop.org)**: no cookies, no analytics, no account. It is hosted on GitHub Pages, so GitHub
 sees your internet address, like any web host, under its own privacy policy. A few choices (language,
 colours) are kept in your browser only. The files you drop on the tools (converter, Hopback, duplicates and
@@ -194,7 +212,7 @@ MusicBrainz, ListenBrainz, Last.fm or Wikidata, with the title, artist, link or 
 buttons and badges are pictures loaded from the site they belong to, which then sees that a page asked for
 them.
 
-**What we do NOT do**: no Trackhop account, no developer servers, no collection of e-mail,
+**What we do NOT do**: no Trackhop account, no developer servers (but for the problem reports you approve, above), no collection of e-mail,
 contacts, location or files; no ads and no advertising ID; no sale of data.
 
 **Third parties**: requests go directly to the official APIs of the connected services (Spotify,
@@ -202,8 +220,9 @@ Apple, Google/YouTube, TIDAL, Deezer) under their own policies. Use of the YouTu
 YouTube API Terms of Service (https://www.youtube.com/t/terms) and Google's Privacy Policy
 (https://policies.google.com/privacy); you can revoke access at https://myaccount.google.com/permissions.
 
-**Your rights**: revoke access at any time from the services or by uninstalling the app.
-Questions: contact on the Play Store listing.
+**Your rights**: revoke access at any time from the services or by uninstalling the app. For a problem report you sent you can ask for a copy,
+a correction or its deletion, with its code, at the address above; you can also complain to your country's data protection authority.
+Questions: xlollx@trackhop.org.
 
 **Children**: the app is not intended for children under 16.
 
@@ -211,7 +230,7 @@ Questions: contact on the Play Store listing.
 
 _Questa informativa riguarda l'app **Trackhop** (chiamata Songport fino alla versione 1.1), pubblicata su GitHub, F-Droid, Google Play e Huawei AppGallery: la stessa app, senza pubblicità né SDK pubblicitari in nessuna versione._
 
-**Titolare**: lo sviluppatore indipendente dell'app Trackhop (contatti nella scheda Google Play).
+**Titolare**: Lorenzo Cannillo, sviluppatore indipendente dell'app Trackhop, xlollx@trackhop.org.
 
 **Cosa fa l'app**: sincronizza playlist tra i servizi musicali che l'utente collega (Spotify, Apple Music,
 YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul dispositivo**.
@@ -389,6 +408,24 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   inviare a Google dati tecnici d'uso (per esempio quale funzione è stata usata e se ha funzionato, non le tue
   playlist), secondo i termini di Google: https://developers.google.com/ml-kit/terms.
 
+- **Plugin web (facoltativi, non nelle versioni degli store)**: l'elenco dei plugin è un file su GitHub Pages, chiesto quando apri
+  *Opzioni › Plugin web* e una volta al giorno finché ne hai uno; GitHub vede il tuo indirizzo internet. A un plugin che aggiungi si chiedono le sue
+  playlist, al suo indirizzo; se lo permetti riceve anche i link che incolli per lui o il titolo e gli artisti di un brano che cerchi, e la chiave
+  che gli hai dato. Non riceve mai i tuoi account né le tue altre playlist. Anche i plugin di Trackhop sono file su GitHub Pages.
+
+- **"Segnala un problema" (Trackhop Community; facoltativo, non nelle versioni degli store)**: lo aggiungi tu nella pagina dei plugin web. Una segnalazione parte solo
+  quando ne hai letto il testo e l'hai approvata, una alla volta. Cosa parte: quel testo (versione, sistema, servizi collegati, sync e ultime esecuzioni e, se lo lasci
+  acceso, il log delle ultime 24 ore), la tua nota se la scrivi, e l'impronta di una chiave casuale che serve a cancellare la segnalazione e a
+  leggerne la risposta. Trackhop toglie quello che riconosce come password, accessi, email e indirizzi dei tuoi server; possono restare titoli e nomi,
+  anche di altre persone: leggi prima di inviare. Nessun account, nessuna email e nessun numero che riconosca il tuo dispositivo.
+  - Perché, e su quale base: per trovare e correggere il problema, con il tuo consenso (articolo 6, paragrafo 1, lettera a, GDPR), dato per ogni segnalazione e revocato cancellandola.
+  - Chi la legge: lo sviluppatore. Un programma su GitHub (USA) può leggere le segnalazioni di notte per contarle, e non ne tiene il testo. Nessun assistente AI le legge.
+  - Dove: un database nell'Unione Europea presso Supabase, azienda statunitense che può trattare dati anche fuori dall'UE con clausole contrattuali
+    standard. Le nostre tabelle non salvano il tuo indirizzo internet; i registri tecnici di Supabase lo hanno per un tempo deciso da loro, e a noi lo mostrano per un giorno.
+  - Per quanto: meno di 30 giorni, la data è scritta su ogni segnalazione; se quel giorno il database è fermo, fino a quando riparte. *Cancella la mia segnalazione* la toglie
+    subito dal nostro database. Se hai perso il dispositivo, scrivi all'indirizzo qui sopra con il codice della segnalazione.
+  - Trackhop chiede a trackhop.org, su GitHub Pages, se le segnalazioni sono aperte: come ogni connessione mostra il tuo indirizzo internet, e nient'altro di te.
+
 **Questo sito (trackhop.org)**: niente cookie, niente statistiche di visita, niente account. È ospitato su
 GitHub Pages, quindi GitHub vede il tuo indirizzo internet, come ogni host, secondo la sua informativa.
 Poche scelte (lingua, colori) restano solo nel tuo browser. I file che trascini negli strumenti
@@ -398,7 +435,7 @@ di Apple, l'anteprima pubblica dei link di Spotify, MusicBrainz, ListenBrainz, L
 titolo, l'artista, il link o il nome utente che hai dato. Alcuni pulsanti e badge sono immagini caricate dal
 sito a cui appartengono, che vede così che una pagina le ha chieste.
 
-**Cosa NON facciamo**: nessun account Trackhop, nessun server dello sviluppatore, nessuna
+**Cosa NON facciamo**: nessun account Trackhop, nessun server dello sviluppatore (tranne le segnalazioni che approvi, qui sopra), nessuna
 raccolta di e-mail, contatti, posizione o file; nessuna pubblicità e nessun identificatore pubblicitario; nessuna vendita di dati.
 
 **Terze parti**: le richieste vanno direttamente alle API ufficiali dei servizi collegati (Spotify,
@@ -407,7 +444,8 @@ soggetto ai Termini di servizio delle API YouTube (https://www.youtube.com/t/ter
 Google (https://policies.google.com/privacy); l'utente può revocare l'accesso da
 https://myaccount.google.com/permissions.
 
-**Diritti**: l'utente può revocare l'accesso in qualsiasi momento dai servizi o disinstallando l'app.
-Per domande: contatto nella scheda Play Store.
+**Diritti**: l'utente può revocare l'accesso in qualsiasi momento dai servizi o disinstallando l'app. Per una segnalazione inviata si può chiedere
+una copia, una correzione o la cancellazione, con il suo codice, all'indirizzo qui sopra; si può anche fare reclamo all'autorità per la protezione dei dati (in Italia il Garante).
+Per domande: xlollx@trackhop.org.
 
 **Minori**: l'app non è destinata a minori di 16 anni.

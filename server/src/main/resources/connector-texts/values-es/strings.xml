@@ -1895,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">Playlists, enlaces y búsqueda de fuentes en la web.</string>
     <string name="web_none_installed">Ninguno instalado.</string>
     <string name="web_installed">%1$s instalados.</string>
-    <string name="web_trackhop_community">Comunidad Trackhop</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Mezclas sonoras y viajes de tu servidor Plex</string>
     <string name="web_songs_that_sound_like_one_you">Canciones que suenan como la que eliges, o un viaje de una canción a otra, según el análisis sonoro de tu servidor Plex. Además: copia una playlist a un usuario del servidor.</string>
     <string name="web_connect_a_plex_server_first">Conecta primero un servidor Plex (Servicios).</string>
@@ -2176,4 +2175,7 @@
     <string name="web_fwatch_own_folder">El servidor es compartido: usa una carpeta tuya, que se llame como tu nombre de usuario, por ejemplo /lists/%1$s.</string>
     <string name="web_fwatch_flatpak">Trackhop instalado con Flatpak no ve %1$s. Si la carpeta existe, ábresela a Trackhop, solo para leer, con este comando y vuelve a iniciar Trackhop: %2$s</string>
     <string name="web_show_qr">Mostrar el código QR</string>
+    <string name="web_event_signin_expired">Un inicio de sesión ha caducado</string>
+    <string name="web_event_removals_held">Hay eliminaciones que esperan tu confirmación</string>
+    <string name="web_event_songs_notfound">No se encuentran canciones por primera vez</string>
 </resources>

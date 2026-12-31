@@ -89,6 +89,10 @@ class TidalUsageRulesContractTest : ContractTest() {
         assertEquals("from then on in the same request", 3, lists().size)
         assertEquals(listOf(true, false, null, null, null), td.tracks(env, MusicProvider.LIKED_ID).map { it.available })
         assertEquals(listOf(Offer.PLAYABLE, Offer.UNAVAILABLE, Offer.UNKNOWN, Offer.UNKNOWN, Offer.UNKNOWN), playlist.map { td.offer(env, it) })
+        // Several at once, as the songs looked for again are.
+        val before = lists().size
+        assertEquals(mapOf("1" to Offer.PLAYABLE, "2" to Offer.UNAVAILABLE, "3" to Offer.UNKNOWN, "4" to Offer.UNKNOWN, "5" to Offer.UNKNOWN), td.offers(env, playlist))
+        assertEquals(listOf("tracks usageRules"), lists().drop(before))
         // A song looked for, by its code and by its name.
         assertEquals(listOf(true, false, null, null, null), td.search(env, Track("x", "Song", listOf("Band"), isrc = "QZABC2600901")).map { it.available })
         assertEquals(listOf(true, false, null, null, null), td.search(env, Track("x", "Song", listOf("Band"))).map { it.available })
