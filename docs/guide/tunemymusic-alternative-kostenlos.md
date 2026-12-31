@@ -45,9 +45,9 @@ eigenen Smartphone oder Computer, sodass deine Musik-Konten bei dir bleiben.
 1. Installiere [Trackhop](erste-schritte) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
 2. Verbinde die beiden Dienste unter **Konten**.
 3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel aus und lege dann fest, wie oft der Sync
-   laufen soll. Für viele Playlists auf einmal: **Werkzeuge → Viele Playlists übertragen**.
-   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
-   die Playlists an, wählst das Ziel und klickst auf **Copy**.
+   laufen soll. Für viele Playlists auf einmal: **Werkzeuge → Viele Playlists übertragen**. Das gibt es
+   in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst die
+   Playlists an, wählst das Ziel und klickst auf **Kopieren**.
 4. In der **Überprüfung** siehst du die wenigen Titel, die es im Zieldienst nicht gibt: Trackhop schlägt
    Alternativen vor. Dort stehen auch die unsicheren Treffer, die Trackhop hinzugefügt hat: Sieh sie dir an.
 
@@ -61,10 +61,11 @@ Schritt-für-Schritt-Anleitungen: [Von Spotify zu YouTube Music](spotify-zu-yout
 ohne Titel-Limit. Keine Version zeigt Werbung.
 
 **Funktioniert es auf dem iPhone?** {% include iphone-app.html no="Es gibt keine iPhone-App." %} Auf einem Computer bietet [Trackhop Desktop](desktop)
-dieselben Funktionen wie die Smartphone-App, jedoch ohne Apple Music und Amazon Music; auf einem Heimserver führt
+dieselben Funktionen wie die Smartphone-App; auf einem Heimserver führt
 [Docker](docker) deine Syncs rund um die Uhr aus, und die Weboberfläche kannst du auf deinem iPhone zum
 Home-Bildschirm hinzufügen.
 In Desktop und Docker brauchst du für Spotify einen eigenen Schlüssel, den Spotify nur Premium-Konten gibt.
+Apple Music und Amazon Music gibt es dort als Vorschau, [über einen Browser](desktop#sign-in-with-the-browser); unter Linux und in Docker funktioniert Amazon Music erst, wenn du einen Hinweis akzeptierst.
 
 {% include iphone-alpha.html %}
 

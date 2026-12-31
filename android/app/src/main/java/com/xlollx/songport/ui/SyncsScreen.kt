@@ -210,6 +210,7 @@ import com.xlollx.songport.sync.ScheduleOffer
 import com.xlollx.songport.sync.SupportPrompt
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.BuildConfig
+import com.xlollx.songport.model.Coverage
 import com.xlollx.songport.model.FilterMode
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
@@ -643,6 +644,10 @@ fun SyncsScreen(
                         )
                         SyncFinderChips(data.syncs, effective, counts, data.settings.labels, standsFor) { filter = it }
                     }
+                    // Android held a scheduled sync back: said here, when the app is opened (sync/LateWatch).
+                    val late = rememberLate()
+                    var lateHidden by remember(late) { mutableStateOf(false) }
+                    if (late != null && !lateHidden) LateRunsCard(late, data) { lateHidden = true }
                     if (single != null && n < IDEAS_STRIP_MAX_SYNCS && !stripHidden) {
                         ServiceIdeasStrip(single, onDismiss = { ServiceIdeas.dismissStrip(ctx); stripHidden = true }, onIdea = onIdea)
                     }
@@ -1526,13 +1531,19 @@ private fun JobCard(
             val pct = progress?.percent
             // Where the playlist stands, as the previews draw it: what the target holds of the source (x / y)
             // after the last run, or the run's share while it runs.
-            val have = shown?.let { r -> groupSize ?: if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount }
-            val of = shown?.sourceCount?.takeIf { it > 0 }
-            val restFraction = if (have != null && of != null) (have.toFloat() / of).coerceIn(0f, 1f) else null
-            val count = have?.let { h -> if (of != null) "$h / $of" else "$h" }
+            // A multi sync: a song missing on several of its services is one song.
+            val cover = if (groupSize == null) shown?.coverage else shown?.sourceCount?.takeIf { it > 0 }?.let { Coverage(groupSize, it, spreads?.notFound?.songs ?: 0) }
+            val have = groupSize ?: shown?.inTarget
+            val restFraction = cover?.fraction
+            // More than the source has (a sync that keeps every song): how many, not a share.
+            // Nothing said by a run that failed before it read them.
+            val inPlaylist = have?.takeIf { it > 0 || cover != null }?.let { "$it " + stringResource(R.string.stat_in_playlist) }
             // At rest the bar is coverage, not progress: said so ("81% matched · 938 of 1151").
-            val coveragePct = restFraction?.let { Math.round(it * 100) }
-            val coverage = if (have != null && of != null && coveragePct != null) stringResource(R.string.coverage_matched, coveragePct, have, of) else null
+            val coverage = when {
+                cover == null -> inPlaylist
+                cover.holdsMore -> inPlaylist + " · " + stringResource(R.string.editor_source) + " " + cover.source
+                else -> stringResource(R.string.coverage_matched, cover.percent, cover.held, cover.source)
+            }
             val runFraction: Float? = if (run != null) group?.run?.fraction ?: pct?.let { it / 100f } else null
             val logo = when (size) { CardSize.LARGE -> 36.dp; CardSize.MEDIUM -> 34.dp; CardSize.SMALL -> 32.dp }
             val stateStyle = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
@@ -1621,7 +1632,7 @@ private fun JobCard(
                             if (run != null) runFraction?.let { SyncBar(it, barColor, Modifier.width(56.dp), paused = run == SyncState.Run.PAUSED, moving = true) }
                             else if (restFraction != null) CoverageMeter(restFraction, barColor, coverage ?: "", Modifier.width(56.dp))
                         }
-                        val c = if (run != null) pct?.let { "$it%" } else coveragePct?.let { stringResource(R.string.coverage_short, it) } ?: count
+                        val c = if (run != null) pct?.let { "$it%" } else cover?.takeIf { !it.holdsMore }?.let { stringResource(R.string.coverage_short, it.percent) } ?: inPlaylist
                         if (c != null) Text(c, style = MaterialTheme.typography.labelSmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                             modifier = if (onTracks != null && run == null) Modifier.clickable(onClick = onTracks) else Modifier)
                     }
@@ -1680,7 +1691,7 @@ private fun JobCard(
                     Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
                         CoverageMeter(restFraction, barColor, coverage ?: "", Modifier.weight(1f))
                         Spacer(Modifier.width(12.dp))
-                        Text(coverage ?: count ?: "", style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(coverage ?: "", style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = if (onTracks != null) Modifier.clickable(onClick = onTracks) else Modifier)
                     }
                 }
@@ -1689,9 +1700,9 @@ private fun JobCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         stateLine(Modifier.weight(1f, fill = false))
                         // Vinyl: no bar, so the count goes at the end of the state's line.
-                        if (deco == CardDeco.RECORD && count != null && group == null) {
+                        if (deco == CardDeco.RECORD && coverage != null && group == null) {
                             Spacer(Modifier.weight(1f))
-                            Text(coverage ?: count, style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(coverage, style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = if (onTracks != null) Modifier.clickable(onClick = onTracks) else Modifier)
                         }
                     }
@@ -1728,17 +1739,24 @@ private fun JobCard(
             // its "not found" state instead.
             val mine = report?.takeIf { it.jobId == job.id }
             val toFix = mine?.let { it.unmatchedTracks.size + it.reviewTracks.size } ?: 0
-            if (toFix > 0 && report != null && !small) {
+            val wideButton = Modifier.fillMaxWidth().let { m -> controls?.let { m.clip(ButtonDefaults.shape).background(it) } ?: m }
+            val wideColors = if (controls != null) ButtonDefaults.filledTonalButtonColors(containerColor = Color.Transparent, contentColor = ink ?: Color.Unspecified)
+                else ButtonDefaults.filledTonalButtonColors()
+            if (toFix > 0 && report != null && !small && job.enabled) {
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
-                    onClick = { onReview(report.id) },
-                    modifier = Modifier.fillMaxWidth().let { m -> controls?.let { m.clip(ButtonDefaults.shape).background(it) } ?: m },
-                    colors = if (controls != null) ButtonDefaults.filledTonalButtonColors(containerColor = Color.Transparent, contentColor = ink ?: Color.Unspecified)
-                    else ButtonDefaults.filledTonalButtonColors(),
-                ) {
+                FilledTonalButton(onClick = { onReview(report.id) }, modifier = wideButton, colors = wideColors) {
                     Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(reviewLabel(mine?.notFoundTracks?.size ?: 0, mine?.reviewTracks?.size ?: 0, mine?.refusedTracks?.size ?: 0))
+                }
+            }
+            // Turned off, it asks for nothing: in that place is the way to turn it on (its figures still open what they count).
+            if (!job.enabled && run == null && handed == null && group == null && !small) {
+                Spacer(Modifier.height(8.dp))
+                FilledTonalButton(onClick = { onToggleEnabled(job) }, modifier = wideButton, colors = wideColors) {
+                    Icon(Icons.Outlined.PlayCircle, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.bell_turn_on))
                 }
             }
             if (handed != null && run == null) ServerCardStatus(handed.serverId, small)
@@ -2155,9 +2173,9 @@ private fun JobTile(
                     // A multi sync: its services overlapping, three circles at most (two and "+N"), a little
                     // smaller past two so that they fit beside the button; the one being synced wears a ring.
                     if (deco == CardDeco.RECORD) RecordDisc(
-                        if (report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
+                        if (job.enabled && report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
                         if (isRunning) progress?.percent?.let { it / 100f }
-                        else report?.takeIf { it.sourceCount > 0 }?.let { r -> ((r.targetCount + r.added - r.removed).coerceAtLeast(0).toFloat() / r.sourceCount).coerceIn(0f, 1f) },
+                        else report?.coverage?.fraction,
                         size = 34.dp, source = src, target = dst, dim = run == SyncState.Run.PAUSED, running = isRunning, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty(),
                     )
                     else if (deco == CardDeco.TILE) IconTile(job.color, dst, 30.dp, multi = group != null, source = src, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty())
@@ -2519,8 +2537,9 @@ private fun LiveChips(counts: Map<LiveFilter, Int>, selected: LiveFilter?, onPic
 
 @Composable
 private fun LiveRow(it: SyncState.LiveItem, group: LiveFilter) {
+    val whole = rememberWholeText(it.source)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().wholeText(whole).padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         val icon = when (group) {
             LiveFilter.NOT_FOUND -> Icons.Filled.Warning
             LiveFilter.REVIEW -> Icons.Filled.Info
@@ -2529,14 +2548,14 @@ private fun LiveRow(it: SyncState.LiveItem, group: LiveFilter) {
         Icon(icon, null, tint = liveFilterTint(group), modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(it.source, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CutText(it.source, whole, style = MaterialTheme.typography.bodyMedium)
             // "Found:" only when it reads otherwise: the same title twice says nothing.
             val second = when {
                 it.outcome == SyncState.Outcome.ADD_FAILED -> stringResource(R.string.live_add_failed, it.result ?: "")
                 it.differs && (it.outcome == SyncState.Outcome.FOUND || it.outcome == SyncState.Outcome.CACHED) -> stringResource(R.string.live_found, it.result ?: "")
                 else -> null
             }
-            second?.let { t -> Text(t, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            second?.let { t -> CutText(t, whole, style = MaterialTheme.typography.bodySmall, color = muted) }
         }
     }
 }
@@ -2585,7 +2604,8 @@ private fun LiveSummary(job: SyncJob, r: SyncReport, onReview: () -> Unit, onRet
         Text(stringResource(R.string.review_section_refused, service, refused.size), style = MaterialTheme.typography.labelSmall, color = muted)
         Column {
             refused.take(8).forEach { t ->
-                Text(listOfNotNull(t.artists.firstOrNull(), t.title).joinToString(" – "), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val whole = rememberWholeText(t.id)
+                CutText(listOfNotNull(t.artists.firstOrNull(), t.title).joinToString(" – "), whole, Modifier.fillMaxWidth().wholeText(whole), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.review_refused_reason, service, r.rejected[t.id].orEmpty()), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (refused.size > 8) Text(stringResource(R.string.nf_and_more, refused.size - 8), style = MaterialTheme.typography.bodySmall, color = muted)
@@ -2616,6 +2636,8 @@ internal fun progressText(p: Progress?): String = when (p?.step) {
     Progress.Step.REMOVING -> stringResource(R.string.progress_removing, p?.total ?: 0) + (p?.label?.let { " · $it" } ?: "")
     Progress.Step.BACKUP -> stringResource(R.string.tools_progress_backup, p?.done ?: 0, p?.total ?: 0)
     Progress.Step.DEDUPE -> stringResource(R.string.tools_progress_dedupe, p?.done ?: 0, p?.total ?: 0)
+    Progress.Step.ORDERING -> stringResource(R.string.unplayable_step_move)
+    Progress.Step.HELD -> stringResource(R.string.unplayable_step_held)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -4081,7 +4103,7 @@ private fun RunStats(
         // The tile opens the synced playlist, so it counts that one: what it held before the run, plus
         // and minus this run's changes. A source that replaces its songs (a daylist) without Mirror
         // removals leaves the target larger than the source: +43 on 50 reads 93, not 50.
-        val size = inPlaylist ?: if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount
+        val size = inPlaylist ?: r.inTarget
         // Apart from this run's figures: a thin rule, then the playlist's size in an outlined tile.
         androidx.compose.material3.VerticalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f))
         Stat("$size", stringResource(if (ofGroup) R.string.stat_tracks else R.string.stat_in_playlist), Modifier.weight(1f), onClick = onTracks, outlined = true, compact = compact)
@@ -4146,7 +4168,7 @@ private fun SmallStats(
 ) {
     val brush = jobControlBrush(color)
     val ink = jobInk(color)
-    val size = inPlaylist ?: if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount
+    val size = inPlaylist ?: r.inTarget
     val line = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
     @Composable
     fun Mark(icon: ImageVector, value: Int, label: String, modifier: Modifier, tint: Color? = null, onClick: (() -> Unit)?, outlined: Boolean = false) {

@@ -1,8 +1,5 @@
 package com.xlollx.songport.ui
 
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -193,23 +190,24 @@ private fun MatchViewRow(
     val ctx = LocalContext.current
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     var menu by remember { mutableStateOf(false) }
+    val whole = rememberWholeText()
     var blacklist by remember { mutableStateOf(false) }
     val url = searchUrl
     val sourceLine = row.source.takeIf { it.title.isNotBlank() }?.let { listOfNotNull(it.title, it.artistLine.ifBlank { null }).joinToString(" · ") }
         ?: stringResource(R.string.saved_matches_song_on, serviceName(row.entry.source, ctx, row.source.id))
     Row(
-        Modifier.fillMaxWidth().testTag(MATCH_VIEW_ROW_TAG + row.source.id).clickable(onClick = onOpen).heightIn(min = 64.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().testTag(MATCH_VIEW_ROW_TAG + row.source.id).wholeText(whole, onTap = onOpen).heightIn(min = 64.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(sourceLine, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CutText(sourceLine, whole, style = MaterialTheme.typography.bodyMedium)
             val to = when (row.state) {
                 MatchView.State.NOT_FOUND -> stringResource(R.string.saved_matches_none_found)
                 MatchView.State.IGNORED -> stringResource(R.string.saved_matches_ignored_line)
                 MatchView.State.NOT_SEARCHED -> stringResource(R.string.match_view_not_searched)
                 else -> row.target?.takeIf { it.title.isNotBlank() }?.let { listOfNotNull(it.title, it.artistLine.ifBlank { null }).joinToString(" · ") } ?: dstName
             }
-            Text("→ $to", style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CutText("→ $to", whole, style = MaterialTheme.typography.bodySmall, color = muted)
             row.lengths?.let { (here, there) ->
                 Text(stringResource(R.string.match_view_lengths, com.xlollx.songport.sync.Durations.format(here), com.xlollx.songport.sync.Durations.format(there)), style = MaterialTheme.typography.bodySmall, color = muted)
             }
@@ -238,7 +236,7 @@ private fun MatchViewRow(
                 if (row.source.title.isNotBlank()) DropdownMenuItem(text = { Text(stringResource(R.string.match_view_blacklist)) }, onClick = { menu = false; blacklist = true })
                 if (url != null) DropdownMenuItem(text = { Text(stringResource(R.string.match_view_search_on, dstName)) }, onClick = {
                     menu = false
-                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    openSong(ctx, url)
                 })
             }
             BlacklistMenu(blacklist, { blacklist = false }, row.source) { artistOnly -> onBlacklist(artistOnly) }

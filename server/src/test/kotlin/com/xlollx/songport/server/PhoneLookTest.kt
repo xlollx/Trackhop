@@ -58,7 +58,8 @@ class PhoneLookTest {
         assertTrue("sync all", """<form method="post" action="/syncs/all"><button class="rb go""" in home)
         fun rows(at: String) = f.get(at).body().substringAfter("card rows ph\">").substringBefore("</div>")
         assertTrue("/playlists" in rows("/connectors"))
-        assertTrue("/log" in rows("/settings"))
+        // The log is a row of Settings › Advanced, as in the app.
+        assertTrue("""<a class="set set-r" href="/log">""" in f.get("/settings").body())
         val shared = PhoneLook.rows("settings", Html.Account("Someone", true))
         assertTrue("/users" in shared && "/account" in shared)
         assertFalse("/users" in PhoneLook.rows("settings", Html.Account("Someone", false)))
@@ -85,7 +86,37 @@ class PhoneLookTest {
         assertNull("Html.backTo says it already", PhoneLook.backTo("tools/backup"))
         // Every tool of Discover is one of the Tools page's: nothing is only there, nothing leads nowhere.
         val tools = f.get("/tools").body()
-        for (href in Regex("class=\"card tool\" href=\"([^\"]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }) assertTrue(href, "href=\"$href\"" in tools)
+        val tiles = Regex("<li><a class=\"card\" href=\"([^\"]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }.toList()
+        assertTrue("$tiles", tiles.size > 10)
+        for (href in tiles) assertTrue(href, "href=\"$href\"" in tools)
+    }
+
+    /** The service chosen on top goes with the tools that work on one, and stays chosen; what it cannot do is greyed, says so, and still opens to choose another. */
+    @Test fun theToolsWorkOnTheServiceChosen() {
+        fun offered(page: String) = Regex("<li><a href=\"/tools\\?service=([a-z0-9]+)\"( class=\"on\" aria-current=\"true\")?>").findAll(page).map { it.groupValues[1] to it.groupValues[2].isNotEmpty() }.toList()
+        val page = f.get("/tools").body()
+        assertEquals(listOf("spotify" to true, "deezer" to false, "tidal" to false, "jellyfin" to false, "csv" to false), offered(page))
+        assertTrue("href=\"/tools/scan?service=spotify\"" in page && "href=\"/playlists/spotify?for=copy\"" in page)
+        assertTrue(Regex("<a class=\"card tool off\" href=\"/tools/mbtags\"[^>]*>.*?<span class=\"td\">Not available on Spotify").containsMatchIn(page))
+        assertTrue("href=\"/tools/scan?service=tidal\"" in f.get("/tools?service=tidal").body())
+        assertEquals("tidal", offered(f.get("/tools").body()).single { it.second }.first)
+        assertEquals("an unknown one changes nothing", "tidal", offered(f.get("/tools?service=nowhere").body()).single { it.second }.first)
+    }
+
+    /** The app's order (sync/DiscoverOrder), a card moved one place a touch, and the usual order back. */
+    @Test fun theCardsOfDiscoverMoveAndComeBack() {
+        fun order() = Regex("<li><a class=\"card\" href=\"(?:/tools)?/([^\"]+)\"").findAll(f.get("/discover").body()).map { it.groupValues[1] }.toList()
+        val usual = order()
+        assertEquals(listOf("releases", "playlists?for=link", "concerts", "venues", "diary", "records", "setlists", "overlap", "compat", "roast", "vanished", "poster", "alerts", "myrecords", "lifetime"), usual)
+        assertFalse("Reset order" in f.get("/discover").body())
+        assertTrue("aria-label=\"Move earlier\"" in f.get("/discover?order=1").body())
+        f.post("/discover", "move=roast&by=-1")
+        assertEquals(listOf("overlap", "roast", "compat"), order().subList(7, 10))
+        assertTrue("Reset order" in f.get("/discover").body())
+        f.post("/discover", "move=releases&by=-1"); f.post("/discover", "move=nonsense&by=1")
+        assertEquals("releases", order().first())
+        f.post("/discover", "reset=1")
+        assertEquals(usual, order())
     }
 
     @Test fun onlyWhatIsOnOrOffIsASwitch() {
@@ -101,7 +132,17 @@ class PhoneLookTest {
         assertTrue(css.startsWith(".ph{display:none}"))
         // The Discover page is new, for every width: its own two names, and nothing else.
         assertTrue(PhoneLook.DISCOVER_CSS.lines().filter { it.isNotBlank() }.all { it.startsWith(".hop") || it.startsWith(".disc") } && PhoneLook.DISCOVER_CSS.trim() in css)
-        var rest = css.removePrefix(".ph{display:none}").replace(PhoneLook.DISCOVER_CSS.trim(), "").trim()
+        // So is the page where a playlist is chosen, with its rows and pictures: classes of its own, on nothing a page had before.
+        val editor = LookCss.names(EditorCss.EVERYWHERE)
+        val mine = Regex("[.](?:th|pf|pf-[a-z]|t-[a-z]+|step|steps|st-h|tt|strip|tile-s|mk-s|pl-[a-z]+|plr|irow|rows-b|set|set-[a-z]+)\\b|button[.]chip\\b")
+        for (rule in Regex("[^{}]+(?=[{])").findAll(EditorCss.EVERYWHERE.replace(Regex("url[(]\"[^\"]*\"[)]"), "")).map { it.value.trim() }) if (!rule.startsWith("@supports")) for (one in rule.split(','))
+            assertTrue(one, mine.containsMatchIn(one))
+        assertTrue(editor.trim() in css)
+        // And the pages before the sign-in, which have a name of their own on their body.
+        val door = DoorCss.CSS
+        for (rule in Regex("[^{}]+(?=[{])").findAll(door).map { it.value.trim() }) if (!rule.startsWith("@media")) assertTrue(rule, rule.split(',').all { "body.door" in it })
+        assertTrue(door.trim() in css)
+        var rest = css.removePrefix(".ph{display:none}").replace(door.trim(), "").replace(PhoneLook.DISCOVER_CSS.trim(), "").replace(editor.trim(), "").trim()
         while (rest.isNotEmpty()) {
             val query = rest.substringBefore('{')
             assertTrue(query, query.startsWith("@media ") && query.removePrefix("@media ").split(',').all { "max-width:599px" in it || ("max-width:960px" in it && "max-height:480px" in it && "pointer:coarse" in it) })

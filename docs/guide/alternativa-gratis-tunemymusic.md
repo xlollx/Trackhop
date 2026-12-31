@@ -44,10 +44,9 @@ propio teléfono u ordenador, así que tus cuentas de música se quedan contigo.
 
 1. Instala [Trackhop](primeros-pasos) en Android o [Trackhop Desktop](desktop) en un ordenador.
 2. Conecta los dos servicios en **Cuentas**.
-3. **Sincros → Nueva sincronización**: elige la playlist de origen y la de destino y, después, con qué
-   frecuencia debe ejecutarse. Para muchas playlists a la vez: **Herramientas → Transferir muchas playlists**.
-   Está en la app de Android; en Desktop y Docker, abre el servicio en **Playlists**, marca las playlists, elige el destino
-   y pulsa **Copy**.
+3. **Sincros → Nueva sincronización**: elige la playlist de origen y la de destino y, después, con qué frecuencia debe
+   ejecutarse. Para muchas playlists a la vez: **Herramientas → Transferir muchas playlists**. Está en la app de Android;
+   en Desktop y Docker, abre el servicio en **Playlists**, marca las playlists, elige el destino y pulsa **Copiar**.
 4. Consulta la **revisión** de las pocas canciones que el servicio de destino no tiene: Trackhop sugiere
    alternativas. Ahí están también las coincidencias dudosas que ha añadido, para que las compruebes.
 
@@ -61,9 +60,10 @@ Guías paso a paso: [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-
 límite de canciones. Ninguna versión muestra anuncios.
 
 **¿Funciona en iPhone?** {% include iphone-app.html no="No hay una app para iPhone." %} En un ordenador, [Trackhop Desktop](desktop) hace
-lo mismo que la app del teléfono, excepto con Apple Music y Amazon Music; en un servidor doméstico, [Docker](docker) ejecuta tus sincronizaciones las 24 horas
+lo mismo que la app del teléfono; en un servidor doméstico, [Docker](docker) ejecuta tus sincronizaciones las 24 horas
 y su página puede añadirse a la pantalla de inicio de un iPhone.
 En Desktop y Docker, Spotify exige tu propia clave, que solo da a cuentas Premium.
+Ahí Apple Music y Amazon Music están en vista previa, [con un navegador](desktop#sign-in-with-the-browser); en Linux y en Docker, Amazon Music solo funciona después de que aceptes un aviso.
 
 {% include iphone-alpha.html %}
 

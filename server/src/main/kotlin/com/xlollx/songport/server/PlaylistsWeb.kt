@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
@@ -7,7 +8,14 @@ import com.xlollx.songport.providers.AudioscrobblerProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.FolderSyncs
+import com.xlollx.songport.sync.PlaylistFolders
 import java.util.UUID
+
+/** What someone came to these pages for, from a tool that begins with a playlist: said at the top, and that [part] of the playlist's page is open. */
+private enum class PlaylistsFor(val key: String, val hint: String, val part: String?) {
+    COPY("copy", "tools_row_transfer", null), MAKE("make", "tools_row_make", "make"), LINK("link", "discover_link_desc", "send")
+}
 
 /**
  * A service's playlists, as the app's Tools › Manage playlists and Transfer: list them, open one to
@@ -17,47 +25,63 @@ import java.util.UUID
 internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     val services = Providers.connectors().filter { (!it.requiresAuth || it.isConnected(env)) && !it.linkOnly }
     val service = (rest.getOrNull(0) ?: r.query["service"] ?: r.form["service"])?.let { id -> services.firstOrNull { it.id == id } }
+    val want = PlaylistsFor.entries.firstOrNull { it.key == r.query["for"] }
     if (service == null) {
-        val body = StringBuilder()
+        val body = StringBuilder(if (want == null) "" else """<p>${th(want.hint)}</p>""")
         if (services.isEmpty()) body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
-        services.forEach { p -> body.append("""<div class="card"><div class="who">${logo(p.id, 40)}<div><a href="/playlists/${q(p.id)}"><b>${h(p.label(env))}</b></a></div></div></div>""") }
+        services.forEach { p -> body.append("""<div class="card"><div class="who">${logo(p.id, 40)}<div><a href="/playlists/${q(p.id)}${want?.let { "?for=${it.key}" } ?: ""}"><b>${h(p.label(env))}</b></a></div></div></div>""") }
         return send(r.ex, 200, page(tx("test_playlists"), body.toString()))
     }
     val lists = runCatching { runBlocking { service.libraryEntries(env, false) + service.playlists(env) } }
         .getOrElse { return send(r.ex, 200, page(service.label(env), """<div class="card err">${h(it.message)}</div>""")) }
     val base = "/playlists/${q(service.id)}"
-    if (rest.size >= 2 && rest[1] == "transfer" && r.method == "POST") return transfer(r, service, lists.map { it.id to it.name })
+    fun inFolders() = runBlocking { PlaylistFolders.inFolders(env, service, lists) }
+    if (rest.size >= 2 && rest[1] == "transfer" && r.method == "POST") return transfer(r, service, if (r.rawForm.any { it.first == "f" || it.first == "infolders" || it.first == "folderprefix" }) inFolders() else lists)
     val playlist = rest.getOrNull(1)?.let { id -> lists.firstOrNull { it.id == id } }
     if (rest.size >= 2 && playlist == null) return redirect(r.ex, "$base?err=${q(tx("web_no_such_playlist"))}")
     if (playlist == null) {
         val targets = services.filter { it.canWrite && it.id != service.id }
         val body = StringBuilder(notice(r))
+        if (want != null) body.append("""<p>${th(want.hint)}</p>""")
         body.append("""<form method="post" action="$base/transfer"><div class="card"><div class="who">${logo(service.id, 40)}<div><b>${h(service.label(env))}</b><br><span class="muted">${th("web_playlists_open_one_to_see_and", lists.size)}</span></div></div>""")
         // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
         val all = r.query["all"] == "1"
-        if (lists.size > 1) body.append("""<p class="muted"><a href="$base?all=1">${th("transfer_select_all")}</a> · <a href="$base">${th("sched_none")}</a></p>""")
+        val foldered = inFolders()
+        // One folder alone, with the ones inside it, where its name was opened.
+        val only = r.query["folder"]?.let { id -> PlaylistFolders.groups(foldered).firstOrNull { it.id == id } }
+        val here = base + if (only == null) "?" else "?folder=${q(only.id)}&"
+        if (lists.size > 1) body.append("""<p class="muted"><a href="${here}all=1">${th("transfer_select_all")}</a> · <a href="${here.dropLast(1)}">${th("sched_none")}</a>${if (only == null) "" else """ · <a href="$base">${h(env.text("folder_all"))}</a>"""}</p>""")
         body.append("</div><div data-find-rows>")
         val data = env.store.data
-        for (p in lists) {
+        val kept = data.settings.keptFolders.filter { it.provider == service.id }.mapTo(HashSet()) { it.folderId }
+        for ((g, inside) in PlaylistFolders.shelves(only?.playlists ?: foldered)) {
+        // The folders around the one opened are not headings of their own.
+        if (g != null && (only == null || g.path.size >= only.path.size)) body.append(folderHead(g, base, all, g.id in kept, g.path.size - (only?.path?.size ?: 1)))
+        for (p in inside) {
             // The syncs that use it, each a link to its page: known before it is renamed, emptied or deleted.
             val uses = com.xlollx.songport.sync.PlaylistTwins.usesOf(data, service.id, p.id)
             val usedBy = if (uses.isEmpty()) "" else """<span class="muted">${th("web_used_by")} ${uses.joinToString(", ") { """<a href="/syncs/${q(it.jobId)}">${h(it.name)}</a>""" }}</span>"""
+            val where = if (g == null) "" else """ data-in="${h(g.name)}" style="margin-inline-start:${16 * (g.path.size - (only?.path?.size ?: 1) + 1)}px""""
             body.append(
-                """<div class="card row"><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (all) " checked" else ""}> <a href="$base/${q(p.id)}"><b>${h(p.name)}</b></a></label>""" +
+                """<div class="card row"$where><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (g == null) "" else """ data-of="${h(p.folders.joinToString(" ") { q(it.id) })}""""}${if (all) " checked" else ""}> <a href="$base/${q(p.id)}${want?.part?.let { "?for=${want.key}#$it" } ?: ""}"><b>${h(p.name)}</b></a></label>""" +
                     """<span class="muted">${if (p.trackCount >= 0) th("web_tracks", p.trackCount) else ""}${if (!p.ownedByMe) " · followed" else ""}</span>$usedBy</div>""",
             )
         }
+        }
         body.append("</div>")
+        val example = (only?.playlists ?: foldered).firstOrNull { it.folders.isNotEmpty() }
+        if (example != null) body.append(FOLDER_TICKS)
         if (targets.isNotEmpty()) {
             val opts = targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
             body.append("""<div class="card"><label>${th("web_copy_the_ticked_playlists_to")}</label><select name="to">$opts</select>
-<label class="check"><input type="checkbox" name="keep"> ${th("web_keep_them_in_sync_daily")}</label><p><button>${th("setup_copy")}</button></p></div>""")
+<label class="check"><input type="checkbox" name="keep"> ${th("web_keep_them_in_sync_daily")}</label>${example?.let { folderWays(targets, it) }.orEmpty()}<p><button>${th("setup_copy")}</button></p></div>""")
         }
         body.append("</form>")
         return send(r.ex, 200, page(tx("web_playlists_on", service.label(env)), body.toString()))
     }
     val back = "$base/${q(playlist.id)}"
     if (r.method == "POST" && r.form["action"] == "make") return makePost(r, service, playlist, back)
+    if (r.method == "POST" && r.form["action"] == "openlink") return shareLinkOpen(r, service, playlist, back)
     // The cover (CoversWeb.kt): drawn ones to pick from, their pictures, and putting one on the playlist.
     if (rest.getOrNull(2) == "cover.png" && r.method == "GET") return coverPng(r, service, playlist)
     if (rest.getOrNull(2) == "picture.jpg" && r.method == "GET") return savePicture(r, service, playlist, back)
@@ -94,8 +118,8 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     body.append("""<p class="muted"><a href="$base">${h(service.label(env))}</a> · ${th("web_tracks", tracks.size)} · <a href="/tools/export?service=${q(service.id)}&playlist=${q(playlist.id)}">${th("csv_export")}</a> · <a href="/syncs/new?src=${q(service.id)}&amp;srcPlaylist=${q(playlist.id)}">${th("web_sync_it_to_another_service")}</a>${if (service is com.xlollx.songport.providers.PlexProvider && !com.xlollx.songport.providers.MusicProvider.isLibrary(playlist.id)) """ · <a href="/tools/plex?account=${q(service.id)}&amp;copy=${q(playlist.id)}#copy">${th("web_copy_to_a_plex_home_user")}</a>""" else ""}</p>""")
     val owned = playlist.ownedByMe && !MusicProvider.isLibrary(playlist.id)
     body.append(playlistOwnNews(service, playlist))
-    body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs"))
-    body.append(shareLinkCard(service, playlist, tracks))
+    body.append(makeCard(service, playlist, back, tracks, bySongs = r.query["split"] == "songs", open = want == PlaylistsFor.MAKE))
+    body.append(shareLinkCard(r, service, playlist, tracks, back, open = want == PlaylistsFor.LINK))
     if (service.requiresAuth) body.append("""<div class="card row"><div><b>${h(env.text("watch_title"))}</b><br><span class="muted">${h(env.text("watch_desc"))}</span></div>${watchButton(service, playlist, back)}</div>""")
     body.append(coverCard(service, playlist, back))
     if (owned && service.canRenamePlaylists) {
@@ -128,41 +152,48 @@ private fun keptAsAList(id: String) = MusicProvider.isLibrary(id) && id != Music
  * One sync per ticked playlist to [r]'s "to" service, run now: a new playlist there, or for Liked songs, saved albums and
  * followed artists the same list there (as the app's Transfer). Where the service has no such list, that is said and nothing starts.
  */
-private fun Web.transfer(r: Web.Req, from: MusicProvider, known: List<Pair<String, String>>) {
+private fun Web.transfer(r: Web.Req, from: MusicProvider, lists: List<Playlist>) {
     // The ticked ids, as the multipart or urlencoded form sent them: "p" repeated keeps only the last in a map, so the page names each.
     val ticked = r.rawForm.filter { it.first == "p" }.map { it.second }.toSet()
-    val chosen = known.filter { it.first in ticked }
+    val folders = FolderChoice(r.rawForm)
+    val picked = lists.filter { l -> l.id in ticked || l.folders.any { it.id in folders.whole } }
+    val chosen = picked.map { it.id to it.name }
     val to = Providers.byId(r.form["to"].orEmpty())
         ?.takeIf { it.canWrite && (it.canCreatePlaylists || chosen.isNotEmpty() && chosen.all { (id, _) -> keptAsAList(id) }) && (!it.requiresAuth || it.isConnected(env)) }
         ?: return redirect(r.ex, "/playlists/${q(from.id)}?err=${q(tx("web_pick_a_service_that_can_create"))}")
     if (chosen.isEmpty()) return redirect(r.ex, "/playlists/${q(from.id)}?err=${q(tx("web_tick_the_playlists_to_copy"))}")
-    val keep = r.form["keep"] == "on"
+    val keep = r.form["keep"] == "on" || folders.follow
     // The lists the sync editor offers there; Last.fm offers its loved tracks before it can write them.
-    val lists = to.libraryEntries(env, asTarget = true).associateBy { it.id }
+    val library = to.libraryEntries(env, asTarget = true).associateBy { it.id }
     val locked = (to as? AudioscrobblerProvider)?.canLove(env) == false
-    val refused = chosen.filter { (id, _) -> keptAsAList(id) && (id !in lists || locked) }
-    if (refused.isNotEmpty()) return send(r.ex, 200, page(tx("web_copy_to", to.label(env)), notCopied(from, to, refused, chosen - refused.toSet(), keep, if (locked) lists[MusicProvider.LIKED_ID]?.description else null)))
-    for ((id, name) in chosen) {
-        val there = lists[id]?.takeIf { keptAsAList(id) }
+    val refused = chosen.filter { (id, _) -> keptAsAList(id) && (id !in library || locked) }
+    if (refused.isNotEmpty()) return send(r.ex, 200, page(tx("web_copy_to", to.label(env)), notCopied(from, to, refused, chosen - refused.toSet(), keep, if (locked) library[MusicProvider.LIKED_ID]?.description else null, folders.hidden)))
+    val placing = folders.placing(to)
+    for (pl in picked) {
+        val id = pl.id; val name = pl.name
+        val there = library[id]?.takeIf { keptAsAList(id) }
         val job = SyncJob(
             id = UUID.randomUUID().toString(), name = name,
-            source = PlaylistRef(from.id, id, name), target = PlaylistRef(to.id, there?.id, there?.name ?: name),
+            source = PlaylistRef(from.id, id, name), target = there?.let { PlaylistRef(to.id, it.id, it.name) } ?: PlaylistFolders.target(to, pl, placing),
             schedule = if (keep) Schedule.DAILY else Schedule.MANUAL,
         )
         env.store.upsertJob(job)
         runner.start(job)
     }
+    // A folder inside one that is kept too comes with it.
+    if (folders.follow) PlaylistFolders.groups(lists).filter { it.id in folders.whole && it.path.dropLast(1).none { f -> f.id in folders.whole } }
+        .forEach { g -> FolderSyncs.keep(env, from.id, g.path, to.id, Schedule.DAILY, placing, g.playlists.map { it.id }) ?: return redirect(r.ex, "${PlaylistNews.PATH}?err=${q(env.text("folder_full", FolderSyncs.MAX))}") }
     env.log("transfer", "${chosen.size} playlists from ${from.label(env)} to ${to.label(env)}")
     redirect(r.ex, "/?ok=${q(tx("web_copying_playlists_to_each_is_a", chosen.size, to.label(env)))}")
 }
 
 /** What [to] cannot take ([why], or it has no such list), before anything is copied, with a button for the [rest]. */
-private fun Web.notCopied(from: MusicProvider, to: MusicProvider, refused: List<Pair<String, String>>, rest: List<Pair<String, String>>, keep: Boolean, why: String?): String {
+private fun Web.notCopied(from: MusicProvider, to: MusicProvider, refused: List<Pair<String, String>>, rest: List<Pair<String, String>>, keep: Boolean, why: String?, folders: String): String {
     val base = "/playlists/${q(from.id)}"
     val asSongs = if (why == null && to.canCreatePlaylists && refused.any { it.first == MusicProvider.LIKED_ID })
         """<p class="muted">${th("web_to_have_your_liked_songs_there", """<a href="/syncs/new?src=${q(from.id)}&amp;srcPlaylist=${q(MusicProvider.LIKED_ID)}">""")}</p>""" else ""
     val hidden = rest.joinToString("") { (id, _) -> """<input type="hidden" name="p" value="${h(id)}">""" } +
-        """<input type="hidden" name="to" value="${h(to.id)}">""" + if (keep) """<input type="hidden" name="keep" value="on">""" else ""
+        """<input type="hidden" name="to" value="${h(to.id)}">""" + (if (keep) """<input type="hidden" name="keep" value="on">""" else "") + folders
     return """<div class="card"><p>${th("web_nothing_was_copied_cannot_take", h(to.label(env)))}</p><ul>${refused.joinToString("") { "<li>${h(it.second)}</li>" }}</ul><p class="muted">${h(why ?: tx("web_it_has_no_such_list_to"))}</p>$asSongs
 <form method="post" action="$base/transfer">$hidden<div class="actions">${if (rest.isNotEmpty()) "<button>${th("web_copy_the_rest", rest.size)}</button> " else ""}<a class="button secondary" href="$base">${th("nav_back")}</a></div></form></div>"""
 }

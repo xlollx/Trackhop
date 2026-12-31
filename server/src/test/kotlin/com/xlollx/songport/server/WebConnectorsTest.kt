@@ -393,6 +393,34 @@ class WebConnectorsTest {
         assertTrue(seen.isEmpty())
     }
 
+    // ------------------------------------------------------------------ Anghami
+
+    /** A list of which an answer names every song and holds a part: whole where the others can be read by id, else said to be short. */
+    @Test fun anghamisLikedSongsAreReadWholeOrSaidToBeShort() {
+        val ids = (1..30).map { "${100 + it}" }
+        fun song(id: String) = """{"id":"$id","title":"Song $id","artist":"Band"}"""
+        var byId = false
+        answer = { r ->
+            when (r.query["type"]) {
+                "GETplaylists" -> Answer("""{"status":"ok","sections":[{"type":"playlist","data":[{"id":26,"name":"${'$'}1234567890LIKED#","count":30}]}]}""")
+                "GETplaylistdata" -> Answer("""{"status":"ok","PlaylistCount":30,"songorder":"${ids.joinToString(",")}","sections":[{"type":"song","data":[${(if (r.query["page"] != null) emptyList() else ids.take(10)).joinToString(",") { song(it) }}]}]}""")
+                "GETsongdata" -> if (byId) Answer(song(r.query["songid"]!!)) else null
+                else -> null
+            }
+        }
+        val env = env()
+        val p = AnghamiWebServerProvider()
+        runBlocking { p.connect(env, "ab:abcdefgh:" + "Q".repeat(60), null) }
+        assertEquals(10, runBlocking { p.tracks(env, MusicProvider.LIKED_ID) }.size)
+        assertTrue(p.givesInParts)
+        assertEquals(20, p.leftOut(MusicProvider.LIKED_ID))
+        assertEquals(30, runBlocking { p.likedCount(env) }!!.let { it.total - it.skipped.size })
+        byId = true
+        assertEquals(ids, runBlocking { p.tracks(env, MusicProvider.LIKED_ID) }.map { it.id })
+        assertEquals(0, p.leftOut(MusicProvider.LIKED_ID))
+        runBlocking { p.disconnect(env) }
+    }
+
     // ------------------------------------------------------------------ Tunefind
 
     private fun tunefind(): (Seen) -> Answer? = { r ->

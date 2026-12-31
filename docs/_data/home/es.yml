@@ -4,8 +4,8 @@
 title: Trackhop
 description: Mantén tus playlists idénticas en Spotify, Apple Music, YouTube Music, Amazon Music, TIDAL, Deezer y tu propio servidor de música. En tu móvil, sin cuenta y sin servidor.
 h1: "Tus playlists,<br>en todas partes."
-lead: Trackhop mantiene las playlists sincronizadas entre servicios de música, a mano o de forma programada.
-sub: "Gratis y de código abierto. Sin cuenta, sin servidor, sin suscripción: todo funciona en tu móvil."
+lead: "Trackhop mantiene tus playlists iguales en todos tus servicios de música, por sí solo. Sincronízalas de forma programada o transfiérelas una sola vez."
+sub: "Gratis y de código abierto, sin límite de canciones. Sin cuenta, sin servidor, sin suscripción, sin periodo de prueba, sin tarjeta: todo funciona en tu móvil."
 tabs_label: Dónde instalar Trackhop
 tab_phone: Android
 tab_computer: Escritorio
@@ -59,9 +59,9 @@ what_intro: Elige un origen y un destino, y cada cuánto sincronizar. Trackhop e
 card1_title: De cualquier servicio a cualquier servicio
 card1: "Playlists, canciones que te gustan, álbumes guardados y artistas que sigues. O pega el enlace de cualquier playlist pública. Nuevo en la 2.0: una playlist compartida con amigos que usan cada uno su propio servicio. Nuevo en la 2.1: varias playlists compartidas con una sola invitación."
 card2_title: De forma programada
-card2: "Cada hora, cada 6 horas, a diario o semanalmente. Solo añadidos, o también las eliminaciones, y conservando el orden del origen. También bidireccional, eliminaciones incluidas."
+card2: "Cada hora, cada 6 horas, a diario o semanalmente. Solo añadidos, o también las eliminaciones, y conservando el orden del origen. También bidireccional, eliminaciones incluidas. Una sincronización que se para a medias continúa, y añade solo lo que falta."
 card3_title: Tú tienes la última palabra
-card3: "Una vista previa antes de cada sincronización. Las canciones no encontradas y las coincidencias dudosas pasan a revisión: elige la correcta una vez y Trackhop la recuerda."
+card3: "Una vista previa antes de cada sincronización. Las canciones no encontradas y las coincidencias dudosas pasan a revisión, nunca se cambian sin avisar: elige la correcta una vez y Trackhop la recuerda. Las eliminaciones grandes esperan tu sí, y puedes devolver una playlist a como estaba."
 card4_title: Tus cuentas siguen siendo tuyas
 card4: Inicias sesión en la página de cada servicio. Los tokens de acceso se cifran en el móvil y nunca salen de él.
 card5_title: Tu propio servidor de música

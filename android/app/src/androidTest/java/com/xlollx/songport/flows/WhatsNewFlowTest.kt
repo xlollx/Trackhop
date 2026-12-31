@@ -86,7 +86,7 @@ class WhatsNewFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(title())
         val items = WhatsNew.releases.first().items.filter { it.shown(app) }
-        for (text in items.flatMap { listOf(s(it.title), s(it.body)) }) {
+        for (text in items.flatMap { listOf(s(it.title), it.lines.joinToString("\n") { id -> s(id) }) }) {
             val nodes = compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes()
             assertTrue("$language: \"$text\" is not in the sheet", nodes.isNotEmpty())
             val r = ArrayList<TextLayoutResult>().also { nodes.first().config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) }.first()

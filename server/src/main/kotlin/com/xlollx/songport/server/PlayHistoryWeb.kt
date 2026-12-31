@@ -7,17 +7,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /*
- * The dated copies of a personal server's play counts (sync/PlayHistory) on the pages: the card on Settings, with the
- * switch and the button that deletes them, and since when they are kept, on Hopback. The texts are the app's own.
+ * The dated copies of a personal server's play counts (sync/PlayHistory) on the pages: the row on Settings (SettingsRows.kt), and since when they are kept, on Hopback. The texts are the app's own.
  */
-
-internal fun Web.playHistoryCard(): String =
-    """<div class="card" id="play-history"><h3>${h(env.text("play_history_title"))}</h3>
-<form method="post" action="/settings"><input type="hidden" name="action" value="play-history">
-<label class="check"><input type="checkbox" name="playHistory"${if (PlayHistory.on(env)) " checked" else ""}> ${h(env.text("play_history_note"))}</label>
-<p class="actions"><button>${th("web_lidarr_save")}</button></p></form>${
-        if (PlayHistory.count(env) == 0) "" else "\n" + Html.postButton("/settings", env.text("play_history_delete"), "secondary", mapOf("action" to "play-history-delete"), confirm = env.text("play_history_delete_confirm"))
-    }</div>"""
 
 /** "since 1 January 2027", for a Hopback made from two copies of a server's counts; null for any other. */
 internal fun playedSince(w: com.xlollx.songport.sync.Wrapped.Saved): String? = w.since.ifEmpty { null }

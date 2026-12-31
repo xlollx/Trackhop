@@ -90,7 +90,7 @@ fun DestinationCopiesSection(snackbar: SnackbarHostState) {
         onDismiss = { keepOpen = false },
     ) { n ->
         keepOpen = false
-        store.updateSettings { it.copy(destinationCopies = n) }
+        DestinationCopies.setKeep(ctx.env, n)
     }
 
     PrefSection(
@@ -98,6 +98,10 @@ fun DestinationCopiesSection(snackbar: SnackbarHostState) {
         description = stringResource(R.string.dest_copies_desc, DestinationCopies.BIG_CHANGES),
     ) {
         PrefRow(Icons.Filled.Inventory2, stringResource(R.string.dest_copies_keep), keepLabel(keep)) { keepOpen = true }
+        // The other copies this number is for: one of the playlist alone, before every sync that changes it (sync/RunCopies).
+        if (keep > 0) PrefBlock(indent = false) {
+            Text(stringResource(R.string.dest_copies_runs, keep), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (copies.isEmpty()) PrefBlock {
             Text(stringResource(R.string.dest_copies_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

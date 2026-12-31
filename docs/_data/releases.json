@@ -1,5 +1,14 @@
 [
  {
+  "id": "server-v2.5.1",
+  "kind": "server",
+  "version": "2.5.1",
+  "date": "2026-12-30",
+  "notes": {
+   "en": "- **Security fix**: names written by others were not always shown as plain text on Trackhop's own pages. Please update, on Docker and on Desktop. Until you have, do not open links to your Trackhop that somebody else sent you, and do not restore a settings file you did not make."
+  }
+ },
+ {
   "id": "v2.5.0",
   "kind": "app",
   "version": "2.5.0",

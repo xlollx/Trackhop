@@ -58,22 +58,23 @@ helps.
 
 1. **Install Trackhop** on Android ([download](/)), or [Trackhop Desktop](desktop) on a computer.
 2. **Connect your service**: *Accounts → Add connector*.
-3. Open **Tools**, pick your service under *Service for the tools*, and under **Clean up** tap
+3. Open **Tools**, pick your service under *Service for the tools*, and among its tools tap
    **Unplayable tracks**.
 4. Choose one of your playlists or **All my playlists** and tap **Check**.
 5. For each grey entry Trackhop searches the same service and proposes a **Replacement** with a match
    percentage. A sure one is already selected; a doubtful one waits for you.
-6. Decide entry by entry: accept the proposal, open it to **search another version** or paste a link,
-   **Remove only**, or **Skip**.
+6. Decide entry by entry: accept the proposal, open it to **search another version** or paste a link, or choose
+   **Not now** (it stays, and the next check asks again), **Keep it, don't ask again** or **Remove it**.
 7. Tap **Apply** and confirm. Replacements are added first, then the dead entries are removed.
 
 Trackhop asks the service which entries no longer play: nothing is guessed from the titles. The copy that plays
 is looked for the way a sync matches songs: the recording's code (ISRC) where the service gives it, then title,
 artists and length. Live, karaoke and sped-up versions are pushed down when the original is not one.
 
-On Desktop and Docker the tool has the same name, with *Scan* instead of *Check*, and the choices are *Replace with*,
-*Remove it* and *Leave it*. A sure replacement is already selected; without one, *Leave it* is. *Apply to* first shows
-which songs are replaced and which removed, and nothing changes until you confirm.
+On Desktop and Docker the tool has the same name, with *Scan* instead of *Check*, and the choices are *Replace
+with*, *Remove it*, *Not now* and *Keep it, don't ask again*. A sure replacement is already selected; without one,
+*Not now* is. *Apply to* first shows which songs are replaced and which removed, and nothing changes until you
+confirm.
 
 ## What it can see on each service
 
@@ -83,7 +84,7 @@ which songs are replaced and which removed, and nothing changes until you confir
 | YouTube Music | Greyed-out entries | In the Android app: from GitHub or F-Droid, or from the stores with the free [Trackhop Bridge](google-play-version) |
 | YouTube Music with your own Google key | Private and deleted videos, not among the liked songs | YouTube no longer gives their name, so there is usually nothing to search for: you can remove them |
 | TIDAL | Songs no longer available, liked songs included | The replacement takes the old entry's place |
-| Apple Music | Songs in your library's playlists | Android only. With the Apple ID sign-in the grey one is replaced; with a developer token the playable one is added and the grey one stays |
+| Apple Music | Songs in your library's playlists | In the Android app. With the Apple ID sign-in the grey one is replaced; with a developer token the playable one is added and the grey one stays |
 | Deezer | Songs no longer available | Only with a Deezer developer app you already have. The ordinary Deezer sign-in can't check |
 
 In a Spotify, YouTube Music, TIDAL or Deezer playlist the replacement takes the place of the old entry. With a Google

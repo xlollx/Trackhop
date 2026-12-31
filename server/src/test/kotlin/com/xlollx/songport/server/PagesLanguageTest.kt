@@ -124,10 +124,10 @@ class PagesLanguageTest {
     @Test fun englishIsWhatItWasForWhoeverAsksForIt() {
         fun page(at: String, l: String?) = f.get(at, l).body()
         for (at in listOf("/", "/connectors", "/discover", "/tools", "/settings", "/syncs/new", "/multi/new", "/syncs/road", "/syncs/road/review/r1", "/tofix", "/tools/api/recipes", "/no-such-page")) {
-            // The multi sync's first run is still going on: the same page before and after, else once more.
+            // The multi sync's first run is still going on: read again until it is over (its bar goes up, and starts again at each step).
             val end = System.currentTimeMillis() + 30_000
             var read: List<String>
-            do { read = listOf(null, "en-GB,en;q=0.9", "sv", null).map { page(at, it) } } while (read.first() != read.last() && System.currentTimeMillis() < end)
+            do { read = listOf(null, "en-GB,en;q=0.9", "sv", null).map { page(at, it) } } while ((read.first() != read.last() || read.any { "<progress" in it }) && System.currentTimeMillis() < end)
             assertEquals(at, read[0], read[1])
             assertEquals(at, read[0], read[2])
         }
@@ -158,9 +158,9 @@ class PagesLanguageTest {
 
         /** Names every language writes the same. */
         val NAMES = (
-            "Trackhop|by xlollx|server test|Navidrome|Hopback|Shared playlist|Ko-fi|GitHub Sponsors|OK|API|MB|Etc/UTC|Bash|PowerShell|" +
+            "Trackhop|Trackhop Community|by xlollx|server test|Navidrome|Hopback|Shared playlist|Ko-fi|GitHub Sponsors|OK|API|MB|Etc/UTC|Bash|PowerShell|" +
                 "CSV|JSON|M3U|XSPF|JSPF|WPL|Windows Media Player|ZPL|Zune|Apple Music|LiveOne|Qobuz|Audiomack|SoundCloud|" +
-                "Gonic|Airsonic|Fediverse|Audio Station|DSM|NAS|My Shazam Tracks|OpenAI-compatible|OpenAI|Anthropic|Google Gemini|Groq|OpenRouter|" +
+                "Lidarr|Gonic|Airsonic|Fediverse|Audio Station|DSM|NAS|My Shazam Tracks|OpenAI-compatible|OpenAI|Anthropic|Google Gemini|Groq|OpenRouter|" +
                 "Telegram|ntfy|Gotify|Discord|Slack|Matrix|Pushover|Apprise|" +
                 // What fields show as an example.
                 "General|music|ABC|abcdef:matrix.org|trackhop-|tk_|genre=metal, mood=gym, kids"

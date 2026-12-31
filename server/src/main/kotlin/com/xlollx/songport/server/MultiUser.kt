@@ -326,9 +326,9 @@ class MultiUser private constructor(
      */
     private fun acceptInvite(ex: HttpExchange, method: String, token: String) {
         val invite = invites.find(token)
-        if (invite == null || users.has(invite.name)) return send(ex, 404, page(
+        if (invite == null || users.has(invite.name)) return send(ex, 404, door(
             tx("web_this_invitation_does_not_work"),
-            """<div class="card err">${th("web_the_link_was_already_used_has")}</div><p class="muted">${th("web_ask_whoever_sent_it_for_a", """<a href="/login">""")}</p>""",
+            """<div class="card err">${th("web_the_link_was_already_used_has")}</div><p class="muted">${th("web_ask_whoever_sent_it_for_a", """<a href="/login">""")}</p>""", "invite",
         ))
         var error: String? = null
         if (method == "POST") {
@@ -338,7 +338,7 @@ class MultiUser private constructor(
             when {
                 password.length < MIN_PASSWORD -> error = tx("web_use_at_least_characters", MIN_PASSWORD)
                 password != f["repeat"] -> error = tx("web_the_two_passwords_are_different")
-                invites.take(token) == null -> return send(ex, 404, page(tx("web_this_invitation_does_not_work"), """<div class="card err">${th("web_the_link_was_just_used")}</div><p><a href="/login">${th("diy_sign_in_now")}</a></p>"""))
+                invites.take(token) == null -> return send(ex, 404, door(tx("web_this_invitation_does_not_work"), """<div class="card err">${th("web_the_link_was_just_used")}</div><p><a href="/login">${th("diy_sign_in_now")}</a></p>""", "invite"))
                 else -> {
                     users.add(invite.name, password, invite.permissions)
                     startEngine(invite.name)
@@ -354,23 +354,26 @@ class MultiUser private constructor(
 <label for="user">${th("web_your_user_name")}</label><input type="text" id="user" name="user" value="${h(invite.name)}" autocomplete="username" readonly>
 <label for="password">${th("web_choose_a_password")}</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="$MIN_PASSWORD" required autofocus>
 <label for="repeat">${th("backup_full_password_again")}</label><input type="password" id="repeat" name="repeat" autocomplete="new-password" minlength="$MIN_PASSWORD" required>
-<p><button>${th("web_start")}</button></p></form>
-<p class="muted">${th("web_you_sign_in_with_this_name")}</p>"""
-        send(ex, 200, Html.page(tx("web_welcome"), body, admin.version, null, Html.Edition.SERVER, "invite", null, showNav = false))
+<button>${th("web_start")}</button>
+<p class="muted">${th("web_you_sign_in_with_this_name")}</p></form>"""
+        send(ex, 200, door(tx("web_welcome"), body, "invite"))
     }
 
     private fun cookieHeader(value: String, maxAge: Long): String =
         "$COOKIE=$value; Path=/; Max-Age=$maxAge; HttpOnly; SameSite=Lax" + if (config.baseUrl.startsWith("https://")) "; Secure" else ""
 
-    private fun loginPage(next: String, error: String?): String = Html.page(
+    /** A page for who is not signed in yet: nothing to go to, in the theme and the style the admin chose for this server. */
+    private fun door(title: String, body: String, path: String): String =
+        Html.page(title, body, admin.version, null, Html.Edition.SERVER, path, null, showNav = false, theme = Theme.of(admin.env), look = Look.attrs(admin.env))
+
+    private fun loginPage(next: String, error: String?): String = door(
         tx("diy_sign_in_now"),
         """${error?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}<form method="post" action="/login" class="card">
 <input type="hidden" name="next" value="${h(next)}">
 <label for="user">${th("web_user_name")}</label><input type="text" id="user" name="user" autocomplete="username" autocapitalize="none" required autofocus>
 <label for="password">${th("login_password")}</label><input type="password" id="password" name="password" autocomplete="current-password" required>
-<p><button>${th("diy_sign_in_now")}</button></p></form>
-<p class="muted">${th("web_each_person_on_this_trackhop_has")}</p>""",
-        admin.version, null, Html.Edition.SERVER, "login", null, showNav = false,
+<button>${th("diy_sign_in_now")}</button>
+<p class="muted">${th("web_each_person_on_this_trackhop_has")}</p></form>""", "login",
     )
 
     // ------------------------------------------------------------------ pages
@@ -645,7 +648,7 @@ $pending$rows
                 }
                 else -> wanted
             }
-            val admin = launch(Config(env - "SONGPORT_PASSWORD"), Html.Edition.SERVER, account = Html.Account(adminName, true))
+            val admin = launch(Config(env - "SONGPORT_PASSWORD"), Html.Edition.SERVER, account = Html.Account(adminName, true), iphoneLine = true)
             val hub = MultiUser(config, env, admin, users, Sessions(File(config.dataDir, "sessions.json"), adminName), Invites(File(config.dataDir, "invites.json")), adminName)
             others = admin.env.dataDir to { users.names().isNotEmpty() }
             hub.users.names().forEach { hub.startEngine(it) }
@@ -692,6 +695,7 @@ object UserEngine {
             account = Html.Account(name, Permissions.ADMIN in permissions),
             sharedRoot = File(settings.getValue(MultiUser.ROOT)),
             permissions = permissions,
+            iphoneLine = true,
         )
         app.started(false, settings.getValue(MultiUser.PORT).toInt())
         return mapOf(

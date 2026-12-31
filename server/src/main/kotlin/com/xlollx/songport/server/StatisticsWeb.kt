@@ -30,7 +30,7 @@ import kotlin.math.roundToLong
 // ------------------------------------------------------------------ API
 
 /** GET /api/v1/statistics and /statistics/runs (each person's own: their engine, their data folder). */
-internal fun Web.apiStatistics(method: String, rest: List<String>, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
+internal fun Web.apiStatistics(ex: com.sun.net.httpserver.HttpExchange, method: String, rest: List<String>, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     if (rest != listOf("statistics") && rest != listOf("statistics", "runs")) return false
     if (method != "GET") return true.also { error(405, "Use GET.") }
     val entries = RunHistory.of(env).entries()
@@ -44,9 +44,12 @@ internal fun Web.apiStatistics(method: String, rest: List<String>, query: Map<St
         return true
     }
     val since = query["since"]?.takeIf { it.isNotBlank() }?.let { Wanted.parseSince(it) ?: return true.also { _ -> error(400, "\"since\" is a date (2026-11-01), a span back (24h, 7d, 2w) or epoch milliseconds.") } } ?: 0L
-    val limit = (query["limit"]?.toIntOrNull() ?: 100).coerceIn(1, 1000)
+    val csv = when (query["format"]) { null, "", "json" -> false; "csv" -> true; else -> return true.also { error(400, "\"format\" is json or csv.") } }
+    // The file is the whole history, unless asked for less.
+    val limit = query["limit"]?.toIntOrNull()?.coerceIn(1, 1000) ?: if (csv) Int.MAX_VALUE else 100
     val offset = (query["offset"]?.toIntOrNull() ?: 0).coerceAtLeast(0)
     val all = entries.filter { (sync == null || it.sync == sync) && it.ended >= since }
+    if (csv) return true.also { send(ex, 200, runsCsv(all.drop(offset).take(limit)), "text/csv") }
     json(200, buildJsonObject {
         put("total", all.size); put("offset", offset); put("limit", limit)
         put("runs", JsonArray(all.drop(offset).take(limit).map { it.json() }))
@@ -121,6 +124,7 @@ internal fun Web.statisticsPage(r: Web.Req) {
     val jobs = env.store.data.jobs
     val days = r.query["days"]?.toIntOrNull()?.takeIf { it in RunStats.PERIODS } ?: RunStats.DEFAULT_DAYS
     val sync = r.query["sync"]?.takeIf { id -> id.isNotEmpty() && (jobs.any { it.id == id } || entries.any { it.sync == id }) }
+    if (r.query["export"] == "csv") return runsDownload(r, sync)
     val s = RunStats.compute(entries, jobs.map { it.id to it.name }, now, zone, days, sync)
     val body = StringBuilder(notice(r))
 
@@ -168,6 +172,7 @@ internal fun Web.statisticsPage(r: Web.Req) {
     body.append(numbersTable(s))
     body.append(failingCard(s, now))
     body.append(syncsTable(s, now))
+    body.append("""<div class="card row"><span class="muted">${h(env.text("runs_csv_desc"))}</span><a class="button secondary" href="/tools/statistics?export=csv${sync?.let { "&amp;sync=${q(it)}" }.orEmpty()}">${h(env.text("runs_csv"))}</a></div>""")
     body.append(keptNote(s))
     body.append(VIZ_SCRIPT)
     send(r.ex, 200, page(title, body.toString()))

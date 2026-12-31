@@ -45,10 +45,10 @@ contrôle de vos comptes musicaux.
 
 1. Installez [Trackhop](premiers-pas) sur Android, ou [Trackhop Desktop](desktop) sur un ordinateur.
 2. Connectez les deux services dans **Comptes**.
-3. **Syncs → Nouvelle sync** : choisissez la playlist source et la cible, puis la fréquence
-   d’exécution. Pour plusieurs playlists à la fois : **Outils → Transférer plusieurs playlists**.
-   C’est dans l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez
-   les playlists, choisissez la cible et cliquez sur **Copy**.
+3. **Syncs → Nouvelle sync** : choisissez la playlist source et la cible, puis la fréquence d’exécution.
+   Pour plusieurs playlists à la fois : **Outils → Transférer plusieurs playlists**. C’est dans
+   l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez les
+   playlists, choisissez la cible et cliquez sur **Copier**.
 4. Consultez l’écran de **vérification** pour les quelques titres que le service cible ne propose
    pas : Trackhop suggère des remplacements. Les correspondances incertaines qu’il a ajoutées y figurent aussi, à vérifier.
 
@@ -62,10 +62,10 @@ Guides pas à pas : [De Spotify à YouTube Music](transferer-spotify-youtube-mus
 formule payante ni limite de titres. Aucune version n’affiche de publicités.
 
 **Fonctionne-t-il sur iPhone ?** {% include iphone-app.html no="Il n’existe pas d’application iPhone." %} Sur un ordinateur,
-[Trackhop Desktop](desktop) reprend les fonctions de l’application pour téléphone, sauf pour Apple
-Music et Amazon Music ; sur un serveur domestique, [Docker](docker) exécute vos syncs en continu
+[Trackhop Desktop](desktop) reprend les fonctions de l’application pour téléphone ; sur un serveur domestique, [Docker](docker) exécute vos syncs en continu
 et sa page peut être ajoutée à l’écran d’accueil d’un iPhone.
 Sur Desktop et Docker, Spotify demande votre propre clé, qu’il ne donne qu’aux comptes Premium.
+Apple Music et Amazon Music y sont en aperçu, [avec un navigateur](desktop#sign-in-with-the-browser) ; sur Linux et dans Docker, Amazon Music ne fonctionne qu’après acceptation d’un avertissement.
 
 {% include iphone-alpha.html %}
 

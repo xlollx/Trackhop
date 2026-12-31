@@ -135,7 +135,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
         lists = null; error = null
         // Liked songs, saved albums, followed artists and podcasts first, where the service can write them; then the own playlists.
         // The likes a service keeps as a playlist of its own (Amazon Music) go to the top too, as liked songs do elsewhere.
-        lists = try { (provider.libraryEntries(ctx, asTarget = true).filter { it.id in MANAGED_LIBRARY } + provider.playlists(ctx).filter { it.ownedByMe }).sortedByDescending { provider.isLikes(it.id) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
+        lists = try { (provider.libraryEntries(ctx, asTarget = true).filter { it.id in MANAGED_LIBRARY } + provider.playlists(ctx).filter { it.ownedByMe }).once().sortedByDescending { provider.isLikes(it.id) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
     }
     fun fail(e: Exception) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
     /** The syncs that wrote to [ids], deleted just now, turned off (a pair's other half too): how many were on. */

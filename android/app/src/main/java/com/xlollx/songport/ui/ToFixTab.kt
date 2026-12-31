@@ -84,6 +84,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.xlollx.songport.sync.SongPages
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.R
 import com.xlollx.songport.ai.AiClient
 import com.xlollx.songport.ai.config
@@ -96,6 +98,7 @@ import com.xlollx.songport.providers.webSearch
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.sync.MatchExplain
+import com.xlollx.songport.sync.SongParts
 import com.xlollx.songport.sync.ToFix
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -380,6 +383,10 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
     fun sourceOf(item: ToFix.Item): MusicProvider? =
         if (item.source != com.xlollx.songport.shared.SharedProvider.ID) providerOf(item.source, ctx = ctx)
         else data.jobs.firstOrNull { it.id == item.places.first().jobId }?.let { NwayUi.sourceOf(data, it) }?.let { providerOf(com.xlollx.songport.data.FileStore.family(it), ctx = ctx) }
+    fun jobOf(item: ToFix.Item) = data.jobs.firstOrNull { it.id == item.places.first().jobId }
+    fun targetOf(item: ToFix.Item): MusicProvider? = jobOf(item)?.let { Providers.byId(it.target.provider) }
+    // The song on the service it comes from, to hear it before choosing (#266).
+    fun pageOf(item: ToFix.Item): SongPages.Page? = jobOf(item)?.let { SongPages.ofSource(ctx.env, it, item.track) }
     // Many that may be another version are one line, not a row each (unless rows are being ticked).
     val whys = remember(items) {
         items.associateWith { item ->
@@ -390,6 +397,14 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
     val gathered = remember(whys) { MatchExplain.gathered(whys.filterKeys { it.kind == ToFix.Kind.UNCERTAIN }) }
     var lookEach by rememberSaveable { mutableStateOf(false) }
     val listed = if (lookEach || selection.isNotEmpty()) items else items.filter { it !in gathered }
+    // One song that is several tracks on the other service, as the search recognised it: one choice, over the list as it is with no filter.
+    val offers = remember(data.partsOffers, data.reports, data.jobs) { com.xlollx.songport.sync.PartsOffers.all(data) }
+    if (!asked && selection.isEmpty()) offers.forEach { (job, o) ->
+        androidx.compose.runtime.key(o.key) {
+            OfferCard(o, Providers.byId(job.target.provider)?.displayName ?: job.target.provider, onTake = { if (!toFixWrites.async { engine.takeOffer(o.key) }.await()) say(ctx.getString(R.string.parts_offer_gone)) },
+                onRefuse = { engine.refuseOffer(o.key) }, onError = { say(it.ifBlank { ctx.getString(R.string.error_generic) }) })
+        }
+    }
     if (gathered.isNotEmpty()) MaybeTwoCard(gathered.size, open = listed.size == items.size, onOpen = { lookEach = true }) {
         applyAll(gathered.toList(), ignored = false, summary = { n -> ctx.resources.getQuantityString(R.plurals.to_fix_bulk_accepted, n, n) }) { item -> engine.fixEverywhere(item, item.suggestion!!) }
     }
@@ -425,7 +440,7 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
             androidx.compose.runtime.key(item.key) {
                 ToFixRow(
                     item = item, sourceProvider = sourceOf(item), targetName = nameOf(item.targetService), showSyncs = byService,
-                    why = whys[item].orEmpty(),
+                    why = whys[item].orEmpty(), page = { pageOf(item) }, openTrack = { t -> targetOf(item)?.trackUrl(ctx, t.id) },
                     onTwoSongs = { twoSongs(item) }.takeIf { item.kind == ToFix.Kind.UNCERTAIN && MatchExplain.maybeTwo(whys[item].orEmpty()) },
                     selected = (item.key in selection).takeIf { selection.isNotEmpty() },
                     onTick = { picked = if (item.key in selection) selection - item.key else selection + item.key },
@@ -441,7 +456,7 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
 
     // Search by hand, over the list, on the service the track is missing on.
     items.firstOrNull { it.key == searching }?.let { item ->
-        val job = data.jobs.firstOrNull { it.id == item.places.first().jobId }
+        val job = jobOf(item)
         val dst = job?.let { Providers.byId(it.target.provider) }
         val dstName = dst?.displayName ?: nameOf(item.targetService)
         val ai = remember { AiClient.config(ctx)?.takeIf { it.complete } }
@@ -449,16 +464,20 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
         ModalBottomSheet(onDismissRequest = { searching = null }) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.to_fix_search_on, dstName), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                Text(
-                    listOfNotNull(item.track.title, item.track.artistLine.ifBlank { null }, stringResource(R.string.to_fix_from, item.places.joinToString(" · ") { it.jobName })).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        listOfNotNull(item.track.title, item.track.artistLine.ifBlank { null }, stringResource(R.string.to_fix_from, item.places.joinToString(" · ") { it.jobName })).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
+                    )
+                    remember(item.key) { pageOf(item) }?.let { OpenSongButton(it.url, openSongLabel(it)) }
+                }
                 if (job == null || dst == null) Text(stringResource(R.string.error_generic), style = MaterialTheme.typography.bodyMedium)
                 else MatchSearch(
                     initialQuery = if (item.track.artists.isEmpty()) item.track.title else "${item.track.artistLine} - ${item.track.title}",
                     targetName = dstName, pickLabel = stringResource(R.string.review_use_this),
                     search = { q -> engine.searchOnTarget(job, q, item.track) },
                     onPick = { t -> searching = null; fix(item, t) },
+                    onPickSeveral = if (SongParts.offered(job)) { l -> searching = null; apply(item, ignored = false) { engine.fixEverywhere(item, l) } } else null, songMs = item.track.durationMs,
                     onError = { m -> say(m.ifBlank { ctx.getString(R.string.error_generic) }) }, autoSearch = true,
                     webSearchUrl = remember(dst) { dst.webSearch(ctx) }, openTrack = { t -> dst.trackUrl(ctx, t.id) },
                     askAi = ai?.let { cfg -> { cands -> AiClient.suggestMatch(cfg, item.track, cands, dstName, language) } },
@@ -506,8 +525,12 @@ private fun ToFixRow(
     why: List<MatchExplain.Note> = emptyList(),
     /** The two may be two songs: says that they are; null where it is not offered. */
     onTwoSongs: (() -> Unit)? = null,
+    /** Where the song is opened on its own service, and the one proposed on its: in the row's menu. */
+    page: () -> SongPages.Page? = { null }, openTrack: (Track) -> String? = { null },
 ) {
+    val ctx = LocalContext.current
     val suggestion = item.suggestion
+    val whole = rememberWholeText(item.key)
     val right by rememberUpdatedState(if (suggestion != null) onAccept else onSearch)
     val left by rememberUpdatedState(onLater)
     // The card always comes back: an accepted or set-aside row leaves the list by itself, and one that
@@ -542,11 +565,16 @@ private fun ToFixRow(
         },
     ) {
         PageCard(selected = selected == true) {
-            // A long press starts the selection with this row; while selecting, a tap ticks it.
+            // A long press starts the selection with this row; while selecting, a tap ticks it. Else a tap shows whole what is cut.
             Column(
                 Modifier.combinedClickable(
-                    onClick = { if (selected != null) onTick() }, onLongClick = onTick,
-                    onClickLabel = if (selected != null) stringResource(R.string.files_select) else null, onLongClickLabel = stringResource(R.string.files_select),
+                    onClick = { if (selected != null) onTick() else if (whole.offered) whole.open = !whole.open }, onLongClick = onTick,
+                    onClickLabel = when {
+                        selected != null -> stringResource(R.string.files_select)
+                        whole.offered -> stringResource(if (whole.open) R.string.hide_details else R.string.show_details)
+                        else -> null
+                    },
+                    onLongClickLabel = stringResource(R.string.files_select),
                 ).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 10.dp),
             ) {
                 Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -554,20 +582,22 @@ private fun ToFixRow(
                     else TrackTile()
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(item.track.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        CutText(item.track.title, whole, style = MaterialTheme.typography.titleSmall)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // Not known: no mark rather than an empty one.
                             if (sourceProvider != null) {
                                 ServiceLogo(sourceProvider, 14.dp, Modifier.clearAndSetSemantics {})
                                 Spacer(Modifier.width(6.dp))
                             }
-                            Text(item.track.artistLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            CutText(item.track.artistLine, whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     if (selected == null) Box {
                         var menu by remember { mutableStateOf(false) }
                         IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            page()?.let { p -> DropdownMenuItem(text = { Text(openSongLabel(p)) }, onClick = { menu = false; openSong(ctx, p.url) }) }
+                            suggestion?.let(openTrack)?.let { url -> DropdownMenuItem(text = { Text(stringResource(R.string.search_open_in, targetName)) }, onClick = { menu = false; openSong(ctx, url) }) }
                             DropdownMenuItem(
                                 text = { Text(stringResource(if (item.kind == ToFix.Kind.UNCERTAIN) R.string.to_fix_remove_match else R.string.to_fix_ignore)) },
                                 onClick = { menu = false; onIgnore() },
@@ -602,10 +632,10 @@ private fun ToFixRow(
                             TrackTile()
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(suggestion.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(
+                                CutText(suggestion.title, whole, style = MaterialTheme.typography.titleSmall)
+                                CutText(
                                     listOfNotNull(suggestion.artistLine.ifBlank { null }, suggestion.album.ifBlank { null }).joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 reasonsText(why)?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary) }
                             }

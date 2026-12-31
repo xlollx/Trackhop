@@ -143,6 +143,8 @@ object Html {
             parts[0] == "syncs" && parts.size <= 2 -> "/"
             parts[0] == "syncs" && parts.size == 4 && parts[2] == "review" -> "/syncs/" + java.net.URLEncoder.encode(parts[1], Charsets.UTF_8)
             parts[0] == "tools" && parts.getOrNull(1) == "task" -> "/tools"
+            // Opened from the File playlists.
+            "/$path" == NewPipeWeb.PAGE -> "/connectors/csv"
             parts[0] == "files" -> "/connectors/csv"
             else -> "/" + parts.dropLast(1).joinToString("/") { java.net.URLEncoder.encode(it, Charsets.UTF_8).replace("+", "%20") }
         }
@@ -180,6 +182,8 @@ object Html {
         heading: String? = null,
         /** On a phone, the round buttons beside the title ([PhoneLook.homeButtons]), or "". */
         buttons: String = "",
+        /** Where Back leads instead of the level above, at any width; null for the level above. */
+        back: String? = null,
     ): String = """<!doctype html>
 <html lang="${Language.tag}"${if (theme == "light" || theme == "dark") " data-theme=\"$theme\"" else ""}$look><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -194,15 +198,15 @@ ${if (Auth.appRedirect != null) "" else if (edition == Edition.DESKTOP) DESKTOP_
 ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</header>
 $banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edition.stage == "beta") th("web_beta_note", h(edition.product)) else th("web_alpha_note", h(edition.product))} ${th("web_keep_a_copy_and_report", """<a href="https://trackhop.org/guide/reporting-a-problem">""")}</p>"""}
 <main${if (wide) " class=\"wide\"" else ""}>
-<div class="head">${if (showNav) PhoneLook.backTo(path)?.let { """<a class="back ph" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: "" else ""}
-${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: ""}
+<div class="head">${if (showNav && back == null) PhoneLook.backTo(path)?.let { """<a class="back ph" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: "" else ""}
+${(back ?: backTo(path))?.let { """<a class="back" href="${h(it)}">‹ ${th("nav_back")}</a>""" } ?: ""}
 <h1>${heading ?: h(title)}</h1>${if (buttons.isEmpty()) "" else """<div class="acts ph">$buttons</div>"""}</div>
 ${if (showNav) PhoneLook.rows(path, account) else ""}${PhoneLook.switches(named(body))}
 </main>
 <footer>${supportMenu().let { if (it.isEmpty()) "" else "$it<br>" }}
 ${h(if (Auth.appRedirect == null) edition.product else "Trackhop")} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">${th("web_guide")}</a> · <a href="$GUIDES">${th("howto_search")}</a> · <a href="https://github.com/xlollx/Trackhop" title="${th("web_free_software_under_the_agpl_3")}">${th("web_source_code")}</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP && Auth.appRedirect == null) " · " + postButton("/quit", tx("web_quit_trackhop"), "link", confirm = tx("web_stop_trackhop_scheduled_syncs_run")) else ""}</footer>
 ${if (showNav) PhoneLook.tabs(path) + PhoneLook.SCRIPT else ""}
-${linkWatch(refreshSeconds)}${MenuFind.of(body)}$FIELD_NAMES
+${Help.sheets(body + buttons)}${linkWatch(refreshSeconds)}${MenuFind.of(body)}${WhenScript.of(body)}${PickScript.of(body)}$FIELD_NAMES
 </body></html>"""
 
     /**
@@ -346,6 +350,8 @@ p.warn{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff4d6;colo
 .link-note[hidden]{display:none}
 .update-note{margin:0;padding:10px 16px;background:var(--accent-2);color:var(--accent-2-ink);font-size:14px;font-weight:600;text-align:center}
 .update-note a{color:inherit}
+.update-note.closable{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px 0 16px}.update-note.closable>span{padding:10px 0}
+.update-note.closable form{flex:none;margin:0}.update-note.closable button{min-width:44px;min-height:44px;padding:0;background:none;color:inherit;box-shadow:none;font-size:20px;font-weight:400}
 .alpha-note{margin:0;padding:10px 16px;background:var(--surface-2);color:var(--ink-2);font-size:13.5px;text-align:center}
 .badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
 button,.button{font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:0;border-radius:999px;padding:9px 18px;background:var(--accent);color:var(--accent-ink);text-decoration:none;display:inline-block;line-height:1.3}
@@ -367,7 +373,7 @@ details summary{cursor:pointer}
 footer{max-width:920px;margin:24px auto;padding:0 16px 24px;color:var(--ink-3);font-size:13px;line-height:2}
 .support{position:relative;display:inline-block}.support>summary{list-style:none;cursor:pointer;display:inline-block;padding:5px 14px;border-radius:999px;font-weight:600;font-size:14px;background:var(--surface-2);color:var(--ink)}.support>summary::-webkit-details-marker{display:none}.top .support>summary{background:#ffe2a8;color:#4a2c00}.support .pop{position:absolute;z-index:20;line-height:1.4;width:300px;max-width:calc(100vw - 32px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px;text-align:left;font-weight:400}.top .support .pop{right:0;top:calc(100% + 8px)}footer .support .pop{left:0;bottom:calc(100% + 8px)}.support .pop p{margin:0 0 4px;font-size:13px;color:var(--ink-3)}.support .pop a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink);background:var(--surface-2);margin-top:8px}.support .pop a:hover{background:var(--accent-2);color:var(--accent-2-ink)}.support .pop b{display:block;font-size:15px}.support .pop small{display:block;color:var(--ink-3);font-size:12px}.support .pop span.i{font-size:22px}
 .actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.swap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.swap>.muted{grid-column:1/-1;margin:0}.who+.swap{margin-top:10px}.swap.one{grid-template-columns:minmax(0,1fr) auto;padding:6px 0}
+.swap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.swap>.muted{grid-column:1/-1;margin:0}.who+.swap{margin-top:10px}.again{padding:10px 0;border-top:1px solid var(--line)}.again p{margin:0 0 6px}.who+.again{margin-top:10px}.swap.one{grid-template-columns:minmax(0,1fr) auto;padding:6px 0}
 @media (max-width:700px){.swap:not(.one){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.swap:not(.one)>.actions{grid-column:1/-1}}
 .finder{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.finder input[type=search]{flex:1;min-width:12em;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -443,7 +449,14 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 .card.tool .td{color:var(--ink-3);font-size:13px;line-height:1.35;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.tool:hover{transform:translateY(-1px)}.card.tool:hover .tn{color:var(--link)}
 .card.tool:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-.tools-pin h2{margin-top:16px}
+.tsvc>h2{margin-bottom:4px}.tg-about{margin:0 0 8px;font-size:14px;color:var(--ink-3)}
+.ts{list-style:none;display:flex;gap:4px;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}.ts::-webkit-scrollbar{display:none}.ts li{flex:none;margin:0}
+.ts a{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;box-sizing:border-box;padding:6px 4px;border-radius:12px;color:var(--ink-3);font-size:13px;line-height:1.3;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.ts a.on{color:var(--ink);font-weight:600}.ts a:hover{color:var(--link)}.ts a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.fold .fi .mi{display:inline-block;width:20px;height:20px;margin-inline-end:8px;vertical-align:-4px}
+.ts .tl{position:relative;display:block;padding:3px;border:2px solid transparent;border-radius:50%;line-height:0}.ts .on .tl{border-color:var(--sel-flat)}.ts .mi{position:absolute;top:-4px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--surface);color:var(--sel-flat)}
+.tpart{margin:26px 0 2px}.tpart,.tg-svc .tg-btn{font-size:22px!important}.finding .tpart{display:none}.tg-svc .tg-btn>[aria-hidden]{line-height:0}
+.card.tool.off{opacity:.6}.card.tool .badge{font-weight:400}
 .tgroup{margin:10px 0 0}.tgroup[hidden],.tg-list[hidden]{display:none}
 .tgroup>h2{margin:0 0 6px}
 #tool-list .tg-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:4px 10px 4px 0;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:left;cursor:default;filter:none}
@@ -486,6 +499,6 @@ th{overflow-wrap:normal}
 .back::after,.chip::after,.support>summary::after{content:"";position:absolute;inset:-7px 0}.back::after,.chip::after{inset:-3px 0}}
 """
 
-    /** The base stylesheet, the five styles (LookCss) and, last, the phone's look (PhoneLook). */
-    val CSS: String by lazy { BASE_CSS + LookCss.CSS + SyncCardsCss.css + PhoneLook.CSS }
+    /** The base stylesheet, the five styles (LookCss), the phone's look (PhoneLook) and, last, the pages before the sign-in (DoorCss). */
+    val CSS: String by lazy { BASE_CSS + LookCss.CSS + SyncCardsCss.css + PhoneLook.CSS + DoorCss.CSS }
 }

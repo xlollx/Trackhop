@@ -208,7 +208,7 @@
     <string name="web_choose_a_file">Choisir un fichier.</string>
     <string name="web_set_at_least_one_filter_to">Définissez au moins un filtre pour voir les titres.</string>
     <string name="web_no_song_matches_these_filters">Aucun titre ne correspond à ces filtres.</string>
-    <string name="web_for_example">Par exemple :</string>
+    <string name="web_for_example_list">Par exemple :</string>
     <string name="web_to_add">À ajouter (%1$s)</string>
     <string name="web_copy_to_a_plex_home_user">Copier vers un utilisateur Plex Home</string>
     <string name="web_key_artist">artiste</string>
@@ -268,10 +268,7 @@
     <string name="web_last_run_2">dernière exécution : %1$s</string>
     <string name="web_not_found_on">Introuvable sur %1$s.</string>
     <string name="web_unlike_these_songs">Retirer le like de ces %1$s titres</string>
-    <string name="web_show_ticked_ones_too">Affiche aussi les cochés (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">la liste peut être enregistrée automatiquement dans le format de votre choix (CSV, M3U, texte, JSON, Lidarr) dans un dossier que vous choisissez, pour que des outils comme Lidarr puissent la lire.</string>
     <string name="web_tracks_3">&lt;b>%1$s&lt;/b> titres</string>
-    <string name="web_no_album">sans album</string>
     <string name="diy_server_start_over">Tout recommencer</string>
     <string name="web_this_address_does_not_answer_like">Cette adresse ne répond pas comme un plugin Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Ce plugin répond à une autre adresse</string>
@@ -622,7 +619,7 @@
     <string name="web_pick_a_server_that_takes_star">Choisissez un serveur qui accepte les étoiles.</string>
     <string name="web_no_songs_found_one_per_line">Aucun titre trouvé : un par ligne, comme Artiste - Titre.</string>
     <string name="web_pasted">Collée</string>
-    <string name="web_saved_songs">%1$s enregistrée : %2$s titres.</string>
+    <plurals name="web_saved_songs"><item quantity="one">%1$s enregistrée : %2$s titre.</item><item quantity="other">%1$s enregistrée : %2$s titres.</item></plurals>
     <string name="web_tick_the_files_first">Cochez d\'abord les fichiers.</string>
     <string name="web_deleted_files">%1$s fichiers supprimés.</string>
     <string name="web_no_such_file">Ce fichier n\'existe pas.</string>
@@ -654,7 +651,7 @@
     <string name="web_nothing_was_added">Rien n\'a été ajouté</string>
     <string name="web_added_then_it_stopped">%1$s ajoutée, puis arrêt</string>
     <string name="web_could_not_write_the_file">impossible d\'écrire le fichier</string>
-    <string name="web_added_tracks_2">%1$s ajoutée : %2$s titres.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">%1$s ajoutée : %2$s titre.</item><item quantity="other">%1$s ajoutée : %2$s titres.</item></plurals>
     <string name="web_added_playlists">%1$s playlists ajoutées : %2$s.</string>
     <string name="web_optional">(facultatif)</string>
     <string name="web_the_key_above_is_the_one">La clé ci-dessus est celle de tous les comptes %1$s de ce serveur : chaque compte se connecte de son côté.</string>
@@ -772,22 +769,20 @@
     <string name="web_unknown_playlist">Playlist inconnue.</string>
     <string name="web_these_entries_are_done_already_or">%1$s : ces entrées sont déjà faites, ou en cours. Relancez l\'analyse pour voir ce qui reste.</string>
     <string name="web_nothing_chosen_in_every_entry_stays">Rien de choisi dans %1$s : chaque entrée reste telle quelle.</string>
-    <string name="web_replaced_removed">%1$s : %2$s remplacés, %3$s retirés. %4$s</string>
+    <string name="web_replaced_removed">%1$s : remplacés : %2$s, retirés : %3$s. %4$s</string>
     <string name="web_the_new_version_is_in_and">La nouvelle version est là et l\'ancienne entrée aussi : choisissez « Le retirer » pour %1$s.</string>
     <string name="web_nothing_to_undo">Rien à annuler.</string>
-    <string name="web_entries_back">%1$s : %2$s entrées remises.</string>
+    <plurals name="web_entries_back"><item quantity="one">%1$s : %2$s entrée remise.</item><item quantity="other">%1$s : %2$s entrées remises.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Cherche dans vos playlists et titres aimés sur %1$s ceux qu\'il ne peut plus lire. Rien ne change avant votre choix.</string>
     <string name="web_scan">Analyser %1$s</string>
     <string name="web_last_fixes">Dernières corrections</string>
-    <string name="web_entries">%1$s entrées</string>
-    <string name="web_put_the_entries_back_as_they">Remettre les %1$s entrées comme avant ?</string>
+    <plurals name="web_entries"><item quantity="one">%1$s entrée</item><item quantity="other">%1$s entrées</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">Remettre %1$s entrée comme avant ?</item><item quantity="other">Remettre les %1$s entrées comme avant ?</item></plurals>
     <string name="web_replaced">Remplacés :</string>
     <string name="web_removed_4">Retirés :</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s : %2$s playlists lues, %3$s entrées illisibles.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s : %2$s playlist lue</item><item quantity="other">%1$s : %2$s playlists lues</item></plurals>
     <string name="web_everything_plays">Tout est lisible.</string>
     <string name="web_replace_with">Remplacer par %1$s — %2$s</string>
-    <string name="web_remove_it">Le retirer</string>
-    <string name="web_leave_it">Le laisser</string>
     <string name="web_apply_to">Appliquer à %1$s</string>
     <string name="web_check">Vérifier %1$s</string>
     <string name="web_tags_are_written_by_a_tagger">Les tags sont écrits par un outil comme MusicBrainz Picard : %1$sguide rapide de Picard&lt;/a>. Relancez ensuite l\'analyse de la bibliothèque sur votre serveur.</string>
@@ -1668,19 +1663,9 @@
     <string name="web_back_on_the_list">%1$s de retour dans la liste.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Les titres de vos playlists que votre serveur (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy) n\'a pas encore : ce que vos synchros n\'y ont pas trouvé, chacun une fois. Cochez ce que vous avez obtenu : il quitte la liste. Rien n\'est téléchargé ni acheté ici.</string>
     <string name="web_none_of_your_syncs_goes_to">Aucune de vos synchros ne va encore vers votre serveur.</string>
-    <string name="web_one_line_per_track">Une ligne par titre</string>
-    <string name="web_hide_ticked_ones">Masquer les cochés (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Afficher aussi les cochés (0) : rien n\'est encore coché. Cochez un titre une fois obtenu et il s\'affiche ici.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr : Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (cette clé n\'ouvre que cette liste ; un nouveau jeton d\'API la change). Lidarr ajoute les artistes dont l\'id MusicBrainz est connu (par les ISRC des titres, ou leur nom exact).</string>
     <string name="web_the_songs_not_found_on_every">Les titres introuvables sur tous les services, pas seulement votre serveur : %1$sTitres introuvables&lt;/a>.</string>
-    <string name="web_nothing_missing">Rien ne manque</string>
-    <string name="web_or_you_got_it_all">(ou vous avez tout obtenu)</string>
-    <string name="web_buy_on_bandcamp">Acheter sur %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">de %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Cochés obtenus</string>
-    <string name="web_put_back_on_the_list_what">Remettez dans la liste ceux cochés par erreur :</string>
-    <string name="web_not_got_after_all">Pas obtenus, finalement</string>
     <string name="web_saved_tracks_in_the_file_playlist">%1$s titres enregistrés dans la playlist Fichier « %2$s » : synchronisez-la vers n\'importe quel service depuis Playlists Fichier.</string>
     <string name="web_the_songs_your_syncs_last_runs">Les titres que les dernières exécutions de vos synchros n\'ont pas trouvés, sur tous les services, chacun une fois. Téléchargez-les, ou enregistrez-les en playlist Fichier et synchronisez-la vers un autre service. Pour la liste de votre serveur, avec coches et Lidarr, voir %1$sManquants sur mon serveur&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Rien ne manque : vos synchros ont trouvé tous les titres.</string>
@@ -1910,7 +1895,6 @@
     <string name="web_playlists_links_and_search_from">Playlists, liens et recherche depuis des sources du web.</string>
     <string name="web_none_installed">Aucun installé.</string>
     <string name="web_installed">%1$s installés.</string>
-    <string name="web_trackhop_community">Communauté Trackhop</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Mix sonores et voyages depuis votre serveur Plex</string>
     <string name="web_songs_that_sound_like_one_you">Des titres qui sonnent comme celui choisi, ou un voyage d\'un titre à un autre, d\'après l\'analyse sonore de votre serveur Plex. Aussi : copier une playlist vers un utilisateur du serveur.</string>
     <string name="web_connect_a_plex_server_first">Connectez d\'abord un serveur Plex (Services).</string>
@@ -2179,5 +2163,18 @@
     <string name="web_told_apart">%1$s séparés : la prochaine synchro cherche chaque titre à part</string>
     <string name="web_two_songs_from_now_on">Deux titres désormais : la prochaine synchro cherche chacun à part.</string>
     <string name="web_exact_copies_keep_only">Les copies exactes ne gardent que ce que contient leur source : la prochaine synchro de celles-ci peut retirer l’un des deux : %1$s.</string>
+    <string name="web_iphone_alpha">Tu as un iPhone ? Essaie l\'alpha : gratuite, elle s\'installe depuis un ordinateur. %1$sGuide&lt;/a></string>
     <string name="web_it_had_got_to_song">Elle en était au morceau %1$s sur %2$s : ce qu\'elle avait trouvé est gardé et ne sera pas recherché à nouveau.</string>
+    <string name="web_rules_pick_below">Utiliser la liste choisie dessous</string>
+    <string name="web_wanted_itself">Enregistrée et envoyée toute seule</string>
+    <string name="web_wanted_not_set">Pas encore configuré : un dossier de ce serveur ou Lidarr</string>
+    <string name="web_wanted_written">écrite : %1$s</string>
+    <string name="web_wanted_lidarr_too">aussi vers Lidarr</string>
+    <string name="web_update_the_link">Mettre à jour le lien</string>
+    <string name="web_fwatch_minute">Regardé chaque minute.</string>
+    <string name="web_fwatch_own_folder">Le serveur est partagé : utilise un dossier à toi, qui porte ton nom d\'utilisateur, par exemple /lists/%1$s.</string>
+    <string name="web_fwatch_flatpak">Trackhop installé avec Flatpak ne voit pas %1$s. Si le dossier existe, ouvre-le à Trackhop, en lecture seule, avec cette commande, puis relance Trackhop : %2$s</string>
+    <string name="web_event_signin_expired">Une connexion a expiré</string>
+    <string name="web_event_removals_held">Des suppressions attendent votre confirmation</string>
+    <string name="web_event_songs_notfound">Des titres sont introuvables pour la première fois</string>
 </resources>

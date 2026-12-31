@@ -56,9 +56,9 @@ internal enum class ExportFormat(private val named: String?, val ext: String, va
 
 internal fun Web.csvFiles() = LocalFilesProvider.dir(env).listFiles { f -> f.isFile && f.extension == "csv" }.orEmpty().sortedBy { it.name.lowercase() }
 
-internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
+internal fun Web.fileList(sample: String = "", all: Boolean = false, updated: String? = null): String {
     val files = csvFiles()
-    val sb = StringBuilder("""<div class="card">""")
+    val sb = StringBuilder(undoCard(updated)).append(watchedFolderCard()).append("""<div class="card">""")
     if (files.isEmpty()) sb.append("""<p class="muted">${th("web_no_playlist_files_yet")}</p>""")
     // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
     if (files.size > 1) {
@@ -71,7 +71,8 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
         sb.append(
             // The box belongs to the "bulk" form below (a form cannot hold the row's own Delete form).
             """<div class="row"><label class="inline"><input type="checkbox" form="bulk" name="f:${h(f.name)}"${if (all) " checked" else ""} aria-label="${th("web_select", h(f.nameWithoutExtension))}"></label>""" +
-                """<div><b>${h(f.nameWithoutExtension)}</b> <span class="muted">${th("web_tracks", n)}</span><br><span class="muted">${th("web_download")} </span>$links · <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(f.nameWithoutExtension)}">${th("files_send_to")}</a></div>""" +
+                """<div><b>${h(f.nameWithoutExtension)}</b> <span class="muted">${th("web_tracks", n)}</span><br><span class="muted">${th("web_download")} </span>$links · <a href="/syncs/new?src=csv&amp;srcPlaylist=${q(f.nameWithoutExtension)}">${th("files_send_to")}</a>${fileUpdateLinks(f.nameWithoutExtension)}</div>""" +
+                (if (f.nameWithoutExtension == updated) "" else undoButton(f.nameWithoutExtension)) +
                 Html.postButton("/files/${q(f.name)}", tx("delete"), "danger", fields = mapOf("action" to "delete"), confirm = tx("web_delete_a_sync_that_uses_it", f.nameWithoutExtension)) +
                 "</div>",
         )
@@ -86,7 +87,7 @@ internal fun Web.fileList(sample: String = "", all: Boolean = false): String {
     sb.append(
         """<p class="muted">${th("web_playlists_saved_inside_trackhop_a")}</p></div>
 <form method="post" action="/files" enctype="multipart/form-data" class="card"><label>${th("web_add_a_playlist_file_csv_m3u")}</label>
-<p class="muted">${th("web_a_file_can_be_as_big")}${if (NewPipeWeb.here) " " + h(env.text("newpipe_backups")) else ""}</p>
+<p class="muted">${th("web_a_file_can_be_as_big")}</p>
 <input type="file" name="file" required>
 <label>${th("web_names_like_a_b_c_in")}</label><select name="names">${nameLayoutOptions()}</select>
 <p class="muted">${th("web_automatic_reads_them_as_artist")}</p>
@@ -99,7 +100,7 @@ ${th("web_patterns_help_5", """<code>re:^(?&lt;artist&gt;.+?) _ (?&lt;title&gt;.
 <textarea name="patterns" rows="4" spellcheck="false" style="font-family:monospace">${h(env.store.data.settings.fileNamePatterns.joinToString("\n"))}</textarea>
 <label>${th("files_patterns_try")}</label><input name="sample" value="${h(sample)}" spellcheck="false">
 <p><button class="secondary" formaction="/files/try" formenctype="application/x-www-form-urlencoded" formnovalidate>${th("web_try_the_patterns")}</button></p></details>
-<p><button>${th("web_upload")}</button></p></form>
+<p><button>${th("web_upload")}</button></p></form>${newPipeOtherApps()}
 <form method="post" action="/files/text" class="card"><h3>${th("web_paste_a_playlist")}</h3><label for="ptname">${th("editor_name")}</label><input type="text" id="ptname" name="name" maxlength="120" placeholder="${th("web_from_the_radio")}">
 <label for="pttext">${th("web_one_song_per_line_artist_title")}</label><textarea id="pttext" name="text" rows="6" required placeholder="Moderat - A New Error&#10;Bonobo - Kerala"></textarea>
 <p><button>${th("web_save_as_a_file_playlist")}</button></p></form>""",
@@ -147,8 +148,13 @@ internal fun Web.importText(name: String, text: String): Pair<String, Int> {
 }
 
 internal fun Web.pasteText(r: Web.Req) {
+    // A list pasted under the name of one that is here: that one may be what it is for.
+    r.form["name"]?.trim()?.takeIf { it.isNotEmpty() }?.let { n ->
+        val tracks = PlaylistFiles.parseText(r.form["text"].orEmpty(), NamePatterns.compileAll(env.store.data.settings.fileNamePatterns))
+        if (tracks.isEmpty()) null else nameTaken(n, n) { com.xlollx.songport.sync.FileUpdate.Read(tracks) }
+    }?.let { return redirect(r.ex, it) }
     val (id, n) = runCatching { importText(r.form["name"].orEmpty(), r.form["text"].orEmpty()) }.getOrElse { return redirect(r.ex, "/connectors/csv?err=${q(it.message ?: tx("web_error"))}") }
-    redirect(r.ex, "/connectors/csv?ok=${q(tx("web_saved_songs", id, n))}")
+    redirect(r.ex, "/connectors/csv?ok=${q(tp("web_saved_songs", n, id, n))}")
 }
 
 /** One of [csvFiles], by its exact name: nothing else in the data folder can be asked for. */
@@ -182,7 +188,7 @@ internal fun Web.bulkFiles(r: Web.Req) {
     if (files.isEmpty()) return redirect(r.ex, "/connectors/csv?err=${q(tx("web_tick_the_files_first"))}")
     when (r.form["action"]) {
         "delete" -> {
-            files.forEach { it.delete() }
+            files.forEach { LocalFilesProvider.delete(env, it.nameWithoutExtension) }
             env.log("files", "deleted ${files.size} files")
             redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_files", files.size))}")
         }
@@ -198,7 +204,8 @@ internal fun Web.bulkFiles(r: Web.Req) {
 internal fun Web.fileAction(r: Web.Req, name: String) {
     val f = csvFiles().firstOrNull { it.name == name } ?: return redirect(r.ex, "/connectors/csv?err=${q(tx("web_no_such_file"))}")
     when (r.form["action"]) {
-        "delete" -> { f.delete(); redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_3", f.nameWithoutExtension))}") }
+        "delete" -> { LocalFilesProvider.delete(env, f.nameWithoutExtension); redirect(r.ex, "/connectors/csv?ok=${q(tx("web_deleted_3", f.nameWithoutExtension))}") }
+        "undo" -> undoFileUpdate(r, f.nameWithoutExtension)
         else -> redirect(r.ex, "/connectors/csv")
     }
 }
@@ -291,7 +298,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "lyrics" -> lyricsPage(r)
         // Discover's pages of 1.18: not found until the release switch is on (Features).
         "releases" -> if (Features.v2) releasesTool(r) else notFound(r)
-        "wanted" -> wantedPage(r)
+        "wanted" -> if (rest.getOrNull(1) == "where") wantedWherePage(r) else wantedPage(r)
         "devicelogs" -> deviceLogsPage(r)
         "notfound" -> notFoundPage(r)
         "plex" -> plexPage(r, rest.drop(1))
@@ -305,6 +312,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "telegram" -> chatPage(r, rest.drop(1))
         "where" -> songFinderPage(r)
         "scan" -> scanPage(r)
+        "aisongs" -> if (rest.getOrNull(1) == "report") aiSongsReportTo(r) else aiSongsPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)
         "songs" -> songsInTextPage(r)
@@ -314,7 +322,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "overlap" -> overlapPage(r)
         "compat" -> compatPage(r)
         "listened" -> listenedPage(r)
-        "lifetime" -> lifetimePage(r)
+        "lifetime" -> lifetimePage(r, rest.drop(1))
         "myrecords" -> myRecordsPage(r)
         "venues" -> venuesPage(r)
         "shared" -> sharedPage(r)

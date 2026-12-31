@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<!-- File playlists, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
 <resources>
     <string name="newpipe_title">Playlists para o NewPipe</string>
     <string name="newpipe_row">Adicionadas a uma cópia do seu backup do NewPipe</string>
@@ -24,4 +24,6 @@
     <string name="newpipe_error_version">O Trackhop ainda não conhece esta versão do backup do NewPipe e não criou nenhum arquivo.</string>
     <string name="newpipe_keep">Guarde o seu próprio backup. Se algo não ficar como esperado, importe-o de novo e o NewPipe volta a ser como era.</string>
     <string name="newpipe_backups">Vindo de outro app? O backup dele também funciona aqui: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic e NewPipe. Você escolhe as playlists; o arquivo só é lido.</string>
+    <string name="newpipe_other_apps">Outros apps</string>
+    <string name="newpipe_not_sync">Funciona com um arquivo, não com uma sincronização</string>
 </resources>

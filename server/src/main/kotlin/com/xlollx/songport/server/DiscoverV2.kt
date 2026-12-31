@@ -37,17 +37,12 @@ internal fun hopbackAddress(rawPath: String, below: Int, rawQuery: String?): Str
 }
 
 /** The Tools page's tiles for them; none when off: Saved matches (under Clean up), then Discover's. */
-internal fun v2MatchesTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
-    Tool("/tools/matches", tx("saved_matches_title"), tx("web_matches_trackhop_remembers_across"),
-        tx("web_everything_trackhop_remembers"), "bookmark"),
-)
-
 internal fun v2DiscoverTools(): List<Tool> = if (!Features.v2) emptyList() else listOf(
     Tool("/tools/hopback", "Hopback", tx("web_your_top_artists_and_songs_from"),
         tx("web_your_top_artists_and_songs_your"), "gift"),
-    Tool("/tools/poster", tx("tools_poster_title"), tx("web_a_printable_poster_in_its_covers"),
+    Tool("/tools/poster", tx("tools_poster_title"), tx("discover_poster_desc"),
         tx("web_a_poster_of_a_playlist_its"), "poster"),
-    Tool("/tools/alerts", tx("followed_artists"), tx("web_releases_and_gigs_of_artists_you"),
+    Tool("/tools/alerts", tx("alerts_followed_title"), tx("alerts_followed_desc"),
         tx("web_follow_artists_and_be_told_of"), "bell"),
 )
 
@@ -66,7 +61,12 @@ internal val V2_CALLS: List<ApiDocs.Call>
     get() = if (!Features.v2) emptyList() else listOf(
         ApiDocs.Call("GET", "/hopback", "Discover", "Hopback from real listening: the listening services connected (source, service, the periods each can tell, whether it counts plays) and every Hopback made (hopback), newest first (top artists and songs with their plays, musical age, decades, covers, period, from, card; unread: the playlists that could not be read, whose songs are missing)."),
         ApiDocs.Call("POST", "/hopback", "Discover", "Make a Hopback from what you played on a listening service (Last.fm, ListenBrainz, a personal server's play counts, Spotify official or web, Deezer, TIDAL, YouTube Music), or from the playlists and liked songs of any other music service connected (source=qobuz, its service or connector id: that service alone), over a period (month, half_year, year; the nearest one the service can tell); the best service connected when source is left out. Kept in your history; can take a minute (the years and covers are looked up).", body = "{\"source\"?: \"lastfm\", \"period\"?: \"month\" | \"half_year\" | \"year\"}"),
-        ApiDocs.Call("GET", "/hopback/{hopback}", "Discover", "One Hopback, by its id or latest."),
+        ApiDocs.Call("GET", "/hopback/{hopback}", "Discover", "One Hopback, by its id or latest. change: for a month whose plays the service counts (Last.fm with its API, ListenBrainz), its plays, those of the month before (playsBefore), the difference and the artist played most then (topArtistBefore, or null); null otherwise. covered: what the figures are of, in words (the service, from when to when, plays counted or a ranking)."),
+        ApiDocs.Call("GET", "/hopback/left-out", "Discover", "The songs and artists left out of Hopback and of the all-time stats' lists: leftOut, each with id, artist and title (null: the artist, with every song)."),
+        ApiDocs.Call("POST", "/hopback/left-out", "Discover", "Leaves a song (artist and title) or an artist (artist alone) out of the figures: every Hopback, those already made too, their pictures and the playlists made from them. Changes nothing on any service.", body = "{\"artist\": \"Sleep Sounds\", \"title\"?: \"White Noise\"}"),
+        ApiDocs.Call("DELETE", "/hopback/left-out/{entry}", "Discover", "Puts back a song or an artist left out, by its id."),
+        ApiDocs.Call("GET", "/hopback/{hopback}/songs", "Discover", "The songs of a Hopback made from plays, the most played first (title, artists, album, isrc) and the name its playlist would have; no songs for one made from playlists or before they were kept."),
+        ApiDocs.Call("POST", "/hopback/{hopback}/playlist", "Discover", "Saves a Hopback's songs as a playlist: a new one on the service to (its id), as a one-off transfer (see /transfers), or only the File playlist when it is left out. name: the playlist's, else Hopback, the period and the day it was made. Answers file and transfer (null without a service).", body = "{\"to\"?: \"<service>\", \"name\"?: \"My month\"}"),
         ApiDocs.Call("GET", "/hopback/{hopback}/card", "Discover", "A Hopback's card as a PNG image (a plainer card than the app's, the same figures); a refusal where the system cannot draw it."),
         ApiDocs.Call("GET", "/poster", "Discover", "The playlist poster's data: service= and playlist= (its id or name), layout= classic, minimal or bold. The songs it lists (those you play most first, from the playlist's own server or the first listening service connected; fromPlays marks them), the lineup of its most present artists, the palette from its cover (ground, groundEnd, ink, accent), the header (title, songs, length), a note on where the plays came from and the words for an image AI (coverPrompt). Draw it yourself, or open Tools › Playlist poster.", listOf("service", "playlist", "layout", "fresh")),
         ApiDocs.Call("GET", "/followed", "Discover", "The artists you follow, what each is checked for (releases, concerts, merch, records) and whether muted; whether the look runs on a schedule (enabled, every day or week), the concerts' country, how many notification channels take the news, and the latest news."),

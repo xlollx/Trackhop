@@ -10,8 +10,7 @@ faq: transfer
 
 Spotify に乗り換える場合も、Apple Music と併用する場合も、Trackhop は Apple Music のプレイリストを
 Spotify に移し、必要ならその後も**同期を維持**できます。Android スマートフォンで使えるので、
-Mac も iPhone も有料の転送サービスも必要ありません。（Apple Music へのサインインはアプリ内の Web ページで行うため、
-この機能はスマートフォン専用です。Trackhop Desktop と Docker では Apple Music を利用できません。）
+Mac も iPhone も有料の転送サービスも必要ありません。パソコンでは、Trackhop Desktop と Docker が[ブラウザ経由](desktop#sign-in-with-the-browser)で Apple Music にサインインします（プレビュー）。
 
 ## 必要なもの
 

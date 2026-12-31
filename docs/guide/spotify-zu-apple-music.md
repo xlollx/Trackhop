@@ -40,8 +40,7 @@ einem Android-Smartphone: kostenlos, Open Source, ohne Trackhop-Konto und ohne B
   der Spotify-Playlist sind. Mit einem Developer-Token ist das nicht möglich: Über Apples API können Apps Songs
   zu einer Playlist hinzufügen, aber nicht daraus entfernen. Deshalb fügt der Sync neue Songs hinzu und weist
   im Bericht darauf hin, wenn ein Song entfernt wurde.
-- Apple Music ist nur über das Smartphone erreichbar: Bei [Trackhop Desktop](desktop) und [Docker](docker) ist
-  keine Anmeldung möglich.
+- Am Computer melden sich [Trackhop Desktop](desktop) und [Docker](docker) [über einen Browser](desktop#sign-in-with-the-browser) bei Apple Music an, als Vorschau.
 
 [Erste Schritte](erste-schritte) · [Apple Music zu Spotify](apple-music-zu-spotify) · [Alle Anleitungen](./)
 

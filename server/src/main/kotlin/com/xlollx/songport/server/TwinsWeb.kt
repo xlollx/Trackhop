@@ -37,7 +37,7 @@ private fun Web.twinsDelete(p: MusicProvider, group: PlaylistTwins.Group, keep: 
 
 internal fun Web.twinsPage(r: Web.Req) {
     val services = twinServices()
-    val title = tx("web_playlist_twins")
+    val title = tx("twins_title")
     if (r.method == "POST") {
         val p = services.firstOrNull { it.id == r.form["service"] } ?: return redirect(r.ex, "/tools/twins?err=${q(tx("web_pick_a_connected_service"))}")
         if (r.form["action"] == "delete") {
@@ -57,7 +57,7 @@ internal fun Web.twinsPage(r: Web.Req) {
     body.append("""<p class="muted">${th("web_the_copies_of_one_playlist_on_2")}</p>""")
     if (services.isEmpty()) body.append("""<div class="card">${th("web_no_connected_service_lets_trackhop", """<a href="/connectors">""")}</div>""")
     else {
-        val opts = services.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
+        val opts = services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == r.query["service"]) " selected" else ""}>${h(it.label(env))}</option>""" }
         body.append("""<form method="post" action="/tools/twins" class="card"><label>${th("editor_provider")}</label><select name="service">$opts</select><p><button>${th("web_look_for_copies")}</button></p></form>""")
     }
     send(r.ex, 200, page(title, body.toString()))

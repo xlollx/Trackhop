@@ -61,6 +61,7 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     com.xlollx.songport.providers.SpotifyCharts.reader = com.xlollx.songport.providers.SpotifyCharts.readerFor(!officialOnly) { SpotifyChartsServer }
     // Web plugins: the Microsoft Store's package reads the store list and adds only its plugins, like the app's Play build.
     ServerPlugins.storeRules = officialOnly
+    com.xlollx.songport.plugins.PluginsSwitch.storeBuild = officialOnly
     installServerConnectorsOnly(officialOnly)
 }
 
@@ -178,7 +179,7 @@ fun main() {
         if (config.password != null) { MultiUser.serve(config, System.getenv()); return }
         println("SONGPORT_MULTIUSER needs SONGPORT_PASSWORD, the admin's password: starting for one person.")
     }
-    val app = launch(config, Html.Edition.SERVER)
+    val app = launch(config, Html.Edition.SERVER, iphoneLine = true)
     app.web.start(config.port)
     app.started(config.password == null)
 }
@@ -230,7 +231,7 @@ class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version
 
 fun launch(
     config: Config, edition: Html.Edition, onQuit: (() -> Unit)? = null, onShow: (() -> Unit)? = null, officialOnly: Boolean = false,
-    account: Html.Account? = null, sharedRoot: File? = null, permissions: Set<String>? = null,
+    account: Html.Account? = null, sharedRoot: File? = null, permissions: Set<String>? = null, iphoneLine: Boolean = false,
 ): Launched {
     // The release switch (TRACKHOP_PREVIEW_2), before the engine asks it.
     Features.init()
@@ -252,7 +253,9 @@ fun launch(
     BrowserEngine.configure(edition, System.getenv(), officialOnly, java.awt.GraphicsEnvironment.isHeadless(), config.dataDir, sharedRoot ?: config.dataDir)
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
+    val updated = File(config.dataDir, "store.json").exists()
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions, !config.locale.isNullOrBlank())
+    if (iphoneLine && !officialOnly) IphoneLine.atStart(env, updated)
     ServerPlugins.installSources(env, edition)
     env.log("browser", BrowserEngine.place?.let { "sign-in in the browser: ${it.name}" } ?: "no browser for signing in (${BrowserEngine.missing ?: "off"}): the web connectors take pasted sessions")
     (BrowserEngine.place as? RemoteBrowser)?.greet { env.log("browser", it) }

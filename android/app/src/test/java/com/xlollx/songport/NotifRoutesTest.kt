@@ -85,6 +85,11 @@ class NotifRoutesTest {
         assertEquals(NotifRoute(MainActivity.TAB_SETTINGS, log = true), tap(NotifTarget.Log))
     }
 
+    @Test fun aFileOfTheWatchedFolderOpensTheFilePlaylists() {
+        assertEquals(NotifRoute(MainActivity.TAB_ACCOUNTS, watchedFile = "Road.m3u8"), tap(NotifTarget.WatchedFile("Road.m3u8")))
+        assertEquals(NotifRoute(MainActivity.TAB_ACCOUNTS, watchedFile = ""), tap(NotifTarget.WatchedFile(null)))
+    }
+
     @Test fun newsAboutThePlaylistsOpensTheirPage() {
         assertEquals(NotifRoute(MainActivity.TAB_TOOLS, playlistNews = true), tap(NotifTarget.PlaylistNews))
     }

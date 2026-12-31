@@ -46,10 +46,10 @@ próprio celular ou computador, então suas contas de música nunca ficam nas m�
 
 1. Instale o [Trackhop](primeiros-passos) no Android ou o [Trackhop Desktop](desktop) em um computador.
 2. Conecte os dois serviços em **Contas**.
-3. **Sincronizações → Nova sincronização**: escolha a playlist de origem e o destino e defina com que frequência a
-   sincronização deve acontecer. Para transferir uma biblioteca inteira de uma vez: **Ferramentas → Transferir várias playlists**.
-   Isso fica no app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino
-   e clique em **Copy**.
+3. **Sincronizações → Nova sincronização**: escolha a playlist de origem e o destino e defina com que frequência a sincronização
+   deve acontecer. Para transferir uma biblioteca inteira de uma vez: **Ferramentas → Transferir várias playlists**. Isso fica no
+   app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino e clique em
+   **Copiar**.
 4. Confira na **revisão** as poucas faixas que o serviço de destino não tem: o Trackhop sugere
    substituições. As correspondências incertas que ele adicionou também aparecem ali, para você conferir.
 
@@ -63,10 +63,11 @@ Guias passo a passo: [Spotify para YouTube Music](transferir-spotify-youtube-mus
 pago e sem nenhum recurso bloqueado por pagamento. Nenhuma versão exibe anúncios.
 
 **Funciona no iPhone?** {% include iphone-app.html no="Não há aplicativo para iPhone." %} Em um computador, o [Trackhop Desktop](desktop)
-faz o mesmo que o aplicativo para celular, exceto no caso de Apple Music e Amazon Music; em um
+faz o mesmo que o aplicativo para celular; em um
 servidor doméstico, o [Docker](docker) executa suas sincronizações 24 horas por dia, e você pode
 colocar a página dele na tela de início de um iPhone.
 No Desktop e no Docker, o Spotify exige uma chave sua, que ele só dá a contas Premium.
+Lá o Apple Music e o Amazon Music estão em prévia, [com um navegador](desktop#sign-in-with-the-browser); no Linux e no Docker, o Amazon Music só funciona depois que você aceita um aviso.
 
 {% include iphone-alpha.html %}
 

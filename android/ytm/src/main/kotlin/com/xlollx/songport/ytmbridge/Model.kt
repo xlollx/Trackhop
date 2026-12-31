@@ -38,6 +38,14 @@ data class PlaylistDto(
     val image: String? = null,
 )
 
+/** A folder of the library's playlists: its id on the service, and its name. */
+@Serializable
+data class FolderDto(val id: String, val name: String)
+
+/** By a playlist's id, the folders it is in, the outermost first. [whole] false: the service sent a part of its list. Added in 2.6. */
+@Serializable
+data class FoldersDto(val of: Map<String, List<FolderDto>> = emptyMap(), val whole: Boolean = true)
+
 /**
  * Of the sizes of one picture ([url] to its width, 0 when not given), the smallest at least [min]
  * px wide, enough for a list and for a cover copied elsewhere; else the widest. Only https addresses.
@@ -69,15 +77,18 @@ data class TrackDto(
     val isrc: String? = null,
     /** Addresses of the same song on other services (Tunefind's store links): a hint for the matching. */
     val links: List<String> = emptyList(),
+    /** Spotify's ids of [artists], one each in their order; empty where one of them has none. */
+    val artistIds: List<String> = emptyList(),
 )
 
 /**
  * Liked songs as a web client read them: the [tracks], the service's own count of them ([total],
  * null where it gave none) and the entries it listed that could not be read ([skipped], with their
  * id where they had one: liked all the same). A whole listing is the tracks and the skipped entries
- * together; Trackhop takes a shorter one for a page left out and removes nothing on it.
+ * together; Trackhop takes a shorter one for a page left out and removes nothing on it. [missing]: how
+ * many songs the service holds in the list and did not give, asked again (Anghami); null where a client does not tell.
  */
-class LikedRead(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto> = emptyList(), val files: List<OwnFileDto> = emptyList())
+class LikedRead(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto> = emptyList(), val files: List<OwnFileDto> = emptyList(), val missing: Int? = null)
 
 /**
  * One of the account owner's own audio files in a Spotify playlist, as the player lists it: its address

@@ -59,13 +59,14 @@ Per tre brani basta questo. In una libreria di anni la parte lunga è trovarli, 
 
 1. **Installa Trackhop** su Android ([download](/it/)), oppure [Trackhop Desktop](desktop) su un computer.
 2. **Collega il tuo servizio**: *Account → Aggiungi connettore*.
-3. Apri **Strumenti**, scegli il servizio in *Servizio per gli strumenti* e in **Pulizia** tocca
+3. Apri **Strumenti**, scegli il servizio in *Servizio per gli strumenti* e tra i suoi strumenti tocca
    **Brani non riproducibili**.
 4. Scegli una delle tue playlist o **Tutte le mie playlist** e tocca **Controlla**.
 5. Per ogni voce grigia Trackhop cerca nello stesso servizio e propone un **Sostituto** con una percentuale di
    somiglianza. Uno sicuro è già selezionato; uno dubbio aspetta te.
-6. Decidi voce per voce: accetta la proposta, aprila per **cercare un'altra versione** o incollare un link,
-   **Togli soltanto**, oppure **Salta**.
+6. Decidi voce per voce: accetta la proposta, aprila per **cercare un'altra versione** o incollare un link, oppure
+   scegli **Non ora** (la voce resta e il prossimo controllo te la richiede), **Tienila, non chiedermelo più** o
+   **Toglila dalla playlist**.
 7. Tocca **Applica** e conferma. Prima vengono aggiunti i sostituti, poi vengono tolte le voci morte.
 
 Trackhop chiede al servizio quali voci non si ascoltano più: niente viene indovinato dai titoli. La copia che
@@ -73,9 +74,9 @@ suona viene cercata come fa una sync: con il codice della registrazione (ISRC) d
 titolo, artisti e durata. Le versioni live, karaoke e accelerate vengono messe in fondo quando l'originale non lo
 era.
 
-Su Desktop e Docker lo strumento ha il nome inglese, *Unplayable tracks*, e il pulsante è *Scan*. Le scelte
-sono *Replace with* (sostituisci), *Remove it* (togli) e *Leave it* (lascia). Un sostituto sicuro è già
-selezionato; se non c'è, lo è *Leave it*. *Apply to* mostra prima quali brani vengono sostituiti e quali tolti, e
+Su Desktop e Docker lo strumento ha lo stesso nome, con *Scansiona* al posto di *Controlla*, e le scelte sono
+*Sostituisci con*, *Toglila dalla playlist*, *Non ora* e *Tienila, non chiedermelo più*. Un sostituto sicuro è già
+selezionato; se non c'è, lo è *Non ora*. *Applica a* mostra prima quali brani vengono sostituiti e quali tolti, e
 niente cambia finché non confermi.
 
 ## Cosa riesce a vedere su ogni servizio
@@ -106,14 +107,14 @@ chiave Google e su Apple Music va in fondo. Tra i preferiti il sostituto è semp
 
 In *Opzioni* accendi **Avvisami quando un brano sparisce o viene cambiato**. Una volta a settimana Trackhop guarda
 le tue playlist e ti avvisa quando qualcosa non si ascolta più, o quando il servizio ha messo un'altra versione al
-suo posto. Non cambia niente da solo: decidi tu. Su Desktop e Docker l'interruttore è in *Tools › News about your
-playlists*, e l'avviso arriva dai [canali di notifica](notification-channels) (in inglese) che lo ricevono.
+suo posto. Non cambia niente da solo: decidi tu. Su Desktop e Docker l'interruttore è in *Strumenti › Novità sulle
+tue playlist*, e l'avviso arriva dai [canali di notifica](notification-channels) (in inglese) che lo ricevono.
 
 ## Trovare i brani spariti
 
-La pagina **Canzoni scomparse**, nella scheda **Scopri** dell'app (*Vanished songs* tra gli strumenti di Desktop e
-Docker), elenca i brani che c'erano in un backup più vecchio di una playlist e mancano nel più recente, con la data
-in cui c'erano ancora. Elenca anche quelli tolti da una sync con *Rispecchia le rimozioni*.
+La pagina **Canzoni scomparse**, nella scheda **Scopri** dell'app e tra gli strumenti di Desktop e Docker, elenca
+i brani che c'erano in un backup più vecchio di una playlist e mancano nel più recente, con la data in cui c'erano
+ancora. Elenca anche quelli tolti da una sync con *Rispecchia le rimozioni*.
 
 - **Per tutti gli altri servono copie fatte prima della perdita.** Accendi adesso il [backup automatico](backup-playlist-spotify), così
   la prossima volta c'è qualcosa da confrontare. Di ogni playlist restano le ultime cinque versioni.

@@ -104,19 +104,22 @@ object Cli {
             "review <sync> [--run ID]",
             "review <sync> ignore|keep|two|discard <n>...|all [--list CODE]",
             "review <sync> pick <n> <track> [--list CODE]",
+            "review <sync> pick|replace <n> <track> <track>... --parts",
             "review <sync> replace <n> <track> [--list CODE]",
+            "review <sync> together|not-together <n> [--list CODE]",
             "review <sync> restore",
         ), "the tracks a run could not find, those to check, those removed; and what to do with them",
             "Without --run, the newest run with something to review. <n> is a number from the list (or a track's id). The numbers\n" +
                 "change after every action: better with --list and the code printed under the list, which is refused once the list has changed.\n" +
                 "ignore: not found, not searched for again; keep: a match to check is right; two: they are two different songs; discard: it is wrong, removed;\n" +
-                "pick: the track to add for one not found; replace: the right one for a match to check; restore: put back what the run removed.\n" +
+                "pick: the track to add for one not found; replace: the right one for a match to check; restore: put back what the run removed;\n" +
+                "together: add the tracks that are one song, as proposed in the list; not-together: never propose it again.\n" +
                 "A <track> is \"Artist - Title\", a link from any service, or its id on the sync's destination.",
-            listOf("ignore", "keep", "two", "discard", "pick", "replace", "restore")),
+            listOf("ignore", "keep", "two", "discard", "pick", "replace", "restore", "together", "not-together")),
         Cmd("services", "Services and playlists", listOf("services [<words>] [--kind official|web|connected]", "services profile <service> [<profile>]", "services signin <service> [--store music.amazon.com]", "services add radio <station> | --stream <url> --station <name> [--name NAME] [--color COLOR]", "services add shazam", "services remove <radio or shazam>"), "the services and whether they are connected; a Deezer Family account's profile (shown, or chosen by id or name); a sign-in in a window of this computer's browser; a radio station or Shazam added or taken away",
             "<words> finds a service by its name or the account it is connected as; --kind keeps the official ones, the unofficial (web) ones or the connected ones.\nA radio is one station: add as many as you like (trackhop stations <words> finds them); a sync from one: trackhop new radio@2 <service>."),
         Cmd("catalog", "Services and playlists", listOf("catalog [<words>] [--category streaming|server|radio|listening|regional|files]"), "every service that can be added, by category; words also match other names (Navidrome finds Subsonic)"),
-        Cmd("playlists", "Services and playlists", listOf("playlists <service>"), "a service's playlists"),
+        Cmd("playlists", "Services and playlists", listOf("playlists <service> [--folders]"), "a service's playlists; --folders: with the folders they are in, where Trackhop can read them"),
         Cmd("reconnect", "Services and playlists", listOf("reconnect <service>"), "renew an account's session now; when it cannot be renewed, the account is signed out and the address of its sign-in is shown"),
         Cmd("profiles", "Services and playlists", listOf("profiles <service> [<profile>]"), "YouTube Music (web): the profiles (own channel, brand accounts) with their music, or read and write as one from now on"),
         Cmd("tracks", "Services and playlists", listOf("tracks <service> <playlist>"), "a playlist's tracks"),
@@ -166,9 +169,10 @@ object Cli {
             "files",
             "files get <name> [<file>] [--format F]",
             "files rm <name>...",
+            "files undo <name>",
             "files zip <file.zip> [<name>...] [--format F]",
-        ), "the playlist files (File service): list, download, delete, several in a .zip", subs = listOf("get", "rm", "zip")),
-        Cmd("import", "Files and backups", listOf("import <file> [--playlists \"A,B\"] [--whole]", "import <library> --genre G --year 1990-1999 --rating 4 [--name N] [--preview]"), "a playlist file into the File service (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, text); an Apple Music/iTunes library or a rekordbox collection (XML), or the backup another music app for Android made of itself: each of your playlists, or the ones named, or --whole; or one playlist made of the songs that pass filters: --genre A,B --year 1990-1999 --rating 4 (stars at least) --most-played 100 --played-at-least 10 --added-months 12 --artist TEXT (artist or composer) --bpm 120-130, named with --name, counted only with --preview"),
+        ), "the playlist files (File service): list, download, delete, take back the last update from a file, several in a .zip", subs = listOf("get", "rm", "undo", "zip")),
+        Cmd("import", "Files and backups", listOf("import <file> [--playlists \"A,B\"] [--whole]", "import <library> --genre G --year 1990-1999 --rating 4 [--name N] [--preview]", "import <file> --update <name> [--preview] [--anyway]"), "a playlist file into the File service (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, text); an Apple Music/iTunes library or a rekordbox collection (XML), or the backup another music app for Android made of itself: each of your playlists, or the ones named, or --whole; or one playlist made of the songs that pass filters: --genre A,B --year 1990-1999 --rating 4 (stars at least) --most-played 100 --played-at-least 10 --added-months 12 --artist TEXT (artist or composer) --bpm 120-130, named with --name, counted only with --preview; --update <name> puts the file's songs in the place of those of a File playlist that is there, whose syncs, groups and matches go on (--preview only shows what would change; --anyway where it asks: none of the songs is the same, or many would go)"),
         Cmd("patterns", "Files and backups", listOf(
             "patterns",
             "patterns layout auto|artist_title|artist_album_title|custom",
@@ -192,13 +196,13 @@ object Cli {
         ), "the notification channels (their tokens masked): add, change, turn on or off, remove, test",
             "notify kinds lists the kinds and their settings. A secret left out of edit keeps its value.",
             listOf("kinds", "add", "edit", "on", "off", "rm", "test")),
-        Cmd("webhook", "Notifications", listOf("webhook", "webhook set <url> [--secret S] [--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished]", "webhook off"),
+        Cmd("webhook", "Notifications", listOf("webhook", "webhook set <url> [--secret S] [--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished,signin.expired,removals.held,songs.notfound]", "webhook off"),
             "the address Trackhop POSTs its events to", subs = listOf("set", "off")),
-        Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, backupKeepDays (the copies there older than this many days are deleted; 0, the default, keeps them all), wantedFolder, wantedFolderFormats, wantedFolderPerSync, gamesFolder, updatesCheck, lidarrUrl, lidarrApiKey (never shown again: lidarrApiKeySet tells whether it is saved), lidarrQualityProfile, lidarrMetadataProfile, lidarrRootFolder, lidarrAutoSend", subs = listOf("set")),
+        Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, backupKeepDays (the copies there older than this many days are deleted; 0, the default, keeps them all), wantedFolder, wantedFolderFormats, wantedFolderPerSync, gamesFolder, watchedFolder (its playlist files become File playlists and update them), updatesCheck, lidarrUrl, lidarrApiKey (never shown again: lidarrApiKeySet tells whether it is saved), lidarrQualityProfile, lidarrMetadataProfile, lidarrRootFolder, lidarrAutoSend", subs = listOf("set")),
         Cmd("stats", "Other", listOf("stats"), "your numbers: tracks moved, time saved, busiest route, top artists"),
-        Cmd("statistics", "Other", listOf("statistics [--days N] [--sync S]", "statistics runs [<sync>] [--since 7d] [--limit N] [--offset N]"),
+        Cmd("statistics", "Other", listOf("statistics [--days N] [--sync S]", "statistics runs [<sync>] [--since 7d] [--limit N] [--offset N] [--format csv [--out FILE]]"),
             "your syncs over time: runs that ended well or failed, tracks added and removed, not found, the last backup",
-            "From the run history this server keeps (a year at most). --days: how many days back, 30 unless said (up to 366;\nbeyond 92 they are counted week by week). statistics runs: the history itself, newest first.", subs = listOf("runs")),
+            "From the run history this server keeps (a year at most). --days: how many days back, 30 unless said (up to 366;\nbeyond 92 they are counted week by week). statistics runs: the history itself, newest first;\nwith --format csv as a CSV file, one line a run (on the screen without --out).", subs = listOf("runs")),
         Cmd("tasks", "Other", listOf("tasks", "task <id>"), "the background tasks (backups, duplicates), and one of them"),
         Cmd("task", "Other", listOf("task <id>"), "one background task"),
         Cmd("log", "Other", listOf("log [--lines N]"), "the server's last log lines (the admin's)"),
@@ -224,8 +228,8 @@ object Cli {
 
     /** The switches with no value, and the options that take one (--name NAME or --name=NAME). */
     private val FLAGS: Set<String> get() = BASE_FLAGS + CliCommunity.flags
-    private val BASE_FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "research", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only", "own-files", "no-own-files") + CliParity.flags + CliUpdater.flags
-    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup", "blocklist", "ai-filter", "store") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
+    private val BASE_FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "research", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only", "own-files", "no-own-files", "parts") + CliParity.flags + CliUpdater.flags
+    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup", "blocklist", "ai-filter", "store", "update") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
     val OPTIONS: List<String> get() = (FLAGS + VALUED).sorted().map { "--$it" }
 
     /** The options a command was given: switches and values (a value given twice is a list: --set). */

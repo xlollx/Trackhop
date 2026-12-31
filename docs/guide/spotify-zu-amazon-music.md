@@ -10,7 +10,7 @@ questions:
   - q: "Kommen auch gespeicherte Alben und gefolgte Künstler zu Amazon Music?"
     a: "Ja, jeweils mit einem eigenen Sync: Gespeicherte Alben zu Gespeicherte Alben, Gefolgte Künstler zu Gefolgte Künstler. Was Amazon Music nicht hat, wird nach dem Lauf aufgelistet."
   - q: "Geht das mit Trackhop aus Google Play oder am Computer?"
-    a: "Trackhop aus Google Play oder AppGallery kann Amazon Music nicht von sich aus: Es braucht die separate App Trackhop Bridge, für Alben und Künstler ab Version 1.11.0, für die Lieblingssongs ab 1.15.6. Desktop und Docker können sich nicht bei Amazon Music anmelden."
+    a: "Trackhop aus Google Play oder AppGallery kann Amazon Music nicht von sich aus: Es braucht die separate App Trackhop Bridge, für Alben und Künstler ab Version 1.11.0, für die Lieblingssongs ab 1.15.6. In Desktop und Docker gibt es Amazon Music als Vorschau, über einen Browser; unter Linux und in Docker erst, wenn du einen Hinweis akzeptierst."
 ---
 
 # Von Spotify zu Amazon Music: Playlists, Lieblingssongs, Alben und Künstler
@@ -29,7 +29,7 @@ wenn Amazon den Player ändert. Die App sagt dir das vor der ersten Anmeldung.
 |---|---|
 | Android, von [GitHub](https://github.com/xlollx/Trackhop/releases/latest) oder [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Eingebaut. Lieblingssongs ab 2.4.6; F-Droid veröffentlicht neue Versionen später, sieh also nach, welche es dort gibt |
 | Android, von Google Play oder AppGallery | Nicht in der App selbst: nur mit der separaten [Trackhop Bridge](google-play-version), für Alben und Künstler ab 1.11.0, für Lieblingssongs ab 1.15.6 |
-| Desktop und Docker | Nicht verfügbar |
+| Desktop und Docker | Als Vorschau, [über einen Browser](desktop#sign-in-with-the-browser); unter Linux und in Docker erst, wenn du einen Hinweis akzeptierst |
 
 Außerdem brauchst du dein Spotify-Konto und ein Konto bei Amazon Music (Prime oder Unlimited). Einige wenige Konten in
 Europa hat Amazon auf seinem älteren Player gelassen: Mit ihnen funktionieren gespeicherte Alben und gefolgte Künstler

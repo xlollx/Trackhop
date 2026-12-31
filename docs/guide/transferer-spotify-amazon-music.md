@@ -10,7 +10,7 @@ questions:
   - q: "Les albums enregistrés et les artistes suivis passent-ils aussi vers Amazon Music ?"
     a: "Oui, chacun avec sa propre sync : Albums enregistrés vers Albums enregistrés, Artistes suivis vers Artistes suivis. Ce qu’Amazon Music n’a pas est listé après le passage."
   - q: "Est-ce que ça marche avec le Trackhop de Google Play, ou sur un ordinateur ?"
-    a: "Le Trackhop de Google Play ou d’AppGallery n’a pas Amazon Music à lui seul : il lui faut l’application séparée Trackhop Bridge, à partir de la 1.11.0 pour les albums et les artistes et de la 1.15.6 pour les titres likés. Desktop et Docker ne peuvent pas se connecter à Amazon Music."
+    a: "Le Trackhop de Google Play ou d’AppGallery n’a pas Amazon Music à lui seul : il lui faut l’application séparée Trackhop Bridge, à partir de la 1.11.0 pour les albums et les artistes et de la 1.15.6 pour les titres likés. Sur Desktop et Docker, Amazon Music est en aperçu, avec un navigateur ; sur Linux et dans Docker, il ne fonctionne qu’après acceptation d’un avertissement."
 ---
 
 # De Spotify vers Amazon Music : playlists, titres likés, albums et artistes
@@ -29,7 +29,7 @@ te le dit avant la première connexion.
 |---|---|
 | Android, depuis [GitHub](https://github.com/xlollx/Trackhop/releases/latest) ou [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Intégré. Titres likés à partir de la 2.4.6 ; F-Droid publie les nouvelles versions plus tard, regarde donc laquelle s’y trouve |
 | Android, depuis Google Play ou AppGallery | Pas dans l’application elle-même : seulement avec [Trackhop Bridge](google-play-version), une application à part, à partir de la 1.11.0 pour les albums et les artistes et de la 1.15.6 pour les titres likés |
-| Desktop et Docker | Non disponible |
+| Desktop et Docker | En aperçu, [avec un navigateur](desktop#sign-in-with-the-browser) ; sur Linux et dans Docker, seulement après acceptation d’un avertissement |
 
 Il te faut aussi ton compte Spotify et un compte Amazon Music (Prime ou Unlimited). Amazon a laissé quelques comptes, en Europe, sur son ancien
 lecteur : avec ceux-là, les albums enregistrés et les artistes suivis ne fonctionnent pas.

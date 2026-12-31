@@ -45,10 +45,10 @@ contas de música fiquem só com você.
 
 1. Instale o [Trackhop](primeiros-passos) no Android ou o [Trackhop Desktop](desktop) no computador.
 2. Conecte os dois serviços em **Contas**.
-3. **Sincronizações → Nova sincronização**: escolha a playlist de origem e a de destino e defina com
-   que frequência a sincronização deve ser feita. Para várias playlists de uma vez: **Ferramentas → Transferir várias playlists**.
-   Isso fica no app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino
-   e clique em **Copy**.
+3. **Sincronizações → Nova sincronização**: escolha a playlist de origem e a de destino e defina com que frequência a
+   sincronização deve ser feita. Para várias playlists de uma vez: **Ferramentas → Transferir várias playlists**. Isso fica no app
+   Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino e clique em
+   **Copiar**.
 4. Confira a **revisão** das poucas músicas sem correspondência certa no serviço de destino: o
    Trackhop sugere alternativas. As correspondências incertas que ele adicionou também aparecem ali, para você conferir.
 
@@ -62,10 +62,11 @@ Guias passo a passo: [Do Spotify para o YouTube Music](transferir-spotify-youtub
 sem limite de músicas. Nenhuma versão exibe anúncios.
 
 **Funciona no iPhone?** {% include iphone-app.html no="Não há um app para iPhone." %} No computador, o [Trackhop Desktop](desktop) faz
-o mesmo que o app para celular, mas sem suporte ao Apple Music e ao Amazon Music; em um servidor
+o mesmo que o app para celular; em um servidor
 doméstico, o [Docker](docker) executa suas sincronizações 24 horas por dia, e a página dele pode ser
 adicionada à tela de início de um iPhone.
 No Desktop e no Docker, o Spotify exige uma chave sua, que ele só dá a contas Premium.
+Lá o Apple Music e o Amazon Music estão em prévia, [com um navegador](desktop#sign-in-with-the-browser); no Linux e no Docker, o Amazon Music só funciona depois que você aceita um aviso.
 
 {% include iphone-alpha.html %}
 

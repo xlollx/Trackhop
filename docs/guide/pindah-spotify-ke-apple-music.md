@@ -41,8 +41,7 @@ batas jumlah lagu.
   playlist Spotify. Dengan token developer, hal ini tidak dapat dilakukan: API Apple mengizinkan
   aplikasi menambahkan lagu ke playlist, tetapi tidak menghapusnya. Jadi, sinkronisasi hanya menambahkan
   lagu baru dan melaporkannya saat ada lagu yang dihapus dari playlist Spotify.
-- Apple Music hanya dapat diakses dari ponsel: [Trackhop Desktop](desktop) dan [Docker](docker) tidak
-  dapat digunakan untuk masuk ke Apple Music.
+- Di komputer, [Trackhop Desktop](desktop) dan [Docker](docker) masuk ke Apple Music [melalui browser](desktop#sign-in-with-the-browser), sebagai pratinjau.
 
 [Memulai](getting-started) · [Apple Music ke Spotify](apple-music-to-spotify) · [Semua halaman panduan](./)
 

@@ -9,8 +9,7 @@ faq: transfer
 # 将 Apple Music 歌单转移到 Spotify
 
 准备离开 Apple Music，还是想两个服务一起用？Trackhop 可以把你的 Apple Music 歌单转移到 Spotify，如果你愿意，之后还能
-**让两者保持同步**。它直接在 Android 手机上运行：不需要 Mac、iPhone，也不需要付费转移服务。（Apple Music
-通过应用内的网页登录，因此只能在手机上使用：Trackhop Desktop 和 Docker 无法连接 Apple Music。）
+**让两者保持同步**。它直接在 Android 手机上运行：不需要 Mac、iPhone，也不需要付费转移服务。在电脑上，Trackhop Desktop 和 Docker 可以[通过浏览器](desktop#sign-in-with-the-browser)登录 Apple Music（预览）。
 
 ## 你需要准备
 

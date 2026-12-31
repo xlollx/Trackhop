@@ -10,9 +10,7 @@ faq: transfer
 
 Bạn đang rời bỏ Apple Music hay sử dụng cả hai dịch vụ? Trackhop chuyển các danh sách phát Apple Music
 sang Spotify và, nếu bạn muốn, **giữ chúng luôn đồng bộ** sau đó. Ứng dụng chạy trên điện thoại
-Android: không cần Mac, không cần iPhone, không cần dịch vụ chuyển dữ liệu trả phí. (Apple Music đăng
-nhập qua một trang web trong ứng dụng, nên tính năng này chỉ dùng được trên điện thoại: Trackhop
-Desktop và Docker không kết nối được với Apple Music.)
+Android: không cần Mac, không cần iPhone, không cần dịch vụ chuyển dữ liệu trả phí. Trên máy tính, Trackhop Desktop và Docker đăng nhập vào Apple Music [qua trình duyệt](desktop#sign-in-with-the-browser), ở bản xem trước.
 
 ## Những gì bạn cần
 

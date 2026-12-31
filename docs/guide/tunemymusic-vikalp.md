@@ -61,9 +61,10 @@ i18n: tunemymusic
 और कोई ट्रैक सीमा नहीं है। किसी भी वर्ज़न में विज्ञापन नहीं दिखाए जाते।
 
 **क्या यह iPhone पर काम करता है?** {% include iphone-app.html no="इसका कोई iPhone ऐप नहीं है।" %} कंप्यूटर पर [Trackhop Desktop](desktop)
-वही करता है जो फ़ोन ऐप करता है, बस Apple Music और Amazon Music को छोड़कर; होम सर्वर पर [Docker](docker)
+वही करता है जो फ़ोन ऐप करता है; होम सर्वर पर [Docker](docker)
 आपके सिंक चौबीसों घंटे चलाता है और इसके पेज को iPhone की होम स्क्रीन पर भी रखा जा सकता है।
 Desktop और Docker पर Spotify के लिए आपकी अपनी कुंजी चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है।
+वहाँ Apple Music और Amazon Music [ब्राउज़र के ज़रिए](desktop#sign-in-with-the-browser), प्रीव्यू में हैं; Linux और Docker पर Amazon Music तभी चलता है जब आप एक सूचना स्वीकार करते हैं।
 
 {% include iphone-alpha.html %}
 

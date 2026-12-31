@@ -40,9 +40,9 @@ i18n: soundiiz
 
 1. Android에 [Trackhop](getting-started)을 설치하거나 컴퓨터에 [Trackhop Desktop](desktop)을 설치하세요.
 2. **계정**에서 두 서비스를 연결하세요.
-3. **동기화 → 새 동기화**에서 원본 플레이리스트와 대상을 선택하고 실행 주기를 정하세요. 라이브러리 전체를 한 번에 옮기려면 **도구 → 여러 플레이리스트 전송**을 사용하세요.
-   이 기능은 Android 앱에 있습니다. Desktop과 Docker에서는 **Playlists**에서 서비스를 열고 플레이리스트와 복사할 대상을 선택한 뒤 **Copy**를 누르세요.
-   좋아요 표시한 곡, 앨범, 아티스트는 두 서비스가 모두 지원하면 각각 따로 동기화를 만드세요(아티스트는 Apple Music으로 옮길 수 없습니다).
+3. **동기화 → 새 동기화**에서 원본 플레이리스트와 대상을 선택하고 실행 주기를 정하세요. 라이브러리 전체를 한 번에 옮기려면 **도구 → 여러 플레이리스트 전송**을 사용하세요. 이
+   기능은 Android 앱에 있습니다. Desktop과 Docker에서는 **플레이리스트**에서 서비스를 열고 플레이리스트와 복사할 대상을 선택한 뒤 **복사**를 누르세요. 좋아요
+   표시한 곡, 앨범, 아티스트는 두 서비스가 모두 지원하면 각각 따로 동기화를 만드세요(아티스트는 Apple Music으로 옮길 수 없습니다).
 4. 대상 서비스에서 찾을 수 없는 몇 곡은 **검토** 화면에서 확인하세요. Trackhop이 대체 곡을 제안합니다. 추가된 곡 중 매칭이 불확실한 곡도 여기에 표시되니 함께 확인하세요.
 
 단계별 가이드: [Spotify에서 YouTube Music으로](spotify-to-youtube-music) ·
@@ -53,8 +53,9 @@ i18n: soundiiz
 
 **Trackhop은 정말 무료인가요?** 네. AGPL-3.0 라이선스로 배포되는 자유 소프트웨어이며, 유료 요금제도 결제해야 사용할 수 있는 기능도 없습니다. 어떤 빌드에도 광고가 없습니다.
 
-**iPhone에서도 사용할 수 있나요?** {% include iphone-app.html no="iPhone 앱은 없습니다." %} 컴퓨터에서는 [Trackhop Desktop](desktop)이 Apple Music과 Amazon Music을 제외하고 휴대폰 앱과 같은 기능을 제공합니다. 홈 서버에서는 [Docker](docker)로 동기화를 24시간 내내 실행할 수 있으며, Docker의 웹 페이지를 iPhone 홈 화면에 추가해 사용할 수도 있습니다.
+**iPhone에서도 사용할 수 있나요?** {% include iphone-app.html no="iPhone 앱은 없습니다." %} 컴퓨터에서는 [Trackhop Desktop](desktop)이 휴대폰 앱과 같은 기능을 제공합니다. 홈 서버에서는 [Docker](docker)로 동기화를 24시간 내내 실행할 수 있으며, Docker의 웹 페이지를 iPhone 홈 화면에 추가해 사용할 수도 있습니다.
 Desktop과 Docker에서는 Spotify에 본인의 키가 필요하며, Spotify는 Premium 계정에만 키를 내줍니다.
+그곳의 Apple Music과 Amazon Music은 [브라우저를 통한](desktop#sign-in-with-the-browser) 미리보기입니다. Linux와 Docker에서 Amazon Music은 안내문에 동의해야만 작동합니다.
 
 {% include iphone-alpha.html %}
 

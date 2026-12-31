@@ -53,6 +53,11 @@ object NwayChanges {
             if (arrow <= hub.length) continue
             back.getOrPut(k.substring(arrow + 1)) { HashMap() }.putIfAbsent(v, k.substring(hub.length, arrow))
         }
+        // The further tracks of a song that is several there ([com.xlollx.songport.sync.SongParts]): that song's too.
+        for ((k, c) in d.reviewDecisions) {
+            val arrow = k.lastIndexOf('>')
+            if (c.tracks.size > 1 && k.startsWith(hub) && arrow > hub.length) for (t in c.tracks) back.getOrPut(k.substring(arrow + 1)) { HashMap() }.putIfAbsent(t.id, k.substring(hub.length, arrow))
+        }
         val out = ArrayList<Change>()
         for (r in batch) {
             val tracks = if (kind == Kind.ADDED) r.addedTracks else r.removedTracks
@@ -106,7 +111,8 @@ object NwayChanges {
     /** The songs a target holds after its sync's last run ([r]), when that run read it; null when unknown. */
     fun targetSize(r: SyncReport?): Int? {
         if (r == null || r.partial) return null
-        if (r.targetCount <= 0 && r.added <= 0) return null
-        return (r.targetCount + r.added - r.removed).coerceAtLeast(0)
+        // It read a playlist and an empty one is known as such; with no songs in the source either, nothing was counted.
+        val counted = r.targetId != null && r.ok && r.sourceCount > 0
+        return if (counted || r.targetCount > 0 || r.added > 0) r.inTarget else null
     }
 }

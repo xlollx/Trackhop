@@ -61,9 +61,10 @@ Step-by-step guides: [Spotify to YouTube Music](spotify-to-youtube-music) ·
 behind a paywall. No build shows ads.
 
 **Does it work on iPhone?** {% include iphone-app.html no="There is no iPhone app." %} On a computer, [Trackhop Desktop](desktop) does
-what the phone app does, except Apple Music and Amazon Music; on a home server, [Docker](docker) runs your syncs around the clock
+what the phone app does; on a home server, [Docker](docker) runs your syncs around the clock
 and its page can sit on an iPhone's home screen.
 On Desktop and Docker, Spotify needs a key of your own, which it gives only to Premium accounts.
+There Apple Music and Amazon Music are in preview, [through a browser](desktop#sign-in-with-the-browser); on Linux and in Docker, Amazon Music works only after you accept a notice.
 
 {% include iphone-alpha.html %}
 

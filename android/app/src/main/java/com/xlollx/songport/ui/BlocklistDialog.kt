@@ -111,9 +111,10 @@ fun BlocklistDialog(store: Store, entries: List<Blocklist.Entry>, onDismiss: () 
                     Column {
                         entries.forEachIndexed { i, e ->
                             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            val whole = rememberWholeText(e.toString())
                             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                                    Text(if (e.isArtist) e.artist else "${e.artist} \u2014 ${e.title}", style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Column(Modifier.weight(1f).wholeText(whole).padding(vertical = 8.dp)) {
+                                    CutText(if (e.isArtist) e.artist else "${e.artist} \u2014 ${e.title}", whole, style = MaterialTheme.typography.bodyLarge, lines = 2)
                                     if (e.isArtist) Text(stringResource(R.string.blocklist_all_songs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 IconButton(onClick = { store.updateSettings { it.copy(blocklist = Blocklist.removed(it.blocklist, listOf(e))) } }) {

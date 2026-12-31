@@ -19,7 +19,7 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
   phone can be [handed over to your server](phone-and-server).
 - **Safe by default**: the preview shows what would change before anything is written; big removals wait for
   your confirmation, unless the sync has *The source renews itself* on; a run that could not read everything
-  never removes anything.
+  never removes anything. And there is a way back: [how to undo a sync](undo-a-sync).
 - **When the source changes**: only add new songs (the default), **copy the latest version**
   (mirror removals), or **keep every track** (an archive: nothing is ever removed, new songs are
   added at the end). The archive is made for playlists that change by themselves, such as Discover
@@ -36,6 +36,26 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
 - **Organised**: star your favourite syncs, give colours a name, add tags, and search and filter by
   them ([how](organise-syncs)). [Notifications](notification-channels) on Telegram, ntfy, Discord and
   more tell you what a run changed.
+
+## Playlists in folders
+
+Where Trackhop can read a service's folders, they show wherever you choose playlists: open one to see only
+what is in it, or tick it to tick all of its playlists, the folders inside it included
+(**Tools › Transfer playlists** in the app, **Playlists** on Desktop and Docker).
+
+- **Read**: Apple Music, Spotify when it is connected through the web sign-in, and the playlists of an
+  iTunes library or a rekordbox collection brought in as files. Not read: Spotify with your own key (Spotify's
+  API has no folders), YouTube Music, TIDAL, Deezer, Qobuz, Amazon Music and the others, because they have
+  none or give no way to ask.
+- **The copies**: on Apple Music with your own developer key, and in Trackhop's own files, they go in folders with
+  the same names. Everywhere else the folder can be written before the name ("Rock / 90s / Road trip"); that is off
+  until you tick it.
+- **Keep the folder in sync**: tick it before you start. Once a day Trackhop reads the folder, and a playlist you
+  added to it, or to a folder inside it, gets a sync too, to a new playlist of its own; you are told in
+  [News about your playlists](watch-a-playlist). More than ten new ones at once wait for your answer first.
+- **Nothing is ever removed**: a playlist that leaves the folder keeps its sync and its copy. A folder that reads
+  empty, or with less than half of what it had, counts as not read. To stop, open **News about your
+  playlists**; the syncs already made stay.
 
 ## Popular pairs
 

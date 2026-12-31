@@ -47,9 +47,9 @@ kontrolünüzde kalır.
 2. İki servisi de **Hesaplar** bölümünden bağlayın.
 3. **Senkronizasyonlar → Yeni senkronizasyon**: kaynak çalma listesini ve hedefi seçin, ardından
    senkronizasyonun ne sıklıkta çalışacağını belirleyin. Aynı anda birden çok çalma listesi için:
-   **Araçlar → Birden çok çalma listesi aktar**.
-   Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi **Playlists** bölümünde açın,
-   listeleri işaretleyin, hedefi seçin ve **Copy** düğmesine basın.
+   **Araçlar → Birden çok çalma listesi aktar**. Bu seçenek Android uygulamasındadır; Desktop ve
+   Docker'da servisi **Çalma listeleri** bölümünde açın, listeleri işaretleyin, hedefi seçin ve
+   **Kopyala** düğmesine basın.
 4. Hedefde bulunamayan birkaç parça için **İncele** ekranını kontrol edin: Trackhop alternatifler önerir. Eklediği belirsiz eşleşmeler de orada görünür: onlara da göz atın.
 
 Adım adım rehberler: [Spotify'dan YouTube Music'e](spotify-to-youtube-music) ·
@@ -61,10 +61,10 @@ Adım adım rehberler: [Spotify'dan YouTube Music'e](spotify-to-youtube-music) �
 **Trackhop gerçekten ücretsiz mi?** Evet: AGPL-3.0 lisansıyla dağıtılan özgür bir yazılımdır; ücretli plan veya
 parça sınırı yoktur. Hiçbir sürümünde reklam gösterilmez.
 
-**iPhone'da çalışıyor mu?** {% include iphone-app.html no="iPhone uygulaması yok." %} Bilgisayarda [Trackhop Desktop](desktop), Apple Music ve
-Amazon Music dışında telefon uygulamasının yaptığı her şeyi yapar. Evdeki bir sunucuda [Docker](docker),
+**iPhone'da çalışıyor mu?** {% include iphone-app.html no="iPhone uygulaması yok." %} Bilgisayarda [Trackhop Desktop](desktop), telefon uygulamasının yaptığı her şeyi yapar. Evdeki bir sunucuda [Docker](docker),
 senkronizasyonlarınızı günün her saati çalıştırır; sayfasını iPhone'unuzun ana ekranına da ekleyebilirsiniz.
 Desktop ve Docker'da Spotify için kendi anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
+Orada Apple Music ve Amazon Music [bir tarayıcı üzerinden](desktop#sign-in-with-the-browser), önizleme olarak kullanılır; Linux’ta ve Docker’da Amazon Music yalnızca bir uyarıyı kabul ederseniz çalışır.
 
 {% include iphone-alpha.html %}
 

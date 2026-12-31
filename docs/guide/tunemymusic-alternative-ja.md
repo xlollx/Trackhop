@@ -43,9 +43,8 @@ i18n: tunemymusic
 
 1. Android なら [Trackhop](getting-started)、パソコンなら [Trackhop Desktop](desktop) をインストールします。
 2. **アカウント**で2つのサービスを接続します。
-3. **同期 → 新しい同期**を開き、同期元のプレイリストと同期先を選び、実行する頻度を設定します。
-   複数のプレイリストを一度に移行する場合は、**ツール → 複数のプレイリストを転送**を使います。
-   これは Android アプリの機能です。Desktop と Docker では、**Playlists** でサービスを開き、プレイリストにチェックを入れ、コピー先を選んで **Copy** を押します。
+3. **同期 → 新しい同期**を開き、同期元のプレイリストと同期先を選び、実行する頻度を設定します。 複数のプレイリストを一度に移行する場合は、**ツール → 複数のプレイリストを転送**を使います。 これは
+   Android アプリの機能です。Desktop と Docker では、**プレイリスト** でサービスを開き、プレイリストにチェックを入れ、コピー先を選んで **コピー** を押します。
 4. 同期先で見つからなかった少数の曲は、**確認**画面でチェックします。Trackhop が代わりの曲を提案します。
    追加された不確かな一致の曲もそこに表示されるので、あわせて確認してください。
 
@@ -59,9 +58,10 @@ i18n: tunemymusic
 曲数制限はありません。どのビルドにも広告は表示されません。
 
 **iPhone でも使えますか？** {% include iphone-app.html no="iPhone 版アプリはありません。" %}パソコンなら、[Trackhop Desktop](desktop) で
-スマートフォンアプリと同じことができます（Apple Music と Amazon Music を除く）。自宅サーバーなら、
+スマートフォンアプリと同じことができます。自宅サーバーなら、
 [Docker](docker) で同期を常時実行でき、そのページを iPhone のホーム画面に追加できます。
 Desktop と Docker では、Spotify に自分のキーが必要で、キーは Premium アカウントにのみ発行されます。
+そこでは Apple Music と Amazon Music は[ブラウザ経由](desktop#sign-in-with-the-browser)のプレビューです。Linux と Docker の Amazon Music は、注意書きに同意した場合だけ動きます。
 
 {% include iphone-alpha.html %}
 

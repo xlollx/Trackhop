@@ -50,7 +50,7 @@ propre téléphone ou ordinateur : vos comptes de musique ne sont donc jamais co
 3. **Syncs → Nouvelle sync** : choisissez la playlist source et la cible, puis la fréquence de
    synchronisation. Pour toute une bibliothèque en une fois : **Outils → Transférer plusieurs playlists**.
    C’est dans l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez
-   les playlists, choisissez la cible et cliquez sur **Copy**.
+   les playlists, choisissez la cible et cliquez sur **Copier**.
 4. Consultez l’écran de **vérification** pour les quelques titres introuvables sur le service cible :
    Trackhop propose des remplacements. Les correspondances incertaines qu’il a ajoutées y figurent aussi, à vérifier.
 
@@ -64,10 +64,10 @@ Guides pas à pas : [De Spotify à YouTube Music](transferer-spotify-youtube-mus
 formule payante ni fonctionnalité payante. Aucune version n’affiche de publicité.
 
 **Est-ce que ça fonctionne sur iPhone ?** {% include iphone-app.html no="Il n’existe pas d’application pour iPhone." %} Sur un
-ordinateur, [Trackhop Desktop](desktop) reprend les fonctions de l’application mobile, sauf pour
-Apple Music et Amazon Music ; sur un serveur domestique, [Docker](docker) exécute vos
+ordinateur, [Trackhop Desktop](desktop) reprend les fonctions de l’application mobile ; sur un serveur domestique, [Docker](docker) exécute vos
 synchronisations en continu et sa page peut être ajoutée à l’écran d’accueil d’un iPhone.
 Sur Desktop et Docker, Spotify demande votre propre clé, qu’il ne donne qu’aux comptes Premium.
+Apple Music et Amazon Music y sont en aperçu, [avec un navigateur](desktop#sign-in-with-the-browser) ; sur Linux et dans Docker, Amazon Music ne fonctionne qu’après acceptation d’un avertissement.
 
 {% include iphone-alpha.html %}
 

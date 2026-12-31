@@ -31,6 +31,7 @@ is which services they can reach, and how.
 | Browse setlist.fm without a key (Discover › Setlists) | yes | through an optional connector plugin |
 | Concerts in Italy: Vivaticket's and TicketOne's dates (unofficial; Discover › Concerts) | yes | through an optional connector plugin |
 | Gemini Nano (AI on the phone, no key) | GitHub: yes · F-Droid: no (no Google libraries there) | Play: yes · AppGallery: no |
+| Playlists for NewPipe (added to a copy of your NewPipe backup) | yes | no |
 | Ads | none | none |
 | Updates | GitHub APK: installs its own updates with one tap, or by itself if you turn it on · F-Droid and Obtainium: by those apps | the store |
 
@@ -68,9 +69,29 @@ Trackhop's official versions are only these: the ones this project publishes or 
 
 Trackhop is free software: anyone may build it, change it and share it, a changed version under a name of its own.
 
-## What's new in 2.5
+## What's new in 2.6
 
 *In the app and in Desktop and Docker. Every release is on [What's new](../whats-new).*
+
+- **Matches that make more sense**: title, artist, album, length and track number are looked at together, and another version is asked about, with the reason. Your matches stay, and songs not found before are looked for once more.
+- **A multi sync says what it did**, playlist by playlist, with what needs you first and the songs an earlier choice keeps out.
+- **Songs a service swapped or took out**: the two versions side by side, and *Put mine back*, if the service still has yours. A swap that keeps the title, the length and the code cannot be seen ([guide](swapped-songs)).
+- **Playlists that make themselves**: several in one, your likes of the last 90 days, without some artists or without explicit songs ([guide](playlists-that-make-themselves)). You can write the rules yourself too ([guide](playlists-by-rules)), and a merge can be kept up to date ([guide](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself)).
+- **Where is this song?** In which of your playlists it is, on every service, and where it is missing ([guide](where-is-this-song)).
+- **AI-made songs**: how many of your songs are by artists on a public list of AI-made music, and which ([guide](ai-made-songs)).
+- **Keep an eye on a playlist**: once a day, what came and what went ([guide](watch-a-playlist)).
+- **Playlist folders**: shown where a service lets them be read, ticked whole, copied and kept in sync ([guide](sync-playlists#playlists-in-folders)).
+- **Playlist time machine**: how a playlist was at earlier dates, and the way back ([guide](playlist-time-machine)).
+- **A chat becomes a playlist**: the songs of an exported Telegram or WhatsApp chat ([guide](chat-to-playlist)). Your own Telegram chat can fill a playlist too, with a bot of your own ([guide](notification-channels#music-in-your-telegram-chat)).
+- **Backups of other apps** (InnerTune, OuterTune, Metrolist, ViMusic, RiMusic, NewPipe) open where playlist files do ([guide](export-playlist-csv#and-back-in)).
+- **Desktop and Docker: the pages speak your language**, twelve of them, and on a phone they look like the app.
+- **Desktop and Docker: sign in with the browser**, in preview, tried by us on made-up pages only. Apple Music without a key, SoundCloud with your account and Amazon Music, all unofficial, can be used there too. On Docker and Linux, Amazon Music works only after you accept a notice ([Desktop](desktop#sign-in-with-the-browser), [Docker](docker#sign-in-with-the-browser)).
+- **Lighter backups that keep more**. On Desktop and Docker, old copies in the backup folder can be deleted by themselves, if you choose for how long to keep them.
+- **Smaller things**: a search and filters in *To fix*, star ratings on Koel, a File playlist updated from a newer file, long titles read whole, the song to match opened on its own service, and nothing asked for a sync that is off.
+
+## What's new in 2.5
+
+*Out since 25 December 2026, in the app and in Desktop and Docker.*
 
 - **Multi syncs in plain words**: copy from one playlist, or keep them all equal ([on Desktop and Docker](docker#multi-syncs)). They are quicker too: however many playlists they have, up to three are updated at the same time. The multi syncs you have stay as they are.
 - **Syncs at a time of day**: a new one starts by itself at its first time. Before, it waited until you ran it once by hand; those still waiting start at their next set time after the update.
@@ -168,7 +189,7 @@ See [Automation](automation).
 
 ### Updates
 
-- **The GitHub APK updates itself:** a new release shows its notes and installs with one tap, after Trackhop checks the file's SHA-256 against the release and its signature against the installed app. Android asks once to allow it. If you turn on *Install updates by itself* (Settings › About, off by default), Android 12 and newer install releases that have been out for 3 days on Wi-Fi while charging, while Trackhop is closed and never during a sync. F-Droid, Obtainium, IzzyOnDroid and the stores keep updating their own copies.
+- **The GitHub APK updates itself:** a new release shows its notes and installs with one tap, after Trackhop checks the file's SHA-256 against the release and its signature against the installed app. Android asks once to allow it. If you turn on *Install updates by itself* (Settings › About, off by default), Android 12 and newer install releases that have been out for 3 days on Wi-Fi while charging, while Trackhop is closed and never during a sync. F-Droid, Obtainium and the stores keep updating their own copies.
 
 ## Switching between builds
 
