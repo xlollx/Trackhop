@@ -115,8 +115,10 @@ final class WaysInTests: XCTestCase {
         app.launchEnvironment["PRETEND"] = pretend
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssert(page.links["Services"].firstMatch.waitForExistence(timeout: 60), "the pages did not open")
+        // The app opens where it was left: on an inner page there is "Back", not the bar.
+        XCTAssert(page.links.matching(NSPredicate(format: "label IN {'Services', '‹ Back'}")).firstMatch.waitForExistence(timeout: 60), "the pages did not open")
         sleep(2)
+        for _ in 0..<4 { let back = page.links["‹ Back"].firstMatch; if page.links["Services"].firstMatch.exists || !back.exists { break }; middle(back); sleep(2) }
     }
     private func connector(_ name: String) -> Bool {
         for _ in 0..<4 where !page.links["Services"].firstMatch.waitForExistence(timeout: 3) { let back = page.links["‹ Back"].firstMatch; if back.exists { middle(back) } }
