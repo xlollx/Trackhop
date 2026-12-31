@@ -285,6 +285,7 @@ class AiSongsWebTest {
         assertEquals("Mirror of A TIDAL", would[0]["reaches"]!!.jsonArray.single().jsonObject.let { it.s("sync") + " " + it.s("service") })
         assertEquals("Fills B", would[1]["putBackBy"]!!.jsonArray.single().jsonPrimitive.content)
         val dry = cli("ai-songs", "remove", "deezer", "all").second
+        has(dry, "2 to remove"); has(cli("ai-songs", "remove", "deezer", "all", "--by-name").second, "3 to remove")
         has(dry, "[List A] This sync would remove them on TIDAL too: Mirror of A"); has(dry, "[List B] This sync would put them back: Fills B")
     }
 

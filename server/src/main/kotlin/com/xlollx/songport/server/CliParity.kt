@@ -128,6 +128,19 @@ internal class CliParity(private val c: CliCommands) {
                 "At most ${com.xlollx.songport.sync.WatchedPlaylists.MAX}. The news are on the page News about your playlists and go to the notification channels that take them, one message\n" +
                     "a day for all of them. Lists that renew themselves (daylist, Release Radar) are refused, with the reason.",
                 listOf("add", "rm", "look")),
+            Cli.Cmd("folders", "Services and playlists", listOf(
+                "folders",
+                "folders add <service> <folder> --to <service> [--schedule manual|hourly|every_6h|daily|weekly] [--placing folder|prefix|none]",
+                "folders yes <folder>",
+                "folders no <folder>",
+                "folders rm <folder>",
+                "folders look [--wait]",
+            ), "keep a folder of playlists in sync: a playlist you add to it later gets its sync too",
+                "add makes a sync for each playlist in the folder that has none to that service, and from then on, once a day, for the ones that come to it\n" +
+                    "or to a folder inside it. A folder is named as trackhop playlists <service> --folders shows it (\"Rock / 90s\"). --placing: folder puts the\n" +
+                    "copies in folders of the same names, where the service can make them (there it is what happens unless you say otherwise); prefix writes\n" +
+                    "the folder before the name. More than ${com.xlollx.songport.sync.FolderSyncs.ASK_OVER} new playlists at once wait: yes starts them, no leaves them alone. Nothing is ever removed.",
+                listOf("add", "yes", "no", "rm", "look")),
             Cli.Cmd("extend", "Tools", listOf("extend <service> <playlist> [--count N] [--describe TEXT] [--into-new NAME] [--wait]"),
                 "more songs in a playlist's spirit from your own AI, added at its end (or into a new playlist)",
                 "Your AI is the one set up on the page (Tools, Playlist generator). The names of the songs already there go to it with --describe;\n" +
@@ -224,8 +237,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("look", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "again", "pause", "restore")
+        val valued: Set<String> = setOf("placing", "look", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new")
+        val flags: Set<String> = setOf("rest", "by-name", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -265,6 +278,7 @@ internal class CliParity(private val c: CliCommands) {
         "rules" -> rules(p, o)
         "where" -> where(p, o)
         "watch" -> watch(p, o)
+        "folders" -> folders(p, o)
         "extend" -> extend(p, o)
         "newfrom" -> newFrom(p, o)
         "chats" -> chats(p, o)
@@ -670,6 +684,49 @@ internal class CliParity(private val c: CliCommands) {
                 if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking at the playlists: trackhop task $task")
             }
             else -> throw Cli.Failure(2, "usage: trackhop watch [add|rm|look] (trackhop help watch)")
+        }
+        return 0
+    }
+
+    // ------------------------------------------------------------------ folders kept in sync
+
+    private fun folders(p: List<String>, o: Cli.Opts): Int {
+        fun all() = api.get("folders").jsonObject
+        fun one(): JsonObject {
+            val ask = p.drop(1).joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop folders ${p[0]} <folder>") }
+            return all().list("folders").let { l -> l.firstOrNull { it.s("id") == ask } ?: l.filter { it.s("name").equals(ask, ignoreCase = true) }.also { if (it.size > 1) throw Cli.Failure(1, "\"$ask\" is kept to more than one service: use its id (trackhop folders)") }.singleOrNull() }
+                ?: throw Cli.Failure(1, "not one of the folders kept in sync: trackhop folders")
+        }
+        when (val what = p.firstOrNull()) {
+            null -> {
+                val r = all()
+                if (c.asJson) return print(r).let { 0 }
+                if (r.list("folders").isEmpty()) out.println("No folder is kept in sync yet: trackhop help folders")
+                r.list("folders").forEach { f ->
+                    out.println("${f.s("name")} [${f.s("service")}] -> ${f.s("to")}, ${f.s("schedule")}, last look ${date(f.l("lastLook"))}  (${f.s("id")})" + if (f.l("failingSince") > 0) "\n    can't be read since ${date(f.l("failingSince"))}: ${f.s("why")}" else "")
+                    f.list("waiting").let { w -> if (w.isNotEmpty()) out.println("    ${w.size} new playlists wait for trackhop folders yes|no ${f.s("name")}: ${w.joinToString(", ") { it.s("name") }}") }
+                }
+            }
+            "add" -> {
+                if (p.size < 3 || o.value("to") == null) throw Cli.Failure(2, "usage: trackhop folders add <service> <folder> --to <service>")
+                val r = api.post("folders", buildJsonObject {
+                    put("service", c.service(p[1]).s("id")); put("folder", p.drop(2).joinToString(" ")); put("to", c.service(o.value("to")!!).s("id"))
+                    o.value("schedule")?.let { put("schedule", it) }; o.value("placing")?.let { put("placing", it) }
+                }).jsonObject
+                if (c.asJson) print(r) else out.println("Kept in sync from now on: ${r.s("name")} to ${r.s("to")}. ${(r["syncs"] as? JsonArray).orEmpty().size} syncs made and started.")
+            }
+            "yes", "no" -> {
+                val f = one()
+                val r = api.post("folders/${enc(f.s("id"))}/answer", buildJsonObject { put("answer", what) }).jsonObject
+                if (c.asJson) print(r) else out.println(if (what == "yes") "${(r["syncs"] as? JsonArray).orEmpty().size} syncs made and started." else "Left alone: ${f.list("waiting").size} playlists.")
+            }
+            "rm", "delete" -> { val f = one(); val r = api.send("DELETE", "folders/${enc(f.s("id"))}"); if (c.asJson) print(r) else out.println("No longer: ${f.s("name")}. Its syncs stay.") }
+            "look" -> {
+                val task = api.post("folders/look").jsonObject.s("task")
+                if (o.has("wait")) return waitTask(task, "Looking at the folders")
+                if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Looking at the folders: trackhop task $task")
+            }
+            else -> throw Cli.Failure(2, "usage: trackhop folders [add|yes|no|rm|look] (trackhop help folders)")
         }
         return 0
     }

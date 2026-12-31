@@ -1549,7 +1549,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `DELETE /api/v1/chats/{chat}` | Stop using a chat and forget its list of songs; refused while a sync reads it. The messages in Telegram and the playlists stay. |
 | `GET /api/v1/chats/{chat}/songs` | The songs taken from it, the first written first: id, title, artist, link, at, and results (how each ended, by sync: ok, missing, unsure). Never who wrote. |
 | `DELETE /api/v1/chats/{chat}/songs/{song}` | Take a song off the list; the message and the playlists already filled keep it. |
-| `GET /api/v1/playlist-notices` | News about your playlists, newest first: `id`, `kind` (`watched`: a playlist you keep an eye on; `swapped`: songs your service put in the place of yours; `gone`: songs no longer there), `service`, `playlist`, `name`, `at`, `seen`, `summary`, `counts`, and the songs (`came`, `went`, `swapped` with `was` and `now`). |
+| `GET /api/v1/playlist-notices` | News about your playlists, newest first: `id`, `kind` (`watched`: a playlist you keep an eye on; `swapped`: songs your service put in the place of yours; `gone`: songs no longer there; `folder` and `folder_ask`: playlists new in a folder kept in sync, started or waiting for your answer), `service`, `playlist`, `name`, `at`, `seen`, `summary`, `counts`, and the songs (`came`, `went`, `swapped` with `was` and `now`). |
 | `POST /api/v1/playlist-notices/seen` | Mark one as seen (`{"id"}`), or all of them with an empty body: what is seen is not sent to the channels. |
 | `POST /api/v1/playlist-notices/{notice}/answer` | Answer about one song swapped or gone: `{"answer": "fine" \| "mine", "song": "<id of the song that was>"}`. `fine`: it stays as it is and is not brought up again; `mine` (swapped only): your version goes back in its place, if the service still has it. `outcome`: `fine`, `done`, `added`, `nothing` or `not_there`. |
 | `DELETE /api/v1/playlist-notices/{notice}` | Take one off the list. Nothing changes in the playlist; songs swapped or gone count as fine as they are. |
@@ -1557,6 +1557,11 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/watched` | Keep an eye on one more: a playlist of a connected service, or a link to one. It is read now, so what cannot be read is refused now, with the reason; so is a list that renews itself. Body: `{"service", "playlist"} or {"link"}`. |
 | `DELETE /api/v1/watched/{service}/{playlist}` | Stop keeping an eye on it; its news go too. |
 | `POST /api/v1/watched/look` | Look at all of them now (a background task: GET /tasks/{task}). |
+| `GET /api/v1/folders` | The folders of playlists [kept in sync](sync-playlists#playlists-in-folders): once a day each is read, and a playlist that came to it, or to a folder inside it, gets a sync of its own to a new playlist. `id`, `service`, `folder` (its id there), `name`, `to`, `schedule`, `placing`, `since`, `lastLook`, `waiting` (more than 10 new at once wait for an answer), and `failingSince` and `why` when it could not be read. |
+| `POST /api/v1/folders` | Keep a folder in sync: each playlist in it that has no sync to that service gets one now (`syncs`: their ids). `folder` is an id or a name ("Rock / 90s"). Body: `{"service", "folder", "to", "schedule"?, "placing"?: "folder" or "prefix" or "none"}`. |
+| `POST /api/v1/folders/look` | Look at all of them now (a background task: GET /tasks/{task}). |
+| `POST /api/v1/folders/{folder}/answer` | Answer for the playlists that wait: `{"answer": "yes"}` starts a sync for each, `"no"` leaves them alone for good. |
+| `DELETE /api/v1/folders/{folder}` | Stop keeping it in sync. The syncs it has made stay. |
 | `GET /api/v1/where` | Where is this song? The songs with these words, and in which of your playlists each is, on every connected service: places (service, playlist, name, position, track, readAt; otherVersion: how it is called there when it is a live, a remix...) and missing (the playlists that go with those, a copy or the other side of a sync, and lack it). It looks in what Trackhop has read already, and asks no service: old says how many playlists were read over a month ago. Query: `q=`. |
 | `POST /api/v1/where/refresh` | Read your playlists again for GET /where, on every service or one (a background task: GET /tasks/{task}). On YouTube it takes at most a fifth of the day's quota; the rest waits for the next time. Body: `{"service"?}`. |
 | `POST /api/v1/where/remove` | Take a song out of one playlist, as GET /where names it. The playlist is read again first: without confirm it says what would happen (copies: how many go, for a service that takes every copy; putBackBy: syncs that may put it back; reaches: syncs that take it out of other playlists too); with confirm it is done. 409 when the song is no longer there. Body: `{"service", "playlist", "track": "<id>", "position"?, "confirm"?: true}`. |
@@ -1637,7 +1642,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/services/{service}/playlists` | A service's playlists and library entries. |
+| `GET /api/v1/services/{service}/playlists` | A service's playlists and library entries. `folders=1` adds the folders each is in, where they can be read. |
 | `POST /api/v1/services/{service}/playlists` | Make a playlist. |
 | `PATCH /api/v1/services/{service}/playlists/{playlist}` | Rename a playlist. |
 | `DELETE /api/v1/services/{service}/playlists/{playlist}` | Delete a playlist. |

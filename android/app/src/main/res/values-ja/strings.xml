@@ -5766,6 +5766,31 @@
     <string name="ai_songs_look_again">先にプレイリストを確認してください。</string>
     <string name="ai_songs_not_moved">他のプレイリストに追加できた曲がないため、何も削除していません。</string>
     <string name="whats_new_26_more_ai_songs">AI製の曲：公開されているAI音楽リストに載ったアーティストの曲がどれだけあるか。</string>
+    <string name="folder_all">すべてのフォルダ</string>
+    <string name="folder_full">すでに上限の%1$d個のフォルダを同期しています。先にひとつやめてください。</string>
+    <string name="folder_kept_title">同期し続けるフォルダ</string>
+    <string name="folder_kept_desc">1日に1回、それぞれのフォルダを確認します。フォルダやその中のフォルダに追加したプレイリストにも同期が作られます。フォルダから外れても、何も削除されません。</string>
+    <string name="folder_kind_new">フォルダの新しいプレイリスト</string>
+    <string name="folder_kind_wait">確認待ちの新しいプレイリスト</string>
+    <string name="folder_stop">同期し続けるのをやめる</string>
+    <string name="folder_stopped">「%1$s」の同期の継続をやめました。作成済みの同期は残ります。</string>
+    <string name="folder_unread">%1$s からこのフォルダの完全な応答がありませんでした。何も変更していません。明日もう一度確認します。</string>
+    <string name="folder_wait_desc">このフォルダに一度に多くのプレイリストが追加されたため、どれも開始していません。それぞれ新しいプレイリストへの同期を作りますか？</string>
+    <string name="folder_wait_yes">同期する</string>
+    <string name="folder_wait_no">そのままにする</string>
+    <string name="transfer_folder_tick">「%1$s」のすべてのプレイリスト（中のフォルダも含む）</string>
+    <string name="transfer_folder_kept">同期を継続中</string>
+    <string name="transfer_folder_put">同じ名前のフォルダに入れる</string>
+    <string name="transfer_folder_prefix">名前の前にフォルダ名を付ける</string>
+    <string name="transfer_folder_prefix_desc">例: %1$s</string>
+    <string name="transfer_folder_keep">フォルダを同期し続ける</string>
+    <string name="transfer_folder_keep_desc">選んだフォルダやその中のフォルダにあとから追加したプレイリストにも、新しいプレイリストへの同期が作られます。フォルダから外れても、何も削除されません。</string>
+    <plurals name="folder_new">
+        <item quantity="other">新しいプレイリスト %1$d 件（それぞれ同期を作成）</item>
+    </plurals>
+    <plurals name="folder_wait">
+        <item quantity="other">新しいプレイリスト %1$d 件が確認待ち</item>
+    </plurals>
     <string name="plugins26_list_unreachable">プラグインリストに接続できません。接続を確認して更新してください。</string>
     <string name="plugins26_list_refused">受け取った内容は Trackhop の有効なプラグインリストではないため、使用しません。後でもう一度お試しください。</string>
     <string name="ai_songs_not_read_back">曲が入ったかを確かめるために「%1$s」を読み直せなかったので、1曲も削除していません。今は両方のプレイリストにあるかもしれません。</string>

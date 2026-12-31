@@ -127,6 +127,29 @@ class SpotifyWebClientContractTest {
         assertNull(call(1).json()["baseRevision"])
     }
 
+    /** The folders are marks in the rootlist: opened and closed around their playlists, one inside the other. */
+    @Test fun foldersAreReadFromTheMarksOfTheRootlist() {
+        fun items(vararg u: String) = u.joinToString(",") { """{"uri":"spotify:$it","attributes":{}}""" }
+        answer("""{"revision":"AA","contents":{"pos":0,"truncated":false,"items":[${items(
+            "playlist:A", "start-group:f1:Rock+%26+roll", "playlist:B", "start-group:f2:%C3%91u", "playlist:C", "end-group:f2", "playlist:D", "end-group:f1", "playlist:E", "end-group:unknown", "playlist:F",
+        )}]}}""")
+        val f = web.libraryFolders()
+        assertEquals(mapOf("B" to listOf("Rock & roll"), "C" to listOf("Rock & roll", "\u00d1u"), "D" to listOf("Rock & roll")), f.of.mapValues { (_, l) -> l.map { it.name } })
+        assertEquals(listOf("f1", "f2"), f.of["C"]!!.map { it.id })
+        assertTrue(f.whole)
+        assertEquals("/playlist/v2/user/spuser/rootlist", call(0).requestUrl!!.encodedPath)
+        assertEquals(1, BridgeMock.calls.size)
+    }
+
+    @Test fun aRootlistCutShortIsNotTheWholeOfTheFolders() {
+        answer(rootlist) // a folder that never ends
+        web.libraryFolders().let { assertEquals(setOf("C"), it.of.keys); assertEquals(false, it.whole) }
+        answer("""{"contents":{"truncated":true,"items":[{"uri":"spotify:playlist:A"}]}}""")
+        assertEquals(false, web.libraryFolders().whole)
+        answer("{}")
+        try { web.libraryFolders(); fail() } catch (e: BridgeException) { assertTrue(e.message!!.contains("folders")) }
+    }
+
     @Test fun refusedRootlistChangeIsAnError() {
         answer(rootlist); answer("", 400)
         try { web.setPublic("A", true); fail() } catch (e: BridgeException) {
