@@ -2177,4 +2177,9 @@
     <string name="web_event_signin_expired">Bir oturumun süresi doldu</string>
     <string name="web_event_removals_held">Kaldırmalar onayınızı bekliyor</string>
     <string name="web_event_songs_notfound">Parçalar ilk kez bulunamadı</string>
+    <string name="web_prof_see">Neler değişeceğini gör</string>
+    <string name="web_prof_saved">“%1$s” profili kaydedildi. Hiçbir eşitleme değişmedi.</string>
+    <string name="web_prof_deleted">Profil silindi. Verildiği eşitlemeler seçeneklerini korur.</string>
+    <string name="web_prof_needs">Profile bir ad ve en az bir seçenek ver.</string>
+    <string name="web_prof_yes_first">Hiçbir şey değişmedi: bu profil yalnızca şarkı kaldırmaya izin verir ve bunun için işaretin gerekir.</string>
 </resources>

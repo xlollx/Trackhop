@@ -1445,6 +1445,12 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/schedules/{schedule}` | One saved schedule, by its id or name. |
 | `PATCH /api/v1/schedules/{schedule}` | Change it: every sync that follows it takes the new timing at once. |
 | `DELETE /api/v1/schedules/{schedule}` | Delete it: its syncs keep running at the same times, as their own timing. |
+| `GET /api/v1/profiles` | The profiles for syncs (**Settings › Sync profiles**): `id`, `name`, the options each holds, named as those of a sync, and `canRemove`. |
+| `POST /api/v1/profiles` | Save a profile: `{"name", "sync"?: "<a sync to take the options from>", "every"?, "at"?, "days"?, "savedSchedule"?, "changes"?: "add" \| "mirror" \| "archive", "follows"?, "keepOrder"?, "strictness"?, "explicit"?, "explicitOnly"?, "sameAlbum"?, "studioOnly"?, "artistsDiffer"?, "blocklist"?, "aiFilter"?, "copyCover"?, "ratings"?}`. What is left out stays as each sync has it. Never a playlist, a service or an account. |
+| `GET /api/v1/profiles/{profile}` | One profile, by its id or name. |
+| `PATCH /api/v1/profiles/{profile}` | Change it (`null` takes an option out): no sync changes. |
+| `DELETE /api/v1/profiles/{profile}` | Delete it: the syncs it was given to keep their options. |
+| `POST /api/v1/profiles/{profile}/apply` | Copy its options onto `{"syncs": ["<id>"]}`: the answer says what changed and on how many. Syncs that would start removing songs are listed and their removals left out unless `"removals": true`; with `"dryRun": true` nothing is changed. |
 | `GET /api/v1/blocklist` | The blocklist (**Settings › Blocklist**): artists and songs never added anywhere, by a sync, a Discover playlist, a radio or a generated playlist. `count` and `entries`: `n`, `kind` (`artist` or `song`), `artist`, `title`, `line`, `added`. Songs already on a playlist stay; a run's `blocked` says how many it left out. |
 | `POST /api/v1/blocklist` | Block an artist (all their songs, as a guest too) or one song: `{"artist", "title"?}` or `{"lines": ["Artist", "Artist - Title"]}`. Answers `added` and the list. |
 | `DELETE /api/v1/blocklist/{entry}` | Take an entry off: its number (`n`) or its line (`Artist` or `Artist - Title`). |

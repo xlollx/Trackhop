@@ -181,6 +181,8 @@ object WhatsNew {
                             R.string.whats_new_26_more_description,
                             R.string.whats_new_26_more_off,
                             R.string.whats_new_26_more_parts,
+                            R.string.whats_new_26_more_profiles,
+                            R.string.whats_new_26_more_stars,
                             R.string.whats_new_26_more_ai_songs,
                             R.string.whats_new_26_more_hopback,
                             R.string.whats_new_26_more_leftout,

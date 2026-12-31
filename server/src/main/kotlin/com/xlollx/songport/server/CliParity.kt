@@ -65,6 +65,7 @@ internal class CliParity(private val c: CliCommands) {
                 "A sync follows one with trackhop edit <sync> --use-schedule <schedule>; when the schedule changes, every sync that follows it\n" +
                     "changes too. Deleted, its syncs keep running at the same times. --every: 60 to 10080 minutes (1440 daily, the default).",
                 listOf("add", "edit", "rm")),
+            CliProfiles.command,
             Cli.Cmd("transfers", "Services and playlists", listOf(
                 "transfers",
                 "transfers send <file> <service>",
@@ -238,8 +239,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore")
+        val valued: Set<String> = setOf("placing", "by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary", "take-from", "add-to", "playlist", "new") + CliProfiles.valued
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary", "read-again", "folders", "again", "pause", "restore") + CliProfiles.flags
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -272,6 +273,7 @@ internal class CliParity(private val c: CliCommands) {
         "tofix" -> toFix(p, o)
         "export-matches" -> exportMatches(p, o)
         "schedules" -> schedules(p, o)
+        "sync-profiles" -> CliProfiles(c).run(p, o)
         "edit-many" -> editMany(p, o)
         "transfers" -> transfers(p)
         "copies" -> copies(p, o)

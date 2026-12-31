@@ -174,6 +174,39 @@ class ParityCliTest {
         assertTrue("export_saved_matches" in Mcp.toolNames)
     }
 
+    @Test fun profilesForSyncsFromTheCommandLineAndForAssistants() {
+        cli("sync-profiles").let { assertTrue(it.toString(), it.out.contains("No profile yet")) }
+        val made = cli("sync-profiles", "add", "Night", "runs", "--every", "1440", "--at", "3:30", "--changes", "mirror", "--strictness", "strict", "--studio-only")
+        assertEquals(made.toString(), 0, made.code)
+        assertTrue(made.out, made.out.contains("Night runs") && made.out.contains("can remove songs") && made.out.contains("at: 03:30"))
+        val dry = cli("sync-profiles", "apply", "Night runs", "Road trip", "Other", "--dry-run")
+        assertTrue(dry.toString(), dry.out.contains("2 of 2 syncs would change") && dry.out.contains("Would start to remove songs: Road trip, Other"))
+        assertEquals(0, env.store.job("j1")!!.policy.strictness)
+        val done = cli("sync-profiles", "apply", "Night runs", "Road trip")
+        assertTrue(done.toString(), done.out.contains("1 of 1 syncs changed") && done.out.contains("--allow-removals"))
+        assertTrue(env.store.job("j1")!!.policy.studioOnly); assertEquals("03:30", env.store.job("j1")!!.at); assertFalse(env.store.job("j1")!!.mirrorRemovals)
+        cli("sync-profiles", "apply", "Night runs", "Road trip", "--allow-removals")
+        assertTrue(env.store.job("j1")!!.mirrorRemovals); assertFalse(env.store.job("j2")!!.mirrorRemovals)
+        val less = cli("sync-profiles", "edit", "Night runs", "--leave", "timing,changes", "--name", "Strict", "--no-studio-only")
+        assertTrue(less.toString(), less.out.contains("Strict") && !less.out.contains("can remove") && less.out.contains("studioOnly: false"))
+        assertEquals(0, cli("sync-profiles", "add", "Copy", "--from-sync", "Road trip").code)
+        assertEquals(com.xlollx.songport.sync.ProfileChanges.MIRROR, env.store.data.settings.syncProfiles.last().changes)
+        val fresh = cli("new", "csv", "Road trip", "csv", "--name", "Fresh", "--profile", "copy")
+        assertTrue(fresh.toString(), fresh.code == 0 && fresh.out.contains("--allow-removals"))
+        assertTrue(env.store.data.jobs.single { it.name == "Fresh" }.let { it.policy.studioOnly && !it.mirrorRemovals })
+        assertTrue(cli("sync-profiles", "rm", "Copy").out.contains("Deleted"))
+        assertEquals(2, cli("sync-profiles", "apply", "Strict").code)
+        // The same, for an assistant.
+        val token = Api.newToken(env)
+        fun tool(name: String, args: String) = Mcp.handleAny("""{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"$name","arguments":$args}}""", "test") { Cli.Client("http://127.0.0.1:${server.address.port}", token) }.toString()
+        assertTrue(tool("save_sync_profile", """{"name":"By AI","changes":"mirror","keep_order":false,"same_album":true}""").contains("By AI"))
+        assertTrue(tool("list_sync_profiles", "{}").contains("By AI"))
+        val said = tool("apply_sync_profile", """{"profile":"By AI","syncs":["Other"]}""")
+        assertTrue(said, said.contains("removals")); assertTrue(env.store.job("j2")!!.policy.sameAlbum); assertFalse(env.store.job("j2")!!.mirrorRemovals)
+        tool("apply_sync_profile", """{"profile":"By AI","syncs":["Other"],"allow_removals":true}"""); assertTrue(env.store.job("j2")!!.mirrorRemovals)
+        tool("delete_sync_profile", """{"profile":"By AI"}"""); assertEquals(1, env.store.data.settings.syncProfiles.size)
+    }
+
     @Test fun savedSchedulesAndSeveralSyncsAtOnce() {
         val made = cli("schedules", "add", "Mornings", "--every", "1440", "--at", "7:30")
         assertEquals(made.toString(), 0, made.code)
