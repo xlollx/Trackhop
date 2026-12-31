@@ -1,5 +1,54 @@
 [
  {
+  "id": "v2.6.1",
+  "kind": "app",
+  "version": "2.6.1",
+  "date": "2026-12-31",
+  "notes": {
+   "en": "Trackhop 2.6.1. After the update to 2.6, songs already matched could be asked about again, on every service: no more. A song written in two ways (\"Song - 2016\" and \"Song (2016)\") is recognised as the same one. New in 2.6: Where is this song? finds it in your playlists, and playlists can make themselves.",
+   "it": "Trackhop 2.6.1. Dopo l'aggiornamento alla 2.6 poteva richiederti brani già abbinati, su ogni servizio: ora non più. Un brano scritto in due modi (\"Brano - 2016\" e \"Brano (2016)\") è riconosciuto come lo stesso. Novità della 2.6: Dov'è questa canzone? la cerca nelle tue playlist, e le playlist possono farsi da sole.",
+   "es": "Trackhop 2.6.1. Tras actualizar a la 2.6 podía volver a preguntarte por canciones ya emparejadas, en cada servicio: ya no. Una canción escrita de dos formas («Canción - 2016» y «Canción (2016)») se reconoce como la misma. Novedades de la 2.6: listas que se hacen solas y búsqueda de una canción en todas tus listas.",
+   "pt": "Trackhop 2.6.1. Depois da atualização para a 2.6, músicas já associadas podiam ser perguntadas de novo, em cada serviço: não mais. Uma música escrita de duas formas (\"Música - 2016\" e \"Música (2016)\") é reconhecida como a mesma. Novidades da 2.6: playlists que se montam sozinhas e a busca de uma música em todas as suas playlists.",
+   "fr": "Trackhop 2.6.1. Après la mise à jour 2.6, des titres déjà associés pouvaient être redemandés, sur chaque service : c'est fini. Un titre écrit de deux façons (« Titre - 2016 » et « Titre (2016) ») est reconnu comme le même. Nouveau dans la 2.6 : des playlists qui se font toutes seules et la recherche d'un titre dans toutes vos playlists.",
+   "de": "Trackhop 2.6.1. Nach dem Update auf 2.6 konnte bei jedem Dienst erneut nach bereits zugeordneten Titeln gefragt werden: jetzt nicht mehr. Ein Titel in zwei Schreibweisen („Titel - 2016“ und „Titel (2016)“) gilt als derselbe. Neu in 2.6: Playlists, die sich selbst zusammenstellen, und die Suche nach einem Titel in all deinen Playlists.",
+   "pl": "Trackhop 2.6.1. Po aktualizacji do 2.6 aplikacja mogła ponownie pytać o już dopasowane utwory, w każdym serwisie: już nie. Utwór zapisany na dwa sposoby („Utwór - 2016” i „Utwór (2016)”) jest rozpoznawany jako ten sam. Nowości w 2.6: playlisty, które tworzą się same, i szukanie utworu we wszystkich playlistach.",
+   "ru": "Trackhop 2.6.1. После обновления до 2.6 приложение могло снова спрашивать об уже сопоставленных песнях в каждом сервисе: больше нет. Песня, записанная двумя способами («Песня - 2016» и «Песня (2016)»), считается одной и той же. Новое в 2.6: плейлисты, которые составляются сами, и поиск песни во всех ваших плейлистах.",
+   "tr": "Trackhop 2.6.1. 2.6 güncellemesinden sonra, önceden eşleştirilmiş şarkılar her hizmette yeniden sorulabiliyordu: artık sorulmuyor. İki şekilde yazılan bir şarkı (\"Şarkı - 2016\" ve \"Şarkı (2016)\") aynı şarkı olarak tanınır. 2.6'daki yenilikler: kendi kendine oluşan çalma listeleri ve bir şarkıyı tüm listelerinizde arama.",
+   "ja": "Trackhop 2.6.1。2.6 への更新後、すでに対応付けた曲をサービスごとに再び確認することがありましたが、修正しました。書き方が 2 通りある曲（「曲 - 2016」と「曲 (2016)」）は同じ曲と認識します。 2.6 の新機能：自動で作られるプレイリストと、すべてのプレイリストからの曲の検索。",
+   "ko": "Trackhop 2.6.1. 2.6 업데이트 후 이미 일치된 곡을 서비스마다 다시 묻는 문제를 고쳤습니다. 두 가지로 적힌 곡(\"곡 - 2016\"과 \"곡 (2016)\")을 같은 곡으로 인식합니다. 2.6의 새로운 기능: 스스로 만들어지는 재생목록, 모든 재생목록에서 곡 찾기.",
+   "zh": "Trackhop 2.6.1。更新到 2.6 后，已匹配的歌曲可能会在每个服务上再次询问，现已修复。同一首歌的两种写法（“歌曲 - 2016”和“歌曲 (2016)”）会被识别为同一首。 2.6 新增：自动生成的播放列表，以及在所有播放列表中查找一首歌。"
+  }
+ },
+ {
+  "id": "v2.6.0",
+  "kind": "app",
+  "version": "2.6.0",
+  "date": "2026-12-31",
+  "notes": {
+   "en": "Trackhop 2.6.0. Songs are matched by title, artist, album and length together, and another version is asked about first. If a service swaps your song, Trackhop can tell you and put yours back, if it is still there. Playlists that make themselves: several in one, recent likes, without some artists. Where is this song? finds it in your playlists. An exported Telegram or WhatsApp chat becomes a playlist. InnerTune, ViMusic and NewPipe backups open here.",
+   "it": "Trackhop 2.6.0. I brani si abbinano per titolo, artista, album e durata; per un'altra versione prima te lo chiede. Se un servizio ti cambia un brano, Trackhop può dirtelo e rimettere il tuo, se c'è ancora. Playlist che si fanno da sole: più in una, Mi piace recenti, senza certi artisti. Dov'è questa canzone? la cerca nelle tue playlist. Una chat di Telegram o WhatsApp esportata diventa una playlist. I backup di InnerTune, ViMusic e NewPipe si aprono qui.",
+   "es": "Trackhop 2.6.0. Las canciones se buscan por título, artista, álbum y duración a la vez; si es otra versión, te pregunta. Si un servicio cambia tu canción, Trackhop puede avisarte y recuperar la tuya, si aún está. Playlists que se hacen solas: varias en una, me gusta recientes, sin ciertos artistas. «¿Dónde está esta canción?» la busca en tus playlists. Un chat exportado de Telegram o WhatsApp se convierte en playlist. Las copias de InnerTune y NewPipe se abren aquí.",
+   "pt": "Trackhop 2.6.0. As músicas são combinadas por título, artista, álbum e duração juntos; se for outra versão, ele pergunta antes. Se um serviço trocar a sua música, o Trackhop pode avisar e trazer a sua de volta, se ainda existir. Playlists que se fazem sozinhas: várias em uma, curtidas recentes, sem alguns artistas. “Onde está esta faixa?” procura nas suas playlists. Uma conversa exportada do Telegram ou WhatsApp vira playlist. Backups do InnerTune e do NewPipe abrem aqui.",
+   "fr": "Trackhop 2.6.0. Les morceaux sont associés par titre, artiste, album et durée ; pour une autre version, on te demande d'abord. Si un service échange ton titre, Trackhop peut te le dire et remettre le tien, s'il existe encore. Des playlists qui se font seules : plusieurs en une, likes récents, sans certains artistes. « Où est ce titre ? » le cherche dans tes playlists. Une discussion Telegram ou WhatsApp exportée devient une playlist. InnerTune, NewPipe : leurs sauvegardes s'ouvrent ici.",
+   "de": "Trackhop 2.6.0. Songs werden nach Titel, Künstler, Album und Länge zugeordnet; bei einer anderen Version wirst du erst gefragt. Tauscht ein Dienst deinen Song aus, kann Trackhop es melden und deinen zurückholen, falls es ihn noch gibt. Playlists, die sich selbst machen: mehrere in einer, neue Likes, ohne bestimmte Künstler. „Wo ist dieser Titel?“ sucht in deinen Playlists. Ein exportierter Telegram- oder WhatsApp-Chat wird zur Playlist. Backups von InnerTune und NewPipe öffnen sich hier.",
+   "pl": "Trackhop 2.6.0. Utwory są dopasowywane po tytule, wykonawcy, albumie i długości, a o inną wersję najpierw zapyta. Gdy serwis podmieni twój utwór, Trackhop może o tym powiedzieć i przywrócić twój, jeśli jeszcze jest. Playlisty, które robią się same: kilka w jednej, ostatnio polubione, bez wybranych wykonawców. „Gdzie jest ten utwór?” szuka go na twoich playlistach. Wyeksportowany czat Telegram lub WhatsApp staje się playlistą. Kopie z InnerTune i NewPipe otwierają się tutaj.",
+   "ru": "Trackhop 2.6.0. Песни подбираются по названию, исполнителю, альбому и длине, а о другой версии вас спросят. Если сервис подменит ваш трек, Trackhop может сообщить и вернуть ваш, если он ещё есть. Плейлисты, которые собираются сами: несколько в одном, недавние любимые, без некоторых исполнителей. «Где этот трек?» ищет его в ваших плейлистах. Экспортированный чат Telegram или WhatsApp становится плейлистом. Копии InnerTune и NewPipe открываются здесь.",
+   "tr": "Trackhop 2.6.0. Şarkılar başlık, sanatçı, albüm ve süreye göre eşleştirilir; başka bir sürüm önce sana sorulur. Bir servis şarkını değiştirirse Trackhop haber verebilir ve hâlâ varsa seninkini geri koyar. Kendi kendini yapan listeler: birkaçı tek listede, son beğeniler, bazı sanatçılar olmadan. “Bu parça nerede?” onu listelerinde arar. Dışa aktarılan Telegram veya WhatsApp sohbeti çalma listesi olur. InnerTune ve NewPipe yedekleri burada açılır.",
+   "ja": "Trackhop 2.6.0。曲名、アーティスト、アルバム、長さをまとめて見て曲をマッチさせ、別バージョンは先に確認します。マルチ同期が何をしたかをプレイリストごとに表示。サービスが曲を差し替えたとき、Trackhop が知らせ、元の曲がまだあれば戻せます。自動で作られるプレイリスト：複数を 1 つに、最近のお気に入り、特定のアーティストを除く。「この曲はどこ？」でプレイリストの中を検索。以前の日付のプレイリストを確認。書き出した Telegram や WhatsApp のチャットがプレイリストに。InnerTune、ViMusic、NewPipe のバックアップを開けます。",
+   "ko": "Trackhop 2.6.0. 제목, 아티스트, 앨범, 길이를 함께 보고 곡을 매칭하며, 다른 버전은 먼저 물어봐요. 멀티 동기화가 플레이리스트마다 무엇을 했는지 알려 줘요. 서비스가 내 곡을 바꾸면 Trackhop이 알려 주고, 내 버전이 아직 있으면 되돌릴 수 있어요. 저절로 만들어지는 플레이리스트: 여러 개를 하나로, 최근 좋아요 곡, 특정 아티스트 제외. “이 곡은 어디에 있나요?”로 내 플레이리스트에서 찾기. 예전 날짜의 플레이리스트 보기. 내보낸 Telegram, WhatsApp 채팅을 플레이리스트로. InnerTune, ViMusic, NewPipe 백업을 열 수 있어요.",
+   "zh": "Trackhop 2.6.0。同时参考标题、艺人、专辑和时长来匹配歌曲，遇到其他版本会先问你。多目标同步会逐个歌单说明做了什么。服务把你的歌曲换掉时，Trackhop 可以告诉你，如果你的版本还在，还能换回来。自动生成的歌单：多个合一、最近喜欢的歌曲、去掉某些艺人。“这首歌在哪里？”在你的歌单中查找。查看歌单在过去某天的样子。导出的 Telegram 或 WhatsApp 聊天可变成歌单。可打开 InnerTune、ViMusic 和 NewPipe 的备份。"
+  }
+ },
+ {
+  "id": "server-v2.6.1",
+  "kind": "server",
+  "version": "2.6.1",
+  "date": "2026-12-31",
+  "notes": {
+   "en": "Released with the app's 2.6.1.\n\n- **Songs already matched are not asked about again**; after the update to 2.6.0 a match made before it, in another version or written another way, came back as *to check* on every service and at every run. It stays as it is now, and those questions go away with the next run. Nothing was taken off a playlist. A new song found only in another version is still asked about.\n- **A song written in two ways is one song**; \"Song - 2016\" and \"Song (2016)\", \"Artist | Song\" and \"Song\", a file named \"Artist - Album - 04 - Song\", \"feat.Name\" without a space."
+  }
+ },
+ {
   "id": "server-v2.5.1",
   "kind": "server",
   "version": "2.5.1",

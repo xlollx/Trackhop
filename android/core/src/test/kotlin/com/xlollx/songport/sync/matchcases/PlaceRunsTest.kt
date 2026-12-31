@@ -107,7 +107,7 @@ class PlaceRunsTest {
         job()
         val r = run()
         println("PLACE|saved matches: ${keys.size}, asked ${r.reviewTracks.size}: ${r.reviewTracks.map { it.source.title }}")
-        assertEquals(setOf("x0", "x1", "x2"), r.reviewTracks.map { it.source.id }.toSet())
+        assertEquals("sure when they were made", emptySet<String>(), r.reviewTracks.map { it.source.id }.toSet())
         assertEquals(0, r.added + r.removed); assertEquals(held.map { it.id }, there())
     }
 }

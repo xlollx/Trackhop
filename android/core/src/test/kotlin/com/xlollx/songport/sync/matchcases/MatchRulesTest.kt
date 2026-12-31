@@ -41,6 +41,30 @@ class MatchRulesTest {
         for (t in listOf("Piano Street", "Extended Family", "English Rain", "The Session", "Intro")) assertEquals(t, emptySet<String>(), MatchRules.moreMarkers(t))
     }
 
+    /** One song written in two ways, each asked about (or refused) by 2.6.0. The names are invented, the shapes are not. */
+    @Test fun oneSongWrittenInTwoWays() {
+        fun same(a: String, b: String, by: List<String> = listOf("Marrowbrook"), length: String = "3:20", policy: MatchPolicy = MatchPolicy()) {
+            val x = song(a, by, "Thin Weather", "3:20"); val y = song(b, "Marrowbrook", "Thin Weather", length).let { if (length == "0:00") it.copy(album = "") else it }
+            assertTrue("$a → $b: ${Matcher.score(x, y, policy)}", Matcher.score(x, y, policy) >= policy.reviewThreshold)
+        }
+        val two = listOf("Marrowbrook", "Gillian Ferry")
+        same("Paper Lantern - 2016", "Paper Lantern (2016)", two); same("Paper Lantern - 2016", "Paper Lantern (2016) (feat. Gillian Ferry)", two)
+        same("Paper Lantern - 2016", "Paper Lantern", two); same("Paper Lantern", "Marrowbrook | Paper Lantern", length = "0:00")
+        same("Paper Lantern", "Marrowbrook   Paper Lantern", length = "0:00"); same("Walking in the Rain", "Marrowbrook - Walking in the rain of", length = "0:00")
+        same("Paper Lantern (feat. Gillian Ferry)", "Paper Lantern feat.Gillian Ferry", two, length = "0:00")
+        same("The Lantern Of Paper", "Marrowbrook - Thin Weather - 04 - The Lantern Of Paper", policy = server)
+        // The act's own name has two spaces in it: the dash after it is tried too.
+        val parade = song("Tin  Sparrow Parade - Paper Lantern", "Tin Sparrow Parade", "", "0:00")
+        assertTrue(Matcher.score(song("Paper Lantern", "Tin Sparrow Parade", "Thin Weather", "3:20"), parade) >= MatchPolicy().reviewThreshold)
+        // A sequel is one in any writing of the title, and behind the act's name.
+        assertTrue(Matcher.score(song("纸灯", "Marrowbrook", "Thin Weather", "3:20"), song("Marrowbrook - 紙燈 2", "Marrowbrook", "Thin Weather", "3:20")) < MatchPolicy().acceptThreshold)
+        assertTrue(Matcher.score(song("Paper Lantern", "Marrowbrook", "Thin Weather", "3:20"), song("Marrowbrook | Paper Lantern 2", "Marrowbrook", "Thin Weather", "3:20")) < MatchPolicy().acceptThreshold)
+        // A year that is the title's own, another number, another version: still told apart.
+        val plain = song("Paper Lantern", "Marrowbrook", "Thin Weather", "3:20")
+        for (t in listOf("Paper Lantern 1999", "Paper Lantern (Take 1)", "Paper Lantern (Reimagined)", "Paper Lantern (Extended Mix)", "Paper Lantern, Pt. 2"))
+            assertTrue(t, Matcher.score(plain, song(t, "Marrowbrook", "Thin Weather", "3:20")) < MatchPolicy().reviewThreshold)
+    }
+
     @Test fun aNumberOnlyOneTitleHasIsAnotherPiece() {
         val a = song("Lantern", "Marrowbrook", "Thin Weather", "3:20"); val b = song("Lantern 2", "Marrowbrook", "Thin Weather", "3:20")
         assertTrue(score(a, b) < server.acceptThreshold)
