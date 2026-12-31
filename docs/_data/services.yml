@@ -1364,6 +1364,7 @@ rows:
   where: unofficial
 - name: LINE MUSIC
   group: streaming
+  guide: line-music-awa-migu
   read: 'yes'
   write: 'no'
   remove: 'no'
@@ -1371,6 +1372,7 @@ rows:
   where: links
 - name: AWA
   group: streaming
+  guide: line-music-awa-migu
   read: 'yes'
   write: 'no'
   remove: 'no'
@@ -1378,6 +1380,7 @@ rows:
   where: links
 - name: Migu Music
   group: streaming
+  guide: line-music-awa-migu
   read: 'yes'
   write: 'no'
   remove: 'no'

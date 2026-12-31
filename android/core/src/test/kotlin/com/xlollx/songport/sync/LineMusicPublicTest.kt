@@ -31,13 +31,13 @@ class LineMusicPublicTest {
         assertEquals("テスト用のプレイリスト", p.description)
         assertEquals("https://example.org/cover.jpg", p.imageUrl)
         val songs = LineMusicPublic.tracksOf(page)
-        assertEquals(listOf("よぞらのうた", "Night Drive (feat. ミナト) [Original Version]", "月光氣球", "하늘 바다"), songs.map { it.title })
+        assertEquals(listOf("ひだまり", "Night Drive (feat. ミナト) [Original Version]", "月光氣球", "하늘 바다"), songs.map { it.title })
         val first = songs[0]
-        assertEquals(listOf("ひかりのわ"), first.artists)
+        assertEquals(listOf("あおぞら"), first.artists)
         assertEquals("ほしのまち", first.album)
         assertEquals(2026, first.year)
         assertEquals("https://music.line.me/webapp/track/mt0000000000000001", first.uri)
-        assertTrue(first.available)
+        assertEquals(true, first.available)
         // Listed and no longer played there: still looked for on the other service.
         assertEquals(listOf("Test Runner", "ミナト"), songs[1].artists)
         assertEquals(false, songs[1].available)
@@ -78,10 +78,10 @@ class LineMusicPublicTest {
         val songs = LineMusicPublic.tracksOf(LineMusicPublic.read(200, api, body))
         fun there(title: String, artist: String) = Track("d", title, listOf(artist), "", 240_000)
         for ((song, other) in listOf(
-            songs[0] to there("Yozora no uta", "Hikari no wa"),
+            songs[0] to there("Hidamari", "Aozora"),
             songs[2] to there("月光气球", "蓝天乐团"),
             songs[3] to there("Haneul bada", "Nabi"),
         )) assertTrue("$song / $other: ${Matcher.score(song, other)}", Matcher.score(song, other) >= Matcher.DEFAULT_THRESHOLD)
-        assertTrue(Matcher.score(songs[0], there("Yozora no uta", "Tribute Band")) < Matcher.DEFAULT_THRESHOLD)
+        assertTrue(Matcher.score(songs[0], there("Hidamari", "Tribute Band")) < Matcher.DEFAULT_THRESHOLD)
     }
 }

@@ -178,9 +178,9 @@ The Desktop version from the Microsoft Store has the official connections only.
 | **JioSaavn** | ✓ | — | — | Paste a public playlist, album or song link | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Gaana** | ✓ | ✓ | ✓ | Quick sign-in with your Gaana account: your playlists and favourite songs (experimental) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker · plugin |
-| **LINE MUSIC** | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker |
-| **AWA** | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker |
-| **Migu Music** | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker |
+| [**LINE MUSIC**](https://trackhop.org/guide/line-music-awa-migu) | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker |
+| [**AWA**](https://trackhop.org/guide/line-music-awa-migu) | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker |
+| [**Migu Music**](https://trackhop.org/guide/line-music-awa-migu) | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker |
 | **Anghami** | ✓ | ✓ | ✓ | Quick sign-in with your Anghami account: your playlists and likes (preview) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | — | — | Paste a public playlist link, no account | GitHub, F-Droid, Desktop, Docker · plugin |
 | **Qobuz** | ✓ | ✓ | ✓ | Quick sign-in with your Qobuz account (Google too): your playlists and favourite tracks | GitHub, F-Droid, Desktop, Docker · plugin |

@@ -41,7 +41,7 @@ object MiguPublic {
 
     /** A song as the site lists it, or null without an id or a title. */
     fun parseTrack(j: JsonElement?): Track? {
-        val id = (j["songId"].str ?: j["contentId"].str)?.takeIf { it.isNotBlank() } ?: return null
+        val id = listOf("songId", "contentId").firstNotNullOfOrNull { k -> j[k].str?.takeIf { it.isNotBlank() } } ?: return null
         val title = j["songName"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         return Track(
             id = id,

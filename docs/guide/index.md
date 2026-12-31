@@ -21,6 +21,7 @@ description (architecture, matching, services and their limits) stays in the
 - [NetEase Cloud Music and QQ Music](netease-qq-music): a public 网易云音乐 or QQ音乐 playlist as the source of a sync, from its link, no Chinese account needed ([中文](netease-qq-music-zh)).
 - [JioSaavn](jiosaavn): a public JioSaavn playlist, album or song as the source of a sync, from its link, no account needed.
 - [Tunefind](tunefind): the songs of a TV episode, season, film or game from its Tunefind link, plus your favourites and new songs of titles you follow.
+- [LINE MUSIC, AWA and Migu Music](line-music-awa-migu): a public playlist of theirs as the source of a sync, from its link, no account needed.
 - [Gaana](gaana): your Gaana playlists and favourite songs with a quick sign-in (experimental), or a public Gaana playlist as the source of a sync, from its link.
 - [KKBOX](kkbox): a public KKBOX playlist or chart as the source of a sync, from its link, with your own free Open API key (catalogue only).
 - [Yandex Music](yandex-music): your playlists and liked songs as the source of a sync, read only, with a token of your own (experimental and unofficial, not yet tried by us on a real account).

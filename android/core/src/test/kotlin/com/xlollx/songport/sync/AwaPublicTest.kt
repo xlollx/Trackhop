@@ -28,13 +28,13 @@ class AwaPublicTest {
         assertEquals("テスト用", p.description)
         assertEquals("https://pimg.awa.io/playlist/official.testlist01/344.v1790807563.jpg", p.imageUrl)
         val songs = AwaPublic.tracksOf(list)
-        assertEquals(listOf("あさのひかり", "Morning Test"), songs.map { it.title })
+        assertEquals(listOf("あさやけ", "Morning Test"), songs.map { it.title })
         val first = songs[0]
-        assertEquals(listOf("そらのとり"), first.artists)
+        assertEquals(listOf("ことり"), first.artists)
         assertEquals("はじまり", first.album)
         assertEquals(241_000L, first.durationMs)
         assertEquals("https://s.awa.fm/track/aaaa0001", first.uri)
-        assertTrue(first.available)
+        assertEquals(true, first.available)
         // Taken off AWA, still on the list: still looked for on the other service.
         assertEquals(false, songs[1].available)
         // Five in the playlist, three on the page: a sync is told, and takes nothing off for the other two.
@@ -64,8 +64,8 @@ class AwaPublicTest {
     @Test fun itsSongsAreFoundInLatinLetters() {
         val song = AwaPublic.tracksOf(AwaPublic.read(200, page, id))[0]
         fun there(title: String, artist: String) = Track("d", title, listOf(artist), "", 240_000)
-        val s = Matcher.score(song, there("Asa no hikari", "Sora no tori"))
+        val s = Matcher.score(song, there("Asayake", "Kotori"))
         assertTrue("$s", s >= Matcher.REVIEW_THRESHOLD)
-        assertTrue(Matcher.score(song, there("Asa no hikari", "Tribute Band")) < Matcher.DEFAULT_THRESHOLD)
+        assertTrue(Matcher.score(song, there("Asayake", "Tribute Band")) < Matcher.DEFAULT_THRESHOLD)
     }
 }
