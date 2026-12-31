@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.data.Store
 import com.xlollx.songport.diy.AppDiy
 import com.xlollx.songport.diy.DiyBrowser
 import com.xlollx.songport.diy.DiyService
@@ -101,8 +102,12 @@ class DiyGuideFlowTest : FlowTest() {
         return out
     }
 
-    /** A picture for the preview, once the site's page is drawn too: Compose does not wait for that. */
-    private fun picture(name: String) { compose.waitForIdle(); Thread.sleep(900); snapshot(name) }
+    /** Two pictures for the preview, light and dark, once the site's page is drawn too: Compose does not wait for that. */
+    private fun picture(name: String) {
+        val store = Store.get(app); val was = store.data.settings.themeMode
+        for (mode in listOf("DARK", "LIGHT")) { store.updateSettings { it.copy(themeMode = mode) }; compose.waitForIdle(); Thread.sleep(900); snapshot("$name-${mode.lowercase()}") }
+        store.updateSettings { it.copy(themeMode = was) }; compose.waitForIdle()
+    }
 
     private fun waitGuide() = waitFor("the guide") { resumed() is DiyGuideActivity }
     private fun field(tag: String) = compose.onAllNodes(hasTestTag(tag)).onFirst()

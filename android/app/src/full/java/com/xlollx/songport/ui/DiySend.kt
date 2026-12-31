@@ -35,7 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -62,7 +62,8 @@ import kotlinx.coroutines.withContext
 
 /** The app's look, for a page of the do-it-yourself connector that is an activity of its own. */
 internal fun ComponentActivity.diyContent(content: @Composable () -> Unit) = setContent {
-    val s = remember { Store.get(this).data.settings }
+    val data by Store.get(this).state.collectAsState()
+    val s = data.settings
     val mode = ThemeMode.of(s.themeMode)
     val dark = when (mode) { ThemeMode.DARK -> true; ThemeMode.LIGHT -> false; else -> isSystemInDarkTheme() }
     LaunchedEffect(dark) {
