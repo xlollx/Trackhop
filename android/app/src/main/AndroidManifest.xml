@@ -73,6 +73,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="songport" android:host="join" />
             </intent-filter>
+            <!-- A playlist sent by link that is brought up to date by its next link: the button of trackhop.org/open. Read by AppLinks. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="songport" android:host="open" />
+            </intent-filter>
             <!-- The same invite as a verified App Link: https://trackhop.org/join#… opens here, with no chooser,
                  once Android has matched this package's signing certificate with the one in
                  trackhop.org/.well-known/assetlinks.json (docs/.well-known in the repo). A filter of its own,
@@ -207,6 +214,9 @@
         </receiver>
         <receiver
             android:name=".sync.SyncControlReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".sync.PlaysAgainAnswer"
             android:exported="false" />
 
         <!-- WorkManager in primo piano: dichiara il tipo di servizio richiesto da Android 14+. -->

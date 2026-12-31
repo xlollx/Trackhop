@@ -7,6 +7,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.PlaylistNotices
+import com.xlollx.songport.sync.PublicProfiles
 import com.xlollx.songport.sync.WatchedPlaylist
 import com.xlollx.songport.sync.WatchedPlaylists
 import kotlinx.serialization.json.JsonArray
@@ -98,13 +99,19 @@ internal fun Web.watchButton(p: MusicProvider, pl: Playlist, back: String): Stri
     return Html.postButton(PlaylistNews.PATH, env.text("watch_title"), "secondary", fields + ("action" to "watch"))
 }
 
+/** The profile a pasted [link] belongs to; a playlist's link is one before it is anything else. */
+private fun profileOf(link: String?): PublicProfiles.Ref? = if (link.isNullOrBlank() || PlaylistLinks.parse(link) != null) null else runBlocking { PublicProfiles.find(link) }
+
 /** The buttons above, all sent to the news page; false for one of a news card. */
 internal fun Web.watchPost(r: Web.Req): Boolean {
     // Only the playlist's own page or the news page: never an address from outside.
     val back = r.form["back"]?.takeIf { it.startsWith("/playlists/") } ?: PlaylistNews.PATH
     fun answer(r2: Result<String>) = redirect(r.ex, "$back?" + r2.fold({ "ok=${q(it)}" }, { "err=${q(it.message ?: tx("web_error"))}" }))
     when (r.form["action"]) {
-        "watch" -> answer(runCatching { env.text("watch_on", runBlocking { WatchedServer.add(this@watchPost, r.form["service"], r.form["playlist"], r.form["link"]) }.name) })
+        // A profile's link, in the same field: the page with its playlists.
+        "watch" -> profileOf(r.form["link"])?.let { ref ->
+            runCatching { PublicProfiles.readerOf(env, ref).id }.fold({ redirect(r.ex, "/playlists/${q(it)}?profile=${q(ref.id)}") }, { answer(Result.failure(it)) })
+        } ?: answer(runCatching { env.text("watch_on", runBlocking { WatchedServer.add(this@watchPost, r.form["service"], r.form["playlist"], r.form["link"]) }.name) })
         "unwatch" -> {
             val w = WatchedPlaylists.list(env).firstOrNull { it.provider == r.form["service"] && it.playlistId == r.form["playlist"] }
             if (w != null) WatchedPlaylists.remove(env, w.provider, w.playlistId)

@@ -32,6 +32,12 @@ internal class CliV2(private val c: CliCommands) {
                     "hopback list",
                     "hopback show <hopback>",
                     "hopback card <file.png> [<hopback>]",
+                    "hopback songs [<hopback>]",
+                    "hopback playlist [<hopback>] [--to <service>] [--name NAME]",
+                    "hopback left-out",
+                    "hopback leave-out <artist> [<song title>]",
+                    "hopback put-back <entry>",
+                    "hopback notice [on|off]",
                 ), "your Hopback from what you really played: top artists and songs, musical age, as a card",
                     "Made from a listening service connected here: Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server's\n" +
                         "play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music's recent plays; any other music service connected\n" +
@@ -40,8 +46,11 @@ internal class CliV2(private val c: CliCommands) {
                         "--source picks (as trackhop hopback lists them; the best one without it), --period the span (the nearest one the\n" +
                         "service can tell). --playlists picks what each library reads: service (all of it), service:all (every playlist),\n" +
                         "service:liked (its liked songs) or service:<playlist id>; only your own playlists count. Each Hopback is kept:\n" +
-                        "list and show read them back (<hopback> is its id, or latest), card saves its card as a PNG image.",
-                    listOf("new", "list", "show", "card")),
+                        "list and show read them back (<hopback> is its id, or latest), card saves its card as a PNG image. One made from\n" +
+                        "plays keeps its songs: songs lists them, playlist makes a new playlist of them on a service (trackhop transfers says\n" +
+                        "how it went), or a File playlist without --to. notice on tells you once a month, in its first days, that last month's Hopback\n" +
+                        "can be made (on the Notifications page and through your channels); off unless you turn it on.",
+                    listOf("new", "list", "show", "card", "songs", "playlist", "notice")),
                 Cli.Cmd("poster", "Discover", listOf("poster <service> <playlist> [--layout classic|minimal|bold]"), "a playlist poster's songs (those you play most first), artists and colours",
                     "The songs you play most come from the playlist's own server, else the first listening service connected. The page draws the\n" +
                         "poster (Tools, Playlist poster); --json gives everything to draw it yourself: palette, lineup, songs, header, the words for an image AI."),
@@ -171,7 +180,49 @@ internal class CliV2(private val c: CliCommands) {
             if (c.asJson) print(buildJsonObject { put("file", file); put("bytes", bytes.size) }) else out.println("Saved the card to $file.")
             0
         }
-        else -> throw Cli.Failure(2, "usage: trackhop hopback [new|list|show|card]. See: trackhop help hopback")
+        "songs" -> {
+            val r = api.get("hopback/${enc(p.getOrNull(1) ?: "latest")}/songs").jsonObject
+            if (c.asJson) print(r) else {
+                val songs = r.list("songs")
+                if (songs.isEmpty()) out.println("No songs kept with this Hopback: it was made from playlists, or before they were kept.")
+                songs.forEachIndexed { i, s -> out.println("${(i + 1).toString().padStart(3)}. ${(s["artists"] as? JsonArray).orEmpty().joinToString(", ") { it.str().orEmpty() }} - ${s.s("title")}") }
+            }
+            0
+        }
+        "playlist" -> {
+            val r = api.post("hopback/${enc(p.getOrNull(1) ?: "latest")}/playlist", buildJsonObject {
+                o.value("to")?.let { put("to", c.service(it).s("id")) }; o.value("name")?.let { put("name", it) }
+            }).jsonObject
+            if (c.asJson) print(r)
+            else out.println("Saved as the File playlist ${r.s("file")}." + if (r["transfer"] is JsonObject) " Sending it: trackhop transfers shows how it went." else "")
+            0
+        }
+        "left-out" -> leftOut(api.get("hopback/left-out").jsonObject)
+        "leave-out" -> {
+            val artist = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback leave-out <artist> [<song title>]")
+            leftOut(api.post("hopback/left-out", buildJsonObject { put("artist", artist); p.getOrNull(2)?.let { put("title", it) } }).jsonObject)
+        }
+        "put-back" -> leftOut(api.send("DELETE", "hopback/left-out/${enc(p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop hopback put-back <entry>"))}").jsonObject)
+        "notice" -> {
+            when (p.getOrNull(1)) {
+                null -> {}
+                "on", "off" -> api.send("PATCH", "settings", buildJsonObject { put("hopbackNotice", p[1] == "on") })
+                else -> throw Cli.Failure(2, "usage: trackhop hopback notice [on|off]")
+            }
+            val on = api.get("settings").jsonObject.b("hopbackNotice")
+            if (c.asJson) print(buildJsonObject { put("hopbackNotice", on) }) else out.println("A notice once a month that last month's Hopback can be made: ${if (on) "on" else "off"}.")
+            0
+        }
+        else -> throw Cli.Failure(2, "usage: trackhop hopback [new|list|show|card|songs|playlist|left-out|leave-out|put-back|notice]. See: trackhop help hopback")
+    }
+
+    private fun leftOut(r: JsonObject): Int {
+        if (c.asJson) print(r) else {
+            val list = r.list("leftOut")
+            if (list.isEmpty()) out.println("Nothing is left out of your Hopback.")
+            list.forEach { e -> out.println("${e.s("id")}  ${e.s("artist")}${e["title"].str()?.let { " - $it" } ?: " (every song)"}") }
+        }
+        return 0
     }
 
     private fun plays(n: Int) = if (n == 1) "1 play" else "$n plays"
@@ -179,6 +230,7 @@ internal class CliV2(private val c: CliCommands) {
     private fun summary(w: JsonObject) {
         out.println("${w.s("eyebrow")}  (${w.s("from")}, id ${w.s("id")})")
         w["age"].str()?.let { age -> out.println("Musical age $age${w["bornIn"].str()?.let { ": you listen like someone born in $it" } ?: ""}") }
+        w["covered"].str()?.let { out.println(it) }
         val artists = w.list("topArtists")
         if (artists.isNotEmpty()) {
             out.println("Top artists:")
@@ -194,6 +246,7 @@ internal class CliV2(private val c: CliCommands) {
         listOfNotNull(
             w.n("plays").takeIf { it > 0 }?.let { plays(it) }, w.n("artistCount").takeIf { it > 0 && w["countsExact"].str() != "false" }?.let { "$it artists" }, w["discovery"].str()?.let { "discovery: $it" },
         ).takeIf { it.isNotEmpty() }?.let { out.println(it.joinToString(", ")) }
+        (w["change"] as? JsonObject)?.let { ch -> out.println("The month before: ${plays(ch.n("playsBefore"))} (${ServerHopbackMonth.signed(ch.n("difference"))})${ch["topArtistBefore"].str()?.let { ", top artist: $it" } ?: ""}") }
         ServerWrapped.unreadLine(w.n("unread"))?.let { out.println(it) }
         out.println("The card: trackhop hopback card hopback.png ${w.s("id")}")
     }

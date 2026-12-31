@@ -9,6 +9,7 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Labels
+import com.xlollx.songport.sync.PlaylistFolders
 import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.SearchText
@@ -44,7 +45,7 @@ internal fun Web.whereSaid(p: MusicProvider?, tracks: Int): String = listOfNotNu
 /** Asks [pickPage] for one end of the sync. */
 private const val PICK = "pick"
 /** Its own fields: the service looked at, the words searched for, the library's part, a pasted link, "read again". */
-private val PICK_OWN = arrayOf(PICK, "svc", "q", "lib", "link", "again", NewSyncForm.KEPT, "err")
+private val PICK_OWN = arrayOf(PICK, "svc", "q", "lib", "fold", "link", "again", NewSyncForm.KEPT, "err")
 private const val LINK = "link:"
 
 /** The services a sync can read from: those added and connected, those that open public links, File, the web plugins and the user's own ([with]: one more, a page sent here with it). */
@@ -215,8 +216,8 @@ private fun Web.recentIds(service: String): List<String> =
     env.store.data.jobs.asReversed().flatMap { listOf(it.source, it.target) }.filter { it.provider == service }.mapNotNull { it.playlistId }.distinct()
 
 /** One row of a list to choose from: a button that sends [name]=[value] with the rest of its form. */
-internal fun pickRow(name: String, value: String, thumb: String, title: String, about: String, on: Boolean = false, off: Boolean = false): String =
-    """<button class="plr${if (on) " on" else ""}" name="${h(name)}" value="${h(value)}"${if (on) " aria-current=\"true\"" else ""}${if (off) " disabled" else ""}>$thumb<span><b>${h(title)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span></button>"""
+internal fun pickRow(name: String, value: String, thumb: String, title: String, about: String, on: Boolean = false, off: Boolean = false, within: String = ""): String =
+    """<button class="plr${if (on) " on" else ""}" name="${h(name)}" value="${h(value)}"${if (on) " aria-current=\"true\"" else ""}${if (off) " disabled" else ""}${if (within.isEmpty()) "" else """ data-in="${h(within)}""""}>$thumb<span><b>${h(title)}</b>${if (about.isEmpty()) "" else "<small>${h(about)}</small>"}</span></button>"""
 
 /** What is chosen from: a list of a service's playlists, with its search and, where the service has them, the two parts. */
 internal class PickList(
@@ -227,6 +228,8 @@ internal class PickList(
     val first: String = "", val last: String = "", val post: Boolean = false,
     /** What a row says under its name besides its length; null for a playlist that can be chosen as any other. */
     val note: (Playlist) -> String? = { null },
+    /** The folder looked in, by its id; empty: all of them. */
+    val folder: String = "",
 )
 
 internal fun Web.pickList(l: PickList): String {
@@ -234,18 +237,24 @@ internal fun Web.pickList(l: PickList): String {
     val (library, own) = l.playlists.partition(::section)
     val inLibrary = l.library && library.isNotEmpty()
     val shown = if (inLibrary) library else own
-    val found = SearchText.filter(shown, l.query.trim()) { playlistSaid(it.id, it.name) }
+    val folders = if (inLibrary) emptyList() else PlaylistFolders.groups(own)
+    val within = folders.firstOrNull { it.id == l.folder }
+    val found = SearchText.filter(within?.playlists ?: shown, l.query.trim()) { listOf(playlistSaid(it.id, it.name), PlaylistFolders.path(it.folders)).joinToString(" ").trim() }
     fun row(p: Playlist): String {
         val name = playlistSaid(p.id, p.name)
-        return pickRow(l.field, p.id, playlistThumb(l.provider.id, p.id, p.name.ifBlank { name }, l.provider.isLikes(p.id)), name, listOfNotNull(l.note(p), tracksSaid(p.trackCount).takeIf { it.isNotEmpty() }).joinToString(" · "), p.id == l.chosen)
+        return pickRow(l.field, p.id, playlistThumb(l.provider.id, p.id, p.name.ifBlank { name }, l.provider.isLikes(p.id)), name, listOfNotNull(l.note(p), PlaylistFolders.path(p.folders).takeIf { it.isNotEmpty() }, tracksSaid(p.trackCount).takeIf { it.isNotEmpty() }).joinToString(" · "), p.id == l.chosen, within = PlaylistFolders.path(p.folders))
     }
     val svc = """<input type="hidden" name="svc" value="${h(l.provider.id)}">"""
     val search = if (l.playlists.size <= 6 && l.query.isEmpty()) "" else
         """<div class="pl-find">${PhoneLook.icon("search")}<input type="search" name="q" value="${h(l.query)}" placeholder="${th("unmatched_search")}" aria-label="${th("unmatched_search")}" autocomplete="off" data-rows><button class="secondary">${th("sonic_find")}</button></div>"""
     fun part(lib: Boolean, text: String) = """<button class="chip${if (lib == inLibrary) " on" else ""}" name="lib" value="${if (lib) "1" else "0"}"${if (lib == inLibrary) " aria-current=\"true\"" else ""}>${th(text)}</button>"""
     val parts = if (library.isEmpty()) "" else """<div class="chips">${part(false, "editor_section_playlists")}${part(true, "editor_section_library")}</div>"""
-    val tools = if (search.isEmpty() && parts.isEmpty()) "" else """<form method="get" action="${h(l.here)}" role="search">${l.hidden}$svc$search$parts</form>"""
-    val recent = if (l.query.isNotBlank() || inLibrary || shown.size < 8) emptyList() else recentIds(l.provider.id).mapNotNull { id -> shown.firstOrNull { it.id == id } }.take(3)
+    fun fold(id: String, text: String) = """<button class="chip${if (id == within?.id.orEmpty()) " on" else ""}" name="fold" value="${h(id)}"${if (id == within?.id.orEmpty()) " aria-current=\"true\"" else ""}>${h(text)}</button>"""
+    val chips = if (folders.isEmpty()) "" else """<div class="chips">${fold("", env.text("folder_all"))}${folders.joinToString("") { fold(it.id, it.name) }}</div>"""
+    // The folder looked in stays while its playlists are searched; a chip pressed comes after it, and counts.
+    val inFold = if (within == null) "" else """<input type="hidden" name="fold" value="${h(within.id)}">"""
+    val tools = if (search.isEmpty() && parts.isEmpty() && chips.isEmpty()) "" else """<form method="get" action="${h(l.here)}" role="search">${l.hidden}$svc$inFold$search$parts$chips</form>"""
+    val recent = if (l.query.isNotBlank() || within != null || inLibrary || shown.size < 8) emptyList() else recentIds(l.provider.id).mapNotNull { id -> shown.firstOrNull { it.id == id } }.take(3)
     return """$tools<form method="${if (l.post) "post" else "get"}" action="${h(l.action)}" class="pl-list" data-list>${l.hidden}${if (l.post) "" else """<input type="hidden" name="${NewSyncForm.KEPT}" value="1">"""}${if (l.query.isBlank()) l.first else ""}""" +
         (if (recent.isEmpty()) "" else """<div data-recent><h3 class="pl-h">${th("picker_recent")}</h3>${recent.joinToString("") { row(it) }}<h3 class="pl-h">${th("picker_all", shown.size)}</h3></div>""") +
         """<div data-all>${found.joinToString("") { row(it) }}</div><p class="muted pl-none"${if (found.isEmpty()) "" else " hidden"}>${th(if (shown.isEmpty()) "transfer_none" else "unmatched_no_results")}</p>${if (l.query.isBlank()) l.last else ""}</form>"""
@@ -305,9 +314,9 @@ internal fun Web.pickPage(r: Web.Req, job: SyncJob?) {
         lists.exceptionOrNull()?.let { body.append(pickFailed(p, it.message, "$here?${listOf(typed.query(), "$PICK=$end", "svc=${q(p.id)}", "again=1").filter { s -> s.isNotEmpty() }.joinToString("&")}")) }
         val new = if (!target || !p.canCreatePlaylists) "" else pickRow(field, "", NEW_THUMB, tx("editor_new_playlist"), "", on = chosen != null && chosen["dstPlaylist"].isEmpty())
         body.append(pickList(PickList(
-            p, lists.getOrNull()?.let { if (target) it.to else it.from }.orEmpty(), field, chosen?.get(field).orEmpty(), form, here,
+            p, lists.getOrNull()?.let { if (target) it.to else runBlocking { shelf.inFolders(env, p, it.from) } }.orEmpty(), field, chosen?.get(field).orEmpty(), form, here,
             hidden + """<input type="hidden" name="$end" value="${h(p.id)}">""" + """<input type="hidden" name="$PICK" value="$end">""", r.query["q"].orEmpty(), r.query["lib"]?.let { it == "1" } ?: (chosen?.get(field)?.let { MusicProvider.isLibrary(it) && it != MusicProvider.LIKED_ID } == true),
-            first = new,
+            first = new, folder = r.query["fold"].orEmpty(),
         )))
         if (!target && alsoLinks(p)) body.append(linkForm(linkHint(p)))
     }
@@ -338,7 +347,7 @@ internal fun Web.typedJob(r: Web.Req, typed: NewSyncForm, job: SyncJob?, src: Mu
     val base = job ?: SyncJob("", "", PlaylistRef(""), PlaylistRef(""))
     val to = typed["dstPlaylist"].takeIf { it.isNotEmpty() && it != NewSyncForm.NONE }
     val now = base.copy(name = typed["name"], source = if (job?.radio != null) base.source else PlaylistRef(src?.id.orEmpty(), typed["srcPlaylist"], "", link = typed["srcLink"].takeIf { it.isNotEmpty() }), target = PlaylistRef(dst?.id.orEmpty(), to, ""))
-    return withMatching(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(now, form), typed.map), form), form), form), form), typed.map)
+    return withMatching(withDescription(withOwnFiles(withCover(withRatings(withChanges(withSavedSchedule(withTiming(now, form), typed.map), form), form), form), form), form), typed.map)
 }
 
 /** GET /syncs/{id}/edit: the app's editor for a sync there is already; back from choosing a playlist it holds what was typed. */
@@ -363,17 +372,17 @@ internal fun Web.editPage(r: Web.Req, job: SyncJob) {
     val body = StringBuilder(notice(r))
     twinOriginal(job)?.let { body.append("""<div class="card">${h(env.text("editor_twin_note", it.name))}</div>""") }
     val options = """<label for="name">${th("editor_name")}</label><input type="text" id="name" name="name" value="${h(name)}">${lookFields(if (sent.fields.any { it.first == "tagged" }) typedLook(typed, job) else job)}""" +
-        (if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else scheduleFields(was) + synologyField(dst, acked = typed["synologyAck"] == "on") + optionFields(was, src, dst, pair = if (sent["pair"] == "1") (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") else null)) +
+        (if (job.radio != null) """<input type="hidden" name="schedule" value="MANUAL">""" else scheduleFields(was) + synologyField(dst, acked = typed["synologyAck"] == "on") + optionFields(was, src, dst, pair = if (sent["pair"] == "1") (sent["twoWay"] == "on") to (sent["twoWayRemovals"] == "on") else null, likes = !fixed && bothLikes(typed), sent = sent.map)) +
         """<input type="hidden" name="enabledIs" value="1"><label class="check"><input type="checkbox" name="enabled"${if (sent["enabledIs"] == "1") (if (sent["enabled"] == "on") " checked" else "") else if (job.enabled) " checked" else ""}> <span>${th("editor_enabled")}</span></label>""" +
-        (if (job.radio != null) "" else matchingFields(was, order = false))
+        (if (job.radio != null) "" else matchingFields(was, order = false, dst = dst))
     body.append("""<div class="steps"><form method="post" action="/syncs/$id/schedule">${NewSyncForm.ENTER}<div class="card">$ends${sourceStep(source, if (fixed) null else pick, "")}${targetStep(target, typed["dstPlaylist"] == NewSyncForm.NONE, if (twin) null else pick, typed["newName"], source.name, "")}${step(3, "editor_step_options", "", options)}
 <p class="pin"><button>${th("web_lidarr_save")}</button> <a class="button secondary" href="/syncs/$id">${th("cancel")}</a></p></div></form></div>""")
     send(r.ex, 200, page(tx("editor_title_edit"), body.toString()))
 }
 
 /** The options of a classic sync after its timing: the app's switches. */
-internal fun Web.optionFields(was: SyncJob?, src: MusicProvider?, dst: MusicProvider?, new: Boolean = false, pair: Pair<Boolean, Boolean>? = null, first: String = "add"): String =
-    changesFields(was, first) + orderField(was, dst) + coverField(was.takeIf { !new }, dst, was) + ratingsField(was, src, dst) + ownFilesField(was, src, dst, new) + pairFields(was.takeIf { !new }, pair)
+internal fun Web.optionFields(was: SyncJob?, src: MusicProvider?, dst: MusicProvider?, new: Boolean = false, pair: Pair<Boolean, Boolean>? = null, first: String = "add", likes: Boolean? = false, sent: Map<String, String> = emptyMap()): String =
+    changesFields(was, first) + orderField(was, dst) + likesByDate(dst, likes) + coverField(was.takeIf { !new }, dst, was) + descriptionField(was, src, dst) + ratingsField(was, src, dst, sent) + ownFilesField(was, src, dst, new) + pairFields(was.takeIf { !new }, pair)
 
 /** [typed]'s colour and tags on [job], for the fields that show them. */
 internal fun Web.typedLook(typed: NewSyncForm, job: SyncJob?): SyncJob {
@@ -422,7 +431,7 @@ internal object PickScript {
     fun of(body: String): String = if (" data-rows" in body) """<script>(function(){if(!''.normalize)return;
 ${MenuFind.FOLD}
 var f=document.querySelector('[data-rows]'),l=document.querySelector('[data-list]');if(!f||!l||f.value)return;
-var rows=[].slice.call(l.querySelectorAll('[data-all] .plr')),names=rows.map(function(r){return fold(r.querySelector('b').textContent)}),rest=[].slice.call(l.children).filter(function(c){return c.tagName!=='INPUT'&&!c.hasAttribute('data-all')&&!c.classList.contains('pl-none')}),none=l.querySelector('.pl-none'),was=none.hidden;
+var rows=[].slice.call(l.querySelectorAll('[data-all] .plr')),names=rows.map(function(r){return fold(r.querySelector('b').textContent+' '+(r.getAttribute('data-in')||''))}),rest=[].slice.call(l.children).filter(function(c){return c.tagName!=='INPUT'&&!c.hasAttribute('data-all')&&!c.classList.contains('pl-none')}),none=l.querySelector('.pl-none'),was=none.hidden;
 f.parentNode.classList.add('live');
 f.addEventListener('input',function(){var q=fold(f.value),n=0;rows.forEach(function(r,i){var on=names[i].indexOf(q)>=0;r.hidden=!on;if(on)n++});rest.forEach(function(c){c.hidden=!!q});none.hidden=q?n>0:was});
 f.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();f.blur()}})})()</script>""" else ""
@@ -454,6 +463,11 @@ internal object EditorCss {
 .set-r>.mi{flex:none;width:40px;height:40px;box-sizing:border-box;padding:10px;border-radius:50%;background:var(--sel-flat);color:var(--sel-ink)}.set-r:focus-visible{outline:3px solid var(--link);outline-offset:-3px}.set-r:hover .set-t>b{color:var(--link)}
 .set-t{flex:1;min-width:0;overflow-wrap:anywhere}.set-t>b{display:block;font-weight:500;font-size:16px}.set-t>small{display:block;font-size:13px;line-height:1.4;color:var(--ink-3)}
 summary.set-r::after,a.set-r::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:DOWN center/24px no-repeat;mask:DOWN center/24px no-repeat}a.set-r::after{transform:rotate(-90deg)}a.set-out::after{transform:none;-webkit-mask:OUT center/18px no-repeat;mask:OUT center/18px no-repeat}
+.set-d{margin:-4px 16px 8px;font-size:13px;line-height:1.4;color:var(--ink-3)}.set-c+.set-d{margin-top:8px}form.set{margin:0}
+§§ button.set-r,§§ button.set-r:hover{width:100%;border:0;border-radius:0;background:none;box-shadow:none;filter:none;color:var(--ink);font:inherit;text-align:start}button.set-r::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:DOWN center/24px no-repeat;mask:DOWN center/24px no-repeat;transform:rotate(-90deg)}
+§§ .set-yes,§§ .set-no{margin:0;padding:0;list-style:none}§§ .set-c>.set-yes,§§ .set-c>.set-no{padding:8px 16px}§§ .card>.set-yes>li,§§ .card>.set-no>li{position:relative;margin:0;padding:6px 0 6px 30px;line-height:1.45}.set-yes>li::before,.set-no>li::before{content:"✓";position:absolute;left:2px;font-weight:700;color:var(--link)}.set-no>li::before{content:"✕";color:var(--ink-3)}
+§§ .set-add{display:flex;align-items:center;gap:8px}§§ .set-add>input{flex:1;min-width:0;margin:0}§§ .set-add>button{flex:none;margin:0}
+§§ a.set-rm .set-t>b{color:var(--err)}a.set-rm::after{display:none}§§ .set-warn{font-size:13px;line-height:1.45}
 .set-own{padding-top:12px}.set[open]>.set-r::after{transform:rotate(180deg)}.set-b{padding:0 16px 12px 72px}.set-r>input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}.set noscript>p{margin:0 16px 10px 72px}
 .th{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:10px;overflow:hidden;color:rgba(255,255,255,.9)}
 .th img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
@@ -504,9 +518,10 @@ summary.set-r::after,a.set-r::after{content:"";flex:none;width:24px;height:24px;
 §§ .mv-part{display:flex;align-items:center;gap:8px}§§ .mv-part>small{flex:1;font-size:13px;line-height:1.4;color:var(--ink-3)}§§ .mv-part form{margin:0;flex:none}§§ button.txt{padding:12px 4px;background:none;box-shadow:none;color:var(--link)}§§ .pl-find>button{display:none}
 §§ .mv .lines tr{position:relative;display:grid;grid-template:"a h m" auto "b h m" auto/minmax(0,1fr) auto auto;gap:0 8px;align-items:center;min-height:64px;padding:8px 0}§§ .mv .lines td.main{order:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}§§ .mv td.main:first-child{grid-area:a;align-self:end;font-size:15px}§§ .mv td.to{grid-area:b;align-self:start;font-size:13px;color:var(--ink-3)}§§ .mv td:nth-child(3){grid-area:h;text-align:end}§§ .mv td.act{grid-area:m;position:relative;margin-block:0}
 §§ .mv .main>br{display:none}§§ .mv .by{font-size:inherit}§§ .mv .by::before{content:" · "}§§ .mv .len{font-size:12px}§§ .mv .main a{color:inherit;text-decoration:none}§§ .over-row{position:absolute;top:0;right:44px;bottom:0;left:0}
-§§ .mv-chips .chip{white-space:pre}§§ .mv-chips .chip.on{background:var(--accent-2);color:var(--accent-2-ink);border-color:transparent;box-shadow:none}§§ .badge.warn{background:var(--cup);color:var(--cup-ink)}§§ .first-note{background:var(--accent-2);color:var(--accent-2-ink);box-shadow:none;font-size:14px;line-height:1.45}
+§§ .mv-chips .chip{white-space:pre}§§ .mv-lists .chip.on,§§ .mv-chips .chip.on{background:var(--accent-2);color:var(--accent-2-ink);border-color:transparent;box-shadow:none}§§ .badge.warn{background:var(--cup);color:var(--cup-ink)}§§ .first-note{background:var(--accent-2);color:var(--accent-2-ink);box-shadow:none;font-size:14px;line-height:1.45}
 §§ .act-t{display:flex;align-items:center;min-height:44px;padding:0 8px;color:var(--link);font-weight:600;font-size:14px;text-decoration:none}
 §§ .card.set-c{padding:6px 0!important}§§ .set-b{padding:0 16px 12px}§§ .set-own{padding-top:8px}§§ .set-r>.mi{width:40px;height:40px}§§ label.set-r.sw{display:flex;padding:8px 80px 8px 16px}§§ label.set-r.sw>input[type=checkbox]{right:16px;width:52px;height:32px}§§ main>h2.set-h{margin:24px 16px 8px;color:var(--link)}
+§§ .card.ask{position:fixed;z-index:60;right:0;bottom:0;left:0;max-width:640px;max-height:85vh;margin:0 auto!important;overflow:auto;padding:40px 24px calc(24px + env(safe-area-inset-bottom))!important;border-radius:28px 28px 0 0;background:var(--surface)}§§ .card.ask::before{content:"";position:absolute;top:16px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--ink-3)}§§ .card.ask>h3{font-size:22px}§§ .ask .two-b{display:flex;gap:8px;margin:16px 0 0}§§ .ask .two-b>*{flex:1;margin:0;text-align:center}§§ .ask .two-b>button{order:1}
 §§ main>h2.set-1{color:var(--sec3)}§§ main>h2.set-2{color:var(--sec)}§§ main>h2.set-3{color:var(--sec4)}§§ main>h2.set-4{color:var(--sec2)}§§ .set-1::before,§§ .set-2::before,§§ .set-3::before,§§ .set-4::before{content:"";display:inline-block;width:4px;height:18px;margin-inline-end:8px;border-radius:2px;background:currentColor;vertical-align:-3px}
 §§ .swatches{gap:10px}§§ .swatches .dot,§§ .swatches input[type=color]{width:40px;height:40px}
 §§ .strip{margin:0 -16px 8px;padding:2px 12px 6px;scrollbar-width:none}

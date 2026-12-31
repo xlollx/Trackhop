@@ -34,6 +34,7 @@ abstract class SoundCloudAccountProvider(override val slot: String = "") : Music
     override val brandColor = 0xFFFF5500
     override val noteName = "provider_note_soundcloud_account"
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsMultipleAccounts = false
@@ -75,6 +76,9 @@ abstract class SoundCloudAccountProvider(override val slot: String = "") : Music
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
         if (isPage(playlistId) && readsLinksItself) SoundCloudProvider.tracks(ctx, playlistId) else accountTracks(ctx, playlistId)
+
+    override fun readsProfiles(ctx: Env): Boolean = readsLinksItself
+    override suspend fun publicProfile(ctx: Env, id: String) = SoundCloudProvider.publicProfile(ctx, id)
 
     override fun webSearchUrl(ctx: Env, query: String): String = "${SoundCloudPublic.SITE}/search/sounds?q=${Http.enc(query)}"
 

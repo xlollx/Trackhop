@@ -181,6 +181,11 @@ class YouTubeBridgeProvider(override val slot: String = "") : MusicProvider, Web
         return io(ctx, "search", q, Bundle().apply { putBoolean("videos", true) }) { j -> j.arr.mapNotNull { toTrack(it) } }
     }
 
+    /** The songs are what [search] brings, so only the videos are asked for: one more search for each song. */
+    override val hasVideos: Boolean get() = true
+    override suspend fun ofMedia(ctx: Env, track: Track, found: List<Track>, video: Boolean): List<Track> =
+        if (video) searchWide(ctx, track) else emptyList()
+
     /** Titolo e canale da oEmbed di YouTube: pubblico, senza quota e senza passare dal Bridge. */
     override suspend fun track(ctx: Env, trackId: String): Track? {
         val r = com.xlollx.songport.net.Http.send("GET", "https://www.youtube.com/oembed?format=json&url=" +
@@ -217,6 +222,23 @@ class YouTubeBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override val canSetVisibility: Boolean get() = BridgePlugin.full
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
         withContext(Dispatchers.IO) { call(ctx, "visibility", playlistId, Bundle().apply { putBoolean("public", public) }) }
+    }
+
+    /** Public, by link or private: an older plugin neither says it nor knows the middle one. */
+    override val canOpenByLink: Boolean get() = canSetVisibility && BridgePlugin.knows("privacy")
+    override suspend fun openPlaylistByLink(ctx: Env, playlistId: String) {
+        withContext(Dispatchers.IO) { call(ctx, "privacy", playlistId, Bundle().apply { putString("to", "UNLISTED") }) }
+    }
+    override suspend fun playlistReach(ctx: Env, playlistId: String): Playlist? {
+        val listed = super.playlistReach(ctx, playlistId) ?: return null
+        if (!canOpenByLink) return listed
+        val privacy = try {
+            withContext(Dispatchers.IO) { call(ctx, "privacy", playlistId).getString("privacy") }
+        } catch (e: ProviderException) {
+            if (!BridgePlugin.refusedAsUnknown("privacy", e.message)) throw e
+            null
+        }
+        return listed.copy(isPublic = privacy?.let { it == "PUBLIC" }, byLink = privacy == "UNLISTED")
     }
 
     /** A playlist's own picture, uploaded and set the way the player's "Edit" does. An older plugin does not know the method: no cover ([BridgePlugin.setCover]). */

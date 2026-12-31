@@ -54,7 +54,35 @@ Guards: `exact` removes only the songs the person was shown, and only when at le
 offers no way; the playlist as it is now is recorded first, so going back can itself be undone; the
 same target locks as a sync; a sync with removals that would undo it is named before,
 and so are the other syncs of the playlist (two-way, multi sync, a mirror of it); a playlist of somebody
-else's is only copied; a block of songs whose answer was lost is looked for before it is sent again.
+else's is only copied; a version not read whole (`unread` songs, or `unsure`: no count from the service and a
+list that may have ended early) never offers `exact`; the API, MCP and CLI want `seen` for `exact`; a block of songs whose answer was lost is looked for before it is sent again.
+
+## Before each run (`sync/RunCopies`, `sync/RunMoment`)
+
+The versions thin out with age, so "as it was before this sync" would often be only near. `RunCopies` keeps
+the list a run read, right before it writes (one call in `SyncEngine.apply`), when the run changes something:
+
+- From what the run has in hand, no request. A list the service did not give whole makes an entry without
+  songs, and the run's row says so. When only a few songs could not be read, the copy is kept with their
+  number. When the run read the playlist a second time, the copy is of that reading. A playlist the run has just made has none.
+- The last 5 of each playlist (the setting *Copies kept*, 0 to 10), one gzip file a playlist, the older ones as
+  differences; 20 MB in all, the playlist untouched for longest goes first.
+- Written by the history's low-priority thread; a failure is a line in the log.
+- Measured (`PutBackTest.aBigLibraryFitsTheRoom`): about 82 bytes a song
+  with its five copies, so 200 playlists of 250 songs (50,000) take about 4 MB, a fifth of the room; the
+  sync waits about 5 ms a run for it, the rest is done by the other thread.
+
+`RunMoment` finds a run's copy, else the nearest version before it (`own` false). The playlist is the one the
+report names (`targetService`, `targetAccount`, a hash): a sync edited since does not send an old run to its new
+playlist. Reports from before 2.6.0 have none: only a copy with that run's id counts. `exact`: just before the run and whole.
+`AfterPutBack` tells what
+the playlist's syncs would do next: the same changes again, equal lists again (two-way, multi), or the same
+removals in another playlist. Going back drops the pair links of the songs it moved, so a two-way or multi
+sync reads them as new or missing and never as removed by the person: nothing is taken out elsewhere.
+Pausing is offered, on by default, on the page and in the app; off unless asked in the API and the CLI.
+`StoreData.undoPauses` is written before a sync is paused and cleared when it is on again or the person says to
+leave it: the Syncs page asks as long as it is there. A run that waited for the playlist looks again whether its
+sync is still on.
 
 ## Limits
 

@@ -68,7 +68,7 @@ internal fun Web.songFinderPage(r: Web.Req) {
         a.songs.isEmpty() -> body.append("""<div class="card">${t("finder_none", a.lists)}</div>""")
     }
     a.songs.forEachIndexed { i, s ->
-        body.append("""<details class="card"${if (i == 0) " open" else ""}><summary><b>${h(s.track.artistLine)} – ${h(s.track.title)}</b> <span class="muted">· ${t("finder_in", s.lists, a.lists)}</span></summary>""")
+        body.append("""<details class="card"${if (i == 0) " open" else ""}><summary><b>${h(s.track.artistLine)} – ${h(s.track.title)}</b> <span class="muted">· ${h(env.plural("finder_in", a.lists, s.lists, a.lists))}</span></summary>""")
         fun row(k: SongFinder.Known, under: String, button: String) =
             """<div class="row" style="margin:12px 0"><div class="who">${logo(k.provider, 32)}<div><a href="/playlists/${q(k.provider)}/${q(k.playlistId)}"><b>${h(k.name)}</b></a><br><span class="muted">${h(under).replace("\n", "<br>")}</span></div></div>$button</div>"""
         s.places.forEach { p ->

@@ -145,6 +145,7 @@ private fun fromLabel(f: TimeMachine.From): Int = when (f) {
     TimeMachine.From.SEEN -> R.string.time_machine_from_seen
     TimeMachine.From.COPY -> R.string.time_machine_from_copy
     TimeMachine.From.BACKUP -> R.string.time_machine_from_backup
+    TimeMachine.From.RUN -> R.string.time_machine_from_run
 }
 
 @Composable
@@ -241,6 +242,7 @@ private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songpor
     if (other == null && p != null) {
         if (p.gone) ToolNote(stringResource(R.string.time_machine_gone, provider.label(ctx.env)))
         p.problem?.let { why -> ToolError(why) { tries++ } }
+        if (p.problem == null) p.holes?.let { PageNote(it, tone = Tone.Warning) }
         if (p.ways.any { it != TimeMachine.How.COPY }) {
             if (p.undoneBy.isNotEmpty()) ToolNote(stringResource(R.string.time_machine_undone, p.undoneBy.joinToString(", ")))
             if (p.others.isNotEmpty() && TimeMachine.How.EXACT in p.ways) ToolNote(stringResource(R.string.time_machine_others, p.others.joinToString(", ")))

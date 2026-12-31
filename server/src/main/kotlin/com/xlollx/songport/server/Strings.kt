@@ -73,9 +73,10 @@ class Strings(
 
         /** Where the copied resources are on the classpath. */
         private const val ROOT = "/res"
-        /** The texts of the app's GitHub and F-Droid build that the server shows too: those whose names start with [OF_FULL]. */
+        /** The texts of the app's GitHub and F-Droid build that the server shows too: those whose names start with one of [OF_FULL]. */
         private const val FULL = "/full/res"
-        private const val OF_FULL = "diy_"
+        private val OF_FULL = listOf("diy_", "whats_new_26_")
+        private fun ofFull(name: String) = OF_FULL.any { name.startsWith(it) }
         /** Where a connector's own module keeps its texts, the same way ([com.xlollx.songport.providers.ConnectorModule]). */
         private const val MODULES = "connector-texts"
 
@@ -95,7 +96,7 @@ class Strings(
 
         private fun full(folder: String): Strings {
             val s = parse(Strings::class.java.getResourceAsStream("$FULL/$folder/strings.xml") ?: return Strings(emptyMap()))
-            return Strings(s.strings.filterKeys { it.startsWith(OF_FULL) }, plurals = s.plurals.filterKeys { it.startsWith(OF_FULL) })
+            return Strings(s.strings.filterKeys(::ofFull), plurals = s.plurals.filterKeys(::ofFull))
         }
 
         /** The texts of one language: the app's, and those of the tools its store builds do not have. */

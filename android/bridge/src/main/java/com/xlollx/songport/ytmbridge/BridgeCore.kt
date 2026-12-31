@@ -173,6 +173,13 @@ object BridgeCore {
                 "rename" -> { client.renamePlaylist(arg ?: return err("missing playlist id"), extras?.getString("name") ?: ""); Bundle() }
                 "delete" -> { val id = arg ?: return err("missing playlist id"); try { client.deletePlaylist(id) } finally { invalidate(id, slot) }; Bundle() }
                 "visibility" -> { client.setPrivacy(arg ?: return err("missing playlist id"), extras?.getBoolean("public") ?: false); Bundle() }
+                // Who can open one of the user's playlists: PUBLIC, UNLISTED or PRIVATE, none when the page does not say; extra `to` sets it first (Trackhop 2.6.0).
+                "privacy" -> {
+                    val id = arg ?: return err("missing playlist id")
+                    val to = extras?.getString("to")
+                    if (to != null) { if (to !in setOf("PUBLIC", "UNLISTED", "PRIVATE")) return err("bad privacy"); client.setPrivacy(id, to) }
+                    Bundle().apply { putString("privacy", to ?: client.privacy(id)) }
+                }
                 // A playlist's picture (extra `jpeg`: square, at least 360 px). An older connector answers "unknown method": no cover.
                 "setCover" -> { client.setCover(arg ?: return err("missing playlist id"), extras?.getByteArray(COVER) ?: return err("missing image")); Bundle() }
                 "reorder" -> {
@@ -258,6 +265,8 @@ object BridgeCore {
                 }
                 "spotify.disconnect" -> { SpotifyBridge.session(slot).clear(ctx); SpotifyBridge.invalidateToken(slot); Bundle() }
                 "spotify.playlists" -> ok(json.encodeToString(SpotifyWebClient(ctx, slot).libraryPlaylists()))
+                // The folders of the library's playlists. An older connector answers "unknown method": no folders are shown.
+                "spotify.folders" -> ok(json.encodeToString(SpotifyWebClient(ctx, slot).libraryFolders()))
                 "spotify.version" -> Bundle().apply { SpotifyWebClient(ctx, slot).version(arg ?: return err("missing playlist id"))?.let { putString("version", it) } }
                 "spotify.playlistInfo" -> ok(json.encodeToString(SpotifyWebClient(ctx, slot).playlistInfo(arg ?: return err("missing playlist id"))))
                 "spotify.tracks" -> {

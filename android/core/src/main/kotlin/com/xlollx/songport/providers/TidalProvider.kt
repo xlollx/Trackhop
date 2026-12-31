@@ -21,9 +21,12 @@ import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.PublicProfile
 import com.xlollx.songport.sync.Reorder
 import kotlinx.coroutines.async
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 
@@ -47,6 +50,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
     override val supportsArtists = true
     // My Collection › Tracks (userCollectionTracks), with the scopes the albums already need (collection.read, collection.write).
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     /** Liked tracks, moves and covers came with Trackhop 1.18: offered then ([com.xlollx.songport.Features]). */
@@ -119,6 +123,17 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         return runCatching { playlistPages(ctx, legacy) }.onFailure { if (com.xlollx.songport.net.NetError.isNetwork(it)) throw it }.getOrDefault(out)
     }
 
+    override fun readsProfiles(ctx: Env): Boolean = isConnected(ctx)
+
+    /** The documented filter by owner, with a user's id: what is listed there is what this account may see, the public ones alone kept. */
+    override suspend fun publicProfile(ctx: Env, id: String): PublicProfile {
+        val of = "$API/playlists?countryCode=${cc(ctx)}&filter[owners.id]=${Http.enc(id)}"
+        val lists = playlistPages(ctx, of + INCLUDE_COVERS).filter { it.isPublic == true }
+        // The name is a courtesy: the profile of a playlist's owner, where it is given.
+        val name = if (lists.isEmpty()) null else runCatching { api(ctx, "GET", "$of&include=ownerProfiles")["included"].arr.firstNotNullOfOrNull { it["attributes"]["name"].str } }.getOrNull()
+        return PublicProfile(id, name ?: id, lists)
+    }
+
     private suspend fun playlistPages(ctx: Env, first: String): List<Playlist> {
         val out = ArrayList<Playlist>()
         var url: String? = first
@@ -134,6 +149,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
                     trackCount = p["attributes"]["numberOfItems"].int ?: -1,
                     imageUrl = coverOf(p, artworks),
                     isPublic = p["attributes"]["accessType"].str?.let { it == "PUBLIC" },
+                    byLink = p["attributes"]["accessType"].str == "UNLISTED",
                 )
             }
             // A next page that left the include out still lists the pictures.
@@ -156,14 +172,76 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
             itemId = itemId,
             explicit = a["explicit"].bool,
             // What the track allows (STREAM, DJ, STEM): without STREAM it is listed but does not play.
-            available = a["availability"].takeUnless { it.isNullish }?.let { Unplayable.tidalStreamable(it.arr.mapNotNull { v -> v.str }) },
+            // Its usage rules say it when they came ([listing]), the older availability otherwise. No word: it plays.
+            available = streamable(a["usageRules"]) ?: a["availability"].takeUnless { it.isNullish }?.let { Unplayable.tidalStreamable(it.arr.mapNotNull { v -> v.str }) },
         )
     }
 
     override val detectsUnplayable: Boolean get() = true
 
-    /** What TIDAL says of [res]'s availability, as it says it: optional in its API, and announced to give way to its usage rules. */
-    private fun availability(res: JsonElement?): String = res["attributes"]["availability"].let { if (it.isNullish) "not said" else it.arr.mapNotNull { v -> v.str }.toString() }
+    /** What TIDAL says of [res]'s availability, as it says it: its usage rules when they came with it, the older field otherwise. */
+    private fun availability(res: JsonElement?): String = res["attributes"]["usageRules"]?.toString()
+        ?: res["attributes"]["availability"].let { if (it.isNullish) "not said" else it.arr.mapNotNull { v -> v.str }.toString() }
+
+    /** Whether a track with these usage [rules] plays, null when they do not say: rules of a day to come say nothing of today. */
+    private fun streamable(rules: JsonElement?): Boolean? {
+        if (rules == null || Durations.parseInstant(rules["validFrom"].str) > System.currentTimeMillis()) return null
+        fun list(key: String) = rules[key].takeUnless { it.isNullish }?.arr?.mapNotNull { it.str }
+        return Unplayable.tidalAllowed(list("subscription"), list("free"), list("paid"))
+    }
+
+    /**
+     * GET [url], an answer with tracks in it. TIDAL deprecated their `availability` for `usageRules`, a resource of its
+     * own that comes only when asked for, and removes the old field on a day it has not named: as long as it is there
+     * nothing changes, and from the first answer whose tracks all come without it the rules are asked for in the same
+     * request. Each track then has them among its attributes. Refused, the answer is taken without: a song is never
+     * called dead for a word that is missing.
+     */
+    private suspend fun listing(ctx: Env, url: String): JsonElement? {
+        val ruled = withRules(url)
+        val may = System.currentTimeMillis() - (rulesRefused[kindOf(url)] ?: 0L) > RULES_AGAIN_MS
+        if (!may || !rulesWanted) {
+            val j = api(ctx, "GET", url)
+            val tracks = (j["data"].arr.ifEmpty { listOf(j["data"]) } + j["included"].arr).filter { it["type"].str == "tracks" && it["attributes"] != null }
+            if (!may || tracks.isEmpty() || tracks.any { !it["attributes"]["availability"].isNullish }) return j
+            rulesWanted = true
+            return ruledAnswer(ctx, ruled, url) ?: j
+        }
+        return ruledAnswer(ctx, ruled, url) ?: api(ctx, "GET", url)
+    }
+
+    /** The answer to [ruled] with each track's rules among its attributes; null when TIDAL refuses the request with them. */
+    private suspend fun ruledAnswer(ctx: Env, ruled: String, url: String): JsonElement? {
+        val j = try { api(ctx, "GET", ruled) } catch (e: ProviderException) {
+            if (e.code != 400 && e.code != 403) throw e
+            ctx.log("tidal", "the usage rules are refused (HTTP ${e.code}): read without, whether a song plays is not known")
+            rulesRefused[kindOf(url)] = System.currentTimeMillis()
+            return null
+        }
+        val rules = j["included"].arr.filter { it["type"].str == "usageRules" }.associateBy { it["id"].str }
+        fun put(e: JsonElement): JsonElement {
+            val own = rules[e["relationships"]["usageRules"]["data"]["id"].str]?.get("attributes") ?: return e
+            return JsonObject((e as JsonObject) + ("attributes" to JsonObject((e["attributes"] as? JsonObject).orEmpty() + ("usageRules" to own))))
+        }
+        return JsonObject((j as? JsonObject ?: return j).mapValues { (key, v) ->
+            if (key != "data" && key != "included") v else if (v is JsonArray) JsonArray(v.map(::put)) else put(v)
+        })
+    }
+
+    /** [url] asking for the usage rules of its tracks too: of the tracks themselves, or of those a list or a search includes. */
+    private fun withRules(url: String): String {
+        val include = Regex("(?<=[?&]include=)[^&]*").find(url)
+        val now = include?.value?.replace("%2C", ",", ignoreCase = true)?.split(",").orEmpty()
+        val more = (if (kindOf(url) == "tracks") listOf("usageRules") else now.filter { it == "items" || it == "tracks" }.map { "$it.usageRules" }) - now.toSet()
+        return when {
+            more.isEmpty() -> url
+            include == null -> url + (if ('?' in url) "&" else "?") + "include=" + more.joinToString(",")
+            else -> url.replaceRange(include.range, (now + more).joinToString(","))
+        }
+    }
+
+    /** What [url] reads, for the refusals: the tracks themselves, or a list or a search that includes them. */
+    private fun kindOf(url: String): String = url.removePrefix("$API/").substringBefore('?').substringBefore('/')
 
     private suspend fun artistNames(ctx: Env, ids: Collection<String>): Map<String, String> {
         val out = HashMap<String, String>()
@@ -300,7 +378,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         var url: String? = "$API/playlists/$playlistId/relationships/items?countryCode=${cc(ctx)}&include=items"
         var asking: kotlinx.coroutines.Deferred<Map<String, JsonElement>>? = null
         while (url != null) {
-            val j = api(ctx, "GET", url)
+            val j = listing(ctx, url)
             for (d in j["data"].arr) {
                 if (d["type"].str != "tracks") continue
                 order += (d["id"].str ?: continue) to d["meta"]["itemId"].str
@@ -345,7 +423,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
             // connection, 429, 5xx, a stop) is not a song without artists, which would be searched by its title
             // alone and remembered so: it fails the read, which is tried again.
             val j = try {
-                api(ctx, "GET", "$API/tracks?countryCode=${cc(ctx)}&filter[id]=${chunk.joinToString(",")}&include=artists")
+                listing(ctx, "$API/tracks?countryCode=${cc(ctx)}&filter[id]=${chunk.joinToString(",")}&include=artists")
             } catch (e: ProviderException) {
                 if (e.code == 400 || e.code == 404) null else throw e
             } ?: return@forEach
@@ -389,7 +467,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         val others = ArrayList<Track>()
         var url: String? = "$likedItems?include=items"
         while (url != null) {
-            val j = api(ctx, "GET", url)
+            val j = listing(ctx, url)
             for (d in j["data"].arr) {
                 val did = d["id"].str ?: continue
                 if (d["type"].str == "tracks") order += did to Durations.parseInstant(d["meta"]["addedAt"].str)
@@ -442,34 +520,60 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         }
     }
 
+    /** [offer] of twenty tracks a request (the most `filter[id]` takes): one TIDAL leaves out of its answer it does not have. */
+    override suspend fun offers(ctx: Env, ids: Collection<String>): Map<String, Offer> {
+        val out = HashMap<String, Offer>()
+        ids.distinct().chunked(20).forEach { chunk ->
+            val found = try {
+                listing(ctx, "$API/tracks?countryCode=${cc(ctx)}&filter[id]=${chunk.joinToString(",")}")["data"].arr
+            } catch (e: ProviderException) {
+                if (e.code == 404 || e.code == 410 || e.code == 451) emptyList() else throw e
+            }.associateBy { it["id"].str }
+            chunk.forEach { id ->
+                val t = found[id]
+                out[id] = when (if (t == null) false else trackFrom(t, emptyMap())?.available) { true -> Offer.PLAYABLE; false -> Offer.UNAVAILABLE; null -> Offer.UNKNOWN }
+            }
+        }
+        return out
+    }
+
     /** How many tracks are liked and when the list last changed: GET /userCollectionTracks/me. Null when it cannot be told. */
     private suspend fun likedVersion(ctx: Env): String? = try {
         val a = api(ctx, "GET", "$API/userCollectionTracks/me")["data"]["attributes"]
         a["lastModifiedAt"].str?.let { "${a["numberOfItems"].int ?: -1}|$it" }
     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
 
+    /** TIDAL dates a like to the second. */
+    override fun likeDateStep(ctx: Env): Long = if (LikeDates.refused(ctx, dateBook(ctx))) 0 else 1_000
+    private fun dateBook(ctx: Env) = "$serviceId:${clientId(ctx)}"
+    override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {
+        super.completeAuth(ctx, params, verifier)
+        LikeDates.forget(ctx, dateBook(ctx))
+    }
+
     /**
      * Likes [tracks], twenty a request, each with the moment it was liked on the source
      * ([Track.addedAt], `meta.addedAt`) so TIDAL lists them in the same order and with the same
-     * dates. Should TIDAL refuse a request with dates (400), that request goes again without them,
-     * once logged: liked today, as any other add. Answers the ids TIDAL skipped as already liked.
+     * dates. Should TIDAL refuse a request with dates, that request goes again without them: liked
+     * today, as any other add. When it goes through so, the dates were the reason: not sent again until
+     * the next sign-in ([LikeDates]). Answers the ids TIDAL skipped as already liked.
      */
     private suspend fun like(ctx: Env, tracks: List<Track>): Set<String> {
         val present = HashSet<String>()
-        var dated = true
         for (chunk in tracks.chunked(20)) {
             fun body(withDates: Boolean) = jsonObj("data" to jsonArr(chunk.map { t ->
                 val at = t.addedAt.takeIf { withDates && it > 0 }?.let { java.time.Instant.ofEpochMilli(it).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString() }
                 if (at == null) mapOf("type" to "tracks", "id" to t.id) else mapOf("type" to "tracks", "id" to t.id, "meta" to mapOf("addedAt" to at))
             }))
-            val withDates = dated && chunk.any { it.addedAt > 0 }
+            val withDates = likeDateStep(ctx) > 0 && chunk.any { it.addedAt > 0 }
             val j = try {
-                api(ctx, "POST", likedItems, body(withDates))
+                api(ctx, "POST", likedItems, body(withDates)).also { if (withDates) LikeDates.wrote(ctx, id) }
             } catch (e: ProviderException) {
-                if (!withDates || e.code != 400) throw e
-                dated = false
-                ctx.log(id, "TIDAL refused the like dates (${e.message?.take(120)}): liking without them")
-                api(ctx, "POST", likedItems, body(false))
+                if (!withDates || !LikeDates.refuses(e)) throw e
+                api(ctx, "POST", likedItems, body(false)).also {
+                    LikeDates.note(ctx, dateBook(ctx), taken = false)
+                    ctx.log(id, "TIDAL refused the like dates (${e.message?.take(120)}): liked without them, and not sent again until the next sign-in")
+                }
             }
             j["meta"]["skipped"].arr.filter { it["reason"].str == "ALREADY_PRESENT" }.mapNotNullTo(present) { it["id"].str }
         }
@@ -498,7 +602,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
 
     /** [said]: what TIDAL says of its availability. */
     private suspend fun track(ctx: Env, trackId: String, said: (String) -> Unit): Track? {
-        val j = api(ctx, "GET", "$API/tracks/$trackId?countryCode=${cc(ctx)}&include=artists")
+        val j = listing(ctx, "$API/tracks/$trackId?countryCode=${cc(ctx)}&include=artists")
         val t = j["data"].takeIf { it["id"].str != null } ?: return null
         said(availability(t))
         return resolve(ctx, listOf(t)).firstOrNull()?.copy(available = trackFrom(t, emptyMap())?.available)
@@ -523,7 +627,7 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         }
         if (track.kind == Track.KIND_PODCAST) return emptyList()
         track.isrcNorm?.let { isrc ->
-            val j = api(ctx, "GET", "$API/tracks?countryCode=${cc(ctx)}&filter[isrc]=$isrc")
+            val j = listing(ctx, "$API/tracks?countryCode=${cc(ctx)}&filter[isrc]=$isrc")
             val r = resolve(ctx, j["data"].arr)
             if (r.isNotEmpty()) return r
         }
@@ -540,14 +644,14 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
      */
     private suspend fun searchFor(ctx: Env, query: String, kind: String): Pair<Set<String>, List<JsonElement>> {
         val q = query.take(256)
-        val j = api(ctx, "GET", "$API/searchResults?countryCode=${cc(ctx)}&filter[query]=${Http.enc(q)}&include=$kind")
+        val j = listing(ctx, "$API/searchResults?countryCode=${cc(ctx)}&filter[query]=${Http.enc(q)}&include=$kind")
         // "A collection containing exactly one search results resource": an array of one, or the object.
         val result = j["data"].arr.firstOrNull() ?: j["data"]
         var ids = result["relationships"][kind]["data"].arr.mapNotNull { it["id"].str }
         var included = j["included"].arr
         if (ids.isEmpty() || included.none { it["type"].str == kind }) {
             val id = result["id"].str ?: return emptySet<String>() to emptyList()
-            val r = api(ctx, "GET", "$API/searchResults/${Http.enc(id)}/relationships/$kind?countryCode=${cc(ctx)}&include=$kind")
+            val r = listing(ctx, "$API/searchResults/${Http.enc(id)}/relationships/$kind?countryCode=${cc(ctx)}&include=$kind")
             ids = r["data"].arr.mapNotNull { it["id"].str }
             included = r["included"].arr
         }
@@ -634,6 +738,9 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         api(ctx, "PATCH", "$API/playlists/$playlistId?countryCode=${cc(ctx)}",
             jsonObj("data" to mapOf("type" to "playlists", "id" to playlistId, "attributes" to mapOf("accessType" to if (public) "PUBLIC" else "UNLISTED"))))
     }
+    /** TIDAL's "not public" is this one: whoever has the link opens it. */
+    override val canOpenByLink: Boolean get() = true
+    override suspend fun openPlaylistByLink(ctx: Env, playlistId: String) = setPlaylistVisibility(ctx, playlistId, false)
 
     /**
      * A playlist's picture, as tidal.com sets one: an artwork is created (its file's MD5 and size),
@@ -775,7 +882,12 @@ class TidalProvider(override val slot: String = "") : OAuthProvider() {
         private const val CACHE_MAX = 50_000
         /** What the availability of each track of [trackCache] was where it came without its artists. */
         private val trackSaid = java.util.concurrent.ConcurrentHashMap<String, String>()
-        internal fun clearCaches() { artistNameCache.clear(); trackCache.clear(); trackSaid.clear() }
+        internal fun clearCaches() { artistNameCache.clear(); trackCache.clear(); trackSaid.clear(); rulesWanted = false; rulesRefused.clear() }
+        /** TIDAL sends tracks without their `availability`: their usage rules are asked for ([listing]). */
+        @Volatile private var rulesWanted = false
+        /** When TIDAL refused the rules, by what was read: not asked again there for a day. */
+        private val rulesRefused = java.util.concurrent.ConcurrentHashMap<String, Long>()
+        private const val RULES_AGAIN_MS = 24 * 3600_000L
         /** TIDAL's own API, where its apps read the listening activity (not part of the Open API). */
         private const val ACTIVITY = "https://api.tidal.com/v2"
         private const val LOG = "poster"

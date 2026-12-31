@@ -72,3 +72,22 @@ internal fun Web.apiKeptMerge(b: JsonObject, json: (Int, JsonElement) -> Unit, e
         put("says", KeptMerge.said(env, job, Timing.describe(job)))
     })
 }
+
+/** POST /rules/likes: the likes of every connected service in a new playlist, by date ([KeptMerge.likesByDate]). As /rules/merge, its first run is asked for apart. */
+internal fun Web.apiLikesByDate(b: JsonObject, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
+    val p = b.text("service")?.let { Providers.byId(it) } ?: return error(404, "No service with that id: see GET /api/v1/services.")
+    if (!usable(p)) return error(409, "${p.label(env)} is not connected.")
+    val job: SyncJob = try {
+        KeptMerge.likesByDate(env, p, b.text("name").orEmpty()) {
+            timed(Timing.apply(it, KeptMerge.EVERY, null, emptyList()), b).also { j -> require(Timing.scheduled(j)) { "Kept up to date, it runs by itself: \"schedule\" cannot be manual." } }
+        }
+    } catch (e: Exception) {
+        return error(400, e.message ?: "Wrong request.")
+    }
+    env.log("api", "created sync ${job.name}")
+    json(201, buildJsonObject {
+        put("sync", Api.job(env, env.store.job(job.id) ?: job, false))
+        RulesProvider.list(env, job.source.playlistId.orEmpty())?.let { put("rules", RulesServer.json(env, it)) }
+        put("says", KeptMerge.likesSaid(env, job, Timing.describe(job)))
+    })
+}

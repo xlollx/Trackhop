@@ -23,13 +23,16 @@ import java.util.UUID
  */
 
 /** The services a one-off transfer can write to. */
-private fun Web.transferTargets() = Providers.connectors().filter { it.canWrite && it.canCreatePlaylists && !it.linkOnly && it !is LocalFilesProvider && (!it.requiresAuth || it.isConnected(env)) }
+internal fun Web.transferTargets() = Providers.connectors().filter { it.canWrite && it.canCreatePlaylists && !it.linkOnly && it !is LocalFilesProvider && (!it.requiresAuth || it.isConnected(env)) }
+
+internal fun Web.canTransferTo(service: String): Boolean = transferTargets().any { it.id == service }
+
+/** Those services as a select's options; "" when there are none. */
+internal fun Web.transferOptions(): String = transferTargets().joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
 
 /** "Make it a playlist on …" for the File playlist [fileId]; nothing when no service can take it. */
 internal fun Web.transferForm(fileId: String, name: String): String {
-    val targets = transferTargets()
-    if (targets.isEmpty()) return ""
-    val opts = targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
+    val opts = transferOptions().ifEmpty { return "" }
     return """<form method="post" action="/tools/transfers" class="finder"><input type="hidden" name="action" value="transfer"><input type="hidden" name="file" value="${h(fileId)}"><input type="hidden" name="name" value="${h(name)}"><label for="to-${h(fileId)}" style="margin:0">${th("web_make_it_a_playlist_on")}</label> <select id="to-${h(fileId)}" name="to" style="width:auto">$opts</select> <button>${th("web_lidarr_send")}</button></form>"""
 }
 
@@ -65,9 +68,8 @@ internal fun Web.transfersPage(r: Web.Req) {
     val d = env.store.data
     val list = OneOffs.recent(d)
     val running = com.xlollx.songport.sync.SyncState.running.value
-    val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_the_playlists_sent_once_to_a_2")}</p>""")
-    if (list.isEmpty()) body.append("""<div class="card">${th("web_no_transfers_in_the_last_week")}</div>""")
+    val body = StringBuilder()
+    if (list.isEmpty()) body.append("""<div class="wt-none"><span class="ei">${PhoneLook.icon("history")}</span><p>${th("web_no_transfers_in_the_last_week")}</p></div>""")
     for (job in list) {
         val report = job.lastReportId?.let { id -> d.reports.firstOrNull { it.id == id } }
         val where = label(job.target.provider)
@@ -77,10 +79,11 @@ internal fun Web.transfersPage(r: Web.Req) {
             else -> Setlists.summary(report).let { s -> """<span class="ok">+${s.added}</span> <span class="muted">· ${th("web_already_there", s.alreadyThere)} · ${thp("group_not_found_count", s.notFound, s.notFound)}${if (s.refused > 0) " · " + h(Texts.t("web_transfers_rejected", s.refused, where)) else ""}</span>""" }
         }
         val toReview = report?.let { OneOffs.toReview(it) } ?: 0
-        val review = if (toReview > 0) """<a class="button" href="/syncs/${q(job.id)}/review/${q(report!!.id)}">${th("web_review_3", toReview)}</a> """ else ""
-        body.append("""<div class="card"><div class="row"><span><b>${h(job.name)}</b> <span class="muted">→ ${h(where)} · ${h(Html.date(job.createdEpoch))}</span><br>$state</span><div class="actions">$review${Html.postButton("/tools/transfers", tx("remove"), "danger", mapOf("action" to "delete", "id" to job.id))}</div></div></div>""")
+        val review = if (toReview > 0) """<a class="button secondary" href="/syncs/${q(job.id)}/review/${q(report!!.id)}">${th("web_review_3", toReview)}</a> """ else ""
+        body.append("""<div class="card wt-t1"><h2 class="wt-t">${h(job.name)}</h2><small>→ ${h(where)} · ${h(Html.date(job.createdEpoch))}</small><p>$state</p><div class="wt-do">$review${Html.postButton("/tools/transfers", tx("remove"), "danger", mapOf("action" to "delete", "id" to job.id))}</div></div>""")
     }
-    send(r.ex, 200, page(tx("recent_transfers_title"), body.toString(), refresh = if (list.any { it.id in running }) 5 else null))
+    body.append(ToolLook.about(th("web_the_playlists_sent_once_to_a_2")))
+    send(r.ex, 200, page(tx("recent_transfers_title"), notice(r) + ToolLook.look(body.toString()), refresh = if (list.any { it.id in running }) 5 else null))
 }
 
 internal fun Web.transferJson(job: SyncJob): JsonObject {

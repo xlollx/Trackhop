@@ -50,8 +50,6 @@ internal object Compat {
     suspend fun run(env: ServerEnv, a: Side, b: Side): Done = Done(a, b, Compatibility.compare(a.provider.tracks(env, a.playlistId), b.provider.tracks(env, b.playlistId)))
 }
 
-private fun songs(list: List<Track>) = list.joinToString("") { "<li>${h(it.artistLine)} – ${h(it.title)}</li>" }
-
 internal fun Web.compatPage(r: Web.Req) {
     val title = tx("web_compatibility")
     val services = Compat.readable(env)
@@ -76,7 +74,7 @@ internal fun Web.compatPage(r: Web.Req) {
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${th("web_your_playlist_and_a_friends_side_3")}</p>""")
+    val about = ToolLook.about(th("web_your_playlist_and_a_friends_side_3"))
     if (services.isEmpty()) {
         body.append("""<div class="card">${th("web_connect_a_service_first_services", """<a href="/connectors">""")}</div>""")
         return send(r.ex, 200, page(title, body.toString()))
@@ -85,28 +83,29 @@ internal fun Web.compatPage(r: Web.Req) {
     val b = services.firstOrNull { it.id == r.query["b"] } ?: a
     fun opts(sel: MusicProvider?) = services.joinToString("") { """<option value="${h(it.id)}"${if (it === sel) " selected" else ""}>${h(it.label(env))}</option>""" }
     if (a == null) {
-        body.append("""<form method="get" action="/tools/compat" class="card"><label>${th("web_yours_on")}</label><select name="a">${opts(null)}</select><label>${th("web_theirs_on_or_a_link_on")}</label><select name="b">${opts(null)}</select><p><button>${th("diy_next")}</button></p></form>""")
+        body.append(ToolLook.look("""<form method="get" action="/tools/compat" class="card wt-form"><label>${th("web_yours_on")}</label><select name="a">${opts(null)}</select><label>${th("web_theirs_on_or_a_link_on")}</label><select name="b">${opts(null)}</select><p class="wt-do"><button>${th("diy_next")}</button></p></form>$about"""))
         return send(r.ex, 200, page(title, body.toString()))
     }
     fun lists(p: MusicProvider) = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrDefault(emptyList()).joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
-    body.append("""<form method="post" action="/tools/compat" class="card"><input type="hidden" name="a" value="${h(a.id)}"><input type="hidden" name="b" value="${h(b!!.id)}">
-<label>${th("web_yours_on_2", h(a.label(env)))}</label><select name="pa" data-find>${lists(a)}</select>
+    body.append(ToolLook.look("""<form method="post" action="/tools/compat" class="card wt-form"><input type="hidden" name="a" value="${h(a.id)}"><input type="hidden" name="b" value="${h(b!!.id)}"><label>${th("web_yours_on_2", h(a.label(env)))}</label><select name="pa" data-find>${lists(a)}</select>
 <label>${th("web_theirs_on", h(b.label(env)))}</label><select name="pb" data-find>${lists(b)}</select>
 <label for="clink">${th("web_or_their_playlists_public_link")}</label><input type="url" id="clink" name="link" placeholder="https://open.spotify.com/playlist/…">
-<p><button>${th("card_compat_run")}</button> <a href="/tools/compat">${th("web_other_services")}</a></p></form>""")
+<p class="wt-do"><button>${th("card_compat_run")}</button> <a class="button secondary" href="/tools/compat">${th("web_other_services")}</a></p></form>$about"""))
     send(r.ex, 200, page(title, body.toString()))
 }
 
-private fun Web.compatHtml(d: Compat.Done): String = buildString {
+private fun Web.compatHtml(d: Compat.Done): String = ToolLook.look(buildString {
     val res = d.result
-    append("""<div class="card"><div class="stats"><p class="stat"><b>${res.score}%</b><span class="muted">${th("web_compatible")}</span></p><p class="stat"><b>${res.common.size}</b><span class="muted">${th("web_songs_in_common_2", res.commonPercent)}</span></p><p class="stat"><b>${res.sharedArtists.size}</b><span class="muted">${th("web_artists_in_common")}</span></p></div>""")
+    append("""<div class="card wt-t1"><div class="stats"><p class="stat"><b>${res.score}%</b><span class="muted">${th("web_compatible")}</span></p><p class="stat"><b>${res.common.size}</b><span class="muted">${th("web_songs_in_common_2", res.commonPercent)}</span></p><p class="stat"><b>${res.sharedArtists.size}</b><span class="muted">${th("web_artists_in_common")}</span></p></div>""")
     append("""<p class="muted">${th("web_on_and_on", h(d.a.name), h(d.a.provider.label(env)), res.sizeA, h(d.b.name), h(d.b.provider.label(env)), res.sizeB)}</p>""")
     if (res.sharedArtists.isNotEmpty()) append("""<p>${th("web_artists_in_common_2", h(res.sharedArtists.take(20).joinToString(", ")))}</p>""")
-    if (res.forA.isNotEmpty()) append("""<h3>${th("web_for_you_from_theirs")}</h3><ul>${songs(res.forA)}</ul>""")
-    if (res.forB.isNotEmpty()) append("""<h3>${th("web_for_them_from_yours")}</h3><ul>${songs(res.forB)}</ul>""")
-    if (res.common.isNotEmpty()) append("""<details><summary>${th("web_the_songs_in_common", res.common.size)}</summary><ul>${songs(res.common.map { it.a })}</ul></details><p>${Html.postButton("/tools/compat", tx("web_make_a_playlist_of_the_songs"), "secondary", mapOf("action" to "make", "cmp" to d.id))}</p>""")
+    if (res.common.isNotEmpty()) append("""<div class="wt-do">${Html.postButton("/tools/compat", tx("web_make_a_playlist_of_the_songs"), "secondary", mapOf("action" to "make", "cmp" to d.id))}</div>""")
     append("</div>")
-}
+    fun list(words: String, tracks: List<Track>) = append("""<div class="wt-h"><h2 class="wt-t">$words</h2></div>""" + ToolLook.rows(tracks.map { ToolLook.song(it.title, it.artistLine) }))
+    if (res.forA.isNotEmpty()) list(th("web_for_you_from_theirs"), res.forA)
+    if (res.forB.isNotEmpty()) list(th("web_for_them_from_yours"), res.forB)
+    if (res.common.isNotEmpty()) append("""<details class="wt-how"><summary>${th("web_the_songs_in_common", res.common.size)}</summary>${ToolLook.rows(res.common.map { ToolLook.song(it.a.title, it.a.artistLine) })}</details>""")
+})
 
 /** POST /tools/compatibility */
 internal fun Web.apiCompat(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {

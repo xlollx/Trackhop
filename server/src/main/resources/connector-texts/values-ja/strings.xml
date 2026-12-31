@@ -268,10 +268,6 @@
     <string name="web_last_run_2">前回の実行：%1$s</string>
     <string name="web_not_found_on">%1$s で見つかりません。</string>
     <string name="web_unlike_these_songs">これらの %1$s 曲のお気に入りを解除</string>
-    <string name="web_show_ticked_ones_too">チェック済みも表示 (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">リストは、お好みの形式（CSV、M3U、テキスト、JSON、Lidarr）で選んだフォルダに自動保存でき、Lidarr などのツールが読み込めます。</string>
-    <string name="web_tracks_3">&lt;b>%1$s&lt;/b> 曲</string>
-    <string name="web_no_album">アルバムなし</string>
     <string name="web_this_address_does_not_answer_like">このアドレスは Trackhop のプラグインとして応答しません</string>
     <string name="web_this_plugin_answers_at_another">このプラグインは別のアドレスで応答します</string>
     <string name="web_not_in_the_plugin_list_off">プラグインリストにありません：オフ</string>
@@ -621,7 +617,7 @@
     <string name="web_pick_a_server_that_takes_star">星評価に対応したサーバーを選んでください。</string>
     <string name="web_no_songs_found_one_per_line">曲が見つかりません。1行に1曲、アーティスト - 曲名 の形で書いてください。</string>
     <string name="web_pasted">貼り付け</string>
-    <string name="web_saved_songs">%1$s を保存しました：%2$s 曲。</string>
+    <plurals name="web_saved_songs"><item quantity="other">%1$s を保存しました：%2$s 曲。</item></plurals>
     <string name="web_tick_the_files_first">先にファイルを選んでください。</string>
     <string name="web_deleted_files">%1$s 件のファイルを削除しました。</string>
     <string name="web_no_such_file">そのファイルはありません。</string>
@@ -653,7 +649,7 @@
     <string name="web_nothing_was_added">何も追加しませんでした</string>
     <string name="web_added_then_it_stopped">%1$s を追加したあと停止しました</string>
     <string name="web_could_not_write_the_file">ファイルを書き込めませんでした</string>
-    <string name="web_added_tracks_2">%1$s を追加しました：%2$s 曲。</string>
+    <plurals name="web_added_tracks_2"><item quantity="other">%1$s を追加しました：%2$s 曲。</item></plurals>
     <string name="web_added_playlists">%1$s 件のプレイリストを追加：%2$s。</string>
     <string name="web_optional">（任意）</string>
     <string name="web_the_key_above_is_the_one">上のキーはこのサーバーのすべての %1$s アカウント共通です。サインインはアカウントごとに行います。</string>
@@ -774,15 +770,15 @@
     <string name="web_replaced_removed">%1$s：%2$s 曲を置き換え、%3$s 曲を削除。%4$s</string>
     <string name="web_the_new_version_is_in_and">新しい版は入りましたが、古い項目も残っています。%1$s は「削除する」を選んでください。</string>
     <string name="web_nothing_to_undo">元に戻すものはありません。</string>
-    <string name="web_entries_back">%1$s：%2$s 件を戻しました。</string>
+    <plurals name="web_entries_back"><item quantity="other">%1$s：%2$s 件を戻しました。</item></plurals>
     <string name="web_looks_through_your_playlists_and">%1$s のプレイリストとお気に入りから、再生できなくなった曲を探します。選ぶまで何も変わりません。</string>
     <string name="web_scan">%1$s をスキャン</string>
     <string name="web_last_fixes">最近の修正</string>
-    <string name="web_entries">%1$s 件</string>
-    <string name="web_put_the_entries_back_as_they">%1$s 件を元どおりに戻しますか？</string>
+    <plurals name="web_entries"><item quantity="other">%1$s 件</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="other">%1$s 件を元どおりに戻しますか？</item></plurals>
     <string name="web_replaced">置き換え：</string>
     <string name="web_removed_4">削除：</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s：プレイリスト %2$s 件を読み込み、再生できない曲 %3$s 件。</string>
+    <plurals name="web_unplayable_read"><item quantity="other">%1$s：プレイリスト %2$s 件を読み込み</item></plurals>
     <string name="web_everything_plays">すべて再生できます。</string>
     <string name="web_replace_with">%1$s — %2$s に置き換え</string>
     <string name="web_apply_to">%1$s に適用</string>
@@ -809,7 +805,7 @@
     <string name="web_playlists_sent_once_and_the_songs">一度だけ送ったプレイリストと要確認の曲</string>
     <string name="web_the_playlists_sent_once_to_a">サービスに一度だけ送ったプレイリスト（セットリスト、貼り付けたリスト）：それぞれの結果と要確認の曲。</string>
     <string name="web_join_a_playlist_shared_with_friends">友だちと共有しているプレイリストに参加</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">招待リンクから共有プレイリストに参加します。誰かが追加した曲はほかの人にも届きます。</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">自分と友だちのためのプレイリスト。それぞれが自分のサービスで聴けます。新しく作るか、招待リンクで参加します。だれかが追加した曲はほかの人にも届きます。</string>
     <string name="web_new_albums_and_singles_of_a">プレイリストのアーティストの新しいアルバムとシングル</string>
     <string name="web_the_new_albums_eps_and_singles">プレイリストのアーティストの新しいアルバム、EP、シングル（Deezer と MusicBrainz、アカウント不要）を、どのサービスのプレイリストにも。今すぐでも毎週でも。</string>
     <string name="web_roast_my_playlist">プレイリストをいじって</string>
@@ -832,7 +828,6 @@
     <string name="web_latest_setlists_of_a_playlists">プレイリストのアーティストの最新セットリスト</string>
     <string name="web_the_latest_setlists_of_a_playlists">プレイリストのアーティストの最新セットリスト（setlist.fm）：ライブを選んで、どのサービスのプレイリストにもできます。</string>
     <string name="web_stats">統計</string>
-    <string name="web_all_time_stats">全期間の統計</string>
     <string name="web_your_whole_listening_history_added">再生履歴のすべてを集計</string>
     <string name="web_your_services_export_of_your">サービスから書き出した再生履歴を集計：時間、曲、アーティストを年ごとに。希望すれば ListenBrainz に送れます。</string>
     <string name="web_tracks_your_syncs_moved_time_saved">同期で移した曲、節約した時間</string>
@@ -1472,19 +1467,11 @@
     <string name="web_choose_your_exports_file">書き出したファイルを選んでください。</string>
     <string name="web_read_listens">読み込み：再生 %1$s 回。</string>
     <string name="web_no_listening_history_in_this_file">このファイルに再生履歴がありません。サービスから書き出した .zip（または .json）をアップロードしてください。</string>
-    <string name="web_all_time_top_songs">全期間のよく聴いた曲</string>
     <string name="web_connect_listenbrainz_with_your_user">先にユーザートークンで ListenBrainz を接続してください。</string>
     <string name="web_upload_the_export_again_its_listens">もう一度アップロードしてください。Trackhop を再起動すると再生データは残りません。</string>
     <string name="web_sent_of">%1$s / %2$s を送信</string>
     <string name="web_already_sending">すでに送信中です。</string>
-    <string name="web_ask_your_service_for_your_data">サービスに自分のデータを請求し（Spotify：プライバシー › 拡張ストリーミング履歴、YouTube：Google Takeout の YouTube と YouTube Music の履歴、Deezer：個人データ、Apple Music：privacy.apple.com の Apple メディアサービス情報）、届いた .zip、または .json、.csv をアップロードしてください。ここに残るのは集計だけで、再生データはどこにも書き込みません。</string>
     <string name="web_your_export_zip_json_xlsx_or">書き出したファイル（.zip、.json、.xlsx、.csv）</string>
-    <string name="web_read_it">読み込む</string>
-    <string name="web_since">%1$s、%2$s から</string>
-    <string name="web_played">再生</string>
-    <string name="web_save_the_top_songs_as_a">よく聴いた曲をファイルのプレイリストとして保存</string>
-    <string name="web_send_the_listens_to_listenbrainz">再生データを ListenBrainz に送る</string>
-    <string name="web_send_every_listen_of_the_export">書き出した再生データをすべて ListenBrainz アカウントに送りますか？</string>
     <string name="web_say_what_was_listened_to_an">聴いたものを指定してください：アルバム、プレイリスト、リスト。</string>
     <string name="web_no_songs_to_mark">記録する曲がありません。</string>
     <string name="web_last_fm_is_not_connected">Last.fm は接続されていません。</string>
@@ -1511,18 +1498,18 @@
     <string name="web_the_songs">曲</string>
     <string name="web_not_an_invite_link_https_trackhop">招待リンクではありません（https://trackhop.org/join#…）。</string>
     <string name="web_that_is_a_collections_invite_join">コレクションの招待です。今のところアプリから参加してください。</string>
-    <string name="web_that_group_meets_in_a_shared">そのグループは共有フォルダーを使います。スマホから参加してください。</string>
+    <string name="web_that_group_meets_in_a_shared">そのグループは共有フォルダーを使っています。ここでのフォルダーを指定してください。</string>
     <string name="web_pick_a_connected_service_to_keep">置いておく接続済みサービスを選んでください。</string>
     <string name="web_not_in_that_group">そのグループに入っていません。</string>
     <string name="web_left_your_playlist_stays_as_it">%1$s から抜けました。プレイリストはそのままです。</string>
     <string name="web_syncing_2">%1$s を同期中です。</string>
     <string name="web_joined_its_songs_are_coming">%1$s に参加しました。曲が届きます。</string>
-    <string name="web_a_playlist_shared_with_friends">友だちと共有するプレイリストです。誰かが追加した曲はほかの人にも届きます。メンバーから届いた招待リンク（アプリの 共有 › 招待）を貼り付け、置き場所を選んでください。共有フォルダーを使うグループにはスマホが必要です。</string>
-    <string name="web_join_with_an_invite_link">招待リンクで参加</string>
+    <string name="web_a_playlist_shared_with_friends">友だちと共有するプレイリストです。誰かが追加した曲はほかの人にも届きます。メンバーから届いた招待リンク（アプリの 共有 › 招待）を貼り付け、置き場所を選んでください。共有フォルダーを使うグループにはスマホが必要です。プレイリストのフォロー用リンクもここに貼り付けられます。</string>
+    <string name="web_join_with_an_invite_link">リンクで参加またはフォロー</string>
     <string name="web_how_the_others_will_see_you">ほかの人に見える名前</string>
     <string name="web_keep_it_on">置き場所</string>
-    <string name="web_a_new_playlist_there_named_as">グループ名の新しいプレイリストを作ります。</string>
-    <string name="web_join">参加</string>
+    <string name="web_a_new_playlist_there_named_as">同じ名前の新しいプレイリストを作ります。</string>
+    <string name="web_join">参加またはフォロー</string>
     <plurals name="web_members"><item quantity="other">メンバー %1$s 人：</item></plurals>
     <string name="web_kept_on">置き場所：%1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">%1$s から抜けますか？プレイリストはそのままです。</string>
@@ -1665,19 +1652,9 @@
     <string name="web_back_on_the_list">%1$s 曲をリストに戻しました。</string>
     <string name="web_the_tracks_of_your_playlists_that_2">プレイリストにあって自分のサーバー（Navidrome、Jellyfin、Emby、Plex、Lyrion、Mopidy）にまだない曲：同期で見つからなかったものを1曲ずつ。入手したらチェックするとリストから消えます。ここでダウンロードや購入はしません。</string>
     <string name="web_none_of_your_syncs_goes_to">自分のサーバーへの同期はまだありません。</string>
-    <string name="web_one_line_per_track">1曲1行</string>
-    <string name="web_hide_ticked_ones">チェック済みを隠す（%1$s）</string>
-    <string name="web_show_ticked_ones_too_0_nothing">チェック済みも表示（0）：まだありません。入手した曲にチェックを入れるとここに出ます。</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr：Settings › Import Lists › Custom List、List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code>（このキーで開けるのはこのリストだけで、API のトークンを新しくすると変わります）。Lidarr は MusicBrainz ID がわかるアーティスト（曲の ISRC か正確な名前から）を追加します。</string>
     <string name="web_the_songs_not_found_on_every">自分のサーバーだけでなく全サービスで見つからなかった曲：%1$s見つからなかった曲&lt;/a>。</string>
-    <string name="web_nothing_missing">足りない曲はありません</string>
-    <string name="web_or_you_got_it_all">（またはすべて入手済み）</string>
-    <string name="web_buy_on_bandcamp">%1$sBandcamp&lt;/a> で購入</string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">%1$s から（%2$s）</string>
-    <string name="web_got_the_ticked_ones">チェックしたものを入手済みに</string>
-    <string name="web_put_back_on_the_list_what">間違えてチェックした曲をリストに戻す：</string>
-    <string name="web_not_got_after_all">やはり未入手</string>
     <string name="web_saved_tracks_in_the_file_playlist">%1$s 曲をファイルのプレイリスト「%2$s」に保存しました。「ファイルのプレイリスト」からどのサービスにも同期できます。</string>
     <string name="web_the_songs_your_syncs_last_runs">最近の同期で見つからなかった曲を、全サービス分、1曲ずつ。ダウンロードするか、ファイルのプレイリストに保存して別のサービスに同期できます。自分のサーバーの一覧（チェックと Lidarr 対応）は%1$sサーバーにない曲&lt;/a>へ。</string>
     <string name="web_nothing_missing_your_syncs_found">足りない曲はありません。すべて見つかりました。</string>
@@ -1873,7 +1850,6 @@
     <string name="web_playlists_links_and_search_from">ウェブの提供元からのプレイリスト、リンク、検索。</string>
     <string name="web_none_installed">インストールなし。</string>
     <string name="web_installed">%1$s 件インストール済み。</string>
-    <string name="web_trackhop_community">Trackhop コミュニティ</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Plex サーバーからの音の似たミックスと旅</string>
     <string name="web_songs_that_sound_like_one_you">Plex サーバーの音の分析から、選んだ曲に似た曲や、ある曲から別の曲への旅を作ります。プレイリストをサーバーのユーザーにコピーすることもできます。</string>
     <string name="web_connect_a_plex_server_first">先に Plex サーバーを接続してください（サービス）。</string>
@@ -2144,4 +2120,53 @@
     <string name="web_exact_copies_keep_only">完全コピーは元にある曲だけを残します。次の同期の実行で、どちらか一方が外れることがあります：%1$s。</string>
     <string name="web_iphone_alpha">iPhone をお使いですか？アルファ版をお試しください。無料で、パソコンからインストールします。%1$sガイド&lt;/a></string>
     <string name="web_it_had_got_to_song">%2$s 曲中 %1$s 曲目まで進んでいました。それまでに見つけた曲は残っており、もう一度検索しません。</string>
+    <string name="web_shared_signin_desc">そのサーバーの自分のアクセストークン（tk_…）、またはユーザー名とパスワード。ここにだけ保存されます。招待にはサインインが必要なことだけが書かれ、メンバーはそれぞれ自分のものを入力します。</string>
+    <string name="web_shared_folder_path">フォルダーのパス</string>
+    <string name="web_shared_folder_desktop">グループがすでに共有している、このコンピューター上のフォルダー。Google Drive、Dropbox、Nextcloud、Syncthing はそれぞれここにフォルダーを持ちます。開ける人はグループを読めます。</string>
+    <string name="web_shared_folder_server">グループがすでに共有している、このサーバー上のフォルダー（たとえば Nextcloud や Syncthing のもの）。Docker ではコンテナーにマウントされている必要があります。開ける人はグループを読めます。</string>
+    <string name="web_shared_folder_iphone">そのグループは共有フォルダーを使っていますが、iPhone アプリでは開けません。準備のいらないグループを頼んでください。ここでも使えます。</string>
+    <string name="web_shared_folder_missing">ここにフォルダー %1$s はありません。グループが共有しているフォルダーのパスを入力してください。</string>
+    <string name="web_shared_no_server">ここには Trackhop サーバーが設定されていません。先に自分のサーバーとの連携をオンにしてください。</string>
+    <string name="web_shared_not_yours">「%1$s」はほかの人のものです。グループは自分のプレイリストから始めます。</string>
+    <string name="web_rules_pick_below">下で選んだリストを使う</string>
+    <string name="web_wanted_itself">自動で保存・送信されます</string>
+    <string name="web_wanted_not_set">未設定：このサーバーのフォルダまたは Lidarr</string>
+    <string name="web_wanted_written">%1$s に書き込み</string>
+    <string name="web_wanted_lidarr_too">Lidarr にも</string>
+    <string name="web_lidarr_short">これらの曲が入ったアルバムだけを、あなたの Lidarr に頼みます。</string>
+    <string name="web_update_the_link">リンクを更新</string>
+    <string name="web_fwatch_minute">1分ごとに確認します。</string>
+    <string name="web_fwatch_own_folder">サーバーは共有されています。監視できるのは%1$sだけです。管理者に作成してもらえます。</string>
+    <string name="web_fwatch_flatpak">FlatpakでインストールしたTrackhopからは%1$sが見えません。フォルダがある場合は、次のコマンドで読み取り専用で開き、Trackhopを起動し直してください: %2$s</string>
+    <string name="web_show_qr">QR コードを表示</string>
+    <string name="web_event_signin_expired">サインインの期限が切れた</string>
+    <string name="web_event_removals_held">削除が確認を待っている</string>
+    <string name="web_event_songs_notfound">初めて見つからない曲が出た</string>
+    <string name="web_prof_see">変わる内容を見る</string>
+    <string name="web_prof_saved">プロファイル「%1$s」を保存しました。同期は変わっていません。</string>
+    <string name="web_prof_deleted">プロファイルを削除しました。適用済みの同期のオプションはそのままです。</string>
+    <string name="web_prof_needs">プロファイルに名前と、少なくとも 1 つのオプションを設定してください。</string>
+    <string name="web_prof_yes_first">変更はありません。このプロファイルの内容は曲の削除を許可することだけで、チェックが必要です。</string>
+    <string name="web_welcome_bring">すでに別の場所でTrackhopをお使いですか？設定を持ち込めます</string>
+    <string name="web_howto_connect">「%1$s」で、音楽があるサービスを追加してログインします。必要なものはそれぞれの画面に書かれています。サービス自身のログインページがあれば、そこでログインします。</string>
+    <string name="web_howto_target">• 同期先：サービスと、そこにある新しいプレイリストまたは既存のプレイリスト。File はリストを Trackhop 内に保存します。</string>
+    <string name="web_howto_preview">同期のカードとページにある「%1$s」は、何も変更せずに、追加される曲、見つからなかった曲、確認が必要な一致を表示します。</string>
+    <string name="web_howto_run">「%1$s」を押してから同期を開くと、進み具合がわかります。ステップの区切りで停止できます。終わるとカードに数字が表示され、対応が必要なことがあればラベルが付きます。</string>
+    <string name="web_howto_held">1回の実行で10曲を超え、かつ同期先の4分の1を超える曲が削除される場合、まだ何も削除されません。同期に保留中の曲数が表示されます。そこでリストを開き、確認して承認してください。それまでは、スケジュール実行でも保留のままです。</string>
+    <string name="web_howto_search">• 曲名、または「アーティスト - 曲名」で検索するか、曲のリンクを貼り付けます。</string>
+    <string name="web_howto_order">カードの ⋮ メニュー：%1$s。幅の広いウィンドウの大きいカードでは、カードの矢印を使います。星、色、タグは「%2$s」にあります。</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s：大・中・小のカード、またはグリッド状の小さなタイル。</string>
+    <string name="web_howto_restore">• プレイリスト：コピーは %1$s › %2$s にあります。その1つから、好きなサービスへの同期を作成します。</string>
+    <string name="web_howto_discover">ページの下にある「%1$s」でカードを移動できます。「%2$s」で元に戻ります。</string>
+    <string name="web_images_summary">リストと「発見」に表示されるプレイリストのカバー。オフにすると通信量を節約できます。</string>
+    <string name="web_server_locks_desc">このパソコンと Trackhop サーバー（Docker）が各プレイリストに交代で書き込むので、両方で実行される同期でも曲が二重に追加されることはありません。サーバーに接続できないときは、同期は通常どおり実行されます。</string>
+    <string name="web_server_locks_unreachable">サーバーから応答がありません。アドレスと、このパソコンから接続できることを確認してください。</string>
+    <string name="web_fwatch_admin_only">サーバーは共有されていて、管理者が各自のフォルダの場所を決めていません。フォルダを選べるのは管理者だけです。</string>
+    <string name="web_folder_own_or_in_it">サーバーは共有されています。%1$sか、その中のフォルダを選んでください。管理者に作成してもらえます。</string>
+    <string name="web_lifetime_private">ファイルはあなたの Trackhop 内にとどまります。希望すれば再生履歴を ListenBrainz に送ることもできます。</string>
+    <string name="web_lifetime_reading">ファイルを読み込み中…</string>
+    <string name="web_lifetime_niche_ask">わたしの音楽はどれだけニッチ？</string>
+    <string name="web_lifetime_niche_from">あなたの上位アーティストを何人が聴いているかを MusicBrainz と ListenBrainz に問い合わせます。</string>
+    <string name="web_hopback_notice_where">「通知」ページに表示され、通知チャンネルにも届きます。</string>
+    <string name="web_hopback_notice_iphone">iPhone では Trackhop を開いたときに届きます（iOS は閉じたアプリの動作を許しません）。「通知」ページに表示され、通知チャンネルにも届きます。</string>
 </resources>

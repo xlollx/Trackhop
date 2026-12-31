@@ -81,6 +81,12 @@ object DestinationCopies {
 
     fun keep(env: Env): Int = env.store.data.settings.destinationCopies.coerceAtLeast(0)
 
+    /** How many are kept from now on, one of [KEEP_CHOICES]; 0 also deletes the copies made before each sync ([RunCopies]). */
+    fun setKeep(env: Env, n: Int) {
+        env.store.updateSettings { it.copy(destinationCopies = n) }
+        if (n == 0) RunCopies.clear(env)
+    }
+
     private val locks = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
 
     /**
@@ -157,7 +163,8 @@ object DestinationCopies {
             try {
                 val songs = provider.tracks(env, pl.id)
                 parts += Part(pl.id, pl.name, songs)
-                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), songs.size)) PlaylistHistory.record(env, provider, pl.id, pl.name, songs, now, own = pl.ownedByMe)
+                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), songs.size)) PlaylistHistory.record(env, provider, pl.id, pl.name, songs, now, own = pl.ownedByMe,
+                    unread = pl.trackCount - provider.unlisted(pl.id) - songs.size)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

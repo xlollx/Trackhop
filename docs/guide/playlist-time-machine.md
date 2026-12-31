@@ -27,6 +27,26 @@ Before anything is written, Trackhop reads the playlist as it is now. It says wh
 change at their next run, or take it to other playlists. When a service does not give the whole playlist,
 nothing in it is touched: you can only make a copy.
 
+## Put it back as it was before a sync
+
+A sync did something you did not want? Open **Log** (on Desktop and Docker the sync's own page), find that
+run and choose **Before this sync…**. For a multi sync, it is in *What the last sync did here*, for each
+playlist.
+
+- Before every sync that changes a playlist, small ones too, Trackhop keeps a copy of it, made from what the
+  sync has just read. The last 5 copies of each playlist are kept: *Tools › Backup & restore*, under *Copies before
+  big syncs*, sets how many (0 turns them off and deletes them). They take 20 MB at most; the oldest go first.
+- The page shows the songs that would come back and those that would go, and asks before it writes. Everything
+  that changed after that moment is undone, also what you changed yourself.
+- When only an older version is left, it says from when. When the sync itself could not read the whole
+  playlist, it says how many songs are missing. With such a copy nothing is taken out: you can put back what is
+  missing, or make a copy.
+- **Pause these syncs first** is on: a sync that copies into this playlist would make the same changes again.
+  A two-way sync or a multi sync would bring back the songs you took out here and add the ones you put back to
+  the other playlists; it removes nothing there. Turn the sync on again when you want it to run: the *Syncs*
+  page reminds you while it is off.
+- Trackhop on another device may do the same changes again: pause the sync there too.
+
 ## What it can and cannot see
 
 - **It starts from now.** A playlist is noted when a sync, a copy or a backup reads it, from version 2.6
@@ -47,6 +67,6 @@ full, the older ones go first and the page says so. The versions are not in the 
 time machine on. Turning it off also deletes the copies that [Where is this song?](where-is-this-song)
 looks in.
 
-From a script: `trackhop timemachine` ([command line](cli)) or `/api/v1/timemachine` ([API](docker#api)).
+From a script: `trackhop timemachine`, `trackhop timemachine before <run>` ([command line](cli)) or `/api/v1/timemachine` ([API](docker#api)).
 
 [How to undo a sync](undo-a-sync) · [Back up all your playlists](backup-spotify-playlists) · [Back to the guide](./)

@@ -21,7 +21,7 @@ object PluginRegistry {
      * DER | tail -c 32 | base64`). More than one during a key change (plugins-registry/docs/publishing.md). The
      * private half is only in the registry's publishing workflow.
      */
-    val KEYS: List<String> = listOf("oa+cvRqAV0bToaNAhpnTjxnErga1DcXZXoH3yBBi2EQ=")
+    val KEYS: List<String> = listOf("tuIh7hMExOiL9cw6TRBpCBp0IYZqDWRCYsIjJGfe/Ss=")
 
     /** [KEYS] (or [encoded]) as usable public keys; malformed or weak ones are dropped. */
     fun keys(encoded: List<String> = KEYS): List<ByteArray> = encoded.mapNotNull { k ->
@@ -64,7 +64,15 @@ enum class RegistryProblem {
      */
     STALE,
     /** Written in a newer format: this Trackhop needs an update to read it. */
-    NEEDS_NEWER_APP,
+    NEEDS_NEWER_APP;
+
+    /** What the page says, by its string's name, when it has no list to show because of this. */
+    val emptyText: String get() = when (this) {
+        OFFLINE -> "plugins26_list_unreachable"
+        BAD_SIGNATURE, BAD_FILE, ROLLBACK -> "plugins26_list_refused"
+        // An error of the site is also what it answers before the list is published.
+        NOT_CONFIGURED, UNAVAILABLE, STALE, NEEDS_NEWER_APP -> "plugins24_catalog_empty"
+    }
 }
 
 /**

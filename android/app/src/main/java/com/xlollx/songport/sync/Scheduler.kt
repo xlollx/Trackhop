@@ -79,6 +79,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         var batchStopped = true
         // A playlist of a collection (shared/Collections): the collection's list is read for news when due.
         if (scheduled) com.xlollx.songport.ui.CollectionUi.check(ctx, jobs)
+        // The files of the watched folder (#267), so that a sync from a File playlist starts from what they hold now.
+        if (scheduled && jobs.isNotEmpty()) WatchedFolderRun.look(ctx)
         // Le sync manuali possono durare piu' dei 10 minuti concessi a un lavoro in background
         // (migliaia di brani verso YouTube): in primo piano, con una notifica di avanzamento.
         // Every worker shares one notification (see SyncNotice): its content is all the syncs running.
@@ -118,6 +120,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     return@run
                 }
                 atWork[job.id] = id
+                closing -= job.id
                 var cut = false
                 com.xlollx.songport.widget.Widgets.refresh(ctx)
                 val engine = SyncEngine(ctx)
@@ -128,14 +131,14 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         // its thread (SyncState.checkpoint), and a few paused syncs would take every
                         // Default thread, so the others could never reach their own pause, and the
                         // notification, which follows them on Default, would stop updating.
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { engine.run(job, unattended = scheduled) { p ->
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.xlollx.songport.providers.MusicProvider.madeWhere(job) { engine.run(job, unattended = scheduled) { p ->
                             // The shared notification follows SyncState: this update reaches it too.
                             SyncState.progress(job.id, p)
                             // Pausa o stop chiesti dall'utente: qui, fra un passo e l'altro. L'attesa imposta
                             // dal servizio e' tempo che deve passare comunque: in pausa il conto alla rovescia
                             // continua, e' l'abbinamento che si ferma appena l'attesa finisce.
                             if (p.isWait) SyncState.stopCheck(ctx, job.id) else SyncState.checkpoint(ctx, job.id)
-                        } }
+                        } } }
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         // Fermato dal sistema, non dall'utente: WorkManager riprende il lavoro da solo e la
                         // cache degli abbinamenti evita di rifare le ricerche. Lo si annota, non e' un errore.
@@ -146,6 +149,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         cut = true
                         throw e
                     }
+                    if (batch == null && jobId == job.id) closing += job.id
                     Diagnostics.log(ctx, "sync", "end ${job.name}: ${SyncLog.end(report)}")
                     batchId?.let { SyncState.batchDone(it, job.id, SyncLog.result(report)) }
                     // Una sync programmata morta per mancanza di rete non ha "fallito": WorkManager la
@@ -195,6 +199,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                             ?.let { Diagnostics.log(ctx, "notify", "${c.name} (${c.kind.label}): $it") }
                     }
                     if (!networkGone && !requeued) MusicChatWorker.afterRun(ctx, job, report)
+                    if (!networkGone && !requeued) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LinkUpdates.afterRun(ctx.env, job, report) }
                 } finally {
                     val again = SyncState.turn {
                         val stopped = job.id in SyncState.stopping.value
@@ -237,6 +242,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         }
         com.xlollx.songport.widget.Widgets.refresh(ctx)
         runCatching { Unopened.check(ctx) }
+        beforeEnd?.invoke(jobId)
         return Result.success()
     }
 
@@ -260,6 +266,16 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         private val owed: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         /** The syncs the person stopped after Android had stopped their work, by that work: its next start passes over them. */
         private val passed = java.util.concurrent.ConcurrentHashMap<java.util.UUID, Set<String>>()
+        /**
+         * The syncs whose run by itself has its report while its work may still be closing (the notices, the widgets, the
+         * state on the disk): to WorkManager that work still runs, and one asked for now under the same name would be dropped,
+         * though the person sees the last one over. Until the next run of the sync starts.
+         */
+        private val closing: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+        /** Takes the turn after a run of [jobId] that is closing: true for the first who asks, and the next one waits in line already. */
+        internal fun turnAfter(jobId: String): Boolean = closing.remove(jobId)
+        /** Called with the work's sync just before the work ends, for the tests that ask for a run right then. */
+        @androidx.annotation.VisibleForTesting internal var beforeEnd: ((String) -> Unit)? = null
         /** The start of the work each batch's record belongs to, by the batch's id: the last one. */
         private val records = java.util.concurrent.ConcurrentHashMap<String, SyncWorker>()
 
@@ -298,19 +314,22 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
 /**
  * The weekly look at the user's playlists ([PlaylistCheck]), or one asked for now ([ASKED]): what it finds
- * goes in the list of the playlists' news, whose one notice tells it. Cut short by Android, it goes on
+ * goes in the list of the playlists' news, whose one notice tells it. With it, the songs that did not play and
+ * that the person kept or took out are looked for again ([PlaysAgain]), also where the look itself is off. Cut short by Android, it goes on
  * from the playlist it had come to.
  */
 class UnplayableWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val asked = inputData.getLong(ASKED, 0)
-        val r = try {
+        // Without the general look, only the songs the person made a choice about are looked for.
+        val r = if (asked == 0L && !PlaylistCheck.on(ctx.env)) null else try {
             PlaylistCheck.run(ctx.env, all = asked > 0, now = if (asked > 0) asked else System.currentTimeMillis()) { p, name -> progress.value = if (name.isEmpty()) p.label(ctx.env) else name }
         } finally {
             progress.value = null
         }
-        return if (r.nothingRead && r.failed.all { isTransientNetwork(it) }) Result.retry() else Result.success()
+        val again = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PlaysAgain.look(ctx.env) }
+        return if (r != null && r.nothingRead && r.failed.all { isTransientNetwork(it) } || again.nothingRead && again.failed.all { com.xlollx.songport.net.NetError.isNetwork(it) }) Result.retry() else Result.success()
     }
 
     companion object {
@@ -382,6 +401,21 @@ class PluginListWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
     }
 }
 
+/** The daily look whether the month's Hopback is to be told of ([HopbackNotice]): there only while its switch is on, and it asks nobody anything. */
+class HopbackNoticeWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val ctx = applicationContext
+        val now = java.time.LocalDateTime.now()
+        val month = HopbackNotice.due(ctx.env, now) ?: return Result.success()
+        // Marked first: told once at most, even if Android stops the work halfway.
+        HopbackNotice.markTold(ctx.env, now)
+        val m = HopbackNotice.message(ctx.env, month, ctx.resources.configuration.locales[0])
+        com.xlollx.songport.Notifications.hopback(ctx, m)
+        com.xlollx.songport.notify.Notify.sendAll(ctx.env, HopbackNotice.channels(ctx.env), m, HopbackNotice.KIND, HopbackNotice.TARGET)
+        return Result.success()
+    }
+}
+
 /** The daily look for a dated copy of the personal servers' play counts ([PlayHistory]): nothing to do on most days. A server out of reach is asked again some hours later, three times a day at most: the phone may be away from home at the hour of the look. */
 class PlayHistoryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
@@ -416,6 +450,7 @@ object Scheduler {
     private const val UPDATE_WORK = "app-update-check"
     private const val PLUGIN_LIST_WORK = "plugin-list"
     private const val PLAY_HISTORY_WORK = "play-history"
+    private const val HOPBACK_NOTICE_WORK = "hopback-notice"
     private const val ALERTS_WORK = "artist-alerts"
     private const val ALERTS_MORE_WORK = "artist-alerts-more"
     private const val KEEP_ALIVE_WORK = "session-keep-alive"
@@ -517,6 +552,21 @@ object Scheduler {
         wm.enqueueUniquePeriodicWork(PLUGIN_LIST_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
+    /** The daily look of the monthly notice of Hopback ([HopbackNoticeWorker]) while its switch is on, in the late morning; else nothing. */
+    fun applyHopbackNotice(ctx: Context, ask: Boolean = false): Unit = synchronized(lock) {
+        val wm = WorkManager.getInstance(ctx)
+        if (!HopbackNotice.on(ctx.env)) {
+            wm.cancelUniqueWork(HOPBACK_NOTICE_WORK)
+            return@synchronized
+        }
+        if (ask) com.xlollx.songport.NotificationAsk.onUse()
+        val now = java.time.LocalDateTime.now()
+        val at = now.toLocalDate().atTime(HopbackNotice.FROM_HOUR + 1, 0).let { if (it.isAfter(now)) it else it.plusDays(1) }
+        val req = PeriodicWorkRequestBuilder<HopbackNoticeWorker>(1, TimeUnit.DAYS)
+            .setInitialDelay(java.time.Duration.between(now, at).toMinutes(), TimeUnit.MINUTES).build()
+        wm.enqueueUniquePeriodicWork(HOPBACK_NOTICE_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
     /** The daily look for a copy of the servers' play counts ([PlayHistoryWorker]) while its switch is on and such a server is connected. */
     fun applyPlayHistory(ctx: Context): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
@@ -541,10 +591,10 @@ object Scheduler {
         WorkManager.getInstance(ctx).enqueueUniqueWork("$PLAY_HISTORY_WORK-now", ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
-    /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */
+    /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni; c'è anche solo per i brani da cercare ancora ([PlaysAgain]). */
     fun applyUnplayable(ctx: Context, ask: Boolean = true): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
-        if (!Store.get(ctx).data.settings.unplayableCheck) {
+        if (!Store.get(ctx).data.settings.unplayableCheck && !PlaysAgain.needed(ctx.env)) {
             wm.cancelUniqueWork(UNPLAYABLE_WORK)
             return@synchronized
         }
@@ -745,6 +795,7 @@ object Scheduler {
         applyUpdateCheck(ctx)
         applyPluginList(ctx)
         applyPlayHistory(ctx)
+        applyHopbackNotice(ctx)
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         GroupNewsWorker.apply(ctx)
@@ -813,8 +864,16 @@ object Scheduler {
             .setInputData(workDataOf(SyncWorker.KEY_JOB to jobId, SyncWorker.KEY_SCHEDULED to false))
             .addTag("sync")
             .build()
-        WorkManager.getInstance(ctx).enqueueUniqueWork("run-$jobId", ExistingWorkPolicy.KEEP, req)
+        // Asked again while it runs or waits: that one is enough. Right after it ended: a new run, once the last one's work has closed.
+        val policy = if (SyncWorker.turnAfter(jobId)) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP
+        WorkManager.getInstance(ctx).enqueueUniqueWork("run-$jobId", policy, req)
         return true
+    }
+
+    /** Syncs just made and kept in the store ([FolderSyncs]): their schedule, and their first run, one after the other. [scheduled]: as [runInSequence]. */
+    fun startMade(ctx: Context, made: List<SyncJob>, scheduled: Boolean = false) {
+        made.forEach { apply(ctx, it) }
+        runInSequence(ctx, made.map { it.id }, scheduled = scheduled)
     }
 
     /**

@@ -462,7 +462,7 @@ internal fun NwayLastSheet(
                     ServiceLogo(Providers.byId(m.playlist.provider), 40.dp, ring = accountRing(m.playlist.provider))
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.nway_last_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                        WholeWords(stringResource(R.string.nway_last_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                         Text(
                             listOf(nwayService(m.playlist.provider), playlistDisplayName(m.playlist.playlistId, m.playlist.playlistName, Providers.byId(m.playlist.provider)?.serviceId)).filter { it.isNotBlank() }.joinToString(" · "),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -472,6 +472,7 @@ internal fun NwayLastSheet(
                 }
             }
             last?.let { songs(listed.first(), error(it), it.quiet, whole, it.id, back) { k -> whole = whole + k } }
+            if (last?.changed == true) item(key = "undo") { UndoRunButton(last.down, m.down, Modifier.padding(top = 8.dp)) }
             if (parts.size > 1) item {
                 Text(stringResource(R.string.nway_last_before), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() })
             }
@@ -493,7 +494,10 @@ internal fun NwayLastSheet(
                         Icon(if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (isOpen) songs(listed[i], error(p), p.quiet, whole, p.id) { k -> whole = whole + k }
+                if (isOpen) {
+                    songs(listed[i], error(p), p.quiet, whole, p.id) { k -> whole = whole + k }
+                    if (p.changed) item(key = "undo-" + p.id) { UndoRunButton(p.down, m.down, Modifier.padding(top = 8.dp)) }
+                }
             }
         }
     }

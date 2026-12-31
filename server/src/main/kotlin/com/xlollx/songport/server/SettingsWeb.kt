@@ -99,10 +99,23 @@ internal fun Web.settingsPage(r: Web.Req) {
                 env.store.updateSettings { it.copy(isrcLookup = r.form["isrc"] == "on") }
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#isrc")
             }
+            "edition" -> {
+                r.form["edition"]?.takeIf { it in com.xlollx.songport.model.MatchPolicy.EDITIONS }?.let { v -> env.store.updateSettings { it.copy(edition = v) } }
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#edition")
+            }
+            "media" -> {
+                r.form["media"]?.takeIf { it in com.xlollx.songport.model.MatchPolicy.MEDIA }?.let { v -> env.store.updateSettings { it.copy(media = v) } }
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#media")
+            }
             "favorites" -> {
                 env.store.updateSettings { it.copy(favoritesOnTop = r.form["favoritesOnTop"] == "on") }
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#favorites")
             }
+            "images" -> {
+                env.store.updateSettings { it.copy(discoverImages = r.form["images"] == "on") }
+                return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#images")
+            }
+            "server-locks" -> return ServerLocksWeb.save(this, r)
             "help-buttons" -> {
                 env.store.updateSettings { it.copy(helpButtons = r.form["helpButtons"] == "on") }
                 return redirect(r.ex, "/settings?ok=${q(tx("web_lidarr_saved"))}#help-buttons")

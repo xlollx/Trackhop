@@ -41,15 +41,20 @@ internal object UnplayableWork {
     }
 
     /** False when something is at work there already: said, with the undo to press again. */
-    fun undo(ctx: Context, fix: UnplayableFix): Boolean {
-        val provider = Providers.byId(fix.provider) ?: return false
-        if (fix.provider in running.value) { PutBacks.say(PutBacks.Done(ctx.getString(R.string.unplayable_step_held), fix)); return false }
-        return start(fix.provider, undoing = true) { onProgress ->
-            val text = try {
-                val u = LibraryTools.undoUnplayable(ctx.env, provider, fix, onProgress)
-                said(ctx.getString(R.string.unplayable_undone, u.back), if (u.atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
+    fun undo(ctx: Context, fixes: List<UnplayableFix>): Boolean {
+        val id = fixes.firstOrNull()?.provider ?: return false
+        val provider = Providers.byId(id) ?: return false
+        if (id in running.value) { PutBacks.say(PutBacks.Done(ctx.getString(R.string.unplayable_step_held), fixes)); return false }
+        return start(id, undoing = true) { onProgress ->
+            var back = 0
+            var atEnd = false
+            // Playlist by playlist: where the service stops, the others wait for "Undo last fix".
+            val stopped = try {
+                for (fix in fixes) LibraryTools.undoUnplayable(ctx.env, provider, fix, onProgress).let { back += it.back; atEnd = atEnd || it.atEnd }
+                ""
             } catch (e: CancellationException) { throw e } catch (e: Exception) { e.userMessage(ctx) }
-            PutBacks.say(PutBacks.Done(text, null))
+            val done = said(ctx.resources.getQuantityString(R.plurals.unplayable_undone, back, back), if (atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
+            PutBacks.say(PutBacks.Done(if (stopped.isEmpty()) done else if (back == 0) stopped else said(done, stopped)))
         }
     }
 

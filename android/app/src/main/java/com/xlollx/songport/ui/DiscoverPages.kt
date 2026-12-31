@@ -103,7 +103,6 @@ import com.xlollx.songport.providers.playlistInfo
 import com.xlollx.songport.providers.playlists
 import com.xlollx.songport.providers.tracks
 import com.xlollx.songport.sync.ServiceSearch
-import com.xlollx.songport.sync.UniversalLink
 import com.xlollx.songport.sync.Vanished
 import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.Listening
@@ -272,12 +271,15 @@ internal fun WrappedPage(
     snackbar: SnackbarHostState, onGoToAccounts: () -> Unit,
     /** Taps on "Make a new one" in the page's bar, counted: each one more makes a new Hopback. */
     newRequests: Int = 0,
+    /** The review of a run's songs not found, and the page of the listens of a lifetime. */
+    onReview: (String) -> Unit = {}, onLifetime: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
     val history = data.wrapped
+    PruneHopbackSongs()
     val services = remember { LibraryReader.services(ctx) }
     // What it is made from: one listening service and its period, or the libraries of one or more services, each
     // with the playlists picked (the sheet "Make a new Hopback from"); the last choice comes back.
@@ -400,11 +402,12 @@ internal fun WrappedPage(
             // The story first (card after card, full screen); the page below it keeps every figure.
             ToolPrimaryButton(stringResource(R.string.hopback_card_play), onClick = { playing = true }, icon = Icons.Filled.PlayArrow)
             if (playing) com.xlollx.songport.ui.hopback.HopbackStoryDialog(shown) { playing = false }
-            WrappedStory(card, shown, covers.orEmpty(), stringResource(R.string.discover_wrapped_made_on, df.format(Date(shown.madeAt))) + " · " + wrappedSourceLine(ctx, shown))
+            WrappedStory(card, shown, covers.orEmpty(), stringResource(R.string.discover_wrapped_made_on, df.format(Date(shown.madeAt))) + " · " + wrappedSourceLine(ctx, shown)) { leaveOutOfHopback(ctx, scope, snackbar, it) }
             ToolShare(
                 bitmaps, "trackhop-hopback", listOf(card.headline, card.subline.orEmpty()).joinToString(". "),
                 busy = bitmaps == null || rendering, formats = listOf(Cards.Format.STORY, Cards.Format.SQUARE),
             )
+            HopbackMore(shown, onReview, onLifetime)
         }
     }
 
@@ -441,6 +444,7 @@ internal fun WrappedPage(
             }
             if (failed != null) ToolError(failed, onRetry = if (!busy) ({ run() }) else null)
             else if (empty) ToolError(stringResource(R.string.discover_wrapped_empty), onRetry = if (!busy) ({ run() }) else null)
+            HopbackNoticeChoice()
         }
         if (history.isNotEmpty()) ToolSection(stringResource(R.string.discover_wrapped_history)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -493,7 +497,7 @@ private val WRAPPED_HUES = listOf(androidx.compose.ui.graphics.Color(0xFF7C5CFF)
  * as bars, the three figures, the oldest song and the latest addition.
  */
 @Composable
-private fun WrappedStory(card: Cards.WrappedCard, w: Wrapped.Saved, covers: List<Bitmap>, madeOn: String) {
+private fun WrappedStory(card: Cards.WrappedCard, w: Wrapped.Saved, covers: List<Bitmap>, madeOn: String, onLeave: (com.xlollx.songport.sync.HopbackLeftOut.Entry) -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val id = LocalToolIdentity.current
     val white = androidx.compose.ui.graphics.Color.White
@@ -556,6 +560,7 @@ private fun WrappedStory(card: Cards.WrappedCard, w: Wrapped.Saved, covers: List
                         if (count.isNotEmpty()) Text(count, style = MaterialTheme.typography.bodyMedium, color = id.tint(), fontWeight = FontWeight.SemiBold)
                     }
                     Text("1", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = id.tint().copy(alpha = 0.45f))
+                    LeaveOutMenu(w.topArtists.getOrNull(i)?.name ?: name, "", onLeave)
                 } else {
                     Text("${i + 1}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = muted, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 28.dp))
                     Spacer(Modifier.width(8.dp))
@@ -564,12 +569,13 @@ private fun WrappedStory(card: Cards.WrappedCard, w: Wrapped.Saved, covers: List
                     Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
                     Text(count, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
+                    LeaveOutMenu(w.topArtists.getOrNull(i)?.name ?: name, "", onLeave)
                 }
             }
         }
     }
     // 3b. The songs played most, with their covers (a Wrapped of listening).
-    WrappedTopSongs(w.topTracks)
+    WrappedTopSongs(w.topTracks, onLeave)
     // 4. The decades, as bars in the story's colours.
     if (card.decades.isNotEmpty()) ToolSection(card.decadesTitle) {
         card.decades.forEachIndexed { i, (label, share) ->
@@ -622,21 +628,19 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     val clipboard = LocalClipboardManager.current
     var pick by remember { mutableStateOf<CardPick?>(null) }
     var tracks by remember { mutableStateOf<List<Track>?>(null) }
-    // One link, or several for a long playlist (each one gets through chat apps on its own).
-    var built by remember { mutableStateOf<List<UniversalLink.Built>>(emptyList()) }
+    // The same playlist on other services, chosen under the pick.
+    val twins = rememberLinkTwins(pick?.provider?.id, pick?.playlist?.id)
     var busy by remember { mutableStateOf(false) }
     // Reading the playlist failed: said on the page, and "Try again" (which counts up [reads]) reads it again.
     var error by remember { mutableStateOf<String?>(null) }
     var reads by remember { mutableStateOf(0) }
 
     LaunchedEffect(pick, reads) {
-        tracks = null; built = emptyList(); error = null
+        tracks = null; error = null
         val p = pick ?: return@LaunchedEffect
         busy = true
         try {
-            val t = p.provider.tracks(ctx, p.playlist.id)
-            tracks = t
-            built = withContext(Dispatchers.Default) { UniversalLink.buildParts(p.playlist.name.ifBlank { ctx.getString(R.string.card_unnamed_playlist) }, t) }
+            tracks = p.provider.tracks(ctx, p.playlist.id)
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             error = errorText(ctx, e)
         }
@@ -644,14 +648,21 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     }
 
     val id = LocalToolIdentity.current
-    val parts = built
     val name = pick?.playlist?.name.orEmpty()
-    val list = tracks.orEmpty().filter { it.kind.isEmpty() }
+    // One link, or several for a long playlist (each one gets through chat apps on its own).
+    val follow = rememberFollow(pick?.provider, pick?.playlist, name)
+    val update = rememberLinkUpdate(pick?.provider?.id, pick?.playlist?.id, name)
+    val parts = rememberLinks(name.ifBlank { stringResource(R.string.card_unnamed_playlist) }, tracks, twins, followInvitation(follow), update).orEmpty()
+    FollowDialogs(follow) { scope.launch { snackbar.showSnackbar(it) } }
+    // The saved albums or the followed artists make no link together, and each makes one.
+    val list = tracks.orEmpty().filter { it.kind != Track.KIND_PODCAST }
     val white = androidx.compose.ui.graphics.Color.White
     val link: @Composable () -> Unit = {
         PlaylistSource(stringResource(R.string.editor_playlist), null, snackbar, memory = "link", compact = true) { pick = it }
         if (busy) ToolLoading(stringResource(R.string.loading))
         error?.let { ToolError(it, onRetry = { reads++ }) }
+        if (tracks != null) LinkTwinsChoice(twins) { scope.launch { snackbar.showSnackbar(it) } }
+        if (parts.isNotEmpty()) { FollowChoice(follow); LinkUpdateChoice(update) }
         // The link, ready to go: on the tool's colours, with its address and the two things to do with it.
         if (parts.isNotEmpty()) Box(Modifier.fillMaxWidth().clip(ToolHeroShape).background(id.brush).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f))) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -679,7 +690,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { shareText(ctx, ctx.getString(R.string.discover_link_message, label, b.url)) }, modifier = Modifier.weight(1.6f).heightIn(min = 52.dp),
+                            onClick = { update.handed(); shareText(ctx, ctx.getString(R.string.discover_link_message, label, b.url)) }, modifier = Modifier.weight(1.6f).heightIn(min = 52.dp),
                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = white, contentColor = androidx.compose.ui.graphics.Color(0xFF0D3C7A)),
                         ) {
                             Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
@@ -687,6 +698,7 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
                         }
                         OutlinedButton(
                             onClick = {
+                                update.handed()
                                 clipboard.setText(AnnotatedString(b.url))
                                 scope.launch { snackbar.showSnackbar(ctx.getString(R.string.discover_link_copied)) }
                             },
@@ -704,13 +716,11 @@ internal fun UniversalLinkPage(snackbar: SnackbarHostState) {
     }
     val songs: @Composable () -> Unit = {
         val service = pick?.provider?.serviceId.orEmpty()
-        ToolSection(stringResource(R.string.discover_link_one_song)) {
+        ToolSection(if (list.first().kind.isEmpty()) stringResource(R.string.discover_link_one_song) else name) {
             Column {
                 list.take(50).forEachIndexed { i, t ->
                     ToolTrackRow(t, service, load = i < 24) {
-                        IconButton(onClick = { shareText(ctx, ctx.getString(R.string.discover_link_message, t.toString(), UniversalLink.buildTrack(t).url)) }) {
-                            Icon(Icons.Filled.Share, stringResource(R.string.discover_link_share_song, t.title), tint = id.tint())
-                        }
+                        ShareOneButton(t)
                     }
                 }
             }
@@ -1306,12 +1316,13 @@ internal object WrappedRun {
             // The lists that could not be read: said on the Hopback; with no songs at all, the failure is the answer.
             var unread = 0
             var failure: Exception? = null
+            val leftOut = com.xlollx.songport.sync.HopbackLeftOut.rule(ctx.env)
             for (p in read) {
                 current = p.id
                 val r = LibraryReader.read(ctx, p, picks[p.id]) { done, total ->
                     reading = reading + (p.id to Triple(done, total, reading[p.id]?.third ?: 0))
                 }
-                val got = r.tracks
+                val got = r.tracks.filterNot(leftOut::song)
                 unread += r.unread
                 if (failure == null) failure = r.error
                 reading = reading + (p.id to Triple(reading[p.id]?.second ?: 1, reading[p.id]?.second ?: 1, got.size))
@@ -1407,10 +1418,12 @@ internal object WrappedRun {
         }
         current = null
         val saved = Wrapped.fromListening(
-            filled, Wrapped.services(listOf(connector(p))).first(), period,
+            com.xlollx.songport.sync.HopbackLeftOut.report(filled, com.xlollx.songport.sync.HopbackLeftOut.rule(ctx.env)), Wrapped.services(listOf(connector(p))).first(), period,
             Calendar.getInstance().get(Calendar.YEAR), System.currentTimeMillis(),
         ).let { w -> if (artistsFrom != null && artists.isNotEmpty()) Wrapped.withArtists(w, artists, Wrapped.services(listOf(connector(artistsFrom))).first()) else w }
         Store.get(ctx).update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
+        // Its songs too, to save as a playlist (HopbackMore).
+        withContext(Dispatchers.IO) { com.xlollx.songport.sync.HopbackMonth.keep(ctx.env, saved, filled) }
         runCatching { onDone(saved) }
     }
 
@@ -1422,7 +1435,9 @@ internal object WrappedRun {
     private suspend fun fromArtists(
         ctx: Context, source: Listening.Source, p: MusicProvider, period: Listening.Period, onDone: (Wrapped.Saved) -> Unit,
     ) {
-        val artists = try { readListening(ctx, source, p, period).artists } catch (e: CancellationException) { throw e } catch (_: Listening.Unavailable) { emptyList() }
+        val heard = try { readListening(ctx, source, p, period).artists } catch (e: CancellationException) { throw e } catch (_: Listening.Unavailable) { emptyList() }
+        val leftOut = com.xlollx.songport.sync.HopbackLeftOut.rule(ctx.env)
+        val artists = heard.filterNot { leftOut.artist(it.name) }
         fromPlaylists(ctx, listOf(p), onDone, artists, p.takeIf { artists.isNotEmpty() }, period)
     }
 }

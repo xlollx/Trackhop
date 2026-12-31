@@ -6,6 +6,9 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.shared.Invite
+import com.xlollx.songport.shared.SharedGroups
+import com.xlollx.songport.shared.SharedTransports
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -188,5 +191,32 @@ class MusicChatWebTest {
         api("POST", "chats", """{"token":"$bot"}""", 400)
         assertEquals("Mine", api("POST", "chats", """{"token":"$bot","chat":"-100777","name":"Mine"}""", 201).jsonObject.s("name"))
         assertFalse("not in a report either", bot in api("GET", "diagnostics").toString())
+    }
+
+    @Test fun aChatFeedsASharedPlaylistFromItsPageToAFriend() {
+        val folder = tmp.newFolder("met").path
+        val at = to(page("/tools/shared/new", mapOf("group" to "Friday", "name" to "Ana", "service" to "csv", "playlist" to "?new", "via" to "folder", "folder" to folder))).substringBefore('?')
+        val g = env.store.data.groups.single()
+        waitFor("the group's first run") { env.store.job(g.jobId)?.lastReportId != null }
+        val friend = ServerEnv(tmp.newFolder("friend"), Strings.load(null), "http://127.0.0.1")
+        val theirs = SharedGroups.join(friend, Invite.parse(SharedTransports.invite(env, g).link())!!, folder, "", "Ben", "Files", PlaylistRef("csv", null, "Friday")).first
+        // From the group's page to a chat not set up yet, and back to it.
+        assertTrue(page(at).body().contains("$at/chat"))
+        assertTrue(page("$at/chat").body().contains("/tools/telegram?for=${g.id}"))
+        says(-100777, "hello")
+        val found = page("/tools/telegram", mapOf("token" to bot, "do" to "find", "for" to g.id)).body()
+        val draft = Regex("""name="draft" value="([^"]+)"""").find(found)!!.groupValues[1]
+        val back = to(page("/tools/telegram", mapOf("draft" to draft, "chat" to "-100777|", "do" to "use", "for" to g.id)))
+        assertTrue(back, back.startsWith("$at/chat"))
+        val chat = MusicChats.all(env).single().channel
+        assertTrue(page(back).body().contains("Songs -100777"))
+        assertTrue(to(page("$at/chat", mapOf("chat" to chat))).startsWith("$at/chat?ok="))
+        page("$at/chat", mapOf("chat" to chat))
+        assertEquals("asked twice, one sync", 1, MusicChats.syncs(env, chat).size)
+        says(-100777, "Band 3 - Song Number 3")
+        waitFor("the song in the group") { SharedGroups.listing(friend, theirs).map { it.title } == listOf("Song Number 3") }
+        waitFor("the reaction") { said.any { it.first == "setMessageReaction" } }
+        assertEquals(chat, api("GET", "shared/${g.id}").jsonObject["chats"]!!.jsonArray.single().jsonPrimitive.content)
+        assertTrue("said on the group's page", page(at).body().contains("Songs -100777"))
     }
 }

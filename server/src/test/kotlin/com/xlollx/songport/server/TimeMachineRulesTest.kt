@@ -145,9 +145,10 @@ class TimeMachineRulesTest {
         api("POST", "$road/$first/restore", """{"how":"all"}""", 400)
         waitTask(api("POST", "$road/$first/restore", """{"how":"missing"}""", 202).s("task"))
         assertEquals(listOf(1, 2, 3, 4, 5, 9, 6, 7).map { "s$it" }, mem.lists["a/b"]!!.map { it.id })
-        waitTask(api("POST", "$road/$first/restore", """{"how":"exact"}""", 202).s("task"))
+        val seen = api("GET", "$road/$first?with=now").s("seen")
+        waitTask(api("POST", "$road/$first/restore", """{"how":"exact","seen":"$seen"}""", 202).s("task"))
         assertEquals((1..7).map { "s$it" }, mem.lists["a/b"]!!.map { it.id })
-        api("POST", "$road/$first/restore", """{"how":"exact"}""", 409)
+        api("POST", "$road/$first/restore", """{"how":"exact","seen":"$seen"}""", 409)
         api("PATCH", "timemachine", """{"days": 5}""", 400)
         assertEquals("0", api("PATCH", "timemachine", """{"days": 0}""").s("days"))
         api("GET", road, code = 404)
@@ -253,6 +254,70 @@ class TimeMachineRulesTest {
         assertEquals(1, RulesProvider.lists(env).size)
     }
 
+    private fun openFile(text: String, origin: String = base): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI("$base/tools/rules/open")).header("Authorization", auth).header("Origin", origin).header("Content-Type", "multipart/form-data; boundary=b")
+            .POST(HttpRequest.BodyPublishers.ofString("--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"x.json\"\r\nContent-Type: application/json\r\n\r\n$text\r\n--b--\r\n")).build(),
+        HttpResponse.BodyHandlers.ofString(),
+    )
+
+    /** Every field of the form on [html], as a browser would send it. */
+    private fun fields(html: String): Map<String, String> {
+        fun plain(v: String) = v.replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        return Regex("<input type=\"(?:hidden|text|number)\"[^>]*name=\"([^\"]+)\"[^>]*value=\"([^\"]*)\"").findAll(html.substringAfter("action=\"/tools/rules/new\"")).associate { it.groupValues[1] to plain(it.groupValues[2]) }
+    }
+
+    @Test fun rulesGoToAnotherServerAsAFile() {
+        // A service the user has added, as the page offers it.
+        Providers.install(Providers.engineFactories() + Providers.Factory("mem") { mem })
+        env.store.updateSettings { it.copy(connectors = listOf("mem")) }
+        val made = api("POST", "rules", """{"name":"Nineties è","from":[{"service":"mem","playlist":"a/b"}],"minus":[{"service":"mem","playlist":"q"}],"yearFrom":1990,"yearTo":1999}""", 201)
+        assertTrue(page("/tools/rules/${made.s("id")}").body().contains("href=\"/tools/rules/${made.s("id")}/file\""))
+        val file = page("/tools/rules/${made.s("id")}/file")
+        assertEquals("application/json", file.headers().firstValue("Content-Type").get().substringBefore(';'))
+        assertEquals("attachment; filename=\"Nineties _.rules.json\"; filename*=UTF-8''Nineties%20%C3%A8.rules.json", file.headers().firstValue("Content-Disposition").get())
+        assertFalse(file.body(), made.s("id") in file.body() || "tester" in file.body())
+        assertEquals(404, page("/tools/rules/nope/file").statusCode())
+        api("DELETE", "rules/${made.s("id")}")
+
+        // Both lists are here: the form is filled in, and Save keeps it.
+        val here = openFile(file.body())
+        assertEquals(200, here.statusCode())
+        assertTrue(here.body(), "Nineties è" in here.body() && "nothing is kept until you press Save" in here.body() && "To choose" !in here.body())
+        assertTrue("opening keeps nothing", RulesProvider.lists(env).isEmpty())
+        val kept = page("/tools/rules/new", fields(here.body()) + ("do" to "save"))
+        assertEquals(303, kept.statusCode())
+        RulesProvider.lists(env).single().let { l ->
+            assertEquals(listOf("a/b") to listOf("q"), l.from.map { it.playlistId } to l.minus.map { it.playlistId })
+            assertEquals(Triple("Nineties è", 1990, 1999), Triple(l.name, l.yearFrom, l.yearTo))
+        }
+        RulesProvider.delete(env, RulesProvider.lists(env).single().id)
+
+        // One of them is not: said, not saved, and another put in its place.
+        val away = openFile(file.body().replace("\"a/b\"", "\"zz\"")).body()
+        assertTrue(away, "<b>To choose</b> · Mem" in away && "value=\"put:from:0\"" in away && "value=\"put:minus:0\"" !in away)
+        val early = page("/tools/rules/new", fields(away) + ("do" to "save"))
+        assertEquals(200, early.statusCode())
+        assertTrue(early.body(), "Some lists are not here" in early.body())
+        assertTrue(RulesProvider.lists(env).isEmpty())
+        val put = page("/tools/rules/new", fields(early.body()) + mapOf("do" to "put:from:0", "service" to "mem", "playlist" to "a/b")).body()
+        assertFalse(put, "To choose" in put)
+        assertEquals(303, page("/tools/rules/new", fields(put) + ("do" to "save")).statusCode())
+        assertEquals(listOf("a/b"), RulesProvider.lists(env).single().from.map { it.playlistId })
+    }
+
+    @Test fun aFileFromAStrangerDoesNoHarm() {
+        fun said(text: String) = page(openFile(text).headers().firstValue("Location").orElse("")).body()
+        assertTrue("This is not a file of a playlist by rules." in said("hello"))
+        assertTrue("This file is too big" in said("""{"trackhop":"rules","version":1,"x":"${"a".repeat(300_000)}"}"""))
+        assertTrue("made by a newer Trackhop" in said("""{"trackhop":"rules","version":9}"""))
+        assertTrue("“yearFrom” has a value that cannot be used" in said("""{"trackhop":"rules","version":1,"yearFrom":"x"}"""))
+        val odd = openFile("""{"trackhop":"rules","version":1,"name":"<script>alert(1)</script>","artists":["\"><img src=x>"],"from":[{"service":"mem\u002e","playlist":"\"><b>","name":"<i>x</i>"}]}""").body()
+        assertFalse(odd, "<script>alert" in odd || "<img src=x" in odd || "<i>x" in odd || "\"><b>" in odd)
+        assertEquals("another site cannot send one", 403, openFile("{}", origin = "https://example.org").statusCode())
+        assertEquals("/tools/rules", page("/tools/rules/open").headers().firstValue("Location").get())
+        assertTrue(RulesProvider.lists(env).isEmpty())
+    }
+
     @Test fun bothFromTheCommandLine() {
         changed()
         assertTrue(cli("timemachine").second.contains("Road  (Mem): 2 versions"))
@@ -337,5 +402,146 @@ class TimeMachineRulesTest {
         assertEquals(7, all().size)
         assertEquals(2, cli("newfrom", "mem", "List q", "copy", "--keep", "now").first)
         assertEquals(1, cli("newfrom", "mem", "List q", "merge", "--keep", "now").first)
+    }
+
+    // ------------------------------------------------------------------ a run's own way back (RunUndoWeb)
+
+    /** A sync from "q" to "a/b", removals too, that has just run: 2 stays, 20 and 21 came, the others went. */
+    private fun synced(): com.xlollx.songport.model.SyncReport {
+        env.store.upsertJob(com.xlollx.songport.model.SyncJob(
+            id = "j", name = "Q to Road", source = com.xlollx.songport.model.PlaylistRef("mem", "q", "Q"), target = com.xlollx.songport.model.PlaylistRef("mem", "a/b", "Road"),
+            mirrorRemovals = true, everyMinutes = 60, unconfirmedExact = false,
+        ))
+        mem.lists["q"] = (1..4).map { t(it) }.toMutableList().also { it += t(20) }
+        val r = kotlinx.coroutines.runBlocking { com.xlollx.songport.sync.SyncEngine(env).run(env.store.job("j")!!) }
+        assertEquals(null, r.error)
+        assertEquals(1 to 1, r.added to r.removed)
+        return r
+    }
+    private fun road() = mem.lists["a/b"]!!.map { it.id }
+
+    @Test fun aRunIsPutBackFromItsCardAndTheSyncIsPaused() {
+        rereadPause(1)
+        val r = synced()
+        assertEquals(listOf("s1", "s2", "s3", "s4", "s20"), road())
+        val card = page("/syncs/j").body()
+        assertTrue(card, "/tools/timemachine?run=${r.id}" in card && "Before this sync…" in card)
+        val shown = page("/tools/timemachine?run=${r.id}").body()
+        assertTrue(shown, "Copy taken just before this sync: 5 songs" in shown)
+        assertTrue("To put back (1)" in shown && "To take out (1)" in shown)
+        assertTrue("“Q to Road” writes to this playlist" in shown && "name=\"pause\" checked" in shown)
+        assertEquals("nothing written to look at it", 5, mem.lists["a/b"]!!.size)
+        val seen = Regex("name=\"seen\" value=\"([^\"]*)\"").find(shown)!!.groupValues[1]
+        val done = page("/tools/timemachine", mapOf("run" to r.id, "how" to "EXACT", "seen" to seen, "pause" to "on"))
+        assertEquals(303, done.statusCode())
+        val at = done.headers().firstValue("Location").get()
+        waitTask(at.substringAfterLast('/'))
+        assertTrue(page(at).body(), "Paused: Q to Road" in page(at).body())
+        assertEquals(setOf("s1", "s2", "s3", "s4", "s5"), road().toSet())
+        assertFalse(env.store.job("j")!!.enabled)
+        assertEquals(404, page("/tools/timemachine?run=nothing").statusCode())
+    }
+
+    @Test fun theApiAndTheCommandLineGoBackToo() {
+        rereadPause(1)
+        PlaylistHistory.setDays(env, 0)
+        val r = synced()
+        val before = api("GET", "runs/${r.id}")["before"]!!.jsonObject
+        assertEquals(listOf("mem", "a/b", "5", "true"), listOf("service", "playlist", "tracks", "exact").map { before.s(it) })
+        val (code, said) = cli("timemachine", "before", r.id)
+        assertEquals(said, 0, code)
+        assertTrue(said, "just before that run" in said && "Would be put back:\n  Band 5 - Song 5" in said && "Would be taken out:\n  Band 20 - Song 20" in said && "would make the same changes again at its next run" in said)
+        assertEquals("again", api("GET", "$road/${before.s("version")}?with=now")["nextRuns"]!!.jsonArray.single().jsonObject.s("effect"))
+        val (back, words) = cli("timemachine", "before", r.id, "--restore", "--wait")
+        assertEquals(words, 0, back)
+        assertEquals(setOf("s1", "s2", "s3", "s4", "s5"), road().toSet())
+        assertTrue("not asked to pause", env.store.job("j")!!.enabled)
+    }
+
+    // ------------------------------------------------------------------ what a review found in it
+
+    /** "exact" takes songs out: whoever asks for it without having seen which gets the lists, and nothing is done. */
+    @Test fun exactWithoutTheListsAnswersWithThem() {
+        changed()
+        val first = api("GET", road)["versions"]!!.jsonArray.last().jsonObject.s("id")
+        val no = api("POST", "$road/$first/restore", """{"how":"exact"}""", 409)
+        assertEquals(listOf("Song 6", "Song 7"), no.titles("leftSince"))
+        assertEquals(listOf("Song 9"), no.titles("cameSince"))
+        assertEquals("exact", no["send"]!!.jsonObject.s("how"))
+        assertEquals(listOf(1, 2, 3, 4, 5, 9).map { "s$it" }, road())
+        waitTask(api("POST", "$road/$first/restore", no["send"]!!.toString(), 202).s("task"))
+        assertEquals((1..7).map { "s$it" }, road())
+        // The command line: the lists and what to add to the command.
+        mem.lists["a/b"]!! += t(9)
+        val (code, said) = cli("timemachine", "restore", "mem", "Road", first, "exact")
+        assertEquals(said, 1, code)
+        assertTrue(said, "Would be taken out:\n  Band 9 - Song 9" in said && "--seen " in said)
+        assertEquals(8, road().size)
+        val seen = Regex("--seen ([0-9a-f]+)").find(said)!!.groupValues[1]
+        assertEquals(0, cli("timemachine", "restore", "mem", "Road", first, "exact", "--seen", seen, "--wait").first)
+        assertEquals((1..7).map { "s$it" }, road())
+    }
+
+    /** Only an older version is left: `--restore` alone would take out every song added since, by hand too. */
+    @Test fun theCommandLineDoesNotGoBackToTheNearestByItself() {
+        rereadPause(1)
+        PlaylistHistory.record(env, mem, "a/b", "Road", (1..3).map { t(it) }, System.currentTimeMillis() - 3 * day)
+        val r = synced()
+        com.xlollx.songport.sync.RunCopies.clear(env)
+        PlaylistHistory.head(env, "mem", "a/b")
+        env.store.update { d -> d.copy(reports = d.reports.map { if (it.id == r.id) it.copy(startedEpoch = it.startedEpoch - day, targetCount = 77) else it }) }
+        assertEquals("false", api("GET", "runs/${r.id}")["before"]!!.jsonObject.s("exact"))
+        val there = road()
+        val (code, said) = cli("timemachine", "before", r.id, "--restore", "--wait")
+        assertEquals(said, 1, code)
+        assertTrue(said, "the nearest version kept" in said && "Would be taken out:" in said && "--nearest" in said)
+        assertEquals(there, road())
+        val (yes, words) = cli("timemachine", "before", r.id, "--restore", "--nearest", "--wait")
+        assertEquals(words, 0, yes)
+        assertEquals(listOf("s1", "s2", "s3"), road())
+    }
+
+    /** Turning syncs off is for who may manage them, by this way too. */
+    @Test fun pausingNeedsTheRightToManageSyncs() {
+        rereadPause(1)
+        val r = synced()
+        val version = api("GET", "runs/${r.id}")["before"]!!.jsonObject.s("version")
+        Api.setScopes(env, setOf("playlists.write"))
+        val no = api("POST", "$road/$version/restore", """{"how":"missing","pause":true}""", 403)
+        assertTrue(no.s("error"), "syncs.manage" in no.s("error"))
+        assertTrue(env.store.job("j")!!.enabled)
+        waitTask(api("POST", "$road/$version/restore", """{"how":"missing"}""", 202).s("task"))
+        assertTrue(env.store.job("j")!!.enabled)
+    }
+
+    /** The syncs turned off for it are named in the answer, and on the syncs' page until somebody says what to do with them. */
+    @Test fun whatWasPausedIsNotForgotten() {
+        rereadPause(1)
+        val r = synced()
+        val version = api("GET", "runs/${r.id}")["before"]!!.jsonObject.s("version")
+        val yes = api("POST", "$road/$version/restore", """{"how":"missing","pause":true}""", 202)
+        assertEquals(listOf("Q to Road"), yes["paused"]!!.jsonArray.map { it.jsonPrimitive.content })
+        waitTask(yes.s("task"))
+        val line = "1 sync is paused since you put “Road” back."
+        assertTrue(line in page("/").body())
+        assertFalse(env.store.job("j")!!.enabled)
+        assertEquals(303, page("/syncs/paused-for-undo", mapOf("do" to "on")).statusCode())
+        assertTrue(env.store.job("j")!!.enabled)
+        assertFalse(line in page("/").body())
+    }
+
+    @Test fun theRunsAsACsvFile() {
+        val r = synced()
+        RunHistory.of(env).record(r)
+        val file = page("/tools/statistics?export=csv")
+        assertEquals("text/csv; charset=utf-8", file.headers().firstValue("Content-Type").get())
+        val rows = com.xlollx.songport.sync.CsvCodec.parseRows(file.body())
+        assertEquals(com.xlollx.songport.sync.RunsCsv.HEADER, rows[0])
+        assertEquals(listOf("Q to Road", "Mem", "Q", "Mem", "Road", "ok", "1", "1"), rows[1].subList(3, 11))
+        val (code, out) = cli("statistics", "runs", "--format", "csv")
+        assertEquals(0, code)
+        assertEquals(file.body().replace("\r\n", "\n").trim(), out.trim())
+        assertTrue("/tools/statistics?export=csv" in page("/log").body())
+        api("GET", "statistics/runs?format=xml", code = 400)
     }
 }

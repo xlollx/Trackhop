@@ -122,7 +122,8 @@ class TidalLikedContractTest : ContractTest() {
         // Listed, but without the right to stream it: no longer offered.
         json(track("""["DJ"]"""))
         assertEquals(Offer.UNAVAILABLE, td.offer(env, "5"))
-        // No word on it: unknown.
+        // No word on it, nor any when asked again with its usage rules: unknown.
+        json(track(null))
         json(track(null))
         assertEquals(Offer.UNKNOWN, td.offer(env, "5"))
         // Not in the catalogue, or not in the account's country.
@@ -131,6 +132,8 @@ class TidalLikedContractTest : ContractTest() {
             assertEquals("HTTP $status", Offer.UNAVAILABLE, td.offer(env, "5"))
         }
         // Any other refusal is an error with its status (the sync then holds that song), and so is an answer without the track.
+        // Refused with the usage rules, it is asked once more without them.
+        json("""{"errors":[{"status":"400","detail":"bad"}]}""", 400)
         json("""{"errors":[{"status":"400","detail":"bad"}]}""", 400)
         val refused = runCatching { td.offer(env, "5") }.exceptionOrNull()
         assertTrue("$refused", refused is ProviderException && refused.code == 400)
@@ -182,6 +185,20 @@ class TidalLikedContractTest : ContractTest() {
         assertNull(next().jsonBody()["data"][0]["meta"])
         assertEquals(1, env.logs.count { "like dates" in it })
         noMoreRequests()
+        // Nor in a later one: the refusal is remembered.
+        assertEquals(0L, td.likeDateStep(env))
+        json("""{"data":[],"links":{"self":"x"}}""", 201)
+        td.addTracks(env, MusicProvider.LIKED_ID, listOf(Track("30", "t", addedAt = 1_700_000_000_000)))
+        assertNull(next().jsonBody()["data"][0]["meta"])
+        noMoreRequests()
+    }
+
+    /** A song TIDAL does not take, day or no day, says nothing of the days. */
+    @Test fun aRefusalThatStaysWithoutTheDatesIsNotAboutThem() = runBlocking {
+        repeat(2) { json("""{"errors":[{"status":"400","detail":"bad"}]}""", 400) }
+        val e = runCatching { td.addTracks(env, MusicProvider.LIKED_ID, listOf(Track("1", "t", addedAt = 1_700_000_000_000))) }.exceptionOrNull()
+        assertTrue("$e", e is ProviderException)
+        assertEquals(1_000L, td.likeDateStep(env))
     }
 
     @Test fun unlikeByTrackId() = runBlocking {

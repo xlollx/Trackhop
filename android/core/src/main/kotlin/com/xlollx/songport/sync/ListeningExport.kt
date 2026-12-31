@@ -50,6 +50,12 @@ import kotlin.math.roundToInt
  * The file is read as a stream, one listen at a time ([read]); [Builder] adds them up into [Stats].
  */
 object ListeningExport {
+    /** Where each service takes the request for the file: the same links in the app and on the server's page. */
+    const val HOW_SPOTIFY = "https://www.spotify.com/account/privacy/"
+    const val HOW_YOUTUBE = "https://takeout.google.com/"
+    const val HOW_DEEZER = "https://www.deezer.com/account/"
+    const val HOW_APPLE = "https://privacy.apple.com/"
+
     enum class Source(val label: String, val site: String) {
         SPOTIFY("Spotify", "spotify.com"), YOUTUBE("YouTube Music", "music.youtube.com"), DEEZER("Deezer", "deezer.com"), APPLE("Apple Music", "music.apple.com"),
     }
@@ -375,6 +381,8 @@ object ListeningExport {
 
         private val artists = HashMap<String, A>()
         private val tracks = HashMap<String, T>()
+        /** A title's name as compared, worked out once: an export repeats its songs hundreds of times. */
+        private val names = HashMap<String, String>()
         private val years = java.util.TreeMap<Int, Y>()
         private val sources = LinkedHashSet<Source>()
         private val clockMs = LongArray(24)
@@ -388,7 +396,10 @@ object ListeningExport {
         fun add(p: Play) {
             if (p.ms in 1 until MIN_MS) return
             val ak = Matcher.normalizeArtist(p.artist).ifEmpty { p.artist.lowercase() }
-            val tk = ak + "|" + Matcher.normalizeTitle(p.title).ifEmpty { p.title.lowercase() }
+            // The same song on its single and its album is one row; a live take, a remix or an acoustic one its own.
+            val tk = ak + "|" + names.getOrPut(p.title + "\n" + p.album) {
+                Matcher.normalizeTitle(p.title).ifEmpty { p.title.lowercase() } + "|" + OneSong.version(p.title, p.album).sorted().joinToString(",")
+            }
             plays++; ms += p.ms; if (p.ms == 0L) untimed++
             sources += p.source
             if (ak.isNotEmpty()) artists.getOrPut(ak) { A(p.artist) }.let { it.ms += p.ms; it.plays++ }

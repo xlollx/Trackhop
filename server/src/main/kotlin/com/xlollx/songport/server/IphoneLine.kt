@@ -3,8 +3,8 @@ package com.xlollx.songport.server
 import com.xlollx.songport.server.Html.h
 
 /**
- * One line for who has an iPhone, on the first page of a Trackhop updated to 2.6.0 or later: the server has no What's new
- * sheet to say it in. Each person's Trackhop says it until it is closed, once, and one that was just installed never does.
+ * One line for who has an iPhone, on the first page of a Trackhop updated to 2.6.0 or later: it is about
+ * something else to install, not about what is new here ([WhatsNew]). Each person's Trackhop says it until it is closed, once, and one that was just installed never does.
  * Only a [launch] that asks for it has the line, so the Microsoft Store's package and the iPhone app, which starts these
  * same pages, never show it.
  */

@@ -71,7 +71,11 @@ object SessionsKeepAlive {
                 KeepAlive.State.RENEWED -> { kv[told(p.id)] = ""; works(env, p.id); "renewed" }
                 KeepAlive.State.EXPIRED -> {
                     kv[over(p.id)] = "1"
-                    if (kv[told(p.id)].isNullOrEmpty()) { runCatching { tell(p) }; kv[told(p.id)] = "1" }
+                    if (kv[told(p.id)].isNullOrEmpty()) {
+                        runCatching { tell(p) }
+                        if (env is ServerEnv) runCatching { WebhookNews.signIn(env, p) }
+                        kv[told(p.id)] = "1"
+                    }
                     "the service ended the session: sign in again"
                 }
                 KeepAlive.State.NOT_SIGNED_IN -> continue

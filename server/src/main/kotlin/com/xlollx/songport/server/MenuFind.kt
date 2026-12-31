@@ -51,7 +51,7 @@ s.parentNode.insertBefore(f[0],s);s.parentNode.insertBefore(f[1],s);s.size=8;s.s
 f[0].addEventListener('keydown',function(e){if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();s.focus()}})});
 [].forEach.call(document.querySelectorAll('[data-find-rows]'),function(d,k){
 var rows=[].slice.call(d.querySelectorAll('.row'));if(rows.length<$FROM)return;
-var names=rows.map(function(r){return fold(r.querySelector('b').textContent)});if(!d.id)d.id='find-rows-'+k;
+var names=rows.map(function(r){return fold(r.querySelector('b').textContent+' '+(r.getAttribute('data-in')||''))});if(!d.id)d.id='find-rows-'+k;
 var f=field(rows.length,d.id,function(q){var hit=0;rows.forEach(function(r,j){var found=names[j].indexOf(q)>=0,t=r.querySelector('input:checked');if(found)hit++;r.style.display=found||t?'':'none'});return hit});
 d.insertBefore(f[1],d.firstChild);d.insertBefore(f[0],f[1]);
 f[0].addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault()})})})()</script>"""

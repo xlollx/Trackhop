@@ -50,6 +50,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override val noteName = "provider_note_spotify_bridge"
     override val alpha: Boolean get() = true
     override val supportsLikedSongs = true
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>) = MusicProvider.datesOf(playlistId, tracks)
     override val supportsLikedTarget = true
     override val likesComeWhole = true
     override val supportsAlbums = true
@@ -106,6 +107,12 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c -> c.libraryPlaylists().map { toPlaylist(it) } }.logged(ctx, this, "playlists")
+
+    override val readsFolders: Boolean get() = true
+
+    override suspend fun playlistFolders(ctx: Env): com.xlollx.songport.providers.MusicProvider.FolderMap = io(ctx) { c -> c.libraryFolders() }.let { f ->
+        com.xlollx.songport.providers.MusicProvider.FolderMap(f.of.mapValues { (_, l) -> l.map { com.xlollx.songport.model.PlaylistFolder(it.id, it.name) } }, f.whole)
+    }
 
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = io(ctx) { c -> toPlaylist(c.playlistInfo(playlistId)) }
 
@@ -276,6 +283,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
         year = t.year ?: 0,
         kind = when (t.kind) { "album" -> Track.KIND_ALBUM; "artist" -> Track.KIND_ARTIST; else -> "" },
         available = t.available,
+        artistIds = t.artistIds,
     )
 
     /** A blocking client call off the caller's thread, its failure worded as the app words it. */

@@ -40,6 +40,7 @@ internal object ToolIcons {
         "search" to "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
         "insights" to "M21 8c-1.45 0-2.26 1.44-1.93 2.51l-3.55 3.56c-.3-.09-.74-.09-1.04 0l-2.55-2.55C12.27 10.45 11.46 9 10 9c-1.45 0-2.27 1.44-1.93 2.52l-4.56 4.55C2.44 15.74 1 16.55 1 18c0 1.1.9 2 2 2 1.45 0 2.26-1.44 1.93-2.51l4.55-4.56c.3.09.74.09 1.04 0l2.55 2.55C12.73 16.55 13.54 18 15 18c1.45 0 2.27-1.44 1.93-2.52l3.56-3.55c1.07.33 2.51-.48 2.51-1.93 0-1.1-.9-2-2-2zm15 9 .94-2.07L18 6l-2.06-.93L15 3l-.92 2.07L12 6l2.08.93zM3.5 11 4 9l2-.5L4 8l-.5-2L3 8l-2 .5L3 9z",
         "music_off" to "M4.27 3 3 4.27l9 9v.28c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4v-1.73L19.73 21 21 19.73 4.27 3zM14 7h4V3h-6v5.18l2 2z",
+        "smart_toy" to "M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S9.83 13 9 13s-1.5-.67-1.5-1.5zM16 17H8v-2h8v2zm-1-4c-.83 0-1.5-.67-1.5-1.5S14.17 10 15 10s1.5.67 1.5 1.5S15.83 13 15 13z",
         "sell" to "m21.41 11.41-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83zM6.5 8C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5 7.33 8 6.5 8z",
         "lyrics" to "M14 9c0-2.04 1.24-3.79 3-4.57V4c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h9c1.1 0 2-.9 2-2v-2.42c-1.76-.78-3-2.53-3-4.58zm-4 5H6v-2h4v2zm3-3H6V9h7v2zm0-3H6V6h7v2zM20 6.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V3h2V1h-4v5.18z",
         "checklist" to "M22 7h-9v2h9V7zm0 8h-9v2h9v-2zM5.54 11 2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 11zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 19z",
@@ -90,6 +91,7 @@ internal object ToolIcons {
         "scan" to """<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/>""",
         "copy" to """<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>""",
         "dedupe" to """<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2M11 14h6"/>""",
+        "robot" to """<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 8V4M9 15.5h6M2 12v3M22 12v3"/><circle cx="12" cy="3.5" r="1"/><path d="M9 12v.01M15 12v.01"/>""",
         "mute" to """<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/>""",
         "tag" to """<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>""",
         "synced" to """<path d="M4 6h16M4 11h9M4 16h6"/><circle cx="17" cy="16" r="4"/><path d="M17 14v2l1.2 1.2"/>""",
@@ -119,6 +121,10 @@ private fun Web.toolServices(): List<MusicProvider> =
 /** Where the service chosen for the tools is kept, in the pages' own preferences. */
 private const val CHOSEN = "toolsService"
 
+/** Of [services], the one chosen last over the tools, or the first. */
+internal fun Web.lastChosen(services: List<MusicProvider>): MusicProvider? =
+    env.keyValues("ui")[CHOSEN]?.let { id -> services.firstOrNull { it.id == id } } ?: services.firstOrNull()
+
 /**
  * GET /tools, as the app's Tools (ui/ToolsScreen.kt): the service chosen, under its name the tools that work on it, then
  * the others in the app's groups, with its names, in its order; what only a server has follows the app's own in each. The box finds a tool by any word
@@ -128,7 +134,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
     val services = toolServices()
     val asked = r.query["service"]?.let { id -> services.firstOrNull { it.id == id } }
     if (asked != null) env.keyValues("ui")[CHOSEN] = asked.id
-    val service = asked ?: env.keyValues("ui")[CHOSEN]?.let { id -> services.firstOrNull { it.id == id } } ?: services.firstOrNull()
+    val service = asked ?: lastChosen(services)
 
     val body = StringBuilder(notice(r))
     body.append(interruptedCards())
@@ -143,11 +149,16 @@ internal fun Web.toolsIndex(r: Web.Req) {
 private fun Web.servicePick(services: List<MusicProvider>, chosen: MusicProvider?, waiting: ToolGroup): String {
     val head = """<section class="tsvc" id="service" aria-labelledby="tsvc-t"><h2 id="tsvc-t">${th("tools_service_title")}</h2>"""
     if (chosen == null) return head + """<div class="card"><b>${th("empty_tools_title")}</b><p class="muted">${th("empty_tools_body")}</p><p>${waiting.tools.joinToString(" · ") { h(it.name) }}</p><p><a class="button" href="/connectors">${th("tools_go_accounts")}</a></p></div></section>"""
+    return head + """<p class="tg-about">${th("tools_service_hint")}</p><div class="card">${serviceMarks(services, chosen, "/tools")}</div></section>"""
+}
+
+/** The [services] as the app shows them over a tool: a mark each, that opens [page] on it; the [chosen] one ticked. */
+internal fun Web.serviceMarks(services: List<MusicProvider>, chosen: MusicProvider, page: String): String {
     val all = services.joinToString("") { p ->
         val on = p.id == chosen.id
-        """<li><a href="/tools?service=${q(p.id)}"${if (on) " class=\"on\" aria-current=\"true\"" else ""}><span class="tl">${logo(p.id, 48)}${if (on) PhoneLook.icon("done") else ""}</span><span>${h(p.label(env))}</span></a></li>"""
+        """<li><a href="$page?service=${q(p.id)}"${if (on) " class=\"on\" aria-current=\"true\"" else ""}><span class="tl">${logo(p.id, 48)}${if (on) PhoneLook.icon("done") else ""}</span><span>${h(p.label(env))}</span></a></li>"""
     }
-    return head + """<p class="tg-about">${th("tools_service_hint")}</p><div class="card"><ul class="ts">$all</ul></div></section>"""
+    return """<ul class="ts">$all</ul>"""
 }
 
 /** The tools that work on the [service] chosen, in the app's order, under its name. With none connected ([servicePick] says it) only the box finds them. */
@@ -166,6 +177,7 @@ private fun Web.onService(service: MusicProvider?): ToolGroup {
         on("/tools/dedupe", "tools_dedupe_title", "tools_row_dedupe", tx("web_the_tracks_a_playlist_has_more"), "cleaning_services") { it.canWrite && it.canRemoveTracks },
         on("/tools/twins", "twins_title", "tools_row_twins", tx("web_the_copies_of_one_playlist_on"), "filter_none"),
         on("/tools/unplayable", "tools_unplayable_title", "tools_row_unplayable", tx("web_the_tracks_a_service_still_lists_2"), "music_off") { it.detectsUnplayable },
+        on("/tools/aisongs", "ai_songs_title", "ai_songs_row", tx("ai_songs_note"), "smart_toy"),
         on("/tools/mbtags", "tools_mbtags_title", "tools_row_mbtags", tx("web_the_songs_on_your_navidrome"), "sell") { it.matchesByMbid },
         if (Features.v2) on("/tools/nolyrics", "tools_lyrics_title", "tools_row_lyrics", tx("web_the_songs_on_your_navidrome_2"), "lyrics") { it.lyricsSupport != LyricsSupport.NONE } else null,
     ), mark = service?.id)
@@ -255,7 +267,15 @@ internal fun Web.discoverPage(r: Web.Req) {
         val known = PhoneLook.DISCOVER.values - "wrapped"
         val id = r.form["move"]?.takeIf { it in known }
         if (r.form["reset"] == "1") env.store.updateSettings { it.copy(discoverOrder = emptyList()) }
-        else if (id != null) {
+        // The cards dragged into another order: those shown now, each once; the ones not shown (Plex's, without a Plex) keep their places.
+        else if (r.form["order"] != null) {
+            val shown = discoverTools().mapNotNull { PhoneLook.DISCOVER[it.href] } - "wrapped"
+            val asked = r.form["order"].orEmpty().split(',').filter { it in shown }.distinct()
+            if (asked.size == shown.size) env.store.updateSettings { s ->
+                val next = asked.iterator()
+                s.copy(discoverOrder = DiscoverOrder.toSave(DiscoverOrder.merge(s.discoverOrder, known).map { if (it in shown) next.next() else it }, known))
+            }
+        } else if (id != null) {
             // Past the cards that are not shown now (Plex's, without a Plex): one touch moves it one place on the page.
             val shown = discoverTools().mapNotNull { PhoneLook.DISCOVER[it.href] } - "wrapped"
             val next = shown.getOrNull(shown.indexOf(id) + if (r.form["by"] == "-1") -1 else 1)

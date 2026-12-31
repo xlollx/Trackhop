@@ -1,6 +1,7 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
@@ -67,6 +68,42 @@ class UnplayableAgainTest {
         assertEquals(listOf("a", "d1", "b", "d2"), ids())
         assertEquals(setOf("d1", "d2"), gone().toSet())
         assertTrue("the person did it: no notice of it", PlaylistNotices.untold(env).isEmpty() && PlaylistNotices.entries(env).all { it.told })
+    }
+
+    /** Applied to all the playlists at once, the last fix is all of it; a later one, of one playlist, is that one alone. */
+    @Test fun theLastFixIsOfAllThePlaylistsItTouched() = runBlocking {
+        s.lists["Q"] = mutableListOf(song("e1", "Three", false), song("e2", "Four", false))
+        val q = Playlist("Q", "Q")
+        val all = listOf(playlist, q)
+        fun last(of: List<Playlist> = all) = LibraryTools.lastFixes(env, s, of).map { it.playlistId to it.swaps.size }
+        suspend fun put(pl: Playlist, id: String, new: String) = LibraryTools.applyUnplayable(env, s, pl, listOf(s.unplayable(env, pl.id).first { it.track.id == id } to song(new)), emptyList()).fix!!
+        assertEquals(emptyList<Any>(), last())
+        val old = put(q, "e1", "o1")
+        LibraryTools.undoUnplayable(env, s, old)
+        LibraryTools.oneFix(env, listOf(put(playlist, "d1", "n1"), put(q, "e2", "n4")))
+        assertEquals(listOf("P" to 1, "Q" to 1), last())
+        assertEquals("only of the playlists asked about", listOf("Q" to 1), last(listOf(q)))
+        LibraryTools.undoUnplayable(env, s, LibraryTools.lastUnplayableFix(env, s, "P")!!)
+        assertEquals("what is left of it", listOf("Q" to 1), last())
+        put(playlist, "d2", "n2")
+        assertEquals(listOf("P" to 1), last())
+        LibraryTools.undoUnplayable(env, s, LibraryTools.lastUnplayableFix(env, s, "P")!!)
+        assertEquals("then the one before", listOf("Q" to 1), last())
+    }
+
+    /** Two fixes in one tick of the clock, or with the clock put back in between: the last one is the one made last. */
+    @Test fun theLastFixDoesNotHangOnTheClock() = runBlocking {
+        s.lists["Q"] = mutableListOf(song("e1", "Three", false))
+        val q = Playlist("Q", "Q")
+        suspend fun put(pl: Playlist, id: String, new: String) = LibraryTools.applyUnplayable(env, s, pl, listOf(s.unplayable(env, pl.id).first { it.track.id == id } to song(new)), emptyList()).fix!!
+        LibraryTools.fixClock = { 1_000 }
+        try {
+            LibraryTools.oneFix(env, listOf(put(q, "e1", "o1"), put(playlist, "d1", "n1")))
+            LibraryTools.undoUnplayable(env, s, LibraryTools.lastUnplayableFix(env, s, "P")!!)
+            LibraryTools.fixClock = { 500 }
+            put(playlist, "d2", "n2")
+            assertEquals(listOf("P"), LibraryTools.lastFixes(env, s, listOf(q, playlist)).map { it.playlistId })
+        } finally { LibraryTools.fixClock = System::currentTimeMillis }
     }
 
     /** As on 26 December: a fix asked while an undo is between its two steps. */
@@ -219,5 +256,39 @@ class UnplayableAgainTest {
             LibraryTools.undoUnplayable(env, s, fix()) { steps += it.step }
         }
         assertEquals("[FETCH_TARGET, ADDING, REMOVING, FETCH_TARGET, ORDERING]", steps.toString())
+    }
+
+    /** On another device, brought there by a backup: the round does not start again, and what the person took out is not chosen for them. */
+    @Test fun aBackupTakesTheVersionsPutInWithIt() {
+        s.catalogue += listOf(song("d1", "One", null), song("n1", "One", null), song("n2", "One", null), song("m1", "Two"))
+        put("d1", song("n1", "One", false)); scan()
+        put("d2", song("m1", "Two"))
+        runBlocking { LibraryTools.undoUnplayable(env, s, fix()) }
+        val text = ConfigBackup.export(env, "test")
+        val putIn = ConfigBackup.read(text).putIn
+        assertEquals("the services' song ids and nothing else", setOf("mem|d1", "mem|n1", "mem|d2", "mem|m1"), putIn.keys)
+        assertFalse("One" in putIn.values.joinToString() || "Band" in putIn.values.joinToString())
+
+        val other = ContractEnv()
+        PutIn.put(other, "mem", "x", "n1")
+        repeat(2) { ConfigBackup.import(other, ConfigBackup.read(text)) }
+        assertEquals(setOf("d1", "x", "n1"), PutIn.spent(other, "mem", "n1"))
+        assertTrue(PutIn.has(other, "mem", "m1"))
+        assertEquals(setOf("m1"), PutIn.outAgain(other, "mem", "d2"))
+        // Put in once more on that device: its own word stays.
+        PutIn.put(other, "mem", "d2", "m1")
+        ConfigBackup.import(other, ConfigBackup.read(text))
+        assertEquals(emptySet<String>(), PutIn.outAgain(other, "mem", "d2"))
+    }
+
+    /** A file of before has none of it, and one with a note that cannot be read is brought in all the same. */
+    @Test fun aBackupWithoutThemOrWithOneSpoiltIsRead() {
+        PutIn.put(env, "mem", "d1", "n1")
+        val before = ConfigBackup.read(ConfigBackup.export(ContractEnv(), "test"))
+        assertFalse("putIn" in ConfigBackup.export(ContractEnv(), "test"))
+        ConfigBackup.import(env, before)
+        assertTrue(PutIn.has(env, "mem", "n1"))
+        ConfigBackup.import(env, before.copy(putIn = mapOf("mem|q" to "{", "no" to "{}", "mem|r" to """{"gave":["w"],"later":1}""", "mem|w" to """{"from":["r"]}""")))
+        assertTrue(PutIn.has(env, "mem", "w") && PutIn.has(env, "mem", "n1"))
     }
 }

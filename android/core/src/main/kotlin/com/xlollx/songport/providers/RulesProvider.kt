@@ -140,6 +140,10 @@ object RulesProvider : MusicProvider {
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = Given(evaluate(ctx, known(ctx, playlistId), keep = true))
 
+    /** Of rules over Liked songs only ([RuleList.byLikes]): their days are the likes'. */
+    override fun likeDates(ctx: Env, playlistId: String, tracks: List<Track>): Map<String, Long> =
+        if (list(ctx, playlistId)?.byLikes == true) tracks.filter { it.addedAt > 0 }.associate { it.id to it.addedAt } else emptyMap()
+
     override fun undecided(listed: List<Track>): List<Track> = (listed as? Given)?.outcome?.result?.unjudged.orEmpty().map { it.track }
     override fun readNotes(ctx: Env, listed: List<Track>): List<String> = (listed as? Given)?.outcome?.let { notes(ctx, it) }.orEmpty()
 
@@ -206,7 +210,7 @@ object RulesProvider : MusicProvider {
         private val looked = LinkedHashMap<RuleInput, Long>()
 
         suspend fun of(list: RuleList, path: Set<String>): Outcome {
-            val from = list.from.map { read(it, path, false) }
+            val from = list.from.map { i -> read(i, path, false).let { r -> if (list.byLikes) likedDays(i, r.first) to r.second else r } }
             val minus = list.minus.map { read(it, path, true) }
             val before = unjudged.toList()
             val result = list.of(from.map { it.first }, minus.map { it.first }, now, byThen)
@@ -216,6 +220,19 @@ object RulesProvider : MusicProvider {
             val days = list.addedDays * 24 * 60 * 60_000L
             val watched = if (days == 0L) emptyList() else looked.filterValues { it >= list.since(now) }.map { (input, since) -> Watched(input, since, since + days) }
             return Outcome(list, result.copy(unjudged = all), (from + minus).map { it.second }, watched)
+        }
+
+        /**
+         * [songs] of Liked songs with the day each was liked: what a service says of another moment (a media server's
+         * files have the day they came) is not one, and then it is the day Trackhop first saw the like, or none.
+         */
+        private fun likedDays(input: RuleInput, songs: List<Track>): List<Track> {
+            val p = Providers.byId(input.provider) ?: return songs
+            val own = songs.map { it.copy(id = it.id.substringAfter(SEPARATOR)) }
+            val days = p.likeDates(ctx, input.playlistId, own)
+            if (own.all { it.id in days }) return songs
+            val book = SongDates.of(ctx, p.id, input.playlistId, own, now, keep)
+            return songs.mapIndexed { i, t -> t.copy(addedAt = days[own[i].id] ?: book.added(own[i])) }
         }
 
         /** Not whole: the songs it hides would be taken off, or, from a list taken away, come in. Better no run than the wrong songs. */

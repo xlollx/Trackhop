@@ -166,4 +166,5 @@
     <string name="whats_new_26_browser_title">Desktop と Docker：ブラウザでログイン</string>
     <string name="whats_new_26_browser_body">キーなしの Apple Music、自分のアカウントの SoundCloud、そして Amazon Music が、本物のブラウザを通して Desktop と Docker でも使えるようになりました。非公式のプレビューで、試したのは架空のページだけです。Docker と Linux の Amazon Music は、最初に注意書きを表示し、同意した場合だけ動きます。Desktop と Docker のページは日本語で表示され、スマートフォンではアプリと同じような見た目になりました。</string>
     <string name="whats_new_26_more_anghami">Anghami：少しずつ届くお気に入りの曲を読み直し、まだ足りない曲があればお知らせします。</string>
+    <string name="whats_new_26_more_plugins">設定の Web プラグイン：年や国ごとの曲、映画音楽、歌のコンテスト、カバー曲を、同期できるプレイリストとして使えます。</string>
 </resources>

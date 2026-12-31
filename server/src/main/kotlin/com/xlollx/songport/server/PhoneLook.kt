@@ -38,6 +38,7 @@ internal object PhoneLook {
         "radio" to "M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.11 0 2-.9 2-2V8c0-1.11-.89-2-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-8h-2v-2h-2v2H4V8h16v4z",
         "help" to "M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z",
         "list-add" to "M14 10H3v2h11v-2zm0-4H3v2h11V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM3 16h7v-2H3v2z",
+        "listadd" to "M14 10H3v2h11v-2zm0-4H3v2h11V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM3 16h7v-2H3v2z",
         "add" to "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
         "link" to "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
         "check" to "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
@@ -59,6 +60,7 @@ internal object PhoneLook {
         "bin" to "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
         "grid" to "M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z",
         "rows" to "M19 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zm0 6H5v-4h14v4zm0-16H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6H5V5h14v4z",
+        "bars" to "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z",
         "people" to "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
     )
 
@@ -115,7 +117,7 @@ internal object PhoneLook {
 
     /** What the <body> says of the page: one of the five places ("tab"), a page behind one ("in"), or one with nowhere to go yet ("bare"). */
     fun bodyClass(path: String, showNav: Boolean): String = when {
-        !showNav -> "bare"
+        !showNav -> if (path == "welcome") "bare welcome" else if (path in DoorCss.PATHS) "bare door" else "bare"
         PLACES.any { it.href == "/$path" } -> "tab" + if (path == "settings") " about" else if (path.isEmpty() || path == "connectors") " adds" else ""
         else -> if (hasBar(path)) "in bar" else "in"
     }
@@ -211,13 +213,35 @@ internal object PhoneLook {
         val tiles = rest.withIndex().joinToString("", """<ul class="disc">""", "</ul>") { (i, t) ->
             val id = DISCOVER[t.href].orEmpty()
             val face = """<span class="di" style="--t:${TINTS[t.href] ?: "#6B4BD8"}">${ToolIcons.svg(t.icon)}</span><b>${h(t.name)}</b>"""
-            if (moving) """<li id="d-$id"><div class="card">$face<form method="post" action="/discover" class="actions"><input type="hidden" name="move" value="$id">${step(id, -1, i == 0)} ${step(id, 1, i == rest.size - 1)}</form></div></li>"""
-            else """<li><a class="card" href="${h(t.href)}">$face<small>${h(t.line)}</small></a></li>"""
+            if (moving) """<li id="d-$id"><div class="card" data-id="$id">$face<form method="post" action="/discover" class="actions"><input type="hidden" name="move" value="$id">${step(id, -1, i == 0)} ${step(id, 1, i == rest.size - 1)}</form></div></li>"""
+            else """<li><a class="card" href="${h(t.href)}" data-id="$id">$face<small>${h(t.line)}</small></a></li>"""
         }
         val reset = if (own) " " + Html.postButton("/discover", text("discover_order_reset"), "secondary", mapOf("reset" to "1")) else ""
         val end = """<div class="actions disc-o"><a class="button secondary" href="/discover${if (moving) "" else "?order=1"}">${h(text(if (moving) "tour_done" else "rules_order"))}</a>$reset</div>"""
-        return (if (hopback == null || moving) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") + tiles + end
+        return (if (hopback == null || moving) "" else """<div class="hop"><h2 class="t">${HopbackMark.svg()}</h2><p><b>${h(text("hopback_subtitle"))}</b></p><p>${h(text("discover_wrapped_desc"))}</p><a class="button" href="${hopback.href}">${h(text("discover_wrapped_button"))}</a></div>""") + tiles + end + DRAG
     }
+
+    /**
+     * A card of Discover held and dragged to another place, as in the app: a finger holds it for a moment first, so the page still
+     * scrolls; a mouse just drags. The cards move as it passes over them, and the order is saved when it is let go. The arrows do the same.
+     */
+    private const val DRAG = """<script>(function(){var L=document.querySelector('.disc');if(!L||!window.fetch)return;var it=null,on=false,t=0,x=0,y=0,py=0,mouse=false,done=0;
+function ids(){return [].map.call(L.querySelectorAll('[data-id]'),function(c){return c.getAttribute('data-id')}).join(',')}var was=ids();
+[].forEach.call(L.querySelectorAll('a'),function(a){a.draggable=false});
+function lift(){on=true;it.classList.add('held');edge()}
+function edge(){if(!on)return;var d=py<90?-9:py>innerHeight-130?9:0;if(d){scrollBy(0,d);over()}requestAnimationFrame(edge)}
+function over(){var e=document.elementFromPoint(x,py),li=e&&e.closest&&e.closest('.disc>li');if(!li||li===it)return;var a=[].slice.call(L.children);L.insertBefore(it,a.indexOf(li)>a.indexOf(it)?li.nextSibling:li)}
+function start(e,cx,cy,m){if(on||e.target.closest('button'))return;it=e.target.closest('.disc>li');if(!it)return;mouse=m;x=cx;y=py=cy;clearTimeout(t);if(!m)t=setTimeout(lift,350)}
+function move(e,cx,cy){if(!it)return;if(!on){if(Math.abs(cx-x)+Math.abs(cy-y)<8)return;if(!mouse){clearTimeout(t);it=null;return}lift()}if(e.cancelable)e.preventDefault();x=cx;py=cy;over()}
+function end(back){clearTimeout(t);var was_on=on,li=it;on=false;it=null;if(!was_on)return;done=Date.now();li.classList.remove('held');var now=ids();if(back){location.reload();return}if(now===was)return;
+fetch(location.pathname,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'order='+encodeURIComponent(now)}).then(function(){location.reload()},function(){location.reload()})}
+L.addEventListener('touchstart',function(e){if(e.touches.length===1)start(e,e.touches[0].clientX,e.touches[0].clientY,false);else end(true)},{passive:true});
+L.addEventListener('touchmove',function(e){move(e,e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+L.addEventListener('touchend',function(e){if(on)e.preventDefault();end()});L.addEventListener('touchcancel',function(){end(true)});
+L.addEventListener('mousedown',function(e){if(e.button===0)start(e,e.clientX,e.clientY,true)});
+document.addEventListener('mousemove',function(e){if(mouse)move(e,e.clientX,e.clientY)});document.addEventListener('mouseup',function(){if(mouse)end()});
+L.addEventListener('contextmenu',function(e){if(on||it&&!mouse)e.preventDefault()});
+L.addEventListener('click',function(e){if(Date.now()-done<400){e.preventDefault();e.stopPropagation()}},true)})()</script>"""
 
     /**
      * While someone types, the bar goes (it would sit on the keyboard, over the field); it comes back a moment after,
@@ -271,7 +295,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .back:hover{background:none;color:inherit}
 §§ .back::before{content:"";position:absolute;left:12px;top:12px;width:24px;height:24px;background:currentColor;-webkit-mask:$ARROW center/24px no-repeat;mask:$ARROW center/24px no-repeat}
 §§ .back::after{display:none}
-§§ .mi{flex:none;width:24px;height:24px;display:block}
+§§ .mi{flex:none;width:24px;height:24px;display:block}§§ .fold .fi .mi{display:inline-block;width:20px;height:20px}
 §§ .acts{display:flex;align-items:center;flex:none;gap:8px;margin-inline-start:8px}
 §§ .acts form{margin:0;display:block}
 §§ .rb,§§ .acts .support>summary{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--disc);color:var(--disc-ink);box-shadow:none}
@@ -295,6 +319,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .pin>.secondary:not(.save){order:-1;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ring)}
 §§ .pin>.save{background:var(--btn-tex);color:var(--accent-ink);box-shadow:var(--btn-sh)}
 §§.typing .pin{position:static}
+@supports selector(:has(*)){§§ .ticking:has(li input:checked)>.actions{position:sticky;z-index:20;bottom:0;margin:0 -16px;padding:10px 16px calc(92px + env(safe-area-inset-bottom));background:var(--bg)}}
 §§ .bar .pin{position:static;padding-bottom:10px}
 §§ .link-note{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content}
 §§ .dash{grid-template-columns:minmax(0,1fr)}
@@ -318,7 +343,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .rows a::after{content:"";flex:none;width:24px;height:24px;background:var(--ink-3);-webkit-mask:$CHEVRON center/24px no-repeat;mask:$CHEVRON center/24px no-repeat}
 §§ .chips.ph{display:flex}
 §§ .card:not(.tool):not(.rows){padding:16px;margin-bottom:12px}
-§§ .adds .card[id^="sync-"]::after,§§ .adds .card[id^="multi-"]::after{display:none}
+§§ .adds .card[id^="sync-"]::after,§§ .adds .card[id^="multi-"]::after,§§ .card.sy[id^="sync-"]::after,§§ .card.sy[id^="multi-"]::after{display:none}
 §vinyl .card[id^="sync-"] .who,§vinyl .card[id^="multi-"] .who{padding-inline-end:60px}§walnut .card[id^="sync-"] .who,§walnut .card[id^="multi-"] .who{padding-inline-end:24px}
 §walnut .card:not(.tool):not(.rows){padding:16px 24px}§satin .card[style*="--ja"]:not(.tool){padding-left:28px}
 §§ .card[id^="sync-"] .who a,§§ .card[id^="multi-"] .who a{color:var(--ink);font-size:16px;font-weight:600}
@@ -426,6 +451,7 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 §§ .tabs a{flex:0 0 auto;flex-direction:column;height:48px;margin:0 6px;border-radius:16px}
 §§ .tabs a.on{min-width:0}§§ .tabs a>span,§§ .tabs a.on>span{max-width:100%;font-size:11px;line-height:14px}§§ .tabs a>span.long{font-size:8px}
 §§ .fab{left:calc(12px + env(safe-area-inset-left));top:8px;z-index:31;gap:0;width:56px;padding:0 16px;font-size:0;border-radius:16px}
+§§ .ticking>.actions{padding-bottom:10px!important}
 §§ body.in.bar{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 §§ .link-note{bottom:16px}
 §§.typing .tabs{visibility:visible}
@@ -438,10 +464,11 @@ if(v&&b){v.addEventListener('scroll',stay);v.addEventListener('resize',stay);doc
 .disc li{margin:0;display:flex;min-width:0}.disc .card{flex:1;margin:0;padding:14px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:4px}
 .disc .di{position:relative;width:40px;height:40px;margin-bottom:6px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}.disc .di::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--t);opacity:.2}
 .disc .ti{position:relative;width:22px;height:22px;color:var(--ink-2)}.disc b{font-size:15px;line-height:1.3}.disc .card>form{margin-top:auto;padding-top:8px;flex-wrap:nowrap}.disc-o{justify-content:center;margin-top:16px}.disc small{font-size:13px;line-height:1.4;color:var(--ink-3)}
+.disc .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.disc .held{opacity:.75;transform:scale(1.04);cursor:grabbing}.disc .held .card{outline:3px solid var(--link)}
 """
 
     val CSS: String by lazy {
-        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS${EditorCss.EVERYWHERE}" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + EditorCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
+        val css = "\n/* phones */\n.ph{display:none}\n$DISCOVER_CSS${EditorCss.EVERYWHERE}${Welcome.CSS}${HowTo.CSS}${WhatsNew.CSS}\n" + "@media $PHONE{" + tokens() + BOTH + SyncCardsCss.PHONE + EditorCss.PHONE + "}\n@media $UPRIGHT{$UP}\n@media $SIDE{$ON_SIDE${SyncCardsCss.side}}\n"
         LookCss.names(css).lines().filter { it.isNotBlank() }.joinToString("\n") + "\n"
     }
 }

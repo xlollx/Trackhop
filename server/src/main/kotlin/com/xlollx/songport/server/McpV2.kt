@@ -37,6 +37,19 @@ internal object McpV2 {
                     Mcp.Param("period", "string", "month, half_year or year (the nearest one the service can tell is used).", required = false),
                     Mcp.Param("playlists", "array", "Instead of source: what each music service's library reads, one entry each: \"spotify\" (all of it), \"spotify:all\" (every playlist), \"spotify:liked\" (its liked songs) or \"spotify:<playlist id>\" (the user's own playlists, as list_playlists shows them). Several services together count the same song once.", required = false),
                 ), readOnly = false) { a -> Mcp.Call("hopback", listOf("new"), values = a.values("source", "period"), multi = mapOf("playlists" to a.strings("playlists"))) },
+            Mcp.Tool("save_hopback_playlist", "Save a Hopback's songs as a playlist", "Makes a new playlist of the songs the user played most in a Hopback made from plays (up to ${com.xlollx.songport.sync.HopbackMonth.SONGS}), on a connected service: a one-off transfer that runs now, its songs not found are reviewed on Trackhop's page. Without a service, only a File playlist here. Adds a playlist, changes no other.",
+                listOf(
+                    Mcp.Param("hopback", "string", "The Hopback: its id, or latest (the default).", required = false),
+                    Mcp.Param("service", "string", "The service the playlist goes to, by name or id, as list_services shows them.", required = false),
+                    Mcp.Param("name", "string", "The playlist's name; left out: Hopback, the period and the day it was made.", required = false),
+                ), readOnly = false) { a -> Mcp.Call("hopback", listOf("playlist", a.opt("hopback") ?: "latest"), values = a.values("name") + (a.opt("service")?.let { mapOf("to" to it) } ?: emptyMap())) },
+            Mcp.Tool("list_left_out_of_hopback", "List what is left out of Hopback", "The songs and artists the user left out of their Hopback and lifetime stats (children's songs, sleep sounds), each with its entry id.",
+                emptyList(), readOnly = true) { Mcp.Call("hopback", listOf("left-out")) },
+            Mcp.Tool("leave_out_of_hopback", "Leave a song or an artist out of Hopback", "Leaves a song (artist and title), or an artist with every song (artist alone), out of the user's Hopback figures, pictures and the playlists made from them, those already made too. Changes nothing on any service.",
+                listOf(Mcp.Param("artist", "string", "The artist's name, as get_hopback shows it."), Mcp.Param("title", "string", "The song's title; left out: the whole artist.", required = false)),
+                readOnly = false) { a -> Mcp.Call("hopback", listOfNotNull("leave-out", a.need("artist"), a.opt("title"))) },
+            Mcp.Tool("put_back_in_hopback", "Put a song or an artist back in Hopback", "Puts back what was left out of the user's Hopback.",
+                listOf(Mcp.Param("entry", "string", "The entry's id, as list_left_out_of_hopback shows it.")), readOnly = false) { a -> Mcp.Call("hopback", listOf("put-back", a.need("entry"))) },
             Mcp.Tool("get_playlist_poster", "A playlist poster's contents", "What a poster of a playlist shows: the songs it lists (those the user plays most first, from the playlist's own server or a listening service, marked fromPlays), the lineup of its most present artists, the colours from its cover (ground, groundEnd, ink, accent), its header, a note on where the plays came from and the words for an image AI. Nothing is changed. Trackhop's page draws the poster (Tools › Playlist poster).",
                 listOf(SERVICE, PLAYLIST, Mcp.Param("layout", "string", "classic (default), minimal or bold.", required = false)), readOnly = true) { a ->
                 Mcp.Call("poster", listOf(a.need("service"), a.need("playlist")), values = a.values("layout"))

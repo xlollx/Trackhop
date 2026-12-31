@@ -82,7 +82,7 @@ object LibraryUploads {
         for (p in picked) {
             val tracks = lib.tracksOf(p)
             if (tracks.isEmpty()) continue
-            out += LocalFilesProvider.importTracks(env, p.name, lib, tracks) to tracks.size
+            out += LocalFilesProvider.importTracks(env, p, lib, tracks) to tracks.size
         }
         for ((name, f) in filters) {
             val tracks = lib.filter(f)
@@ -334,7 +334,7 @@ internal fun Web.libraryAdd(r: Web.Req) {
     }
     if (added.isNotEmpty() || same.isEmpty()) env.log("files", "imported ${added.size} playlists from ${p.fileName}")
     val names = added.joinToString(", ") { it.first }
-    val said = "ok=${q(if (added.size == 1) tx("web_added_tracks_2", names, added[0].second) else tx("web_added_playlists", added.size, names))}"
+    val said = "ok=${q(if (added.size == 1) tp("web_added_tracks_2", added[0].second, names, added[0].second) else tx("web_added_playlists", added.size, names))}"
     if (same.isEmpty()) return redirect(r.ex, "/connectors/csv?$said")
     val t = FileUpdates.keep(FileUpdates.Pending(env.owner, plainName(p.fileName), same.map { (id, read) -> FileUpdates.Item(id, read) }, exists = false))
     redirect(r.ex, "/files/update?t=$t${if (added.isEmpty()) "" else "&$said"}")

@@ -180,6 +180,11 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
         return io(ctx) { c -> c.search(q, videos = true).map { toTrack(it) } }
     }
 
+    /** The songs are what [search] brings, so only the videos are asked for: one more search for each song. */
+    override val hasVideos: Boolean get() = true
+    override suspend fun ofMedia(ctx: Env, track: Track, found: List<Track>, video: Boolean): List<Track> =
+        if (video) searchWide(ctx, track) else emptyList()
+
     /** Title and channel from YouTube's public oEmbed, as in the app: no session needed. */
     override suspend fun track(ctx: Env, trackId: String): Track? {
         val r = Http.send("GET", "https://www.youtube.com/oembed?format=json&url=" + Http.enc("https://www.youtube.com/watch?v=$trackId"))
@@ -205,6 +210,13 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
     }
 
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) { io(ctx) { it.setPrivacy(playlistId, public) } }
+    override val canOpenByLink = true
+    override suspend fun openPlaylistByLink(ctx: Env, playlistId: String) { io(ctx) { it.setPrivacy(playlistId, "UNLISTED") } }
+    override suspend fun playlistReach(ctx: Env, playlistId: String): Playlist? {
+        val listed = super.playlistReach(ctx, playlistId) ?: return null
+        val privacy = io(ctx) { it.privacy(playlistId) }
+        return listed.copy(isPublic = privacy?.let { it == "PUBLIC" }, byLink = privacy == "UNLISTED")
+    }
 
     override val canSetCover = true
     override val coverIsV2 = true

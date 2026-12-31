@@ -25,6 +25,106 @@ matches, and shown to you before it is added.
    **Copy link** keeps the original address.
 
 Playlist links keep working as before: shared to Trackhop, they become the source of a new sync.
+A `trackhop.org/open` link holds its songs itself: a song opens this same sheet, a playlist the list of its songs.
+
+## Send a playlist
+
+A playlist's menu (on Docker and Desktop, the playlist's page) has **Send it to someone on another
+service**: a `trackhop.org/open` link that anyone opens in a browser, without Trackhop. The songs are
+in the link itself; the page searches each one on the service your friend uses.
+
+If your syncs keep the same playlist on other services, **With the playlists on other services**
+is on: the page starts with *Open on Spotify*, *Open on YouTube Music*, *Open on TIDAL*… and your
+friend opens the whole playlist where they listen. Under the switch is each service, with who can
+open the playlist there:
+
+- **Public**, or **whoever has its link**: it goes in the link. Untick the ones you'd rather leave out.
+- **Private**: nobody else could open it, so it stays out. A button makes it public there, or lets
+  whoever has the link open it where the service has that (TIDAL, YouTube). Trackhop changes one
+  playlist at a time, and only when you tap its button.
+- **Trackhop can't tell**: some connections don't say who can open a playlist. It goes in; check it on
+  the service, or untick it.
+
+Turn the switch off and the link holds only the songs.
+
+A playlist counts as the same when a sync that is on, and has run at least once, keeps the two in step:
+a multi sync, a shared playlist or a simple sync. The link never holds your personal servers
+(Navidrome, Jellyfin, Emby, Plex…), files, your liked songs, or a playlist without a public address
+(Amazon Music, an Apple Music playlist that is only in your library). SoundCloud, Audiomack, Yandex
+Music and JioSaavn stay out too: their playlists' addresses can hold your account's name.
+
+The link is a picture of the moment for the songs; the playlists on the services go on changing with
+your syncs. A link made with an earlier version still opens, and one made now shows its songs in an
+earlier Trackhop too.
+
+## Send a song, an album or an artist
+
+Open a playlist in **Tools › Manage playlists**: the menu of each song shares **the song, its album or
+its artist** as a `trackhop.org/open` link; so does the menu of a saved album or of an artist you follow.
+On Docker and Desktop it is *Share*, beside each song. The page asks where your friend listens and
+opens a search there: an album is looked for by its title and artist, an artist by name.
+
+A link like this shared to Trackhop opens the same choice in the app. A Trackhop older than 2.6.0
+can't read an album's or an artist's link, and says so.
+
+## Let others follow a playlist
+
+The same link can also let whoever opens it **follow the playlist**, with a copy on their own service, kept up to date:
+your playlist can stay private. It is off until you turn on **Let others follow it**
+under a playlist's link. The page then has a part *Follow it on your service*: its button opens Trackhop
+(2.6.0 or later), which makes a playlist on the service they pick and brings in what you add and take
+out from then on. No friend's account, no group to manage: they only follow.
+
+Before the first link Trackhop says what it means:
+
+- **Whoever has the link can read the playlist**, also if somebody passes it on: its songs and when
+  each one came. The link is the key; send it to people, not to a public place, if the playlist is private.
+- **Only you can change it.** You don't see who follows it: they are listed only if they give a name,
+  and only to you. Your own name is optional too; whoever has the link sees it.
+- **The songs travel** encrypted through an [ntfy](https://ntfy.sh) server (ntfy.sh or one of yours), which
+  sees when something is sent or read, how much, and from which internet address, never the songs; or
+  through your own Trackhop server, where whoever runs it can read them.
+- **To stop**, *Stop sharing it* under the link or on its page in *Tools › Shared playlists*: nothing new
+  arrives any more. The copies already made stay with whoever has them. On your own Trackhop server the
+  link stops at once; an ntfy server forgets what was sent within about 12 hours.
+
+The switch is off again each time you make a link, also when others follow the playlist already: a link
+without it holds no key. It is one key for each playlist: to shut out a link that went too far, stop
+sharing and turn it on again, then send the new link to those you want.
+
+A new song reaches them after your next sync and then theirs, like in a [shared playlist](shared-playlists).
+On an ntfy channel somebody who opens the link gets the songs at once if your Trackhop has synced in the
+last hours, otherwise after its next sync. On Docker and Desktop the choice is in the playlist's page, over
+ntfy; `trackhop link <service> <playlist> --follow` does it from the command line.
+
+## Tell them when a playlist changes
+
+For who wants no channel at all. Under a playlist's link turn on **Offer to tell them when it changes**
+and send the link as you always do. When a later sync finds that the playlist changed, *Tools › News about
+your playlists* says so (*Road trip: 3 added, 1 removed. Tell them?*). **Tell them** opens your messaging
+apps with a short text, the first songs by name and the link. You choose who gets it and you send it:
+Trackhop never sends a message, and asks for no permission to send SMS.
+
+Whoever opens the link with Trackhop 2.6.0 or later can make **their own copy** on their service. When the
+next link arrives and they open it, Trackhop shows what it would add and take out, and does it only after
+a yes. On Android the page's *Open in Trackhop* button does it; on Docker, Desktop and the iPhone paste the
+message in *Tools › Songs from a text*.
+
+- **Only songs that came with your links are ever taken out.** What they added to their copy stays, and a
+  song they took out of it doesn't come back.
+- **Only your links can update it.** Each link is signed with a key that your device made for that playlist.
+  The link carries its public half: a random code, without your name. The same playlist sent to two people has
+  the same code; two playlists of yours have nothing in common.
+- **A playlist too long for one link** goes in several the first time, then only its changes. If somebody
+  missed one, Trackhop says so and they ask you for the whole playlist, which is under *Send it to someone
+  on another service*.
+- **Without Trackhop** the page shows what changed, and opens the songs one by one as always.
+
+Trackhop notices a change when it reads the playlist: during a sync that uses it, when you open it or
+when it is among those you keep an eye on. The key stays on this device and is in no backup: on another
+phone you start again with a new link. Turned off, the next links are ordinary ones and the copies stay as
+they are. `trackhop link <service> <playlist> --updates` gives the message from the command line, and
+`trackhop open-link "<message>"` reads one.
 
 ## Music links open with Trackhop
 

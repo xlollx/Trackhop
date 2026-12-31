@@ -50,6 +50,10 @@ abstract class AppleWebPlayerProvider(slot: String = "") : AppleMusicProvider(sl
     override val canRenamePlaylists: Boolean get() = true
     override val canDeletePlaylists: Boolean get() = true
 
+    // The player lists its folders with the calls of the official route. That its tokens may make one was
+    // never seen: until it is tried on a real account, a copy is not put in a folder here.
+    override val makesFolders: Boolean get() = false
+
     private suspend fun amp(ctx: Env, method: String, path: String, body: JsonElement? = null, renewed: Boolean = false) {
         val (dev, user) = withContext(Dispatchers.IO) { developerToken(ctx) to userToken(ctx) }
         if (dev.isBlank() || user == null) throw ProviderException(ctx.text("error_not_connected", displayName))

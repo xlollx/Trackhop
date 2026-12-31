@@ -77,7 +77,10 @@ import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Refresh
@@ -300,6 +303,21 @@ fun SettingsScreen(
             PrefSwitch(Icons.Filled.Verified, stringResource(R.string.settings_isrc), stringResource(R.string.settings_isrc_summary), settings.isrcLookup, help = { HelpButton(Helps.isrc) }) { v ->
                 store.updateSettings { it.copy(isrcLookup = v) }
             }
+            // Among tracks that are the same recording, for the syncs that say nothing themselves (sync/SameSong).
+            val editions = editionChoices()
+            var editionOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.Album, stringResource(R.string.policy_edition), editions.firstOrNull { it.first == settings.edition }?.second ?: editions.first().second) { editionOpen = true }
+            if (editionOpen) ChoiceDialog(stringResource(R.string.policy_edition), editions, settings.edition, onDismiss = { editionOpen = false }, note = stringResource(R.string.policy_edition_desc)) { k ->
+                editionOpen = false
+                store.updateSettings { it.copy(edition = k) }
+            }
+            val media = mediaChoices()
+            var mediaOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.Movie, stringResource(R.string.policy_media), media.firstOrNull { it.first == settings.media }?.second ?: media.first().second) { mediaOpen = true }
+            if (mediaOpen) ChoiceDialog(stringResource(R.string.policy_media), media, settings.media, onDismiss = { mediaOpen = false }, note = stringResource(R.string.policy_media_desc)) { k ->
+                mediaOpen = false
+                store.updateSettings { it.copy(media = k) }
+            }
             // "Synced with Trackhop" as the last line of the description of the playlists a sync writes to (sync/Signature),
             // and the one-time way to take it off again: that also turns the setting off, so the next sync does not put it back.
             PrefSwitch(Icons.Filled.Description, stringResource(R.string.settings_signature), stringResource(R.string.settings_signature_summary), settings.descriptionSignature) { v ->
@@ -456,6 +474,13 @@ fun SettingsScreen(
                 stringResource(R.string.sched_settings_desc),
             ) { schedulesOpen = true }
             if (schedulesOpen) SchedulesDialog { schedulesOpen = false }
+            // Sets of options kept under a name (ui/SyncProfiles).
+            var profilesOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(
+                Icons.Outlined.Bookmarks, stringResource(R.string.prof_title),
+                stringResource(R.string.prof_settings_desc),
+            ) { profilesOpen = true }
+            if (profilesOpen) SyncProfilesDialog { profilesOpen = false }
         }
 
         // ---------------------------------------------------------------- Backup & restore

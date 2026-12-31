@@ -151,7 +151,7 @@ class SavedMatchesWebTest {
         ))
         // The page: the link, the group's name and its song.
         val page = get("/tools/matches").body()
-        assertTrue(page, page.contains("export=csv") && page.contains("Metal &amp; More: Paper Comet"))
+        assertTrue(page, page.contains("export=csv") && page.contains("Metal &amp; More → ") && page.contains("Paper Comet"))
         assertFalse(page, page.contains("shared: ") || page.contains(">shared<") || page.contains("To: shared"))
         val csv = get("/tools/matches?export=csv")
         assertEquals(200, csv.statusCode())

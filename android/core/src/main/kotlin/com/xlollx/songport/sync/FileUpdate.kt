@@ -39,6 +39,11 @@ object FileUpdate {
         val same: Int, val before: Int, val nothingNew: Boolean, val version: String, val leftOut: ItunesLibrary.LeftOut = ItunesLibrary.LeftOut(),
         /** The songs' videos on YouTube, where the file says them ([ItunesLibrary.videos]). */
         val videos: Map<String, String> = emptyMap(),
+        /**
+         * The file is the playlist without its last songs, as a copy that stopped half way is too. Its own last
+         * song may be another one: a line cut in two.
+         */
+        val endGone: Boolean = false,
     ) {
         /** The same songs, in another order or with other details. */
         val onlyOrder: Boolean get() = !nothingNew && added.isEmpty() && removed.isEmpty()
@@ -62,9 +67,12 @@ object FileUpdate {
     /**
      * The songs that the file [fileName] ([open] gives it from its start, each time) has for [playlistId]: all of
      * them, or of a library with several playlists the one of that name. Throws [Refused] and never writes.
+     * [alone]: only a file that is one playlist, for a reading nobody asked for ([FolderWatch]).
      */
-    fun read(env: Env, playlistId: String, fileName: String, liked: String, progress: (Long) -> Unit = {}, cancelled: () -> Boolean = { false }, open: () -> InputStream): Read {
+    fun read(env: Env, playlistId: String, fileName: String, liked: String, progress: (Long) -> Unit = {}, cancelled: () -> Boolean = { false }, alone: Boolean = false, open: () -> InputStream): Read {
         val read = try {
+            // Another app's backup or any other zip is no playlist to follow: told by its first bytes, never unpacked.
+            if (alone && open().use(AppBackup::packed)) throw Refused(Why.UNREADABLE, message = "The file is a zip or a database, no playlist.")
             val backup = AppBackup.isOne(open)
             val library = when {
                 backup -> AppBackup.read(open, liked, progress, cancelled)
@@ -72,6 +80,7 @@ object FileUpdate {
                     open().use { ItunesLibrary.read(PlaylistFiles.reader(it), progress, cancelled) }
                 else -> null
             }
+            if (library != null && alone && library.worthPicking) throw Refused(Why.OTHER_PLAYLISTS, library.choices.size.toString(), "The file has ${library.choices.size} playlists: import it by hand.")
             if (library != null) ofLibrary(library, playlistId, fileName) else {
                 val s = env.store.data.settings
                 var leftOut = ItunesLibrary.LeftOut()
@@ -134,6 +143,7 @@ object FileUpdate {
         return Plan(
             playlistId, fileName, tracks, added, before.filter { it in gone }, same, before.size,
             nothingNew = CsvCodec.encode(tracks) == CsvCodec.encode(before), version = version, leftOut = read.leftOut, videos = read.videos,
+            endGone = gone.isNotEmpty() && tracks.size <= before.size && (0 until tracks.size - 1).all { read.tracks[it].id == before[it].id },
         )
     }
 

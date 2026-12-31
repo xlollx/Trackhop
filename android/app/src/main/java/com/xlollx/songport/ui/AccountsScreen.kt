@@ -1006,41 +1006,37 @@ internal fun FilesCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProviderBadge(LocalFilesProvider, 48.dp)
                 Spacer(Modifier.width(12.dp))
-                Text(LocalFilesProvider.label(ctx), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                // The playlists live on their own screen: here only how many there are, and a way in below.
+                Column(Modifier.weight(1f)) {
+                    Text(LocalFilesProvider.label(ctx), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (lists.isEmpty()) stringResource(R.string.csv_empty) else stringResource(R.string.files_summary, lists.size, lists.sumOf { it.trackCount.coerceAtLeast(0) }),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 OverflowMenu(listOfNotNull(
                     MenuAction(stringResource(R.string.files_names), { namesOpen = true }),
                     onRemove?.let { MenuAction(stringResource(R.string.account_remove), it, destructive = true) },
                 ))
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(14.dp))
+            // Wraps where they do not fit side by side (a narrow phone, a large font).
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                if (lists.isNotEmpty()) FilledTonalButton(onClick = onManage, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.files_manage)) }
+                Button(onClick = { onOpenInTools?.invoke(FilesStart.IMPORT) ?: launchImport() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.csv_import)) }
+                TextButton(onClick = { onOpenInTools?.invoke(FilesStart.PASTE) ?: run { pasteOpen = true } }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.paste_list)) }
+                // Without a playlist there is no Manage yet: the way to the folder that can bring the first ones (#267).
+                if (lists.isEmpty()) TextButton(onClick = onManage, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.fwatch_title)) }
+            }
+            Spacer(Modifier.height(10.dp))
+            // The how-to only while there is nothing yet: once files exist, the list speaks for itself.
+            if (lists.isEmpty()) {
+                PageNote(stringResource(R.string.csv_playlists_hint))
+                Spacer(Modifier.height(10.dp))
+            }
             Text(stringResource(LocalFilesProvider.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // On the page of the File playlists it is under "Other apps", with the way back to NewPipe.
             if (NewPipeTool.here && onOpenInTools != null) Text(stringResource(NewPipeTool.backups), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            // The how-to only while there is nothing yet: once files exist, the list speaks for itself.
-            if (lists.isEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                PageNote(stringResource(R.string.csv_playlists_hint))
-            }
-            Spacer(Modifier.height(10.dp))
-            if (lists.isEmpty()) Text(stringResource(R.string.csv_empty), style = MaterialTheme.typography.bodyMedium)
-            // The playlists live on their own screen: here only how many there are and a way in.
-            if (lists.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        stringResource(R.string.files_summary, lists.size, lists.sumOf { it.trackCount.coerceAtLeast(0) }),
-                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
-                    )
-                    FilledTonalButton(onClick = onManage) { Text(stringResource(R.string.files_manage)) }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            // Wraps where the two do not fit side by side (a narrow phone, a large font).
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { onOpenInTools?.invoke(FilesStart.PASTE) ?: run { pasteOpen = true } }) { Text(stringResource(R.string.paste_list)) }
-                Button(onClick = { onOpenInTools?.invoke(FilesStart.IMPORT) ?: launchImport() }) {
-                    Text(stringResource(R.string.csv_import))
-                }
-            }
         }
     }
 }
@@ -1196,8 +1192,12 @@ private fun GamesFolderSection() {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
     val folder = store.state.collectAsState().value.settings.gamesFolder
+    // The folder picked is the watched one (#267): nothing of ours is written there.
+    var watched by rememberSaveable { mutableStateOf(false) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
+            watched = com.xlollx.songport.sync.FolderWatch.isWatched(store.data.settings, uri.toString())
+            if (watched) return@rememberLauncherForActivityResult
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = uri.toString()) } }
         }
@@ -1214,7 +1214,7 @@ private fun GamesFolderSection() {
         TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    (if (watched) stringResource(R.string.fwatch_is_watched) else lost)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(gamesFolder = "") } } }) { Text(stringResource(R.string.games_folder_stop)) }
 }
 
@@ -1224,8 +1224,12 @@ private fun KodiFolderSection() {
     val ctx = LocalContext.current
     val store = remember { com.xlollx.songport.data.Store.get(ctx) }
     val folder = store.state.collectAsState().value.settings.kodiFolder
+    // The folder picked is the watched one (#267): nothing of ours is written there.
+    var watched by rememberSaveable { mutableStateOf(false) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
+            watched = com.xlollx.songport.sync.FolderWatch.isWatched(store.data.settings, uri.toString())
+            if (watched) return@rememberLauncherForActivityResult
             runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = uri.toString()) } }
         }
@@ -1242,7 +1246,7 @@ private fun KodiFolderSection() {
         TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
     }
     Text(stringResource(R.string.kodi_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    (if (watched) stringResource(R.string.fwatch_is_watched) else lost)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { com.xlollx.songport.data.PickedFolders.changing(ctx) { store.updateSettings { it.copy(kodiFolder = "") } } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 

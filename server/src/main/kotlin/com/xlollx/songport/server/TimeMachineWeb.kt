@@ -5,12 +5,14 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.PlaylistHistory
+import com.xlollx.songport.sync.RunCopies
 import com.xlollx.songport.sync.SongSet
 import com.xlollx.songport.sync.TimeMachine
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -27,10 +29,16 @@ internal object TimeMachineServer {
     class Asked(val head: PlaylistHistory.Head, val provider: MusicProvider?)
 
     fun asked(env: ServerEnv, service: String, playlist: String): Asked? =
-        PlaylistHistory.head(env, service, playlist)?.let { Asked(it, Providers.byId(service)) }
+        (PlaylistHistory.head(env, service, playlist)
+            // The versions are off, or had no room for it: the copies made before its syncs are there.
+            ?: RunCopies.head(env, service, playlist)?.let { PlaylistHistory.Head(service, playlist, it.name, it.service, emptyList()) })
+            ?.let { Asked(it, Providers.byId(service)) }
 
     fun moments(env: ServerEnv, a: Asked): List<TimeMachine.Moment> =
         a.provider?.let { TimeMachine.moments(env, it, a.head.playlistId, a.head.name) }.orEmpty()
+
+    fun moment(env: ServerEnv, a: Asked, id: String): TimeMachine.Moment? =
+        a.provider?.let { TimeMachine.moment(env, it, a.head.playlistId, a.head.name, id) }
 
     /** What going back to [moment] would do; throws with the service's words when it cannot be asked. */
     fun plan(env: ServerEnv, a: Asked, moment: TimeMachine.Moment): TimeMachine.Plan {
@@ -39,12 +47,13 @@ internal object TimeMachineServer {
         return runBlocking { TimeMachine.plan(env, p, a.head.playlistId, a.head.name, moment) }
     }
 
-    /** Null when one is already running. */
-    fun start(env: ServerEnv, a: Asked, plan: TimeMachine.Plan, how: TimeMachine.How): Tasks.Task? {
+    /** Null when one is already running. [pause]: the syncs with a schedule that would undo it are turned off first. */
+    fun start(env: ServerEnv, a: Asked, plan: TimeMachine.Plan, how: TimeMachine.How, pause: Boolean = false): Tasks.Task? {
         val p = a.provider ?: throw IllegalStateException(tx("web_no_such_service"))
         return Tasks.startOnce(TITLE, "/tools/timemachine", { env.log("history", it) }, env.owner, env.marks) { t ->
-            val r = TimeMachine.restore(env, p, plan, how) { x -> t.progress = "${x.done}/${x.total}" }
+            val r = TimeMachine.restore(env, p, plan, how, pause) { x -> t.progress = "${x.done}/${x.total}" }
             """<div class="card ${if (r.failed.isEmpty()) "ok" else "err"}">${h(env.text("time_machine_done", r.name, r.added, r.removed))}""" +
+                (if (r.paused.isEmpty()) "" else "<br>" + h(env.text("undo_paused", r.paused.joinToString(", ")))) +
                 (if (r.failed.isEmpty()) "" else "<br>" + h(env.text("time_machine_failed", r.failed.joinToString(", ")))) + "</div>"
         }
     }
@@ -59,6 +68,8 @@ internal fun Web.timeMachinePage(r: Web.Req) {
         return redirect(r.ex, "$home?ok=${q(tx("web_lidarr_saved"))}")
     }
     val params = if (r.method == "POST") r.form else r.query
+    // Opened from a run's card: as it was just before that run (RunUndoWeb.kt).
+    params["run"]?.let { return undoRunPage(r, it) }
     val service = params["service"]
     if (service == null) return timeMachineList(r)
     val a = TimeMachineServer.asked(env, service, params["playlist"].orEmpty()) ?: return send(r.ex, 404, errorPage(404))
@@ -69,7 +80,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
     }
     val moments = TimeMachineServer.moments(env, a)
     fun room(head: PlaylistHistory.Head) = if (PlaylistHistory.cutShort(env, head)) """<div class="card">${h(env.text("time_machine_since", Html.date(head.versions.first().at)))}</div>""" else ""
-    val moment = params["moment"]?.let { id -> moments.firstOrNull { it.id == id } ?: return send(r.ex, 404, errorPage(404)) }
+    val moment = params["moment"]?.let { id -> moments.firstOrNull { it.id == id } ?: TimeMachineServer.moment(env, a, id) ?: return send(r.ex, 404, errorPage(404)) }
     if (moment == null) {
         val body = StringBuilder(notice(r))
         body.append("""<p class="muted">${h(a.provider?.label(env) ?: a.head.service)}</p>${room(a.head)}<div class="card"><ul>""")
@@ -119,6 +130,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
     if (plan != null) {
         if (plan.gone) body.append("""<div class="card">${h(env.text("time_machine_gone", a.provider?.label(env) ?: a.head.service))}</div>""")
         plan.problem?.let { body.append("""<div class="card err">${h(it)}</div>""") }
+        if (plan.problem == null) plan.holes?.let { body.append("""<p class="warn">${h(it)}</p>""") }
         if (plan.others.isNotEmpty() && TimeMachine.How.EXACT in plan.ways) {
             body.append("""<div class="card">${h(env.text("time_machine_others", plan.others.joinToString(", ")))}</div>""")
         }
@@ -163,7 +175,7 @@ private fun Web.timeMachineList(r: Web.Req) {
  * GET/PATCH /timemachine, GET/DELETE /timemachine/{service}/{playlist}, GET .../{version},
  * POST .../{version}/restore. False for any other call.
  */
-internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<String, String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
+internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<String, String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit, granted: Set<String>? = null): Boolean {
     if (rest.firstOrNull() != "timemachine") return false
     fun all() = buildJsonObject {
         put("days", PlaylistHistory.days(env)); put("bytes", PlaylistHistory.bytes(env))
@@ -201,6 +213,8 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
     fun line(m: TimeMachine.Moment) = buildJsonObject {
         put("id", m.id); put("at", m.at); put("from", m.from.name.lowercase()); put("tracks", m.count); put("came", m.came); put("left", m.went)
         if (m.account.isNotEmpty()) put("account", m.account)
+        if (m.unread > 0) put("unread", m.unread)
+        if (m.unsure) put("unsure", true)
     }
     if (rest.size == 3 && method == "GET") {
         json(200, buildJsonObject {
@@ -209,7 +223,7 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
         })
         return true
     }
-    val m = moments.firstOrNull { it.id == rest.getOrNull(3) } ?: return true.also { error(404, "No version with that id: see GET /api/v1/timemachine/{service}/{playlist}.") }
+    val m = moments.firstOrNull { it.id == rest.getOrNull(3) } ?: TimeMachineServer.moment(env, a, rest.getOrNull(3).orEmpty()) ?: return true.also { error(404, "No version with that id: see GET /api/v1/timemachine/{service}/{playlist}.") }
     when {
         rest.size == 4 && method == "GET" -> {
             // with=<version>: the two compared, nothing asked. with=now: the service is read once, and says what each way back would do.
@@ -226,8 +240,10 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
                     put("ways", buildJsonArray { plan.ways.forEach { add(JsonPrimitive(it.name.lowercase())) } })
                     put("undoneBy", buildJsonArray { plan.undoneBy.forEach { add(JsonPrimitive(it)) } })
                     put("alsoUsedBy", buildJsonArray { plan.others.forEach { add(JsonPrimitive(it)) } })
+                    put("nextRuns", nextRuns(a.head.provider, a.head.playlistId, plan.missing.isNotEmpty()))
                     put("gone", plan.gone); put("seen", plan.shown)
                     plan.problem?.let { put("problem", it) }
+                    plan.holes?.let { put("incomplete", it) }
                 }
             })
         }
@@ -235,12 +251,28 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
             val b = body()
             val how = runCatching { TimeMachine.How.valueOf(b?.text("how").orEmpty().uppercase()) }.getOrNull()
                 ?: return true.also { error(400, "Send JSON: {\"how\": \"missing\" | \"copy\" | \"exact\"}.") }
+            val pause = (b?.get("pause") as? JsonPrimitive)?.booleanOrNull == true
+            // Turning syncs off is managing them, whichever call does it.
+            if (pause && !Scopes.full(granted) && Scopes.SYNCS_MANAGE !in granted.orEmpty())
+                return true.also { error(403, "Not allowed with this token or assistant: \"pause\" turns syncs off, which needs the \"${Scopes.SYNCS_MANAGE}\" permission too. Nothing was changed. Without \"pause\" the playlist can be put back all the same.") }
             val plan = runCatching { TimeMachineServer.plan(env, a, m) }.getOrElse { return true.also { _ -> error(502, it.message ?: tx("web_error")) } }
             if (how !in plan.ways && plan.problem != null) return true.also { error(409, plan.problem.orEmpty()) }
+            if (how == TimeMachine.How.EXACT && how !in plan.ways && plan.holes != null) return true.also { error(409, plan.holes.orEmpty()) }
             if (how !in plan.ways) return true.also { error(409, "Nothing to do that way now. Possible: ${plan.ways.joinToString(", ") { it.name.lowercase() }.ifEmpty { "none" }}.") }
-            if (how == TimeMachine.How.EXACT && b?.text("seen")?.let { it != plan.shown } == true) return true.also { error(409, "The playlist changed since then: read it again with GET ...?with=now.") }
-            val task = TimeMachineServer.start(env, a, plan, how) ?: return true.also { error(409, "A restore is already running.") }
-            json(202, buildJsonObject { put("task", task.id); put("undoneBy", buildJsonArray { plan.undoneBy.forEach { add(JsonPrimitive(it)) } }) })
+            val seen = b?.text("seen")
+            // It takes songs out: whoever asks has to have seen which. The answer has them, and what to send.
+            if (how == TimeMachine.How.EXACT && seen.isNullOrEmpty()) return true.also {
+                json(409, buildJsonObject {
+                    put("error", "Nothing was changed. \"exact\" takes out the songs in cameSince and puts back those in leftSince: look at them, then send it again with \"seen\", as in \"send\" (trackhop timemachine restore … exact --seen ${plan.shown}).")
+                    put("leftSince", JsonArray(plan.missing.map { trackRef(it) })); put("cameSince", JsonArray(plan.extra.map { trackRef(it) }))
+                    put("nextRuns", nextRuns(a.head.provider, a.head.playlistId, plan.missing.isNotEmpty()))
+                    put("send", buildJsonObject { put("how", "exact"); put("seen", plan.shown); if (pause) put("pause", true) })
+                })
+            }
+            if (how == TimeMachine.How.EXACT && seen != plan.shown) return true.also { error(409, "The playlist changed since then: read it again with GET ...?with=now.") }
+            val paused = if (pause) a.provider?.let { TimeMachine.toPause(env, it, plan, how) }.orEmpty().map { it.name }.distinct() else emptyList()
+            val task = TimeMachineServer.start(env, a, plan, how, pause) ?: return true.also { error(409, "A restore is already running.") }
+            json(202, buildJsonObject { put("task", task.id); put("undoneBy", buildJsonArray { plan.undoneBy.forEach { add(JsonPrimitive(it)) } }); put("paused", buildJsonArray { paused.forEach { add(JsonPrimitive(it)) } }) })
         }
         else -> error(405, "GET, or POST .../restore.")
     }

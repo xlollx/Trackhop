@@ -33,6 +33,8 @@ class MultiUserTest {
     }
 
     @After fun stop() {
+        // Each person's Trackhop has its own classes and texts, 6 MB: for the product's two minutes after a stop they filled the suite's memory.
+        hub.unloadAfterMs = 300
         hub.stop()
         LocalKey.reset()
     }
@@ -80,12 +82,34 @@ class MultiUserTest {
         assertTrue(told.body(), "SONGPORT_URL=https://music.example.org" in told.body() && "admin-secret" !in told.body())
         assertFalse(told.headers().firstValue("Set-Cookie").isPresent)
         val admin = signIn("Admin", "admin-secret")
+        // Then the welcome of a new Trackhop, once.
+        assertTrue("class=\"wlc\"" in get("/", admin).body() && "class=\"wlc\"" !in get("/login").body())
+        assertEquals("/", post("/welcome", mapOf("action" to "done"), admin).headers().firstValue("Location").get())
         val page = get("/", admin)
         assertEquals(200, page.statusCode())
         assertTrue(page.body().contains("href=\"/users\""))
         // Only a path of this server after signing in.
         val away = post("/login", mapOf("user" to "admin", "password" to "admin-secret", "next" to "//evil.example/"))
         assertEquals("/", away.headers().firstValue("Location").get())
+    }
+
+    /** The pages before the sign-in wear what the admin chose for this server, and ask for the same things in the same form as ever. */
+    @Test fun theSignInPageIsInTheServersOwnLook() {
+        assertTrue("data-style=\"vinyl\"" in get("/login").body())
+        val admin = signIn("admin", "admin-secret")
+        assertEquals(303, post("/settings", mapOf("action" to "theme", "theme" to "dark"), admin).statusCode())
+        assertEquals(303, post("/settings", mapOf("action" to "style", "style" to "walnut", "texture" to "on"), admin).statusCode())
+        val made = postPairs("/users", listOf("action" to "add", "name" to "Bea", "how" to "invite"), admin).body()
+        val invite = Regex("value=\"[^\"]*(/invite/[A-Za-z0-9_-]+)\"").find(made)!!.groupValues[1]
+        val wrong = post("/login", mapOf("user" to "x", "password" to "y", "next" to "/tools")).body()
+        for ((what, page) in mapOf("sign-in" to get("/login?next=${enc("/tools")}").body(), "refused" to wrong, "invitation" to get(invite).body(), "no invitation" to get("/invite/none").body())) {
+            assertTrue("$what: $page", "data-theme=\"dark\"" in page && "data-style=\"walnut\"" in page && "<body class=\"bare door\">" in page)
+            assertFalse("$what: nothing to go to yet", "href=\"/tools\"" in page)
+        }
+        val form = Regex("<form method=\"post\" action=\"/login\".*?</form>", RegexOption.DOT_MATCHES_ALL).find(wrong)!!.value
+        assertEquals(listOf("next", "user", "password"), Regex(" name=\"([^\"]+)\"").findAll(form).map { it.groupValues[1] }.toList())
+        assertTrue(form, "value=\"/tools\"" in form && "autocomplete=\"username\"" in form && "autocomplete=\"current-password\"" in form)
+        assertTrue("body.door" in get("/style.css").body())
     }
 
     @Test fun wrongPasswordsBehindAProxyMakeOnlyTheGuessingClientWait() {
@@ -129,9 +153,10 @@ class MultiUserTest {
         try { oneMorePersonIsNoticed(); assertTrue(File(data, "several-people").exists()) } finally { showPlugins(null); ServerPlugins.testCatalog = null }
     }
 
-    /** As every build is today: the same answers, and nothing of it in the data folder. */
+    /** The same answers, and nothing of it in the data folder. */
     @Test fun withPluginsOffNothingIsWrittenAboutHowManyPeopleThereAre() {
-        oneMorePersonIsNoticed()
+        showPlugins(false)
+        try { oneMorePersonIsNoticed() } finally { showPlugins(null) }
         assertFalse(File(data, "several-people").exists())
         assertFalse(File(data, "plugins").exists() || File(data, "plugin-registry").exists())
     }
@@ -139,12 +164,13 @@ class MultiUserTest {
     /** Nor is it looked at: neither for a line of the admin's log nor when a Trackhop starts. */
     @Test fun withPluginsOffNobodyAsksHowManyPeopleThereAre() {
         val asked = java.util.concurrent.atomic.AtomicInteger()
+        showPlugins(false)
         MultiUser.others = MultiUser.others!!.first to { asked.incrementAndGet(); true }
         assertEquals(401, post("/login", mapOf("user" to "nobody", "password" to "x")).statusCode())
         val app = launch(Config(mapOf("SONGPORT_DATA" to tmp.newFolder("alone").path, "SONGPORT_PORT" to "0")), Html.Edition.SERVER)
         val others = MultiUser.others
         MultiUser.others = app.env.dataDir to { asked.incrementAndGet(); true }
-        try { app.started(false, 0) } finally { app.stop() }
+        try { app.started(false, 0) } finally { app.stop(); showPlugins(null) }
         assertEquals(0, asked.get())
         MultiUser.others = others
         showPlugins(true)
@@ -161,6 +187,10 @@ class MultiUserTest {
         assertTrue(File(data, "users/anna").isDirectory)
 
         val anna = signIn("anna", "anna-password")
+        // The welcome is each person's own: the admin's is still to be answered when Anna ends hers.
+        assertTrue("class=\"wlc\"" in get("/", anna).body())
+        post("/welcome", mapOf("action" to "done"), anna)
+        assertTrue("class=\"wlc\"" in get("/", admin).body())
         val home = get("/", anna)
         assertEquals(200, home.statusCode())
         assertTrue(home.body().contains("anna"))
@@ -318,6 +348,7 @@ class MultiUserTest {
         val anna = signIn("anna2", "anna-password")
         val luca = signIn("luca", "luca-password")
 
+        post("/welcome", mapOf("action" to "done"), luca)
         // Unofficial connectors: not even offered.
         assertTrue(get("/connectors/add?cat=streaming", anna).body().contains("""<span class="badge">unofficial</span>"""))
         assertFalse(get("/connectors/add?cat=streaming", luca).body().contains("unofficial"))
@@ -348,6 +379,7 @@ class MultiUserTest {
         assertEquals(404, get("/users", anna).statusCode())
         postPairs("/users", listOf("action" to "permissions", "name" to "anna2", "perm" to "admin", "perm" to "api"), admin)
         assertEquals(200, get("/users", anna).statusCode())
+        post("/welcome", mapOf("action" to "done"), anna)
         assertTrue(get("/", anna).body().contains("href=\"/users\""))
         assertTrue(post("/users", mapOf("action" to "remove", "name" to "anna2"), anna).body().contains("cannot remove yourself"))
         assertTrue(postPairs("/users", listOf("action" to "permissions", "name" to "anna2", "perm" to "api"), anna).body().contains("cannot take co-admin away"))
@@ -441,7 +473,10 @@ class MultiUserTest {
         val refused = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to File(data, "users/luca").path), anna)
         assertTrue(refused.headers().firstValue("Location").orElse(""), refused.headers().firstValue("Location").orElse("").contains("err="))
         val own = tmp.newFolder("songs").path
-        val saved = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to own), anna)
+        // Nor any other folder of the server where the admin set no place for hers (FolderLimitsTest: with one); the admin chooses any.
+        val hers = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to own), anna).headers().firstValue("Location").orElse("")
+        assertTrue(hers, hers.contains("err=") && hers.contains("only+the+admin"))
+        val saved = post("/connectors/clonehero/clonehero-folder", mapOf("folder" to own), admin)
         assertTrue(saved.headers().firstValue("Location").orElse(""), saved.headers().firstValue("Location").orElse("").contains("ok="))
     }
 
@@ -484,17 +519,17 @@ class MultiUserTest {
         val set = call("PATCH", "settings", annaKey, """{"lidarrUrl":"http://192.168.1.50:8686","lidarrApiKey":"anna-lidarr-key"}""")
         assertEquals(set.body(), 200, set.statusCode())
         assertTrue(set.body(), set.body().contains("\"lidarrApiKeySet\":true") && !set.body().contains("anna-lidarr-key"))
-        assertTrue(get("/tools/wanted", anna).body().contains("http://192.168.1.50:8686"))
-        assertFalse("another person's Lidarr is not shown", get("/tools/wanted", admin).body().contains("192.168.1.50"))
-        assertFalse(call("GET", "settings", annaKey).body().contains("anna-lidarr-key") || get("/tools/wanted", anna).body().contains("anna-lidarr-key"))
+        assertTrue(get("/tools/wanted/where", anna).body().contains("http://192.168.1.50:8686"))
+        assertFalse("another person's Lidarr is not shown", get("/tools/wanted/where", admin).body().contains("192.168.1.50"))
+        assertFalse(call("GET", "settings", annaKey).body().contains("anna-lidarr-key") || get("/tools/wanted/where", anna).body().contains("anna-lidarr-key"))
         // The admin may connect the server's own address (Lidarr next to Trackhop).
         val own = post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://127.0.0.1:9", "key" to "admin-lidarr-key"), admin)
         assertTrue(own.headers().firstValue("Location").orElse(""), own.headers().firstValue("Location").orElse("").contains("ok="))
         // Without the API permission there is no card and no action.
-        assertFalse(get("/tools/wanted", carl).body().contains("id=\"lidarr\""))
+        assertFalse(get("/tools/wanted/where", carl).body().contains("id=\"lidarr\""))
         assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://192.168.1.50:8686", "key" to "k"), carl).statusCode())
         assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-preview"), carl).statusCode())
-        assertTrue(get("/tools/wanted", anna).body().contains("id=\"lidarr\""))
+        assertTrue(get("/tools/wanted/where", anna).body().contains("id=\"lidarr\""))
     }
 
     /** Security review 04/12, point 2: everyone on one address with no proxy (Docker Desktop, rootless): a guesser does not lock out a browser that signed in before. */

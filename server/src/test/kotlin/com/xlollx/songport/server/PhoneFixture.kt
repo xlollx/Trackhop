@@ -14,6 +14,9 @@ import com.xlollx.songport.notify.NotifyHistory
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.shared.Invite
+import com.xlollx.songport.shared.SharedGroups
+import com.xlollx.songport.shared.SharedTransports
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.Proxy
@@ -30,18 +33,19 @@ import java.net.http.HttpResponse
  * reached: every other address goes to a door that is shut. For [PhoneLookTest], and to look at the pages by hand
  * ([main], on the port given).
  */
-internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-Language; null: it says none, and the pages are in English. */ @Volatile var language: String? = null) : AutoCloseable {
-    private class Service(override val serviceId: String, override val displayName: String, override val brandColor: Long) : MusicProvider {
+internal class PhoneFixture(data: File, port: Int = 0, /** Put after every text that comes from outside (names, titles, addresses, a service's words). */ private val mark: String = "", /** The browser's Accept-Language; null: it says none, and the pages are in English. */ @Volatile var language: String? = null) : AutoCloseable {
+    private inner class Service(override val serviceId: String, name: String, override val brandColor: Long) : MusicProvider {
+        override val displayName = name + mark
         val lists = LinkedHashMap<String, MutableList<Track>>()
         override val noteName = ""
         override val requiresAuth = false
         override fun isConfigured(ctx: Env) = true
         override fun isConnected(ctx: Env) = true
-        override fun accountName(ctx: Env) = "someone"
+        override fun accountName(ctx: Env) = "someone$mark"
         override fun startAuth(ctx: Env) {}
         override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
         override fun disconnect(ctx: Env) {}
-        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size, ownedByMe = true) } }
+        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size, ownedByMe = true, description = "A few songs$mark", imageUrl = mark.ifEmpty { null }?.let { "https://pictures.invalid/$it" }) } }
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = synchronized(lists) { lists[playlistId]?.toList() ?: throw IllegalStateException("no playlist $playlistId") }
         override suspend fun search(ctx: Env, track: Track): List<Track> = synchronized(lists) { lists.values.flatten().filter { it.title == track.title } }
@@ -51,11 +55,11 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
         override val canRemoveTracks = true
     }
 
-    private val songs = listOf("Slow Tram" to "The Paper Lanterns", "Blue Kettle" to "Mira Holt", "Harbour Lights Again" to "North Pier", "Seven Umbrellas" to "Odd Weather Club", "A Very Long Song Title That Goes On and On (Live at the Old Mill, 2019 Remaster)" to "The Unreasonably Long Band Name Orchestra", "Rooftop" to "Lena Mars", "Ghost Bicycle" to "Tin Parade", "Winter Oranges" to "Mira Holt")
-    private fun track(service: String, n: Int) = songs[n % songs.size].let { (t, a) -> Track("$service$n", t, listOf(a), "Album ${n % 3 + 1}", 200_000) }
+    private val songs = listOf("Slow Tram" to "The Paper Lanterns", "Blue Kettle" to "Mira Holt", "Harbour Lights Again" to "North Pier", "Seven Umbrellas" to "Odd Weather Club", "A Very Long Song Title That Goes On and On (Live at the Old Mill, 2019 Remaster)" to "The Unreasonably Long Band Name Orchestra", "Rooftop" to "Lena Mars", "Ghost Bicycle" to "Tin Parade", "Winter Oranges" to "Mira Holt").map { (t, a) -> t + mark to a + mark }
+    private fun track(service: String, n: Int) = songs[n % songs.size].let { (t, a) -> Track("$service$n$mark", t, listOf(a), "Album ${n % 3 + 1}$mark", 200_000) }
 
-    private val names = listOf("Rainy evening", "Road songs", "Old favourites", "New this week")
-    private val told = listOf("+4 songs, 2 removed", "1 match to review", "Jellyfin did not answer: is the server on?")
+    private val names = listOf("Rainy evening", "Road songs$mark", "Old favourites$mark", "New this week").map { it + mark }
+    private val told = listOf("+4 songs, 2 removed", "1 match to review", "Jellyfin did not answer: is the server on?").map { it + mark }
     private val oldSelector = ProxySelector.getDefault()
     private val oldRequest = Http.onRequest
     val env: ServerEnv
@@ -80,30 +84,38 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
         val now = 1_798_200_000_000L.coerceAtMost(System.currentTimeMillis())
         fun ref(s: Int, name: String) = PlaylistRef(services[s].id, name, name)
         fun sync(id: String, name: String, from: Int, to: Int, color: String?, report: SyncReport?) {
-            report?.let { env.store.addReport(it) }
-            env.store.upsertJob(SyncJob(id, name, ref(from, name), ref(to, name), Schedule.DAILY, at = "09:00", color = color, lastRunEpoch = report?.startedEpoch ?: 0, lastReportId = report?.id))
+            val job = SyncJob(id, name, ref(from, name), ref(to, name), Schedule.DAILY, at = "09:00", color = color, lastRunEpoch = report?.startedEpoch ?: 0, lastReportId = report?.id)
+            report?.let { env.store.addReport(it.of(job)) }
+            env.store.upsertJob(job)
         }
         fun report(id: String, job: String, name: String, hoursAgo: Int) = SyncReport(id, job, name, now - hoursAgo * 3_600_000L, 42_000, sourceCount = 40, targetCount = 38)
+        // How Road songs was on Deezer the day before its last run: the way back on that run's card.
+        com.xlollx.songport.sync.PlaylistHistory.record(env, services[1], names[1], names[1], (2..7).map { track("deezer", it) }, now - 26 * 3_600_000L)
         // Runs before the last: what the cards draw under it.
-        for (d in 6 downTo 2) env.store.addReport(report("road$d", "road", "Road songs", 24 * d).copy(added = d % 3, removed = d / 5, error = if (d == 4) told[2] else null))
-        for (d in 3 downTo 2) env.store.addReport(report("old$d", "old", "Old favourites", 24 * d).copy(added = 2))
-        sync("road", "Road songs", 0, 1, "blue", report("r1", "road", "Road songs", 2).copy(added = 4, removed = 2, unmatched = listOf(songs[4].let { "${it.second} - ${it.first}" }), unmatchedTracks = listOf(track("spotify", 4)), reviewTracks = listOf(MatchReview(track("spotify", 1), track("deezer", 2), 0.6))))
-        sync("old", "Old favourites", 1, 2, null, report("r2", "old", "Old favourites", 5).copy(added = 1))
-        sync("week", "New this week", 2, 3, "orange", report("r3", "week", "New this week", 26).copy(error = told[2]))
+        for (d in 6 downTo 2) env.store.addReport(report("road$d", "road", "Road songs$mark", 24 * d).copy(added = d % 3, removed = d / 5, error = if (d == 4) told[2] else null))
+        for (d in 3 downTo 2) env.store.addReport(report("old$d", "old", "Old favourites$mark", 24 * d).copy(added = 2))
+        sync("road", "Road songs$mark", 0, 1, "blue", report("r1", "road", "Road songs$mark", 2).copy(added = 4, removed = 2, unmatched = listOf(songs[4].let { "${it.second} - ${it.first}" }), unmatchedTracks = listOf(track("spotify", 4)), reviewTracks = listOf(MatchReview(track("spotify", 1), track("deezer", 2), 0.6))))
+        sync("old", "Old favourites$mark", 1, 2, null, report("r2", "old", "Old favourites$mark", 5).copy(added = 1))
+        sync("week", "New this week$mark", 2, 3, "orange", report("r3", "week", "New this week$mark", 26).copy(error = told[2]))
         sync("fresh", LONG_NAME, 3, 0, null, null)
         NotifyHistory.of(env).run {
-            add("sync", "Road songs", told[0], NotifTarget.Sync("road"))
-            add("review", "Road songs", told[1], NotifTarget.Review("road", "r1"))
-            add("failed", "New this week", told[2], NotifTarget.Sync("week"))
+            add("sync", "Road songs$mark", told[0], NotifTarget.Sync("road"))
+            add("review", "Road songs$mark", told[1], NotifTarget.Review("road", "r1"))
+            add("failed", "New this week$mark", told[2], NotifTarget.Sync("week"))
         }
-        env.log("sync", "Road songs: +4, 2 removed, 1 not found")
+        env.log("sync", "Road songs: +4, 2 removed, 1 not found$mark")
+        if (mark.isNotEmpty()) env.store.updateSettings { s -> s.copy(labels = listOf(com.xlollx.songport.model.Label("l1", "blue$mark", "Mine$mark"))) }
+        if (mark.isNotEmpty()) env.store.job("old")?.let { env.store.upsertJob(it.copy(label = "l1", tags = mapOf("genre$mark" to "folk$mark"), color = "red$mark")) }
+        // What only a restored settings file can bring: a sync of services that are not here, with an id of its own.
+        if (mark.isNotEmpty()) env.store.upsertJob(SyncJob("lost$mark", "Lost$mark", PlaylistRef("old$mark", "p$mark", "There$mark"), PlaylistRef("gone$mark", "q$mark", "Gone$mark"), Schedule.DAILY, at = "9$mark", color = "#$mark", label = "none$mark", lastRunEpoch = now, lastReportId = "r9$mark"))
+        if (mark.isNotEmpty()) env.store.addReport(report("r9$mark", "lost$mark", "Lost$mark", 3).copy(unmatched = listOf("x$mark"), unmatchedTracks = listOf(track("old$mark", 3)), reviewTracks = listOf(MatchReview(track("old$mark", 1), track("gone$mark", 2), 0.6)), notes = listOf("A note$mark"), copyWarning = "A copy$mark"))
         runner = Runner(env)
         server = Web(env, runner, Auth(env), null, "test").start(port)
         base = "http://127.0.0.1:${server.address.port}"
         for (id in services.map { it.id } + "csv") post("/connectors/add", "service=$id")
         File(data, "csv").mkdirs()
-        File(data, "csv/Sunday picnic.csv").writeText("title,artist\n" + songs.joinToString("\n") { "\"${it.first}\",\"${it.second}\"" } + "\n")
-        post("/multi", "src=spotify&srcPlaylist=Rainy+evening&name=Rainy+evening&target=deezer&pl.deezer=Rainy+evening&way.deezer=two_way&target=tidal&pl.tidal=Rainy+evening&way.tidal=two_way&every=1440&at=09%3A00&exactOk=yes")
+        File(data, "csv/Sunday picnic.csv").writeText("title,artist\n" + songs.joinToString("\n") { "\"${it.first.replace("\"", "\"\"")}\",\"${it.second.replace("\"", "\"\"")}\"" } + "\n")
+        post("/multi", "src=spotify&srcPlaylist=Rainy+evening&name=Rainy+evening&target=deezer&pl.deezer=Rainy+evening&way.deezer=two_way&target=tidal&pl.tidal=Rainy+evening&way.tidal=two_way&every=1440&at=09%3A00&exactOk=yes".replace("Rainy+evening", java.net.URLEncoder.encode(names[0], "UTF-8")))
     }
 
     /** The window's own, where the pages are the iPhone app's (Auth.appRedirect). */
@@ -153,10 +165,23 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
         return fields.joinToString("&") { (k, v) -> "$k=${java.net.URLEncoder.encode(v, "UTF-8")}" }
     }
 
+    /** With a playlist shared in a folder too (nothing goes out for it), a friend in it. For the pages of a group: other tests count what is there without it. */
+    fun withSharedPlaylist(): PhoneFixture {
+        val met = File(env.dataDir.parentFile, env.dataDir.name + "-met").apply { mkdirs() }
+        val g = SharedGroups.create(env, "Friday dinners", met.path, "Friday dinners", "Ana", "Jellyfin", PlaylistRef("jellyfin", names[0], names[0]))
+        SharedGroups.add(env, g, (0..3).map { track("jellyfin", it) })
+        val friend = ServerEnv(File(env.dataDir.parentFile, env.dataDir.name + "-friend").apply { mkdirs() }, Strings.english, "http://127.0.0.1")
+        SharedGroups.refresh(friend, SharedGroups.join(friend, Invite.parse(SharedTransports.invite(env, g).link())!!, met.path, "", "Ben", "TIDAL", PlaylistRef("tidal", names[0], names[0])).first)
+        SharedGroups.refresh(env, g)
+        // The friend's settings were the last read: the services shown are this one's again.
+        env.store.data.settings.let { Providers.configure(it.extraAccounts, it.connectorNames, it.connectors) }
+        return this
+    }
+
     /** Waits for the first run of the multi sync, started as it was made, to be over: until then the pages change by themselves. */
     fun settled(): PhoneFixture {
         val end = System.currentTimeMillis() + 60_000
-        val group = env.store.data.groups.single().id
+        val group = env.store.data.groups.single { com.xlollx.songport.shared.Nway.isGroup(it) }.id
         while (com.xlollx.songport.shared.Nway.jobsOf(env.store.data, group).any { it.lastReportId == null } || runner.isGroupRunning(group) || com.xlollx.songport.sync.SyncState.running.value.isNotEmpty()) {
             check(System.currentTimeMillis() < end) { "the multi sync's first run does not end" }
             Thread.sleep(50)
@@ -165,7 +190,7 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
     }
 
     /** Every name it made up: what a page shows of them is nobody's sentence. */
-    val invented: List<String> get() = (songs.flatMap { listOf(it.first, it.second) } + names + told + LONG_NAME + "Sunday picnic").sortedByDescending { it.length }
+    val invented: List<String> get() = (songs.flatMap { listOf(it.first, it.second) } + names + told + "Friday dinners" + "Ana" + "Ben" + LONG_NAME + "Sunday picnic").sortedByDescending { it.length }
 
     private companion object { const val LONG_NAME = "A playlist with a rather long name, to see where it goes" }
 
@@ -182,8 +207,12 @@ internal class PhoneFixture(data: File, port: Int = 0, /** The browser's Accept-
 
 /** The fixture's server, left on for whoever looks at it: its folder and its port. */
 fun main(args: Array<String>) {
-    val f = PhoneFixture(File(args[0]).apply { mkdirs() }, args[1].toInt())
+    val f = PhoneFixture(File(args[0]).apply { mkdirs() }, args[1].toInt()).withSharedPlaylist()
     File(args[0], "pages.txt").writeText(f.pages().joinToString("\n"))
+    // A run that did change something, for the page of its way back.
+    Providers.byId("jellyfin")!!.let { p -> kotlinx.coroutines.runBlocking { p.removeTracks(f.env, "Old favourites", p.tracks(f.env, "Old favourites").take(2)) } }
+    f.env.store.upsertJob(SyncJob("back", "Road songs", PlaylistRef("spotify", "Road songs", "Road songs"), PlaylistRef("jellyfin", "Old favourites", "Old favourites"), Schedule.DAILY, at = "09:00", mirrorRemovals = true, unconfirmedExact = false))
+    println(kotlinx.coroutines.runBlocking { com.xlollx.songport.sync.SyncEngine(f.env).run(f.env.store.job("back")!!) }.let { "back: ${it.id} +${it.added} -${it.removed} ${it.error}" })
     println(f.base)
     Thread.currentThread().join()
 }

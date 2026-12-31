@@ -145,7 +145,7 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        Column(Modifier.padding(padding).fillMaxSize().overOnTap(snackbar)) {
             OutlinedTextField(
                 value = query, onValueChange = { query = it }, singleLine = true,
                 placeholder = { Text(stringResource(if (library) R.string.library_search else R.string.tracks_search)) },
@@ -210,21 +210,23 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
                                 if (sub.isNotEmpty()) CutText(sub, whole, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             val artist = t.artists.firstOrNull().orEmpty()
-                            // Selection helpers only (nothing goes before "Remove" is confirmed); in the
-                            // followed artists each row is the artist itself, so there is nothing to add.
-                            if (removable && playlist.id != MusicProvider.ARTISTS_ID && (artist.isNotBlank() || t.album.isNotBlank())) {
+                            // Share it, its album or its artist; and selection helpers (nothing goes before "Remove" is confirmed):
+                            // in the followed artists each row is the artist itself, so there is nothing to add.
+                            val helps = removable && playlist.id != MusicProvider.ARTISTS_ID
+                            if (t.kind != Track.KIND_PODCAST && t.title.isNotBlank() || helps && (artist.isNotBlank() || t.album.isNotBlank())) {
                                 var menu by remember { mutableStateOf(false) }
                                 Box {
                                     IconButton(enabled = !busy, onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions)) }
                                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                        if (artist.isNotBlank()) {
+                                        ShareOneItems(t) { menu = false }
+                                        if (helps && artist.isNotBlank()) {
                                             val a = Matcher.normalizeArtist(artist)
                                             DropdownMenuItem(text = { Text(stringResource(R.string.tracks_select_artist, artist)) }, onClick = {
                                                 menu = false
                                                 selected = selected + all.indices.filter { j -> all[j].artists.any { Matcher.normalizeArtist(it) == a } }
                                             })
                                         }
-                                        if (t.album.isNotBlank()) {
+                                        if (helps && t.album.isNotBlank()) {
                                             val al = Matcher.normalizeTitle(t.album)
                                             DropdownMenuItem(text = { Text(stringResource(R.string.tracks_select_album, t.album)) }, onClick = {
                                                 menu = false

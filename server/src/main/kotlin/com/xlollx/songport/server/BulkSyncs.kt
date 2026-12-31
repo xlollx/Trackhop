@@ -28,7 +28,7 @@ internal fun Web.bulkSyncsBar(home: String, shown: Int, selecting: Boolean): Str
     return """<p class="muted"><a href="${h(homeWith(home, "select=1&all=1"))}">${th("review_select_all")}</a> · <a href="${h(homeWith(home, "select=1"))}">${th("sched_none")}</a> · <a href="${h(home)}">${th("tour_done")}</a></p>""" +
         """<form id="$FORM" method="post" action="/syncs/bulk" class="card"><div class="actions">""" +
         """<button name="action" value="run">${th("run_now")}</button> <button class="secondary" name="action" value="on">${th("bell_turn_on")}</button> """ +
-        """<button class="secondary" name="action" value="off">${th("charts_spotify_off")}</button> <button class="secondary" name="action" value="edit">${th("web_edit")}</button> <button class="danger" name="action" value="delete">${th("web_delete")}</button></div></form>"""
+        """<button class="secondary" name="action" value="off">${th("charts_spotify_off")}</button> <button class="secondary" name="action" value="edit">${th("web_edit")}</button> <button class="secondary" name="action" value="profile">${th("prof_apply")}</button> <button class="danger" name="action" value="delete">${th("web_delete")}</button></div></form>"""
 }
 
 /** A card's box in select mode, ticked with Select all. */
@@ -60,6 +60,9 @@ internal fun Web.bulkSyncs(r: Web.Req) {
         // Their schedule, colour or label, and removals, at once (SchedulesWeb.kt).
         "edit" -> bulkEditPage(r, ticked)
         "edit-apply" -> bulkEditApply(r, ticked)
+        // A set of options kept under a name (ProfilesWeb.kt).
+        "profile" -> profileApplyPage(r, ticked)
+        "profile-apply" -> profileApply(r, ticked)
         "delete" -> confirmDelete(r, goners(ticked))
         "delete-confirmed" -> {
             var gone = 0

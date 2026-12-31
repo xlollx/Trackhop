@@ -4,6 +4,9 @@ import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.shared.MultiMatches
+import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.Durations
 import com.xlollx.songport.sync.MatchView
@@ -14,7 +17,8 @@ import com.xlollx.songport.sync.SongPages
  * "See matches" of one sync, under /syncs/<id>/matches (the app's page of the same name, [MatchView]):
  * its songs one by one, the source song, the song matched to it and how, from the caches and the last
  * run's report; no service is asked. What a row can do is in MatchRowWeb.kt. The rows are what is remembered between the two services,
- * until "Read the playlist" ([MatchReads]) lists every song of it, those no run reported included.
+ * until "Read the playlist" ([MatchReads]) lists every song of it, those no run reported included. A multi sync's
+ * (/multi/<id>/matches leads here) shows one of its playlists at a time, every song of it listed at once ([MultiMatches]).
  */
 private const val SHOWN = 500
 
@@ -58,15 +62,30 @@ internal class MatchReads {
     }
 }
 
-internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
-    val data = env.store.data
+/** The songs of [job] with their matches. [group]: the multi sync it brings songs of, with the playlists to choose among ([lists]). */
+internal class MatchRows(val rows: List<MatchView.Row>, val read: MatchReads.Read?, val group: SharedGroup?, val lists: List<Nway.Member>)
+
+internal fun Web.matchRows(job: SyncJob): MatchRows {
+    val d = env.store.data
     val read = matchReads.of(job)
-    val names = savedNames(data) + read?.names.orEmpty()
-    val rows = MatchView.rows(data, job, names, read?.members)
+    val names = savedNames(d) + read?.names.orEmpty()
+    val group = MultiMatches.groupOf(d, job) ?: return MatchRows(MatchView.rows(d, job, names, read?.members), read, null, emptyList())
+    val songs = MultiMatches.songs(env, group).orEmpty()
+    val member = Nway.members(env, group).firstOrNull { it.down.id == job.id }
+    val known = member?.let { MultiMatches.known(env, it) } ?: MultiMatches.Known()
+    return MatchRows(MatchView.rows(d, job, names + MultiMatches.names(songs), songs.map { it.id }.ifEmpty { null }, there = known.there, out = known.out), read, group, MultiMatches.members(env, group))
+}
+
+internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
+    val found = matchRows(job)
+    val rows = found.rows; val read = found.read; val group = found.group
+    val name = group?.name ?: job.name
+    // A multi sync's songs are all here; reading its playlist gives their names on that service.
+    val whole = if (group == null) read?.members != null else read?.members != null || Providers.byId(job.target.provider)?.let { usable(it) } != true || rows.none { it.state == MatchView.State.MATCHED && it.target?.title.isNullOrBlank() }
     val filter = r.query["filter"]?.let { f -> MatchView.Filter.entries.firstOrNull { it.name.equals(f, ignoreCase = true) } } ?: MatchView.Filter.ALL
     val query = r.query["q"].orEmpty()
     val list = MatchView.select(rows, filter, query)
-    val src = Providers.byId(job.source.provider)?.displayName ?: job.source.provider
+    val src = group?.name ?: Providers.byId(job.source.provider)?.displayName ?: job.source.provider
     val dst = Providers.byId(job.target.provider)?.displayName ?: job.target.provider
     fun song(t: Track?, id: String, page: (Track) -> SongPages.Page?): String {
         if (t == null || t.title.isBlank()) return "<span class=\"muted\">${h(id)}</span>"
@@ -77,30 +96,36 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
         row.lengths?.let { (a, b) -> "<br><span class=\"muted len\">${h(Texts.t("match_view_lengths", Durations.format(a), Durations.format(b)))}</span>" }.orEmpty()
     val body = StringBuilder(notice(r))
     read?.error?.let { body.append("""<div class="card err">${h(it)}</div>""") }
-    body.append("""<p class="wd"><a href="/syncs/${q(job.id)}">← ${h(job.name)}</a></p>""")
+    body.append("""<p class="wd"><a href="${if (group != null) "/multi/${q(group.id)}" else "/syncs/${q(job.id)}"}">← ${h(name)}</a></p>""")
+    if (found.lists.size > 1) body.append("""<p class="chips slide mv-lists">${found.lists.joinToString("") { m ->
+        // Two playlists of one service are told apart by their names.
+        val twin = found.lists.count { it.playlist.provider == m.playlist.provider } > 1
+        val on = m.down.id == job.id
+        """<a class="chip${if (on) " on" else ""}" href="${h(matchesAt(m.down, r.query))}"${if (on) " aria-current=\"true\"" else ""}>${logo(m.playlist.provider, 20)} ${h(memberName(m) + m.playlist.playlistName.takeIf { twin && it.isNotBlank() }?.let { " · $it" }.orEmpty())}</a>"""
+    }}</p>""")
     val reader = if (read?.running == true) """<span class="muted" role="status">${th("web_reading_both_playlists")}</span>""" else """<form method="post" action="/syncs/${q(job.id)}/matches"><input type="hidden" name="action" value="read">${listOf("filter", "q").joinToString("") { k -> r.query[k]?.takeIf { it.isNotBlank() }?.let { """<input type="hidden" name="$k" value="${h(it)}">""" }.orEmpty() }}<button class="secondary txt">${th("match_view_read")}</button></form>"""
-    body.append("""<div class="card mv-top"><div class="wd"><p class="muted">${if (read?.members != null) "" else th("web_every_song_remembered_between_and", src, dst, """<a href="/tofix">""", """<a href="/tools/matches">""")}</p></div>""")
+    body.append("""<div class="card mv-top"><div class="wd"><p class="muted">${if (whole) "" else if (group != null) th("match_view_names", h(dst)) else th("web_every_song_remembered_between_and", h(src), h(dst), """<a href="/tofix">""", """<a href="/tools/matches">""")}</p></div>""")
     body.append("""<form method="get" action="/syncs/${q(job.id)}/matches" class="mv-find" role="search"><span class="ph">${PhoneLook.icon("search")}</span><input type="search" name="q" value="${h(query)}" placeholder="${th("saved_matches_search")}" aria-label="${th("saved_matches_search")}"> <select name="filter" class="wd">""")
     val filters = listOf(MatchView.Filter.ALL to tx("accounts_filter_all"), MatchView.Filter.NOT_FOUND to tx("web_stats_chart_not_found"), MatchView.Filter.TO_REVIEW to tx("nf_review"), MatchView.Filter.LOW to tx("match_view_low"))
     filters.forEach { (f, label) ->
         body.append("""<option value="${f.name.lowercase()}"${if (f == filter) " selected" else ""}>${h(label)} (${MatchView.count(rows, f)})</option>""")
     }
     // On a phone the keyboard's own key searches, as in the app.
-    body.append("""</select> <button class="wd">${th("web_stats_show")}</button></form>${if (read?.members == null) """<div class="wd">$reader</div>""" else ""}</div>""")
+    body.append("""</select> <button class="wd">${th("web_stats_show")}</button></form>${if (!whole) """<div class="wd">$reader</div>""" else ""}</div>""")
     // On a phone, the app's chips in place of the list to choose from.
     body.append("""<p class="chips ph mv-chips">${filters.joinToString("") { (f, label) -> """<a class="chip${if (f == filter) " on" else ""}" href="/syncs/${q(job.id)}/matches?filter=${f.name.lowercase()}${if (query.isBlank()) "" else "&amp;q=${q(query)}"}"${if (f == filter) " aria-current=\"true\"" else ""}>${h(label)}  ${MatchView.count(rows, f)}</a>""" }}</p>""")
     // Until the playlist is read, the rows are what is remembered between the two services.
-    if (read?.members == null) body.append("""<div class="ph mv-part"><small>${h(tx("match_view_partial", src, dst))}</small>$reader</div>""")
+    if (!whole) body.append("""<div class="ph mv-part"><small>${h(if (group != null) tx("match_view_names", dst) else tx("match_view_partial", src, dst))}</small>$reader</div>""")
     if (rows.isEmpty()) body.append("""<div class="card">${th("match_view_empty")}</div>""")
     else if (list.isEmpty()) body.append("""<div class="card">${th("saved_matches_no_results")}</div>""")
     else {
-        body.append("""<div class="card mv"><table class="lines"><thead><tr><th>$src</th><th>$dst</th><th>${th("web_updater_how")}</th><th></th></tr></thead><tbody>""")
+        body.append("""<div class="card mv"><table class="lines"><thead><tr><th>${h(src)}</th><th>${h(dst)}</th><th>${th("web_updater_how")}</th><th></th></tr></thead><tbody>""")
         list.take(SHOWN).forEach { row ->
             val target = when (row.state) {
                 MatchView.State.NOT_FOUND -> th("saved_matches_none_found")
                 MatchView.State.IGNORED -> th("saved_matches_ignored_line")
                 MatchView.State.NOT_SEARCHED -> th("match_view_not_searched")
-                else -> song(row.target, row.target?.id.orEmpty()) { targetPage(job, it) }
+                else -> song(row.target, dst) { targetPage(job, it) }
             }
             val how = when {
                 row.state == MatchView.State.NOT_FOUND -> tx("web_stats_chart_not_found")
@@ -118,6 +143,6 @@ internal fun Web.matchViewPage(r: Web.Req, job: SyncJob) {
         if (list.size > SHOWN) body.append("""<p class="muted">…${th("web_and_more_search_to_find_them", list.size - SHOWN)}</p>""")
         body.append("</div>")
     }
-    send(r.ex, 200, page(tx("web_matches", job.name), body.toString(), refresh = if (read?.running == true) 2 else null,
-        heading = """<span class="wd">${th("web_matches", h(job.name))}</span><span class="ph two">${th("match_view_title")}<small>${h(job.name)}</small></span>"""))
+    send(r.ex, 200, page(tx("web_matches", name), body.toString(), refresh = if (read?.running == true) 2 else null,
+        heading = """<span class="wd">${th("web_matches", h(name))}</span><span class="ph two">${th("match_view_title")}<small>${h(if (group != null && found.lists.size < 2) "$name · $dst" else name)}</small></span>"""))
 }

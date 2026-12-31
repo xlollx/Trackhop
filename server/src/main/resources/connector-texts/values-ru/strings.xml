@@ -268,10 +268,6 @@
     <string name="web_last_run_2">последний запуск: %1$s</string>
     <string name="web_not_found_on">Не найден в %1$s.</string>
     <string name="web_unlike_these_songs">Снять «нравится» с этих треков (%1$s)</string>
-    <string name="web_show_ticked_ones_too">Показывать отмеченные тоже (%1$s)</string>
-    <string name="web_the_list_can_be_saved_automatically">список можно автоматически сохранять в нужном формате (CSV, M3U, текст, JSON, Lidarr) в выбранную папку, чтобы такие инструменты, как Lidarr, могли его читать.</string>
-    <string name="web_tracks_3">Треков: &lt;b>%1$s&lt;/b></string>
-    <string name="web_no_album">без альбома</string>
     <string name="web_this_address_does_not_answer_like">Этот адрес не отвечает как плагин Trackhop</string>
     <string name="web_this_plugin_answers_at_another">Этот плагин отвечает по другому адресу</string>
     <string name="web_not_in_the_plugin_list_off">нет в списке плагинов: выключен</string>
@@ -621,7 +617,7 @@
     <string name="web_pick_a_server_that_takes_star">Выберите сервер, который принимает оценки.</string>
     <string name="web_no_songs_found_one_per_line">Песен не найдено: по одной в строке, как Исполнитель - Название.</string>
     <string name="web_pasted">Вставлено</string>
-    <string name="web_saved_songs">Сохранено «%1$s», песен: %2$s.</string>
+    <plurals name="web_saved_songs"><item quantity="one">Сохранено «%1$s», песен: %2$s.</item><item quantity="few">Сохранено «%1$s», песен: %2$s.</item><item quantity="many">Сохранено «%1$s», песен: %2$s.</item><item quantity="other">Сохранено «%1$s», песен: %2$s.</item></plurals>
     <string name="web_tick_the_files_first">Сначала отметьте файлы.</string>
     <string name="web_deleted_files">Удалено файлов: %1$s.</string>
     <string name="web_no_such_file">Такого файла нет.</string>
@@ -653,7 +649,7 @@
     <string name="web_nothing_was_added">Ничего не добавлено</string>
     <string name="web_added_then_it_stopped">Добавлено: %1$s, затем остановка</string>
     <string name="web_could_not_write_the_file">не удалось записать файл</string>
-    <string name="web_added_tracks_2">Добавлено «%1$s», треков: %2$s.</string>
+    <plurals name="web_added_tracks_2"><item quantity="one">Добавлено «%1$s», треков: %2$s.</item><item quantity="few">Добавлено «%1$s», треков: %2$s.</item><item quantity="many">Добавлено «%1$s», треков: %2$s.</item><item quantity="other">Добавлено «%1$s», треков: %2$s.</item></plurals>
     <string name="web_added_playlists">Добавлено плейлистов: %1$s: %2$s.</string>
     <string name="web_optional">(необязательно)</string>
     <string name="web_the_key_above_is_the_one">Ключ выше — общий для всех аккаунтов %1$s на этом сервере: каждый входит отдельно.</string>
@@ -774,15 +770,15 @@
     <string name="web_replaced_removed">«%1$s»: заменено %2$s, убрано %3$s. %4$s</string>
     <string name="web_the_new_version_is_in_and">Новая версия добавлена, а старая запись осталась: выберите «Удалить» для %1$s.</string>
     <string name="web_nothing_to_undo">Отменять нечего.</string>
-    <string name="web_entries_back">«%1$s»: возвращено записей: %2$s.</string>
+    <plurals name="web_entries_back"><item quantity="one">«%1$s»: возвращено записей: %2$s.</item><item quantity="few">«%1$s»: возвращено записей: %2$s.</item><item quantity="many">«%1$s»: возвращено записей: %2$s.</item><item quantity="other">«%1$s»: возвращено записей: %2$s.</item></plurals>
     <string name="web_looks_through_your_playlists_and">Ищет в ваших плейлистах и любимых песнях в %1$s то, что больше не воспроизводится. Ничего не меняется, пока вы не выберете.</string>
     <string name="web_scan">Сканировать %1$s</string>
     <string name="web_last_fixes">Последние исправления</string>
-    <string name="web_entries">записей: %1$s</string>
-    <string name="web_put_the_entries_back_as_they">Вернуть записи (%1$s) как были?</string>
+    <plurals name="web_entries"><item quantity="one">записей: %1$s</item><item quantity="few">записей: %1$s</item><item quantity="many">записей: %1$s</item><item quantity="other">записей: %1$s</item></plurals>
+    <plurals name="web_put_the_entries_back_as_they"><item quantity="one">Вернуть записи (%1$s) как были?</item><item quantity="few">Вернуть записи (%1$s) как были?</item><item quantity="many">Вернуть записи (%1$s) как были?</item><item quantity="other">Вернуть записи (%1$s) как были?</item></plurals>
     <string name="web_replaced">Заменено:</string>
     <string name="web_removed_4">Убрано:</string>
-    <string name="web_playlists_read_unplayable_entries">%1$s: прочитано плейлистов: %2$s, невоспроизводимых записей: %3$s.</string>
+    <plurals name="web_unplayable_read"><item quantity="one">%1$s: прочитано плейлистов: %2$s</item><item quantity="few">%1$s: прочитано плейлистов: %2$s</item><item quantity="many">%1$s: прочитано плейлистов: %2$s</item><item quantity="other">%1$s: прочитано плейлистов: %2$s</item></plurals>
     <string name="web_everything_plays">Всё воспроизводится.</string>
     <string name="web_replace_with">Заменить на %1$s — %2$s</string>
     <string name="web_apply_to">Применить к «%1$s»</string>
@@ -809,7 +805,7 @@
     <string name="web_playlists_sent_once_and_the_songs">Плейлисты, отправленные один раз, и песни на проверку</string>
     <string name="web_the_playlists_sent_once_to_a">Плейлисты, отправленные в сервис один раз (сетлист, вставленный список): что сделал каждый и какие песни проверить.</string>
     <string name="web_join_a_playlist_shared_with_friends">Вступить в общий с друзьями плейлист</string>
-    <string name="web_join_a_playlist_shared_with_friends_2">Вступите в общий плейлист по ссылке-приглашению: добавленное одним приходит остальным.</string>
+    <string name="web_join_a_playlist_shared_with_friends_2">Один плейлист для вас и друзей, у каждого в своём сервисе: создайте его или присоединитесь по ссылке-приглашению. Добавленные одними треки доходят до остальных.</string>
     <string name="web_new_albums_and_singles_of_a">Новые альбомы и синглы исполнителей плейлиста</string>
     <string name="web_the_new_albums_eps_and_singles">Новые альбомы, EP и синглы исполнителей плейлиста (Deezer и MusicBrainz, без аккаунта): плейлистом в любом сервисе, сейчас или каждую неделю.</string>
     <string name="web_roast_my_playlist">Прожарка плейлиста</string>
@@ -832,7 +828,6 @@
     <string name="web_latest_setlists_of_a_playlists">Последние сетлисты исполнителей плейлиста</string>
     <string name="web_the_latest_setlists_of_a_playlists">Последние сетлисты исполнителей плейлиста, из setlist.fm: выберите концерт и сделайте из него плейлист в любом сервисе.</string>
     <string name="web_stats">Статистика</string>
-    <string name="web_all_time_stats">Статистика за всё время</string>
     <string name="web_your_whole_listening_history_added">Вся ваша история прослушиваний в сумме</string>
     <string name="web_your_services_export_of_your">Выгрузка истории прослушиваний в сумме: часы, песни, исполнители по годам; по желанию отправляется в ListenBrainz.</string>
     <string name="web_tracks_your_syncs_moved_time_saved">Треки, перенесённые синхронизациями, и сбережённое время</string>
@@ -1472,19 +1467,11 @@
     <string name="web_choose_your_exports_file">Выберите файл выгрузки.</string>
     <string name="web_read_listens">Прочитано прослушиваний: %1$s.</string>
     <string name="web_no_listening_history_in_this_file">В файле нет истории прослушиваний: загрузите .zip (или файлы .json) из выгрузки сервиса.</string>
-    <string name="web_all_time_top_songs">Топ-песни за всё время</string>
     <string name="web_connect_listenbrainz_with_your_user">Сначала подключите ListenBrainz своим токеном.</string>
     <string name="web_upload_the_export_again_its_listens">Загрузите выгрузку снова: её прослушивания не хранятся после перезапуска Trackhop.</string>
     <string name="web_sent_of">Отправлено %1$s из %2$s</string>
     <string name="web_already_sending">Отправка уже идёт.</string>
-    <string name="web_ask_your_service_for_your_data">Запросите свои данные у сервиса (Spotify: Конфиденциальность › Расширенная история прослушиваний; YouTube: Google Takeout, история YouTube и YouTube Music; Deezer: Мои личные данные; Apple Music: privacy.apple.com, сведения Apple Media Services) и загрузите полученное: .zip или файлы .json либо .csv. Здесь хранятся только суммы; сами прослушивания никуда не записываются.</string>
     <string name="web_your_export_zip_json_xlsx_or">Ваша выгрузка (.zip, .json, .xlsx или .csv)</string>
-    <string name="web_read_it">Прочитать</string>
-    <string name="web_since">%1$s, с %2$s</string>
-    <string name="web_played">прослушивания</string>
-    <string name="web_save_the_top_songs_as_a">Сохранить топ-песни плейлистом-файлом</string>
-    <string name="web_send_the_listens_to_listenbrainz">Отправить прослушивания в ListenBrainz</string>
-    <string name="web_send_every_listen_of_the_export">Отправить все прослушивания выгрузки в ваш аккаунт ListenBrainz?</string>
     <string name="web_say_what_was_listened_to_an">Укажите, что слушали: альбом, плейлист или список.</string>
     <string name="web_no_songs_to_mark">Нет песен для отметки.</string>
     <string name="web_last_fm_is_not_connected">Last.fm не подключён.</string>
@@ -1511,18 +1498,18 @@
     <string name="web_the_songs">Песни</string>
     <string name="web_not_an_invite_link_https_trackhop">Это не ссылка-приглашение (https://trackhop.org/join#…).</string>
     <string name="web_that_is_a_collections_invite_join">Это приглашение в коллекцию: пока вступайте в коллекции из приложения.</string>
-    <string name="web_that_group_meets_in_a_shared">Эта группа встречается в общей папке: вступите с телефона.</string>
+    <string name="web_that_group_meets_in_a_shared">Эта группа встречается в общей папке: укажите, какая это папка здесь.</string>
     <string name="web_pick_a_connected_service_to_keep">Выберите подключённый сервис, где его хранить.</string>
     <string name="web_not_in_that_group">Вас нет в этой группе.</string>
     <string name="web_left_your_playlist_stays_as_it">Вы вышли из «%1$s». Ваш плейлист остаётся как есть.</string>
     <string name="web_syncing_2">Синхронизация «%1$s».</string>
     <string name="web_joined_its_songs_are_coming">Вы в «%1$s»: песни уже идут.</string>
-    <string name="web_a_playlist_shared_with_friends">Общий с друзьями плейлист: добавленное одним приходит остальным. Вставьте ссылку-приглашение от участника (Общие › Пригласить в приложении) и выберите, где хранить его здесь. Группам в общей папке нужен телефон.</string>
-    <string name="web_join_with_an_invite_link">Вступить по ссылке-приглашению</string>
+    <string name="web_a_playlist_shared_with_friends">Общий с друзьями плейлист: добавленное одним приходит остальным. Вставьте ссылку-приглашение от участника (Общие › Пригласить в приложении) и выберите, где хранить его здесь. Группам в общей папке нужен телефон. Такую же ссылку присылает и тот, кто разрешает подписаться на свой плейлист.</string>
+    <string name="web_join_with_an_invite_link">Вступить или подписаться по ссылке</string>
     <string name="web_how_the_others_will_see_you">Как вас увидят другие</string>
     <string name="web_keep_it_on">Хранить в</string>
-    <string name="web_a_new_playlist_there_named_as">Новый плейлист с именем группы.</string>
-    <string name="web_join">Вступить</string>
+    <string name="web_a_new_playlist_there_named_as">Новый плейлист с тем же именем.</string>
+    <string name="web_join">Вступить или подписаться</string>
     <plurals name="web_members"><item quantity="one">Участники (%1$s):</item><item quantity="few">Участники (%1$s):</item><item quantity="many">Участники (%1$s):</item><item quantity="other">Участники (%1$s):</item></plurals>
     <string name="web_kept_on">хранится в %1$s</string>
     <string name="web_leave_your_playlist_stays_as_it">Выйти из «%1$s»? Ваш плейлист останется как есть.</string>
@@ -1665,19 +1652,9 @@
     <string name="web_back_on_the_list">Возвращено в список: %1$s.</string>
     <string name="web_the_tracks_of_your_playlists_that_2">Треки ваших плейлистов, которых ещё нет на вашем сервере (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy): чего не нашли там синхронизации, каждый один раз. Отметьте добытое, и оно уйдёт из списка. Здесь ничего не скачивается и не покупается.</string>
     <string name="web_none_of_your_syncs_goes_to">Пока ни одна синхронизация не идёт на ваш сервер.</string>
-    <string name="web_one_line_per_track">По строке на трек</string>
-    <string name="web_hide_ticked_ones">Скрыть отмеченные (%1$s)</string>
-    <string name="web_show_ticked_ones_too_0_nothing">Показать и отмеченные (0): пока ничего не отмечено. Отметьте добытую песню, и она появится здесь.</string>
     <string name="web_lidarr_settings_import_lists_custom">Lidarr: Settings › Import Lists › Custom List, List URL &lt;code>%1$s/api/v1/wanted?format=lidarr&amp;key=%2$s&lt;/code> (этот ключ открывает только этот список; новый токен API его меняет). Lidarr добавляет исполнителей с известным id MusicBrainz (по ISRC треков или точному имени).</string>
     <string name="web_the_songs_not_found_on_every">Ненайденные песни по всем сервисам, не только на вашем сервере: %1$sНенайденные песни&lt;/a>.</string>
-    <string name="web_nothing_missing">Всё на месте</string>
-    <string name="web_or_you_got_it_all">(или вы всё добыли)</string>
-    <string name="web_buy_on_bandcamp">Купить на %1$sBandcamp&lt;/a></string>
     <string name="web_isrc">ISRC %1$s</string>
-    <string name="web_from_4">из %1$s (%2$s)</string>
-    <string name="web_got_the_ticked_ones">Отмеченные добыты</string>
-    <string name="web_put_back_on_the_list_what">Верните в список отмеченные по ошибке:</string>
-    <string name="web_not_got_after_all">Всё-таки не добыты</string>
     <string name="web_saved_tracks_in_the_file_playlist">Сохранено треков в плейлист-файл «%2$s»: %1$s. Синхронизируйте его с любым сервисом в «Плейлисты-файлы».</string>
     <string name="web_the_songs_your_syncs_last_runs">Песни, которых не нашли последние запуски, по всем сервисам, каждая один раз. Скачайте их или сохраните плейлистом-файлом и синхронизируйте с другим сервисом. Список вашего сервера с отметками и Lidarr: %1$sНет на моём сервере&lt;/a>.</string>
     <string name="web_nothing_missing_your_syncs_found">Всё на месте: синхронизации нашли каждую песню.</string>
@@ -1873,7 +1850,6 @@
     <string name="web_playlists_links_and_search_from">Плейлисты, ссылки и поиск из источников в сети.</string>
     <string name="web_none_installed">Ничего не установлено.</string>
     <string name="web_installed">Установлено: %1$s.</string>
-    <string name="web_trackhop_community">Сообщество Trackhop</string>
     <string name="web_sonic_mixes_and_journeys_from_your">Звуковые миксы и путешествия с вашего сервера Plex</string>
     <string name="web_songs_that_sound_like_one_you">Песни, похожие по звучанию на выбранную, или путь от одной песни к другой, по звуковому анализу сервера Plex. Ещё: копия плейлиста пользователю сервера.</string>
     <string name="web_connect_a_plex_server_first">Сначала подключите сервер Plex («Сервисы»).</string>
@@ -2144,4 +2120,53 @@
     <string name="web_exact_copies_keep_only">Точные копии хранят только то, что есть в источнике: следующий запуск этих синхронизаций может убрать один из двух: %1$s.</string>
     <string name="web_iphone_alpha">У вас iPhone? Попробуйте альфа-версию: бесплатно, установка с компьютера. %1$sРуководство&lt;/a></string>
     <string name="web_it_had_got_to_song">Она дошла до песни %1$s из %2$s: найденное сохранено и не ищется заново.</string>
+    <string name="web_shared_signin_desc">Ваш собственный токен доступа (tk_…) или имя пользователя и пароль на этом сервере. Они остаются здесь: в приглашении сказано только, что сервер требует входа, и каждый участник вводит свои.</string>
+    <string name="web_shared_folder_path">Путь к папке</string>
+    <string name="web_shared_folder_desktop">Папка на этом компьютере, которую группа уже использует: у Google Drive, Dropbox, Nextcloud и Syncthing здесь есть своя. Кто может её открыть, может читать группу.</string>
+    <string name="web_shared_folder_server">Папка этого сервера, которую группа уже использует, например папка Nextcloud или Syncthing. В Docker она должна быть подключена к контейнеру. Кто может её открыть, может читать группу.</string>
+    <string name="web_shared_folder_iphone">Эта группа встречается в общей папке, которую приложение для iPhone открыть не может. Попросите группу, где ничего не нужно настраивать: она работает и здесь.</string>
+    <string name="web_shared_folder_missing">Здесь нет папки %1$s. Укажите путь к папке, которую использует группа.</string>
+    <string name="web_shared_no_server">Здесь не задан сервер Trackhop: сначала включите согласование со своим сервером.</string>
+    <string name="web_shared_not_yours">«%1$s» принадлежит другому человеку: группа начинается с вашего плейлиста.</string>
+    <string name="web_rules_pick_below">Взять список, выбранный ниже</string>
+    <string name="web_wanted_itself">Сохраняется и отправляется сам</string>
+    <string name="web_wanted_not_set">Ещё не настроено: папка на этом сервере или Lidarr</string>
+    <string name="web_wanted_written">записан: %1$s</string>
+    <string name="web_wanted_lidarr_too">также в Lidarr</string>
+    <string name="web_lidarr_short">Просит ваш Lidarr найти альбомы с этими песнями, и больше ничего.</string>
+    <string name="web_update_the_link">Обновить ссылку</string>
+    <string name="web_fwatch_minute">Проверяется каждую минуту.</string>
+    <string name="web_fwatch_own_folder">Сервер общий: отслеживать можно только папку %1$s. Администратор может её создать.</string>
+    <string name="web_fwatch_flatpak">Trackhop, установленный через Flatpak, не видит %1$s. Если папка есть, открой её для Trackhop только для чтения этой командой и запусти Trackhop снова: %2$s</string>
+    <string name="web_show_qr">Показать QR-код</string>
+    <string name="web_event_signin_expired">Срок входа истёк</string>
+    <string name="web_event_removals_held">Удаления ждут вашего подтверждения</string>
+    <string name="web_event_songs_notfound">Треки не найдены впервые</string>
+    <string name="web_prof_see">Посмотреть, что изменится</string>
+    <string name="web_prof_saved">Профиль «%1$s» сохранён. Ни одна синхронизация не изменилась.</string>
+    <string name="web_prof_deleted">Профиль удалён. Синхронизации, которые его получили, сохранят свои настройки.</string>
+    <string name="web_prof_needs">Дайте профилю название и хотя бы одну настройку.</string>
+    <string name="web_prof_yes_first">Ничего не изменилось: этот профиль только разрешает удалять треки, а для этого нужна ваша отметка.</string>
+    <string name="web_welcome_bring">Уже пользуетесь Trackhop в другом месте? Перенесите свои настройки</string>
+    <string name="web_howto_connect">В разделе «%1$s» добавьте сервис, где лежит ваша музыка, и войдите. Каждый там подскажет, что ему нужно; если у сервиса есть своя страница входа, вы входите на ней.</string>
+    <string name="web_howto_target">• Цель: сервис и новый или существующий плейлист в нём. File хранит список внутри Trackhop.</string>
+    <string name="web_howto_preview">«%1$s» на карточке синхронизации и на её странице показывает, что было бы добавлено, что не найдено и какие совпадения стоит проверить, ничего не меняя.</string>
+    <string name="web_howto_run">Нажмите «%1$s», затем откройте синхронизацию, чтобы увидеть, как она продвигается. Её можно остановить между шагами. В конце карточка показывает цифры и метку, если что-то ждёт вас.</string>
+    <string name="web_howto_held">Если один запуск удалил бы больше 10 треков и больше четверти цели, пока ничего не удаляется: синхронизация сообщает, сколько треков ждут. Откройте там список, проверьте его и подтвердите. До этого запуски по расписанию их не удаляют.</string>
+    <string name="web_howto_search">• Ищите по названию, по «исполнитель - название» или вставьте ссылку на трек.</string>
+    <string name="web_howto_order">В меню ⋮ карточки: %1$s. В широком окне с большими карточками: стрелки на карточке. Звезда, цвет и теги — в «%2$s».</string>
+    <string name="web_howto_cards">• %1$s › %2$s › %3$s: большие, средние или маленькие карточки либо маленькие плитки сеткой.</string>
+    <string name="web_howto_restore">• Плейлист: его копии лежат в разделе %1$s › %2$s. Создайте синхронизацию из одной из них в любой сервис.</string>
+    <string name="web_howto_discover">«%1$s» внизу страницы позволяет переставлять карточки; «%2$s» возвращает их на место.</string>
+    <string name="web_images_summary">Обложки ваших плейлистов в списках и в разделе «Открытия». Выключите, чтобы экономить трафик.</string>
+    <string name="web_server_locks_desc">Этот компьютер и ваш сервер Trackhop (Docker) пишут в каждый плейлист по очереди, поэтому синхронизация, которая работает на обоих, никогда не добавит трек дважды. Если сервер недоступен, синхронизации идут как обычно.</string>
+    <string name="web_server_locks_unreachable">Сервер не отвечает. Проверьте адрес и доступность сервера с этого компьютера.</string>
+    <string name="web_fwatch_admin_only">Сервер общий, и администратор не указал место для папок каждого: выбрать папку может только администратор.</string>
+    <string name="web_folder_own_or_in_it">Сервер общий: выберите %1$s или папку внутри неё. Администратор может её создать.</string>
+    <string name="web_lifetime_private">Файл остаётся в вашем Trackhop. При желании прослушивания можно отправить в ListenBrainz.</string>
+    <string name="web_lifetime_reading">Читаю файл…</string>
+    <string name="web_lifetime_niche_ask">Насколько нишевая моя музыка?</string>
+    <string name="web_lifetime_niche_from">Спрашивает у MusicBrainz и ListenBrainz, сколько людей слушают ваших главных артистов.</string>
+    <string name="web_hopback_notice_where">Оно появится на странице уведомлений и придёт в ваши каналы уведомлений.</string>
+    <string name="web_hopback_notice_iphone">На iPhone оно приходит, когда вы открываете Trackhop: iOS не даёт закрытым приложениям работать. Оно появится на странице уведомлений и придёт в ваши каналы уведомлений.</string>
 </resources>

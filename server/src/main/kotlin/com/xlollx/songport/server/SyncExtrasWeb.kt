@@ -12,7 +12,8 @@ import com.xlollx.songport.sync.SyncEngine
  */
 
 /** The "Matching" part of a sync's form; nothing for a radio sync, whose songs come as they play. */
-internal fun Web.matchingFields(job: SyncJob?, /** False where "Keep the source's order" stands among the options ([orderField]). */ order: Boolean = true): String {
+internal fun Web.matchingFields(job: SyncJob?, /** False where "Keep the source's order" stands among the options ([orderField]). */ order: Boolean = true,
+    /** Where the songs go: YouTube has a choice of its own. */ dst: com.xlollx.songport.providers.MusicProvider? = job?.let { com.xlollx.songport.providers.Providers.byId(it.target.provider) }): String {
     if (job?.radio != null) return ""
     val p = job?.policy ?: com.xlollx.songport.model.MatchPolicy()
     // Chips on a phone, as in the app.
@@ -34,6 +35,7 @@ ${box("explicitOnly", p.explicitOnly, "web_only_that_version_never_the_other", "
 ${box("sameAlbum", p.sameAlbum, "web_same_album_a_song_from_another", "policy_same_album", "policy_same_album_desc", Help.button("album"))}
 ${box("studioOnly", p.studioOnly, "web_studio_versions_only_never_a_live", "policy_studio", "policy_studio_desc")}
 ${box("artistNamesCanDiffer", p.artistsMayDiffer, "web_artist_names_can_differ_the_same", "policy_artists_differ", "policy_artists_differ_desc")}
+${preferred("edition", p.edition, true)}${if (dst?.hasVideos == true) preferred("media", p.media, true) else ""}
 ${if (order) box("keepOrder", job?.keepOrder == true, "web_keep_the_sources_order_in_the", "editor_keep_order", "editor_keep_order_desc", Help.button("order")) else ""}</fieldset>""") + """
 <fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-weight:600;font-size:14px;padding:0">${th("filters_title")}</legend><p class="muted ph">${th("filters_desc")}</p>
 <label>${th("web_blocklist", blocklistNow(this))}</label>
@@ -42,10 +44,56 @@ ${filterRadios("blocklist", job?.blocklistMode)}
 ${filterRadios("aiFilter", job?.aiFilterMode)}</fieldset>"""
 }
 
+/** The names of what a sync may prefer among tracks that are the same recording ([com.xlollx.songport.sync.SameSong]), as the app has them. */
+private val PREFERRED = mapOf(
+    com.xlollx.songport.model.MatchPolicy.ANY to "edition_any", com.xlollx.songport.model.MatchPolicy.ORIGINAL to "edition_original", com.xlollx.songport.model.MatchPolicy.DELUXE to "edition_deluxe",
+    com.xlollx.songport.model.MatchPolicy.SONG to "media_song", com.xlollx.songport.model.MatchPolicy.VIDEO to "media_video",
+)
+
+/** The words of [name] ("edition" or "media") in Settings now. */
+internal fun Web.preferredNow(name: String): String = env.store.data.settings.let { tx(PREFERRED[if (name == "edition") it.edition else it.media] ?: "edition_any") }
+
+/** The choice [name] ("edition", "media") with [now] ticked; [own]: a sync's, which may also follow Settings (""). */
+internal fun Web.preferred(name: String, now: String?, own: Boolean): String {
+    val words = if (name == "edition") com.xlollx.songport.model.MatchPolicy.EDITIONS else com.xlollx.songport.model.MatchPolicy.MEDIA
+    fun one(value: String, text: String) = """<label class="check pk"><input type="radio" name="$name" value="$value"${if (value == now.orEmpty()) " checked" else ""}> <span>${h(text)}</span></label>"""
+    val head = if (own) """<label class="wd">${th("policy_$name")}</label><h4 class="ph sub"><span>${th("policy_$name")}</span></h4>""" else ""
+    return head + """<div class="pks">${if (own) one("", tx("choice_as_settings", preferredNow(name))) else ""}${words.joinToString("\n") { one(it, tx(PREFERRED.getValue(it))) }}</div><p class="muted">${th("policy_${name}_desc")}</p>"""
+}
+
 /** "Keep the source order" among the options, as the app's editor has it: where the destination can put its songs in order, or when none is chosen yet. */
 internal fun Web.orderField(job: SyncJob?, dst: com.xlollx.songport.providers.MusicProvider?): String =
     if (dst != null && !com.xlollx.songport.Features.reorderOn(dst) && dst.addSpacingMs(com.xlollx.songport.providers.MusicProvider.LIKED_ID) <= 0) "" else
         """<div class="c-order"><label class="check"><input type="checkbox" name="keepOrder"${if (job?.keepOrder == true) " checked" else ""}> ${words(th("web_keep_the_sources_order_in_the"), tx("editor_keep_order"), tx("editor_keep_order_desc"))}${Help.button("order")}</label></div>"""
+
+/** Liked songs into Liked songs, as [typed] says. */
+internal fun bothLikes(typed: NewSyncForm): Boolean = com.xlollx.songport.providers.MusicProvider.LIKED_ID.let { typed["srcPlaylist"] == it && typed["dstPlaylist"] == it }
+
+/**
+ * Under the order, for a sync from Liked songs to those of [dst] ([likes]; null: the menus of this page say it, read with CSS
+ * alone): whether [dst] takes the day of a like, and a playlist of all the likes by date, made and started with one press.
+ */
+internal fun Web.likesByDate(dst: com.xlollx.songport.providers.MusicProvider?, likes: Boolean?): String {
+    if (dst == null || likes == false || !dst.supportsLikedTarget) return ""
+    val liked = com.xlollx.songport.providers.MusicProvider.LIKED_ID
+    val takes = dst.takesLikeDates(env)
+    val unordered = !takes && dst.addSpacingMs(liked) > 0
+    val make = if (!dst.canWrite || !dst.canCreatePlaylists) "" else """<p class="muted">${th("likes_date_make_desc", dst.displayName)}</p>
+<p><button class="secondary" formaction="/syncs/likes-by-date" formnovalidate name="likesOn" value="${h(dst.id)}">${th("recipe_all_likes_title")}</button></p>"""
+    return """<div class="likes-day"><p class="muted${if (unordered) " in-order" else ""}">${th(if (takes) "likes_date_taken" else "likes_date_not_taken", dst.displayName)}</p>$make</div>""" +
+        // A browser without :has() (Safari before 15.4) shows the text and the button always: nothing is out of reach there.
+        if (!unordered && likes != null) "" else """<style>@supports selector(:has(*)){${if (unordered) "form:has(input[name=keepOrder]:not(:checked)) .likes-day .in-order{display:none}" else ""}${
+            if (likes == null) "form:not(:has(select[name=srcPlaylist] option[value='$liked']:checked)) .likes-day,form:not(:has(select[name=dstPlaylist] option[value='$liked']:checked)) .likes-day{display:none}" else ""}}</style>"""
+}
+
+/** POST /syncs/likes-by-date: that playlist, its rules and its sync ([KeptMerge.likesByDate]), with the first run started: to the sync's page, which says what was made. */
+internal fun Web.likesByDatePost(r: Web.Req) {
+    val p = r.form["likesOn"]?.let { com.xlollx.songport.providers.Providers.byId(it) }?.takeIf { usable(it) } ?: return redirect(r.ex, "/?err=${q(tx("web_error"))}")
+    runCatching { com.xlollx.songport.sync.KeptMerge.likesByDate(env, p, "") { com.xlollx.songport.sync.Timing.apply(it, com.xlollx.songport.sync.KeptMerge.EVERY, null, emptyList()) } }.fold({ job ->
+        runner.start(job)
+        redirect(r.ex, "/syncs/${q(job.id)}?ok=${q(com.xlollx.songport.sync.KeptMerge.likesSaid(env, job, timingSaid(job)))}")
+    }, { redirect(r.ex, "/?err=${q(it.message ?: tx("web_error"))}") })
+}
 
 private fun blocklistNow(w: Web): String = w.env.store.data.settings.blocklist.let { if (it.isEmpty()) " ${th("web_settings_off_the_list_is_empty")}" else " ${th("web_settings_on_on_the_list", it.size)}" }
 
@@ -67,6 +115,9 @@ internal fun withMatching(job: SyncJob, form: Map<String, String>): SyncJob {
         studioOnly = form["studioOnly"] == "on",
         artistsMayDiffer = form["artistNamesCanDiffer"] == "on",
         explicitOnly = form["explicitOnly"] == "on",
+        // A form without the choice (YouTube's, for another service) leaves it as it is.
+        edition = form["edition"]?.let { v -> v.takeIf { it in com.xlollx.songport.model.MatchPolicy.EDITIONS } } ?: job.policy.edition.takeIf { form["edition"] == null },
+        media = form["media"]?.let { v -> v.takeIf { it in com.xlollx.songport.model.MatchPolicy.MEDIA } } ?: job.policy.media.takeIf { form["media"] == null },
     )
     fun mode(k: String, now: com.xlollx.songport.model.FilterMode) = form[k]?.let { v -> com.xlollx.songport.model.FilterMode.values().firstOrNull { it.name == v } } ?: now
     return job.copy(policy = p, keepOrder = form["keepOrder"] == "on", blocklistMode = mode("blocklist", job.blocklistMode), aiFilterMode = mode("aiFilter", job.aiFilterMode))

@@ -107,8 +107,13 @@ class ServerSyncs(address: String, private val token: String) {
      * Whether the server knows the user's own files in a playlist (2.6.0). An older one leaves the option out without
      * a word, and takes off the target the songs that came from them.
      */
-    suspend fun knowsOwnFiles(): Boolean =
-        ((call("GET", "status") as? JsonObject)?.get("features") as? JsonArray).orEmpty().any { (it as? JsonPrimitive)?.contentOrNull == "ownFiles" }
+    suspend fun knowsOwnFiles(): Boolean = knows("ownFiles")
+
+    /** Whether the server knows songs that are several tracks ([SongParts], 2.6.0). An older one would add the first alone, and take the others for songs of their own. */
+    suspend fun knowsParts(): Boolean = knows("parts")
+
+    private suspend fun knows(feature: String): Boolean =
+        ((call("GET", "status") as? JsonObject)?.get("features") as? JsonArray).orEmpty().any { (it as? JsonPrimitive)?.contentOrNull == feature }
 
     /** The target's songs the server's sync [id] holds for the user's own files; none from a server that does not know them. */
     suspend fun ownFilesHeld(id: String): Set<String> =
@@ -198,11 +203,15 @@ class ServerSyncs(address: String, private val token: String) {
 
     /**
      * Sends this device's review choices for the server's sync [id] and answers the server's, both
-     * sides' merged there ([ReviewDecisions]). A server without the call: [Failure.Kind.OLD].
+     * sides' merged there ([ReviewDecisions]). A server without the call: [Failure.Kind.OLD]. Those of songs that are
+     * several tracks go once it has answered that it reads them.
      */
     suspend fun exchange(id: String, mine: Map<String, ReviewDecision>, now: Long = System.currentTimeMillis()): Map<String, ReviewDecision> {
-        val body = buildJsonObject { put("decisions", ReviewDecisions.toJson(mine)) }
-        val got = call("POST", "syncs/${safeId(id)}/decisions", body) as? JsonObject ?: throw Failure(Failure.Kind.ODD, "not an object")
+        suspend fun post(several: Boolean) = call("POST", "syncs/${safeId(id)}/decisions", buildJsonObject {
+            put("decisions", ReviewDecisions.toJson(mine, several)); put("parts", JsonPrimitive(true))
+        }) as? JsonObject ?: throw Failure(Failure.Kind.ODD, "not an object")
+        var got = post(false)
+        if (got.flag("parts") && mine.values.any { it.tracks.isNotEmpty() }) got = post(true)
         return try { ReviewDecisions.parse(got["decisions"], now) } catch (e: IllegalArgumentException) { throw Failure(Failure.Kind.ODD, e.message.orEmpty()) }
     }
 
@@ -484,6 +493,10 @@ object HandOver {
     fun needsOwnFiles(d: com.xlollx.songport.data.StoreData, job: SyncJob): Boolean =
         job.ownFiles || (job.mirrorRemovals || job.twoWayRemovals) && OwnFiles.concerns(job, d.jobs, d.ownFiles)
 
+    /** Whether [jobs] may only go to a server that knows songs that are several tracks ([ServerSyncs.knowsParts]): one was chosen between their two services. */
+    fun needsParts(d: com.xlollx.songport.data.StoreData, jobs: List<SyncJob>): Boolean =
+        jobs.any { j -> SongParts.between(d, j.source.provider, FileStore.matchTarget(j.target.provider, j.target.playlistId)).isNotEmpty() }
+
     /**
      * The id [job] asks for on the server: always the same for a sync of this device, so a hand-over
      * whose answer was lost (or cut short) finds the sync it made there instead of making another.
@@ -514,6 +527,12 @@ object HandOver {
         if (job.ownFiles && OwnFiles.offered(job.source.provider, job.target.provider, job.linkedJobId != null)) put("ownFiles", true)
         // What it holds for them already, or the first run there could take off a song whose file is gone.
         if (held.isNotEmpty()) put("ownFilesHeld", buildJsonArray { held.forEach { add(JsonPrimitive(it)) } })
+        if (job.followDescription) put("followDescription", true)
+        // Only what the sync says itself: a server of before does not know them, and does as it always did.
+        if (job.policy.edition != null || job.policy.media != null) put("policy", buildJsonObject {
+            job.policy.edition?.let { put("edition", it) }
+            job.policy.media?.let { put("media", it) }
+        })
         if (job.copyRatings) put("copyRatings", true)
         if (job.copyRatings && job.copyComputedRatings) put("copyComputedRatings", true)
         put("enabled", job.enabled)
