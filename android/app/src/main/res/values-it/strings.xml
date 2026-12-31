@@ -6179,6 +6179,7 @@
     <string name="likes_date_make_desc">Per averli tutti in ordine di data, Trackhop può creare su %1$s una playlist con i Mi piace di tutti i tuoi servizi e tenerla aggiornata. I tuoi brani preferiti restano come sono.</string>
     <string name="likes_date_done">Trackhop sta creando “%1$s” dai brani preferiti dei tuoi servizi (%2$d) e la terrà aggiornata (%3$s): ogni quanto lo cambi nella sua sync, quali servizi in Strumenti › %4$s.</string>
     <string name="whats_new_26_more_likes">I Mi piace arrivano dal più vecchio al più nuovo, secondo il giorno in cui li hai messi; “Tutti i miei Mi piace in una playlist, per data” riunisce quelli di tutti i tuoi servizi.</string>
+    <string name="match_view_names">Alcuni brani su %1$s restano senza nome finché non si legge la sua playlist.</string>
     <string name="fwatch_shorter">%1$s è più corto di “%2$s” e manca solo la fine: i brani restano finché il file non viene riletto uguale, qualche minuto dopo.</string>
     <string name="fwatch_is_watched">Trackhop segue questa cartella per i file di playlist: scegline un\'altra, o prima smetti di seguirla.</string>
     <plurals name="undo_copy_holes">

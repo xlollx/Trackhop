@@ -867,6 +867,11 @@ three at once and never two on one service, so a slow service does not hold the 
 run carries a change everywhere. Its schedule runs it the same way, as one run, never its services
 each at its own time. A playlist's songs not found are in its review, as for any sync.
 
+**See matches** (on its page and in its card's menu, in the app too) shows its songs one by one with the
+song matched to each, on one of its playlists at a time: choose it at the top. The songs are all there
+at once, no service is asked; **Read the playlist** only adds the names of those on that service. A
+match can be changed or forgotten there, as in any sync's matches.
+
 A card *multi sync with no playlist to start from* is one whose first sync was deleted by itself from
 the command line, the API or an assistant, which earlier versions allowed: it still runs on the
 others. **Delete multi sync** ends it (every playlist stays as it is); **Open** can choose the one it

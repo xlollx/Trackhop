@@ -5981,6 +5981,7 @@
     <string name="likes_date_make_desc">如果想让全部歌曲按日期排列，Trackhop 可以在 %1$s 上创建一个包含你所有服务中喜欢歌曲的歌单，并保持更新。你喜欢的歌曲保持原样。</string>
     <string name="likes_date_done">Trackhop 正在用你各服务（%2$d）中喜欢的歌曲创建“%1$s”，并会保持更新（%3$s）：频率可在它的同步中更改，服务可在“工具 › %4$s”中更改。</string>
     <string name="whats_new_26_more_likes">喜欢的歌曲会按你标记的日期从最早到最新依次加入；“把所有喜欢的歌曲按日期放进一个歌单”会把你所有服务中的合在一起。</string>
+    <string name="match_view_names">%1$s 上的部分歌曲在读取其播放列表之前不会显示名称。</string>
     <string name="fwatch_shorter">%1$s 比“%2$s”短，只少了结尾：几分钟后再次读到相同内容之前，歌曲都会保留。</string>
     <string name="fwatch_is_watched">Trackhop 正在监视这个文件夹里的歌单文件：请选择别的文件夹，或先停止监视。</string>
     <plurals name="undo_copy_holes">
