@@ -23,17 +23,20 @@ private const val DJ_PAGE = "/tools/dj"
 /** What the look for the files found, kept in memory for an hour so the file can be made for one program after another. */
 internal object DjKept {
     private const val KEEP_MS = 60 * 60 * 1000L
-    private class Kept(val owner: String, val found: DjExport.Found, val at: Long = System.currentTimeMillis())
+    private class Kept(val owner: String, val found: DjExport.Found, val service: String, val at: Long = System.currentTimeMillis())
     private val kept = java.util.concurrent.ConcurrentHashMap<String, Kept>()
     private val random = java.security.SecureRandom()
 
-    fun keep(owner: String, found: DjExport.Found): String {
+    fun keep(owner: String, found: DjExport.Found, service: String): String {
         val now = System.currentTimeMillis()
         kept.entries.removeIf { now - it.value.at > KEEP_MS }
         // The last few of each person.
         kept.entries.filter { it.value.owner == owner }.sortedBy { it.value.at }.dropLast(4).forEach { kept.remove(it.key) }
-        return ByteArray(16).also(random::nextBytes).joinToString("") { "%02x".format(it) }.also { kept[it] = Kept(owner, found) }
+        return ByteArray(16).also(random::nextBytes).joinToString("") { "%02x".format(it) }.also { kept[it] = Kept(owner, found, service) }
     }
+
+    /** The service the playlist is on: where "Change" goes back to. */
+    fun service(id: String): String = kept[id]?.service.orEmpty()
 
     fun get(id: String?, owner: String): DjExport.Found? = id?.let { kept[it] }?.takeIf { it.owner == owner && System.currentTimeMillis() - it.at <= KEEP_MS }?.found
 }
@@ -59,29 +62,27 @@ internal fun Web.djPage(r: Web.Req, rest: List<String>) {
     val title = env.text("dj_title")
     val sources = djSources()
     val servers = DjExport.servers(env)
-    val p = sources.firstOrNull { it.id == (r.form["service"] ?: r.query["service"]) }
-    if (r.method == "POST" && p != null) {
+    val asked = sources.firstOrNull { it.id == (r.form["service"] ?: r.query["service"]) }
+    if (r.method == "POST" && asked != null) {
         val ask = servers.filter { r.form["ask.${it.id}"] == "on" }
-        val task = Tasks.start(title, "$DJ_PAGE?service=${q(p.id)}", { env.log("files", it) }, env.owner, env.marks) { t ->
-            val found = djLook(p, r.form["playlist"].orEmpty(), ask) { n, all -> t.progress = env.text("dj_looking", n, all) }
-            djResult(DjKept.keep(env.owner, found), found)
+        val task = Tasks.start(title, "$DJ_PAGE?service=${q(asked.id)}", { env.log("files", it) }, env.owner, env.marks) { t ->
+            val found = djLook(asked, r.form["playlist"].orEmpty(), ask) { n, all -> t.progress = env.text("dj_looking", n, all) }
+            djResult(DjKept.keep(env.owner, found, asked.id), found)
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
     val body = StringBuilder(notice(r))
-    DjKept.get(r.query["t"], env.owner)?.let { return send(r.ex, 200, page(title, body.append(djResult(r.query.getValue("t"), it, r.query)).append("""<p><a href="$DJ_PAGE">${th("nav_back")}</a></p>""").toString())) }
+    DjKept.get(r.query["t"], env.owner)?.let { return send(r.ex, 200, page(title, body.append(djResult(r.query.getValue("t"), it, r.query)).toString())) }
     body.append("""<p class="muted">${h(env.text("dj_about"))}</p>""")
-    if (p == null) {
-        val opts = sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
-        body.append("""<form method="get" action="$DJ_PAGE" class="card"><label for="ds">${th("editor_provider")}</label><select id="ds" name="service">$opts</select><p><button>${th("diy_next")}</button></p></form>""")
-        return send(r.ex, 200, page(title, body.toString()))
-    }
-    val lists = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrElse { return send(r.ex, 200, page(title, """<div class="card err">${h(it.message)}</div>""")) }
+    // As in the app: the services side by side, the chosen one's playlists under them.
+    val p = asked ?: lastChosen(sources) ?: return send(r.ex, 200, page(title, body.append("""<div class="card">${th("web_no_connected_service_can_do_this", """<a href="/connectors">""")}</div>""").toString()))
+    if (sources.size > 1) body.append("""<nav aria-label="${th("tools_service_title")}">${serviceMarks(sources, p, DJ_PAGE)}</nav>""")
+    val lists = runCatching { runBlocking { p.libraryEntries(env, false) + p.playlists(env) } }.getOrElse { return send(r.ex, 200, page(title, body.append("""<div class="card err">${h(it.message)}</div>""").toString())) }
     val opts = lists.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
     body.append("""<form method="post" action="$DJ_PAGE" class="card"><input type="hidden" name="service" value="${h(p.id)}">
 <label for="dp">${th("web_playlist_on", h(p.label(env)))}</label><select id="dp" name="playlist" data-find>$opts</select>""")
     for (s in servers) if (s.id != p.id) body.append("""<label class="check"><input type="checkbox" name="ask.${h(s.id)}" checked> <span>${h(env.text("dj_ask", s.label(env)))}</span></label>""")
-    body.append("""<p><button>${h(env.text("dj_look"))}</button> <a href="$DJ_PAGE">${th("web_another_service")}</a></p></form>""")
+    body.append("""<p><button>${h(env.text("dj_look"))}</button></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }
 
@@ -91,7 +92,7 @@ private const val DJ_STYLE = """<style>.dj-how{margin:2px 0 10px 1.8em}@supports
 private fun Web.djResult(token: String, found: DjExport.Found, was: Map<String, String> = emptyMap()): String {
     val sb = StringBuilder(DJ_STYLE)
     fun t(name: String, vararg a: Any) = h(env.text(name, *a))
-    sb.append("""<div class="card"><h3>${h(found.name)}</h3><p>${t("dj_counts", found.withFile, found.songs.size - found.withFile)}</p>""")
+    sb.append("""<div class="card"><h3>${h(found.name)}</h3><p><a href="$DJ_PAGE?service=${q(DjKept.service(token))}">${th("share_sheet_change")}</a></p><p>${t("dj_counts", found.withFile, found.songs.size - found.withFile)}</p>""")
     if (found.inPart > 0) sb.append("""<p>${t("dj_part", found.inPart)}</p>""")
     if (found.withFile < found.songs.size && DjExport.servers(env).any { it.serviceId == "subsonic" }) sb.append("""<p class="muted">${t("dj_navidrome")}</p>""")
     if (found.withFile + found.inPart == 0) sb.append("""<p>${t("dj_none")}</p><p><a class="button" href="/connectors/csv">${t("files_title")}</a></p></div>""")
@@ -149,7 +150,7 @@ internal fun Web.apiDj(ex: HttpExchange, method: String, rest: List<String>, bod
         asked?.firstOrNull { a -> mine.none { it.id == a } }?.let { a -> return true.also { error(400, "$a is no connected server that says where files are; there are: ${mine.joinToString { it.id }.ifEmpty { "none" }}.") } }
         found = runCatching { runBlocking { djLook(p, playlist, if (asked == null) mine else mine.filter { it.id in asked }) } }
             .getOrElse { return true.also { _ -> error(if (it is IllegalArgumentException) 400 else 502, it.message ?: tx("web_error")) } }
-        id = DjKept.keep(env.owner, found)
+        id = DjKept.keep(env.owner, found, p.id)
     }
     if (format == null) {
         json(200, buildJsonObject {

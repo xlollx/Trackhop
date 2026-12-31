@@ -67,6 +67,8 @@ class DjExportWebTest {
         assertTrue(text(call("GET", "/tools/dj")).contains("Nothing is downloaded"))
         val p = found()
         assertTrue(p, "With a file: 2. Without: 1." in p && "Not &lt;here&gt;" in p && "value=\"/music\"" in p)
+        // "Change" goes back to the playlists of the same service.
+        assertTrue(p, "href=\"/tools/dj?service=csv\"" in p)
         val t = Regex("name=\"t\" value=\"(\\w+)\"").find(p)!!.groupValues[1]
         val r = call("GET", "/tools/dj/file?t=$t&format=rekordbox&from=${q("/music")}&to=${q("D:\\Set")}")
         assertEquals(200, r.statusCode())
