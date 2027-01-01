@@ -1,6 +1,3 @@
-> [!NOTE]
-> It's December and the holiday mood is on: I'll probably work less on the repo for a while, and issues and fixes may wait a bit. Nothing will be forgotten: with the new year I'll pick up the whole backlog, with new ideas too. Stay tuned! 🎄
-
 <p align="center"><img src="docs/assets/turntable.webp" width="360" alt=""></p>
 
 <h1 align="center">Trackhop</h1>
@@ -1016,7 +1013,7 @@ updated with each release: [itch.io](https://xlollx.itch.io/trackhop) ·
 ## License, copyright and trademark
 
 Trackhop is free software: you can redistribute it and/or modify it under the terms of the GNU
-Affero General Public License, version 3 only (SPDX `AGPL-3.0-only`, see [LICENSE](LICENSE)). Copyright (C) 2026 xlollx and
+Affero General Public License, version 3 only (SPDX `AGPL-3.0-only`, see [LICENSE](LICENSE)). Copyright (C) 2026-2027 xlollx and
 contributors. Any distributed build of this code or of a modified version must ship its complete
 source code under the same license, and so must a modified version that people use over a network
 (a hosted Trackhop server, for example): its users are offered its source code. Releases up to app
@@ -1025,7 +1022,7 @@ source code under the same license, and so must a modified version that people u
 The app icon (`android/app/src/main/res/mipmap*`, `android/app/src/main/res/drawable/ic_launcher*`,
 `fastlane/metadata/android/en-US/images/icon.png`, `docs/store/icon512.png`, `docs/store/logo.svg`) and the feature
 graphics (`fastlane/metadata/android/*/images/featureGraphic.png`, `docs/store/feature_*.png`) are
-© 2026 xlollx and licensed under [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+© 2026-2027 xlollx and licensed under [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 (CC BY-SA 4.0): they may be copied, redistributed and adapted with attribution and under the same
 licence, so that repositories such as F-Droid can ship them as they are. Unmodified rebuilds of this
 project may keep them.
