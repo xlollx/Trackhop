@@ -1,0 +1,44 @@
+# By hand: puts the notes written for a release on top of the ones GitHub makes by itself ("What's
+# Changed"). The notes are a file of this repository, docs-dev/release-notes/<tag>.md, so they are read
+# and reviewed like any change before they are shown. A release that already has them is left alone.
+name: Release notes
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. v2.5.0); its notes are docs-dev/release-notes/<tag>.md on main
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-notes-${{ inputs.tag }}
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Put the notes on top
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          case "$TAG" in
+            *[!A-Za-z0-9._-]*|'') echo "::error::not a tag name"; exit 1 ;;
+          esac
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/docs-dev/release-notes/$TAG.md?ref=main" > ours.md
+          test -s ours.md
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body -q .body > body.md
+          if grep -q '<!-- release-notes -->' body.md; then echo "$TAG: its notes are already there"; exit 0; fi
+          {
+            echo '<!-- release-notes -->'
+            cat ours.md
+            printf '\n\n---\n\n'
+            cat body.md
+          } > notes.md
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file notes.md
+          echo "$TAG: notes on top, $(wc -c < notes.md) bytes"
